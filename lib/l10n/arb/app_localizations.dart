@@ -57461,6 +57461,354 @@ abstract class AppLocalizations {
   /// **'More photos'**
   String get insights_map_legend_photoDensityHigh;
 
+  /// No description provided for @insights_map_group_places.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get insights_map_group_places;
+
+  /// No description provided for @insights_map_layer_incidents.
+  ///
+  /// In en, this message translates to:
+  /// **'Near-misses'**
+  String get insights_map_layer_incidents;
+
+  /// No description provided for @insights_map_layer_findings.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety findings'**
+  String get insights_map_layer_findings;
+
+  /// No description provided for @insights_map_layer_diveCentres.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers'**
+  String get insights_map_layer_diveCentres;
+
+  /// No description provided for @insights_map_layer_chambers.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency chambers'**
+  String get insights_map_layer_chambers;
+
+  /// No description provided for @insights_map_layer_wishList.
+  ///
+  /// In en, this message translates to:
+  /// **'Wish list'**
+  String get insights_map_layer_wishList;
+
+  /// No description provided for @insights_map_layer_undived.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites not dived'**
+  String get insights_map_layer_undived;
+
+  /// No description provided for @insights_map_layer_landmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmarks'**
+  String get insights_map_layer_landmarks;
+
+  /// No description provided for @insights_map_legend_notFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not affected by the filter'**
+  String get insights_map_legend_notFiltered;
+
+  /// No description provided for @insights_map_legend_labelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {count}'**
+  String insights_map_legend_labelCount(String label, int count);
+
+  /// No description provided for @insights_map_option_includeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Include info-level'**
+  String get insights_map_option_includeInfo;
+
+  /// No description provided for @insights_map_legend_findingsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety review is switched off'**
+  String get insights_map_legend_findingsOff;
+
+  /// No description provided for @insights_map_centreSize_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get insights_map_centreSize_dives;
+
+  /// No description provided for @insights_map_centreSize_fills.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas fills'**
+  String get insights_map_centreSize_fills;
+
+  /// No description provided for @insights_map_centreSize_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same size'**
+  String get insights_map_centreSize_same;
+
+  /// No description provided for @insights_map_legend_centreSizeDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger marks have more dives'**
+  String get insights_map_legend_centreSizeDives;
+
+  /// No description provided for @insights_map_legend_centreSizeFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger marks have more gas fills'**
+  String get insights_map_legend_centreSizeFills;
+
+  /// No description provided for @insights_map_legend_passportFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in a cylinder\'s own history have no place and aren\'t counted'**
+  String get insights_map_legend_passportFills;
+
+  /// No description provided for @insights_map_card_openCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Open center'**
+  String get insights_map_card_openCentre;
+
+  /// No description provided for @insights_map_option_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance rings'**
+  String get insights_map_option_rings;
+
+  /// No description provided for @insights_map_legend_chamberUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed for diving emergencies'**
+  String get insights_map_legend_chamberUnconfirmed;
+
+  /// No description provided for @insights_map_legend_straightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight-line distance, not travel time.'**
+  String get insights_map_legend_straightLine;
+
+  /// No description provided for @insights_map_legend_chambersIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'This list is not complete. A place with no ring may still have a chamber.'**
+  String get insights_map_legend_chambersIncomplete;
+
+  /// No description provided for @insights_map_legend_chambersNoSites.
+  ///
+  /// In en, this message translates to:
+  /// **'No sites to measure from yet'**
+  String get insights_map_legend_chambersNoSites;
+
+  /// No description provided for @insights_map_card_chamberDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chamber directory'**
+  String get insights_map_card_chamberDirectory;
+
+  /// No description provided for @insights_map_card_notDivedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not dived yet'**
+  String get insights_map_card_notDivedYet;
+
+  /// No description provided for @insights_map_card_onWishList.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wish list'**
+  String get insights_map_card_onWishList;
+
+  /// No description provided for @insights_map_card_divesYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, {years}'**
+  String insights_map_card_divesYears(String dives, String years);
+
+  /// No description provided for @insights_map_card_yearRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String insights_map_card_yearRange(String from, String to);
+
+  /// No description provided for @insights_map_card_fillsByMix.
+  ///
+  /// In en, this message translates to:
+  /// **'{fills}: {mixes}'**
+  String insights_map_card_fillsByMix(String fills, String mixes);
+
+  /// No description provided for @insights_map_fillMix_air.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} air'**
+  String insights_map_fillMix_air(int count);
+
+  /// No description provided for @insights_map_fillMix_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} nitrox'**
+  String insights_map_fillMix_nitrox(int count);
+
+  /// No description provided for @insights_map_fillMix_oxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} oxygen'**
+  String insights_map_fillMix_oxygen(int count);
+
+  /// No description provided for @insights_map_fillMix_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} trimix'**
+  String insights_map_fillMix_trimix(int count);
+
+  /// No description provided for @insights_map_fillMix_heliox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} heliox'**
+  String insights_map_fillMix_heliox(int count);
+
+  /// No description provided for @insights_map_fillMix_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mix not recorded'**
+  String insights_map_fillMix_unknown(int count);
+
+  /// No description provided for @insights_map_legend_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings at {near}, {mid} and {far}'**
+  String insights_map_legend_rings(String near, String mid, String far);
+
+  /// No description provided for @insights_map_card_nearestSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest of your sites: {site}, {distance}'**
+  String insights_map_card_nearestSite(String site, String distance);
+
+  /// No description provided for @insights_map_card_chamberChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String insights_map_card_chamberChecked(String date);
+
+  /// No description provided for @insights_map_card_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth: {depth}'**
+  String insights_map_card_depth(String depth);
+
+  /// No description provided for @insights_map_card_bearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing: {bearing}'**
+  String insights_map_card_bearing(String bearing);
+
+  /// No description provided for @insights_map_card_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} near-miss} other{{count} near-misses}}'**
+  String insights_map_card_reports(int count);
+
+  /// No description provided for @insights_map_legend_reportsUnplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} near-miss can\'t be placed on the map} other{{count} near-misses can\'t be placed on the map}}'**
+  String insights_map_legend_reportsUnplaced(int count);
+
+  /// No description provided for @insights_map_legend_unreviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive in this view hasn\'t been reviewed} other{{count} dives in this view haven\'t been reviewed}}'**
+  String insights_map_legend_unreviewed(int count);
+
+  /// No description provided for @insights_map_legend_findingsNoSite.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Findings on {count} dive with no site aren\'t on the map} other{Findings on {count} dives with no site aren\'t on the map}}'**
+  String insights_map_legend_findingsNoSite(int count);
+
+  /// No description provided for @insights_map_card_findings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} finding} other{{count} findings}}'**
+  String insights_map_card_findings(int count);
+
+  /// No description provided for @insights_map_card_findingsOnDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{findings} on {count} dive} other{{findings} on {count} dives}}'**
+  String insights_map_card_findingsOnDives(String findings, int count);
+
+  /// No description provided for @insights_map_legend_centres.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive center} other{{count} dive centers}}'**
+  String insights_map_legend_centres(int count);
+
+  /// No description provided for @insights_map_legend_centresNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive center has no position} other{{count} dive centers have no position}}'**
+  String insights_map_legend_centresNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_fillsNoCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gas fill names no dive center} other{{count} gas fills name no dive center}}'**
+  String insights_map_legend_fillsNoCentre(int count);
+
+  /// No description provided for @insights_map_card_fills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gas fill} other{{count} gas fills}}'**
+  String insights_map_card_fills(int count);
+
+  /// No description provided for @insights_map_legend_chambers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} chamber} other{{count} chambers}}'**
+  String insights_map_legend_chambers(int count);
+
+  /// No description provided for @insights_map_legend_chambersNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} chamber has no position} other{{count} chambers have no position}}'**
+  String insights_map_legend_chambersNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_sitesBeyond.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} of your sites is more than {distance} from a chamber listed here} other{{count} of your sites are more than {distance} from a chamber listed here}}'**
+  String insights_map_legend_sitesBeyond(String distance, int count);
+
+  /// No description provided for @insights_map_legend_wished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wished site} other{{count} wished sites}}'**
+  String insights_map_legend_wished(int count);
+
+  /// No description provided for @insights_map_legend_wishedNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wished site has no position} other{{count} wished sites have no position}}'**
+  String insights_map_legend_wishedNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_undived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site not dived} other{{count} sites not dived}}'**
+  String insights_map_legend_undived(int count);
+
+  /// No description provided for @insights_map_legend_landmarksZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Zoom in to see {count} landmark} other{Zoom in to see {count} landmarks}}'**
+  String insights_map_legend_landmarksZoom(int count);
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:

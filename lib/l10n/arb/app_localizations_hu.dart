@@ -36353,6 +36353,356 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'Több fotó';
 
   @override
+  String get insights_map_group_places => 'Helyek';
+
+  @override
+  String get insights_map_layer_incidents => 'Kvázibalesetek';
+
+  @override
+  String get insights_map_layer_findings => 'Biztonsági megállapítások';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Búvárközpontok';
+
+  @override
+  String get insights_map_layer_chambers => 'Sürgősségi kamrák';
+
+  @override
+  String get insights_map_layer_wishList => 'Kívánságlista';
+
+  @override
+  String get insights_map_layer_undived => 'Még nem merült helyek';
+
+  @override
+  String get insights_map_layer_landmarks => 'Tájékozódási pontok';
+
+  @override
+  String get insights_map_legend_notFiltered => 'A szűrő nem hat rá';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Információs szint is';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'A biztonsági áttekintés ki van kapcsolva';
+
+  @override
+  String get insights_map_centreSize_dives => 'Merülések';
+
+  @override
+  String get insights_map_centreSize_fills => 'Gáztöltések';
+
+  @override
+  String get insights_map_centreSize_same => 'Azonos méret';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'A nagyobb jelek több merülést jelentenek';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'A nagyobb jelek több gáztöltést jelentenek';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'A palack saját előzményeiben szereplő töltéseknek nincs helyük, ezért nem számítanak bele';
+
+  @override
+  String get insights_map_card_openCentre => 'Búvárközpont megnyitása';
+
+  @override
+  String get insights_map_option_rings => 'Távolsággyűrűk';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Búvárbalesetek ellátására nem megerősített';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Légvonalbeli távolság, nem utazási idő.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Ez a lista nem teljes. Gyűrű nélküli helyen is lehet kamra.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Még nincs hely, ahonnan mérni lehetne';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Kamrajegyzék';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Még nem merült';
+
+  @override
+  String get insights_map_card_onWishList => 'Kívánságlistán szerepel';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from és $to között';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count levegő';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count oxigén';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count keverék megadása nélkül';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Gyűrűk: $near, $mid és $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'A legközelebbi saját hely: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Ellenőrizve: $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Mélység: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Irány: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kvázibaleset',
+      one: '$count kvázibaleset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kvázibaleset nem helyezhető el a térképen',
+      one: '$count kvázibaleset nem helyezhető el a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebben a nézetben $count merülés nincs áttekintve',
+      one: 'Ebben a nézetben $count merülés nincs áttekintve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hely nélküli merülés megállapításai nincsenek a térképen',
+      one: '$count hely nélküli merülés megállapításai nincsenek a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count megállapítás',
+      one: '$count megállapítás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings $count merülésen',
+      one: '$findings $count merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpont',
+      one: '$count búvárközpont',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontnak nincs pozíciója',
+      one: '$count búvárközpontnak nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gáztöltésnél nincs megadva búvárközpont',
+      one: '$count gáztöltésnél nincs megadva búvárközpont',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gáztöltés',
+      one: '$count gáztöltés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kamra',
+      one: '$count kamra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kamrának nincs pozíciója',
+      one: '$count kamrának nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count saját hely több mint $distance távolságra van az itt felsorolt kamráktól',
+      one:
+          '$count saját hely több mint $distance távolságra van az itt felsorolt kamráktól',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kívánt hely',
+      one: '$count kívánt hely',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kívánt helynek nincs pozíciója',
+      one: '$count kívánt helynek nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count még nem merült hely',
+      one: '$count még nem merült hely',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nagyíts rá $count tájékozódási pont megtekintéséhez',
+      one: 'Nagyíts rá $count tájékozódási pont megtekintéséhez',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override

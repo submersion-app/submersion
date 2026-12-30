@@ -80,6 +80,27 @@ abstract final class MapDataColors {
   static const Color sightings = Color(0xFF2E7D32);
   static const Color photos = Color(0xFF37474F);
 
+  /// The hues of the places layers (issue #6306). Dive centres, chambers,
+  /// the wish list and sites not dived take one each.
+  static const Color diveCentres = Color(0xFF00838F);
+  static const Color chambers = Color(0xFF283593);
+  static const Color wishList = Color(0xFF8D6E00);
+  static const Color undived = Color(0xFF5F6368);
+
+  /// An incident mark's tone steps with the worst severity at its site,
+  /// light to dark. The lightest still stands out from the outline, which
+  /// limits how far apart the tones can be, so severity is always also in
+  /// the legend and the card.
+  static const Color incidentsMinor = Color(0xFFEF5350);
+  static const Color incidentsModerate = Color(0xFFC62828);
+  static const Color incidentsSerious = Color(0xFF7F0000);
+
+  /// A safety finding count's tone, light to dark with its worst severity.
+  /// A muted neutral on purpose: findings are observations, not alarms.
+  static const Color findingsInfo = Color(0xFF8E7C93);
+  static const Color findingsCaution = Color(0xFF6B5B73);
+  static const Color findingsSignificant = Color(0xFF453750);
+
   /// The layer hues by name, for the checks that hold them apart.
   static const Map<String, Color> layerHues = {
     'entryExit': entryExit,
@@ -91,6 +112,16 @@ abstract final class MapDataColors {
     'trips': trips,
     'sightings': sightings,
     'photos': photos,
+    'diveCentres': diveCentres,
+    'chambers': chambers,
+    'wishList': wishList,
+    'undived': undived,
+    'incidentsMinor': incidentsMinor,
+    'incidentsModerate': incidentsModerate,
+    'incidentsSerious': incidentsSerious,
+    'findingsInfo': findingsInfo,
+    'findingsCaution': findingsCaution,
+    'findingsSignificant': findingsSignificant,
   };
 
   /// The color of class [index] of [classCount], spread across the ramp so

@@ -36311,6 +36311,358 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'Meer foto\'s';
 
   @override
+  String get insights_map_group_places => 'Plaatsen';
+
+  @override
+  String get insights_map_layer_incidents => 'Bijna-ongevallen';
+
+  @override
+  String get insights_map_layer_findings => 'Veiligheidsbevindingen';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Duikcentra';
+
+  @override
+  String get insights_map_layer_chambers => 'Caissons voor noodgevallen';
+
+  @override
+  String get insights_map_layer_wishList => 'Wensenlijst';
+
+  @override
+  String get insights_map_layer_undived => 'Niet gedoken duikstekken';
+
+  @override
+  String get insights_map_layer_landmarks => 'Oriëntatiepunten';
+
+  @override
+  String get insights_map_legend_notFiltered =>
+      'Niet beïnvloed door het filter';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Ook infoniveau tonen';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'De veiligheidscontrole staat uit';
+
+  @override
+  String get insights_map_centreSize_dives => 'Duiken';
+
+  @override
+  String get insights_map_centreSize_fills => 'Gasvullingen';
+
+  @override
+  String get insights_map_centreSize_same => 'Zelfde grootte';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'Grotere markeringen betekenen meer duiken';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'Grotere markeringen betekenen meer gasvullingen';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Vullingen uit de eigen historie van een fles hebben geen plaats en tellen niet mee';
+
+  @override
+  String get insights_map_card_openCentre => 'Duikcentrum openen';
+
+  @override
+  String get insights_map_option_rings => 'Afstandsringen';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Niet bevestigd voor duiknoodgevallen';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Afstand in vogelvlucht, geen reistijd.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Deze lijst is niet volledig. Ook op een plek zonder ring kan een caisson zijn.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Nog geen duikstekken om vanaf te meten';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Caissonoverzicht';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Nog niet gedoken';
+
+  @override
+  String get insights_map_card_onWishList => 'Op een wensenlijst';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from tot $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count lucht';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count zuurstof';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count zonder genoteerd mengsel';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Ringen op $near, $mid en $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'Dichtstbijzijnde van je duikstekken: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Gecontroleerd op $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Diepte: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Peiling: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bijna-ongevallen',
+      one: '$count bijna-ongeval',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bijna-ongevallen kunnen niet op de kaart worden geplaatst',
+      one: '$count bijna-ongeval kan niet op de kaart worden geplaatst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken in deze weergave zijn niet gecontroleerd',
+      one: '$count duik in deze weergave is niet gecontroleerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bevindingen van $count duiken zonder duikstek staan niet op de kaart',
+      one: 'Bevindingen van $count duik zonder duikstek staan niet op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bevindingen',
+      one: '$count bevinding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings bij $count duiken',
+      one: '$findings bij $count duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '$count duikcentrum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra hebben geen positie',
+      one: '$count duikcentrum heeft geen positie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gasvullingen noemen geen duikcentrum',
+      one: '$count gasvulling noemt geen duikcentrum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gasvullingen',
+      one: '$count gasvulling',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count caissons',
+      one: '$count caisson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count caissons hebben geen positie',
+      one: '$count caisson heeft geen positie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count van je duikstekken liggen meer dan $distance van een hier vermeld caisson',
+      one:
+          '$count van je duikstekken ligt meer dan $distance van een hier vermeld caisson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gewenste duikstekken',
+      one: '$count gewenste duikstek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gewenste duikstekken hebben geen positie',
+      one: '$count gewenste duikstek heeft geen positie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count niet gedoken duikstekken',
+      one: '$count niet gedoken duikstek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zoom in om $count oriëntatiepunten te zien',
+      one: 'Zoom in om $count oriëntatiepunt te zien',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Soortwaarnemingen';
 
   @override

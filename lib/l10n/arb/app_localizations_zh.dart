@@ -34362,6 +34362,330 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => '照片较多';
 
   @override
+  String get insights_map_group_places => '地点';
+
+  @override
+  String get insights_map_layer_incidents => '未遂事件';
+
+  @override
+  String get insights_map_layer_findings => '安全发现';
+
+  @override
+  String get insights_map_layer_diveCentres => '潜水中心';
+
+  @override
+  String get insights_map_layer_chambers => '应急高压氧舱';
+
+  @override
+  String get insights_map_layer_wishList => '心愿清单';
+
+  @override
+  String get insights_map_layer_undived => '未潜过的潜水点';
+
+  @override
+  String get insights_map_layer_landmarks => '地标';
+
+  @override
+  String get insights_map_legend_notFiltered => '不受筛选影响';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label：$count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => '包含信息级别';
+
+  @override
+  String get insights_map_legend_findingsOff => '安全回顾已关闭';
+
+  @override
+  String get insights_map_centreSize_dives => '潜水次数';
+
+  @override
+  String get insights_map_centreSize_fills => '气体充填';
+
+  @override
+  String get insights_map_centreSize_same => '相同大小';
+
+  @override
+  String get insights_map_legend_centreSizeDives => '标记越大，潜水次数越多';
+
+  @override
+  String get insights_map_legend_centreSizeFills => '标记越大，气体充填次数越多';
+
+  @override
+  String get insights_map_legend_passportFills => '气瓶自身历史中的充填没有地点，不计入';
+
+  @override
+  String get insights_map_card_openCentre => '打开潜水中心';
+
+  @override
+  String get insights_map_option_rings => '距离圈';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed => '未确认可处理潜水急症';
+
+  @override
+  String get insights_map_legend_straightLine => '直线距离，并非路程时间。';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      '此列表并不完整。没有距离圈的地方也可能有高压氧舱。';
+
+  @override
+  String get insights_map_legend_chambersNoSites => '还没有可作为测量起点的潜水点';
+
+  @override
+  String get insights_map_card_chamberDirectory => '高压氧舱名录';
+
+  @override
+  String get insights_map_card_notDivedYet => '尚未潜过';
+
+  @override
+  String get insights_map_card_onWishList => '在心愿清单中';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives，$years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills：$mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '空气 $count';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '高氧 $count';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '纯氧 $count';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '三混气 $count';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '氦氧 $count';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '未记录混合气 $count';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return '距离圈：$near、$mid、$far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return '离你最近的潜水点：$site，$distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return '核实于 $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return '深度：$depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return '方位：$bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 起未遂事件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 起未遂事件无法放到地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此视图中有 $count 次潜水尚未回顾',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次无潜水点的潜水的发现不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项发现',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水中有$findings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 家潜水中心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 家潜水中心没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次气体充填未注明潜水中心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次气体充填',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个高压氧舱',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个高压氧舱没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你有 $count 个潜水点距此处列出的高压氧舱超过 $distance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个想潜的潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个想潜的潜水点没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个未潜过的潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '放大可查看 $count 个地标',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override

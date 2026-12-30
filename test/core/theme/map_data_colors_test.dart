@@ -50,8 +50,8 @@ void main() {
     test('layer hues are distinct from each other and from the single '
         'color', () {
       final hues = [...MapDataColors.layerHues.values, MapDataColors.single];
-      expect(MapDataColors.layerHues, hasLength(9));
-      expect(hues.toSet(), hasLength(10));
+      expect(MapDataColors.layerHues, hasLength(19));
+      expect(hues.toSet(), hasLength(20));
     });
 
     test('every layer hue is opaque and stands out from the outline', () {
@@ -62,6 +62,21 @@ void main() {
           greaterThanOrEqualTo(3.0),
           reason: '$key is too close to the outline',
         );
+      }
+    });
+
+    test('the severity tones of a layer run light to dark', () {
+      const hues = MapDataColors.layerHues;
+      for (final tones in [
+        ['incidentsMinor', 'incidentsModerate', 'incidentsSerious'],
+        ['findingsInfo', 'findingsCaution', 'findingsSignificant'],
+      ]) {
+        final contrasts = [
+          for (final name in tones)
+            contrastRatio(hues[name]!, MapDataColors.outline),
+        ];
+        expect(contrasts[0], lessThan(contrasts[1]), reason: '$tones');
+        expect(contrasts[1], lessThan(contrasts[2]), reason: '$tones');
       }
     });
 
