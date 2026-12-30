@@ -181,6 +181,16 @@ void main() {
     }
   });
 
+  testWidgets('a time or size of 0 gives no result', (tester) async {
+    await _pump(tester);
+    for (final label in ['Dive Time', 'Cylinder Size']) {
+      await _enter(tester, {..._example, label: '0'});
+
+      expect(find.text('Must be greater than 0'), findsOneWidget);
+      expect(find.text('Still missing: $label'), findsOneWidget);
+    }
+  });
+
   testWidgets('a cylinder chip fills in the size', (tester) async {
     await _pump(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, '15 L'));
@@ -226,6 +236,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('#7 Example'), findsNothing);
     expect(_text(tester, 'Start Pressure'), '');
+  });
+
+  testWidgets('says that time at the surface was left out of a dive', (
+    tester,
+  ) async {
+    final note = find.textContaining('leave out time at the surface');
+    final container = await _pump(tester);
+    final notifier = container.read(rmvCalculatorProvider.notifier);
+    notifier.useDive(_dive(), label: '#7');
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
+
+    notifier.useDive(
+      _dive().copyWith(
+        profile: const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 60, depth: 15),
+          DiveProfilePoint(timestamp: 1740, depth: 15),
+          DiveProfilePoint(timestamp: 1800, depth: 0),
+          DiveProfilePoint(timestamp: 2700, depth: 0),
+        ],
+      ),
+      label: '#8',
+    );
+    await tester.pumpAndSettle();
+    expect(note, findsOneWidget);
   });
 
   testWidgets('offers only dives that were logged', (tester) async {
