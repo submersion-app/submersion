@@ -65,3 +65,45 @@ final mapChambersProvider = FutureProvider<MapChambers>((ref) async {
     outerMeters: chamberRingMeters(unit).last,
   );
 });
+
+/// The sites with a wish that still stands. A wish is about a dive that
+/// has not happened, so the Insights filter does not apply.
+final mapWishesProvider = FutureProvider<MapWishes>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  ref.invalidateSelfWhen(repository.watchMapPlaceChanges());
+  retainFor(ref, const Duration(minutes: 5));
+  return repository.getMapWishes(diverId: diverId);
+});
+
+/// The library sites the diver has not dived. "Not dived" means never, so
+/// the Insights filter does not apply.
+final mapUndivedSitesProvider = FutureProvider<List<MapUndivedSite>>((
+  ref,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  ref.invalidateSelfWhen(repository.watchMapPlaceChanges());
+  retainFor(ref, const Duration(minutes: 5));
+  return repository.getMapUndivedSites(diverId: diverId);
+});
+
+/// The features marked on the sites in scope: with a filter, the sites
+/// with a dive in it; with none, every site the diver can see.
+final mapLandmarksProvider = FutureProvider<List<MapLandmark>>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  ref.invalidateSelfWhen(repository.watchMapPlaceChanges());
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getMapLandmarks(diverId: diverId, filter: filter);
+});
+
+/// Whether the map is zoomed in far enough to draw landmarks. The legend
+/// sits outside the map and cannot read its camera, so the layer's map
+/// widget reports this as the zoom crosses the line.
+final mapLandmarksZoomedInProvider = StateProvider<bool>((ref) => false);
