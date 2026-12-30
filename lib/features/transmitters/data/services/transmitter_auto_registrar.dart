@@ -119,6 +119,9 @@ class TransmitterAutoRegistrar {
         }
       }
     });
+    // The item writes above are raw SQL, which Drift's streams do not see:
+    // an open item that was adopted shows its new serial.
+    _db.notifyUpdates({TableUpdate.onTable(_db.equipment)});
     SyncEventBus.notifyLocalChange();
     return fresh.toSet();
   }

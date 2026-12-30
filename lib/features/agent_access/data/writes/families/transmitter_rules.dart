@@ -81,7 +81,8 @@ Future<PlanBlock?> transmitterKeyProblem(
 /// A block for a key another key of the owner holds, as the repository
 /// refuses it: the same serial, or the same computer channel. An
 /// unconfigured key a download made is no exception here; the agent updates
-/// that key instead.
+/// that key instead. A serial the key already shared with one that is set up,
+/// or on its own item, is no new clash (issue #3367).
 Future<PlanBlock?> transmitterConflict(
   WriteCheck check,
   RecordRepositories r,
@@ -109,12 +110,20 @@ Future<PlanBlock?> transmitterConflict(
       );
     }
   }
+  final hadSerial =
+      normalizeTransmitterSerial(
+        check.document?['transmitter_serial'] as String?,
+      ) ==
+      serial;
+  final item = keyValue(check, 'transmitter_equipment_id');
   final gone = check.soFar.deleted['transmitters'] ?? const <String>{};
   for (final other in await r.transmitters.getForDiver(check.ownerId)) {
     if (other.id == check.id || gone.contains(other.id)) continue;
     final sameSerial =
         serial != null &&
-        normalizeTransmitterSerial(other.transmitterSerial) == serial;
+        normalizeTransmitterSerial(other.transmitterSerial) == serial &&
+        !(hadSerial &&
+            (other.isConfigured || other.transmitterEquipmentId == item));
     final sameChannel =
         computer != null &&
         other.diveComputerId == computer &&

@@ -644,8 +644,8 @@ class QualityRepairExecutor {
 
   /// The diver's registry entry for [serial], now with [role] (the one the
   /// repair gave the tank): an existing one is updated, otherwise one is
-  /// created. Of two spellings of one serial, the entry that is set up is
-  /// the diver's, and a download's placeholder gives way to it (issue #3367).
+  /// created. Of two spellings of one serial, the diver's own entry is
+  /// updated, and a download's placeholder gives way to it (issue #3367).
   /// Null when the registry refuses it (a conflicting entry).
   Future<Transmitter?> _registerRole(
     String serial,
@@ -653,11 +653,10 @@ class QualityRepairExecutor {
     String? diverId,
     TankRole role,
   ) async {
-    final matches = (await _transmitters.getForDiver(
-      diverId,
-    )).where((t) => normalizeTransmitterSerial(t.transmitterSerial) == serial);
-    final existing =
-        matches.where((t) => t.isSetUp).firstOrNull ?? matches.firstOrNull;
+    final existing = Transmitter.forSerial(
+      await _transmitters.getForDiver(diverId),
+      serial,
+    );
     try {
       if (existing != null) {
         if (existing.role == role) return existing;

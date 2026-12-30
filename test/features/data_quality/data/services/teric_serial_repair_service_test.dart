@@ -813,6 +813,33 @@ void main() {
     expect(await serialsOf('plan'), {'pt': right});
   });
 
+  test('a reversed placeholder gives way to the entry the diver set up, not '
+      'to a second placeholder (#3367)', () async {
+    for (final (id, serial) in [('gone', wrong), ('dl', right)]) {
+      await insertItem(id, serial: serial);
+      await insertEntry(
+        id,
+        serial: serial,
+        label: 'Transmitter $serial',
+        configured: false,
+        itemId: id,
+      );
+    }
+    await insertItem('mine', serial: '0$right', name: 'Zeagle');
+    await insertEntry(
+      'mine',
+      serial: '0$right',
+      label: 'Zeagle',
+      configured: true,
+      itemId: 'mine',
+    );
+
+    final result = await service.repairAll();
+
+    expect(result.conflicts, 0);
+    expect([for (final e in await entries()) e.id], ['dl', 'mine']);
+  });
+
   test('a draft adopted from a plan is no download reading the reversed '
       'serial either: the entry moves and the draft follows', () async {
     await db

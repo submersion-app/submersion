@@ -6,6 +6,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
 /// Puts each transmitter's Equipment item on the gear of the dives whose
 /// tanks carry its serial (issue #3676), as `DiveComputerGearLinker` does
@@ -30,21 +32,13 @@ class TransmitterGearLinker {
     try {
       final wanted = {for (final s in serials) ?normalizeTransmitterSerial(s)};
       if (wanted.isEmpty) return;
-      final rowsQuery = _db.select(_db.transmitters)
-        ..where((t) => t.transmitterEquipmentId.isNotNull())
-        // The last row of a serial wins: one the diver set up, over a
-        // download's placeholder for the same transmitter.
-        ..orderBy([
-          (t) => OrderingTerm.asc(t.isConfigured),
-          (t) => OrderingTerm.asc(t.updatedAt),
-          (t) => OrderingTerm.asc(t.id),
-        ]);
-      if (diverId != null) rowsQuery.where((t) => t.diverId.equals(diverId));
+      final entries = [
+        for (final t in await TransmitterRepository().getForDiver(diverId))
+          if (t.transmitterEquipmentId != null) t,
+      ];
       final itemBySerial = <String, String>{
-        for (final r in await rowsQuery.get())
-          if (normalizeTransmitterSerial(r.transmitterSerial) case final s?
-              when wanted.contains(s))
-            s: r.transmitterEquipmentId!,
+        for (final s in wanted)
+          s: ?Transmitter.forSerial(entries, s)?.transmitterEquipmentId,
       };
       if (itemBySerial.isEmpty) return;
       // Only the tanks carrying these serials, found without reading the

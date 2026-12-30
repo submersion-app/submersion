@@ -196,6 +196,30 @@ void main() {
     expect(plan.items.last.block!.reason, BlockReason.duplicateRecord);
   });
 
+  // One serial typed as the label prints it and as a download reports it
+  // (issue #3367).
+  test('a key that shares its stored serial with another set-up key can still '
+      'be edited, and a new clash is refused', () async {
+    final first = await created({'transmitter_serial': '76287'});
+    final other = await created({'transmitter_serial': '99001'});
+    await (db.update(db.transmitters)..where((r) => r.id.equals(other))).write(
+      const TransmittersCompanion(transmitterSerial: Value('076287')),
+    );
+
+    final edit = await h.preview([
+      updateOp('transmitters', first, {'role': 'deco'}),
+    ]);
+    expect(edit.items.single.block, isNull);
+    await h.apply(edit);
+    expect((await h.one('transmitters', first))!['role'], 'deco');
+
+    final third = await created({'transmitter_serial': '555'});
+    final plan = await h.preview([
+      updateOp('transmitters', third, {'transmitter_serial': '0076287'}),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.duplicateRecord);
+  });
+
   test('setup fields apply to every key of the item, listed', () async {
     final first = await created({'transmitter_serial': '111'});
     await created({'dive_computer_id': 'perdix', 'channel_index': 1});

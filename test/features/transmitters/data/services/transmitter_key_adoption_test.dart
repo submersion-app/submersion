@@ -222,6 +222,57 @@ void main() {
       expect((await repo.getById('typed'))!.role, TankRole.sidemountLeft);
     });
 
+    // The diver typed 076287, saw no download match it, and set up the
+    // download's 76287 as well.
+    test('saves either of two items set up with one serial', () async {
+      await insertItem('other');
+      for (final (id, spelling) in [('mine', '0$serial'), ('other', serial)]) {
+        await db
+            .into(db.transmitters)
+            .insert(
+              TransmittersCompanion.insert(
+                id: id,
+                diverId: const Value('d1'),
+                label: id,
+                tankRole: 'backGas',
+                transmitterSerial: Value(spelling),
+                transmitterEquipmentId: Value(id),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+
+      for (final id in ['mine', 'other']) {
+        final key = (await repo.getById(id))!;
+        await repo.update(key.copyWith(role: TankRole.sidemountLeft));
+        expect((await repo.getById(id))!.role, TankRole.sidemountLeft);
+      }
+    });
+
+    test('a setup reaches a key whose serial a placeholder holds', () async {
+      await registerFromDownload();
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: 'typed',
+              diverId: const Value('d1'),
+              label: 'Mine',
+              tankRole: 'backGas',
+              transmitterSerial: const Value('0$serial'),
+              transmitterEquipmentId: const Value('mine'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+
+      await repo.saveSetup('mine', role: TankRole.sidemountLeft, volumeL: 10);
+
+      final typed = (await repo.getById('typed'))!;
+      expect((typed.role, typed.volumeL), (TankRole.sidemountLeft, 10));
+    });
+
     test('refuses a serial the item already has as another key', () async {
       await repo.create(keyOn('mine', id: 'a'));
       await repo.create(keyOn('mine', id: 'b', transmitterSerial: '99001'));

@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart' hide CylinderConfigItem;
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
@@ -227,6 +230,20 @@ void main() {
         });
       }
 
+      test('open screens hear of the adoption', () async {
+        await insertItem('mine', identifier: '76287');
+        final ticks = <void>[];
+        final sub = db
+            .tableUpdates(TableUpdateQuery.onTable(db.equipment))
+            .listen((_) => ticks.add(null));
+        addTearDown(sub.cancel);
+
+        await registeredItem();
+        await pumpEventQueue();
+
+        expect(ticks, isNotEmpty);
+      });
+
       test('the serial number wins over another item\'s Identifier', () async {
         await insertItem('by-identifier', identifier: '76287');
         await insertItem('by-serial', serial: '76287');
@@ -394,6 +411,39 @@ void main() {
         await TransmitterRepository().itemIdForSerial('76287', diverId: 'd1'),
         'mine',
       );
+    });
+
+    test('opens the diver\'s item before it names a cylinder too', () async {
+      await db
+          .update(db.transmitters)
+          .write(const TransmittersCompanion(volumeL: Value(null)));
+
+      expect(
+        await TransmitterRepository().itemIdForSerial('76287', diverId: 'd1'),
+        'mine',
+      );
+    });
+
+    test('puts the item a configuration names on the dives', () async {
+      final placed = transmitterGearSeedId('d1', '76287');
+      final configs = CylinderConfigRepository();
+      final id = await configs.createConfig(diverId: 'd1', name: 'Doubles');
+      await configs.saveItems(id, [
+        CylinderConfigItem(
+          id: '',
+          configId: id,
+          tankRole: TankRole.backGas,
+          transmitterEquipmentId: placed,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      ]);
+      await diveWithSerial('dive1', '76287');
+
+      await TransmitterGearLinker().linkSerials(['76287'], diverId: 'd1');
+
+      final links = await db.select(db.diveEquipment).get();
+      expect([for (final l in links) l.equipmentId], [placed]);
     });
 
     test('puts the item that is set up on the dives', () async {

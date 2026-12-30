@@ -96,7 +96,8 @@ class TransmitterRepository {
   /// key behind it, and marks each configured (issue #3676): role and
   /// cylinder belong to the physical transmitter, not to one key.
   /// [exceptKeyId] is a key the caller has just saved with this setup, so it
-  /// is not written, staged and rescanned a second time.
+  /// is not written, staged and rescanned a second time. No key changes, so
+  /// none is checked: one that shares its serial already is no news here.
   Future<void> saveSetup(
     String equipmentId, {
     required TankRole role,
@@ -110,7 +111,7 @@ class TransmitterRepository {
   }) async {
     for (final key in await getForEquipment(equipmentId)) {
       if (key.id == exceptKeyId) continue;
-      await update(
+      await _update(
         key.withSetup(
           role: role,
           cylinderId: cylinderId,
@@ -120,6 +121,7 @@ class TransmitterRepository {
           presetName: presetName,
           onRentalCylinders: onRentalCylinders,
         ),
+        checkKey: false,
       );
     }
   }
@@ -312,13 +314,15 @@ class TransmitterRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  Future<void> update(Transmitter t) async {
+  Future<void> update(Transmitter t) => _update(t, checkKey: true);
+
+  Future<void> _update(Transmitter t, {required bool checkKey}) async {
     final normalized = _normalized(t);
     // The dives the entry matched before the edit lose its findings (or
     // gain an unknown-transmitter one) when its key changes, so they are
     // rescanned along with the dives it matches now.
     final previous = await getById(normalized.id);
-    await _checkConflicts(normalized, previous: previous);
+    if (checkKey) await _checkConflicts(normalized, previous: previous);
     final now = DateTime.now().millisecondsSinceEpoch;
     await _writeRow(normalized, now);
     SyncEventBus.notifyLocalChange();
@@ -357,8 +361,8 @@ class TransmitterRepository {
         throw TransmitterConflictException(holder);
       }
       if (holder != null) saved = normalized.copyWith(id: holder.id);
-      await _checkConflicts(saved, ignoring: normalized.id);
       replaced = await getById(normalized.id);
+      await _checkConflicts(saved, ignoring: normalized.id, previous: replaced);
       if (holder == null) {
         if (replaced == null) {
           await _insertRow(saved, now);
@@ -415,22 +419,16 @@ class TransmitterRepository {
     ).difference(Transmitter.setUpSerials(entries));
   }
 
-  /// The Transmitter item of the entry whose serial is [serial], if any: the
-  /// one that is set up, when several entries hold it.
+  /// The Transmitter item of the entry whose serial is [serial], if any:
+  /// [Transmitter.forSerial]'s, when several entries hold it.
   Future<String?> itemIdForSerial(String serial, {String? diverId}) async {
     final wanted = normalizeTransmitterSerial(serial);
     if (wanted == null) return null;
-    String? found;
-    for (final t in await getForDiver(diverId)) {
-      final item = t.transmitterEquipmentId;
-      if (item == null ||
-          normalizeTransmitterSerial(t.transmitterSerial) != wanted) {
-        continue;
-      }
-      if (t.isSetUp) return item;
-      found ??= item;
-    }
-    return found;
+    final entries = await getForDiver(diverId);
+    return Transmitter.forSerial(
+      entries.where((t) => t.transmitterEquipmentId != null),
+      wanted,
+    )?.transmitterEquipmentId;
   }
 
   /// How many distinct serials seen on [computerId]'s dives have an entry
@@ -705,9 +703,10 @@ class TransmitterRepository {
 
   /// Throws when another of the diver's keys has [t]'s serial or channel.
   ///
-  /// A serial [previous], the row [t] edits, already shared with a key of the
-  /// same item is no clash: an item can hold 076287 and 76287 from before
-  /// they read as one serial (issue #3367), and must stay editable.
+  /// A serial [previous], the row [t] edits, already shared is no clash: a
+  /// diver can hold 076287 and 76287 from before they read as one serial
+  /// (issue #3367), and both must stay editable. Except with a download's
+  /// placeholder on another item, which [takeOverKey] folds into [t].
   Future<void> _checkConflicts(
     Transmitter t, {
     String? ignoring,
@@ -717,7 +716,6 @@ class TransmitterRepository {
     final serial = normalizeTransmitterSerial(t.transmitterSerial);
     final item = t.transmitterEquipmentId;
     final hadSerial =
-        item != null &&
         normalizeTransmitterSerial(previous?.transmitterSerial) == serial;
     for (final other in siblings) {
       if (other.id == t.id || other.id == ignoring) continue;
@@ -726,7 +724,8 @@ class TransmitterRepository {
       final serialClash =
           serial != null &&
           normalizeTransmitterSerial(other.transmitterSerial) == serial &&
-          !(hadSerial && other.transmitterEquipmentId == item);
+          !(hadSerial &&
+              (other.isConfigured || other.transmitterEquipmentId == item));
       final channelClash =
           t.hasChannel &&
           other.diveComputerId == t.diveComputerId &&

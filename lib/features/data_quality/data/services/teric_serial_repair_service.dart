@@ -456,13 +456,10 @@ class TericSerialRepairService {
           clashes++;
           continue;
         }
-        final holder = entries
-            .where(
-              (e) =>
-                  e.id != entry.id &&
-                  normalizeTransmitterSerial(e.transmitterSerial) == to,
-            )
-            .firstOrNull;
+        final holder = Transmitter.forSerial(
+          entries.where((e) => e.id != entry.id),
+          to,
+        );
         await _moveEntry(entry, holder, diverId, from, to);
         done++;
         plans.addAll(await _followPlans(diverId, from, to));
