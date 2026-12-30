@@ -91,6 +91,7 @@ void main() {
       await tester.pumpWidget(
         testAppRouter(
           router: router,
+          locale: const Locale('en'),
           overrides: [
             rawDataCountProvider(
               computer.id,

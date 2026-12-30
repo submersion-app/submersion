@@ -377,6 +377,7 @@ Widget _buildConfirmStep({
   return _scopeWithOverrides(
     discoveryState: discoveryState,
     child: MaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -398,6 +399,7 @@ Widget _buildDownloadStep({
     downloadState: downloadState,
     extraOverrides: extraOverrides,
     child: MaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -426,6 +428,7 @@ void main() {
       await tester.pumpWidget(
         _scopeWithOverrides(
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: DcAdapterScanStep(adapter: adapter)),
@@ -1107,6 +1110,7 @@ void main() {
         _scopeWithOverrides(
           discoveryState: DiscoveryState(selectedDevice: _testDevice),
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1169,6 +1173,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(

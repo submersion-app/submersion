@@ -231,6 +231,24 @@ void main() {
     expect(gear.brand, 'Shearwater');
   });
 
+  test('the gear item gains the make although the model stays', () async {
+    await saveFromFile();
+    final saved = (await computers.getComputerById('file'))!;
+    await computers.updateComputer(saved.copyWith(model: 'Teric'));
+    final item = saved.equipmentId!;
+    await (db.update(db.equipment)..where((t) => t.id.equals(item))).write(
+      const EquipmentCompanion(brand: Value(null), model: Value('Teric')),
+    );
+
+    await download(adapter(), device());
+
+    final gear = await (db.select(
+      db.equipment,
+    )..where((t) => t.id.equals(item))).getSingle();
+    expect(gear.brand, 'Shearwater');
+    expect(gear.model, 'Teric');
+  });
+
   test('a Bluetooth device saved as another computer stays there', () async {
     await saveFromFile();
     await saveFromFile(id: 'other', name: 'Other');
