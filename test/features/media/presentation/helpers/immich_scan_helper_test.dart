@@ -443,6 +443,26 @@ void main() {
       expect(service.unlinkedAsked.last, {'old'});
     });
 
+    testWidgets("and of a trip's photos the edit puts on a dive", (
+      tester,
+    ) async {
+      final session = openSitting();
+      moveMediaToDiveInSitting(session, {_found('trip', 'x'): 'd1'});
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+      );
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.heldAsked, [
+        ['trip'],
+      ]);
+    });
+
     testWidgets('an asset two accounts see is held once', (tester) async {
       // Partners, or a shared album: both accounts find the same photo.
       final session = openSitting();

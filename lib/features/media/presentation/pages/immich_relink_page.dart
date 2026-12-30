@@ -199,7 +199,7 @@ class _RelinkTile extends ConsumerWidget {
     final number = dive?.diveNumber;
     final where = [
       if (number != null) '#$number',
-      units.formatDateTime(item.takenAt, l10n: l10n),
+      _time(units, item.takenAt),
     ].join(' ');
     final check = _check(l10n, units);
     return CheckboxListTile(
@@ -242,6 +242,10 @@ class _RelinkTile extends ConsumerWidget {
     return name == null || name.isEmpty ? asset.fileName ?? '' : name;
   }
 
+  /// With seconds: they alone may tell two photos apart.
+  static String _time(UnitFormatter units, DateTime time) =>
+      '${units.formatDate(time)} ${units.formatTimeWithSeconds(time)}';
+
   /// What keeps the pair from being certain; null for a certain one.
   String? _check(AppLocalizations l10n, UnitFormatter units) {
     if (relink.certain) return null;
@@ -251,9 +255,7 @@ class _RelinkTile extends ConsumerWidget {
         const Duration(seconds: 1);
     return [
       if (!sameSecond)
-        l10n.media_immichRelink_otherTime(
-          '${units.formatDate(taken)} ${units.formatTimeWithSeconds(taken)}',
-        )
+        l10n.media_immichRelink_otherTime(_time(units, taken))
       else if (relink.match == CaptureMatch.possible)
         l10n.media_immichRelink_timeOnly,
       if (relink.several) l10n.media_immichRelink_several,

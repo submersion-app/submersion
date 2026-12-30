@@ -145,7 +145,11 @@ Future<void> runImmichScanForDivesInSitting<T>(
         dives: dives,
         albumIds: await state.albumIds(),
         includePartners: await state.includePartners(),
-        held: [for (final add in inSitting.added) add.preview],
+        held: [
+          for (final add in inSitting.added) add.preview,
+          // A trip's photos this edit puts on a dive: there after Save.
+          ...inSitting.moved.values,
+        ],
         unlinked: inSitting.unlinked,
       )) {
         final assetId = row.item.remoteAssetId;

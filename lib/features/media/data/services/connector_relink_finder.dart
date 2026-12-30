@@ -37,12 +37,22 @@ class ConnectorRelinkFinder {
     Iterable<MediaItem> held = const [],
     Set<String> unlinked = const {},
   }) async {
-    final attached = await _repository.attachedByDive({
+    final stored = await _repository.attachedByDive({
       for (final (_, match) in matched) ..._divesOf(match),
     });
+    final attached = <String, List<(MediaItem, Capture)>>{};
+    void attach(String diveId, MediaItem item) {
+      if (unlinked.contains(item.id)) return;
+      (attached[diveId] ??= []).add((item, captureOf(item)));
+    }
+
+    for (final MapEntry(key: diveId, value: items) in stored.entries) {
+      for (final item in items) {
+        attach(diveId, item);
+      }
+    }
     for (final item in held) {
-      final diveId = item.diveId;
-      if (diveId != null) (attached[diveId] ??= []).add(item);
+      if (item.diveId case final diveId?) attach(diveId, item);
     }
 
     final fresh = <MatchedAsset>[];
@@ -53,9 +63,9 @@ class ConnectorRelinkFinder {
       final found = <String, _Pair>{};
       var isCopy = false;
       for (final diveId in _divesOf(match)) {
-        for (final item in attached[diveId] ?? const <MediaItem>[]) {
-          if (unlinked.contains(item.id)) continue;
-          final likeness = matchCaptures(capture, captureOf(item));
+        for (final (item, itemCapture)
+            in attached[diveId] ?? const <(MediaItem, Capture)>[]) {
+          final likeness = matchCaptures(capture, itemCapture);
           if (likeness == CaptureMatch.none) continue;
           if (item.sourceType == MediaSourceType.serviceConnector) {
             // The same photo from a partner, or uploaded twice. Only a sure
@@ -106,7 +116,7 @@ class ConnectorRelinkFinder {
         TimestampMatchKind.ambiguous => match.candidateDiveIds,
       };
 
-  static Capture _captureOfAsset(ConnectorAsset asset) => (
+  static Capture _captureOfAsset(ConnectorAsset asset) => Capture(
     isVideo: asset.isVideo,
     // Every matched asset has one: the match is by time.
     takenAt: asset.takenAt!,

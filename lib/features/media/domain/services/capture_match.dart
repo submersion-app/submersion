@@ -2,13 +2,24 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 /// What a picture is known by, whatever holds it (the photo library, a file,
 /// a photo server). [takenAt] is the wall clock stored as UTC.
-typedef Capture = ({
-  bool isVideo,
-  DateTime takenAt,
-  String? fileName,
-  int? width,
-  int? height,
-});
+class Capture {
+  Capture({
+    required this.isVideo,
+    required this.takenAt,
+    required String? fileName,
+    this.width,
+    this.height,
+  }) : name = _baseName(fileName);
+
+  final bool isVideo;
+  final DateTime takenAt;
+
+  /// The file name without its folders, in lower case; null without one.
+  /// Worked out once: a trip's scan compares millions of pairs.
+  final String? name;
+  final int? width;
+  final int? height;
+}
 
 /// How surely two captures are one picture.
 enum CaptureMatch {
@@ -36,8 +47,11 @@ enum CaptureMatch {
 ///   raw file beside its JPEG).
 CaptureMatch matchCaptures(Capture a, Capture b) {
   if (a.isVideo != b.isVideo) return CaptureMatch.none;
-  final nameA = _baseName(a.fileName);
-  final nameB = _baseName(b.fileName);
+  final nameA = a.name;
+  final nameB = b.name;
+  if (nameA != null && nameB != null && nameA != nameB) {
+    return CaptureMatch.none;
+  }
   // Under a second apart: a library keeps whole seconds, a server fractions.
   final sameSecond =
       a.takenAt.difference(b.takenAt).abs() < const Duration(seconds: 1);
@@ -47,12 +61,11 @@ CaptureMatch matchCaptures(Capture a, Capture b) {
         ? CaptureMatch.possible
         : CaptureMatch.none;
   }
-  if (nameA != nameB) return CaptureMatch.none;
   return sameSecond && !sizesDiffer ? CaptureMatch.same : CaptureMatch.possible;
 }
 
 /// [item] as a capture. A row that kept no name is known by its file's.
-Capture captureOf(MediaItem item) => (
+Capture captureOf(MediaItem item) => Capture(
   isVideo: item.isVideo,
   takenAt: item.takenAt,
   fileName: _baseName(item.originalFilename) == null

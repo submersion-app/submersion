@@ -10,7 +10,7 @@ Capture _capture({
   bool isVideo = false,
   int? width,
   int? height,
-}) => (
+}) => Capture(
   isVideo: isVideo,
   takenAt: takenAt ?? _taken,
   fileName: name,

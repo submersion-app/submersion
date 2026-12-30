@@ -95,8 +95,10 @@ class ConnectorLinkRepository {
     final origin = await _sync.getDeviceId();
     final moved = await _db.transaction(() async {
       final moved = <String>{};
+      // Read once: no index finds a row by its asset.
+      final linked = await _linkedAssetIds();
       for (final write in writes) {
-        if (await _isLinked(write.accountId, write.remoteAssetId)) continue;
+        if (linked.contains(write.remoteAssetId)) continue;
         final item = write.item;
         final uploadsAgain = item.remoteThumbUploadedAt == null;
         final written =
@@ -139,6 +141,7 @@ class ConnectorLinkRepository {
           ],
         );
         moved.add(item.id);
+        linked.add(write.remoteAssetId);
       }
       return moved;
     });
@@ -146,17 +149,19 @@ class ConnectorLinkRepository {
     return moved;
   }
 
-  Future<bool> _isLinked(String accountId, String remoteAssetId) async {
+  /// The assets connector rows link, under any account: a shared asset is
+  /// one photo in all of them, as it is to a scan
+  /// (`MediaRepository.getConnectorRemoteAssetIds`).
+  Future<Set<String>> _linkedAssetIds() async {
     final m = _db.media;
-    final row =
+    final rows =
         await (_db.selectOnly(m)
-              ..addColumns([m.id])
+              ..addColumns([m.remoteAssetId])
               ..where(
-                m.connectorAccountId.equals(accountId) &
-                    m.remoteAssetId.equals(remoteAssetId),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-    return row != null;
+                m.sourceType.equals(MediaSourceType.serviceConnector.name) &
+                    m.remoteAssetId.isNotNull(),
+              ))
+            .get();
+    return {for (final row in rows) row.read(m.remoteAssetId)!};
   }
 }

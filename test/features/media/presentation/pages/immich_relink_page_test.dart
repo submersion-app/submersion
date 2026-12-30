@@ -146,7 +146,9 @@ void main() {
     expect(find.text('Check these (1)'), findsOneWidget);
     expect(ticked(tester, 'IMG_1.JPG'), isTrue);
     expect(ticked(tester, 'IMG_3.JPG'), isFalse);
-    expect(find.textContaining('On Immich: '), findsOneWidget);
+    // Both to the second, which may be all that differs.
+    expect(find.textContaining(':30:03'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'On Immich: .*:30:03')), findsOneWidget);
     expect(find.textContaining('#1482'), findsNWidgets(3));
 
     await tester.tap(find.text('Relink 2'));

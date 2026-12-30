@@ -177,7 +177,7 @@ class LinkedGalleryAssets {
 
   /// The library dates an asset on this device's clock; rows keep the wall
   /// clock as UTC.
-  static Capture _captureOfAsset(AssetInfo asset) => (
+  static Capture _captureOfAsset(AssetInfo asset) => Capture(
     isVideo: asset.isVideo,
     takenAt: asWallClockUtc(asset.createDateTime),
     fileName: asset.filename,

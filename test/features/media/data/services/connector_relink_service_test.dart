@@ -217,6 +217,25 @@ void main() {
     );
   });
 
+  test('nor to one when another account links it already', () async {
+    final item = await gallery('m1');
+    await media.createMedia(
+      MediaItem(
+        id: 'm2',
+        diveId: 'd1',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.serviceConnector,
+        connectorAccountId: 'immich2',
+        remoteAssetId: 'a1',
+        takenAt: taken,
+        createdAt: taken,
+        updatedAt: taken,
+      ),
+    );
+
+    expect(await service().apply([relink(item, 'a1')], account: account), 0);
+  });
+
   test('its suggestion for another dive goes', () async {
     final item = await gallery('m1');
     await media.createPendingSuggestion(
