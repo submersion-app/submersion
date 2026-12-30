@@ -116,12 +116,111 @@ void main() {
             routeWithoutSegment(e, 'c', order).segment('d').startsAt;
         expect(start(entry()), 'T1');
         expect(start(entry(next: 'T2')), 'T2');
-        expect(start(entry(tBetween: true)), isNull);
+        // A T between them is at T1 now, and the next one starts there.
+        expect(start(entry(tBetween: true)), 'T3');
+        expect(start(entry(next: 'T2', tBetween: true)), 'T2');
         // Nothing after it to hand anything to.
         expect(
           routeWithoutSegment(entry(next: 'T2'), 'd', order).segments.keys,
           ['c'],
         );
+      });
+    });
+
+    group('a T after a deleted segment that started at a T', () {
+      test('is reached there, not at the end of the passage before', () {
+        final entry = RouteEntry(
+          junctions: [_t('a', 'T1'), _t('c', 'T2'), _t('c', 'T3')],
+          segments: const {
+            'a': SegmentRoute(againstMetersPerMinute: 5),
+            'b': SegmentRoute(againstMetersPerMinute: 0),
+            'c': SegmentRoute(startsAt: 'T1', againstMetersPerMinute: 2),
+          },
+        );
+        final without = routeWithoutSegment(entry, 'c', order);
+        const left = ['a', 'b', 'd'];
+        expect(_rows(without, left), ['a', 'T1', 'T2', 'T3', 'b', 'd']);
+        expect(without.segment('d').startsAt, 'T3');
+        // What they took over is theirs still.
+        final r = resolveRouteEntry(without, left);
+        expect(r['b']!.againstMetersPerMinute, 0);
+        expect(r['d']!.againstMetersPerMinute, 2);
+      });
+
+      test('goes when it only closed the loop the segment swam', () {
+        final entry = RouteEntry(
+          junctions: [_t('a', 'T1'), _t('b', 'T2'), _t('c', 'T2')],
+          segments: const {'c': SegmentRoute(startsAt: 'T1')},
+        );
+        final without = routeWithoutSegment(entry, 'c', order);
+        expect(_rows(without, const ['a', 'b', 'd']), [
+          'a',
+          'T1',
+          'b',
+          'T2',
+          'd',
+        ]);
+        expect(without.segment('d').startsAt, 'T2');
+      });
+
+      test('goes too when the segment carried on from another T', () {
+        // From T1 by b to T2, and by c round to T1 again.
+        final entry = RouteEntry(
+          junctions: [_t('a', 'T1'), _t('b', 'T2'), _t('c', 'T1')],
+        );
+        final without = routeWithoutSegment(entry, 'c', order);
+        expect(_rows(without, const ['a', 'b', 'd']), [
+          'a',
+          'T1',
+          'b',
+          'T2',
+          'd',
+        ]);
+        expect(without.segment('d').startsAt, 'T1');
+      });
+
+      test('stays when the segment before leads to it as well', () {
+        final entry = RouteEntry(junctions: [_t('a', 'T1'), _t('c', 'T1')]);
+        final without = routeWithoutSegment(entry, 'c', order);
+        expect(_rows(without, const ['a', 'b', 'd']), [
+          'a',
+          'T1',
+          'b',
+          'T1',
+          'd',
+        ]);
+        expect(without.segment('d').startsAt, isNull);
+      });
+
+      test('takes a second name of the same place along', () {
+        final entry = RouteEntry(
+          junctions: [
+            _t('a', 'T1'),
+            _t('b', 'T2'),
+            _t('c', 'T1'),
+            _t('c', 'T3'),
+          ],
+        );
+        final without = routeWithoutSegment(entry, 'c', order);
+        expect(_rows(without, const ['a', 'b', 'd']), [
+          'a',
+          'T1',
+          'T3',
+          'b',
+          'T2',
+          'd',
+        ]);
+        expect(without.segment('d').startsAt, 'T3');
+      });
+
+      test('stays where it is when that T was never reached', () {
+        final entry = RouteEntry(
+          junctions: [_t('c', 'T2')],
+          segments: const {'c': SegmentRoute(startsAt: 'T9')},
+        );
+        final without = routeWithoutSegment(entry, 'c', order);
+        expect(_rows(without, const ['a', 'b', 'd']), ['a', 'b', 'T2', 'd']);
+        expect(without.segment('d').startsAt, isNull);
       });
     });
 

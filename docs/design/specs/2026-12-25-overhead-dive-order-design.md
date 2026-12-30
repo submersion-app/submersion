@@ -51,8 +51,10 @@ again; until then the way back leads through all of it.
   over follows its new place.
 - A segment that starts at a T stays after that T. A move that would change this
   is refused, with the reason.
-- Deleting a segment leaves the T after it, reached that much earlier. With no
-  segment left before it, the T is at the entrance.
+- Deleting a segment leaves the T after it, reached that much earlier: where the
+  deleted segment started, also when that was a T further back. With no segment
+  left before it, the T is at the entrance. A T that only closed a loop goes with
+  the passage that closed it, and the next segment starts at that T.
 - Deleting a T asks first when segments start at it; they carry on from the last
   point then.
 - Renaming a T renames its later rows and the segments that start at it.
@@ -62,17 +64,24 @@ again; until then the way back leads through all of it.
 
 `RouteEntry` in `PlanOverhead.entry` holds the Ts (`RouteJunction`: id, the
 segment it follows, name) and what each segment carries (`SegmentRoute`:
-heading, current against the team in m/min, start). `compileRouteEntry` turns it
-into the markers `OverheadRoute.build` already reads, so the calculator, the
-sketch, the schedule and the slate stay as they are. `resolveRouteEntry` fills
-in what a segment takes over; the list, the editor and the compiler share it.
+heading, or that it is not known, current against the team in m/min, start).
+`compileRouteEntry` turns it into the markers `OverheadRoute.build` already
+reads, so the calculator, the sketch, the schedule and the slate stay as they
+are. `resolveRouteEntry` fills in what a segment takes over; the list, the editor
+and the compiler share it.
 
 ## Storage and older plans
 
 Still `dive_plans.overhead_json`, with no schema change. The entry is stored
 under `route`. Beside it `markers` and `entrance` are written in the older form,
-derived from the entry, so a device not updated yet plans the same passages.
+derived from the entry, so a device not updated yet plans the same swim in.
 This build never reads them when there is a `route`.
+
+The ways back can differ there. An older build retraces the last way to a T and
+exits by the shortest time; this one takes the least gas for both. The older form
+names only the T, not the way to it, so such a plan shows another run time and
+gas need until the device is updated. The retraced way is one of those this build
+chooses from, so it never needs less gas for the swim.
 
 A plan or plan file without `route` is migrated when it is read
 (`withRouteEntry`):
@@ -84,6 +93,7 @@ A plan or plan file without `route` is migrated when it is read
 | A passage without a current, on a plan that has one | "No current" |
 | Junction | T reached |
 | Bend | Nothing of its own: the segments after it have the new heading |
+| Bend without a heading | "Not known" on the segment after it, so it does not take over the heading before the bend |
 | "Back to T1" | "Starts at T1" on the segment after it |
 | A last "Back to" with no segment after it | Dropped: the exit swims that way itself |
 
@@ -94,7 +104,7 @@ build that saves the plan drops `route`; its markers are migrated again.
 
 | # | Question | Chosen | Rejected | Why |
 | --- | --- | --- | --- | --- |
-| 1 | Storage | A new key in the same JSON, with the older form beside it | A schema change; replacing the markers | Older builds in a sync go on planning the same dive, and no column is added. |
+| 1 | Storage | A new key in the same JSON, with the older form beside it | A schema change; replacing the markers | Older builds in a sync go on planning the dive, with their own way back, and no column is added. |
 | 2 | Engine | Compile the entry into the existing markers | Rewrite the route builder | The builder and what reads it are well tested; only the input changes. |
 | 3 | Which way back | Least gas | Shortest time (D17); the same way in | Gas is what runs out. At one depth both are the same. |
 | 4 | Sign rule for older plans | Which passages led out is still decided by time | Decide it by gas | The stored sign was read that way; deciding anew would turn currents round in old plans. |

@@ -98,6 +98,11 @@ class RoutePassage {
   /// flows out is with the team the way it was swum.
   final bool swumOut;
 
+  /// Seconds into the way in when the team first reached its end. A passage
+  /// with nothing swum in it is passed at once, so no piece of the way in
+  /// tells.
+  final int doneSeconds;
+
   const RoutePassage({
     required this.index,
     required this.fromNode,
@@ -105,6 +110,7 @@ class RoutePassage {
     required this.legs,
     required this.info,
     this.swumOut = false,
+    this.doneSeconds = 0,
   });
 
   int get forwardSeconds => legs.fold(0, (sum, l) => sum + l.durationSeconds);
@@ -464,10 +470,8 @@ class OverheadRoute {
 
     // Passages swum end to end by then: only those lead anywhere.
     final complete = <int>{
-      for (final p in wayIn)
-        if (p.endSeconds <= clamped &&
-            p.stepOffsetSeconds + p.leg.durationSeconds >= p.stepTotalSeconds)
-          p.step.passage.index,
+      for (final p in passages)
+        if (p.doneSeconds <= clamped) p.index,
     };
     Map<String, WayOut> search() => _waysOut([
       for (final p in passages)
@@ -615,6 +619,7 @@ class OverheadRoute {
         // the team never is.
         info: currentLegs.isEmpty ? PassageInfo.empty : currentInfo,
         swumOut: passageLeadsOut(passages, pace, from: currentFrom, to: toNode),
+        doneSeconds: clock,
       );
       passages.add(passage);
       // The pieces swum in it so far get their passage now.
@@ -644,14 +649,16 @@ class OverheadRoute {
       info: PassageInfo.empty,
     );
 
-    // A T before every segment is at the entrance.
+    // A T before every segment is at the entrance, and so are the others
+    // there: a start at one of them is no swim.
     for (final marker
         in markersAfter[RouteJunction.atStart] ?? const <RouteMarker>[]) {
-      if (marker.kind != RouteMarkerKind.junction) {
+      if (marker.kind == RouteMarkerKind.junction) {
+        closePassage(marker.label);
+      } else if (!passages.any((p) => p.toNode == marker.label)) {
         ignored.add(marker);
         continue;
       }
-      closePassage(marker.label);
       currentFrom = marker.label;
       currentInfo = marker.next;
     }

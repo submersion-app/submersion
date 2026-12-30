@@ -187,7 +187,9 @@ class _OverheadSegmentFieldsState extends State<OverheadSegmentFields> {
             labelText: l10n.plannerOverhead_heading,
             suffixText: '°',
             helperText: switch (takenOver.headingDeg) {
-              final heading? when widget.route.headingDeg == null =>
+              final heading?
+                  when widget.route.headingDeg == null &&
+                      !widget.route.headingUnknown =>
                 l10n.plannerOverhead_headingAsBefore(
                   widget.units.heading(heading),
                 ),

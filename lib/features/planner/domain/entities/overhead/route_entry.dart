@@ -6,6 +6,11 @@ class SegmentRoute extends Equatable {
   /// Degrees from north, 0 to 360, the direction the segment is swum in.
   final double? headingDeg;
 
+  /// Whether the team turns where the segment starts without the diver
+  /// knowing which way: a bend of a plan stored before issue #6156 can have no
+  /// heading. Without this an empty [headingDeg] takes over the one before.
+  final bool headingUnknown;
+
   /// The current in metres per minute along the direction the segment is
   /// swum: positive against the team, negative with it, 0 for none. Null
   /// takes over the current before it (see `resolveRouteEntry`).
@@ -17,6 +22,7 @@ class SegmentRoute extends Equatable {
 
   const SegmentRoute({
     this.headingDeg,
+    this.headingUnknown = false,
     this.againstMetersPerMinute,
     this.startsAt,
   });
@@ -27,6 +33,7 @@ class SegmentRoute extends Equatable {
 
   SegmentRoute copyWith({
     double? headingDeg,
+    bool? headingUnknown,
     bool clearHeading = false,
     double? againstMetersPerMinute,
     bool clearCurrent = false,
@@ -34,6 +41,10 @@ class SegmentRoute extends Equatable {
     bool clearStartsAt = false,
   }) => SegmentRoute(
     headingDeg: clearHeading ? null : (headingDeg ?? this.headingDeg),
+    // A heading entered or cleared settles it.
+    headingUnknown:
+        headingUnknown ??
+        (!clearHeading && headingDeg == null && this.headingUnknown),
     againstMetersPerMinute: clearCurrent
         ? null
         : (againstMetersPerMinute ?? this.againstMetersPerMinute),
@@ -42,6 +53,7 @@ class SegmentRoute extends Equatable {
 
   Map<String, Object?> toJson() => {
     if (headingDeg != null) 'heading': headingDeg,
+    if (headingUnknown) 'headingUnknown': true,
     if (againstMetersPerMinute != null) 'against': againstMetersPerMinute,
     if (startsAt != null) 'startsAt': startsAt,
   };
@@ -51,10 +63,12 @@ class SegmentRoute extends Equatable {
     final heading = json['heading'];
     final against = json['against'];
     final startsAt = json['startsAt'];
+    final headingDeg = heading is num && heading.isFinite
+        ? heading.toDouble() % 360
+        : null;
     return SegmentRoute(
-      headingDeg: heading is num && heading.isFinite
-          ? heading.toDouble() % 360
-          : null,
+      headingDeg: headingDeg,
+      headingUnknown: headingDeg == null && json['headingUnknown'] == true,
       againstMetersPerMinute: against is num && against.isFinite
           ? against.toDouble()
           : null,
@@ -65,7 +79,12 @@ class SegmentRoute extends Equatable {
   }
 
   @override
-  List<Object?> get props => [headingDeg, againstMetersPerMinute, startsAt];
+  List<Object?> get props => [
+    headingDeg,
+    headingUnknown,
+    againstMetersPerMinute,
+    startsAt,
+  ];
 }
 
 /// Whether [label] can name a T: not blank, and without the NUL character

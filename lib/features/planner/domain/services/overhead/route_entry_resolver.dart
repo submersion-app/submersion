@@ -56,7 +56,9 @@ Map<String, ResolvedSegmentRoute> resolveRouteEntry(
         final start = own.startsAt;
         if (start != null && onReaching.containsKey(start)) junction = start;
         final inherited = junction == null ? against : onReaching[junction];
-        heading = own.headingDeg ?? (junction == null ? heading : null);
+        heading = own.headingUnknown
+            ? null
+            : own.headingDeg ?? (junction == null ? heading : null);
         against = own.againstMetersPerMinute ?? inherited;
         result[segmentId] = ResolvedSegmentRoute(
           headingDeg: heading,
@@ -77,7 +79,8 @@ Map<String, ResolvedSegmentRoute> resolveRouteEntry(
 /// [entry] without the segment [id] of [segmentOrder], for the diver who
 /// deletes it. What later segments took over from it stays with them: the
 /// first that would now read another heading or current gets the old one as
-/// its own, and the next segment starts at the T the deleted one started at.
+/// its own, and the next segment starts where it would have without the
+/// deleted one (see [_withoutPassage]).
 RouteEntry routeWithoutSegment(
   RouteEntry entry,
   String id,
@@ -88,27 +91,13 @@ RouteEntry routeWithoutSegment(
     for (final s in segmentOrder)
       if (s != id) s,
   ];
-  var result = entry.withoutSegment(id, segmentOrder);
-
-  final start = entry.segment(id).startsAt;
-  final rows = entry.rows(segmentOrder);
-  final at = rows.indexWhere((r) => r is SegmentRow && r.segmentId == id);
-  if (start != null && at >= 0 && at + 1 < rows.length) {
-    // Past a T the next segment starts there already.
-    if (rows[at + 1] case SegmentRow(
-      :final segmentId,
-    ) when result.segment(segmentId).startsAt == null) {
-      result = result.withSegment(
-        segmentId,
-        result.segment(segmentId).copyWith(startsAt: start),
-      );
-    }
-  }
+  var result = _withoutPassage(entry, id, segmentOrder);
 
   for (final segmentId in order) {
     final was = before[segmentId]!;
     final own = result.segment(segmentId);
     final now = resolveRouteEntry(result, order)[segmentId]!;
+    final turned = own.headingDeg == null && now.headingDeg != was.headingDeg;
     result = result.withSegment(
       segmentId,
       own.copyWith(
@@ -119,13 +108,73 @@ RouteEntry routeWithoutSegment(
                     (was.againstMetersPerMinute ?? 0)
             ? was.againstMetersPerMinute ?? 0
             : null,
-        headingDeg: own.headingDeg == null && now.headingDeg != was.headingDeg
-            ? was.headingDeg
-            : null,
+        headingDeg: turned ? was.headingDeg : null,
+        headingUnknown: turned && was.headingDeg == null ? true : null,
       ),
     );
   }
   return result;
+}
+
+/// [entry] without the segment [id], the route after it joined on again.
+///
+/// The Ts after a segment say where it led. Without it a new T is where the
+/// segment started, and one that only closed a loop goes with the passage that
+/// closed it: left behind, it would join two places the team swam between. The
+/// next segment starts where it did, at the last of these.
+RouteEntry _withoutPassage(
+  RouteEntry entry,
+  String id,
+  List<String> segmentOrder,
+) {
+  final result = entry.withoutSegment(id, segmentOrder);
+  final rows = entry.rows(segmentOrder);
+  final at = rows.indexWhere((r) => r is SegmentRow && r.segmentId == id);
+  if (at < 0) return result;
+  final earlier = rows.sublist(0, at);
+  final ended = [
+    ...rows.skip(at + 1).takeWhile((r) => r is JunctionRow).cast<JunctionRow>(),
+  ];
+  final later = rows.sublist(at + 1 + ended.length);
+  int rowOf(String label) =>
+      earlier.indexWhere((r) => r is JunctionRow && r.junction.label == label);
+
+  final start = entry.segment(id).startsAt;
+  final startRow = start == null ? -1 : rowOf(start);
+  // It carried on in the passage of the segment before, which still leads to
+  // the Ts after it.
+  if (startRow < 0 && ended.isNotEmpty && earlier.lastOrNull is SegmentRow) {
+    return result;
+  }
+
+  // The row the team stands at, and the new Ts that belong right after it.
+  var place = startRow < 0 ? earlier.length - 1 : startRow;
+  final placed = <int, List<JunctionRow>>{};
+  for (final t in ended) {
+    final known = rowOf(t.junction.label);
+    if (known < 0) {
+      placed.putIfAbsent(place, () => []).add(t);
+    } else {
+      place = known;
+    }
+  }
+  final joined = result.withRows([
+    ...?placed[-1],
+    for (final (i, row) in earlier.indexed) ...[row, ...?placed[i]],
+    ...later,
+  ]);
+  final next = later.firstOrNull;
+  if (next is! SegmentRow || joined.segment(next.segmentId).startsAt != null) {
+    return joined;
+  }
+  // At the last row the next segment is there without saying so.
+  final from = start == null && place == earlier.length - 1
+      ? null
+      : ended.lastOrNull?.junction.label ?? start;
+  return joined.withSegment(
+    next.segmentId,
+    joined.segment(next.segmentId).copyWith(startsAt: from),
+  );
 }
 
 /// [entry] as the markers the route is built from: a T is a junction, a
@@ -140,10 +189,11 @@ RouteEntry routeWithoutSegment(
   List<String> segmentOrder,
 ) {
   final resolved = resolveRouteEntry(entry, segmentOrder);
-  PassageInfo infoOf(String id) => PassageInfo(
+  PassageInfo infoOf(String id, {bool headingUnknown = false}) => PassageInfo(
     headingDeg: resolved[id]!.headingDeg,
     currentMetersPerMinute: resolved[id]!.againstMetersPerMinute,
     asSwum: true,
+    headingUnknown: headingUnknown,
   );
   final markers = <RouteMarker>[];
   var entrance = PassageInfo.empty;
@@ -193,14 +243,18 @@ RouteEntry routeWithoutSegment(
         } else if (reached.isEmpty) {
           if (before == null) {
             entrance = info;
-          } else if (before != info) {
+          } else if (before != info ||
+              entry.segment(segmentId).headingUnknown) {
             markers.add(
               RouteMarker(
                 id: 'bend-$segmentId',
                 afterSegmentId: after,
                 kind: RouteMarkerKind.bend,
                 label: '',
-                next: info,
+                next: infoOf(
+                  segmentId,
+                  headingUnknown: entry.segment(segmentId).headingUnknown,
+                ),
               ),
             );
           }

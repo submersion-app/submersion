@@ -142,8 +142,11 @@ extension OverheadRouteTimes on OverheadRoute {
   static bool _currentOnly(PassageStep here, PassageStep next) {
     final a = here.passage.info;
     final b = next.passage.info;
+    // The passage that starts at the bend, whichever way the team passes it.
+    final after = here.passage.fromNode == here.endNode ? a : b;
     return here.endNode.startsWith(overheadBendNodePrefix) &&
         a.asSwum &&
+        !after.headingUnknown &&
         a.headingDeg == b.headingDeg;
   }
 }

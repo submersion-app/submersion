@@ -2,6 +2,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_result.dar
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/services/overhead/route_entry_resolver.dart';
 
 /// Where an overhead plan's generated returns sit in the profile (issue
@@ -11,7 +12,8 @@ extension OverheadReturnsInProfile on DivePlanState {
   /// between the diver's segments: then the chart's time no longer matches
   /// [segments], and its waypoints are edited in the segment list only. A
   /// segment that starts at a T not reached before it has no return, nor has
-  /// one that starts where the team already is.
+  /// one that starts where the team already is, as the first segment always
+  /// does.
   bool get overheadReturnsInProfile {
     final o = overhead;
     if (o == null || !o.enabled || mode != PlanMode.oc || mission != null) {
@@ -24,7 +26,10 @@ extension OverheadReturnsInProfile on DivePlanState {
         case RouteMarkerKind.junction:
           reached.add(m.label);
         case RouteMarkerKind.turnBack:
-          if (reached.contains(m.label)) return true;
+          if (m.afterSegmentId != RouteJunction.atStart &&
+              reached.contains(m.label)) {
+            return true;
+          }
         case RouteMarkerKind.bend:
       }
     }

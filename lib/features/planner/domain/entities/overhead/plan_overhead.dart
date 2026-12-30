@@ -107,10 +107,16 @@ class PassageInfo extends Equatable {
   /// Never stored: only markers from before that change are.
   final bool asSwum;
 
+  /// Whether the team turns into the passage without knowing its heading (see
+  /// [SegmentRoute.headingUnknown]), so the bend it starts at is a turn also
+  /// where the passage before has no heading either. Never stored.
+  final bool headingUnknown;
+
   const PassageInfo({
     this.headingDeg,
     this.currentMetersPerMinute,
     this.asSwum = false,
+    this.headingUnknown = false,
   });
 
   static const empty = PassageInfo();
@@ -128,6 +134,7 @@ class PassageInfo extends Equatable {
         ? null
         : (currentMetersPerMinute ?? this.currentMetersPerMinute),
     asSwum: asSwum,
+    headingUnknown: headingUnknown,
   );
 
   Map<String, Object?> toJson() => {
@@ -150,7 +157,12 @@ class PassageInfo extends Equatable {
   }
 
   @override
-  List<Object?> get props => [headingDeg, currentMetersPerMinute, asSwum];
+  List<Object?> get props => [
+    headingDeg,
+    currentMetersPerMinute,
+    asSwum,
+    headingUnknown,
+  ];
 }
 
 /// What a route marker says about the place the team has reached.

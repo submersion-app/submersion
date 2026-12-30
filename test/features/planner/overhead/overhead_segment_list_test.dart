@@ -244,6 +244,48 @@ void main() {
     expect(entryOf(container).segment('up'), SegmentRoute.empty);
   });
 
+  testWidgets('a heading not known since a bend is not said to be as before', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester);
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead(
+          (o) => o.copyWith(
+            entry: const RouteEntry(
+              segments: {
+                'descent': SegmentRoute(headingDeg: 90),
+                'passage': SegmentRoute(headingUnknown: true),
+              },
+            ),
+          ),
+        );
+    await tester.pumpAndSettle();
+    Future<void> edit(int segment) async {
+      final button = find.byTooltip('Edit segment').at(segment);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    await edit(1);
+    expect(find.textContaining('as before'), findsNothing);
+    // Saved untouched, it is still not known; a heading settles it.
+    await save(tester);
+    expect(
+      entryOf(container).segment('passage'),
+      const SegmentRoute(headingUnknown: true),
+    );
+    await edit(1);
+    await tester.enterText(field('overheadHeading'), '45');
+    await tester.pump();
+    await save(tester);
+    expect(
+      entryOf(container).segment('passage'),
+      const SegmentRoute(headingDeg: 45),
+    );
+  });
+
   testWidgets('a heading past the compass is refused', (tester) async {
     await _sidePassage(tester);
     await openNew(tester);

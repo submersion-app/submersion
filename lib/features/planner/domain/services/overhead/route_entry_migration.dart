@@ -27,10 +27,11 @@ bool _swumOut(OverheadRoute route, String id) {
 /// Settings stored before it hold markers between the segments, whose heading
 /// and current belong to the passage after them. Each segment takes the
 /// heading of its passage; the first of a passage takes its current, turned
-/// from "flows out" into "against" or "with" the way it was swum; a "back to"
-/// becomes the start of the segment after it. One with no segment after it is
-/// dropped: the exit swims that way back itself. Settings that already hold a
-/// [RouteEntry] are left as they are.
+/// from "flows out" into "against" or "with" the way it was swum; a bend
+/// without a heading leaves the heading of the segment after it unknown; a
+/// "back to" becomes the start of the segment after it. One with no segment
+/// after it is dropped: the exit swims that way back itself. Settings that
+/// already hold a [RouteEntry] are left as they are.
 ///
 /// The result depends on the stored plan alone, so two devices that migrate
 /// it agree.
@@ -43,12 +44,14 @@ DivePlan withRouteEntry(DivePlan plan) {
   final segments = <String, SegmentRoute>{};
   var info = overhead.entrancePassage;
   var firstOfPassage = true;
+  var headingUnknown = false;
   String? startsAt;
   final reached = <String>{};
   for (final segment in route.userSegments) {
     final flowsOut = info.currentMetersPerMinute ?? 0;
     final entered = SegmentRoute(
       headingDeg: info.headingDeg,
+      headingUnknown: headingUnknown,
       // On a plan with a current, a passage without one had none.
       againstMetersPerMinute: hasCurrent && firstOfPassage
           ? (flowsOut != 0 && _swumOut(route, segment.id)
@@ -59,6 +62,7 @@ DivePlan withRouteEntry(DivePlan plan) {
     );
     if (!entered.isEmpty) segments[segment.id] = entered;
     firstOfPassage = false;
+    headingUnknown = false;
     startsAt = null;
     for (final m in overhead.markers) {
       if (m.afterSegmentId != segment.id) continue;
@@ -70,6 +74,8 @@ DivePlan withRouteEntry(DivePlan plan) {
       }
       info = m.next;
       firstOfPassage = true;
+      headingUnknown =
+          m.kind == RouteMarkerKind.bend && m.next.headingDeg == null;
       switch (m.kind) {
         case RouteMarkerKind.junction:
           reached.add(m.label);
@@ -93,8 +99,13 @@ DivePlan withRouteEntry(DivePlan plan) {
 
 /// The overhead settings of [plan] as stored and written to a file: the route
 /// entry, and beside it the markers it stands for in the form older builds
-/// read, so a device not updated yet still plans the same passages. Such a
+/// read, so a device not updated yet still plans what the diver swims. Such a
 /// build drops the entry when it saves, and its markers are migrated again.
+///
+/// The ways back it computes itself, and can come out with another run time
+/// and gas need: it retraces the last way to a T and exits by the shortest
+/// time, while this build takes the least gas for both. The older form names
+/// only the T, not the way to it, so the two cannot be made to agree.
 PlanOverhead? overheadForStorage(DivePlan plan) {
   final overhead = plan.overhead;
   final entry = overhead?.entry;
