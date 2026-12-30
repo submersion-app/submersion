@@ -139,7 +139,8 @@ typedef DiveNeighbors = ({String? previousId, String? nextId});
 ///
 /// Sorted by date or dive number they always run from the oldest dive to the
 /// newest, so left is older and right is newer whichever way the list is
-/// sorted (issue #6321). Any other sort has no older or newer end, and the
+/// sorted (issue #6321). By date in both cases: numbers can be missing or out
+/// of step with the dates. Any other sort has no older or newer end, and the
 /// ids follow the list.
 ///
 /// Also self-invalidates on the dives tick. Nothing in the app invalidated this
@@ -168,16 +169,16 @@ final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
   final byAge =
       sort.field == DiveSortField.date ||
       sort.field == DiveSortField.diveNumber;
-  final ids = await repository.getOrderedDiveIds(
+  return repository.getOrderedDiveIds(
     diverId: diverId,
     filter: filter,
     sort: byAge
-        ? SortState(field: sort.field, direction: SortDirection.descending)
+        ? const SortState(
+            field: DiveSortField.date,
+            direction: SortDirection.ascending,
+          )
         : sort,
   );
-  // Always the descending order turned round, never the ascending one: dives
-  // that tie (several without a number) come newest first in both.
-  return byAge ? ids.reversed.toList() : ids;
 });
 
 /// The dive ids to either side of [diveId] in [orderedDiveIdsProvider]'s order.
