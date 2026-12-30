@@ -598,7 +598,9 @@ class TericSerialRepairService {
     return _db.select(tanks).join([
       innerJoin(dives, dives.id.equalsExp(tanks.diveId)),
     ])..where(
-      tanks.transmitterSerial.trim().equals(from) &
+      CustomExpression<String>(
+            canonicalTransmitterSerialSql('dive_tanks.transmitter_serial'),
+          ).equals(from) &
           (copies ? copied : copied.not()) &
           (diverId == null
               ? dives.diverId.isNull()

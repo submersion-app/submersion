@@ -785,6 +785,34 @@ void main() {
     expect(await serialsOf('plan'), {'pt': right});
   });
 
+  test('a plan and an entry that hold the reversed serial with a leading zero '
+      'move together (#3367)', () async {
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'plan',
+            diverId: const Value('me'),
+            diveDateTime: 4000,
+            isPlanned: const Value(true),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await insertTank('pt', 'plan', serial: '0$wrong', computerId: null);
+    await insertEntry(
+      'entry-old',
+      serial: '0$wrong',
+      label: 'Swift GPS',
+      configured: true,
+    );
+
+    await service.repairAll();
+
+    expect((await entries()).single.transmitterSerial, right);
+    expect(await serialsOf('plan'), {'pt': right});
+  });
+
   test('a draft adopted from a plan is no download reading the reversed '
       'serial either: the entry moves and the draft follows', () async {
     await db

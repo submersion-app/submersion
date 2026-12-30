@@ -35,6 +35,7 @@ import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/data/services/transmitter_key_adoption.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/diver_gas_switch_writer.dart';
@@ -643,23 +644,28 @@ class QualityRepairExecutor {
 
   /// The diver's registry entry for [serial], now with [role] (the one the
   /// repair gave the tank): an existing one is updated, otherwise one is
-  /// created. Null when the registry refuses it (a conflicting entry).
+  /// created. Of two spellings of one serial, the entry that is set up is
+  /// the diver's, and a download's placeholder gives way to it (issue #3367).
+  /// Null when the registry refuses it (a conflicting entry).
   Future<Transmitter?> _registerRole(
     String serial,
     String? label,
     String? diverId,
     TankRole role,
   ) async {
-    final existing = (await _transmitters.getForDiver(diverId))
-        .where((t) => normalizeTransmitterSerial(t.transmitterSerial) == serial)
-        .firstOrNull;
+    final matches = (await _transmitters.getForDiver(
+      diverId,
+    )).where((t) => normalizeTransmitterSerial(t.transmitterSerial) == serial);
+    final existing =
+        matches.where((t) => t.isSetUp).firstOrNull ?? matches.firstOrNull;
     try {
       if (existing != null) {
-        final updated = existing.copyWith(role: role);
-        if (existing.role != role) {
-          await _transmitters.update(updated);
-        }
-        return updated;
+        if (existing.role == role) return existing;
+        return await saveTransmitterKey(
+          existing.copyWith(role: role),
+          isNew: false,
+          repository: _transmitters,
+        );
       }
       final now = DateTime.now();
       return await _transmitters.create(

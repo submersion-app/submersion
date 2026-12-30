@@ -314,11 +314,11 @@ class TransmitterRepository {
 
   Future<void> update(Transmitter t) async {
     final normalized = _normalized(t);
-    await _checkConflicts(normalized);
     // The dives the entry matched before the edit lose its findings (or
     // gain an unknown-transmitter one) when its key changes, so they are
     // rescanned along with the dives it matches now.
     final previous = await getById(normalized.id);
+    await _checkConflicts(normalized, previous: previous);
     final now = DateTime.now().millisecondsSinceEpoch;
     await _writeRow(normalized, now);
     SyncEventBus.notifyLocalChange();
@@ -703,16 +703,30 @@ class TransmitterRepository {
     await _syncRepository.logDeletion(entityType: _entity, recordId: id);
   }
 
-  Future<void> _checkConflicts(Transmitter t, {String? ignoring}) async {
+  /// Throws when another of the diver's keys has [t]'s serial or channel.
+  ///
+  /// A serial [previous], the row [t] edits, already shared with a key of the
+  /// same item is no clash: an item can hold 076287 and 76287 from before
+  /// they read as one serial (issue #3367), and must stay editable.
+  Future<void> _checkConflicts(
+    Transmitter t, {
+    String? ignoring,
+    Transmitter? previous,
+  }) async {
     final siblings = await getForDiver(t.diverId);
     final serial = normalizeTransmitterSerial(t.transmitterSerial);
+    final item = t.transmitterEquipmentId;
+    final hadSerial =
+        item != null &&
+        normalizeTransmitterSerial(previous?.transmitterSerial) == serial;
     for (final other in siblings) {
       if (other.id == t.id || other.id == ignoring) continue;
       // The sibling may have been stored raw by a sync payload, so compare
       // canonical forms rather than trusting write-time normalization.
       final serialClash =
           serial != null &&
-          normalizeTransmitterSerial(other.transmitterSerial) == serial;
+          normalizeTransmitterSerial(other.transmitterSerial) == serial &&
+          !(hadSerial && other.transmitterEquipmentId == item);
       final channelClash =
           t.hasChannel &&
           other.diveComputerId == t.diveComputerId &&

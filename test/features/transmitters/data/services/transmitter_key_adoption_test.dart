@@ -194,6 +194,46 @@ void main() {
     });
   });
 
+  group('two keys of one item', () {
+    // The item had the serial number, and its key the label's leading zero,
+    // when a download registered the number as a second key (#3367).
+    test('saves a key beside another spelling of its serial on the same '
+        'item', () async {
+      for (final (id, spelling) in [('typed', '0$serial'), ('dl', serial)]) {
+        await db
+            .into(db.transmitters)
+            .insert(
+              TransmittersCompanion.insert(
+                id: id,
+                diverId: const Value('d1'),
+                label: id,
+                tankRole: 'backGas',
+                transmitterSerial: Value(spelling),
+                transmitterEquipmentId: const Value('mine'),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+      final typed = (await repo.getById('typed'))!;
+
+      await repo.update(typed.copyWith(role: TankRole.sidemountLeft));
+
+      expect((await repo.getById('typed'))!.role, TankRole.sidemountLeft);
+    });
+
+    test('refuses a serial the item already has as another key', () async {
+      await repo.create(keyOn('mine', id: 'a'));
+      await repo.create(keyOn('mine', id: 'b', transmitterSerial: '99001'));
+      final b = (await repo.getById('b'))!;
+
+      await expectLater(
+        repo.update(b.copyWith(transmitterSerial: '0$serial')),
+        throwsA(isA<TransmitterConflictException>()),
+      );
+    });
+  });
+
   // The diver typed the serial wrong, downloaded, then corrected it: the
   // corrected key lands on the download's row, and the typed one goes.
   group('takeOverKey, for an edited key', () {
