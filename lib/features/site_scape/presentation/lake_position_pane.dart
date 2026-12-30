@@ -24,7 +24,7 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_overlay
 /// sea terrain (see `positionSceneGroundProvider`), the build has the lake
 /// map, this device can draw it and the terrain can be loaded; [fallback]
 /// otherwise.
-class LakePositionPage extends ConsumerWidget {
+class LakePositionPage extends ConsumerStatefulWidget {
   const LakePositionPage({
     super.key,
     required this.position,
@@ -42,31 +42,67 @@ class LakePositionPage extends ConsumerWidget {
   final Widget fallback;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(lakeMapUsableProvider)) return fallback;
-    // Both waited for: the fallback fetches terrain of its own, which would
-    // be thrown away a frame later.
-    final loading = Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(child: CircularProgressIndicator()),
-    );
-    final positionAsync = ref.watch(this.position);
-    if (!positionAsync.hasSettled) return loading;
-    // The value kept through a reload, as the ground below is.
-    final position = positionAsync.hasValue ? positionAsync.value : null;
-    if (position == null) return fallback;
-    // Its pack lake, or the sea terrain of the position (see
-    // [positionSceneGroundProvider]).
-    final groundAsync = ref.watch(positionSceneGroundProvider(position));
-    if (!groundAsync.hasValue) return loading;
-    final ground = groundAsync.value;
-    if (ground == null) return fallback;
+  ConsumerState<LakePositionPage> createState() => _LakePositionPageState();
+}
+
+class _LakePositionPageState extends ConsumerState<LakePositionPage> {
+  /// Whether the page has shown anything but the loading page yet.
+  bool _opened = false;
+
+  /// The place shown; null for [LakePositionPage.fallback].
+  ///
+  /// Kept, as [_opened] is, while the ground of a new position is looked up:
+  /// "Show underwater track" moves a dive between its track's start and its
+  /// GPS entry, and a loading page in between would end the view, with its
+  /// timeline and playback.
+  ({GeoPoint position, SceneGround ground})? _place;
+
+  @override
+  void didUpdateWidget(LakePositionPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Another dive or route: what the last one showed is not its own.
+    if (widget.position != oldWidget.position) {
+      _opened = false;
+      _place = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!ref.watch(lakeMapUsableProvider)) return widget.fallback;
+    final positionAsync = ref.watch(widget.position);
+    if (positionAsync.hasSettled) {
+      // The value kept through a reload, as the ground below is.
+      final position = positionAsync.hasValue ? positionAsync.value : null;
+      // Its pack lake, or the sea terrain of the position (see
+      // [positionSceneGroundProvider]).
+      final groundAsync = position == null
+          ? const AsyncData<SceneGround?>(null)
+          : ref.watch(positionSceneGroundProvider(position));
+      if (groundAsync.hasValue) {
+        final ground = groundAsync.value;
+        _opened = true;
+        _place = position == null || ground == null
+            ? null
+            : (position: position, ground: ground);
+      }
+    }
+    if (!_opened) {
+      // Both waited for: the fallback fetches terrain of its own, which
+      // would be thrown away a frame later.
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    final place = _place;
+    if (place == null) return widget.fallback;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(widget.title)),
       body: LakePositionPane(
-        position: position,
-        ground: ground,
-        playbackContext: playbackContext,
+        position: place.position,
+        ground: place.ground,
+        playbackContext: widget.playbackContext,
       ),
     );
   }

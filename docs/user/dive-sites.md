@@ -186,7 +186,7 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 ## 3D seascape overlays
 
-The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, to the [terrain at sea](#terrain-at-sea-in-3d), and to the lake map, which has no dive paths or features to switch.
+The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, to the [terrain at sea](#terrain-at-sea-in-3d), and to the lake map, which has no dive paths or features to switch. A dive or an underwater track opened in a lake or on the terrain at sea always shows its own path, so its buttons there leave out **Dive paths**.
 
 The grip above the buttons folds them away, so the terrain gets their room: tap it, or swipe it down. Tap it again or swipe it up to bring them back; in the card on a site's page only the tap works, since a swipe scrolls the page. On a phone they start folded. Each device remembers this on its own.
 

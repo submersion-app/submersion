@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/bathymetry/application/bathymetry_providers.
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
@@ -30,6 +33,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scen
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
+import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -87,7 +91,10 @@ void main() {
     bool realSeaGround = false,
     GeoPoint? routeStart,
     bool routeShown = false,
+    // Whose lake is never known.
+    GeoPoint? unanswered,
     Size? surface,
+    Widget child = const SpatialSitePage(diveId: 'd1'),
   }) async {
     if (surface != null) {
       await tester.binding.setSurfaceSize(surface);
@@ -112,7 +119,7 @@ void main() {
           ),
           spatialReckonedPathProvider.overrideWith(
             (ref, id) async => _pathOf(
-              routeShown
+              routeShown && ref.watch(showMeasuredRouteProvider(id))
                   ? PathProvenance.measured
                   : PathProvenance.deadReckoned,
             ),
@@ -121,7 +128,9 @@ void main() {
           lakeRendererUnsupportedProvider.overrideWith((ref) => unsupported),
           lakeRendererAvailableProvider.overrideWithValue(canDraw),
           lakeAtProvider.overrideWith(
-            (ref, point) async => inLake ? water : null,
+            (ref, point) => point == unanswered
+                ? Completer<LakeWater?>().future
+                : Future.value(inLake ? water : null),
           ),
           lakeSitesProvider.overrideWith((ref, id) async => const [_located]),
           // At sea the overlay lists the diver's sites nearby.
@@ -162,7 +171,7 @@ void main() {
                     ),
                     provenance: PathProvenance.deadReckoned,
                     sourceLabel: null,
-                    hasLinkedRoute: false,
+                    hasLinkedRoute: routeStart != null,
                   )
                 : null,
           ),
@@ -174,7 +183,7 @@ void main() {
           lakeMeshPoolProvider.overrideWith((ref) async => null),
           offlineLakeCopyProvider.overrideWith((ref, id) async => null),
         ],
-        child: const SpatialSitePage(diveId: 'd1'),
+        child: child,
       ),
     );
     for (var i = 0; i < 6; i++) {
@@ -320,6 +329,99 @@ void main() {
       await close(tester);
     });
   }
+
+  testWidgets('switching the linked route off moves the dive to its entry and '
+      'keeps the timeline running', (tester) async {
+    const start = GeoPoint(47.055, 9.055);
+    await pumpDive(tester, routeStart: start, routeShown: true);
+    GeoPoint position() =>
+        (tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).subject
+                as LakePositionSubject)
+            .position;
+    double time() => tester
+        .widget<SiteLakePaneBody>(find.byType(SiteLakePaneBody))
+        .scrub
+        .value;
+    await tester.tap(find.byIcon(Icons.play_arrow));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 9));
+    final before = time();
+    expect(before, closeTo(0.2, 0.01));
+    expect(position(), start);
+
+    await tester.tap(
+      find.byKey(const ValueKey('spatial-site-show-route-toggle')),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(find.byType(LakePositionPane), findsOneWidget, reason: 'pump $i');
+    }
+    expect(position(), _entry);
+    expect(time(), greaterThan(before));
+    expect(find.byIcon(Icons.pause), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('the standalone view stays as well while the place moved to is '
+      'looked up', (tester) async {
+    const elsewhere = GeoPoint(47.055, 9.055);
+    await pumpDive(
+      tester,
+      inLake: false,
+      unanswered: elsewhere,
+      child: LakePositionPage(
+        position: FutureProvider(
+          (ref) async =>
+              ref.watch(showMeasuredRouteProvider('d1')) ? _entry : elsewhere,
+        ),
+        playbackContext: const DivePlaybackContext('d1'),
+        title: 'd1',
+        fallback: const Scaffold(body: TextField()),
+      ),
+    );
+    final standalone = tester.state(find.byType(TextField));
+    ProviderScope.containerOf(
+      tester.element(find.byType(TextField)),
+    ).read(showMeasuredRouteProvider('d1').notifier).state = false;
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.state(find.byType(TextField)), same(standalone));
+    await close(tester);
+  });
+
+  testWidgets('another path waits for its own place, without the last one', (
+    tester,
+  ) async {
+    const elsewhere = GeoPoint(47.055, 9.055);
+    LakePositionPage pageOf(String diveId, GeoPoint position) =>
+        LakePositionPage(
+          position: FutureProvider((ref) async => position),
+          playbackContext: DivePlaybackContext(diveId),
+          title: diveId,
+          fallback: const SizedBox.shrink(),
+        );
+    final shown = ValueNotifier(pageOf('d1', _entry));
+    addTearDown(shown.dispose);
+    await pumpDive(
+      tester,
+      unanswered: elsewhere,
+      child: ValueListenableBuilder(
+        valueListenable: shown,
+        builder: (context, page, _) => page,
+      ),
+    );
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    shown.value = pageOf('d2', elsewhere);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.text('d2'), findsOneWidget);
+    expect(find.byType(LakePositionPane), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await close(tester);
+  });
 
   testWidgets('a linked route that is not shown leaves it to the entry', (
     tester,
