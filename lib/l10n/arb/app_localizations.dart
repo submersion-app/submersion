@@ -5801,6 +5801,18 @@ abstract class AppLocalizations {
   /// **'View All ({count})'**
   String buddies_action_viewAll(Object count);
 
+  /// No description provided for @buddies_taggedPhotos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String buddies_taggedPhotos_title(String name);
+
+  /// No description provided for @buddies_taggedPhotos_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is not available on this device. Try another one.'**
+  String get buddies_taggedPhotos_unavailable;
+
   /// No description provided for @buddies_detail_error.
   ///
   /// In en, this message translates to:
@@ -39792,6 +39804,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export slate (PDF)'**
   String get plannerCanvas_slate_menu;
+
+  /// No description provided for @plannerCanvas_slate_formatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose slate format'**
+  String get plannerCanvas_slate_formatTitle;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable'**
+  String get plannerCanvas_slate_formatPrintable;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast compact layout for printing'**
+  String get plannerCanvas_slate_formatPrintableSubtitle;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic'**
+  String get plannerCanvas_slate_formatGraphic;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual layout styled like the planner'**
+  String get plannerCanvas_slate_formatGraphicSubtitle;
 
   /// No description provided for @plannerCanvas_slate_minGas.
   ///
@@ -102695,6 +102737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Contacts'**
   String get profilePhoto_source_contacts;
+
+  /// No description provided for @profilePhoto_source_tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Tagged Photos'**
+  String get profilePhoto_source_tagged;
 
   /// No description provided for @profilePhoto_action_remove.
   ///
