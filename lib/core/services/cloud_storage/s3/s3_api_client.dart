@@ -10,8 +10,10 @@ import 'package:xml/xml.dart';
 
 import 'package:submersion/core/network/platform_http_client.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/request_attempts.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_config.dart';
 import 'package:submersion/core/services/cloud_storage/s3/sigv4_signer.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/content_disposition.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 
@@ -66,6 +68,8 @@ class S3MultipartUploadInfo {
 /// callers never see raw HTTP details. The secret key and Authorization
 /// header are never logged or embedded in error messages.
 class S3ApiClient {
+  static final _log = LoggerService.forClass(S3ApiClient);
+
   S3ApiClient(
     S3Config config, {
     http.Client? httpClient,
@@ -120,7 +124,8 @@ class S3ApiClient {
   /// the timescale a handover or a brief loss of signal resolves on. It does
   /// not delay a genuinely offline device by that much per request: the sync
   /// aborts at the FIRST request to exhaust its budget, so being offline costs
-  /// one budget, not one per part.
+  /// one budget, not one per part. [RequestAttempts] ends the budget early for
+  /// a server that shows no sign of life.
   static const int defaultMaxAttempts = 6;
 
   /// Ceiling for one backoff wait, so the exponential cannot run away on a
@@ -568,7 +573,8 @@ class S3ApiClient {
   /// Sends [method] with up to [_maxAttempts] attempts, backing off between
   /// them. Retries transport failures and retryable statuses (5xx, 429);
   /// every other status is returned to the caller, which decides what it
-  /// means. A request that exhausts the budget on transport failures throws
+  /// means. A request that exhausts the budget on transport failures, or that
+  /// the server leaves unanswered for too long ([RequestAttempts]), throws
   /// [CloudStorageException]; one that exhausts it on a retryable status
   /// returns that last response, so the caller still reports the real HTTP
   /// code rather than a generic reachability message.
@@ -584,9 +590,16 @@ class S3ApiClient {
     Uint8List? body,
     Map<String, String> extraHeaders = const {},
   }) async {
-    Object? transportError;
+    final attempts = RequestAttempts(
+      log: _log,
+      request:
+          '$method ${key.isEmpty ? _config.bucket : key}'
+          '${body == null ? '' : ' (${body.length} bytes)'}',
+      maxAttempts: _maxAttempts,
+    );
     for (var attempt = 1; ; attempt++) {
-      final lastAttempt = attempt >= _maxAttempts;
+      final Object transportError;
+      attempts.begin();
       try {
         var response = await _send(
           method,
@@ -594,6 +607,7 @@ class S3ApiClient {
           queryParams: queryParams,
           body: body,
           extraHeaders: extraHeaders,
+          onTransferring: attempts.transferring,
         );
         if (response.statusCode >= 300) {
           final corrected = await _replayWithRegionHint(
@@ -603,14 +617,18 @@ class S3ApiClient {
             queryParams,
             body,
             extraHeaders,
+            attempts.transferring,
           );
           // The replay flows through the retry decision below, whose next
           // attempt signs with the corrected region.
           if (corrected != null) response = corrected;
         }
-        if (lastAttempt || !_isRetryableStatus(response.statusCode)) {
+        if (!_isRetryableStatus(response.statusCode) ||
+            !attempts.refused(response.statusCode)) {
           return response;
         }
+        await Future<void>.delayed(_backoffFor(attempt));
+        continue;
       } on FormatException catch (e) {
         // A malformed endpoint is a configuration fault: retrying it can only
         // fail the same way.
@@ -626,7 +644,7 @@ class S3ApiClient {
       } on TimeoutException catch (e) {
         transportError = e;
       }
-      if (lastAttempt) {
+      if (!attempts.failed(transportError)) {
         throw CloudStorageException(
           'Could not reach S3 endpoint ${_config.displayHost}',
           transportError,
@@ -684,6 +702,7 @@ class S3ApiClient {
     Map<String, String> queryParams,
     Uint8List? body,
     Map<String, String> extraHeaders,
+    void Function() onTransferring,
   ) async {
     final hint = _regionHint(response);
     if (hint == null || hint == _region) return null;
@@ -694,6 +713,7 @@ class S3ApiClient {
       queryParams: queryParams,
       body: body,
       extraHeaders: extraHeaders,
+      onTransferring: onTransferring,
     );
     if (replay.statusCode < 300) onRegionCorrected?.call(hint);
     return replay;
@@ -733,9 +753,12 @@ class S3ApiClient {
     return (region == null || region.isEmpty) ? null : region;
   }
 
+  /// [onTransferring] is called once an upload's body or the reply is on its
+  /// way, which means the server is there.
   Future<http.Response> _send(
     String method,
     String key, {
+    required void Function() onTransferring,
     Map<String, String> queryParams = const {},
     Uint8List? body,
     Map<String, String> extraHeaders = const {},
@@ -764,11 +787,13 @@ class S3ApiClient {
     // The http client derives Host from the URL; it must not be set manually.
     headers.remove('host');
 
-    final request = http.Request(method, uri)..headers.addAll(headers);
+    final request = body != null && isUploadBody(body.length)
+        ? ObservedUpload(method, uri, body: body, onSending: onTransferring)
+        : (http.Request(method, uri)..bodyBytes = body ?? Uint8List(0));
+    request.headers.addAll(headers);
     // Unsigned extras (e.g. Range): only signed headers participate in the
     // SigV4 signature, so S3 accepts these alongside it.
     request.headers.addAll(extraHeaders);
-    if (body != null) request.bodyBytes = body;
 
     // Two deadlines rather than one. Without them a stalled socket parks the
     // request forever, and since nothing caps concurrency on the media store's
@@ -780,6 +805,7 @@ class S3ApiClient {
     final streamed = await _http
         .send(request)
         .timeout(hasBody ? _uploadTimeout : _responseTimeout);
+    onTransferring();
     final bytes = await http.ByteStream(
       streamed.stream.timeout(_idleTimeout),
     ).toBytes();

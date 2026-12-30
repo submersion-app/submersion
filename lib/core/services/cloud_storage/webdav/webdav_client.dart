@@ -7,10 +7,12 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
+import 'package:submersion/core/services/cloud_storage/request_attempts.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_config.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_multistatus.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_tls.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart'
     show TransferProgressCallback;
 
@@ -41,6 +43,8 @@ class WebDavEntry {
 /// redirect: `package:http` follows them only for GET and HEAD, so a
 /// redirecting server would otherwise fail differently per verb.
 class WebDavClient {
+  static final _log = LoggerService.forClass(WebDavClient);
+
   WebDavClient(
     this.config, {
     http.Client? httpClient,
@@ -133,8 +137,7 @@ class WebDavClient {
   /// until the body is written. The floor of [minUploadBytesPerSecond]
   /// still bounds a socket that has genuinely wedged.
   static Duration deadlineFor(String method, int? bodyBytes) {
-    if (bodyBytes == null ||
-        bodyBytes <= TimeoutHttpClient.uploadBodyThresholdBytes) {
+    if (bodyBytes == null || !isUploadBody(bodyBytes)) {
       return TimeoutHttpClient.defaultResponseTimeout;
     }
     final scaled = Duration(seconds: bodyBytes ~/ minUploadBytesPerSecond);
@@ -157,13 +160,36 @@ class WebDavClient {
     bool isRoot = false,
     Duration? timeout,
   }) async {
-    final deadline =
-        timeout ?? deadlineFor(method, bytes?.length ?? streamLength);
+    final bodyBytes = bytes?.length ?? streamLength;
+    final deadline = timeout ?? deadlineFor(method, bodyBytes);
+    final attempts = RequestAttempts(
+      log: _log,
+      request:
+          '$method ${uri.path}'
+          '${bodyBytes == null ? '' : ' ($bodyBytes bytes)'}',
+      maxAttempts: _maxAttempts,
+    );
     for (var attempt = 0; ; attempt++) {
+      attempts.begin();
       final http.BaseRequest request;
       if (stream != null) {
-        request = _LazyBodyRequest(method, uri, stream)
-          ..contentLength = streamLength;
+        request = _LazyBodyRequest(
+          method,
+          uri,
+          !isUploadBody(streamLength)
+              ? stream
+              : () => stream().map((chunk) {
+                  attempts.transferring();
+                  return chunk;
+                }),
+        )..contentLength = streamLength;
+      } else if (bytes != null && isUploadBody(bytes.length)) {
+        request = ObservedUpload(
+          method,
+          uri,
+          body: bytes,
+          onSending: attempts.transferring,
+        );
       } else {
         final plain = http.Request(method, uri);
         if (bytes != null) plain.bodyBytes = bytes;
@@ -204,7 +230,7 @@ class WebDavClient {
             cause: e,
           );
         }
-        if (attempt + 1 >= _maxAttempts) {
+        if (!attempts.failed(e)) {
           throw WebDavException(
             'Could not reach ${config.host}.',
             code: WebDavErrorCode.unreachable,
@@ -220,7 +246,7 @@ class WebDavClient {
       if ((status >= 200 && status < 300) || accept.contains(status)) {
         return response;
       }
-      if (_isRetryable(status) && attempt + 1 < _maxAttempts) {
+      if (_isRetryable(status) && attempts.refused(status)) {
         await response.stream.drain<void>();
         await Future<void>.delayed(_backoff(attempt));
         continue;
