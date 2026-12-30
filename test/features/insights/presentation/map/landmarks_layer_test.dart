@@ -1,0 +1,215 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/features/insights/domain/map/map_place_records.dart';
+import 'package:submersion/features/insights/presentation/map/layers/landmarks_layer.dart';
+import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
+
+import '../../../../helpers/test_database.dart';
+import 'map_layer_harness.dart';
+
+void main() {
+  setUp(() async => setUpTestDatabase());
+  tearDown(tearDownTestDatabase);
+
+  const layer = LandmarksLayer();
+  const hooker = LatLng(12.104, -68.287);
+
+  const bow = MapLandmark(
+    id: 'bow',
+    siteId: 's1',
+    siteName: 'Hilma Hooker',
+    typeName: 'wreck',
+    name: 'Bow',
+    position: hooker,
+    bearingDeg: 90,
+    depthMeters: 28.5,
+    notes:
+        'Lies on her starboard side.\nPenetration is for the trained.\n'
+        'A third line that the card leaves out.',
+  );
+  const mooring = MapLandmark(
+    id: 'mooring',
+    siteId: 's1',
+    siteName: 'Hilma Hooker',
+    typeName: 'mooring',
+    position: LatLng(12.1045, -68.2868),
+  );
+  const elsewhere = MapLandmark(
+    id: 'elsewhere',
+    siteId: 's2',
+    siteName: 'Elphinstone',
+    typeName: 'hazard',
+    name: 'Down current',
+    position: LatLng(25.3, 34.86),
+  );
+  const odd = MapLandmark(
+    id: 'odd',
+    siteId: 's1',
+    siteName: 'Hilma Hooker',
+    typeName: 'typeFromANewerBuild',
+    position: LatLng(12.1038, -68.2872),
+  );
+
+  List<Object> data(List<MapLandmark> landmarks) => [
+    mapLandmarksProvider.overrideWith((ref) async => landmarks),
+  ];
+
+  Finder markOf(String id) => find.byKey(ValueKey('landmark_mark_$id'));
+
+  testWidgets('nothing is drawn below zoom 14 and the legend says how many '
+      'there are to see', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring, elsewhere]),
+      center: hooker,
+      zoom: 12,
+    );
+    expect(find.byType(SiteFeatureGlyph), findsNothing);
+    expect(find.text('Landmarks'), findsOneWidget);
+    expect(find.text('Zoom in to see 3 landmarks'), findsOneWidget);
+  });
+
+  testWidgets('from zoom 14 each feature in view is drawn with its type\'s '
+      'glyph, and one outside the view is not built', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring, elsewhere]),
+      center: hooker,
+      zoom: 16,
+    );
+    expect(markOf('bow'), findsOneWidget);
+    expect(markOf('mooring'), findsOneWidget);
+    expect(markOf('elsewhere'), findsNothing);
+    final glyph = tester.widget<SiteFeatureGlyph>(
+      find.descendant(
+        of: markOf('bow'),
+        matching: find.byType(SiteFeatureGlyph),
+      ),
+    );
+    expect(glyph.typeName, 'wreck');
+    expect(find.textContaining('Zoom in'), findsNothing);
+  });
+
+  testWidgets('a feature with a bearing is turned to it, whatever its '
+      'type', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring]),
+      center: hooker,
+      zoom: 16,
+    );
+    double angleOf(String id) => tester
+        .widget<Transform>(
+          find.descendant(of: markOf(id), matching: find.byType(Transform)),
+        )
+        .transform
+        .getRotation()
+        .entry(1, 0);
+    // A wreck at 90 degrees: sin(90) in the rotation's first column.
+    expect(angleOf('bow'), closeTo(math.sin(math.pi / 2), 1e-9));
+    expect(angleOf('mooring'), closeTo(0, 1e-9));
+  });
+
+  testWidgets('an unknown type draws the generic marker', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([odd]),
+      center: hooker,
+      zoom: 16,
+    );
+    expect(
+      find.descendant(of: markOf('odd'), matching: find.byIcon(Icons.place)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the card gives type, depth in the diver\'s unit, bearing, '
+      'site and two lines of notes', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring]),
+      center: hooker,
+      zoom: 16,
+    );
+    await tester.tap(markOf('bow'));
+    await settleMap(tester);
+
+    final card = find.byType(MapRecordCard);
+    Finder inCard(String text) =>
+        find.descendant(of: card, matching: find.textContaining(text));
+    expect(inCard('Bow'), findsOneWidget);
+    expect(inCard('Wreck'), findsOneWidget);
+    expect(inCard('Depth: 28.5m'), findsOneWidget);
+    expect(inCard('Bearing: 090'), findsOneWidget);
+    expect(inCard('Hilma Hooker'), findsOneWidget);
+    final notes = tester.widget<Text>(inCard('Lies on her starboard side'));
+    expect(notes.maxLines, 2);
+    expect(find.text('Open site'), findsOneWidget);
+  });
+
+  testWidgets('an unnamed feature is titled by its type', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring]),
+      center: hooker,
+      zoom: 16,
+    );
+    await tester.tap(markOf('mooring'));
+    await settleMap(tester);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('map_record_card_title')))
+          .data,
+      'Mooring',
+    );
+  });
+
+  testWidgets('zoomed in, the legend has a row per type present', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring, odd, elsewhere]),
+      center: hooker,
+      zoom: 16,
+    );
+    expect(find.text('Wreck: 1'), findsOneWidget);
+    expect(find.text('Mooring: 1'), findsOneWidget);
+    expect(find.text('Hazard: 1'), findsOneWidget);
+    expect(find.text('typeFromANewerBuild: 1'), findsOneWidget);
+
+    await moveMap(tester, zoom: 10);
+    expect(find.text('Zoom in to see 4 landmarks'), findsOneWidget);
+    expect(find.text('Wreck: 1'), findsNothing);
+  });
+
+  testWidgets('with no landmark the legend says None in this view', (
+    tester,
+  ) async {
+    await pumpMapLayer(tester, layer, overrides: data(const []), zoom: 16);
+    expect(find.text('None in this view'), findsOneWidget);
+    expect(find.byType(MarkerLayer), findsNothing);
+  });
+
+  testWidgets('frame points are the landmarks', (tester) async {
+    final points = await readFramePoints(
+      tester,
+      layer,
+      overrides: data([bow, elsewhere]),
+    );
+    expect(points, [hooker, const LatLng(25.3, 34.86)]);
+  });
+}
