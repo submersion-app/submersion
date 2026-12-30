@@ -23,10 +23,13 @@
 //   does not actually create a `subscriptionPollerProvider` (that lives in
 //   `media_resolver_providers.dart` already). Dropped to avoid an unused
 //   import.
+import 'dart:typed_data';
+
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/services/cached_network_image_bytes.dart';
 import 'package:submersion/features/media/data/services/cached_network_image_diagnostics.dart';
 import 'package:submersion/features/media/data/services/host_rate_limiter.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
@@ -52,6 +55,13 @@ final hostRateLimiterProvider = Provider<HostRateLimiter>(
 final cachedNetworkImageDiagnosticsProvider =
     Provider<CachedNetworkImageDiagnostics>(
       (ref) => CachedNetworkImageDiagnostics(),
+    );
+
+/// Reads a web photo's stored copy ([cachedNetworkImageBytes]). Overridden
+/// in tests, where the cache has no platform folder to live in.
+final cachedNetworkImageBytesProvider =
+    Provider<Future<Uint8List?> Function(Uri url)>(
+      (ref) => cachedNetworkImageBytes,
     );
 
 /// Singleton [NetworkScanService] wired to all dependencies.

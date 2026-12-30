@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 /// Holds the exaggeration a lake view is built with until the setting rests:
-/// every slider tick writes it, and each new value meshes the whole view
-/// again.
+/// each new value meshes the whole view again. A drag of the slider writes it
+/// once, on release, but steps from the keyboard and synced changes can
+/// follow each other closely.
 mixin SettledExaggeration<T extends StatefulWidget> on State<T> {
   static const Duration settle = Duration(milliseconds: 400);
 
