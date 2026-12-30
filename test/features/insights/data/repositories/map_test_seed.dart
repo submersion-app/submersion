@@ -86,6 +86,7 @@ class MapTestSeed {
     String? outingId,
     double? altitude,
     DateTime? entryTime,
+    String? diveCenterId,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -114,6 +115,7 @@ class MapTestSeed {
             isPlanned: Value(planned),
             isDraft: Value(draft),
             tripId: Value(tripId),
+            diveCenterId: Value(diveCenterId),
             courseId: Value(courseId),
             diveNumber: Value(diveNumber),
             entryLatitude: Value(entryFix?.$1),
@@ -525,6 +527,96 @@ class MapTestSeed {
             lastDepth: const Value(0),
             codecVersion: const Value(1),
             samples: Value(Uint8List(0)),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A dive centre of [diverId], at [lat], [lon] when given.
+  Future<String> diveCentre({
+    String? name,
+    String? diverId,
+    double? lat = 12.15,
+    double? lon = -68.27,
+  }) async {
+    final id = _id('centre');
+    await db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            name: Value(name ?? 'Centre $id'),
+            latitude: Value(lat),
+            longitude: Value(lon),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A cylinder slot on [tripId]'s gas ledger.
+  Future<String> tripCylinder(String tripId) async {
+    final id = _id('slot');
+    await db
+        .into(db.tripCylinders)
+        .insert(
+          TripCylindersCompanion(
+            id: Value(id),
+            tripId: Value(tripId),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A ledger event on [slotId]: a fill at [centreId] unless [kind] says
+  /// otherwise, of the mix ordered ([o2], [he]) or analysed.
+  Future<String> fill(
+    String slotId, {
+    String? centreId,
+    double? o2,
+    double? he,
+    double? analyzedO2,
+    double? analyzedHe,
+    String kind = 'fill',
+  }) async {
+    final id = _id('fill');
+    await db
+        .into(db.tripCylinderEvents)
+        .insert(
+          TripCylinderEventsCompanion(
+            id: Value(id),
+            tripCylinderId: Value(slotId),
+            kind: Value(kind),
+            occurredAt: Value(_next),
+            o2Percent: Value(o2),
+            hePercent: Value(he),
+            analyzedO2: Value(analyzedO2),
+            analyzedHe: Value(analyzedHe),
+            diveCenterId: Value(centreId),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A fill in a cylinder's own history: a station name and no place.
+  Future<void> passportFill({String? diverId}) async {
+    await db
+        .into(db.cylinderFills)
+        .insert(
+          CylinderFillsCompanion(
+            id: Value(_id('pfill')),
+            diverId: Value(diverId),
+            passportId: const Value('passport'),
+            filledAt: const Value(0),
+            o2Percent: const Value(32),
+            stationName: const Value('Some compressor'),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
