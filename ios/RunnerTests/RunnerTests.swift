@@ -19,6 +19,53 @@ class RunnerTests: XCTestCase {
     }
   }
 
+  private let rightColumn = CGRect(x: 382, y: 0, width: 84, height: 678)
+
+  private func railTop(
+    vertical: Bool = true, safeTop: CGFloat = 0, statusFrame: CGRect? = nil,
+    occlusions: [CGRect] = [], in area: CGRect? = nil
+  ) -> CGFloat {
+    systemBarRailTop(
+      in: area ?? bounds, column: rightColumn, safeTop: safeTop, vertical: vertical,
+      statusFrame: statusFrame, occlusions: occlusions)
+  }
+
+  func testTheRailStartsBelowTheStatusColumnRegion() {
+    let camera = CGRect(x: 399.67, y: 29.33, width: 37, height: 37)
+    let column = CGRect(x: 382, y: 0, width: 84, height: 150)
+    XCTAssertEqual(railTop(occlusions: [camera, column]), 150)
+  }
+
+  // Issue #6252: the Duo reports a 2 pt status strip across the whole width.
+  func testAFullWidthStatusStripDoesNotStandInForAMissingRegion() {
+    let strip = CGRect(x: 0, y: 0, width: 466, height: 2)
+    XCTAssertEqual(railTop(statusFrame: strip), systemBarFallbackTop)
+  }
+
+  func testTheCameraAloneDoesNotStandInForTheStatusColumn() {
+    let camera = CGRect(x: 399.67, y: 29.33, width: 37, height: 37)
+    XCTAssertEqual(railTop(occlusions: [camera]), systemBarFallbackTop)
+  }
+
+  func testARegionLeftOverFromTheOtherDisplayFallsBack() {
+    let stale = CGRect(x: 0, y: 0, width: 82, height: 144)
+    XCTAssertEqual(railTop(occlusions: [stale]), systemBarFallbackTop)
+  }
+
+  func testASideStatusFrameInTheColumnSetsTheTop() {
+    let side = CGRect(x: 394, y: 0, width: 72, height: 136)
+    XCTAssertEqual(railTop(statusFrame: side), 136)
+  }
+
+  func testAHorizontalBarKeepsTheSafeAreaTop() {
+    XCTAssertEqual(railTop(vertical: false, safeTop: 82), 82)
+  }
+
+  func testTheRailTopNeverPassesTheBottomOfTheWindow() {
+    let short = CGRect(x: 0, y: 0, width: 466, height: 100)
+    XCTAssertEqual(railTop(in: short), 100)
+  }
+
   func testTheSystemBarKeepsItsSideInARightToLeftLanguage() {
     XCTAssertTrue(systemBarIsOnTheLeft(leading: true, direction: .leftToRight))
     XCTAssertFalse(systemBarIsOnTheLeft(leading: false, direction: .leftToRight))

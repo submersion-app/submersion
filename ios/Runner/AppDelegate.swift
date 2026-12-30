@@ -187,13 +187,17 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     if #available(iOS 27.1, *) {
       registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
         (view: SystemBarLayoutView, _: UITraitCollection) in
-        view.publishLayout()
+        view.setNeedsLayout()
       }
     }
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+  /// The only place the layout is measured. UIKit observes the reserved
+  /// regions read here and lays out again when they change, which they do
+  /// after launch and some time after folding (#6252). Every other trigger
+  /// asks for a layout pass rather than measuring outside one.
   override func layoutSubviews() {
     super.layoutSubviews()
     publishLayout()
@@ -201,18 +205,18 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
 
   override func safeAreaInsetsDidChange() {
     super.safeAreaInsetsDidChange()
-    publishLayout()
+    setNeedsLayout()
   }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    publishLayout()
+    setNeedsLayout()
   }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
     sink = events
     previous = nil
-    publishLayout()
+    setNeedsLayout()
     return nil
   }
 
@@ -241,6 +245,10 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
         }
       }
     }
+    // Read the regions on every pass, before Flutter listens too, so UIKit
+    // is already observing them when the first value is sent.
+    let occlusions = root.reservedRegions(kind: .occlusion)
+      .filter(\.isActive).map(\.frame)
     guard sink != nil else { return }
     let edge = traitCollection.verticalBarEdge
     let left = systemBarIsOnTheLeft(
@@ -258,16 +266,12 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     )
     let column = CGRect(x: left ? 0 : bounds.width - width,
                         y: 0, width: width, height: bounds.height)
-    var top = insets.top
-    if let frame = statusFrame {
-      if frame.intersects(column) { top = max(top, frame.maxY) }
-    }
-    for region in root.reservedRegions(kind: .occlusion) where region.isActive {
-      if region.frame.intersects(column) { top = max(top, region.frame.maxY) }
-    }
+    let top = systemBarRailTop(
+      in: bounds, column: column, safeTop: insets.top, vertical: vertical,
+      statusFrame: statusFrame, occlusions: occlusions)
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
-      "top": min(top, bounds.height), "width": width,
+      "top": top, "width": width,
     ]
     send(value)
   }
@@ -300,6 +304,34 @@ func systemBarColumnWidth(
   }
   let extent = left ? frame.maxX - bounds.minX : bounds.maxX - frame.minX
   return extent < bounds.width / 2 ? max(minimum, extent) : minimum
+}
+
+/// Where the rail starts when the bar is vertical but UIKit reports no region
+/// over the rail's column: the height of the status column on the folded Duo,
+/// its tallest. iOS 27.3.1 has left that region out on a device (#6252).
+let systemBarFallbackTop: CGFloat = 174
+
+/// The top of the rail beside a vertical system bar. The occlusion region over
+/// the rail's column gives it; a side status frame is a second source. Only a
+/// source that starts at the top of the column is the status column itself:
+/// the camera's region alone leaves the clock uncovered, and the status strip
+/// a few points tall that the Duo reports across the whole width is not the
+/// column either, so neither can stand in for a missing region.
+func systemBarRailTop(
+  in bounds: CGRect, column: CGRect, safeTop: CGFloat, vertical: Bool,
+  statusFrame: CGRect?, occlusions: [CGRect]
+) -> CGFloat {
+  var sources = occlusions
+  if let frame = statusFrame, frame.width < bounds.width / 2 {
+    sources.append(frame)
+  }
+  let overlapping = sources.filter { $0.intersects(column) }
+  var top = overlapping.map(\.maxY).reduce(safeTop, max)
+  let statusColumnFound = overlapping.contains { $0.minY <= column.minY + 1 }
+  if vertical && !statusColumnFound {
+    top = max(top, systemBarFallbackTop)
+  }
+  return min(top, bounds.height)
 }
 
 /// The compact, vertical-bar phone environment is the Duo's outer display.
