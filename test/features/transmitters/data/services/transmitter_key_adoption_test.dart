@@ -146,6 +146,13 @@ void main() {
       );
     });
 
+    test('reads the leading zero a label prints as the same serial', () {
+      expect(
+        isUnclaimedKeyFor(keyOn('mine', transmitterSerial: '076287'), holder()),
+        isTrue,
+      );
+    });
+
     test('a serial the diver set up elsewhere is theirs to keep', () {
       expect(
         isUnclaimedKeyFor(keyOn('mine'), holder(isConfigured: true)),
@@ -193,7 +200,7 @@ void main() {
     test('replaces the key that was edited', () async {
       await registerFromDownload();
       await repo.create(
-        keyOn('mine', id: 'typed-key', transmitterSerial: '076287'),
+        keyOn('mine', id: 'typed-key', transmitterSerial: '76278'),
       );
       final editing = await repo.getById('typed-key');
       final unclaimed = await holderOfSerial();
@@ -217,7 +224,7 @@ void main() {
         keyOn(
           'mine',
           id: 'typed-key',
-          transmitterSerial: '076287',
+          transmitterSerial: '76278',
           diveComputerId: 'dc',
           channelIndex: 3,
         ),
@@ -304,7 +311,7 @@ void main() {
     test('a placeholder gone meanwhile saves the edited key', () async {
       await registerFromDownload();
       await repo.create(
-        keyOn('mine', id: 'typed-key', transmitterSerial: '076287'),
+        keyOn('mine', id: 'typed-key', transmitterSerial: '76278'),
       );
       final editing = await repo.getById('typed-key');
       final unclaimed = await holderOfSerial();

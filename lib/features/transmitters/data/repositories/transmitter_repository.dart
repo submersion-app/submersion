@@ -405,23 +405,32 @@ class TransmitterRepository {
 
   /// The canonical serials of the diver's entries that are not set up
   /// (issue #3676): unconfigured, or naming no cylinder. What the
-  /// post-download notice and the data-quality nudge ask about.
-  Future<Set<String>> serialsNeedingSetup(String? diverId) async => {
-    for (final t in await getForDiver(diverId))
-      if (!t.isSetUp) ?normalizeTransmitterSerial(t.transmitterSerial),
-  };
+  /// post-download notice and the data-quality nudge ask about. A serial
+  /// that another entry sets up is not one: a download can have left a
+  /// placeholder beside the diver's own entry (issue #3367).
+  Future<Set<String>> serialsNeedingSetup(String? diverId) async {
+    final entries = await getForDiver(diverId);
+    return Transmitter.knownSerials(
+      entries,
+    ).difference(Transmitter.setUpSerials(entries));
+  }
 
-  /// The Transmitter item of the entry whose serial is [serial], if any.
+  /// The Transmitter item of the entry whose serial is [serial], if any: the
+  /// one that is set up, when several entries hold it.
   Future<String?> itemIdForSerial(String serial, {String? diverId}) async {
     final wanted = normalizeTransmitterSerial(serial);
     if (wanted == null) return null;
+    String? found;
     for (final t in await getForDiver(diverId)) {
-      if (normalizeTransmitterSerial(t.transmitterSerial) == wanted &&
-          t.transmitterEquipmentId != null) {
-        return t.transmitterEquipmentId;
+      final item = t.transmitterEquipmentId;
+      if (item == null ||
+          normalizeTransmitterSerial(t.transmitterSerial) != wanted) {
+        continue;
       }
+      if (t.isSetUp) return item;
+      found ??= item;
     }
-    return null;
+    return found;
   }
 
   /// How many distinct serials seen on [computerId]'s dives have an entry

@@ -31,7 +31,14 @@ class TransmitterGearLinker {
       final wanted = {for (final s in serials) ?normalizeTransmitterSerial(s)};
       if (wanted.isEmpty) return;
       final rowsQuery = _db.select(_db.transmitters)
-        ..where((t) => t.transmitterEquipmentId.isNotNull());
+        ..where((t) => t.transmitterEquipmentId.isNotNull())
+        // The last row of a serial wins: one the diver set up, over a
+        // download's placeholder for the same transmitter.
+        ..orderBy([
+          (t) => OrderingTerm.asc(t.isConfigured),
+          (t) => OrderingTerm.asc(t.updatedAt),
+          (t) => OrderingTerm.asc(t.id),
+        ]);
       if (diverId != null) rowsQuery.where((t) => t.diverId.equals(diverId));
       final itemBySerial = <String, String>{
         for (final r in await rowsQuery.get())
@@ -40,14 +47,14 @@ class TransmitterGearLinker {
             s: r.transmitterEquipmentId!,
       };
       if (itemBySerial.isEmpty) return;
-      // Only the tanks carrying these serials: a canonical serial is the
-      // trimmed one, so TRIM finds them without reading the diver's log.
+      // Only the tanks carrying these serials, found without reading the
+      // diver's log.
       final canonical = itemBySerial.keys.toList();
       final tanks = await _db
           .customSelect(
             'SELECT dt.dive_id AS dive_id, dt.transmitter_serial AS serial '
             'FROM dive_tanks dt JOIN dives d ON d.id = dt.dive_id '
-            'WHERE TRIM(dt.transmitter_serial) IN '
+            'WHERE ${canonicalTransmitterSerialSql('dt.transmitter_serial')} IN '
             '(${List.filled(canonical.length, '?').join(', ')}) '
             'AND (? IS NULL OR d.diver_id = ?)',
             variables: [

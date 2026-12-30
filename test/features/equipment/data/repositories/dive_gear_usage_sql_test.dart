@@ -115,6 +115,15 @@ void main() {
     expect(await gearUsageForDives(db, ['b1']), isEmpty);
   });
 
+  test('a serial stored with its leading zero is on the dives the computer '
+      'reported it for (#3367)', () async {
+    await addTank('t1', 'b1', serial: '76287');
+    await addTransmitter('tx', 'bill', '076287');
+    expect(asSet(await gearUsageForDives(db, ['b1'])), {
+      ('b1', 'txItem', 'transmitter'),
+    });
+  });
+
   test("a profile's registry does not match another profile's dive", () async {
     await addTank('t1', 'a1', serial: 'A1');
     await addTransmitter('tx', 'bill', 'A1');

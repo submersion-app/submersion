@@ -38,6 +38,15 @@ Transmitter _entry({
 );
 
 void main() {
+  test('an entry typed with the leading zero its label prints matches the '
+      'number the computer reports (#3367)', () {
+    final matcher = TransmitterMatcher.fromEntries([_entry(serial: '076287')]);
+
+    final hit = matcher.match(serial: '76287', computerId: null, index: 0);
+
+    expect(hit?.id, 'e1');
+  });
+
   test('an unconfigured entry does not stamp its label or role (#3676)', () {
     final matcher = TransmitterMatcher.fromEntries([
       _entry(label: 'Transmitter 180777', isConfigured: false),

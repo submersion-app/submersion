@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
 
 /// Every way an item is on a dive (issue #2853), as rows of `dive_id`,
@@ -35,7 +36,8 @@ UNION ALL
 SELECT t.dive_id, r.transmitter_equipment_id, 'transmitter'
   FROM dive_tanks t
   JOIN transmitters r
-    ON TRIM(t.transmitter_serial) = TRIM(r.transmitter_serial)
+    ON ${canonicalTransmitterSerialSql('t.transmitter_serial')}
+      = ${canonicalTransmitterSerialSql('r.transmitter_serial')}
   JOIN dives rd ON rd.id = t.dive_id
   WHERE r.transmitter_equipment_id IS NOT NULL
     AND LTRIM(TRIM(r.transmitter_serial), '0') <> ''

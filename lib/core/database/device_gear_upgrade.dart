@@ -187,8 +187,14 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
     if (hasLog && await _isTombstoned(db, 'transmitters', rowId)) continue;
 
     final name = 'Transmitter $serial';
+    final match = await matchTransmitterItem(
+      db,
+      serial: serial,
+      diverId: diverId,
+    );
+    if (match != null) await fillBlankItemSerial(db, match, serial);
     final itemId =
-        await matchTransmitterItem(db, serial: serial, diverId: diverId) ??
+        match ??
         await liveGearId(
           db,
           transmitterGearSeedId(diverId, serial),

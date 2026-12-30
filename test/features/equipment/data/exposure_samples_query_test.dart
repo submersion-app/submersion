@@ -369,8 +369,9 @@ void main() {
     () async {
       // The registry links a transmitter to the gear item it is; that link
       // writes no dive_equipment row, so the item's dives are the tanks that
-      // carried one of its serials. Only its diver's, and a blank or all-zero
-      // serial matches nothing.
+      // carried one of its serials, with or without the leading zero its label
+      // prints (#3367). Only its diver's, and a blank or all-zero serial
+      // matches nothing.
       final tx = await repo.createEquipment(
         const EquipmentItem(
           id: '',
@@ -385,7 +386,7 @@ void main() {
       await db.customStatement(
         'INSERT INTO transmitters (id, diver_id, transmitter_serial, label, '
         'tank_role, transmitter_equipment_id, created_at, updated_at) VALUES '
-        "('r1', 'me', ' 180777 ', 'Left', 'backGas', '${tx.id}', 1, 1), "
+        "('r1', 'me', ' 0180777 ', 'Left', 'backGas', '${tx.id}', 1, 1), "
         "('r2', 'me', '000', 'Unset', 'backGas', '${tx.id}', 1, 1)",
       );
       for (final (id, date, diver) in [

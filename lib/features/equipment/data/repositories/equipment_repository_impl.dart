@@ -43,6 +43,7 @@ import 'package:submersion/features/equipment/domain/entities/service_clock_stat
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulators.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/data/repositories/cylinder_gear_links.dart';
 import 'package:submersion/features/safety/data/repositories/incident_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
@@ -1579,7 +1580,8 @@ class EquipmentRepository {
           SELECT t.dive_id, NULL, 0
             FROM transmitters r
             JOIN dive_tanks t
-              ON TRIM(t.transmitter_serial) = TRIM(r.transmitter_serial)
+              ON ${canonicalTransmitterSerialSql('t.transmitter_serial')}
+                = ${canonicalTransmitterSerialSql('r.transmitter_serial')}
             JOIN dives rd ON rd.id = t.dive_id
             WHERE r.transmitter_equipment_id = ?1
               AND LTRIM(TRIM(r.transmitter_serial), '0') <> ''
@@ -1953,7 +1955,8 @@ class EquipmentRepository {
             FROM owners o
             JOIN transmitters r ON r.transmitter_equipment_id = o.owner_id
             JOIN dive_tanks t
-              ON TRIM(t.transmitter_serial) = TRIM(r.transmitter_serial)
+              ON ${canonicalTransmitterSerialSql('t.transmitter_serial')}
+                = ${canonicalTransmitterSerialSql('r.transmitter_serial')}
             JOIN dives rd ON rd.id = t.dive_id
             WHERE LTRIM(TRIM(r.transmitter_serial), '0') <> ''
               AND (r.diver_id IS NULL OR rd.diver_id IS NULL

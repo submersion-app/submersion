@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_gear_linker.dart';
@@ -160,6 +161,116 @@ void main() {
       expect(row.transmitterEquipmentId, 'tx-gear');
     });
 
+    group('an item with the number in its Identifier only (#3367)', () {
+      Future<void> insertItem(
+        String id, {
+        String? identifier,
+        String? serial,
+        String type = 'transmitter',
+        String status = 'active',
+        String diverId = 'd1',
+      }) async {
+        await db
+            .into(db.equipment)
+            .insert(
+              EquipmentCompanion.insert(
+                id: id,
+                diverId: Value(diverId),
+                name: id,
+                type: type,
+                status: Value(status),
+                serialNumber: Value(serial),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+        if (identifier == null) return;
+        await db
+            .into(db.equipmentAttributes)
+            .insert(
+              EquipmentAttributesCompanion.insert(
+                id: 'attr-$id',
+                equipmentId: id,
+                attrKey: EquipmentAttrKeys.identifier,
+                valueText: Value(identifier),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+
+      Future<String?> registeredItem() async {
+        await registrar().registerNewSerials(['76287'], diverId: 'd1');
+        return (await TransmitterRepository().getForDiver(
+          'd1',
+        )).single.transmitterEquipmentId;
+      }
+
+      Future<String?> serialOf(String id) async => (await (db.select(
+        db.equipment,
+      )..where((t) => t.id.equals(id))).getSingle()).serialNumber;
+
+      final minted = transmitterGearSeedId('d1', '76287');
+
+      for (final typed in ['76287', '076287']) {
+        test('"$typed" is adopted and gains the serial', () async {
+          await insertItem('mine', identifier: typed);
+
+          expect(await registeredItem(), 'mine');
+
+          expect(await serialOf('mine'), '76287');
+          expect(await db.select(db.equipment).get(), hasLength(1));
+          final pending = await db.select(db.syncRecords).get();
+          expect([
+            for (final r in pending) (r.entityType, r.recordId),
+          ], contains(('equipment', 'mine')));
+        });
+      }
+
+      test('the serial number wins over another item\'s Identifier', () async {
+        await insertItem('by-identifier', identifier: '76287');
+        await insertItem('by-serial', serial: '76287');
+
+        expect(await registeredItem(), 'by-serial');
+        expect(await serialOf('by-identifier'), isNull);
+      });
+
+      test('an item with a serial number of its own is left alone', () async {
+        await insertItem('other', identifier: '76287', serial: '99001');
+
+        expect(await registeredItem(), minted);
+        expect(await serialOf('other'), '99001');
+      });
+
+      test('two items with the number are not guessed between', () async {
+        await insertItem('a', identifier: '76287');
+        await insertItem('b', identifier: '76287');
+
+        expect(await registeredItem(), minted);
+      });
+
+      test(
+        'a cylinder, a wanted item and another diver\'s are not it',
+        () async {
+          await db
+              .into(db.divers)
+              .insert(
+                DiversCompanion.insert(
+                  id: 'd2',
+                  name: 'd2',
+                  createdAt: 0,
+                  updatedAt: 0,
+                ),
+              );
+          await insertItem('cyl', identifier: '76287', type: 'tank');
+          await insertItem('wish', identifier: '76287', status: 'wanted');
+          await insertItem('theirs', identifier: '76287', diverId: 'd2');
+
+          expect(await registeredItem(), minted);
+        },
+      );
+    });
+
     test('skips a serial that already has a row', () async {
       await db
           .into(db.transmitters)
@@ -237,6 +348,62 @@ void main() {
     }
 
     expect(await repo.serialsNeedingSetup('d1'), {'7C0B19', '4A21F'});
+  });
+
+  // What a diver who typed the label's 076287 before a download has: their
+  // own key, set up, beside the placeholder that download made (#3367).
+  group('a set-up key beside a placeholder with the same serial', () {
+    setUp(() async {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: 'mine',
+              diverId: const Value('d1'),
+              name: 'Mine',
+              type: 'transmitter',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await registrar().registerNewSerials(['76287'], diverId: 'd1');
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: 'typed',
+              diverId: const Value('d1'),
+              // Sorts after the placeholder's "Transmitter 76287".
+              label: 'Zeagle',
+              tankRole: 'sidemountLeft',
+              transmitterSerial: const Value('076287'),
+              transmitterEquipmentId: const Value('mine'),
+              volumeL: const Value(10),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    });
+
+    test('needs no setup', () async {
+      expect(await TransmitterRepository().serialsNeedingSetup('d1'), isEmpty);
+    });
+
+    test('opens the item that is set up', () async {
+      expect(
+        await TransmitterRepository().itemIdForSerial('76287', diverId: 'd1'),
+        'mine',
+      );
+    });
+
+    test('puts the item that is set up on the dives', () async {
+      await diveWithSerial('dive1', '76287');
+
+      await TransmitterGearLinker().linkSerials(['76287'], diverId: 'd1');
+
+      final links = await db.select(db.diveEquipment).get();
+      expect([for (final l in links) l.equipmentId], ['mine']);
+    });
   });
 
   test('itemIdForSerial finds the item through normalization', () async {

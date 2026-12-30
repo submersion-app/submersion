@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/device_gear_upgrade.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 import '../../helpers/test_database.dart';
 
@@ -375,6 +376,42 @@ void main() {
           );
 
       expect(await registerUnassignedSerials(db), 1);
+    });
+
+    test('adopts the item with the serial in its Identifier, and fills in the '
+        'serial number (#3367)', () async {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: 'tx-gear',
+              diverId: const Value('d1'),
+              name: 'My transmitter',
+              type: 'transmitter',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await db
+          .into(db.equipmentAttributes)
+          .insert(
+            EquipmentAttributesCompanion.insert(
+              id: 'attr',
+              equipmentId: 'tx-gear',
+              attrKey: EquipmentAttrKeys.identifier,
+              valueText: const Value('076287'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await diveWithSerial('dive1', 'd1', '76287');
+
+      await registerUnassignedSerials(db);
+
+      final item = await (db.select(
+        db.equipment,
+      )..where((e) => e.type.equals('transmitter'))).getSingle();
+      expect((item.id, item.serialNumber), ('tx-gear', '76287'));
     });
 
     test('adopts the one same-serial transmitter item the diver has', () async {
