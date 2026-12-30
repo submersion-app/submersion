@@ -598,15 +598,35 @@ class GoogleDriveMediaObjectStore
       );
     }
     if (!refreshed) return response;
-    // A sent request cannot be sent again, so the retry is a copy. Every
-    // request here carries its whole body in memory, so nothing is lost.
-    final retry = http.Request(request.method, request.url)
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.bodyBytes;
-    return _sendWith(await _resolveClient(), retry);
+    return _sendWith(await _resolveClient(), _copyOf(request));
   }
 
+  /// A sent request cannot be sent again, so a retry is a copy. Every request
+  /// here carries its whole body in memory, so nothing is lost.
+  static http.Request _copyOf(http.Request request) =>
+      http.Request(request.method, request.url)
+        ..headers.addAll(request.headers)
+        ..bodyBytes = request.bodyBytes;
+
+  /// Sends [request], and once more on a 400 that did not come from Drive.
+  /// One such answer to the marker read would otherwise hold the whole
+  /// transfer queue (issue #6300).
+  ///
+  /// Not a POST: the 400 can be meant for an earlier request on the same
+  /// connection, so this one may have gone through, and a second POST would
+  /// create a second media folder.
   Future<http.Response> _sendWith(
+    http.Client client,
+    http.Request request,
+  ) async {
+    final response = await _attempt(client, request);
+    if (request.method == 'POST' || !_isBareBadRequest(response)) {
+      return response;
+    }
+    return _attempt(client, _copyOf(request));
+  }
+
+  Future<http.Response> _attempt(
     http.Client client,
     http.Request request,
   ) async {
@@ -684,7 +704,7 @@ class GoogleDriveMediaObjectStore
       kind = MediaStoreErrorKind.auth;
     } else if (status == 404) {
       kind = MediaStoreErrorKind.notFound;
-    } else if (status == 429 || status >= 500) {
+    } else if (status == 429 || status >= 500 || _isBareBadRequest(response)) {
       kind = MediaStoreErrorKind.transient;
     } else {
       kind = MediaStoreErrorKind.fatal;
@@ -705,6 +725,19 @@ class GoogleDriveMediaObjectStore
       );
     }
     return MediaStoreException(detail, kind: kind);
+  }
+
+  /// Whether [response] is a 400 without the `error` every Drive API error
+  /// carries. That is Google's front end refusing the request as malformed,
+  /// which says nothing about the object asked for.
+  static bool _isBareBadRequest(http.Response response) {
+    if (response.statusCode != 400) return false;
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is! Map<String, Object?> || decoded['error'] == null;
+    } on FormatException {
+      return true;
+    }
   }
 
   /// Google's own explanation for the failure, pulled from the `{"error":
