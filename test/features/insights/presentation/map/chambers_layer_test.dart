@@ -160,6 +160,36 @@ void main() {
     expect(find.text('Rings at 30 mi, 60 mi and 150 mi'), findsOneWidget);
   });
 
+  testWidgets('a ring\'s distance has room at a large text size', (
+    tester,
+  ) async {
+    double labelWidth() => tester
+        .widget<MarkerLayer>(find.byKey(const ValueKey('chamber_ring_labels')))
+        .markers
+        .first
+        .width;
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 8,
+    );
+    final normal = labelWidth();
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 8,
+    );
+    expect(labelWidth(), greaterThanOrEqualTo(normal * 1.9));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the card gives capability, the number to call, the nearest '
       'site and its distance in the diver\'s unit', (tester) async {
     await pumpMapLayer(

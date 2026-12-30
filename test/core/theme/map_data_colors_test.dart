@@ -80,6 +80,22 @@ void main() {
       }
     });
 
+    test('a tone that carries its count in white keeps the count '
+        'readable', () {
+      // A findings pill writes its count in small white text on the tone.
+      for (final name in [
+        'findingsInfo',
+        'findingsCaution',
+        'findingsSignificant',
+      ]) {
+        expect(
+          contrastRatio(MapDataColors.layerHues[name]!, MapDataColors.outline),
+          greaterThanOrEqualTo(4.5),
+          reason: name,
+        );
+      }
+    });
+
     test('sequentialAt spreads fewer classes across the ramp', () {
       const ramp = MapDataColors.sequential;
       expect(MapDataColors.sequentialAt(0, 1), ramp[2]);

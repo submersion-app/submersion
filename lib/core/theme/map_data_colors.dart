@@ -97,7 +97,9 @@ abstract final class MapDataColors {
 
   /// A safety finding count's tone, light to dark with its worst severity.
   /// A muted neutral on purpose: findings are observations, not alarms.
-  static const Color findingsInfo = Color(0xFF8E7C93);
+  /// The count is written on the tone in small white text, so even the
+  /// lightest keeps 4.5:1 against white.
+  static const Color findingsInfo = Color(0xFF7D6B83);
   static const Color findingsCaution = Color(0xFF6B5B73);
   static const Color findingsSignificant = Color(0xFF453750);
 

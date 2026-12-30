@@ -10,6 +10,30 @@
 
 **Spec:** `docs/design/specs/2026-12-29-insights-map-places-design.md` (steps 1 to 3: `2026-12-18-insights-map-design.md`, `2026-12-18-insights-map-measures-design.md`, `2026-12-23-insights-map-records-design.md`).
 
+## As built
+
+This plan is the record of how the work was laid out, not a description of
+the code. Where the two differ the code and the spec are right; the spec's
+"Settled while building" list gives the reasons. What changed from the
+text below:
+
+- **Wording.** The layer is "Near-misses", not "Incidents", and its strings
+  say near-miss. English strings use the app's spelling ("Dive centers").
+  The code id of the layer is still `incidents`.
+- **Draw order.** Chambers draw at 39, above the site bubbles, not at 26.
+- **Strings.** 58 keys. `findings_otherRule` and `card_wishPlanned` were
+  not added: `insights_map_legend_other` and `diveLog_planned_chip` are
+  reused.
+- **Tasks 8 to 11.** The reads of the Wish list, Sites not dived and
+  Landmarks layers were written with Task 8's, since they share the
+  standing-wish clause. Tasks 9 to 11 were the layers alone.
+- **Sites not dived.** Ten thousand sites build and merge with no thinning
+  by view; Task 10's fallback was not needed.
+- **Tests.** The page test's fixtures moved to
+  `insights_map_page_fixtures.dart` to keep the test file under 800 lines.
+- **Colours.** `findingsInfo` is `0xFF7D6B83` (4.9:1), so the count written
+  on it in white stays readable.
+
 ## Global Constraints
 
 - **In scope** means `_diveFilter(filter, alias: 'd')` plus `AND d.diver_id = ?` when a diver is given, as `getSiteMapAggregates` builds it. **A view filter is on** when `_viewFilterOnly(filter, alias: 'd').clause.isNotEmpty`.

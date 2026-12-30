@@ -15,6 +15,9 @@ const List<double> _ringAlpha = [1, 0.7, 0.45];
 /// distance: under this the text would not fit inside the ring it names.
 const double _labelMinRadius = 48;
 
+/// The box a ring's distance is laid out in at the default text size.
+const Size _labelSize = Size(72, 22);
+
 /// Metres to a degree of latitude, for placing a ring's label at its top.
 const double _metersPerDegree = 111320;
 
@@ -98,6 +101,9 @@ class _ChamberRingsState extends State<ChamberRings> {
     }
     final zoom = MapCamera.of(context).zoom;
     final theme = Theme.of(context);
+    // The chip grows with the diver's text size, up to twice: a fixed box
+    // would cut the distance off, on the layer where it is the message.
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     final labels = <Marker>[];
     for (final chamber in widget.chambers) {
       final latitude = chamber.position.latitude;
@@ -116,8 +122,8 @@ class _ChamberRingsState extends State<ChamberRings> {
         labels.add(
           Marker(
             point: LatLng(top, chamber.position.longitude),
-            width: 72,
-            height: 22,
+            width: _labelSize.width * textScale,
+            height: _labelSize.height * textScale,
             child: IgnorePointer(
               child: Center(
                 child: Container(

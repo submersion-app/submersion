@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/landmarks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
@@ -194,6 +195,54 @@ void main() {
     await moveMap(tester, zoom: 10);
     expect(find.text('Zoom in to see 4 landmarks'), findsOneWidget);
     expect(find.text('Wreck: 1'), findsNothing);
+  });
+
+  testWidgets('a feature just across the date line from the view\'s centre '
+      'is still drawn', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(const [
+        MapLandmark(
+          id: 'west',
+          siteId: 's9',
+          siteName: 'Taveuni',
+          typeName: 'mooring',
+          position: LatLng(-16.8, -179.9995),
+        ),
+        MapLandmark(
+          id: 'east',
+          siteId: 's9',
+          siteName: 'Taveuni',
+          typeName: 'wreck',
+          position: LatLng(-16.8, 179.9992),
+        ),
+      ]),
+      center: const LatLng(-16.8, 179.9995),
+      zoom: 16,
+    );
+    expect(markOf('east'), findsWidgets);
+    expect(markOf('west'), findsWidgets);
+  });
+
+  testWidgets('zooming out past the line closes a landmark\'s card', (
+    tester,
+  ) async {
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring]),
+      center: hooker,
+      zoom: 16,
+    );
+    await tester.tap(markOf('bow'));
+    await settleMap(tester);
+    expect(find.byType(MapRecordCard), findsOneWidget);
+
+    await moveMap(tester, zoom: 10);
+    await settleMap(tester);
+    expect(find.byType(MapRecordCard), findsNothing);
+    expect(container.read(selectedMapItemProvider), isNull);
   });
 
   testWidgets('with no landmark the legend says None in this view', (

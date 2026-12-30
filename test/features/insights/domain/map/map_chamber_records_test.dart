@@ -237,6 +237,19 @@ void main() {
       expect(line.length, 73);
     });
 
+    test('a ring that encloses a pole is never joined across the map', () {
+      final lines = chamberRingLines(const LatLng(88.5, 0), 250000);
+      expect(lines, isNotEmpty);
+      for (final line in lines) {
+        for (var i = 1; i < line.length; i++) {
+          expect(
+            (line[i].longitude - line[i - 1].longitude).abs(),
+            lessThan(180),
+          );
+        }
+      }
+    });
+
     test('a ring that crosses the date line is split there', () {
       final lines = chamberRingLines(const LatLng(0, 179.5), 250000);
       expect(lines.length, greaterThanOrEqualTo(2));

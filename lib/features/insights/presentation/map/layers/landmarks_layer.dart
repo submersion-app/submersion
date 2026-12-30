@@ -87,14 +87,40 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
   bool? _reported;
 
   /// Tells the legend whether landmarks are being drawn, after this frame:
-  /// a provider cannot be written while the tree is building.
+  /// a provider cannot be written while the tree is building. Zooming out
+  /// past the line takes every landmark off the map, so it also closes a
+  /// landmark's card: a card for a mark that is no longer there cannot be
+  /// tapped shut.
   void _report(bool zoomedIn) {
     if (_reported == zoomedIn) return;
     _reported = zoomedIn;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(mapLandmarksZoomedInProvider.notifier).state = zoomedIn;
+      if (zoomedIn) return;
+      final selection = ref.read(selectedMapItemProvider.notifier);
+      if (selection.state?.layerId == kLandmarksLayerId) selection.state = null;
     });
+  }
+
+  /// Whether [point] is in [camera]'s view, measuring longitude the short
+  /// way round from the view's centre. The map repeats the world, so a view
+  /// centred just west of the date line shows features just east of it,
+  /// and the camera's own bounds stop at the line: a range test on them
+  /// would drop those features.
+  static bool _inView(MapCamera camera, LatLng point) {
+    final bounds = camera.visibleBounds;
+    if (point.latitude < bounds.south || point.latitude > bounds.north) {
+      return false;
+    }
+    final worldWidth = camera.getWorldWidthAtZoom();
+    if (worldWidth <= 0) return true;
+    // Half the view's diagonal, so a rotated map is covered too.
+    final reach = camera.size.longestSide * math.sqrt2 / 2;
+    final halfWidth = reach / worldWidth * 360;
+    if (halfWidth >= 180) return true;
+    return longitudeDelta(camera.center.longitude, point.longitude).abs() <=
+        halfWidth;
   }
 
   @override
@@ -109,12 +135,11 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
     final l10n = context.l10n;
     // Only what the view holds: a library can carry thousands of features,
     // and at this zoom the view holds one site's.
-    final bounds = camera.visibleBounds;
     return MarkerLayer(
       key: const ValueKey('landmark_marks'),
       markers: [
         for (final landmark in landmarks)
-          if (bounds.contains(landmark.position))
+          if (_inView(camera, landmark.position))
             Marker(
               point: landmark.position,
               width: _markerSize,

@@ -205,7 +205,14 @@ List<List<LatLng>> chamberRingLines(
   for (var i = 1; i < ring.length; i++) {
     final from = ring[i - 1], to = ring[i];
     final next = world(to.longitude);
-    if (next != k) {
+    if ((to.longitude - from.longitude).abs() > 180) {
+      // No step of a ring spans half the world: this ring encloses a pole
+      // and has come round to the far side. End the piece here and start
+      // another, so nothing is drawn across the map.
+      lines.add(current);
+      k = next;
+      current = <LatLng>[];
+    } else if (next != k) {
       // Crossing: find the latitude at the line, end this piece there and
       // start the next on the other side.
       final edge = -180.0 + 360.0 * (next > k ? next : k);
@@ -221,10 +228,22 @@ List<List<LatLng>> chamberRingLines(
   }
   lines.add(current);
   // A ring that crossed starts and ends mid-piece: join the last piece to
-  // the first, so each piece runs from one crossing to the next.
+  // the first, so each piece runs from one crossing to the next. Only when
+  // it ended in the copy of the world it began in, and where the join is a
+  // step and not a leap: a ring round a pole is left as its pieces.
   if (lines.length > 1) {
-    final first = lines.removeAt(0);
-    lines.last.addAll(first.skip(1));
+    final first = lines.first, last = lines.last;
+    final joins =
+        first.isNotEmpty &&
+        last.isNotEmpty &&
+        (first.first.longitude - last.last.longitude).abs() <= 180;
+    if (joins) {
+      lines.removeAt(0);
+      last.addAll(first.skip(1));
+    }
   }
-  return lines;
+  return [
+    for (final line in lines)
+      if (line.length > 1) line,
+  ];
 }
