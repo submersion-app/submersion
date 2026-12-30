@@ -1,0 +1,222 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/problem_report/data/debug_log/log_masker.dart';
+import 'package:submersion/features/problem_report/data/debug_log/name_matcher.dart';
+
+const _header = '[2026-12-30T09:14:02.118] [APP] [WARN] ';
+
+/// What becomes of [message], which may have several lines.
+String masked(String message, [List<KnownName> names = const []]) {
+  final entry = splitEntries('$_header$message'.split('\n')).single;
+  final text = LogMasker(NameMatcher(names)).mask(entry);
+  expect(text, startsWith(_header));
+  return text.substring(_header.length);
+}
+
+void main() {
+  void table(String rule, Map<String, String> lines) {
+    group(rule, () {
+      for (final MapEntry(key: line, value: expected) in lines.entries) {
+        test(line.split('\n').first, () => expect(masked(line), expected));
+      }
+    });
+  }
+
+  table('secrets', {
+    'refresh_token=abc123 failed': 'refresh_token=[REDACTED] failed',
+    'GET https://ann:pw@nas.example.net/x failed':
+        'GET https://[host]/[path] failed',
+  });
+
+  table('failing statements', {
+    'Could not save | error: SqliteException(2067): UNIQUE constraint failed: '
+            'sites.name\n'
+            '  Causing statement: INSERT INTO "sites" ("id", "name") VALUES '
+            '(?, ?), parameters: 0b9d, Ann\'s reef, nice, calm\n'
+            '#0 dive with Ann (package:x)\n'
+            'last line of a note':
+        'Could not save | error: SqliteException(2067): UNIQUE constraint '
+        'failed: sites.name\n'
+        '  Causing statement: INSERT INTO "sites" ("id", "name") VALUES '
+        '(?, ?), parameters: [values]',
+    "x\n  Causing statement: UPDATE dives\n  SET notes = 'Ann''s dive' "
+            "WHERE depth > 20":
+        'x\n  Causing statement: UPDATE dives SET notes = [values] '
+        'WHERE depth > 20',
+  });
+
+  table('lines that continue an entry', {
+    'Bad row | error: FormatException: Unexpected character\nAnn, 20 m\n   ^':
+        'Bad row | error: FormatException: Unexpected character\n'
+        '[2 lines left out]',
+    'Bad row\nAnn':
+        'Bad row\n'
+        '[1 line left out]',
+    'Boom\n'
+            '#0      Importer.run (package:submersion/core/run.dart:12:3)\n'
+            '<asynchronous suspension>\n'
+            'Ann said\n'
+            '#1      main (dart:async/zone.dart:1399:13)':
+        'Boom\n'
+        '#0      Importer.run (package:submersion/core/run.dart:12:3)\n'
+        '<asynchronous suspension>\n'
+        '[1 line left out]\n'
+        '#1      main (dart:async/zone.dart:1399:13)',
+    'Boom\n#1 dive with Ann (great)': 'Boom\n[1 line left out]',
+    'Boom\n\tat app.submersion.Main.run(Main.kt:12)':
+        'Boom\n\tat app.submersion.Main.run(Main.kt:12)',
+    'Boom\n#0 f (file:///Users/ann/app/lib/a.dart:1:2)':
+        'Boom\n#0 f (file:[folder])',
+  });
+
+  table('email addresses', {
+    'Signed in as ann.smith+dive@mail.example.org.': 'Signed in as [email].',
+    'Signed in as jörg@bücher.example': 'Signed in as [email]',
+  });
+
+  table('positions', {
+    'Fix at 20.51234, -87.31234 ok': 'Fix at [position] ok',
+    'lat: 20.5, lon: -87.3': 'lat: [position], lon: [position]',
+    '{latitude: 20.5, "longitude": -87.3}':
+        '{latitude: [position], "longitude": [position]}',
+    'exitLatitude=20 ok': 'exitLatitude=[position] ok',
+    'LatLng(latitude:20.512, longitude:-87.312)':
+        'LatLng(latitude:[position], longitude:[position])',
+  });
+
+  table('hardware and network addresses', {
+    'Found AA:BB:CC:dd:ee:ff': 'Found [address]',
+    'Found AA-BB-CC-DD-EE-FF.': 'Found [address].',
+    'refused, address = 192.168.1.20, port = 52000':
+        'refused, address = [address], port = 52000',
+    'to /192.168.1.20:443': 'to /[address]:443',
+    'peer fe80::1c2b:3aff:fe4d:5e6f%en0 gone': 'peer [address] gone',
+    'peer 2001:db8:1:2:3:4:5:6 gone': 'peer [address] gone',
+  });
+
+  table('web addresses', {
+    'GET https://nas.example.net:5006/dav/ann/x.fit failed':
+        'GET https://[host]/[path] failed',
+    'GET https://nas.example.net.': 'GET https://[host].',
+    'uri=https://www.googleapis.com/drive/v3/files/x?q=Ann)':
+        'uri=https://www.googleapis.com/[path])',
+    'https://report.submersion.app/v1/reports':
+        'https://report.submersion.app/[path]',
+    'https://annsbucket.s3.amazonaws.com/x': 'https://[host]/[path]',
+    'https://evilgoogleapis.com/x': 'https://[host]/[path]',
+    'asset ph://0A1B/L0/001 gone': 'asset ph://[path] gone',
+    "Failed host lookup: 'nas.example.net' (OS Error)":
+        "Failed host lookup: '[host]' (OS Error)",
+    "Failed host lookup: 'www.googleapis.com' (OS Error)":
+        "Failed host lookup: 'www.googleapis.com' (OS Error)",
+    'reset, address = nas.example.net, port = 443':
+        'reset, address = [host], port = 443',
+    'Resolved Anns-MacBook.local': 'Resolved [host]',
+  });
+
+  table('folders and files', {
+    "Cannot open file, path = '/Users/ann/My Dives/Cozumel trip.fit' (OS)":
+        "Cannot open file, path = '[folder]/[file].fit' (OS)",
+    "path = '/Users/ann/Ann's dives/x.fit' (OS)":
+        "path = '[folder]/[file].fit' (OS)",
+    'Reading /Users/ann/Library/Application Support/app.submersion/a.fit now':
+        'Reading [folder]/[file].fit now',
+    'Reading /Users/ann/My Dives/Cozumel day 2.fit failed':
+        'Reading [folder]/[file].fit failed',
+    'Opened /var/mobile/Containers/Data/Application/1F/Documents/submersion.db':
+        'Opened [folder]/submersion.db',
+    'Opened /data/user/0/app.submersion/cache/IMG_20261230.jpg':
+        'Opened [folder]/[file].jpg',
+    'Folder /storage/emulated/0/Dives gone': 'Folder [folder] gone',
+    'Folder ~/Dives/2026 gone': 'Folder [folder] gone',
+    r'Opened C:\Users\Ann Smith\Documents\a b.uddf ok':
+        'Opened [folder]/[file].uddf ok',
+    r'Opened \\nas\ann\dives.csv ok': 'Opened [folder]/[file].csv ok',
+    'Opened /home/ann/dives.csv, then more':
+        'Opened [folder]/[file].csv, then more',
+    'Opened file:///Users/ann/Cozumel%20trip.fit':
+        'Opened file:[folder]/[file].fit',
+    'Opened content://com.android.providers/document/raw%3A1':
+        'Opened content:[folder]',
+    'Upload "Ann trip/Cozumel day.jpg"': 'Upload "[folder]/[file].jpg"',
+    'Upload media/ann/x.jpg': 'Upload [folder]/[file].jpg',
+    'Parsing "Cozumel trip.fit"': 'Parsing "[file].fit"',
+    "Parsing 'Ann's trip.odd'": "Parsing '[file].odd'",
+    'Parsing cozumel.fit': 'Parsing [file].fit',
+    'Opened submersion.log and submersion_backup_2026-12-30_091402.db':
+        'Opened submersion.log and submersion_backup_2026-12-30_091402.db',
+    'Opened submersion_backup_2026-12-30_091402_Anns-Mac.db':
+        'Opened [file].db',
+    'Opened 0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e.jpg':
+        'Opened 0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e.jpg',
+  });
+
+  table('encoded data', {
+    'key 0123456789abcdef0123456789ABCDEF end': 'key [data] end',
+    'blob iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA/w== end':
+        'blob [data] end',
+  });
+
+  group('stays as it is', () {
+    for (final line in [
+      'Saved dive 0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e',
+      'Session start: Submersion 1.9.0.138 | macos 27.3.0 | locale de_DE.UTF-8',
+      'Chrome/120.0.0.0 on version 10.0.0.1',
+      'Took 12:30:45 on 2026-12-30T09:14:02.118Z',
+      'Depth 32.415 m, 1.4 bar, 3 of 12 dives, 48 % done',
+      'Read 1024 bytes from /dev and then a/b or n/a',
+      'HTTP 503 for image/jpeg in Europe/Berlin',
+      'Index idx_dive_computer_download_repository_events_by_time rebuilt',
+      "type 'Null' is not a subtype of type 'String' in type cast",
+      'Service 0000fefb-0000-1000-8000-00805f9b34fb, char 2',
+    ]) {
+      test(line, () => expect(masked(line), line));
+    }
+  });
+
+  test('names go last and leave time, IDs and placeholders alone', () {
+    const id = '0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e';
+    const names = [
+      (kind: NameKind.site, text: 'APP'),
+      (kind: NameKind.person, text: 'email'),
+      (kind: NameKind.person, text: '5a6f'),
+      (kind: NameKind.site, text: 'Error'),
+    ];
+    expect(
+      masked('app error for ann@example.org in $id', names),
+      '[site 1] [site 2] for [email] in $id',
+    );
+  });
+
+  test('a log that starts within an entry loses those lines', () {
+    final entries = splitEntries(['a note', 'more', '${_header}ok']);
+    final masker = LogMasker(NameMatcher(const []));
+    expect(entries.map(masker.mask), ['[2 lines left out]', '${_header}ok']);
+  });
+
+  test('very long lines take no longer than their length', () {
+    final watch = Stopwatch()..start();
+    for (final unit in [
+      'a',
+      "'a",
+      '/',
+      '/a',
+      '"',
+      "'",
+      'a.',
+      '@',
+      '1:',
+      'a/b ',
+      'A1',
+      r'\',
+      '[',
+      ' ',
+      '-',
+      ':',
+      '1.',
+      'x@a.',
+    ]) {
+      masked(unit * (100000 ~/ unit.length));
+    }
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+  });
+}
