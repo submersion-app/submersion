@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/problem_report/data/debug_log/log_masker.dart';
 import 'package:submersion/features/problem_report/data/debug_log/name_matcher.dart';
@@ -371,8 +373,21 @@ void main() {
     expect(entries.map(masker.mask), ['[2 lines left out]', '${_header}ok']);
   });
 
-  test('very long lines take no longer than their length', () {
-    final watch = Stopwatch()..start();
+  // Compares two lengths instead of setting a time limit, which a busy
+  // machine breaks: 8 times the text takes 8 times as long, or 64 times if a
+  // rule starts over at every character.
+  group('a very long line takes no longer than its length', () {
+    int microseconds(String unit, int length) {
+      final line = unit * (length ~/ unit.length);
+      final watch = Stopwatch()..start();
+      masked(line);
+      return watch.elapsedMicroseconds;
+    }
+
+    // Load only ever slows a run down, so the fastest one is the truest.
+    int fastest(String unit, int length) =>
+        [for (var i = 0; i < 3; i++) microseconds(unit, length)].reduce(min);
+
     for (final unit in [
       'a',
       "'a",
@@ -393,8 +408,10 @@ void main() {
       '1.',
       'x@a.',
     ]) {
-      masked(unit * (100000 ~/ unit.length));
+      test('of "$unit"', () {
+        final short = fastest(unit, 6250);
+        expect(fastest(unit, 50000), lessThan(short * 24));
+      });
     }
-    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
   });
 }
