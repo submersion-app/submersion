@@ -17,6 +17,53 @@ import '../../../helpers/temp_dir.dart';
 import 'fake_vision_engine.dart';
 import 'media_identification_service_fixtures.dart';
 
+/// How long the service keeps a prepared photo.
+const _keptFor = Duration(seconds: 10);
+
+/// Runs [body] with each wait for a prepared photo's turn in the list it is
+/// given, to be ended by the test: a real one runs out early for the test
+/// whenever the machine is busy. Every other timer runs as usual.
+Future<void> _withWaits(Future<void> Function(List<_Wait> waits) body) {
+  final waits = <_Wait>[];
+  return runZoned(
+    () => body(waits),
+    zoneSpecification: ZoneSpecification(
+      createTimer: (self, parent, zone, duration, callback) {
+        if (duration != _keptFor) {
+          return parent.createTimer(zone, duration, callback);
+        }
+        final wait = _Wait(callback);
+        waits.add(wait);
+        return wait;
+      },
+    ),
+  );
+}
+
+/// A timer that runs out when told to.
+class _Wait implements Timer {
+  _Wait(this._callback);
+
+  final void Function() _callback;
+  var _active = true;
+
+  /// Its time passes: nothing happens if it was cancelled, as with any timer.
+  void runOut() {
+    if (!_active) return;
+    _active = false;
+    _callback();
+  }
+
+  @override
+  void cancel() => _active = false;
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => _active ? 0 : 1;
+}
+
 /// A run's next photo is prepared while the one before it is analysed
 /// (issue #6264).
 void main() {
@@ -39,10 +86,7 @@ void main() {
     return IdentificationImage.path('/run/${item.id}.jpeg');
   }
 
-  MediaIdentificationService serviceOver(
-    FakeEngine engine, {
-    Duration aheadKeptFor = const Duration(seconds: 10),
-  }) {
+  MediaIdentificationService serviceOver(FakeEngine engine) {
     var ids = 0;
     return MediaIdentificationService(
       engine: engine,
@@ -56,7 +100,7 @@ void main() {
       enabled: () => true,
       databaseGeneration: () => generation,
       now: () => clock,
-      aheadKeptFor: aheadKeptFor,
+      aheadKeptFor: _keptFor,
       newId: () => 'id-${ids++}',
     );
   }
@@ -226,35 +270,30 @@ void main() {
 
   // Its whole file can be in memory meanwhile, and the wait has no end.
   test('one whose turn does not come is let go of', () async {
-    await service.dispose();
-    service = serviceOver(
-      engine,
-      aheadKeptFor: const Duration(milliseconds: 20),
-    );
-    await ask('p1', next: 'p2');
-    await pumpEventQueue();
-    expect(engine.events, contains(startsWith('prepare')));
-    await Future<void>.delayed(const Duration(milliseconds: 80));
+    await _withWaits((waits) async {
+      await ask('p1', next: 'p2');
+      await pumpEventQueue();
+      expect(engine.events, contains(startsWith('prepare')));
+      waits.single.runOut();
 
-    // By the clock it was read just now.
-    expect(await ask('p2'), RunItemOutcome.done);
-    expect(resolved, ['p1', 'p2', 'p2']);
-    expect(engine.events, isNot(contains(startsWith('ticket'))));
+      // By the clock it was read just now.
+      expect(await ask('p2'), RunItemOutcome.done);
+      expect(resolved, ['p1', 'p2', 'p2']);
+      expect(engine.events, isNot(contains(startsWith('ticket'))));
+    });
   });
 
   test('the wait for one photo does not end the next one\'s', () async {
-    await service.dispose();
-    service = serviceOver(
-      engine,
-      aheadKeptFor: const Duration(milliseconds: 400),
-    );
-    await ask('p1', next: 'p2');
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    await ask('p2', next: 'p3');
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await _withWaits((waits) async {
+      await ask('p1', next: 'p2');
+      await ask('p2', next: 'p3');
+      await pumpEventQueue();
+      expect(waits, hasLength(2));
+      waits.first.runOut();
 
-    expect(await ask('p3'), RunItemOutcome.done);
-    expect(engine.events, containsAll(['ticket 1', 'ticket 2']));
+      expect(await ask('p3'), RunItemOutcome.done);
+      expect(engine.events, containsAll(['ticket 1', 'ticket 2']));
+    });
   });
 
   test('one read a moment before its turn is not', () async {
