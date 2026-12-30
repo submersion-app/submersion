@@ -25,11 +25,18 @@ subprojects {
             // answer is a day old, and Maven Central refused CI with HTTP 429
             // (issue #6280). These are the versions "1.2+" and "3.3+" came to:
             // espresso-core 3.3.0 itself needs runner 1.3.0.
+            // Only these exact requests are answered. A force would also
+            // replace the newer runner that libdivecomputer_plugin names for
+            // its instrumented tests.
             // test/architecture/android_open_versions_test.dart fails when a
-            // plugin asks for another open version.
-            force("androidx.test:runner:1.3.0")
-            force("androidx.test:rules:1.2.0")
-            force("androidx.test.espresso:espresso-core:3.3.0")
+            // build script asks for an open version that is not listed here.
+            eachDependency {
+                when ("${requested.group}:${requested.name}:${requested.version}") {
+                    "androidx.test:runner:1.2+" -> useVersion("1.3.0")
+                    "androidx.test:rules:1.2+" -> useVersion("1.2.0")
+                    "androidx.test.espresso:espresso-core:3.3+" -> useVersion("3.3.0")
+                }
+            }
         }
     }
 }
