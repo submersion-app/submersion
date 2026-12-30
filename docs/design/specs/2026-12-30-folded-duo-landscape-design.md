@@ -31,13 +31,18 @@ The outer display is 466 x 678 points in portrait, so 678 x 466 in landscape.
 An iPhone SE in landscape is 667 x 375, which the app already allows, so the
 new size is slightly larger than one already supported.
 
-Where iOS puts the system bar on the outer display in landscape is not yet
-confirmed. Both answers have a layout today:
+In landscape iOS keeps the outer display's system bar vertical, on the camera's
+side, so the rail stays (checked on the iPhone Duo simulator, iOS 27.1). The
+status text is hidden. Which end of the bar column the camera takes depends on
+which way the phone is turned:
 
-| iOS reports | Navigation |
-| --- | --- |
-| A vertical bar on the left or right | Rail on that edge, scrolling when short |
-| A horizontal bar | Bottom bar, since 678 is under the 800 breakpoint |
+| Phone turned | Bar | Camera |
+| --- | --- | --- |
+| Counter-clockwise | Left | Top of the column |
+| Clockwise | Right | Bottom of the column |
+
+With the portrait lock the camera was always at the top, and the rail started
+below it. With the camera at the bottom that rule left no room for the rail.
 
 ## Approaches
 
@@ -63,21 +68,29 @@ In `ios/Runner/AppDelegate.swift`, remove:
 - `prefersPortraitOnCompactDisplay` and `windowFillsScreen`, which then have no
   callers
 
-The system bar reporting in `publishLayout` stays as it is.
+`publishLayout` now reports what is reserved at each end of the bar column. An
+obstruction in the upper half moves the start of the rail, and one in the lower
+half moves its end.
 
 ### Dart
 
-No behaviour change is planned. The comment in `fullscreen_profile_page.dart`
-that describes the native lock is corrected. A page that turns out to overflow
-or hide content at 678 x 466 is fixed in the same pull request.
+`SystemBarLayout` gains `bottom`, and the shell ends the rail there. While the
+keyboard is up the body already ends above the camera, so the shell subtracts
+the keyboard's height from `bottom` instead of leaving a second gap.
+
+The comment in `fullscreen_profile_page.dart` that describes the native lock is
+corrected. A page that turns out to overflow or hide content at 678 x 466 is
+fixed in the same pull request.
 
 ### Tests
 
 - `RunnerTests.swift`: drop the `windowFillsScreen` cases, and add one that the
   app delegate allows landscape for a phone window.
+- `RunnerTests.swift`: which end of the column an obstruction reserves.
 - `main_scaffold_insets_test.dart`: the shell at 678 x 466 with the bar on the
-  left, on the right and horizontal. No overflow, and every destination can be
-  reached.
+  left with the camera above, on the right with the camera below, and
+  horizontal. No overflow, and every destination can be reached. The rail also
+  ends at the keyboard when that covers the camera.
 - `fullscreen_profile_page_test.dart`: the header at 678 x 466 with the bar
   column inset.
 
