@@ -29,48 +29,71 @@ abstract final class ProfileWaterTemperature {
     return minimum;
   }
 
-  /// Whether [points] holds a plausible reading at all, which is when
-  /// [averageAndMaximumOf] has an answer. Stops at the first one.
-  static bool hasReading(List<DiveProfilePoint> points) => points.any((p) {
+  /// The temperature [p] read in the water, or null: when it carries none, an
+  /// implausible one, or was taken at the surface, where the sensor reads the
+  /// air, the deck or the sun rather than the water.
+  static double? _inWaterReading(DiveProfilePoint p) {
     final t = p.temperature;
-    return t != null && isPlausible(t);
-  });
+    return t != null && p.depth > kGasUseSurfaceDepthM && isPlausible(t)
+        ? t
+        : null;
+  }
 
-  /// The average and the warmest of the plausible readings in [points], in
-  /// any order, or null when there is none (see [isPlausible]).
+  /// Whether [points] holds a plausible reading taken underwater, which is
+  /// when [averageAndMaximumOf] has an answer. Stops at the first one.
+  static bool hasInWaterReading(List<DiveProfilePoint> points) =>
+      points.any((p) => _inWaterReading(p) != null);
+
+  /// The average and the warmest of the plausible readings taken underwater
+  /// (deeper than [kGasUseSurfaceDepthM]) in [points], in any order, or null
+  /// when there is none.
   ///
-  /// The average is over time, not over samples: each stretch between two
-  /// readings counts at its own length, at the mean of its two ends, so a
-  /// short drop at the end of a dive hardly moves it however densely it was
-  /// sampled (issue #5273). Samples without a temperature are bridged, as
-  /// many computers write one only every few samples. Readings that all
-  /// share one timestamp have no length to weigh and take their plain mean.
+  /// The average is over the time underwater, not over samples: each stretch
+  /// between two readings counts at its own length, at the mean of its two
+  /// ends, so a short drop at the end of a dive hardly moves it however
+  /// densely it was sampled (issue #5273). Samples without a temperature are
+  /// bridged, as many computers write one only every few samples. Time at the
+  /// surface counts for nothing, so the interval between the halves of a
+  /// combined dive leaves the average alone. Readings with no time between
+  /// them to weigh take their plain mean.
+  ///
+  /// Unlike [inWaterOf] it keeps the first minutes: a warm upper layer the
+  /// diver descended through is water, and belongs in the maximum.
   static ({double average, double maximum})? averageAndMaximumOf(
     List<DiveProfilePoint> points,
   ) {
-    final readings = [
-      for (final p in points)
-        if (p.temperature case final t? when isPlausible(t))
-          (seconds: p.timestamp, celsius: t),
-    ]..sort((a, b) => a.seconds.compareTo(b.seconds));
-    if (readings.isEmpty) return null;
-
-    var maximum = readings.first.celsius;
-    var sum = readings.first.celsius;
+    final ordered = [...points]
+      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    double? previousReading;
+    double? maximum;
+    var sum = 0.0;
+    var count = 0;
     var weighted = 0.0;
-    for (var i = 1; i < readings.length; i++) {
-      final previous = readings[i - 1];
-      final current = readings[i];
-      maximum = math.max(maximum, current.celsius);
-      sum += current.celsius;
-      weighted +=
-          (current.seconds - previous.seconds) *
-          (previous.celsius + current.celsius) /
-          2;
+    var weighedSeconds = 0;
+    // Underwater since the previous reading.
+    var stretch = 0;
+    for (var i = 0; i < ordered.length; i++) {
+      final p = ordered[i];
+      if (i > 0 &&
+          p.depth > kGasUseSurfaceDepthM &&
+          ordered[i - 1].depth > kGasUseSurfaceDepthM) {
+        stretch += p.timestamp - ordered[i - 1].timestamp;
+      }
+      final reading = _inWaterReading(p);
+      if (reading == null) continue;
+      if (previousReading != null) {
+        weighted += stretch * (previousReading + reading) / 2;
+        weighedSeconds += stretch;
+      }
+      maximum = maximum == null ? reading : math.max(maximum, reading);
+      sum += reading;
+      count++;
+      previousReading = reading;
+      stretch = 0;
     }
-    final span = readings.last.seconds - readings.first.seconds;
+    if (maximum == null) return null;
     return (
-      average: span > 0 ? weighted / span : sum / readings.length,
+      average: weighedSeconds > 0 ? weighted / weighedSeconds : sum / count,
       maximum: maximum,
     );
   }

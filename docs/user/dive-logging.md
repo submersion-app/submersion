@@ -401,10 +401,10 @@ menu.
 
 When the dive's profile contains temperatures, the card also shows the **Avg Water
 Temp** and **Max Water Temp** under **Dive Conditions**. Submersion works them out
-from the profile, so there is nothing to fill in. The average is weighted by time: a
-short drop in temperature at the end of a dive hardly changes it. On a dive recorded
-by several computers, both values follow the computer you are viewing. The lowest
-temperature is in the header, as **Min Temp**.
+from the readings taken underwater, so there is nothing to fill in. The average is
+weighted by time: a short drop in temperature at the end of a dive hardly changes it.
+On a dive recorded by several computers, both values follow the computer you are
+viewing. The lowest temperature is in the header, as **Min Temp**.
 
 ## Altitude Dive
 

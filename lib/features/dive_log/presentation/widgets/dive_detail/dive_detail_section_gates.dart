@@ -70,8 +70,9 @@ bool hasLoggedEnvironmentData(Dive dive) {
 /// a dive several computers logged, narrowed to that answer.
 bool watchHasProfileWaterTemperature(WidgetRef ref, Dive dive) => ref.watch(
   activeSourceProfileProvider(dive.id).select(
-    (source) =>
-        ProfileWaterTemperature.hasReading(source?.points ?? dive.profile),
+    (source) => ProfileWaterTemperature.hasInWaterReading(
+      source?.points ?? dive.profile,
+    ),
   ),
 );
 

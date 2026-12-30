@@ -64,21 +64,21 @@ void main() {
   group('ProfileWaterTemperature.averageAndMaximumOf (issue #5273)', () {
     const of = ProfileWaterTemperature.averageAndMaximumOf;
 
-    test('null without a plausible reading, as hasReading says', () {
+    test('null without a plausible reading, as hasInWaterReading says', () {
       for (final points in [
         <DiveProfilePoint>[],
         [_p(0, null), _p(10, null)],
         [_p(0, -128), _p(60, 41), _p(90, double.nan)],
       ]) {
         expect(of(points), isNull);
-        expect(ProfileWaterTemperature.hasReading(points), isFalse);
+        expect(ProfileWaterTemperature.hasInWaterReading(points), isFalse);
       }
     });
 
     test('a single reading is its own average and maximum', () {
       final points = [_p(0, null), _p(10, 18.5), _p(20, null)];
       expect(of(points), (average: 18.5, maximum: 18.5));
-      expect(ProfileWaterTemperature.hasReading(points), isTrue);
+      expect(ProfileWaterTemperature.hasInWaterReading(points), isTrue);
     });
 
     test('the average is weighted by time, not by sample count', () {
@@ -113,6 +113,42 @@ void main() {
           _p(240, 85),
         ]),
         (average: 20.0, maximum: 22.0),
+      );
+    });
+
+    DiveProfilePoint at(int t, double depth, double temp) =>
+        DiveProfilePoint(timestamp: t, depth: depth, temperature: temp);
+
+    test('readings at the surface are the air, not the water', () {
+      // A computer warmed by the sun before the dive and after it.
+      expect(
+        of([
+          at(0, 0, 34),
+          at(60, 5, 18),
+          at(660, 5, 18),
+          at(720, 0.5, 30),
+          at(1320, 0, 32),
+        ]),
+        (average: 18.0, maximum: 18.0),
+      );
+      final deckOnly = [at(0, 0, 34), at(60, 1, 30)];
+      expect(of(deckOnly), isNull);
+      expect(ProfileWaterTemperature.hasInWaterReading(deckOnly), isFalse);
+    });
+
+    test('the surface interval of a combined dive does not count', () {
+      // Twenty minutes at 10, an hour at the surface, ten minutes at 20. The
+      // hour would pull the average towards the mean of its two ends.
+      expect(
+        of([
+          at(0, 10, 10),
+          at(1200, 10, 10),
+          at(1201, 0, 25),
+          at(4799, 0, 25),
+          at(4800, 10, 20),
+          at(5400, 10, 20),
+        ])!.average,
+        closeTo((1200 * 10 + 600 * 20) / 1800, 1e-9),
       );
     });
 
