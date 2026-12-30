@@ -6,6 +6,10 @@ import 'package:submersion/shared/widgets/record_editing/record_operation_gate.d
 import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_settings_sitting.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_computer/domain/services/download_connection_selection.dart';
+import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
+import 'package:submersion/features/dive_computer/presentation/navigation/connect_computer_location.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/reparse_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/reparse_batch_dialog.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
@@ -32,19 +36,46 @@ class DiveComputerActionsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A record that only came from a file has nothing to download from yet
+    // (issue #6331). While the connections load, or fail to, the download
+    // stays: its page explains what is missing. A Garmin's page reads the
+    // watch itself, so it always has one.
+    final connections = ref
+        .watch(diveComputerConnectionsProvider(computer.id))
+        .valueOrNull;
+    final needsConnecting =
+        connections != null &&
+        !isGarminComputer(computer) &&
+        !hasDirectConnection(computer, connections);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FilledButton.icon(
-              onPressed: () =>
-                  context.push('/dive-computers/${computer.id}/download'),
-              icon: const Icon(Icons.download),
-              label: Text(context.l10n.diveComputer_detail_downloadDivesButton),
-            ),
-            const SizedBox(height: 12),
+            if (needsConnecting) ...[
+              FilledButton.icon(
+                onPressed: () =>
+                    context.push(connectComputerLocation(computer.id)),
+                icon: const Icon(Icons.bluetooth_searching),
+                label: Text(context.l10n.diveComputer_action_connect),
+              ),
+              const SizedBox(height: Spacing.s12),
+              OutlinedButton.icon(
+                onPressed: () => context.push('/transfer/import-wizard'),
+                icon: const Icon(Icons.upload_file),
+                label: Text(context.l10n.importWizard_dc_importFromFile),
+              ),
+            ] else
+              FilledButton.icon(
+                onPressed: () =>
+                    context.push('/dive-computers/${computer.id}/download'),
+                icon: const Icon(Icons.download),
+                label: Text(
+                  context.l10n.diveComputer_detail_downloadDivesButton,
+                ),
+              ),
+            const SizedBox(height: Spacing.s12),
             // Filters on the computer id, not its serial number: keying it on
             // the serial dead-ended on every computer whose firmware never
             // reported one (issue #1064).

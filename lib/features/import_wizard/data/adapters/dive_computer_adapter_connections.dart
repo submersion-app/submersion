@@ -7,7 +7,13 @@ extension _DiveComputerAdapterConnections on DiveComputerAdapter {
   /// device's address first, then the legacy stored Bluetooth address. Each
   /// outcome is logged (issue #5820).
   Future<void> _resolveKnownComputer(DiscoveredDevice device) async {
+    if (_attachComputerId case final id?) return _resolveAttached(id, device);
     if (computer != null) return;
+    await _resolveByAddress(device);
+  }
+
+  /// Finds the saved computer already recorded at [device]'s address.
+  Future<void> _resolveByAddress(DiscoveredDevice device) async {
     if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
       DiveComputerAdapter._log.info(
         'Computer match: ${computer?.id} by the saved connection for '

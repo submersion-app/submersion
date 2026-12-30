@@ -8146,6 +8146,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'الاسم مطلوب';
 
   @override
+  String get diveComputer_action_connect => 'توصيل الكمبيوتر';
+
+  @override
   String get diveComputer_action_setFavorite => 'تعيين كمفضل';
 
   @override
@@ -62641,12 +62644,37 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name غير متصل بعد';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'سيتم الربط بـ $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'يصبح هذا الجهاز اتصالاً للكمبيوتر الموجود لديك بالفعل. تبقى غطساته معه ولا يتم إنشاء إدخال ثانٍ.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'طراز مختلف';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'الجهاز الذي تم العثور عليه هو $found، لكن الكمبيوتر المحفوظ هو $saved. إذا قمت بتوصيله على أي حال، فستُضاف غطساته إلى $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'التوصيل على أي حال';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'لا يمكن التنزيل من كمبيوتر الغوص هذا مباشرةً';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'لا يوجد في Submersion اتصال محفوظ لـ $name. استورد غوصاته من ملف، أو أضفه مجدداً من كمبيوترات الغوص للتنزيل عبر Bluetooth أو USB.';
+    return 'لا يوجد لدى Submersion اتصال محفوظ لـ $name. قم بتوصيله للتنزيل عبر Bluetooth أو USB؛ وتبقى غطساته الحالية معه. يمكنك أيضًا استيراد الغطسات من ملف.';
   }
 
   @override

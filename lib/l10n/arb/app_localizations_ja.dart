@@ -7683,6 +7683,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_validation_nameRequired => '名前は必須です';
 
   @override
+  String get diveComputer_action_connect => 'コンピューターを接続';
+
+  @override
   String get diveComputer_action_setFavorite => 'お気に入りに設定';
 
   @override
@@ -59046,11 +59049,36 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$nameはまだ接続されていません';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return '$nameに接続します';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'このデバイスは、登録済みのコンピューターの接続として追加されます。ダイブはそのまま残り、2つ目の項目は作成されません。';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'モデルが異なります';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return '見つかったデバイスは$foundですが、保存済みのコンピューターは$savedです。このまま接続すると、ダイブは$savedに追加されます。';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'このまま接続';
+
+  @override
   String get importWizard_dc_noDirectDownload => 'このダイブコンピューターから直接ダウンロードできません';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersionには$nameの接続情報が保存されていません。ファイルからダイブをインポートするか、「ダイブコンピューター」からもう一度追加してBluetoothまたはUSBでダウンロードしてください。';
+    return 'Submersionには$nameの接続が保存されていません。接続するとBluetoothまたはUSBでダウンロードできます。既存のダイブはそのまま残ります。ファイルからインポートすることもできます。';
   }
 
   @override

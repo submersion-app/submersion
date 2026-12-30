@@ -7976,6 +7976,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Név megadása kötelező';
 
   @override
+  String get diveComputer_action_connect => 'Komputer csatlakoztatása';
+
+  @override
   String get diveComputer_action_setFavorite => 'Beállítás kedvencként';
 
   @override
@@ -61252,12 +61255,37 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name még nincs csatlakoztatva';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Csatlakozik ehhez: $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Ez az eszköz a már meglévő komputered kapcsolata lesz. A merülései megmaradnak, és nem jön létre második bejegyzés.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Eltérő modell';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'A talált eszköz $found, a mentett komputer viszont $saved. Ha mégis csatlakoztatod, a merülései ehhez kerülnek: $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Csatlakoztatás mégis';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'Erről a búvárszámítógépről nem lehet közvetlenül letölteni';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'A Submersion nem tárol mentett kapcsolatot ehhez: $name. Importálja a merüléseit fájlból, vagy adja hozzá újra a Merülésszámítógépek oldalon, hogy Bluetooth-on vagy USB-n keresztül tölthessen le.';
+    return 'A Submersionben nincs mentett kapcsolat ehhez: $name. Csatlakoztasd, hogy Bluetoothon vagy USB-n letölthess; a meglévő merülései megmaradnak. Merüléseket fájlból is importálhatsz.';
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
+import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 
 /// The direct connection a saved-computer download should use on this
@@ -110,6 +111,19 @@ DiveComputer computerForDownload(
     createdAt: computer.createdAt,
     updatedAt: computer.updatedAt,
   );
+}
+
+/// Whether [computer] has ever been connected directly, on this device or
+/// another (issue #6331). False for a record that only came from a file or a
+/// cloud account, whose download has nothing to connect to.
+bool hasDirectConnection(
+  DiveComputer computer,
+  List<DiveComputerConnection> connections,
+) {
+  final seen = computerForDownload(computer, connections);
+  if (storedConnectionType(seen.connectionType) == null) return false;
+  // A missing type reads as BLE, which only an address backs up.
+  return seen.connectionType != null || seen.bluetoothAddress != null;
 }
 
 /// The connection type the download step reads back into a transport.

@@ -7999,6 +7999,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Il nome è obbligatorio';
 
   @override
+  String get diveComputer_action_connect => 'Collega computer';
+
+  @override
   String get diveComputer_action_setFavorite => 'Imposta come preferito';
 
   @override
@@ -61613,12 +61616,37 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name non è ancora collegato';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Si collega a $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Questo dispositivo diventa una connessione del computer che hai già. Le sue immersioni restano e non viene creata una seconda voce.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Modello diverso';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'Il dispositivo trovato è un $found, ma il computer salvato è $saved. Se lo colleghi comunque, le sue immersioni verranno aggiunte a $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Collega comunque';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'Impossibile scaricare direttamente da questo computer';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion non ha una connessione salvata per $name. Importa le sue immersioni da un file, oppure aggiungilo di nuovo da Computer subacquei per scaricare tramite Bluetooth o USB.';
+    return 'Submersion non ha una connessione salvata per $name. Collegalo per scaricare tramite Bluetooth o USB; le immersioni già presenti restano. Puoi anche importare immersioni da un file.';
   }
 
   @override

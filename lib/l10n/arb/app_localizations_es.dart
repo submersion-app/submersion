@@ -7996,6 +7996,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'El nombre es requerido';
 
   @override
+  String get diveComputer_action_connect => 'Conectar ordenador';
+
+  @override
   String get diveComputer_action_setFavorite => 'Establecer como favorito';
 
   @override
@@ -61640,12 +61643,38 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name aún no está conectado';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Se conecta a $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Este dispositivo se añade como conexión del ordenador que ya tienes. Sus inmersiones se conservan y no se crea una segunda entrada.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Modelo diferente';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'El dispositivo encontrado es un $found, pero el ordenador guardado es $saved. Si lo conectas de todos modos, sus inmersiones se añadirán a $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm =>
+      'Conectar de todos modos';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'No se puede descargar directamente desde este ordenador';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion no tiene ninguna conexión guardada para $name. Importe sus inmersiones desde un archivo o vuelva a añadirlo desde Ordenadores de buceo para descargar por Bluetooth o USB.';
+    return 'Submersion no tiene ninguna conexión guardada para $name. Conéctalo para descargar por Bluetooth o USB; las inmersiones que ya tiene se conservan. También puedes importar inmersiones desde un archivo.';
   }
 
   @override

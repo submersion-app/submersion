@@ -7950,6 +7950,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Naam is verplicht';
 
   @override
+  String get diveComputer_action_connect => 'Computer verbinden';
+
+  @override
   String get diveComputer_action_setFavorite => 'Instellen als favoriet';
 
   @override
@@ -61225,12 +61228,37 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name is nog niet verbonden';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Wordt verbonden met $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Dit apparaat wordt een verbinding van de computer die je al hebt. De duiken blijven erbij en er komt geen tweede vermelding.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Ander model';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'Het gevonden apparaat is een $found, maar de opgeslagen computer is $saved. Als je het toch verbindt, worden de duiken aan $saved toegevoegd.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Toch verbinden';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'Direct downloaden van deze computer is niet mogelijk';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion heeft geen opgeslagen verbinding voor $name. Importeer de duiken uit een bestand, of voeg de computer opnieuw toe via Duikcomputers om via Bluetooth of USB te downloaden.';
+    return 'Submersion heeft geen opgeslagen verbinding voor $name. Verbind de computer om via Bluetooth of USB te downloaden; de bestaande duiken blijven erbij. Je kunt ook duiken uit een bestand importeren.';
   }
 
   @override

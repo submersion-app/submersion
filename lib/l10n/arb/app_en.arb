@@ -4900,6 +4900,7 @@
       }
     }
   },
+  "diveComputer_action_connect": "Connect computer",
   "diveComputer_action_setFavorite": "Set as favorite",
   "diveComputer_error_generic": "An error occurred: {error}",
   "diveComputer_error_notFound": "Device not found",
@@ -35971,8 +35972,17 @@
   },
   "importWizard_dc_knownComputer": "Known Computer",
   "importWizard_dc_knownComputerBody": "Saved as \"{name}\". Only new dives will be downloaded.",
+  "importWizard_dc_notConnectedTitle": "{name} is not connected yet",
+  "@importWizard_dc_notConnectedTitle": {"description": "Shown when a saved computer has no connection to download over.", "placeholders": {"name": {"type": "String"}}},
+  "importWizard_dc_attachTitle": "Connects to {name}",
+  "@importWizard_dc_attachTitle": {"description": "Confirm step: the device found is added to this saved computer.", "placeholders": {"name": {"type": "String"}}},
+  "importWizard_dc_attachBody": "This device becomes a connection of the computer you already have. Its dives stay with it, and no second entry is created.",
+  "importWizard_dc_attachOtherModelTitle": "Different model",
+  "importWizard_dc_attachOtherModelBody": "The device found is a {found}, but the saved computer is {saved}. If you connect it anyway, its dives are added to {saved}.",
+  "@importWizard_dc_attachOtherModelBody": {"description": "Asked before a device of another model joins a saved computer.", "placeholders": {"found": {"type": "String"}, "saved": {"type": "String"}}},
+  "importWizard_dc_attachOtherModelConfirm": "Connect anyway",
   "importWizard_dc_noDirectDownload": "Can't download this computer directly",
-  "importWizard_dc_noDirectDownloadBody": "Submersion has no saved connection for {name}. Import its dives from a file, or add it again from Dive Computers to download over Bluetooth or USB.",
+  "importWizard_dc_noDirectDownloadBody": "Submersion has no saved connection for {name}. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.",
   "importWizard_dc_noDirectDownloadGarminBody": "Garmin watches store dives as FIT files instead of offering a direct download. Connect the watch by USB, copy the files from its GARMIN/Activity folder, then import them.",
   "importWizard_dc_noDirectDownloadGarminConnectedBody": "Your watch is connected. Submersion can download its dives straight from it, or you can import FIT files you've already copied.",
   "@importWizard_dc_noDirectDownloadGarminConnectedBody": {

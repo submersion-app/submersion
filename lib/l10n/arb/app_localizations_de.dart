@@ -7991,6 +7991,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Name ist erforderlich';
 
   @override
+  String get diveComputer_action_connect => 'Computer verbinden';
+
+  @override
   String get diveComputer_action_setFavorite => 'Als Favorit festlegen';
 
   @override
@@ -61456,12 +61459,37 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name ist noch nicht verbunden';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Wird mit $name verbunden';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Dieses Gerät wird zur Verbindung des Computers, den du bereits hast. Seine Tauchgänge bleiben erhalten, und es entsteht kein zweiter Eintrag.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Anderes Modell';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'Das gefundene Gerät ist ein $found, der gespeicherte Computer aber $saved. Wenn du es trotzdem verbindest, werden seine Tauchgänge $saved zugeordnet.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Trotzdem verbinden';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'Direkter Download von diesem Computer nicht möglich';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Für $name ist in Submersion keine Verbindung gespeichert. Importiere die Tauchgänge aus einer Datei, oder füge den Computer unter Tauchcomputer erneut hinzu, um per Bluetooth oder USB herunterzuladen.';
+    return 'Für $name ist in Submersion keine Verbindung gespeichert. Verbinde den Computer, um per Bluetooth oder USB herunterzuladen; seine vorhandenen Tauchgänge bleiben erhalten. Du kannst Tauchgänge auch aus einer Datei importieren.';
   }
 
   @override

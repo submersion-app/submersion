@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_computer/data/services/fingerprint_util
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
+import 'package:submersion/features/dive_computer/presentation/navigation/connect_computer_location.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
@@ -428,6 +429,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       return DcNoDirectDownloadView(
         computer: computer,
         reason: DcNoDirectDownloadReason.usbUnavailable,
+        onConnect: () => _connect(computer),
         onImportFromFile: () => context.push('/transfer/import-wizard'),
         onDone: () => context.pop(),
       );
@@ -477,6 +479,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
         onImportFromFile: () => context.push('/transfer/import-wizard'),
         readsConnectedWatches: ref.watch(garminMtpSourceProvider) != null,
         onDownloadFromWatch: _connectedGarminImport(computer),
+        onConnect: () => _connect(computer),
         onDone: () => context.pop(),
       );
     }
@@ -697,6 +700,11 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       }
     });
   }
+
+  /// Opens the pairing flow for [computer] in place of this page, whose
+  /// adapter was built without the connection the flow adds (issue #6331).
+  void _connect(DiveComputer computer) =>
+      context.pushReplacement(connectComputerLocation(computer.id));
 
   /// With a Garmin connected, a saved Garmin's dives can be imported
   /// straight from it (issue #4223): mounted as a drive on any desktop, or

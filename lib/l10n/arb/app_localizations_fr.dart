@@ -8010,6 +8010,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Le nom est requis';
 
   @override
+  String get diveComputer_action_connect => 'Connecter l\'ordinateur';
+
+  @override
   String get diveComputer_action_setFavorite => 'Définir comme favori';
 
   @override
@@ -61718,12 +61721,37 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name n\'est pas encore connecté';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Se connecte à $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Cet appareil devient une connexion de l\'ordinateur que vous avez déjà. Ses plongées sont conservées et aucune deuxième entrée n\'est créée.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Modèle différent';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'L\'appareil trouvé est un $found, mais l\'ordinateur enregistré est $saved. Si vous le connectez quand même, ses plongées seront ajoutées à $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Connecter quand même';
+
+  @override
   String get importWizard_dc_noDirectDownload =>
       'Téléchargement direct impossible depuis cet ordinateur';
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion n\'a aucune connexion enregistrée pour $name. Importez ses plongées depuis un fichier, ou ajoutez-le à nouveau depuis Ordinateurs de plongée pour télécharger via Bluetooth ou USB.';
+    return 'Submersion n\'a aucune connexion enregistrée pour $name. Connectez-le pour télécharger par Bluetooth ou USB ; ses plongées existantes sont conservées. Vous pouvez aussi importer des plongées depuis un fichier.';
   }
 
   @override

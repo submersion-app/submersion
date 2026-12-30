@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/dc_message_layout.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -21,6 +22,9 @@ enum DcNoDirectDownloadReason {
 /// devices at all. Their dives arrive as FIT files, so the view points at the
 /// file import instead of leaving the download spinning (issue #1858).
 ///
+/// Any other computer can be connected right here (issue #6331), which adds
+/// the connection to this record; the file import comes second.
+///
 /// A Garmin whose watch is connected can be downloaded after all (issue
 /// #4223), so the view offers the download first: a watch mounted as a
 /// drive on any desktop, or one reached over MTP on Windows. Where
@@ -39,6 +43,7 @@ class DcNoDirectDownloadView extends StatelessWidget {
     this.reason = DcNoDirectDownloadReason.noConnection,
     this.readsConnectedWatches = false,
     this.onDownloadFromWatch,
+    required this.onConnect,
   });
 
   final DiveComputer computer;
@@ -52,15 +57,21 @@ class DcNoDirectDownloadView extends StatelessWidget {
   /// Downloads the dives from the Garmin watch that is plugged in. Only for
   /// a Garmin computer; ignored for any other.
   final VoidCallback? onDownloadFromWatch;
+
+  /// Opens the scan and pairing flow for [computer]. Ignored for a Garmin,
+  /// which is never downloaded directly, and where USB is unavailable.
+  final VoidCallback onConnect;
   final VoidCallback onDone;
   final DcNoDirectDownloadReason reason;
 
-  bool get _isGarmin => computer.manufacturer?.trim().toLowerCase() == 'garmin';
+  bool get _isGarmin => isGarminComputer(computer);
 
   /// A Garmin is never downloaded directly, so its FIT-file guidance wins
   /// over the USB explanation.
   bool get _explainsUsb =>
       reason == DcNoDirectDownloadReason.usbUnavailable && !_isGarmin;
+
+  bool get _connectable => !_isGarmin && !_explainsUsb;
 
   bool get _watchConnected => _isGarmin && onDownloadFromWatch != null;
 
@@ -75,6 +86,9 @@ class DcNoDirectDownloadView extends StatelessWidget {
     }
     if (_awaitsWatch) {
       return l10n.importWizard_dc_connectGarminTitle(computer.displayName);
+    }
+    if (_connectable) {
+      return l10n.importWizard_dc_notConnectedTitle(computer.displayName);
     }
     return l10n.importWizard_dc_noDirectDownload;
   }
@@ -105,6 +119,20 @@ class DcNoDirectDownloadView extends StatelessWidget {
         actionIcon: Icons.download,
         actionLabel: l10n.importWizard_dc_downloadFromWatch,
         onAction: download,
+        secondaryActionIcon: Icons.upload_file,
+        secondaryActionLabel: l10n.importWizard_dc_importFromFile,
+        onSecondaryAction: onImportFromFile,
+        onDone: onDone,
+      );
+    }
+    if (_connectable) {
+      return DcMessageLayout(
+        icon: Icons.bluetooth_searching,
+        title: _title(context),
+        body: _body(context),
+        actionIcon: Icons.bluetooth_searching,
+        actionLabel: l10n.diveComputer_action_connect,
+        onAction: onConnect,
         secondaryActionIcon: Icons.upload_file,
         secondaryActionLabel: l10n.importWizard_dc_importFromFile,
         onSecondaryAction: onImportFromFile,

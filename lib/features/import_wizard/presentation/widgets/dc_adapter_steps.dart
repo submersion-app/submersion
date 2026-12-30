@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
+import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/scan_step_widget.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_adapter.dart';
@@ -84,11 +87,46 @@ class _DcConfirmDeviceStepState extends ConsumerState<DcConfirmDeviceStep> {
     super.dispose();
   }
 
-  void _onConnectAndDownload() {
+  Future<void> _onConnectAndDownload(DiscoveredDevice device) async {
+    final target = widget.adapter.attachTarget;
+    if (target != null && !deviceFitsSavedComputer(device, target)) {
+      final connect = await _confirmOtherModel(
+        found: device.displayName,
+        saved: target.displayName,
+      );
+      if (connect != true || !mounted) return;
+    }
     if (!_isKnownComputer) {
       widget.adapter.setCustomDeviceName(_nameController.text);
     }
     ref.read(dcAdapterConfirmCanAdvanceProvider.notifier).state = true;
+  }
+
+  /// Asks before a device of another model joins a saved computer (issue
+  /// #6331): its dives would land among that computer's.
+  Future<bool?> _confirmOtherModel({
+    required String found,
+    required String saved,
+  }) {
+    final l10n = context.l10n;
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.importWizard_dc_attachOtherModelTitle),
+        content: Text(l10n.importWizard_dc_attachOtherModelBody(found, saved)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.common_action_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.importWizard_dc_attachOtherModelConfirm),
+          ),
+        ],
+      ),
+    );
   }
 
   void _onChooseDifferent() {
@@ -151,7 +189,9 @@ class _DcConfirmDeviceStepState extends ConsumerState<DcConfirmDeviceStep> {
 
           const SizedBox(height: 16),
 
-          if (_isKnownComputer && knownComputer != null)
+          if (widget.adapter.attachTarget case final target?)
+            _AttachCard(computerName: target.displayName)
+          else if (_isKnownComputer && knownComputer != null)
             // Known computer badge
             Card(
               child: Padding(
@@ -249,7 +289,7 @@ class _DcConfirmDeviceStepState extends ConsumerState<DcConfirmDeviceStep> {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: _onConnectAndDownload,
+              onPressed: () => _onConnectAndDownload(device),
               icon: const Icon(Icons.download),
               label: Text(l10n.diveComputer_discovery_connectAndDownload),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
@@ -268,6 +308,47 @@ class _DcConfirmDeviceStepState extends ConsumerState<DcConfirmDeviceStep> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Says that the device found joins a computer already saved (issue #6331).
+class _AttachCard extends StatelessWidget {
+  const _AttachCard({required this.computerName});
+
+  final String computerName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: Row(
+          children: [
+            Icon(Icons.link, color: theme.colorScheme.primary),
+            const SizedBox(width: Spacing.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.importWizard_dc_attachTitle(computerName),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  Text(
+                    l10n.importWizard_dc_attachBody,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

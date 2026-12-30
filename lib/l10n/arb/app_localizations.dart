@@ -12411,6 +12411,12 @@ abstract class AppLocalizations {
   /// **'Name is required'**
   String get diveCenters_validation_nameRequired;
 
+  /// No description provided for @diveComputer_action_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect computer'**
+  String get diveComputer_action_connect;
+
   /// No description provided for @diveComputer_action_setFavorite.
   ///
   /// In en, this message translates to:
@@ -95994,6 +96000,42 @@ abstract class AppLocalizations {
   /// **'Saved as \"{name}\". Only new dives will be downloaded.'**
   String importWizard_dc_knownComputerBody(String name);
 
+  /// Shown when a saved computer has no connection to download over.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not connected yet'**
+  String importWizard_dc_notConnectedTitle(String name);
+
+  /// Confirm step: the device found is added to this saved computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects to {name}'**
+  String importWizard_dc_attachTitle(String name);
+
+  /// No description provided for @importWizard_dc_attachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device becomes a connection of the computer you already have. Its dives stay with it, and no second entry is created.'**
+  String get importWizard_dc_attachBody;
+
+  /// No description provided for @importWizard_dc_attachOtherModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Different model'**
+  String get importWizard_dc_attachOtherModelTitle;
+
+  /// Asked before a device of another model joins a saved computer.
+  ///
+  /// In en, this message translates to:
+  /// **'The device found is a {found}, but the saved computer is {saved}. If you connect it anyway, its dives are added to {saved}.'**
+  String importWizard_dc_attachOtherModelBody(String found, String saved);
+
+  /// No description provided for @importWizard_dc_attachOtherModelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect anyway'**
+  String get importWizard_dc_attachOtherModelConfirm;
+
   /// No description provided for @importWizard_dc_noDirectDownload.
   ///
   /// In en, this message translates to:
@@ -96003,7 +96045,7 @@ abstract class AppLocalizations {
   /// Download step body when a saved dive computer has no stored connection to download from.
   ///
   /// In en, this message translates to:
-  /// **'Submersion has no saved connection for {name}. Import its dives from a file, or add it again from Dive Computers to download over Bluetooth or USB.'**
+  /// **'Submersion has no saved connection for {name}. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.'**
   String importWizard_dc_noDirectDownloadBody(String name);
 
   /// No description provided for @importWizard_dc_noDirectDownloadGarminBody.
