@@ -171,8 +171,15 @@ class _PassportBody extends ConsumerWidget {
     final l10n = context.l10n;
     final catalog = ref.watch(certificationCatalogSyncProvider);
     final cards = passport.certifications;
-    final top = cards.highestLevel;
-    final highest = top == null ? null : catalog.level(top).localizedName(l10n);
+    final highest = [
+      for (final credential in cards.highestLevels)
+        (
+          agency: catalog.agency(credential.agency).localizedName(l10n),
+          level: catalog.level(credential.level!).localizedName(l10n),
+        ),
+    ];
+    // Several agencies' levels need the agency beside each.
+    final soleLevel = highest.length == 1 ? highest.single.level : null;
 
     final data = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,7 +187,12 @@ class _PassportBody extends ConsumerWidget {
       children: [
         RecordCardFrame<Diver>(
           card: passportEditCards[PassportCardId.header]!,
-          child: PassportIdentity(passport: passport, highestLevel: highest),
+          child: PassportIdentity(
+            passport: passport,
+            highestLevels: soleLevel != null
+                ? [soleLevel]
+                : [for (final h in highest) '${h.agency} ${h.level}'],
+          ),
         ),
         RecordCardFrame<Diver>(
           card: passportEditCards[PassportCardId.personalInfo]!,
@@ -188,7 +200,8 @@ class _PassportBody extends ConsumerWidget {
         ),
         PassportMachineStrip(
           name: passport.diver.name,
-          level: highest,
+          // The strip has room for one level, and picking one would rank them.
+          level: soleLevel,
           dives: passport.totals.combinedDives,
           sites: passport.siteCount,
         ),

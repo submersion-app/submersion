@@ -14,6 +14,7 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/diver_passport/presentation/passport_card_numbers.dart';
 import 'package:submersion/features/diver_passport/presentation/providers/diver_passport_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -110,7 +111,7 @@ class _Group extends ConsumerWidget {
   }
 }
 
-/// One card: the agency's logo, then the title, the agency, the card number
+/// One card: the agency's logo, then the title, the agency, the card numbers
 /// with the issue date, and the expiry once it has passed or is near.
 class _CardRow extends ConsumerWidget {
   final Certification certification;
@@ -131,10 +132,9 @@ class _CardRow extends ConsumerWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final number = certification.cardNumber?.trim() ?? '';
     final issued = certification.issueDate;
     final facts = [
-      if (number.isNotEmpty) l10n.diverPassport_cardNumber(number),
+      ...passportCardNumberLines(certification, l10n, catalog),
       if (issued != null)
         l10n.certifications_currency_anchor_cardIssue(units.formatDate(issued)),
     ].join(' · ');

@@ -35,6 +35,10 @@ PassportCertifications _split(List<Certification> certs) =>
 
 List<String> _ids(List<Certification> certs) => [for (final c in certs) c.id];
 
+List<String> _highest(PassportCertifications result) => [
+  for (final c in result.highestLevels) '${c.agency} ${c.level}',
+];
+
 void main() {
   test('ladder levels come highest first, specialties apart', () {
     final result = _split([
@@ -89,7 +93,7 @@ void main() {
     ]);
     expect(_ids(result.levels), ['ow']);
     expect(result.specialties, isEmpty);
-    expect(result.highestLevel, 'openWater');
+    expect(_highest(result), ['padi openWater']);
     expect(result.hidden, 2);
   });
 
@@ -119,7 +123,7 @@ void main() {
       _cert('ow', level: 'openWater'),
       _cert('r', level: 'rescue'),
     ]);
-    expect(result.highestLevel, 'rescue');
+    expect(_highest(result), ['padi rescue']);
   });
 
   test('a further credential that ranks a card also names the level', () {
@@ -133,7 +137,7 @@ void main() {
       ),
       _cert('r', level: 'rescue'),
     ]);
-    expect(result.highestLevel, 'diveMaster');
+    expect(_highest(result), ['padi diveMaster']);
   });
 
   test('a card ranked only by a further credential names that level', () {
@@ -144,16 +148,50 @@ void main() {
         extra: const [CertificationCredential(agency: 'padi', level: 'rescue')],
       ),
     ]);
-    expect(result.highestLevel, 'rescue');
+    expect(_highest(result), ['padi rescue']);
   });
 
   test('cards without a ladder level name no highest level', () {
-    expect(_split(const []).highestLevel, isNull);
+    expect(_split(const []).highestLevels, isEmpty);
     final result = _split([
       _cert('none'),
       _cert('other', level: 'other'),
       _cert('nx', level: 'nitrox'),
     ]);
-    expect(result.highestLevel, isNull);
+    expect(result.highestLevels, isEmpty);
+  });
+
+  test('levels of different agencies are not ranked against each other', () {
+    final result = _split([
+      _cert('n1', agency: 'ffessm', level: 'ffessmN1', issued: DateTime(2010)),
+      _cert('ow', level: 'openWater', issued: DateTime(2012)),
+      _cert('rescue', level: 'rescue', issued: DateTime(2014)),
+    ]);
+    // N1 is entry level, behind three youth rungs.
+    expect(_ids(result.levels), ['rescue', 'ow', 'n1']);
+    expect(_highest(result), ['padi rescue', 'ffessm ffessmN1']);
+  });
+
+  test('the agency with the newest card leads, undated ones follow', () {
+    final result = _split([
+      _cert('ssi', agency: 'ssi', level: 'openWater'),
+      _cert('rescue', level: 'rescue', issued: DateTime(2014)),
+      _cert('n1', agency: 'ffessm', level: 'ffessmN1', issued: DateTime(2020)),
+    ]);
+    expect(_ids(result.levels), ['n1', 'rescue', 'ssi']);
+  });
+
+  test('a further credential counts for its own agency', () {
+    final result = _split([
+      _cert(
+        'dual',
+        agency: 'ffessm',
+        level: 'ffessmN1',
+        extra: const [
+          CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+        ],
+      ),
+    ]);
+    expect(_highest(result), ['ffessm ffessmN1', 'cmas cmas1StarDiver']);
   });
 }

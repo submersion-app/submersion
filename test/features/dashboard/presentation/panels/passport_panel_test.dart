@@ -70,6 +70,30 @@ void main() {
     expect(find.byIcon(Icons.schedule), findsNothing);
   });
 
+  testWidgets('a card for several agencies shows each number', (tester) async {
+    await _pump(tester, [
+      _cert('dual', number: 'V-1').copyWith(
+        agency: 'vdst',
+        additionalCredentials: const [CertificationCredential(agency: 'cmas')],
+        credentialCardNumbers: const {'cmas': 'C-2'},
+      ),
+    ]);
+    expect(find.text('VDST No. V-1 · CMAS No. C-2'), findsOneWidget);
+  });
+
+  testWidgets('a number held only for a further agency is shown', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      _cert('dual').copyWith(
+        agency: 'vdst',
+        additionalCredentials: const [CertificationCredential(agency: 'cmas')],
+        credentialCardNumbers: const {'cmas': 'C-2'},
+      ),
+    ]);
+    expect(find.text('CMAS No. C-2'), findsOneWidget);
+  });
+
   testWidgets('certifications and specialties are listed apart', (
     tester,
   ) async {

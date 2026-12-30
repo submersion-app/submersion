@@ -249,6 +249,29 @@ void main() {
     expect(find.text('Divemaster'), findsNWidgets(2));
   });
 
+  testWidgets('names the highest level of each agency, ranking neither', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      diver: _diver(),
+      certs: [
+        _cert('r', 'rescue').copyWith(issueDate: DateTime(2014)),
+        _cert(
+          'n1',
+          'ffessmN1',
+        ).copyWith(agency: 'ffessm', issueDate: DateTime(2010)),
+      ],
+    );
+    final value = tester.widget<Text>(find.textContaining('PADI Rescue'));
+    expect(value.data!.split('\n'), [
+      startsWith('PADI Rescue'),
+      startsWith('FFESSM '),
+    ]);
+    // The foot strip names a level only when there is one to name.
+    expect(find.textContaining(RegExp('\n5DIVES<<3SITES')), findsOneWidget);
+  });
+
   testWidgets('a phone shows four stamps until asked for all', (tester) async {
     await _pump(
       tester,

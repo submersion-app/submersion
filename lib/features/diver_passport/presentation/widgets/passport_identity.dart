@@ -17,13 +17,13 @@ import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart
 class PassportIdentity extends ConsumerWidget {
   final DiverPassport passport;
 
-  /// The highest level held, as it reads; null with none.
-  final String? highestLevel;
+  /// The highest level held with each agency, as it reads; empty with none.
+  final List<String> highestLevels;
 
   const PassportIdentity({
     super.key,
     required this.passport,
-    required this.highestLevel,
+    required this.highestLevels,
   });
 
   /// Narrower than this, at normal text size, the fields sit under the photo.
@@ -58,10 +58,10 @@ class PassportIdentity extends ConsumerWidget {
             ),
           ],
         ),
-        if (highestLevel case final level?)
+        if (highestLevels.isNotEmpty)
           PassportField(
             label: passportLabel(context, (l) => l.diverPassport_highestLevel),
-            value: level,
+            value: highestLevels.join('\n'),
           ),
         if (passport.lastDive case final lastDive?)
           PassportField(

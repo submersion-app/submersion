@@ -20,23 +20,33 @@ Certification _cert(String agency) => Certification(
   updatedAt: DateTime(2020),
 );
 
-Future<void> _pump(WidgetTester tester, String agency) => tester.pumpWidget(
-  testApp(
-    locale: const Locale('en'),
-    overrides: [settingsProvider.overrideWith((ref) => MockSettingsNotifier())],
-    child: Center(
-      child: SizedBox(
-        width: 150,
-        child: PassportStamp(
-          certification: _cert(agency),
-          catalog: CertificationCatalog.builtInOnly,
-          index: 0,
-          onTap: () {},
+Certification _dual({String? number, Map<String, String> others = const {}}) =>
+    _cert('vdst').copyWith(
+      cardNumber: number,
+      additionalCredentials: const [CertificationCredential(agency: 'cmas')],
+      credentialCardNumbers: others,
+    );
+
+Future<void> _pump(WidgetTester tester, String agency, {Certification? card}) =>
+    tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        ],
+        child: Center(
+          child: SizedBox(
+            width: 150,
+            child: PassportStamp(
+              certification: card ?? _cert(agency),
+              catalog: CertificationCatalog.builtInOnly,
+              index: 0,
+              onTap: () {},
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 PassportStampShape _shapeOnScreen(WidgetTester tester) => tester
     .widgetList<DecoratedBox>(find.byType(DecoratedBox))
@@ -104,5 +114,33 @@ void main() {
   testWidgets('an unknown agency gets the standard stamp', (tester) async {
     await _pump(tester, 'other');
     expect(_shapeOnScreen(tester), PassportStampShape.standard);
+  });
+
+  testWidgets('a card for one agency shows its number plainly', (tester) async {
+    await _pump(
+      tester,
+      'padi',
+      card: _cert('padi').copyWith(cardNumber: ' 123 '),
+    );
+    expect(find.text('No. 123'), findsOneWidget);
+  });
+
+  testWidgets('each agency\'s number is shown beside its name', (tester) async {
+    await _pump(
+      tester,
+      'vdst',
+      card: _dual(number: 'V-1', others: const {'cmas': 'C-2', 'padi': 'P-3'}),
+    );
+    expect(find.text('VDST No. V-1'), findsOneWidget);
+    expect(find.text('CMAS No. C-2'), findsOneWidget);
+    expect(find.textContaining('P-3'), findsNothing);
+  });
+
+  testWidgets('a number held only for a further agency is shown', (
+    tester,
+  ) async {
+    await _pump(tester, 'vdst', card: _dual(others: const {'cmas': 'C-2'}));
+    expect(find.text('CMAS No. C-2'), findsOneWidget);
+    expect(find.textContaining('No. '), findsOneWidget);
   });
 }

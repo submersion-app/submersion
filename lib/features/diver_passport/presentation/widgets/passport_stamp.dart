@@ -8,10 +8,11 @@ import 'package:submersion/features/certification_agencies/domain/certification_
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
+import 'package:submersion/features/diver_passport/presentation/passport_card_numbers.dart';
 import 'package:submersion/features/diver_passport/presentation/widgets/passport_stamp_border.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// One certification as an ink stamp: agency, level, card number and issue
+/// One certification as an ink stamp: agency, level, card numbers and issue
 /// date in a double frame shaped by the agency, a little askew.
 class PassportStamp extends ConsumerWidget {
   final Certification certification;
@@ -43,7 +44,7 @@ class PassportStamp extends ConsumerWidget {
     final alert = StatusColors.of(context).alert.accent;
     final inks = [colors.primary, colors.secondary, colors.tertiary];
     final ink = expired ? alert : inks[index % inks.length];
-    final number = certification.cardNumber?.trim() ?? '';
+    final numbers = passportCardNumberLines(certification, l10n, catalog);
     final border = PassportStampBorder(
       shape: PassportStampShape.forAgency(certification.agency),
       color: ink,
@@ -98,9 +99,9 @@ class PassportStamp extends ConsumerWidget {
                         theme.textTheme.titleSmall,
                       )?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                    if (number.isNotEmpty)
+                    for (final number in numbers)
                       Text(
-                        l10n.diverPassport_cardNumber(number),
+                        number,
                         textAlign: TextAlign.center,
                         style: inked(theme.textTheme.bodySmall),
                       ),
