@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
 
@@ -278,5 +279,324 @@ void main() {
       ),
       [second, first],
     );
+  });
+
+  group('getMapChamberSites', () {
+    test('a site with a logged dive, a planned dive or a standing wish is a '
+        'site to measure from', () async {
+      final me = await seed.diver();
+      final dived = await seed.site(name: 'Dived', diverId: me);
+      final planned = await seed.site(name: 'Planned', diverId: me);
+      final wished = await seed.site(name: 'Wished', diverId: me);
+      await seed.site(name: 'Library only', diverId: me);
+      await seed.dive(siteId: dived, diverId: me);
+      await seed.dive(siteId: planned, diverId: me, planned: true);
+      await seed.wish(await seed.trip(diverId: me), wished);
+
+      final sites = await repository.getMapChamberSites(diverId: me);
+      expect(sites.map((s) => s.name).toSet(), {'Dived', 'Planned', 'Wished'});
+      expect(
+        sites.firstWhere((s) => s.siteId == dived).position,
+        const LatLng(12.0, -68.0),
+      );
+    });
+
+    test('a hidden site, one with no position and another diver\'s dive do '
+        'not count', () async {
+      final me = await seed.diver();
+      final other = await seed.diver(name: 'Other');
+      final hidden = await seed.site(diverId: me);
+      final offMap = await seed.site(diverId: me, lat: null, lon: null);
+      final theirs = await seed.site(diverId: me);
+      await seed.dive(siteId: hidden, diverId: me);
+      await seed.siteHide(hidden, me);
+      await seed.dive(siteId: offMap, diverId: me);
+      await seed.dive(siteId: theirs, diverId: other);
+
+      expect(await repository.getMapChamberSites(diverId: me), isEmpty);
+    });
+
+    test('a wish that is ticked off, or dived on its trip, does not make '
+        'one, and a wish with only a planned dive still stands', () async {
+      final me = await seed.diver();
+      final trip = await seed.trip(diverId: me);
+      final other = await seed.trip(diverId: me);
+      final ticked = await seed.site(name: 'Ticked', diverId: me);
+      final standing = await seed.site(name: 'Standing', diverId: me);
+      await seed.wish(trip, ticked, checkedOff: true);
+      await seed.wish(other, standing);
+      await seed.dive(
+        siteId: standing,
+        diverId: me,
+        tripId: other,
+        planned: true,
+      );
+
+      // "Ticked" has no dive at all, so only its wish could bring it in.
+      final names = (await repository.getMapChamberSites(
+        diverId: me,
+      )).map((s) => s.name);
+      expect(names, ['Standing']);
+    });
+  });
+
+  group('getMapWishes', () {
+    test('a wish that stands is read with its trip', () async {
+      final me = await seed.diver();
+      final site = await seed.site(name: 'Elphinstone', diverId: me);
+      final trip = await seed.trip(
+        diverId: me,
+        name: 'Red Sea',
+        start: day(1),
+        end: day(8),
+      );
+      await seed.wish(trip, site);
+
+      final wishes = await repository.getMapWishes(diverId: me);
+      final wished = wishes.sites.single;
+      expect(wished.siteId, site);
+      expect(wished.name, 'Elphinstone');
+      expect(wished.position, const LatLng(12.0, -68.0));
+      final t = wished.trips.single;
+      expect(t.tripId, trip);
+      expect(t.name, 'Red Sea');
+      expect(t.start, day(1));
+      expect(t.end, day(8));
+      expect(t.planned, isFalse);
+      expect(wishes.noPosition, 0);
+    });
+
+    test('ticked off, or dived on the trip or one of its side trips, it is '
+        'not', () async {
+      final me = await seed.diver();
+      final trip = await seed.trip(diverId: me);
+      final side = await seed.trip(diverId: me, parentTripId: trip);
+      final ticked = await seed.site(diverId: me);
+      final dived = await seed.site(diverId: me);
+      final divedOnSide = await seed.site(diverId: me);
+      await seed.wish(trip, ticked, checkedOff: true);
+      await seed.wish(trip, dived);
+      await seed.wish(trip, divedOnSide);
+      await seed.dive(siteId: dived, diverId: me, tripId: trip);
+      await seed.dive(siteId: divedOnSide, diverId: me, tripId: side);
+
+      expect((await repository.getMapWishes(diverId: me)).sites, isEmpty);
+    });
+
+    test('a dive excluded from statistics still meets the wish', () async {
+      final me = await seed.diver();
+      final trip = await seed.trip(diverId: me);
+      final site = await seed.site(diverId: me);
+      await seed.wish(trip, site);
+      await seed.dive(siteId: site, diverId: me, tripId: trip, excluded: true);
+      expect((await repository.getMapWishes(diverId: me)).sites, isEmpty);
+    });
+
+    test('a dive at the site on another trip, or another diver\'s, does '
+        'not', () async {
+      final me = await seed.diver();
+      final other = await seed.diver(name: 'Other');
+      final trip = await seed.trip(diverId: me);
+      final elsewhere = await seed.trip(diverId: me);
+      final site = await seed.site(diverId: me);
+      await seed.wish(trip, site);
+      await seed.dive(siteId: site, diverId: me, tripId: elsewhere);
+      await seed.dive(siteId: site, diverId: other, tripId: trip);
+      await seed.dive(siteId: site, diverId: me);
+
+      expect((await repository.getMapWishes(diverId: me)).sites, hasLength(1));
+    });
+
+    test('only a planned dive leaves it standing and marks it '
+        'planned', () async {
+      final me = await seed.diver();
+      final trip = await seed.trip(diverId: me);
+      final site = await seed.site(diverId: me);
+      await seed.wish(trip, site);
+      await seed.dive(siteId: site, diverId: me, tripId: trip, planned: true);
+
+      final wished = (await repository.getMapWishes(diverId: me)).sites.single;
+      expect(wished.trips.single.planned, isTrue);
+    });
+
+    test('a site wished for on two trips has both, soonest first, an '
+        'undated one last', () async {
+      final me = await seed.diver();
+      final site = await seed.site(diverId: me);
+      final later = await seed.trip(diverId: me, name: 'Later', start: day(20));
+      final undated = await seed.trip(diverId: me, name: 'Some day');
+      final sooner = await seed.trip(
+        diverId: me,
+        name: 'Sooner',
+        start: day(5),
+      );
+      await seed.wish(later, site);
+      await seed.wish(undated, site);
+      await seed.wish(sooner, site);
+
+      final wished = (await repository.getMapWishes(diverId: me)).sites.single;
+      expect(wished.trips.map((t) => t.name), ['Sooner', 'Later', 'Some day']);
+    });
+
+    test('a wish on a trip the diver cannot see, or for a site they hid, '
+        'is not read', () async {
+      final me = await seed.diver();
+      final other = await seed.diver(name: 'Other');
+      final theirTrip = await seed.trip(diverId: other);
+      final mine = await seed.trip(diverId: me);
+      final site = await seed.site(diverId: me);
+      final hidden = await seed.site(diverId: me);
+      await seed.wish(theirTrip, site);
+      await seed.wish(mine, hidden);
+      await seed.siteHide(hidden, me);
+
+      expect((await repository.getMapWishes(diverId: me)).sites, isEmpty);
+    });
+
+    test('a wished site with no position is counted once', () async {
+      final me = await seed.diver();
+      final site = await seed.site(diverId: me, lat: null, lon: null);
+      await seed.wish(await seed.trip(diverId: me), site);
+      await seed.wish(await seed.trip(diverId: me), site);
+
+      final wishes = await repository.getMapWishes(diverId: me);
+      expect(wishes.sites, isEmpty);
+      expect(wishes.noPosition, 1);
+    });
+  });
+
+  group('getMapUndivedSites', () {
+    test('a site with no dive, or only planned, draft or excluded dives, '
+        'is read', () async {
+      final me = await seed.diver();
+      final never = await seed.site(name: 'A never', diverId: me);
+      final planned = await seed.site(name: 'B planned', diverId: me);
+      final draft = await seed.site(name: 'C draft', diverId: me);
+      final excluded = await seed.site(name: 'D excluded', diverId: me);
+      final dived = await seed.site(name: 'E dived', diverId: me);
+      await seed.dive(siteId: planned, diverId: me, planned: true);
+      await seed.dive(siteId: draft, diverId: me, draft: true);
+      await seed.dive(siteId: excluded, diverId: me, excluded: true);
+      await seed.dive(siteId: dived, diverId: me);
+
+      final sites = await repository.getMapUndivedSites(diverId: me);
+      expect(sites.map((s) => s.siteId), [never, planned, draft, excluded]);
+    });
+
+    test('another diver\'s dive does not count, and a hidden site or one '
+        'with no position is not read', () async {
+      final me = await seed.diver();
+      final other = await seed.diver(name: 'Other');
+      final theirs = await seed.site(name: 'Theirs', diverId: me);
+      final hidden = await seed.site(name: 'Hidden', diverId: me);
+      await seed.site(name: 'Nowhere', diverId: me, lat: null, lon: null);
+      await seed.dive(siteId: theirs, diverId: other);
+      await seed.siteHide(hidden, me);
+
+      final sites = await repository.getMapUndivedSites(diverId: me);
+      expect(sites.map((s) => s.siteId), [theirs]);
+    });
+
+    test('a site carries where it is and whether a wish stands', () async {
+      final me = await seed.diver();
+      final regional = await seed.site(
+        name: 'A',
+        diverId: me,
+        country: 'Egypt',
+        region: 'Red Sea',
+      );
+      final national = await seed.site(
+        name: 'B',
+        diverId: me,
+        country: 'Malta',
+      );
+      await seed.site(name: 'C', diverId: me);
+      await seed.wish(await seed.trip(diverId: me), national);
+
+      final sites = await repository.getMapUndivedSites(diverId: me);
+      expect(sites.map((s) => s.place), ['Red Sea', 'Malta', null]);
+      expect(sites.map((s) => s.wished), [false, true, false]);
+      expect(sites.first.siteId, regional);
+    });
+
+    test('the count matches the Sites page', () async {
+      final me = await seed.diver();
+      for (var i = 0; i < 4; i++) {
+        final site = await seed.site(diverId: me);
+        if (i.isEven) await seed.dive(siteId: site, diverId: me);
+        if (i == 1) await seed.dive(siteId: site, diverId: me, planned: true);
+      }
+      final page = (await SiteRepository().getSitesWithDiveCounts(
+        diverId: me,
+      )).where((s) => s.diveCount == 0).length;
+      final map = (await repository.getMapUndivedSites(diverId: me)).length;
+      expect(map, page);
+      expect(map, 2);
+    });
+  });
+
+  group('getMapLandmarks', () {
+    test('with no filter the features of every visible site are read, with '
+        'their site', () async {
+      final me = await seed.diver();
+      final site = await seed.site(name: 'Hilma Hooker', diverId: me);
+      final hidden = await seed.site(diverId: me);
+      await seed.siteHide(hidden, me);
+      final wreck = await seed.feature(
+        site,
+        type: 'wreck',
+        name: 'Bow',
+        lat: 12.1,
+        lon: -68.29,
+        bearing: 135,
+        depth: 28.5,
+        notes: 'Lies on her side',
+      );
+      await seed.feature(hidden);
+
+      final landmark = (await repository.getMapLandmarks(diverId: me)).single;
+      expect(landmark.id, wreck);
+      expect(landmark.siteId, site);
+      expect(landmark.siteName, 'Hilma Hooker');
+      expect(landmark.typeName, 'wreck');
+      expect(landmark.name, 'Bow');
+      expect(landmark.position, const LatLng(12.1, -68.29));
+      expect(landmark.bearingDeg, 135);
+      expect(landmark.depthMeters, 28.5);
+      expect(landmark.notes, 'Lies on her side');
+    });
+
+    test('under a filter only features of sites with a dive in scope are '
+        'read', () async {
+      final me = await seed.diver();
+      final recentSite = await seed.site(diverId: me);
+      final oldSite = await seed.site(diverId: me);
+      final undived = await seed.site(diverId: me);
+      await seed.dive(siteId: recentSite, diverId: me, at: day(3));
+      await seed.dive(siteId: oldSite, diverId: me, at: DateTime.utc(2019));
+      final kept = await seed.feature(recentSite);
+      await seed.feature(oldSite);
+      await seed.feature(undived);
+
+      expect(await repository.getMapLandmarks(diverId: me), hasLength(3));
+      final filtered = await repository.getMapLandmarks(
+        diverId: me,
+        filter: recent,
+      );
+      expect(filtered.map((f) => f.id), [kept]);
+    });
+
+    test('a feature with a bad position is left out, and an unknown type '
+        'name is read as it is', () async {
+      final me = await seed.diver();
+      final site = await seed.site(diverId: me);
+      await seed.feature(site, lat: 95, lon: 10);
+      await seed.feature(site, lat: 12, lon: 200);
+      final odd = await seed.feature(site, type: 'typeFromANewerBuild');
+
+      final landmark = (await repository.getMapLandmarks(diverId: me)).single;
+      expect(landmark.id, odd);
+      expect(landmark.typeName, 'typeFromANewerBuild');
+    });
   });
 }

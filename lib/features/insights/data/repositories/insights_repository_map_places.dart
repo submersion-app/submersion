@@ -201,4 +201,300 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
       [centreId, ?diverId, ...df.params],
     );
   }
+
+  /// A dive of [diverId] at the site [siteRef] among the dives the trip
+  /// [tripRef] counts (its own and its side trips'): one that happened, or
+  /// with [undived] a plan nobody has dived. The trip page reads a wish
+  /// this way (`tripSiteWishStatus`), and so must the map, or it would
+  /// star a site the trip page ticks as dived.
+  String _wishDiveSql(
+    String tripRef,
+    String siteRef,
+    String? diverId, {
+    required bool undived,
+  }) =>
+      'SELECT 1 FROM dives wd WHERE ${tripDivesScopeSql('wd', tripRef)} '
+      'AND wd.site_id = $siteRef '
+      '${diverId != null ? 'AND wd.diver_id = ? ' : ''}'
+      'AND ${undived ? '' : 'NOT '}${diveUndivedSql('wd')}';
+
+  /// Whether a wish for the site [siteRef] still stands on some trip
+  /// [diverId] can see: not ticked off, and not dived on that trip.
+  // stats-scope-exempt: the trip page's dived rule, not the statistics
+  // scope (a dive left out of statistics still meets a wish)
+  ({String sql, List<Variable<Object>> variables}) _standingWishExists(
+    String siteRef,
+    String? diverId,
+  ) {
+    final trip = VisibilityFilter.sqlFragment(
+      tableAlias: 'wt',
+      diverId: diverId,
+      conjunction: 'AND',
+      kind: SharedItemKind.trip,
+    );
+    return (
+      sql:
+          'EXISTS (SELECT 1 FROM trip_site_wishes w '
+          'JOIN trips wt ON wt.id = w.trip_id '
+          'WHERE w.site_id = $siteRef AND w.checked_off_at IS NULL'
+          '${trip.whereClause} AND NOT EXISTS '
+          '(${_wishDiveSql('wt.id', siteRef, diverId, undived: false)}))',
+      variables: [
+        ...trip.variables,
+        ?(diverId == null ? null : Variable(diverId)),
+      ],
+    );
+  }
+
+  SqlFragment _visibleSite(String alias, String? diverId) =>
+      VisibilityFilter.sqlFragment(
+        tableAlias: alias,
+        diverId: diverId,
+        conjunction: 'AND',
+        kind: SharedItemKind.site,
+      );
+
+  /// The sites the Emergency chambers layer measures from: the visible
+  /// sites the map can draw that [diverId] has a stake in, which is a dive
+  /// there (logged or planned) or a wish that still stands. Not the whole
+  /// library: a diver who keeps a ten-thousand-site catalogue would pull in
+  /// nearly every chamber in the world. The Insights filter does not apply.
+  // stats-scope-exempt: a planned dive is a stake in the site; the wish
+  // rule is the trip page's
+  Future<List<MapSitePoint>> getMapChamberSites({String? diverId}) async {
+    try {
+      final visible = _visibleSite('s', diverId);
+      final wish = _standingWishExists('s.id', diverId);
+      final rows = await _db
+          .customSelect(
+            '''
+        SELECT s.id AS id, s.name AS name, s.latitude AS lat,
+          s.longitude AS lon
+        FROM dive_sites s
+        WHERE ${_siteOnMapSql('s')}${visible.whereClause}
+          AND (EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id
+                AND d.is_draft = 0
+                ${diverId != null ? 'AND d.diver_id = ?' : ''})
+            OR ${wish.sql})
+        ORDER BY s.id
+        ''',
+            variables: [
+              ...visible.variables,
+              ?(diverId == null ? null : Variable(diverId)),
+              ...wish.variables,
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          MapSitePoint(
+            siteId: r.read<String>('id'),
+            name: r.read<String>('name'),
+            position: LatLng(r.read<double>('lat'), r.read<double>('lon')),
+          ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get map chamber sites',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// The sites with a wish that still stands on a trip [diverId] can see,
+  /// each with the trips that wish for it (soonest first, undated last),
+  /// and how many wished sites the map cannot place. A wish is about a dive
+  /// that has not happened, so the Insights filter does not apply.
+  // stats-scope-exempt: the trip page's dived rule, not the statistics
+  // scope
+  Future<MapWishes> getMapWishes({String? diverId}) async {
+    try {
+      final trip = VisibilityFilter.sqlFragment(
+        tableAlias: 'wt',
+        diverId: diverId,
+        conjunction: 'AND',
+        kind: SharedItemKind.trip,
+      );
+      final site = _visibleSite('s', diverId);
+      final diver = [?(diverId == null ? null : Variable<Object>(diverId))];
+      final rows = await _db
+          .customSelect(
+            '''
+        SELECT s.id AS site_id, s.name AS site_name, s.latitude AS lat,
+          s.longitude AS lon, wt.id AS trip_id, wt.name AS trip_name,
+          wt.start_date AS start_date, wt.end_date AS end_date,
+          EXISTS (${_wishDiveSql('wt.id', 's.id', diverId, undived: true)})
+            AS planned
+        FROM trip_site_wishes w
+        JOIN trips wt ON wt.id = w.trip_id
+        JOIN dive_sites s ON s.id = w.site_id
+        WHERE w.checked_off_at IS NULL${trip.whereClause}${site.whereClause}
+          AND NOT EXISTS
+            (${_wishDiveSql('wt.id', 's.id', diverId, undived: false)})
+        ORDER BY wt.start_date IS NULL, wt.start_date, wt.id
+        ''',
+            variables: [
+              ...diver,
+              ...trip.variables,
+              ...site.variables,
+              ...diver,
+            ],
+          )
+          .get();
+      final trips = <String, List<MapWishTrip>>{};
+      final places = <String, (String, LatLng)>{};
+      final unplaced = <String>{};
+      for (final r in rows) {
+        final siteId = r.read<String>('site_id');
+        final position = _placeOnMap(
+          r.read<double?>('lat'),
+          r.read<double?>('lon'),
+        );
+        if (position == null) {
+          unplaced.add(siteId);
+          continue;
+        }
+        places[siteId] = (r.read<String>('site_name'), position);
+        (trips[siteId] ??= []).add(
+          MapWishTrip(
+            tripId: r.read<String>('trip_id'),
+            name: r.read<String>('trip_name'),
+            start: switch (r.read<int?>('start_date')) {
+              final ms? => _utc(ms),
+              null => null,
+            },
+            end: switch (r.read<int?>('end_date')) {
+              final ms? => _utc(ms),
+              null => null,
+            },
+            planned: r.read<int>('planned') == 1,
+          ),
+        );
+      }
+      return MapWishes([
+        for (final MapEntry(:key, :value) in trips.entries)
+          MapWishSite(
+            siteId: key,
+            name: places[key]!.$1,
+            position: places[key]!.$2,
+            trips: List.unmodifiable(value),
+          ),
+      ], unplaced.length);
+    } catch (e, stackTrace) {
+      _log.error('Failed to get map wishes', error: e, stackTrace: stackTrace);
+      rethrow;
+    }
+  }
+
+  /// The visible sites the map can draw that [diverId] has not dived, by
+  /// the Sites page's own count: no dive there that passes
+  /// `DiveStatsScope`, so a site whose only dives are planned, drafts or
+  /// left out of statistics is not dived, there and here. "Not dived" means
+  /// never, so the Insights filter does not apply.
+  Future<List<MapUndivedSite>> getMapUndivedSites({String? diverId}) async {
+    try {
+      final visible = _visibleSite('s', diverId);
+      final wish = _standingWishExists('s.id', diverId);
+      final rows = await _db
+          .customSelect(
+            '''
+        SELECT s.id AS id, s.name AS name, s.latitude AS lat,
+          s.longitude AS lon,
+          COALESCE(NULLIF(TRIM(s.region), ''), NULLIF(TRIM(s.country), ''))
+            AS place,
+          ${wish.sql} AS wished
+        FROM dive_sites s
+        WHERE ${_siteOnMapSql('s')}${visible.whereClause}
+          AND NOT EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id
+            ${DiveStatsScope.and(alias: 'd')}
+            ${diverId != null ? 'AND d.diver_id = ?' : ''})
+        ORDER BY s.name, s.id
+        ''',
+            variables: [
+              ...wish.variables,
+              ...visible.variables,
+              ?(diverId == null ? null : Variable(diverId)),
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          MapUndivedSite(
+            siteId: r.read<String>('id'),
+            name: r.read<String>('name'),
+            position: LatLng(r.read<double>('lat'), r.read<double>('lon')),
+            place: r.read<String?>('place'),
+            wished: r.read<int>('wished') == 1,
+          ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get map undived sites',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// The features the diver marked on their sites (wrecks, moorings,
+  /// hazards), with each site's name. With a view filter on, only those of
+  /// sites with a dive in scope; with none, those of every site [diverId]
+  /// can see. A feature whose own position the map cannot draw is left
+  /// out.
+  Future<List<MapLandmark>> getMapLandmarks({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final filtered = _viewFilterOnly(filter, alias: 'd').clause.isNotEmpty;
+      final df = _diveFilter(filter, alias: 'd');
+      final visible = _visibleSite('s', diverId);
+      final scope = filtered
+          ? ' AND EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id '
+                '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause})'
+          : visible.whereClause;
+      final rows = await _db.customSelect(
+        '''
+        SELECT f.id AS id, f.site_id AS site_id, s.name AS site_name,
+          f.type AS type, f.name AS name, f.latitude AS lat,
+          f.longitude AS lon, f.bearing_deg AS bearing,
+          f.depth_meters AS depth, f.notes AS notes
+        FROM site_features f JOIN dive_sites s ON s.id = f.site_id
+        WHERE 1 = 1$scope
+        ORDER BY f.site_id, f.id
+        ''',
+        variables: filtered
+            ? [
+                for (final p in [?diverId, ...df.params]) Variable(p),
+              ]
+            : visible.variables,
+      ).get();
+      return [
+        for (final r in rows)
+          if (_placeOnMap(r.read<double?>('lat'), r.read<double?>('lon'))
+              case final position?)
+            MapLandmark(
+              id: r.read<String>('id'),
+              siteId: r.read<String>('site_id'),
+              siteName: r.read<String>('site_name'),
+              typeName: r.read<String>('type'),
+              name: r.read<String>('name'),
+              position: position,
+              bearingDeg: r.read<double?>('bearing'),
+              depthMeters: r.read<double?>('depth'),
+              notes: r.read<String>('notes'),
+            ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get map landmarks',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 }

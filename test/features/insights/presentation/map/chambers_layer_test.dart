@@ -1,0 +1,324 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/insights/domain/map/map_chamber_records.dart';
+import 'package:submersion/features/insights/domain/map/map_place_records.dart';
+import 'package:submersion/features/insights/presentation/map/layers/chambers_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
+import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
+import 'package:submersion/features/safety/data/services/emergency_data_service.dart';
+import 'package:submersion/features/safety/domain/entities/emergency_info.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/test_database.dart';
+import '../../data/repositories/map_test_seed.dart';
+import 'map_layer_harness.dart';
+
+void main() {
+  late MapTestSeed seed;
+
+  setUp(() async => seed = MapTestSeed(await setUpTestDatabase()));
+  tearDown(tearDownTestDatabase);
+
+  const layer = ChambersLayer();
+  const curacao = LatLng(12.11, -68.93);
+  const bonaire = LatLng(12.15, -68.28);
+  const rings = ValueKey('chamber_rings');
+  const toggle = ValueKey('insights_map_chamberRings');
+
+  EmergencyChamber entry(
+    String id, {
+    String name = 'Chamber',
+    LatLng at = curacao,
+    ChamberCapability capability = ChamberCapability.divingEmergency,
+    bool builtIn = true,
+  }) => EmergencyChamber(
+    id: id,
+    name: name,
+    country: 'Curacao',
+    city: 'Willemstad',
+    phone: '+599 1 000',
+    emergencyPhone: '+599 9 111',
+    latitude: at.latitude,
+    longitude: at.longitude,
+    capability: capability,
+    availability: ChamberAvailability.h24,
+    lastVerified: DateTime.utc(2026, 8, 3),
+    isBuiltIn: builtIn,
+  );
+
+  MapChamber chamber(
+    String id, {
+    String name = 'Chamber',
+    LatLng at = curacao,
+    ChamberCapability capability = ChamberCapability.divingEmergency,
+    String site = 'Blue Hole',
+    double meters = 38000,
+  }) {
+    final e = entry(id, name: name, at: at, capability: capability);
+    return MapChamber(
+      chamber: e,
+      position: at,
+      treatsDivers: chamberTreatsDivers(e),
+      nearestSite: MapSitePoint(siteId: 's', name: site, position: bonaire),
+      nearestSiteMeters: meters,
+    );
+  }
+
+  List<Object> data(
+    List<MapChamber> chambers, {
+    int noPosition = 0,
+    int sitesBeyond = 0,
+    int siteCount = 3,
+  }) => [
+    mapChambersProvider.overrideWith(
+      (ref) async => MapChambers(
+        chambers: chambers,
+        noPosition: noPosition,
+        sitesBeyond: sitesBeyond,
+        siteCount: siteCount,
+      ),
+    ),
+  ];
+
+  MapMark mark(WidgetTester tester, String id) =>
+      tester.widget<MapMark>(find.byKey(ValueKey('chamber_mark_$id')));
+
+  Finder onMap(Finder matching) =>
+      find.descendant(of: find.byType(FlutterMap), matching: matching);
+
+  testWidgets('a chamber that treats divers gets a cross and three rings, '
+      'an elective one a smaller hollow cross and none', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        chamber('treats'),
+        chamber('clinic', at: bonaire, capability: ChamberCapability.elective),
+      ]),
+      center: const LatLng(12.13, -68.6),
+      zoom: 9,
+    );
+    expect(mark(tester, 'treats').shape, MapMarkShape.cross);
+    expect(mark(tester, 'treats').hollow, isFalse);
+    expect(mark(tester, 'treats').size, 22);
+    expect(mark(tester, 'clinic').hollow, isTrue);
+    expect(mark(tester, 'clinic').size, 16);
+    // One line per ring of the one chamber that treats divers.
+    expect(
+      tester.widget<PolylineLayer>(find.byKey(rings)).polylines,
+      hasLength(3),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Distance rings off removes the rings and keeps the marks', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 8,
+    );
+    expect(find.text('Distance rings'), findsOneWidget);
+    expect(find.byKey(rings), findsOneWidget);
+
+    await tester.tap(find.byKey(toggle));
+    await settleMap(tester);
+    expect(find.byKey(rings), findsNothing);
+    expect(find.byKey(const ValueKey('chamber_mark_treats')), findsOneWidget);
+    // With no rings drawn the legend does not describe them.
+    expect(find.textContaining('Rings at'), findsNothing);
+  });
+
+  testWidgets('rings are 50, 100 and 250 km, or 30, 60 and 150 miles for a '
+      'diver in miles', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 6,
+    );
+    expect(find.text('Rings at 50 km, 100 km and 250 km'), findsOneWidget);
+
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 6,
+      settings: const AppSettings(distanceUnit: DistanceUnit.miles),
+    );
+    expect(find.text('Rings at 30 mi, 60 mi and 150 mi'), findsOneWidget);
+  });
+
+  testWidgets('the card gives capability, the number to call, the nearest '
+      'site and its distance in the diver\'s unit', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats', name: 'St. Elisabeth Hospital')]),
+      center: curacao,
+      zoom: 9,
+    );
+    await tester.tap(find.byKey(const ValueKey('chamber_mark_treats')));
+    await settleMap(tester);
+
+    final card = find.byType(MapRecordCard);
+    Finder inCard(String text) =>
+        find.descendant(of: card, matching: find.textContaining(text));
+    expect(inCard('St. Elisabeth Hospital'), findsOneWidget);
+    expect(inCard('Willemstad'), findsOneWidget);
+    expect(inCard('Treats diving injuries'), findsOneWidget);
+    expect(inCard('24h'), findsOneWidget);
+    // The number to call is the emergency line when there is one.
+    expect(inCard('+599 9 111'), findsOneWidget);
+    expect(inCard('+599 1 000'), findsNothing);
+    expect(inCard('Nearest of your sites: Blue Hole, 38 km'), findsOneWidget);
+    expect(inCard('Checked'), findsOneWidget);
+    expect(find.text('Chamber directory'), findsOneWidget);
+  });
+
+  testWidgets('a remote site\'s nearest chamber reads its long distance', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        chamber('far', site: 'Bikini Atoll', meters: 1240000),
+      ], sitesBeyond: 1),
+      center: curacao,
+      zoom: 9,
+    );
+    await tester.tap(find.byKey(const ValueKey('chamber_mark_far')));
+    await settleMap(tester);
+    expect(
+      find.textContaining('Nearest of your sites: Bikini Atoll, 1240 km'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the legend always carries both caveats, and counts what it '
+      'could not draw', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(
+        [
+          chamber('treats'),
+          chamber('clinic', at: bonaire, capability: ChamberCapability.unknown),
+        ],
+        noPosition: 1,
+        sitesBeyond: 2,
+      ),
+      center: curacao,
+      zoom: 8,
+    );
+    expect(find.text('Emergency chambers'), findsOneWidget);
+    expect(find.text('2 chambers'), findsOneWidget);
+    expect(find.text('Not confirmed for diving emergencies'), findsOneWidget);
+    expect(
+      find.text('Straight-line distance, not travel time.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'This list is not complete. A place with no ring may still have a '
+        'chamber.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('1 chamber has no position'), findsOneWidget);
+    expect(
+      find.text(
+        '2 of your sites are more than 250 km from a chamber listed here',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Not affected by the filter'), findsNothing);
+  });
+
+  testWidgets('with nothing to measure from the legend says so', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(const [], noPosition: 1, siteCount: 0),
+    );
+    expect(onMap(find.byType(MapMark)), findsNothing);
+    expect(find.text('No sites to measure from yet'), findsOneWidget);
+    expect(find.text('1 chamber has no position'), findsOneWidget);
+    expect(
+      find.text('Straight-line distance, not travel time.'),
+      findsOneWidget,
+    );
+    expect(find.text('None in this view'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a filter adds the Not affected by the filter note and '
+      'changes nothing else', (tester) async {
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 8,
+    );
+    container.read(insightsFilterProvider.notifier).state =
+        const DiveFilterState(minDepth: 30);
+    await settleMap(tester);
+    expect(find.text('Not affected by the filter'), findsOneWidget);
+    expect(find.byKey(const ValueKey('chamber_mark_treats')), findsOneWidget);
+  });
+
+  testWidgets('the real provider draws the chambers near a dived site and '
+      'drops one the diver hid', (tester) async {
+    EmergencyDataService.setBundledChambersForTesting([
+      entry('kept', name: 'Kept'),
+      entry('hidden', name: 'Hidden', at: const LatLng(12.2, -68.9)),
+      entry('far', name: 'Far', at: const LatLng(-33.9, 151.2)),
+    ]);
+    addTearDown(EmergencyDataService.resetCacheForTesting);
+    await tester.runAsync(() async {
+      final site = await seed.site(lat: 12.15, lon: -68.28);
+      await seed.dive(siteId: site);
+    });
+
+    await pumpMapLayer(
+      tester,
+      layer,
+      center: curacao,
+      zoom: 8,
+      settings: const AppSettings(hiddenChamberIds: {'hidden'}),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await settleMap(tester);
+
+    expect(find.byKey(const ValueKey('chamber_mark_kept')), findsOneWidget);
+    expect(find.byKey(const ValueKey('chamber_mark_hidden')), findsNothing);
+    expect(find.byKey(const ValueKey('chamber_mark_far')), findsNothing);
+    expect(find.text('1 chamber'), findsOneWidget);
+  });
+
+  testWidgets('frame points are the chambers, not their rings', (tester) async {
+    final points = await readFramePoints(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+    );
+    expect(points, [curacao]);
+  });
+}

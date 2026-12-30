@@ -36,6 +36,9 @@ class MapTestSeed {
     String? entryMethod,
     String? waterType,
     double? altitude,
+    String? diverId,
+    String? country,
+    String? region,
   }) async {
     final id = _id('site');
     await db
@@ -49,6 +52,9 @@ class MapTestSeed {
             entryMethod: Value(entryMethod),
             waterType: Value(waterType),
             altitude: Value(altitude),
+            diverId: Value(diverId),
+            country: Value(country),
+            region: Value(region),
             createdAt: 0,
             updatedAt: 0,
           ),
@@ -621,5 +627,73 @@ class MapTestSeed {
             updatedAt: const Value(0),
           ),
         );
+  }
+
+  /// [diverId] hides [siteId] from their own profile.
+  Future<void> siteHide(String siteId, String diverId) async {
+    await db
+        .into(db.siteHides)
+        .insert(
+          SiteHidesCompanion(
+            id: Value(_id('hide')),
+            siteId: Value(siteId),
+            diverId: Value(diverId),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A wish for [siteId] on [tripId], ticked off by hand when [checkedOff].
+  Future<String> wish(
+    String tripId,
+    String siteId, {
+    bool checkedOff = false,
+  }) async {
+    final id = _id('wish');
+    await db
+        .into(db.tripSiteWishes)
+        .insert(
+          TripSiteWishesCompanion(
+            id: Value(id),
+            tripId: Value(tripId),
+            siteId: Value(siteId),
+            checkedOffAt: Value(checkedOff ? 1 : null),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A feature the diver marked on [siteId].
+  Future<String> feature(
+    String siteId, {
+    String type = 'wreck',
+    String name = '',
+    double lat = 12.0005,
+    double lon = -68.0005,
+    double? bearing,
+    double? depth,
+    String notes = '',
+  }) async {
+    final id = _id('feature');
+    await db
+        .into(db.siteFeatures)
+        .insert(
+          SiteFeaturesCompanion(
+            id: Value(id),
+            siteId: Value(siteId),
+            type: Value(type),
+            name: Value(name),
+            latitude: Value(lat),
+            longitude: Value(lon),
+            bearingDeg: Value(bearing),
+            depthMeters: Value(depth),
+            notes: Value(notes),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
   }
 }
