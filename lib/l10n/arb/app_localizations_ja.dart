@@ -75047,4 +75047,92 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
+
+  @override
+  String get problemReport_logSwitch => 'デバッグログを含める';
+
+  @override
+  String get problemReport_logSwitchNote => '非公開です。Submersion の開発チームだけが読めます。';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'デバッグモードがオフのため、ログの情報が少なくなっています。より詳しいログにするには、オンにして問題を再現してから戻ってください。下書きは残ります。';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'デバッグモードはオンです。問題を再現してから戻ってください。下書きは残ります。';
+
+  @override
+  String get problemReport_logBrowserNote => 'ブラウザでは、このページを開いてからのログだけが含まれます。';
+
+  @override
+  String get problemReport_logTitle => '非公開のデバッグログ';
+
+  @override
+  String get problemReport_logNote =>
+      'このデバイスで暗号化されます。読めるのは Submersion の開発チームだけで、中継するサービスは読めず、GitHub にも表示されません。遅くとも 90 日後に削除されます。';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return '$from から $to まで';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      '名前、場所などの個人情報は、アプリが認識できたものを伏せています。とても短い名前などが残ることがあるため、送信前にログを確認してください。';
+
+  @override
+  String get problemReport_logRead => 'ログを読む';
+
+  @override
+  String get problemReport_logSendWithout => 'ログなしで送信';
+
+  @override
+  String get problemReport_logPreparing => 'ログを準備しています';
+
+  @override
+  String get problemReport_logEmpty => 'デバッグログが空のため、報告はログなしで送信されます。';
+
+  @override
+  String get problemReport_logFailed => 'デバッグログを準備できなかったため、報告はログなしで送信されます。';
+
+  @override
+  String get problemReport_logConsent => 'このデバッグログを開発チームに送信することに同意します';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'デバッグログが受け付けられなかったため、何も送信されていません。ログなしで報告を送信できます。下書きは残ります。';
+
+  @override
+  String get problemReport_logSent => 'デバッグログを開発チームに非公開で送信しました。';
+
+  @override
+  String get problemReport_logNotSent =>
+      'この報告はデバッグログなしですでに届いていたため、ログを追加できませんでした。';
+
+  @override
+  String get problemReport_logSentPrivately => 'デバッグログを非公開で送信済み';
+
+  @override
+  String get problemReport_removeLogNote => 'デバッグログはすぐに削除されます。';
+
+  @override
+  String get problemReport_logSearch => 'ログを検索';
+
+  @override
+  String get problemReport_logNoMatch => 'この文字を含む行はありません';
 }

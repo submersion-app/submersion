@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io' show FileSystemException;
 
 import 'package:flutter/material.dart';
@@ -5,14 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
+import 'package:submersion/features/problem_report/domain/debug_log_snapshot.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/pages/my_reports_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_preview_page.dart';
+import 'package:submersion/features/problem_report/presentation/pages/report_log_page.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -65,15 +70,51 @@ SentReport sentReport(
   state: state,
 );
 
+/// Debug mode without preferences or a log file.
+class FakeDebugMode extends StateNotifier<bool> implements DebugModeNotifier {
+  FakeDebugMode(super.state);
+
+  @override
+  Future<void> enable() async => state = true;
+
+  @override
+  Future<void> disable() async => state = false;
+}
+
+Override fakeDebugMode({required bool isOn}) =>
+    debugModeNotifierProvider.overrideWith((ref) => FakeDebugMode(isOn));
+
+DebugLogSnapshot fakeLog([
+  List<String> lines = const ['=== log ===', 'First line', 'Second LINE'],
+]) => DebugLogSnapshot(
+  text: lines.join('\n'),
+  lineCount: lines.length - 1,
+  bytes: 418000,
+  first: DateTime(2026, 12, 28, 9, 14),
+  last: DateTime(2026, 12, 30, 17, 2),
+);
+
 /// The report pages under a home page, as the router nests them.
 class ProblemReportHarness {
-  ProblemReportHarness({MemoryReportStore? store, FakeReportRelay? relay})
-    : store = store ?? MemoryReportStore(),
-      relay = relay ?? FakeReportRelay();
+  ProblemReportHarness({
+    MemoryReportStore? store,
+    FakeReportRelay? relay,
+    this.logKeys = const [],
+    this.isDebugMode = false,
+  }) : store = store ?? MemoryReportStore(),
+       relay = relay ?? FakeReportRelay();
 
   final MemoryReportStore store;
   final FakeReportRelay relay;
   final opened = <Uri>[];
+
+  /// Whom a log is sealed for. Without a key there is no log to offer.
+  final List<String> logKeys;
+  final bool isDebugMode;
+
+  /// Answers each reading of the debug log.
+  Future<DebugLogSnapshot> Function() readLog = () async => fakeLog();
+  int logReads = 0;
 
   Future<bool> _launch(Uri uri) async {
     opened.add(uri);
@@ -86,6 +127,28 @@ class ProblemReportHarness {
     Size size = const Size(400, 1600),
     double textScale = 1,
     Locale locale = const Locale('en'),
+    bool byAddress = false,
+  }) async {
+    await pumpWithoutSettling(
+      tester,
+      byAddress: byAddress,
+      path: path,
+      size: size,
+      textScale: textScale,
+      locale: locale,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// For a page that keeps showing progress. [byAddress] opens [path] as a
+  /// browser does, with the pages it is nested in beneath it.
+  Future<void> pumpWithoutSettling(
+    WidgetTester tester, {
+    required String path,
+    Size size = const Size(400, 1600),
+    double textScale = 1,
+    Locale locale = const Locale('en'),
+    bool byAddress = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -107,6 +170,12 @@ class ProblemReportHarness {
                 GoRoute(
                   path: 'preview',
                   builder: (_, _) => ProblemReportPreviewPage(launch: _launch),
+                  routes: [
+                    GoRoute(
+                      path: 'log',
+                      builder: (_, _) => const ReportLogPage(),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -130,11 +199,19 @@ class ProblemReportHarness {
           reportEnvironmentProvider.overrideWith(
             (ref) async => fakeEnvironment,
           ),
+          maintainerLogKeysProvider.overrideWithValue(logKeys),
+          fakeDebugMode(isOn: isDebugMode),
+          debugLogSnapshotProvider.overrideWith((ref) {
+            logReads++;
+            return readLog();
+          }),
         ],
       ),
     );
-    router.push(path);
-    await tester.pumpAndSettle();
+    byAddress ? router.go(path) : unawaited(router.push(path));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
   }
 
   ProblemReportState state(WidgetTester tester) => ProviderScope.containerOf(

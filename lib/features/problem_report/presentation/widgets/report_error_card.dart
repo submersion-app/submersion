@@ -13,11 +13,15 @@ class ReportErrorCard extends StatelessWidget {
     required this.error,
     required this.onRetry,
     required this.onOpenGithub,
+    this.onSendWithoutLog,
   });
 
   final RelayException error;
   final VoidCallback onRetry;
   final VoidCallback onOpenGithub;
+
+  /// Null when no debug log was to go along.
+  final VoidCallback? onSendWithoutLog;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +74,13 @@ class ReportErrorCard extends StatelessWidget {
                     onPressed: onOpenGithub,
                     child: Text(l10n.problemReport_useGithub),
                   ),
+                  if (onSendWithoutLog != null &&
+                      (canRetry || error.error == RelayError.logRefused))
+                    TextButton(
+                      style: style,
+                      onPressed: onSendWithoutLog,
+                      child: Text(l10n.problemReport_logSendWithout),
+                    ),
                   if (canRetry)
                     TextButton(
                       style: style,
@@ -92,7 +103,7 @@ class ReportErrorCard extends StatelessWidget {
     RelayError.rateLimited => l10n.problemReport_failRateLimited,
     RelayError.blocked => l10n.problemReport_failBlocked,
     RelayError.textMismatch => l10n.problemReport_failTextMismatch,
-    RelayError.logRefused => l10n.problemReport_failUnexpected,
+    RelayError.logRefused => l10n.problemReport_failLogRefused,
     RelayError.targetClosed => l10n.problemReport_failTargetClosed,
     RelayError.githubUnavailable => l10n.problemReport_failGithub,
     RelayError.notSaved => l10n.problemReport_failNotSaved,

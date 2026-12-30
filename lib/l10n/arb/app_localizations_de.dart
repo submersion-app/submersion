@@ -78204,4 +78204,101 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen.';
+
+  @override
+  String get problemReport_logSwitch => 'Debug-Protokoll mitsenden';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Privat. Nur das Submersion-Team kann es lesen.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'Der Debug-Modus ist aus, daher enthält das Protokoll weniger Einzelheiten. Für ein besseres schalte ihn ein, wiederhole das Problem und komm zurück. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'Der Debug-Modus ist an. Wiederhole jetzt das Problem und komm zurück. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'Im Browser umfasst das Protokoll nur die Zeit, seit diese Seite geöffnet wurde.';
+
+  @override
+  String get problemReport_logTitle => 'Privates Debug-Protokoll';
+
+  @override
+  String get problemReport_logNote =>
+      'Auf diesem Gerät verschlüsselt. Nur das Submersion-Team kann es lesen, nicht der Dienst, der es weiterleitet, und auf GitHub erscheint es nicht. Es wird spätestens nach 90 Tagen gelöscht.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Zeilen',
+      one: '$countString Zeile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'Namen, Orte und andere persönliche Angaben sind unkenntlich gemacht, soweit die App sie erkennt. Manches kann stehen bleiben, zum Beispiel sehr kurze Namen. Sieh dir das Protokoll deshalb vor dem Senden an.';
+
+  @override
+  String get problemReport_logRead => 'Protokoll lesen';
+
+  @override
+  String get problemReport_logSendWithout => 'Ohne Protokoll senden';
+
+  @override
+  String get problemReport_logPreparing => 'Protokoll wird vorbereitet';
+
+  @override
+  String get problemReport_logEmpty =>
+      'Das Debug-Protokoll ist leer, daher wird der Bericht ohne es gesendet.';
+
+  @override
+  String get problemReport_logFailed =>
+      'Das Debug-Protokoll konnte nicht vorbereitet werden, daher wird der Bericht ohne es gesendet.';
+
+  @override
+  String get problemReport_logConsent =>
+      'Ich bin damit einverstanden, dieses Debug-Protokoll an das Submersion-Team zu senden';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'Das Debug-Protokoll wurde nicht angenommen, daher wurde nichts gesendet. Du kannst den Bericht ohne es senden. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_logSent =>
+      'Das Debug-Protokoll wurde privat an das Submersion-Team gesendet.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'Dieser Bericht war schon ohne das Debug-Protokoll angekommen, und es ließ sich nicht mehr hinzufügen.';
+
+  @override
+  String get problemReport_logSentPrivately =>
+      'Debug-Protokoll privat gesendet';
+
+  @override
+  String get problemReport_removeLogNote =>
+      'Das Debug-Protokoll wird sofort gelöscht.';
+
+  @override
+  String get problemReport_logSearch => 'Protokoll durchsuchen';
+
+  @override
+  String get problemReport_logNoMatch => 'Keine Zeile enthält diesen Text';
 }

@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/problem_report/presentation/pages/my_reports_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_preview_page.dart';
+import 'package:submersion/features/problem_report/presentation/pages/report_log_page.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 
@@ -22,6 +23,13 @@ List<RouteBase> problemReportRoutes() => [
         path: ProblemReportPaths.previewSegment,
         name: 'problemReportPreview',
         builder: (context, state) => const ProblemReportPreviewPage(),
+        routes: [
+          GoRoute(
+            path: ProblemReportPaths.logSegment,
+            name: 'problemReportLog',
+            builder: (context, state) => const ReportLogPage(),
+          ),
+        ],
       ),
     ],
   ),

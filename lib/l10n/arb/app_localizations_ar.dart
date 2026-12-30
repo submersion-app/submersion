@@ -79674,4 +79674,103 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'لم يصل رد على آخر إرسال، لذا قد يكون هذا البلاغ علنيًا بالفعل. إذا تجاهلته فلن تتمكن من متابعته أو إزالته هنا.';
+
+  @override
+  String get problemReport_logSwitch => 'إرفاق سجل التصحيح';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'خاص. لا يمكن لأحد قراءته سوى فريق Submersion.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'وضع التصحيح متوقف، لذا يحتوي السجل على تفاصيل أقل. للحصول على سجل أفضل، فعّله وكرّر المشكلة ثم عُد إلى هنا. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'وضع التصحيح مفعّل. كرّر المشكلة الآن ثم عُد إلى هنا. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'في المتصفح، يغطي السجل فقط الوقت منذ فتح هذه الصفحة.';
+
+  @override
+  String get problemReport_logTitle => 'سجل تصحيح خاص';
+
+  @override
+  String get problemReport_logNote =>
+      'مشفّر على هذا الجهاز. لا يمكن لأحد قراءته سوى فريق Submersion، ولا حتى الخدمة التي تنقله، ولا يظهر على GitHub. يُحذف بعد 90 يومًا على الأكثر.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString سطر',
+      many: '$countString سطرًا',
+      few: '$countString أسطر',
+      two: 'سطران',
+      one: 'سطر واحد',
+      zero: 'لا أسطر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'تُخفى الأسماء والأماكن والبيانات الشخصية الأخرى حيث يتعرف عليها التطبيق. قد يبقى بعضها، مثل الأسماء القصيرة جدًا، لذا راجع السجل قبل إرساله.';
+
+  @override
+  String get problemReport_logRead => 'قراءة السجل';
+
+  @override
+  String get problemReport_logSendWithout => 'الإرسال بدون السجل';
+
+  @override
+  String get problemReport_logPreparing => 'جارٍ تحضير السجل';
+
+  @override
+  String get problemReport_logEmpty =>
+      'سجل التصحيح فارغ، لذا سيُرسل البلاغ بدونه.';
+
+  @override
+  String get problemReport_logFailed =>
+      'تعذر تحضير سجل التصحيح، لذا سيُرسل البلاغ بدونه.';
+
+  @override
+  String get problemReport_logConsent =>
+      'أوافق على إرسال سجل التصحيح هذا إلى فريق Submersion';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'لم يُقبل سجل التصحيح، لذا لم يُرسل أي شيء. يمكنك إرسال البلاغ بدونه. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_logSent =>
+      'أُرسل سجل التصحيح بشكل خاص إلى فريق Submersion.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'كان هذا البلاغ قد وصل بالفعل بدون سجل التصحيح، وتعذرت إضافته.';
+
+  @override
+  String get problemReport_logSentPrivately => 'أُرسل سجل التصحيح بشكل خاص';
+
+  @override
+  String get problemReport_removeLogNote => 'يُحذف سجل التصحيح فورًا.';
+
+  @override
+  String get problemReport_logSearch => 'البحث في السجل';
+
+  @override
+  String get problemReport_logNoMatch => 'لا يوجد سطر يحتوي على هذا النص';
 }

@@ -152,6 +152,9 @@ class ProblemReportDraft {
   /// text, and a change request keeps it without sending one.
   final bool includeLog;
 
+  /// Whether this report is to take the log along, if the app can send one.
+  bool get wantsLog => includeLog && kind == ReportKind.bug;
+
   /// The sends no answer has settled, oldest first. At most one of them was
   /// published, because they share [reportId].
   final List<UnconfirmedSend> unconfirmed;

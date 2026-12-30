@@ -337,9 +337,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   /// The log that goes with [draft]: the one the preview showed. Null when
   /// there is none, which the preview has said as well.
   Future<DebugLogSnapshot?> _logFor(ProblemReportDraft draft) async {
-    if (!draft.includeLog ||
-        draft.kind != ReportKind.bug ||
-        ref.read(maintainerLogKeysProvider).isEmpty) {
+    if (!draft.wantsLog || ref.read(maintainerLogKeysProvider).isEmpty) {
       return null;
     }
     try {

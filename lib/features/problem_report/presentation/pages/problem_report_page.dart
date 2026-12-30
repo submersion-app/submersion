@@ -10,6 +10,7 @@ import 'package:submersion/features/problem_report/domain/problem_report_draft.d
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
+import 'package:submersion/features/problem_report/presentation/widgets/report_log_switch.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_page_body.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_sending_bar.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_steps_field.dart';
@@ -355,6 +356,13 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                           onChanged: (text) =>
                               _edit((draft) => draft.copyWith(expected: text)),
                         ),
+                        if (ref.watch(maintainerLogKeysProvider).isNotEmpty)
+                          ReportLogSwitch(
+                            value: _draft.includeLog,
+                            onChanged: (value) => _edit(
+                              (draft) => draft.copyWith(includeLog: value),
+                            ),
+                          ),
                       ],
                       _Field(
                         controller: _github,

@@ -63,6 +63,12 @@ final debugLogSnapshotProvider = FutureProvider<DebugLogSnapshot>((ref) async {
   );
 }, retry: (_, _) => null);
 
+extension ReadableLog on AsyncValue<DebugLogSnapshot> {
+  /// The log of this visit. While it is read again, or when that failed,
+  /// [value] is still that of the visit before.
+  DebugLogSnapshot? get current => isLoading || hasError ? null : value;
+}
+
 final problemReportNotifierProvider =
     AsyncNotifierProvider<ProblemReportNotifier, ProblemReportState>(
       ProblemReportNotifier.new,

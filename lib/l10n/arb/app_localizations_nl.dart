@@ -77898,4 +77898,100 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen.';
+
+  @override
+  String get problemReport_logSwitch => 'Debuglog meesturen';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Privé. Alleen het Submersion-team kan het lezen.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'De debugmodus staat uit, dus het log bevat minder details. Zet hem voor een beter log aan, herhaal het probleem en kom terug. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'De debugmodus staat aan. Herhaal nu het probleem en kom terug. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'In een browser bevat het log alleen de tijd sinds deze pagina werd geopend.';
+
+  @override
+  String get problemReport_logTitle => 'Privé-debuglog';
+
+  @override
+  String get problemReport_logNote =>
+      'Versleuteld op dit apparaat. Alleen het Submersion-team kan het lezen, niet de dienst die het doorstuurt, en het staat niet op GitHub. Het wordt uiterlijk na 90 dagen verwijderd.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString regels',
+      one: '$countString regel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return '$from tot $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'Namen, plaatsen en andere persoonlijke gegevens zijn onleesbaar gemaakt waar de app ze herkent. Er kan iets blijven staan, bijvoorbeeld heel korte namen. Bekijk het log dus voordat je het verstuurt.';
+
+  @override
+  String get problemReport_logRead => 'Log lezen';
+
+  @override
+  String get problemReport_logSendWithout => 'Versturen zonder log';
+
+  @override
+  String get problemReport_logPreparing => 'Log wordt voorbereid';
+
+  @override
+  String get problemReport_logEmpty =>
+      'Het debuglog is leeg, dus de melding gaat zonder log.';
+
+  @override
+  String get problemReport_logFailed =>
+      'Het debuglog kon niet worden voorbereid, dus de melding gaat zonder log.';
+
+  @override
+  String get problemReport_logConsent =>
+      'Ik ga akkoord met het versturen van dit debuglog naar het Submersion-team';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'Het debuglog is niet geaccepteerd, dus er is niets verzonden. Je kunt de melding zonder log versturen. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_logSent =>
+      'Het debuglog is privé naar het Submersion-team verzonden.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'Deze melding was al aangekomen zonder het debuglog, en het kon niet meer worden toegevoegd.';
+
+  @override
+  String get problemReport_logSentPrivately => 'Debuglog privé verzonden';
+
+  @override
+  String get problemReport_removeLogNote =>
+      'Het debuglog wordt meteen verwijderd.';
+
+  @override
+  String get problemReport_logSearch => 'Zoeken in het log';
+
+  @override
+  String get problemReport_logNoMatch => 'Geen regel bevat deze tekst';
 }

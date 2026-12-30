@@ -76771,4 +76771,101 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'לא התקבלה תשובה לשליחה האחרונה, ולכן ייתכן שהדיווח כבר גלוי לכולם. אחרי המחיקה לא יהיה אפשר לעקוב אחריו או להסיר אותו כאן.';
+
+  @override
+  String get problemReport_logSwitch => 'צירוף יומן ניפוי הבאגים';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'פרטי. רק צוות Submersion יכול לקרוא אותו.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'מצב ניפוי באגים כבוי, ולכן היומן מפורט פחות. כדי לקבל יומן טוב יותר יש להפעיל אותו, לשחזר את הבעיה ולחזור לכאן. הטיוטה נשמרת.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'מצב ניפוי באגים פועל. עכשיו יש לשחזר את הבעיה ולחזור לכאן. הטיוטה נשמרת.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'בדפדפן היומן מכסה רק את הזמן שעבר מאז פתיחת הדף הזה.';
+
+  @override
+  String get problemReport_logTitle => 'יומן ניפוי באגים פרטי';
+
+  @override
+  String get problemReport_logNote =>
+      'מוצפן במכשיר הזה. רק צוות Submersion יכול לקרוא אותו, לא השירות שמעביר אותו, והוא לא מוצג ב-GitHub. הוא נמחק לכל המאוחר אחרי 90 יום.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שורות',
+      two: '$countString שורות',
+      one: 'שורה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return 'מ-$from עד $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'שמות, מקומות ופרטים אישיים אחרים מוסתרים כשהאפליקציה מזהה אותם. ייתכן שיישאר משהו, למשל שמות קצרים מאוד, ולכן כדאי לבדוק את היומן לפני השליחה.';
+
+  @override
+  String get problemReport_logRead => 'קריאת היומן';
+
+  @override
+  String get problemReport_logSendWithout => 'שליחה בלי היומן';
+
+  @override
+  String get problemReport_logPreparing => 'היומן בהכנה';
+
+  @override
+  String get problemReport_logEmpty =>
+      'יומן ניפוי הבאגים ריק, ולכן הדיווח יישלח בלעדיו.';
+
+  @override
+  String get problemReport_logFailed =>
+      'לא היה אפשר להכין את יומן ניפוי הבאגים, ולכן הדיווח יישלח בלעדיו.';
+
+  @override
+  String get problemReport_logConsent =>
+      'אני מסכים לשליחת יומן ניפוי הבאגים הזה לצוות Submersion';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'יומן ניפוי הבאגים לא התקבל, ולכן לא נשלח דבר. אפשר לשלוח את הדיווח בלעדיו. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_logSent =>
+      'יומן ניפוי הבאגים נשלח באופן פרטי לצוות Submersion.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'הדיווח הזה כבר הגיע בלי יומן ניפוי הבאגים, ולא היה אפשר להוסיף אותו.';
+
+  @override
+  String get problemReport_logSentPrivately =>
+      'יומן ניפוי הבאגים נשלח באופן פרטי';
+
+  @override
+  String get problemReport_removeLogNote => 'יומן ניפוי הבאגים נמחק מיד.';
+
+  @override
+  String get problemReport_logSearch => 'חיפוש ביומן';
+
+  @override
+  String get problemReport_logNoMatch => 'אין שורה שמכילה את הטקסט הזה';
 }

@@ -78368,4 +78368,101 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'L\'ultimo invio non ha avuto risposta, quindi questa segnalazione potrebbe essere già pubblica. Se la elimini, non potrai più seguirla o rimuoverla da qui.';
+
+  @override
+  String get problemReport_logSwitch => 'Includi il log di debug';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Privato. Solo il team di Submersion può leggerlo.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'La modalità debug è disattivata, quindi il log contiene meno dettagli. Per averne uno migliore, attivala, ripeti il problema e torna qui. La bozza resta salvata.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'La modalità debug è attiva. Ora ripeti il problema e torna qui. La bozza resta salvata.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'In un browser il log copre solo il tempo trascorso dall\'apertura di questa pagina.';
+
+  @override
+  String get problemReport_logTitle => 'Log di debug privato';
+
+  @override
+  String get problemReport_logNote =>
+      'Cifrato su questo dispositivo. Solo il team di Submersion può leggerlo, non il servizio che lo inoltra, e non appare su GitHub. Viene eliminato al più tardi dopo 90 giorni.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString righe',
+      one: '$countString riga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return 'Da $from a $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'Nomi, luoghi e altri dati personali vengono nascosti quando l\'app li riconosce. Qualcosa può restare, per esempio nomi molto brevi, quindi controlla il log prima di inviarlo.';
+
+  @override
+  String get problemReport_logRead => 'Leggi il log';
+
+  @override
+  String get problemReport_logSendWithout => 'Invia senza il log';
+
+  @override
+  String get problemReport_logPreparing => 'Preparazione del log';
+
+  @override
+  String get problemReport_logEmpty =>
+      'Il log di debug è vuoto, quindi la segnalazione parte senza.';
+
+  @override
+  String get problemReport_logFailed =>
+      'Non è stato possibile preparare il log di debug, quindi la segnalazione parte senza.';
+
+  @override
+  String get problemReport_logConsent =>
+      'Accetto l\'invio di questo log di debug al team di Submersion';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'Il log di debug non è stato accettato, quindi non è stato inviato nulla. Puoi inviare la segnalazione senza. La bozza resta salvata.';
+
+  @override
+  String get problemReport_logSent =>
+      'Il log di debug è stato inviato in privato al team di Submersion.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'Questa segnalazione era già arrivata senza il log di debug, che non si è potuto aggiungere.';
+
+  @override
+  String get problemReport_logSentPrivately =>
+      'Log di debug inviato in privato';
+
+  @override
+  String get problemReport_removeLogNote =>
+      'Il log di debug viene eliminato subito.';
+
+  @override
+  String get problemReport_logSearch => 'Cerca nel log';
+
+  @override
+  String get problemReport_logNoMatch => 'Nessuna riga contiene questo testo';
 }

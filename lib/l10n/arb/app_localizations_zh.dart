@@ -73411,4 +73411,90 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。';
+
+  @override
+  String get problemReport_logSwitch => '附上调试日志';
+
+  @override
+  String get problemReport_logSwitchNote => '不公开。只有 Submersion 的维护者可以阅读。';
+
+  @override
+  String get problemReport_logDetailOff =>
+      '调试模式已关闭，因此日志的细节较少。要获得更完整的日志，请开启它，重现问题后再回来。草稿会保留。';
+
+  @override
+  String get problemReport_logDetailOn => '调试模式已开启。现在请重现问题，然后再回来。草稿会保留。';
+
+  @override
+  String get problemReport_logBrowserNote => '在浏览器中，日志只包含打开此页面之后的内容。';
+
+  @override
+  String get problemReport_logTitle => '不公开的调试日志';
+
+  @override
+  String get problemReport_logNote =>
+      '在此设备上加密。只有 Submersion 的维护者可以阅读，转发日志的服务无法读取，也不会显示在 GitHub 上。最迟 90 天后删除。';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      '应用会遮盖它能识别的姓名、地点和其他个人信息。有些内容可能仍会保留，例如很短的名字，因此请在发送前检查日志。';
+
+  @override
+  String get problemReport_logRead => '阅读日志';
+
+  @override
+  String get problemReport_logSendWithout => '不带日志发送';
+
+  @override
+  String get problemReport_logPreparing => '正在准备日志';
+
+  @override
+  String get problemReport_logEmpty => '调试日志为空，因此报告将不带日志发送。';
+
+  @override
+  String get problemReport_logFailed => '无法准备调试日志，因此报告将不带日志发送。';
+
+  @override
+  String get problemReport_logConsent => '我同意将此调试日志发送给维护者';
+
+  @override
+  String get problemReport_failLogRefused =>
+      '调试日志未被接受，因此没有发送任何内容。您可以不带日志发送报告。草稿已保留。';
+
+  @override
+  String get problemReport_logSent => '调试日志已私下发送给维护者。';
+
+  @override
+  String get problemReport_logNotSent => '此报告此前已送达，但不含调试日志，且无法再添加日志。';
+
+  @override
+  String get problemReport_logSentPrivately => '调试日志已私下发送';
+
+  @override
+  String get problemReport_removeLogNote => '调试日志会立即删除。';
+
+  @override
+  String get problemReport_logSearch => '搜索日志';
+
+  @override
+  String get problemReport_logNoMatch => '没有包含此文字的行';
 }
