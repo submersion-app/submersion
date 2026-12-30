@@ -7,6 +7,7 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/watch_companion/data/services/watch_state_builder.dart';
@@ -29,7 +30,6 @@ void main() {
 
   WatchStateBuilder builder() => WatchStateBuilder(
     dives: dives,
-    drafts: drafts,
     settingsFor: (diverId) async {
       askedFor.add(diverId);
       return settings;
@@ -194,6 +194,81 @@ void main() {
     expect(state.diverName, 'Blake');
     expect(state.distanceUnit, DistanceUnit.miles);
     expect(state.timeFormat, TimeFormat.twelveHour);
+  });
+
+  test('names the diver the state is about', () async {
+    final state = await builder().build(diverId: 'b', now: now, sitesHash: '');
+
+    expect(state.diverId, 'b');
+    expect(state.diverName, 'Blake');
+  });
+
+  group('a dive in another time zone', () {
+    // Pago Pago keeps UTC-11 all year. The phone's own reading of the same
+    // digits is never the later one unless the phone is on UTC-12, so the
+    // answer is the same wherever this runs.
+    const pagoPago = GeoPoint(-14.2756, -170.7020);
+    final later = DateTime.utc(2026, 7, 18, 6);
+
+    test(
+      'ended on the clock of its place, as its no-fly time counts',
+      () async {
+        final draft = await drafts.createDraft(
+          diverId: 'a',
+          entryTime: wall(9),
+          entryLocation: pagoPago,
+        );
+        await drafts.closeDraft(draft.id, exitTime: wall(10));
+
+        final state = await builder().build(
+          diverId: 'a',
+          now: later,
+          sitesHash: '',
+        );
+
+        // 10:00 in Pago Pago, not 10:00 on the phone.
+        final surfaced = DateTime.utc(2026, 7, 17, 21);
+        expect(state.lastSurfacedAt, surfaced);
+        expect(state.noFlyUntil, surfaced.add(const Duration(hours: 24)));
+      },
+    );
+
+    test('an open draft began on the clock of its place', () async {
+      await drafts.createDraft(
+        diverId: 'a',
+        entryTime: wall(9),
+        entryLocation: pagoPago,
+      );
+
+      final state = await builder().build(
+        diverId: 'a',
+        now: later,
+        sitesHash: '',
+      );
+
+      expect(state.inWaterSince, DateTime.utc(2026, 7, 17, 20));
+      expect(state.lastSurfacedAt, isNull);
+    });
+  });
+
+  test('a dive older than the no-fly window is still the last dive', () async {
+    // The watch closes a dive of its own from this, however long ago.
+    final entry = wall(9).subtract(const Duration(days: 10));
+    final exit = wall(9, 50).subtract(const Duration(days: 10));
+    await dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: entry,
+        entryTime: entry,
+        exitTime: exit,
+      ),
+    );
+
+    final state = await builder().build(diverId: 'a', now: now, sitesHash: '');
+
+    expect(state.lastSurfacedAt, fromWallClockUtc(exit).toUtc());
+    expect(state.noFlyUntil, isNull);
   });
 
   test('a wait that has run out is not sent', () async {

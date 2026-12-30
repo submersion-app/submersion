@@ -148,8 +148,27 @@ void main() {
       });
     });
 
+    test('names its diver, so the watch can tell a hand-over', () {
+      final named = WatchPhoneState(
+        enabled: true,
+        diverName: 'Alex',
+        diverId: 'a1',
+        computedAt: computed,
+        noFlyPreset: NoFlyPreset.standard,
+        distanceUnit: DistanceUnit.kilometers,
+        timeFormat: TimeFormat.twentyFourHour,
+        sitesHash: '',
+      );
+      expect(named.toJson()['diverId'], 'a1');
+      expect(named, isNot(state()));
+      // The link switched off is nobody's.
+      final off = WatchPhoneState.disabled(now: computed);
+      expect(off.toJson().containsKey('diverId'), isFalse);
+    });
+
     test('leaves out what it does not have', () {
       final json = state().toJson();
+      expect(json.containsKey('diverId'), isFalse);
       expect(json.containsKey('inWaterSince'), isFalse);
       expect(json.containsKey('lastSurfacedAt'), isFalse);
       expect(json.containsKey('noFlyUntil'), isFalse);

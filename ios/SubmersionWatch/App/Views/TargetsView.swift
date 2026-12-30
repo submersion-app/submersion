@@ -91,10 +91,15 @@ struct TargetRow: View {
     }
 
     private var detail: String {
-        let bearing = model.magneticBearing(to: target, from: here).map(L.degrees) ?? ""
-        guard let point = target.point else { return "\(L.toShore) \(bearing)" }
+        // No bearing to a place while the declination is unknown: the
+        // distance is then shown alone.
+        let bearing = model.magneticBearing(to: target, from: here).map(L.degrees)
+        guard let point = target.point else {
+            return [L.toShore, bearing].compactMap { $0 }.joined(separator: " ")
+        }
         let distance = DistanceDisplay.text(
             meters: Bearings.distanceMeters(from: here, to: point), unit: model.distanceUnit)
-        return "\(distance.value) \(L.unit(distance.unit))  \(bearing)"
+        let far = "\(distance.value) \(L.unit(distance.unit))"
+        return [far, bearing].compactMap { $0 }.joined(separator: "  ")
     }
 }

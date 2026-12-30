@@ -25,10 +25,19 @@ struct TargetDetailView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Button(L.holdThisBearing) {
-                    model.setBearing = Bearings.normalize(bearing.rounded())
+                    model.setBearing = Bearings.wholeDegrees(bearing)
                     dismiss()
                 }
                 .buttonStyle(ActionButtonStyle())
+            } else if here != nil, target.point != nil {
+                // The place is known but the declination is not, so there
+                // is no magnetic bearing to it: the distance alone.
+                Text(distanceText(from: here))
+                    .font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Text(L.noHeading)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             } else {
                 Text(L.noPosition)
                     .font(.footnote)

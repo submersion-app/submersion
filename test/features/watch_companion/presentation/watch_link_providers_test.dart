@@ -4,10 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:drift/drift.dart' show Value;
+
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, DiversCompanion;
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/data/services/dive_mark_service.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -200,6 +204,80 @@ void main() {
     expect(await draftCount('a'), 0);
     expect(link.states.last.enabled, isTrue);
     expect(link.states.last.diverName, 'b');
+  });
+
+  /// Lets a change tick, held back to gather a burst, reach the sync, and
+  /// the run it starts finish.
+  Future<void> settle(ProviderContainer container) async {
+    await Future<void>.delayed(
+      DiveRepository.changeTickDebounce + const Duration(milliseconds: 200),
+    );
+    await container.read(watchLinkSyncProvider.future);
+  }
+
+  test('a profile written after its dive is one more run', () async {
+    // A sync pull writes a dive's profile after the dive, and the no-fly
+    // time depends on it: the watch must not keep the shorter wait.
+    final c = await container(bound: 'a');
+    await sync(c);
+    final before = link.states.length;
+
+    await db.customUpdate(
+      'DELETE FROM dive_profile_events',
+      updates: {db.diveProfileEvents},
+    );
+    await settle(c);
+
+    expect(link.states, hasLength(before + 1));
+  });
+
+  test('a burst of site writes is one more run, not one each', () async {
+    final c = await container(bound: 'a');
+    await sync(c);
+    final before = link.states.length;
+    final sites = SiteRepository();
+
+    for (var i = 0; i < 5; i++) {
+      await sites.createSite(
+        DiveSite(
+          id: 's$i',
+          diverId: 'a',
+          name: 'Site $i',
+          location: GeoPoint(47.0 + i, -122.0),
+        ),
+      );
+      // Each write is its own transaction, and frames pass between them.
+      await pumpEventQueue();
+    }
+    await settle(c);
+
+    expect(link.states, hasLength(before + 1));
+    expect(link.siteLists.last.sites, hasLength(5));
+  });
+
+  test('a renamed diver is one more run, with the new name', () async {
+    final c = await container(bound: 'a');
+    await sync(c);
+
+    await (db.update(db.divers)..where((d) => d.id.equals('a'))).write(
+      const DiversCompanion(name: Value('Alex')),
+    );
+    await settle(c);
+
+    expect(link.states.last.diverName, 'Alex');
+  });
+
+  test('a bound diver deleted while the app runs turns the link off', () async {
+    final c = await container(bound: 'a');
+    await sync(c);
+    expect(link.states.last.enabled, isTrue);
+
+    await (db.delete(db.divers)..where((d) => d.id.equals('a'))).go();
+    await settle(c);
+    await settle(c);
+
+    expect(c.read(watchLinkSettingsProvider), isNull);
+    expect(link.states.last.enabled, isFalse);
   });
 
   test('a link left on for a diver who is gone is turned off', () async {

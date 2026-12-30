@@ -19,6 +19,10 @@ public struct PhoneState: Equatable, Sendable {
     public let enabled: Bool
     public let diverName: String
 
+    /// Which diver the state is about, so the watch can tell when it has
+    /// been handed to another. Nil from a phone that does not send it.
+    public let diverId: String?
+
     /// When the phone worked these values out.
     public let computedAt: Date
 
@@ -37,10 +41,12 @@ public struct PhoneState: Equatable, Sendable {
     public init(
         enabled: Bool, diverName: String, computedAt: Date, inWaterSince: Date?,
         lastSurfacedAt: Date?, noFlyUntil: Date?, noFlyCategory: String?, noFlyPreset: NoFlyPreset,
-        distanceUnit: DistanceUnit, timeFormat: TimeFormat, sitesHash: String
+        distanceUnit: DistanceUnit, timeFormat: TimeFormat, sitesHash: String,
+        diverId: String? = nil
     ) {
         self.enabled = enabled
         self.diverName = diverName
+        self.diverId = diverId
         self.computedAt = computedAt
         self.inWaterSince = inWaterSince
         self.lastSurfacedAt = lastSurfacedAt
@@ -79,7 +85,16 @@ public struct PhoneState: Equatable, Sendable {
             distanceUnit: (map["distanceUnit"] as? String).flatMap(DistanceUnit.init)
                 ?? .kilometers,
             timeFormat: (map["timeFormat"] as? String).flatMap(TimeFormat.init) ?? .h24,
-            sitesHash: map["sitesHash"] as? String ?? "")
+            sitesHash: map["sitesHash"] as? String ?? "",
+            diverId: map["diverId"] as? String)
+    }
+
+    /// Whether this state is about a different diver from [previous]: the
+    /// link was moved on the phone. False when either names no diver, since
+    /// there is then nothing to compare.
+    public func isForAnotherDiver(than previous: PhoneState?) -> Bool {
+        guard let mine = diverId, let theirs = previous?.diverId else { return false }
+        return mine != theirs
     }
 
     /// An instant sent as whole seconds since 1970.

@@ -20,7 +20,15 @@ public enum Bearings {
     /// [degrees] held on the compass: from 0 up to, but not including, 360.
     public static func normalize(_ degrees: Double) -> Double {
         let wrapped = degrees.truncatingRemainder(dividingBy: 360)
-        return wrapped < 0 ? wrapped + 360 : wrapped
+        let held = wrapped < 0 ? wrapped + 360 : wrapped
+        // A tiny negative number plus 360 rounds to 360 itself.
+        return held >= 360 ? 0 : held
+    }
+
+    /// [degrees] as the whole number a compass shows, from 0 to 359: 359.7
+    /// is 0, not 360.
+    public static func wholeDegrees(_ degrees: Double) -> Double {
+        normalize(degrees.rounded())
     }
 
     /// The way back along [degrees].

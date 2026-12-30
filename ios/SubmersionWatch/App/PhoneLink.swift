@@ -18,8 +18,9 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     /// Called on the main queue when the phone has the mark with this id.
     var onMarkDelivered: ((String) -> Void)?
 
-    /// The site list hash last asked for, so the request is made once.
-    private var requestedHash: String?
+    /// Which site list was asked for and when, so the request is made
+    /// once, and again only if no list came.
+    private var sitesRequests = SitesRequestGate()
 
     private var session: WCSession? {
         WCSession.isSupported() ? WCSession.default : nil
@@ -41,19 +42,20 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         }
     }
 
-    /// Asks the phone for the site list with [hash], once per hash.
+    /// Asks the phone for the site list with [hash]: once, and again after
+    /// a while when it is asked for and has still not come. Call on the
+    /// main queue.
     func requestSites(hash: String) {
-        guard let session, session.activationState == .activated, requestedHash != hash else {
-            return
-        }
-        requestedHash = hash
+        guard let session, session.activationState == .activated,
+            sitesRequests.shouldAsk(for: hash, now: Date())
+        else { return }
         session.transferUserInfo(["kind": "needSites"])
     }
 
     /// Lets the next [requestSites] go out whatever was asked for before:
     /// the watch dropped its list when the link was switched off.
     func forgetSitesRequest() {
-        requestedHash = nil
+        sitesRequests.forget()
     }
 
     // MARK: WCSessionDelegate

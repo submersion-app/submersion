@@ -276,6 +276,47 @@ void main() {
     expect((await draftsOf('a')).single.id, phone.id);
   });
 
+  test('a surfacing before the joined draft began ends it where it '
+      'began', () async {
+    // The phone's tap came eight minutes after the watch's, and the dive
+    // was called off before then: a dive never ends before it begins.
+    final phone = await drafts.createDraft(
+      diverId: 'a',
+      entryTime: wall(10, 8),
+    );
+    await applier.apply(entered('e1', instant(10)), diverId: 'a');
+
+    expect(
+      await applier.apply(
+        surfaced('s1', instant(10, 5), enteredId: 'e1'),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.closedDraft,
+    );
+
+    final closed = (await dives.getDiveById(phone.id))!;
+    expect(closed.entryTime, wall(10, 8));
+    expect(closed.exitTime, wall(10, 8));
+  });
+
+  test('a surfacing whose entry is not known never closes a draft entered '
+      'after it', () async {
+    final later = await drafts.createDraft(
+      diverId: 'a',
+      entryTime: wall(10, 8),
+    );
+
+    expect(
+      await applier.apply(
+        surfaced('s1', instant(10, 5), enteredId: null),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.noTarget,
+    );
+
+    expect((await dives.getDiveById(later.id))!.exitTime, isNull);
+  });
+
   test('a joined draft keeps a position it already has', () async {
     await drafts.createDraft(
       diverId: 'a',

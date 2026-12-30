@@ -53,8 +53,9 @@ Downloading your dive computer later fills the draft in.
 
 - The marks reach your iPhone the next time Submersion is opened there. They
   are kept on the watch until then, however long that is.
-- After **Surfaced** the watch waits up to a minute for a GPS position, since
-  GPS needs a moment after being underwater.
+- **Surfaced** is sent at once. The watch then waits up to a minute for a GPS
+  position, since GPS needs a moment after being underwater, and sends it
+  after the mark when it has one.
 - If your dive computer was downloaded before the marks arrived, no draft is
   made: the marks give that dive its entry and exit positions if it has
   none.
@@ -89,7 +90,9 @@ with the bearing and distance to each:
   placed on its map, such as a mooring or a wreck.
 
 Open one to see an arrow that points at it as you turn, then tap **Hold this
-bearing** to set it on the compass. Targets need GPS, which works on the
+bearing** to set it on the compass. On a watch with no compass a place is
+listed with its distance only: the watch cannot work out a magnetic bearing
+to it. Targets need GPS, which works on the
 surface only: underwater, the compass holds a bearing you set beforehand and
 cannot tell where you are.
 

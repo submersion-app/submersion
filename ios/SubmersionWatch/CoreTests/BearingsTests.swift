@@ -11,6 +11,21 @@ final class BearingsTests: XCTestCase {
         XCTAssertEqual(Bearings.normalize(0), 0)
     }
 
+    func testNormalizeNeverReturnsThreeSixty() {
+        // A tiny negative number wraps to a value that rounds to 360.
+        XCTAssertEqual(Bearings.normalize(-1e-20), 0)
+        XCTAssertLessThan(Bearings.normalize(-1e-13), 360)
+    }
+
+    func testWholeDegreesAreOnTheCompassToo() {
+        // 359.7 rounds to 360, which is north.
+        XCTAssertEqual(Bearings.wholeDegrees(359.7), 0)
+        XCTAssertEqual(Bearings.wholeDegrees(0.4), 0)
+        XCTAssertEqual(Bearings.wholeDegrees(274.5), 275)
+        XCTAssertEqual(Bearings.wholeDegrees(-0.6), 359)
+        XCTAssertEqual(Bearings.wholeDegrees(360), 0)
+    }
+
     func testReciprocalIsTheWayBack() {
         XCTAssertEqual(Bearings.reciprocal(240), 60)
         XCTAssertEqual(Bearings.reciprocal(60), 240)

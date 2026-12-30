@@ -138,12 +138,15 @@ The first screen.
 
 - **Entered water** records the tap time and the watch's best GPS fix, starts
   the dive session (2e), and switches to the underwater screen.
-- **Surfaced** records the tap time, then waits up to 60 seconds for a GPS fix
-  (a receiver needs time after being underwater) before sending. The mark's
-  time is the tap; the fix carries its own time and accuracy. With no fix in
-  time the mark goes without a position. The tap's time is saved before the
-  wait, so if the system ends the app during it, the next launch makes the
-  mark from that time, without a position.
+- **Surfaced** writes and sends its mark at the tap, with no position. The
+  session ends at that tap, so the app can be suspended a moment later (the
+  wrist drops on a watch whose screen turns off), and a mark held back for
+  GPS would not reach the phone until the app was next opened. The watch
+  then waits up to 60 seconds for a fix taken after the tap (a receiver
+  needs time after being underwater) and, if one comes, sends it as a second
+  Surfaced mark for the same entry and the same moment. The phone closes the
+  dive from the first and fills its empty exit position from the second, as
+  it does for any Surfaced that arrives for a dive already closed.
 - Marks are sent to the phone in order and are never lost: they are queued on
   the watch until the phone confirms each one. Each mark has an id, so a mark
   delivered twice makes one draft.
@@ -185,7 +188,13 @@ The first screen.
   for no-fly), and the existing six-hour question settles a dive left open.
   It is not solved further here (my call).
 - The watch shows the bound diver's state only. A dive another diver has open
-  on the phone does not put the watch "In the water".
+  on the phone does not put the watch "In the water". The state names its
+  diver by id. When the link is switched off, or a state names another diver
+  (the phone keeps only its latest state, so the "off" in between may never
+  arrive), the watch forgets the marks the phone already has, as well as the
+  site list: they were the last diver's, and the next diver is not shown
+  that diver's surface interval. The entry of a dive still open is kept, and
+  so is anything unsent.
 - If the diver never taps Surfaced, the watch ends its session after six
   hours (2e) and the phone's existing six-hour question settles the exit time.
   The watch never invents an exit time. Once the phone's state shows that
@@ -193,7 +202,10 @@ The first screen.
   the watch closes its own copy at the phone's time, so its button offers
   Entered water again. It does so on the watch alone, sending no mark, and
   only once the dive's entry has reached the phone: a surfacing the phone
-  reports before then can be another dive's.
+  reports before then can be another dive's. A state the phone worked out
+  before the watch's entry says nothing about that dive either, even when
+  it names a later surfacing: a downloaded dive whose computer's clock runs
+  ahead of the real time ends "after" a dive that began since.
 
 #### 2c. Compass
 
@@ -205,7 +217,10 @@ The first screen.
   visible, so nothing needs pressing underwater.
 - Headings and bearings are magnetic everywhere on the watch, so they match a
   console compass. A bearing worked out from GPS positions is true and is
-  converted with the declination the watch reports for its position.
+  converted with the declination the watch reports for its position. While
+  the watch does not know it (a watch with no compass, or before the first
+  heading that carries a true one), a place is offered with its distance
+  alone: a true bearing shown as magnetic would be off by the declination.
 - When the compass reports low accuracy, or the magnetic field strength is
   far from the Earth's (a torch, a scooter motor, a dive computer on the same
   arm), the heading is shown as unreliable and not as a confident number.
@@ -306,9 +321,15 @@ only when the watch has a position.
   whether the watch app is installed, and when the watch was last updated.
   Placed with the Apple Health settings. Gated by a new `DeviceCapabilities`
   field that is false on the web and off iOS.
-- **What the phone sends**, whenever it changes (dives, the open draft, the
-  bound diver's settings, sites or site map points) and when the app opens:
-  - the last surfacing as a true instant, or the open dive's entry instant;
+- **What the phone sends**, whenever it changes (dives and their profiles,
+  the open draft, the bound diver and that diver's settings, sites or site
+  map points) and when the app opens. A burst of writes is gathered first,
+  and requests made while a push is waiting its turn become that one push,
+  since an import commits one site at a time and each push reads them all:
+  - which diver it is about;
+  - the last surfacing as a true instant, or the open dive's entry instant,
+    both read as the no-fly time reads a dive's end: on the clock of the
+    place the dive took place, not only the phone's own now;
   - the no-fly deadline and category, or none; the no-fly preset;
   - depth unit, distance unit and time format;
   - the time the values were computed;

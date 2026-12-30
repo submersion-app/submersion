@@ -30,7 +30,8 @@ final class AppModel: ObservableObject {
     /// The magnetic bearing the diver is holding, if one is set.
     @Published var setBearing: Double?
 
-    /// True while Surfaced waits for a GPS fix.
+    /// True while the watch waits for a GPS fix to send after Surfaced.
+    /// The Surfaced mark itself has gone by then.
     @Published private(set) var waitingForFix = false
 
     /// The recording of the dive that just ended, for its summary.
@@ -38,6 +39,10 @@ final class AppModel: ObservableObject {
 
     /// True while a dive session keeps the app alive.
     @Published private(set) var sessionRunning = false
+
+    /// True while the dive's motion is being recorded. A session can run
+    /// with no recording: the samples file could not be opened.
+    @Published private(set) var recording = false
 
     /// Set when the first Entered water on a watch not rated for diving
     /// should explain that.
@@ -62,7 +67,8 @@ final class AppModel: ObservableObject {
     /// its own to save the battery. The dive itself stays open.
     static let sessionLimit: TimeInterval = 6 * 3600
 
-    /// How long Surfaced waits for a fix taken after the tap.
+    /// How long the watch waits, after Surfaced, for a fix taken after the
+    /// tap to send as the dive's exit position.
     static let fixWait: TimeInterval = 60
 
     /// Whether Entered water starts a dive session, Water Lock and a
@@ -94,11 +100,6 @@ final class AppModel: ObservableObject {
             storage: FileMarkStorage(url: Self.supportFolder.appendingPathComponent("marks.json")))
         phoneState = defaults.string(forKey: Self.stateKey).flatMap(PhoneState.decode)
         catalog = (try? Data(contentsOf: Self.sitesURL)).flatMap(SiteCatalog.decode)
-        // A Surfaced tap whose wait for a position the app did not
-        // survive: its time was kept, so the mark is made from it now.
-        if let tapped = marks.pendingSurfaceAt {
-            _ = marks.surface(at: tapped, fix: nil)
-        }
         openDive = marks.openEntered
         recorder.headingAccuracy = { [weak self] in
             // Read off the main actor: a stale value is harmless here.
@@ -125,6 +126,7 @@ final class AppModel: ObservableObject {
             [weak self] _ in
             self?.refresh()
             self?.sendMarks()
+            self?.askForSitesIfMissing()
         }
         sendMarks()
     }
@@ -133,20 +135,35 @@ final class AppModel: ObservableObject {
 
     private func received(stateJSON: String) {
         guard let state = PhoneState.decode(stateJSON) else { return }
+        let handedOver = state.isForAnotherDiver(than: phoneState)
         defaults.set(stateJSON, forKey: Self.stateKey)
         phoneState = state
-        if !state.enabled {
-            // The link is off: the sites were that diver's, and the next
-            // diver's list is sent when the link comes back. It is asked
-            // for again then, even if it is the same list as before.
+        if !state.enabled || handedOver {
+            // The link is off, or it now names another diver (the phone
+            // keeps only its latest state, so "off" in between may never
+            // arrive). The sites and the dives marked so far were the last
+            // diver's: the list is asked for again, even if it turns out to
+            // be the same one, and the delivered marks are forgotten so the
+            // next diver is not shown that diver's surface interval.
             catalog = nil
             try? FileManager.default.removeItem(at: Self.sitesURL)
             link.forgetSitesRequest()
-        } else if state.sitesHash != (catalog?.hash ?? "") {
-            link.requestSites(hash: state.sitesHash)
+            marks.forgetDelivered()
+            openDive = marks.openEntered
         }
+        askForSitesIfMissing()
         refresh()
         sendMarks()
+    }
+
+    /// Asks the phone for the site list while the watch does not hold the
+    /// one the state names. The link asks once per list, and again after a
+    /// while if none came.
+    private func askForSitesIfMissing() {
+        guard let state = phoneState, state.enabled,
+            state.sitesHash != (catalog?.hash ?? "")
+        else { return }
+        link.requestSites(hash: state.sitesHash)
     }
 
     private func received(sites data: Data) {
@@ -175,6 +192,7 @@ final class AppModel: ObservableObject {
         }
         sessionRunning = true
         recorder.start(enteredMarkId: mark.id, at: now)
+        recording = recorder.isRecording
         timeLimit = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(Self.sessionLimit * 1_000_000_000))
             guard !Task.isCancelled else { return }
@@ -185,20 +203,27 @@ final class AppModel: ObservableObject {
     func surface() {
         guard openDive != nil, !waitingForFix else { return }
         let tapped = Date()
-        // Kept before anything else: the session ends here, so the app can
-        // be suspended and ended during the wait below.
-        marks.beginSurface(at: tapped)
+        // The mark is written and sent at the tap, with no position: the
+        // session ends here, so the app can be suspended at any moment
+        // after it, and a tap held back for GPS would then not reach the
+        // phone until the app was next opened.
+        let surfaced = marks.surface(at: tapped, fix: nil)
+        openDive = marks.openEntered
+        refresh()
+        sendMarks()
         lastSummary = endSession(.surfaced)
+        guard let surfaced else { return }
         waitingForFix = true
         Task {
-            // A fix from after the tap, since the last one is from before
-            // the dive. The mark's time is the tap either way.
-            let fix = await location.fix(after: tapped, timeout: Self.fixWait)
-            _ = marks.surface(at: tapped, fix: fix)
-            openDive = marks.openEntered
+            // The last fix is from before the dive, so one from after the
+            // tap is waited for. It follows as a second Surfaced, which
+            // the phone uses to fill the dive's exit position.
+            if let fix = await location.fix(after: tapped, timeout: Self.fixWait),
+                marks.addExitFix(fix, to: surfaced) != nil
+            {
+                sendMarks()
+            }
             waitingForFix = false
-            refresh()
-            sendMarks()
         }
     }
 
@@ -213,6 +238,7 @@ final class AppModel: ObservableObject {
         timeLimit?.cancel()
         timeLimit = nil
         let summary = recorder.finish(reason)
+        recording = false
         session.end()
         sessionRunning = false
         return summary
@@ -225,6 +251,7 @@ final class AppModel: ObservableObject {
         timeLimit?.cancel()
         timeLimit = nil
         recorder.finish(.interrupted)
+        recording = false
         sessionRunning = false
     }
 
@@ -266,12 +293,10 @@ final class AppModel: ObservableObject {
     }
 
     /// The magnetic bearing from [here] to [target], or the target's own
-    /// heading when it has no place.
+    /// heading when it has no place. Nil for a place while the watch does
+    /// not know the declination here.
     func magneticBearing(to target: Target, from here: GeoPoint) -> Double? {
-        if let bearing = target.magneticBearing { return bearing }
-        guard let point = target.point else { return nil }
-        let trueBearing = Bearings.initialBearing(from: here, to: point)
-        return Bearings.magnetic(fromTrue: trueBearing, declination: location.declination ?? 0)
+        Targets.magneticBearing(to: target, from: here, declination: location.declination)
     }
 
     var distanceUnit: DistanceUnit { phoneState?.distanceUnit ?? .kilometers }
@@ -320,6 +345,7 @@ final class AppModel: ObservableObject {
                     enteredId: nil, fix: nil)
                 status = .inWater(since: now.addingTimeInterval(-1122))
                 sessionRunning = name == "underwater"
+                recording = sessionRunning
             } else {
                 refresh()
             }

@@ -24,6 +24,33 @@ final class PhoneStateTests: XCTestCase {
         XCTAssertEqual(state.sitesHash, "abc")
     }
 
+    func testReadsTheDiverTheStateIsAbout() throws {
+        let json = Self.full.replacingOccurrences(
+            of: #""diverName":"Alex""#, with: #""diverName":"Alex","diverId":"a1""#)
+        XCTAssertEqual(try XCTUnwrap(PhoneState.decode(json)).diverId, "a1")
+        // A phone that does not send it yet.
+        XCTAssertNil(try XCTUnwrap(PhoneState.decode(Self.full)).diverId)
+    }
+
+    func testAnotherDiversStateIsToldApart() throws {
+        func state(_ id: String?, enabled: Bool = true) throws -> PhoneState {
+            let diver = id.map { #","diverId":"\#($0)""# } ?? ""
+            return try XCTUnwrap(
+                PhoneState.decode(
+                    """
+                    {"v":1,"enabled":\(enabled),"diverName":"n"\(diver),"computedAt":1798000000,\
+                    "noFlyPreset":"standard","distanceUnit":"kilometers","timeFormat":"h24",\
+                    "sitesHash":""}
+                    """))
+        }
+        XCTAssertTrue(try state("b").isForAnotherDiver(than: state("a")))
+        XCTAssertFalse(try state("a").isForAnotherDiver(than: state("a")))
+        // Nothing to compare: no state before, or one side names no diver.
+        XCTAssertFalse(try state("a").isForAnotherDiver(than: nil))
+        XCTAssertFalse(try state("a").isForAnotherDiver(than: state(nil)))
+        XCTAssertFalse(try state(nil).isForAnotherDiver(than: state("a")))
+    }
+
     func testOmittedInstantsAreNil() throws {
         let json = """
             {"v":1,"enabled":true,"diverName":"Alex","computedAt":1798000000,\

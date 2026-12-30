@@ -70,4 +70,19 @@ public enum Targets {
         }
         return Array(targets.prefix(limit))
     }
+
+    /// The magnetic bearing to steer from [here] for [target]: its own
+    /// heading when it is one, else the bearing to its place, turned from
+    /// true to magnetic by [declination]. Nil for a place while the
+    /// declination is not known (a watch with no compass, or before the
+    /// first true heading): a true bearing would read as a magnetic one,
+    /// off by as much as the declination.
+    public static func magneticBearing(
+        to target: Target, from here: GeoPoint, declination: Double?
+    ) -> Double? {
+        if let bearing = target.magneticBearing { return bearing }
+        guard let point = target.point, let declination else { return nil }
+        return Bearings.magnetic(
+            fromTrue: Bearings.initialBearing(from: here, to: point), declination: declination)
+    }
 }

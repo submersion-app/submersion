@@ -157,25 +157,83 @@ final class MarkQueueTests: XCTestCase {
         let queue = MarkQueue(storage: storage)
         XCTAssertEqual(queue.openEntered?.id, "old")
         XCTAssertNil(queue.openEntered?.utcOffsetSeconds)
-        XCTAssertNil(queue.pendingSurfaceAt)
     }
 
-    func testASurfacingBegunSurvivesARelaunchUntilItIsFinished() throws {
+    func testAPositionThatComesAfterTheSurfacingFollowsItAsASecondMark() throws {
+        // The tap is sent at once; the position, when GPS has one, goes as
+        // a second Surfaced for the same entry and the same moment.
+        let queue = MarkQueue(storage: MemoryStorage())
+        let entered = queue.enter(at: t0, fix: nil)
+        let tapped = t0.addingTimeInterval(2400)
+        let zone = try XCTUnwrap(TimeZone(secondsFromGMT: 7200))
+        let surfaced = try XCTUnwrap(queue.surface(at: tapped, fix: nil, zone: zone))
+        let late = Fix(
+            point: GeoPoint(lat: 47.61, lon: -122.34), accuracyMeters: 12,
+            at: tapped.addingTimeInterval(20))
+
+        let follow = try XCTUnwrap(queue.addExitFix(late, to: surfaced))
+
+        XCTAssertEqual(follow.action, .surfaced)
+        XCTAssertEqual(follow.enteredId, entered.id)
+        XCTAssertEqual(follow.at, tapped)
+        XCTAssertEqual(follow.fix, late)
+        XCTAssertEqual(follow.utcOffsetSeconds, 7200)
+        XCTAssertNotEqual(follow.id, surfaced.id)
+        XCTAssertEqual(queue.unsent.map(\.id), [entered.id, surfaced.id, follow.id])
+        XCTAssertNil(queue.openEntered)
+        XCTAssertEqual(queue.lastSurfaced?.at, tapped)
+    }
+
+    func testAPositionIsAddedOnlyToASurfacingThatHasNone() throws {
+        let queue = MarkQueue(storage: MemoryStorage())
+        let entered = queue.enter(at: t0, fix: nil)
+        let surfaced = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(60), fix: fix))
+
+        XCTAssertNil(queue.addExitFix(fix, to: surfaced))
+        XCTAssertNil(queue.addExitFix(fix, to: entered))
+        XCTAssertEqual(queue.unsent.count, 2)
+    }
+
+    func testASurfacingIsWrittenAtOnceAndSurvivesARelaunch() throws {
+        // Nothing waits for a position: the app can end right after the tap.
         let storage = MemoryStorage()
         let queue = MarkQueue(storage: storage)
         _ = queue.enter(at: t0, fix: nil)
-        let tapped = t0.addingTimeInterval(2400)
-        queue.beginSurface(at: tapped)
+        let surfaced = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(2400), fix: nil))
 
-        // The app ended while it waited for a position.
         let relaunched = MarkQueue(storage: storage)
-        XCTAssertEqual(relaunched.pendingSurfaceAt, tapped)
-        XCTAssertNotNil(relaunched.openEntered)
+        XCTAssertNil(relaunched.openEntered)
+        XCTAssertEqual(relaunched.unsent.last, surfaced)
+    }
 
-        let surfaced = try XCTUnwrap(relaunched.surface(at: tapped, fix: nil))
-        XCTAssertEqual(surfaced.at, tapped)
-        XCTAssertNil(relaunched.pendingSurfaceAt)
-        XCTAssertNil(MarkQueue(storage: storage).pendingSurfaceAt)
+    func testForgettingDeliveredMarksKeepsAnOpenDive() throws {
+        // The watch went to another diver: the last diver's dives are not
+        // this one's, but a dive still open has to be closed from here.
+        let queue = MarkQueue(storage: MemoryStorage())
+        let first = queue.enter(at: t0, fix: nil)
+        let firstEnd = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(2400), fix: nil))
+        let second = queue.enter(at: t0.addingTimeInterval(7200), fix: nil)
+        for mark in [first, firstEnd, second] { queue.confirmSent(id: mark.id) }
+
+        queue.forgetDelivered()
+
+        XCTAssertEqual(queue.history, [second])
+        XCTAssertEqual(queue.openEntered, second)
+        XCTAssertNil(queue.lastSurfaced)
+    }
+
+    func testForgettingDeliveredMarksKeepsWhatIsStillToSend() throws {
+        let storage = MemoryStorage()
+        let queue = MarkQueue(storage: storage)
+        let entered = queue.enter(at: t0, fix: nil)
+        queue.confirmSent(id: entered.id)
+        let surfaced = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(2400), fix: nil))
+
+        queue.forgetDelivered()
+
+        XCTAssertTrue(queue.history.isEmpty)
+        XCTAssertEqual(queue.unsent, [surfaced])
+        XCTAssertEqual(MarkQueue(storage: storage).unsent, [surfaced])
     }
 
     func testADiveClosedElsewhereIsClosedHereWithNothingToSend() throws {
@@ -210,12 +268,6 @@ final class MarkQueueTests: XCTestCase {
         let queue = MarkQueue(storage: MemoryStorage())
         XCTAssertFalse(queue.closeOpenWithoutMark(at: t0))
         XCTAssertNil(queue.lastSurfaced)
-    }
-
-    func testBeginningASurfacingWithNoDiveOpenDoesNothing() {
-        let queue = MarkQueue(storage: MemoryStorage())
-        queue.beginSurface(at: t0)
-        XCTAssertNil(queue.pendingSurfaceAt)
     }
 
     func testAMarkWithoutAFixSendsNoPosition() throws {

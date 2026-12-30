@@ -69,6 +69,15 @@ class WatchLinkCoordinator {
     return result;
   }
 
+  /// A push, and a run of marks, that have been asked for and not begun.
+  /// One that has not begun reads the logbook as it will be when its turn
+  /// comes, so it also serves whoever asks until then: a burst of changes
+  /// (an import writes one site at a time) builds the site list once, not
+  /// once per change. One that has begun may already have read, so a later
+  /// request waits its own turn.
+  Future<void>? _waitingPush;
+  Future<void>? _waitingDrain;
+
   Future<String?> _diver() async {
     final diverId = _boundDiverId();
     if (diverId == null || !await _diverExists(diverId)) return null;
@@ -77,7 +86,8 @@ class WatchLinkCoordinator {
 
   /// Sends the watch the bound diver's state, and the site list when it
   /// changed or the watch asked for it. Never throws.
-  Future<void> push() => _inTurn(() async {
+  Future<void> push() => _waitingPush ??= _inTurn(() async {
+    _waitingPush = null;
     try {
       final status = await _link.status();
       // Nothing to send to: no watch, or the app is not on it yet.
@@ -135,7 +145,8 @@ class WatchLinkCoordinator {
   /// Applies the marks the watch sent, oldest first, and acknowledges the
   /// ones applied. A mark that fails stops the run, so a later one is never
   /// applied ahead of it; both stay for the next run. Never throws.
-  Future<void> drainMarks() => _inTurn(() async {
+  Future<void> drainMarks() => _waitingDrain ??= _inTurn(() async {
+    _waitingDrain = null;
     try {
       final diverId = await _diver();
       if (diverId == null) return;

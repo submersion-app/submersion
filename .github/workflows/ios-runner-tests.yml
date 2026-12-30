@@ -91,13 +91,15 @@ jobs:
       # also builds as a package, so its tests need no watch or simulator.
       # `swift test` reports success when it finds no tests, so require some.
       # pipefail, because the default shell would take tee's exit status and
-      # pass a run whose tests failed.
+      # pass a run whose tests failed. The count's own pipeline ends in
+      # `|| true`: with no count line its grep fails, and under the shell's
+      # -e that would end the step before it could say why.
       - name: Run the watch app's logic tests
         run: |
           set -o pipefail
           swift test --package-path ios/SubmersionWatch 2>&1 | tee "$RUNNER_TEMP/watch-core-tests.txt"
           ran=$(grep -Eo 'Executed [0-9]+ tests?' "$RUNNER_TEMP/watch-core-tests.txt" \
-            | grep -Eo '[0-9]+' | sort -n | tail -1)
+            | grep -Eo '[0-9]+' | sort -n | tail -1 || true)
           if [ -z "$ran" ] || [ "$ran" -eq 0 ]; then
             echo "::error::No watch logic test ran"
             exit 1

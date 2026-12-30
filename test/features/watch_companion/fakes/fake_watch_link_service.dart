@@ -76,8 +76,14 @@ class FakeWatchLinkService implements WatchLinkService {
     siteLists.add(catalog);
   }
 
+  /// How many times the marks were asked for.
+  int markQuestions = 0;
+
   @override
-  Future<List<WatchMark>> pendingMarks() async => [...inbox];
+  Future<List<WatchMark>> pendingMarks() async {
+    markQuestions++;
+    return [...inbox];
+  }
 
   @override
   Future<void> ackMarks(List<String> ids) async {

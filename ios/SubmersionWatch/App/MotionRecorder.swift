@@ -81,15 +81,20 @@ final class MotionRecorder {
         let frame: CMAttitudeReferenceFrame =
             CMMotionManager.availableAttitudeReferenceFrames().contains(.xMagneticNorthZVertical)
             ? .xMagneticNorthZVertical : .xArbitraryZVertical
+        // Each sample is timed by the sensor, not by when this callback
+        // runs or by a wall clock that can be corrected during the dive.
+        let clock = SampleClock()
         motion.startDeviceMotionUpdates(using: frame, to: queue) {
             [weak self] sample, _ in
             guard let self, let sample else { return }
             let field = sample.magneticField
             let attitude = sample.attitude.quaternion
             let acceleration = sample.userAcceleration
+            let seconds = clock.seconds(
+                sensorTimestamp: sample.timestamp, sinceStart: Date().timeIntervalSince(start))
             writer.write(
                 RecordingSample(
-                    t: Float(Date().timeIntervalSince(start)), qw: Float(attitude.w),
+                    t: Float(seconds), qw: Float(attitude.w),
                     qx: Float(attitude.x), qy: Float(attitude.y), qz: Float(attitude.z),
                     ax: Float(acceleration.x), ay: Float(acceleration.y),
                     az: Float(acceleration.z), mx: Float(field.field.x),

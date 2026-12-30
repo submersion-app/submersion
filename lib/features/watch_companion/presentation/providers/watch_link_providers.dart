@@ -7,6 +7,8 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
@@ -90,12 +92,19 @@ class WatchLinkSettingsNotifier extends StateNotifier<String?> {
 // lookup only checks that the bound diver still exists, on demand.
 final watchLinkSettingsProvider =
     StateNotifierProvider<WatchLinkSettingsNotifier, String?>((ref) {
+      final divers = ref.watch(diverRepositoryProvider);
       final notifier = WatchLinkSettingsNotifier(
         ref.watch(sharedPreferencesProvider),
-        diverExists: (id) async =>
-            await ref.read(diverRepositoryProvider).getDiverById(id) != null,
+        diverExists: (id) async => await divers.getDiverById(id) != null,
       );
       notifier.verifyBoundDiver();
+      // And again whenever the divers change: one deleted here, or on
+      // another device and brought in by sync, must not leave the switch on
+      // for nobody until the app is next started.
+      final changes = divers.watchDiversChanges().listen(
+        (_) => notifier.verifyBoundDiver(),
+      );
+      ref.onDispose(changes.cancel);
       return notifier;
     });
 
@@ -148,7 +157,6 @@ final watchLinkCoordinatorProvider = Provider<WatchLinkCoordinator?>((ref) {
     link: link,
     states: WatchStateBuilder(
       dives: dives,
-      drafts: drafts,
       // The bound diver's own settings, who need not be the active one.
       settingsFor: (diverId) async =>
           await ref
@@ -186,10 +194,15 @@ final watchLinkLastPushedProvider = Provider<ValueListenable<DateTime?>?>(
 
 /// Keeps the watch in step (issue #637): applies the marks the watch sent,
 /// then pushes the bound diver's state and sites. Re-run on every change to
-/// dives, sites or their map points, here or from another device, on the
-/// link's switch and the settings the watch shows, and (by invalidation)
-/// when something arrives from the watch. Listened to for the app's
-/// lifetime; never fails.
+/// what the state and the site list are built from (dives and their
+/// profiles, sites and their map points, the divers), here or from another
+/// device, on the link's switch and the settings the watch shows, and (by
+/// invalidation) when something arrives from the watch. Listened to for the
+/// app's lifetime; never fails.
+///
+/// Every change tick is held back until a burst of writes has gone quiet
+/// ([DiveRepository.changeTickDebounce]): an import commits one site at a
+/// time, and each run reads every site.
 ///
 /// Marks come first on every run, not only when one arrives: some wait from
 /// while the app was closed, and some from while the link was off, which
@@ -198,10 +211,24 @@ final watchLinkLastPushedProvider = Provider<ValueListenable<DateTime?>?>(
 final watchLinkSyncProvider = FutureProvider<void>((ref) async {
   final coordinator = ref.watch(watchLinkCoordinatorProvider);
   if (coordinator == null) return;
-  ref.invalidateSelfWhen(ref.watch(diveRepositoryProvider).watchDivesChanges());
-  ref.invalidateSelfWhen(ref.watch(siteRepositoryProvider).watchSitesChanges());
+  const quiet = DiveRepository.changeTickDebounce;
+  // Not the dives alone: the no-fly time also reads a dive's profile, which
+  // a sync pull writes after the dive, and its site's position.
   ref.invalidateSelfWhen(
-    ref.watch(siteFeatureRepositoryProvider).watchFeatureChanges(),
+    ref.watch(diveRepositoryProvider).watchNoFlyInputChanges(),
+  );
+  ref.invalidateSelfWhen(
+    ref.watch(siteRepositoryProvider).watchSitesChanges().debounce(quiet),
+  );
+  ref.invalidateSelfWhen(
+    ref
+        .watch(siteFeatureRepositoryProvider)
+        .watchFeatureChanges()
+        .debounce(quiet),
+  );
+  // The diver's name is shown on the watch.
+  ref.invalidateSelfWhen(
+    ref.watch(diverRepositoryProvider).watchDiversChanges().debounce(quiet),
   );
   ref.watch(watchLinkSettingsProvider);
   // A tick only: the values sent are the bound diver's, read from the

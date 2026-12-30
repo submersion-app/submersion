@@ -13,9 +13,12 @@ struct UnderwaterView: View {
         let trusted = reading.map { HeadingTrust.assess($0) == .trusted } ?? false
         VStack(spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: "record.circle")
-                    .foregroundStyle(.red)
-                Text(L.recording)
+                // Only while samples are really being written.
+                if model.recording {
+                    Image(systemName: "record.circle")
+                        .foregroundStyle(.red)
+                    Text(L.recording)
+                }
                 Spacer()
                 if let dive = model.openDive {
                     TimelineView(.periodic(from: .now, by: 1)) { context in

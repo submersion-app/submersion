@@ -16,9 +16,6 @@ public final class MarkQueue {
     private struct Stored: Codable {
         var unsent: [Mark]
         var history: [Mark]
-
-        /// The time of a Surfaced tap whose mark is not written yet.
-        var pendingSurfaceAt: Date?
     }
 
     private let storage: MarkStorage
@@ -61,19 +58,6 @@ public final class MarkQueue {
         return mark
     }
 
-    /// The time of a Surfaced tap that [beginSurface] kept and no
-    /// [surface] has finished: the app ended while it waited for a position.
-    public var pendingSurfaceAt: Date? { stored.pendingSurfaceAt }
-
-    /// Keeps the time of a Surfaced tap before the wait for a position, so
-    /// the tap is not lost if the app ends during it. Does nothing when no
-    /// dive is open.
-    public func beginSurface(at: Date) {
-        guard openEntered != nil else { return }
-        stored.pendingSurfaceAt = at
-        save()
-    }
-
     /// Closes the open dive. Nil when none is open.
     public func surface(at: Date, fix: Fix?, zone: TimeZone = .current) -> Mark? {
         guard let open = openEntered else { return nil }
@@ -81,9 +65,25 @@ public final class MarkQueue {
             id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: fix,
             utcOffsetSeconds: zone.secondsFromGMT(for: at))
         stored.unsent.append(mark)
-        stored.pendingSurfaceAt = nil
         save()
         return mark
+    }
+
+    /// Sends the position of a surfacing that was marked without one: a
+    /// second Surfaced for the same entry and the same moment, which the
+    /// phone uses to fill the dive's exit position. The tap itself is never
+    /// held back for GPS, which needs a while after being underwater. Nil
+    /// when [mark] is not a surfacing or already has a position.
+    public func addExitFix(_ fix: Fix, to mark: Mark) -> Mark? {
+        guard mark.action == .surfaced, mark.fix == nil, let enteredId = mark.enteredId else {
+            return nil
+        }
+        let follow = Mark(
+            id: UUID().uuidString, action: .surfaced, at: mark.at, enteredId: enteredId, fix: fix,
+            utcOffsetSeconds: mark.utcOffsetSeconds)
+        stored.unsent.append(follow)
+        save()
+        return follow
     }
 
     /// Closes the open dive on the watch alone, at [at], because the phone
@@ -100,9 +100,19 @@ public final class MarkQueue {
             Mark(
                 id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: nil,
                 utcOffsetSeconds: zone.secondsFromGMT(for: at)))
-        stored.pendingSurfaceAt = nil
         save()
         return true
+    }
+
+    /// Forgets the marks the phone has, when the watch stops being one
+    /// diver's: the link was switched off, or it now names another diver.
+    /// Their dives are not the next diver's to see. The entry of a dive
+    /// still open stays, so it can be closed from here, and nothing unsent
+    /// is dropped.
+    public func forgetDelivered() {
+        let open = openEntered
+        stored.history.removeAll { $0.id != open?.id }
+        save()
     }
 
     /// The phone has the mark [id].

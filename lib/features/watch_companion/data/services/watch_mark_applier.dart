@@ -146,7 +146,14 @@ class WatchMarkApplier {
 
     final position = mark.position;
     if (dive.isDraft && dive.exitTime == null) {
-      await _drafts.closeDraft(dive.id, exitTime: when, exitLocation: position);
+      // Never before it began: the entry can be a phone tap made a few
+      // minutes after the watch's, on a dive called off before then.
+      final began = dive.entryTime ?? dive.dateTime;
+      await _drafts.closeDraft(
+        dive.id,
+        exitTime: when.isBefore(began) ? began : when,
+        exitLocation: position,
+      );
       await _ledger.record(mark.id, dive.id);
       return WatchMarkOutcome.closedDraft;
     }
@@ -211,9 +218,13 @@ class WatchMarkApplier {
     return best;
   }
 
-  /// The draft that was open at [when]: entered by then (or within
-  /// [tolerance] after, for a phone tap a moment behind the watch's) and
-  /// not surfaced before it. The latest entry wins.
+  /// The draft that was open at [when]: entered by then and not surfaced
+  /// before it. The latest entry wins.
+  ///
+  /// For an entry, a draft entered within [tolerance] after [when] counts
+  /// too: a phone tap a moment behind the watch's. For a surfacing
+  /// ([openOnly]) it does not, since a dive cannot end before it begins,
+  /// and only a draft still open is taken.
   Dive? _draftOpenAt(
     List<Dive> diverDrafts,
     DateTime when, {
@@ -222,7 +233,8 @@ class WatchMarkApplier {
     Dive? best;
     for (final draft in diverDrafts) {
       final entry = draft.entryTime ?? draft.dateTime;
-      if (entry.subtract(tolerance).isAfter(when)) continue;
+      final latestEntry = openOnly ? when : when.add(tolerance);
+      if (entry.isAfter(latestEntry)) continue;
       final exit = draft.exitTime;
       if (exit != null && (openOnly || !exit.isAfter(when))) continue;
       final bestEntry = best == null ? null : best.entryTime ?? best.dateTime;

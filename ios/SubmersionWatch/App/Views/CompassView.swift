@@ -68,9 +68,9 @@ struct CompassView: View {
                 syncing = false
                 return
             }
-            model.setBearing = Bearings.normalize(value.rounded())
+            model.setBearing = Bearings.wholeDegrees(value)
         }
-        .onAppear { sync(model.setBearing ?? reading?.magnetic.rounded() ?? 0) }
+        .onAppear { sync(model.setBearing ?? reading?.magnetic ?? 0) }
         // A bearing set elsewhere (a target's) moves the crown to it, so
         // the next click turns from there.
         .onChange(of: model.setBearing) { _, bearing in
@@ -78,8 +78,12 @@ struct CompassView: View {
         }
     }
 
-    /// Moves the crown's value without that counting as a turn.
-    private func sync(_ value: Double) {
+    /// Moves the crown to [degrees] without that counting as a turn. The
+    /// value is held to the crown's own range, 0 to 359: a heading of 359.7
+    /// rounds to 360, which the crown would be pulled back from, and that
+    /// correction would arrive as a turn nobody made.
+    private func sync(_ degrees: Double) {
+        let value = Bearings.wholeDegrees(degrees)
         guard crown != value else { return }
         syncing = true
         crown = value
@@ -87,7 +91,7 @@ struct CompassView: View {
 
     private func setBearing(_ heading: Double?) {
         guard let heading else { return }
-        let whole = Bearings.normalize(heading.rounded())
+        let whole = Bearings.wholeDegrees(heading)
         sync(whole)
         model.setBearing = whole
     }

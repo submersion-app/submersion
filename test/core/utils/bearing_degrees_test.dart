@@ -12,6 +12,13 @@ void main() {
     expect(normalizeBearingDegrees(359.5), 359.5);
   });
 
+  test('a bearing is never 360 itself', () {
+    // A tiny negative number wraps to a value that rounds to 360.
+    expect(normalizeBearingDegrees(-1e-20), 0);
+    expect(normalizeBearingDegrees(-1e-13), lessThan(360));
+    expect(bearingFromImport('-0.00000000000000000001'), 0);
+  });
+
   group('a bearing read from a file', () {
     test('is a number, as text or as a value', () {
       expect(bearingFromImport('275'), 275);

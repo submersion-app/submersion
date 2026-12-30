@@ -120,4 +120,24 @@ final class TargetsTests: XCTestCase {
         XCTAssertNil(SiteCatalog.decode(Data("nope".utf8)))
         XCTAssertNil(SiteCatalog.decode(Data()))
     }
+
+    func testABearingToAPlaceNeedsTheDeclination() {
+        // Due east along the equator is 090 true.
+        let place = Target(id: "site:a", name: "A", kind: .site, point: east(5))
+        XCTAssertEqual(
+            Targets.magneticBearing(to: place, from: here, declination: 15) ?? -1, 75,
+            accuracy: 0.001)
+        XCTAssertEqual(
+            Targets.magneticBearing(to: place, from: here, declination: -10) ?? -1, 100,
+            accuracy: 0.001)
+        // Unknown declination: a true bearing is not offered as a magnetic one.
+        XCTAssertNil(Targets.magneticBearing(to: place, from: here, declination: nil))
+    }
+
+    func testABearingToShoreIsItsOwnWhateverTheDeclination() {
+        let shore = Target(
+            id: "shore:a", name: "A", kind: .shoreBearing, point: nil, magneticBearing: 275)
+        XCTAssertEqual(Targets.magneticBearing(to: shore, from: here, declination: nil), 275)
+        XCTAssertEqual(Targets.magneticBearing(to: shore, from: here, declination: 15), 275)
+    }
 }

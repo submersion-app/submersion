@@ -170,6 +170,23 @@ final class SurfaceStatusTests: XCTestCase {
         XCTAssertNil(SurfaceStatus.closedOnPhoneAt(state: nil, open: open))
     }
 
+    func testAStateFromBeforeTheEntryCannotCloseTheDive() {
+        // A downloaded dive whose computer runs ahead of the real time ends
+        // "after" the entry, in a state worked out before the diver went in.
+        let open = entered(-10)
+        let stale = state(computed: -60, surfaced: 30, noFlyUntil: 700)
+        XCTAssertNil(SurfaceStatus.closedOnPhoneAt(state: stale, open: open))
+        XCTAssertEqual(resolve(stale, entered: open, now: 0), .inWater(since: at(-10)))
+    }
+
+    func testAStateFromBeforeTheEntryDoesNotAnswerForItsSurfacing() {
+        let stale = state(computed: -60, surfaced: 30, noFlyUntil: 700)
+        let status = resolve(stale, entered: entered(-50), surfaced: surfaced(-5), now: 0)
+        XCTAssertEqual(
+            status,
+            .surface(since: at(-5), noFly: NoFlyLine(until: at(-5 + 24 * 60), estimated: true)))
+    }
+
     func testAPhoneStateThatHasNotSeenTheSurfacingKeepsTheEstimate() {
         let status = resolve(
             state(computed: 1, surfaced: -300, noFlyUntil: 400), entered: entered(-50),

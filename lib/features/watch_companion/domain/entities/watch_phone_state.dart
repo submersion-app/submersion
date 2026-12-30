@@ -15,6 +15,7 @@ class WatchPhoneState extends Equatable {
   const WatchPhoneState({
     required this.enabled,
     required this.diverName,
+    this.diverId,
     required this.computedAt,
     this.inWaterSince,
     this.lastSurfacedAt,
@@ -42,6 +43,12 @@ class WatchPhoneState extends Equatable {
   /// False when the link is switched off on the phone.
   final bool enabled;
   final String diverName;
+
+  /// Which diver the state is about, so the watch can tell when the link
+  /// has been moved to another: the phone keeps only its latest state, so
+  /// the "off" in between may never reach the watch. Null when the link is
+  /// off.
+  final String? diverId;
 
   /// When these values were worked out, so the watch can say how old they
   /// are and tell them from its own newer marks.
@@ -71,6 +78,7 @@ class WatchPhoneState extends Equatable {
     'v': wireVersion,
     'enabled': enabled,
     'diverName': diverName,
+    if (diverId != null) 'diverId': diverId,
     'computedAt': _seconds(computedAt),
     if (inWaterSince != null) 'inWaterSince': _seconds(inWaterSince!),
     if (lastSurfacedAt != null) 'lastSurfacedAt': _seconds(lastSurfacedAt!),
@@ -91,6 +99,7 @@ class WatchPhoneState extends Equatable {
   List<Object?> get props => [
     enabled,
     diverName,
+    diverId,
     computedAt,
     inWaterSince,
     lastSurfacedAt,

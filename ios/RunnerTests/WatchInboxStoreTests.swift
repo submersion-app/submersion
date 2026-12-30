@@ -64,6 +64,37 @@ class WatchInboxStoreTests: XCTestCase {
     XCTAssertFalse(WatchInboxStore(fileURL: fileURL).sitesRequested)
   }
 
+  func testTakingTheSiteListRequestClearsItInTheSameStep() {
+    let store = WatchInboxStore(fileURL: fileURL)
+    XCTAssertFalse(store.takeSitesRequest())
+
+    store.sitesRequested = true
+    XCTAssertTrue(store.takeSitesRequest())
+    XCTAssertFalse(store.sitesRequested)
+    XCTAssertFalse(store.takeSitesRequest())
+    // Cleared on disk too, not only in this object.
+    XCTAssertFalse(WatchInboxStore(fileURL: fileURL).sitesRequested)
+  }
+
+  func testEveryRequestThatArrivesIsTakenOnce() {
+    // Requests land on the session's queue while Dart takes them on the
+    // main one: none may be cleared without being returned.
+    let store = WatchInboxStore(fileURL: fileURL)
+    var taken = 0
+    for _ in 0..<200 {
+      let arrives = DispatchQueue(label: "arrives")
+      let done = expectation(description: "arrived")
+      arrives.async {
+        store.sitesRequested = true
+        done.fulfill()
+      }
+      if store.takeSitesRequest() { taken += 1 }
+      wait(for: [done], timeout: 5)
+      if store.takeSitesRequest() { taken += 1 }
+    }
+    XCTAssertEqual(taken, 200)
+  }
+
   func testACorruptFileReadsAsEmptyAndIsReplaced() throws {
     try Data("not json".utf8).write(to: fileURL)
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,7 +55,6 @@ void main() {
       link: link,
       states: WatchStateBuilder(
         dives: dives,
-        drafts: drafts,
         settingsFor: (diverId) async => diverId == 'b'
             ? const AppSettings(distanceUnit: DistanceUnit.miles)
             : const AppSettings(),
@@ -390,6 +391,45 @@ void main() {
         db = await setUpTestDatabase();
       },
     );
+
+    test('pushes asked for while one waits go out as one', () async {
+      // A burst of site writes asks once per write; the list is built once.
+      final c = coordinator();
+
+      await Future.wait([c.push(), c.push(), c.push()]);
+
+      expect(link.states, hasLength(1));
+      // Asked for afterwards, it is a push of its own.
+      await c.push();
+      expect(link.states, hasLength(2));
+    });
+
+    test('a push asked for while one is running follows it', () async {
+      // The one running may already have read the logbook, so it cannot
+      // stand for a change made since.
+      final c = coordinator();
+      final gate = Completer<void>();
+      link.statusGate = gate;
+      final first = c.push();
+      await pumpEventQueue();
+
+      final second = c.push();
+      link.statusGate = null;
+      gate.complete();
+      await Future.wait([first, second]);
+
+      expect(link.states, hasLength(2));
+    });
+
+    test('runs of marks asked for while one waits are one run', () async {
+      final c = coordinator();
+
+      await Future.wait([c.drainMarks(), c.drainMarks(), c.drainMarks()]);
+
+      expect(link.markQuestions, 1);
+      await c.drainMarks();
+      expect(link.markQuestions, 2);
+    });
 
     test('a push and a run of marks do not overlap', () async {
       link.inbox.addAll([

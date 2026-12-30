@@ -72,23 +72,32 @@ public enum SurfaceStatus: Equatable, Sendable {
     /// open and reports a surfacing after the watch's entry: Surfaced was
     /// tapped on the phone, or the dive's computer was downloaded.
     public static func closedOnPhoneAt(state: PhoneState?, open: Mark) -> Date? {
-        guard let state, state.enabled, state.inWaterSince == nil,
+        guard let state, state.enabled, state.inWaterSince == nil, knows(state, of: open),
             let surfacedAt = state.lastSurfacedAt, surfacedAt >= open.at
         else { return nil }
         return surfacedAt
+    }
+
+    /// Whether [state] can say anything about the dive [entry] began: only
+    /// if the phone worked it out after that entry. An older state can still
+    /// name a later surfacing, of an earlier dive whose computer's clock
+    /// runs ahead of the real time, and that one is not this dive's.
+    private static func knows(_ state: PhoneState, of entry: Mark) -> Bool {
+        state.computedAt >= entry.at
     }
 
     /// Whether the phone's state covers the dive the watch's [own]
     /// surfacing closed.
     ///
     /// With the dive's [entry] known, any surfacing the phone reports after
-    /// it is that dive or a later one. A downloaded dive ends when the
-    /// computer surfaced, which can be minutes before the tap, so the
-    /// surfacing is not matched by the tap's own time. Without the entry,
-    /// only a surfacing at about the tap's time is taken for it.
+    /// it, in a state from after it, is that dive or a later one. A
+    /// downloaded dive ends when the computer surfaced, which can be minutes
+    /// before the tap, so the surfacing is not matched by the tap's own
+    /// time. Without the entry, only a surfacing at about the tap's time is
+    /// taken for it.
     private static func phoneHas(_ own: Mark, entry: Mark?, state: PhoneState) -> Bool {
         guard let surfacedAt = state.lastSurfacedAt else { return false }
-        if let entry { return surfacedAt >= entry.at }
+        if let entry { return knows(state, of: entry) && surfacedAt >= entry.at }
         return state.computedAt >= own.at
             && surfacedAt >= own.at.addingTimeInterval(-sameSurfacing)
     }

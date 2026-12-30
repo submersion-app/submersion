@@ -53,9 +53,7 @@ class WatchLinkHandler: NSObject {
       owner.inbox.remove(ids: ids)
       result(nil)
     case "takeSitesRequest":
-      let asked = owner.inbox.sitesRequested
-      owner.inbox.sitesRequested = false
-      result(asked)
+      result(owner.inbox.takeSitesRequest())
     default:
       result(FlutterMethodNotImplemented)
     }

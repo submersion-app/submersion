@@ -210,7 +210,7 @@ class WatchSiteCatalog {
 }
 ```
 
-Mark JSON: `{"v":1,"id","action":"entered"|"surfaced","at":<epoch ms>,"enteredId"?,"lat"?,"lon"?,"accuracyM"?,"fixAt"?}`. State JSON: `{"v":1,"enabled","diverName","computedAt","inWaterSince"?,"lastSurfacedAt"?,"noFlyUntil"?,"noFlyCategory"?,"noFlyPreset":"standard"|"strict","distanceUnit":"kilometers"|"miles","timeFormat":"h12"|"h24","sitesHash"}` with instants as epoch seconds. Catalog JSON: `{"v":1,"hash","sites":[{"id","name","lat","lon","shoreBearingDeg"?,"features":[{"id","name","type","lat","lon"}]}]}`, sites sorted by id, features sorted by id; `hash` is the SHA-256 of the canonical JSON of `sites`.
+Mark JSON: `{"v":1,"id","action":"entered"|"surfaced","at":<epoch ms>,"enteredId"?,"lat"?,"lon"?,"accuracyM"?,"fixAt"?}`. State JSON: `{"v":1,"enabled","diverName","diverId"?,"computedAt","inWaterSince"?,"lastSurfacedAt"?,"noFlyUntil"?,"noFlyCategory"?,"noFlyPreset":"standard"|"strict","distanceUnit":"kilometers"|"miles","timeFormat":"h12"|"h24","sitesHash"}` with instants as epoch seconds. Catalog JSON: `{"v":1,"hash","sites":[{"id","name","lat","lon","shoreBearingDeg"?,"features":[{"id","name","type","lat","lon"}]}]}`, sites sorted by id, features sorted by id; `hash` is the SHA-256 of the canonical JSON of `sites`.
 
 - [ ] **Step 1: Write the failing tests:** a mark round-trips from its JSON; a mark with `lat` but no `lon`, an unknown action, a missing id or `v` other than 1 returns null; `toJson` of a state omits null keys and writes instants as whole epoch seconds; two catalogs with the same sites in a different order have the same hash; changing one site's bearing changes it.
 - [ ] **Step 2:** Run; expect failures. **Step 3:** Implement. **Step 4:** Run; expect pass.
@@ -560,7 +560,7 @@ Behaviour, from spec 2a to 2d:
 - `PhoneLink` is the `WCSessionDelegate`: stores the newest application context `state`, saves a received sites file when its metadata `kind` is `sites`, sends each unsent mark with `transferUserInfo(["kind": "mark", "json": ...])` and calls `confirmSent` from `didFinish userInfoTransfer` without an error, and sends `["kind": "needSites"]` when the state's `sitesHash` differs from the stored catalog's.
 - `LocationProvider` wraps `CLLocationManager` for when-in-use location and heading; publishes the latest fix, magnetic heading, accuracy, and declination (true minus magnetic heading when both are valid).
 - `SurfaceView` renders `SurfaceStatus` (Task 12) with `Text(_, style: .timer)` so it ticks without the app; shows "estimated" beside an estimated no-fly; the one button is Entered water or Surfaced; `notLinked` shows how to turn the link on and leaves the compass reachable.
-- Surfaced waits up to 60 seconds for a fix newer than the tap, then sends with or without one.
+- Surfaced sends its mark at the tap, with no position, then waits up to 60 seconds for a fix newer than the tap and sends it as a second Surfaced mark for the same entry.
 - `CompassView`: heading digits and cardinal, ring, set bearing by Digital Crown (1 degree steps), "Use current heading", clear; with a bearing set, degrees left or right and the return heading, always visible; an unreliable heading is drawn dimmed with a caution line.
 - `TargetsView` lists `Targets.nearest`; `TargetDetailView` shows bearing (converted to magnetic) and distance in the diver's unit, and "Hold this bearing". With no fix, the list explains that targets need a position.
 - First launch shows the navigation aid notice once.

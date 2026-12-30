@@ -79,6 +79,19 @@ final class WatchInboxStore {
     }
   }
 
+  /// Whether the watch asked for the site list, clearing the request in
+  /// the same step. Read and cleared separately, a request that arrived
+  /// between the two would be cleared without ever being seen, and the
+  /// watch asks only once in a while.
+  func takeSitesRequest() -> Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    guard stored.sitesRequested else { return false }
+    stored.sitesRequested = false
+    save()
+    return true
+  }
+
   /// Call with the lock held.
   private func save() {
     guard let data = try? JSONEncoder().encode(stored) else { return }
