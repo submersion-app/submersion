@@ -37,6 +37,7 @@ import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show DiveProfilePoint;
@@ -63,6 +64,7 @@ import 'package:submersion/features/insights/domain/ccr_gas_use_trend.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_money.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
@@ -84,6 +86,7 @@ import 'package:submersion/features/insights/domain/vertical_distance/vertical_d
 import 'package:submersion/features/insights/domain/water_temp_bands.dart';
 import 'package:submersion/features/marine_life/data/species_group_sql.dart';
 import 'package:submersion/features/media/data/services/gps_fix.dart';
+import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 export 'package:submersion/features/insights/domain/trend_aggregation.dart'
@@ -101,6 +104,7 @@ part 'insights_repository_map_life.dart';
 part 'insights_repository_map_measures.dart';
 part 'insights_repository_map_records.dart';
 part 'insights_repository_map_routes.dart';
+part 'insights_repository_map_safety.dart';
 part 'insights_repository_others_roles.dart';
 part 'insights_repository_outings.dart';
 part 'insights_repository_role_consumption.dart';

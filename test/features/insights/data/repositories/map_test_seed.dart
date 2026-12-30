@@ -439,4 +439,95 @@ class MapTestSeed {
         );
     return id;
   }
+
+  /// A near-miss report of [diverId] (unowned when null), on [diveId] when
+  /// given. The narrative is set so a test can tell it is never read.
+  Future<String> incident({
+    String? diverId,
+    String? diveId,
+    DateTime? at,
+    String category = 'buoyancy',
+    String severity = 'minor',
+    String narrative = 'private narrative',
+  }) async {
+    final id = _id('incident');
+    final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
+    await db
+        .into(db.incidents)
+        .insert(
+          IncidentsCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            diveId: Value(diveId),
+            occurredAt: Value(when.millisecondsSinceEpoch),
+            category: Value(category),
+            severity: Value(severity),
+            narrative: Value(narrative),
+            contributingFactors: const Value('private factors'),
+            lessonsLearned: const Value('private lessons'),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// The marker that says the safety review looked at [diveId].
+  Future<void> review(String diveId) async {
+    await db
+        .into(db.diveSafetyReviews)
+        .insert(
+          DiveSafetyReviewsCompanion(
+            diveId: Value(diveId),
+            engineVersion: const Value(1),
+            reviewedAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A safety finding on [diveId], dismissed when [dismissed].
+  Future<String> finding(
+    String diveId, {
+    String rule = 'rapidAscent',
+    String severity = 'caution',
+    bool dismissed = false,
+  }) async {
+    final id = _id('finding');
+    await db
+        .into(db.diveSafetyFindings)
+        .insert(
+          DiveSafetyFindingsCompanion(
+            id: Value(id),
+            diveId: Value(diveId),
+            ruleId: Value(rule),
+            severity: Value(severity),
+            engineVersion: const Value(1),
+            dismissedAt: Value(dismissed ? 1 : null),
+            createdAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A primary profile series on [diveId]: what makes a dive reviewable.
+  Future<void> profile(String diveId) async {
+    await db
+        .into(db.diveProfileSeries)
+        .insert(
+          DiveProfileSeriesCompanion(
+            id: Value(_id('series')),
+            diveId: Value(diveId),
+            sampleCount: const Value(2),
+            startTimestamp: const Value(0),
+            endTimestamp: const Value(60),
+            maxDepth: const Value(10),
+            firstDepth: const Value(0),
+            lastDepth: const Value(0),
+            codecVersion: const Value(1),
+            samples: Value(Uint8List(0)),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+  }
 }

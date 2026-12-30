@@ -1,0 +1,52 @@
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/providers/retain_for.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// The data of the Insights map's Near-misses and Safety findings layers
+/// (issue #6306), as the map's other providers: each follows the Insights
+/// filter and the diver, stays alive five minutes and waits for the
+/// filter's caches. The tables behind them are not among those Insights
+/// follows, so each also ticks on the layers' own change stream.
+
+/// The near-misses under the Insights filter, by site.
+final mapIncidentsProvider = FutureProvider<MapIncidents>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  ref.invalidateSelfWhen(repository.watchMapSafetyChanges());
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return groupIncidentSites(
+    await repository.getMapIncidents(diverId: diverId, filter: filter),
+  );
+});
+
+/// Whether the Safety findings layer also counts info-level findings.
+/// Session only, like the map's other choices.
+final mapFindingsIncludeInfoProvider = StateProvider<bool>((ref) => false);
+
+/// The open safety findings under the Insights filter, by site, with every
+/// severity: the layer's switch picks what is counted, with no new read.
+final mapSafetyFindingsProvider = FutureProvider<MapSafetyFindings>((
+  ref,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  final disabledRules = ref.watch(safetyReviewDisabledRulesProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  ref.invalidateSelfWhen(repository.watchMapSafetyChanges());
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getMapSafetyFindings(
+    diverId: diverId,
+    filter: filter,
+    disabledRules: disabledRules,
+  );
+});
