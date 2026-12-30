@@ -22,6 +22,7 @@ class WatchMark extends Equatable {
     this.accuracyMeters,
     this.fixAt,
     this.utcOffset,
+    this.diverId,
   });
 
   /// Made on the watch, so a mark delivered twice is applied once.
@@ -46,6 +47,12 @@ class WatchMark extends Equatable {
   /// the mark later, in another zone. Null from a watch that does not send
   /// it.
   final Duration? utcOffset;
+
+  /// The diver the watch belonged to when the dive began, as the phone's
+  /// own state named them to the watch. The mark is that diver's, whoever
+  /// the watch has been handed to by the time it arrives. Null from a watch
+  /// that was told of none.
+  final String? diverId;
 
   /// The furthest any zone's clock is from UTC, with room to spare.
   static const _widestOffsetSeconds = 18 * 3600;
@@ -90,6 +97,7 @@ class WatchMark extends Equatable {
     }
     final accuracy = json['accuracyM'];
     final enteredId = json['enteredId'];
+    final diverId = json['diverId'];
     // Left out when it is no zone's offset: the mark is still good, and is
     // then read in the phone's own zone.
     final offset = json['utcOffsetS'];
@@ -108,6 +116,7 @@ class WatchMark extends Equatable {
           : null,
       fixAt: position == null ? null : _instant(json['fixAt']),
       utcOffset: hasOffset ? Duration(seconds: offset.round()) : null,
+      diverId: diverId is String && diverId.isNotEmpty ? diverId : null,
     );
   }
 
@@ -127,5 +136,6 @@ class WatchMark extends Equatable {
     accuracyMeters,
     fixAt,
     utcOffset,
+    diverId,
   ];
 }

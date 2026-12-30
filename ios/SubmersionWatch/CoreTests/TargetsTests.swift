@@ -140,4 +140,18 @@ final class TargetsTests: XCTestCase {
         XCTAssertEqual(Targets.magneticBearing(to: shore, from: here, declination: nil), 275)
         XCTAssertEqual(Targets.magneticBearing(to: shore, from: here, declination: 15), 275)
     }
+
+    func testTheArrowTurnsOnlyFromAHeadingThatCanBeTrusted() {
+        func heading(_ degrees: Double, accuracy: Double = 8) -> HeadingReading {
+            HeadingReading(magnetic: degrees, accuracyDegrees: accuracy, fieldMicrotesla: 48)
+        }
+        XCTAssertEqual(Targets.arrowTurn(toward: 90, heading: heading(30)), 60)
+        // Across north, the short way round.
+        XCTAssertEqual(Targets.arrowTurn(toward: 10, heading: heading(350)), 20)
+        XCTAssertEqual(Targets.arrowTurn(toward: 350, heading: heading(10)), -20)
+        // No heading, or one the compass does not trust: no arrow, since
+        // one drawn anyway would point somewhere with nothing behind it.
+        XCTAssertNil(Targets.arrowTurn(toward: 90, heading: nil))
+        XCTAssertNil(Targets.arrowTurn(toward: 90, heading: heading(30, accuracy: 60)))
+    }
 }

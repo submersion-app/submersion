@@ -48,11 +48,16 @@ public final class MarkQueue {
 
     /// Marks the diver in the water. While a dive is open the tap keeps it:
     /// a second tap is a late or repeated one, as on the phone.
-    public func enter(at: Date, fix: Fix?, zone: TimeZone = .current) -> Mark {
+    ///
+    /// [diverId] is the diver the watch belongs to now, who the dive and
+    /// every mark for it are then filed under.
+    public func enter(
+        at: Date, fix: Fix?, zone: TimeZone = .current, diverId: String? = nil
+    ) -> Mark {
         if let open = openEntered { return open }
         let mark = Mark(
             id: UUID().uuidString, action: .entered, at: at, enteredId: nil, fix: fix,
-            utcOffsetSeconds: zone.secondsFromGMT(for: at))
+            utcOffsetSeconds: zone.secondsFromGMT(for: at), diverId: diverId)
         stored.unsent.append(mark)
         save()
         return mark
@@ -63,7 +68,7 @@ public final class MarkQueue {
         guard let open = openEntered else { return nil }
         let mark = Mark(
             id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: fix,
-            utcOffsetSeconds: zone.secondsFromGMT(for: at))
+            utcOffsetSeconds: zone.secondsFromGMT(for: at), diverId: open.diverId)
         stored.unsent.append(mark)
         save()
         return mark
@@ -80,7 +85,7 @@ public final class MarkQueue {
         }
         let follow = Mark(
             id: UUID().uuidString, action: .surfaced, at: mark.at, enteredId: enteredId, fix: fix,
-            utcOffsetSeconds: mark.utcOffsetSeconds)
+            utcOffsetSeconds: mark.utcOffsetSeconds, diverId: mark.diverId)
         stored.unsent.append(follow)
         save()
         return follow
@@ -99,7 +104,7 @@ public final class MarkQueue {
         stored.history.append(
             Mark(
                 id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: nil,
-                utcOffsetSeconds: zone.secondsFromGMT(for: at)))
+                utcOffsetSeconds: zone.secondsFromGMT(for: at), diverId: open.diverId))
         save()
         return true
     }

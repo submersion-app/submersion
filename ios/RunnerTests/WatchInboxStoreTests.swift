@@ -105,3 +105,59 @@ class WatchInboxStoreTests: XCTestCase {
     XCTAssertEqual(WatchInboxStore(fileURL: fileURL).pending().map(\.id), ["e1"])
   }
 }
+
+/// A site list whose transfer failed is sent again (issue #637): the Dart
+/// side counts a list as sent when it is queued, and the watch has no way
+/// to know one was lost.
+class WatchSiteListTransferTests: XCTestCase {
+  private var inboxURL: URL!
+  private var listURL: URL!
+
+  override func setUp() {
+    super.setUp()
+    let folder = FileManager.default.temporaryDirectory
+    inboxURL = folder.appendingPathComponent("watch-inbox-\(UUID().uuidString).json")
+    listURL = folder.appendingPathComponent("watch-sites-\(UUID().uuidString).json")
+    FileManager.default.createFile(atPath: listURL.path, contents: Data("{}".utf8))
+  }
+
+  override func tearDown() {
+    try? FileManager.default.removeItem(at: inboxURL)
+    try? FileManager.default.removeItem(at: listURL)
+    super.tearDown()
+  }
+
+  private func owner() -> WatchSessionOwner {
+    WatchSessionOwner(inbox: WatchInboxStore(fileURL: inboxURL))
+  }
+
+  func testAFailedTransferIsAskedForAgain() {
+    let owner = owner()
+
+    owner.fileTransferEnded(url: listURL, failed: true)
+
+    XCTAssertTrue(owner.inbox.sitesRequested)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: listURL.path))
+  }
+
+  func testATransferThatArrivedAsksForNothing() {
+    let owner = owner()
+
+    owner.fileTransferEnded(url: listURL, failed: false)
+
+    XCTAssertFalse(owner.inbox.sitesRequested)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: listURL.path))
+  }
+
+  func testATransferCancelledForANewerListIsNotAFailure() {
+    let owner = owner()
+
+    owner.noteCancelled(listURL)
+    owner.fileTransferEnded(url: listURL, failed: true)
+
+    XCTAssertFalse(owner.inbox.sitesRequested)
+    // Only that one end is forgiven: the same file failing again is real.
+    owner.fileTransferEnded(url: listURL, failed: true)
+    XCTAssertTrue(owner.inbox.sitesRequested)
+  }
+}

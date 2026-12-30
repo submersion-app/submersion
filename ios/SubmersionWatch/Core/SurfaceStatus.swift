@@ -21,6 +21,10 @@ public enum SurfaceStatus: Equatable, Sendable {
     /// On the surface since [since]. A nil [noFly] is "OK to fly".
     case surface(since: Date, noFly: NoFlyLine?)
 
+    /// A no-fly time with no surfacing to count an interval from: the phone
+    /// counts a dive toward the wait and gives no end for it.
+    case noFlyOnly(NoFlyLine)
+
     /// No dive in the last two days and nothing to count down.
     case idle
 
@@ -63,7 +67,14 @@ public enum SurfaceStatus: Equatable, Sendable {
         }
 
         if let since = state.inWaterSince { return .inWater(since: since) }
-        guard let surfacedAt = state.lastSurfacedAt else { return .idle }
+        guard let surfacedAt = state.lastSurfacedAt else {
+            // The wait is shown whether or not there is an interval to show
+            // beside it: "ready to dive" must never hide a restriction.
+            if let until = state.noFlyUntil, until > now {
+                return .noFlyOnly(NoFlyLine(until: until, estimated: false))
+            }
+            return .idle
+        }
         return surface(since: surfacedAt, until: state.noFlyUntil, estimated: false, now: now)
     }
 

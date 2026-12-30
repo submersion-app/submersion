@@ -251,6 +251,31 @@ void main() {
     });
   });
 
+  test('a dive its computer dated a little ahead still has an end to count '
+      'from, beside its no-fly time', () async {
+    // A computer left on home time dates a finished dive later than now.
+    // No-fly counts it, so the watch must have its surfacing too: a state
+    // with a wait and no surfacing read as "ready to dive".
+    final entry = asWallClockUtc(now.toLocal()).add(const Duration(hours: 2));
+    await dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: entry,
+        entryTime: entry,
+        exitTime: entry.add(const Duration(minutes: 45)),
+      ),
+    );
+
+    final state = await builder().build(diverId: 'a', now: now, sitesHash: '');
+
+    expect(state.noFlyUntil, isNotNull);
+    expect(
+      state.lastSurfacedAt,
+      now.add(const Duration(hours: 2, minutes: 45)),
+    );
+  });
+
   test('a dive older than the no-fly window is still the last dive', () async {
     // The watch closes a dive of its own from this, however long ago.
     final entry = wall(9).subtract(const Duration(days: 10));

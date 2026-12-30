@@ -35,6 +35,21 @@ void main() {
       );
     });
 
+    test('reads the diver the watch belonged to', () {
+      final named = WatchMark.fromJsonString(
+        '{"action":"entered","at":1798000000250,"diverId":"a1","id":"m1","v":1}',
+      )!;
+      expect(named.diverId, 'a1');
+      // None named, or an empty one, is no diver.
+      expect(WatchMark.fromJsonString(full)!.diverId, isNull);
+      expect(
+        WatchMark.fromJsonString(
+          '{"action":"entered","at":1798000000250,"diverId":"","id":"m1","v":1}',
+        )!.diverId,
+        isNull,
+      );
+    });
+
     test('reads a mark with no fix', () {
       final mark = WatchMark.fromJsonString(
         '{"action":"entered","at":1798000000000,"id":"e1","v":1}',

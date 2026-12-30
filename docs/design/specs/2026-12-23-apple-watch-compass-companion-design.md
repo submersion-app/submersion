@@ -114,7 +114,8 @@ The first screen.
   open it shows "In the water" and the time since entry instead.
 - **No-fly time**, counting down to the deadline, then "OK to fly". It carries
   the same "guideline, not a dive computer" wording as the phone's no-fly
-  page.
+  page. A deadline is shown whether or not there is a surfacing to count an
+  interval from: "Ready to dive" never hides a restriction.
 - One large button: **Entered water**, or **Surfaced** while a dive is open.
 - Both timers tick on the watch from stored instants; the phone is not asked
   each second.
@@ -195,6 +196,12 @@ The first screen.
   site list: they were the last diver's, and the next diver is not shown
   that diver's surface interval. The entry of a dive still open is kept, and
   so is anything unsent.
+- A mark is filed under the diver who made it, not under whoever the watch
+  belongs to when it arrives. Each mark names the diver the watch belonged
+  to when its dive began (a surfacing names its entry's), and the phone
+  writes it to that diver's logbook only. A mark whose diver is no longer on
+  the phone is dropped; one that names none goes to the bound diver. While
+  the link is off, marks still wait.
 - If the diver never taps Surfaced, the watch ends its session after six
   hours (2e) and the phone's existing six-hour question settles the exit time.
   The watch never invents an exit time. Once the phone's state shows that
@@ -221,6 +228,9 @@ The first screen.
   the watch does not know it (a watch with no compass, or before the first
   heading that carries a true one), a place is offered with its distance
   alone: a true bearing shown as magnetic would be off by the declination.
+  The arrow that points at a target is drawn only from a heading the compass
+  trusts. With no heading, or an unreliable one, the bearing's digits stay
+  and the arrow gives way to the warning.
 - When the compass reports low accuracy, or the magnetic field strength is
   far from the Earth's (a torch, a scooter motor, a dive computer on the same
   arm), the heading is shown as unreliable and not as a confident number.
@@ -334,6 +344,10 @@ only when the watch has a position.
   - depth unit, distance unit and time format;
   - the time the values were computed;
   - the sites and map points of 2d, sent separately and only when they change.
+    A list is counted as sent when it is queued, so one whose transfer then
+    fails is marked as asked for and goes again with the next push, and the
+    watch itself asks again when a list it was told of has not come after
+    ten minutes.
   Stored dive times are wall clock digits flagged UTC, not instants; they are
   converted with `fromWallClockUtc` before sending, and instants from the
   watch are converted back with `asWallClockUtc` on a local time. Conversion

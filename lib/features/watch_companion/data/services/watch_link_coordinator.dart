@@ -14,7 +14,9 @@ import 'package:submersion/features/watch_companion/domain/entities/watch_phone_
 /// The watch belongs to one diver, the one who turned the link on. While no
 /// diver is bound, or the bound one no longer exists, nothing of any diver
 /// is pushed and the watch's marks stay where they are: they are never
-/// filed under whoever happens to be active.
+/// filed under whoever happens to be active. A mark names the diver the
+/// watch belonged to when its dive began, and is filed under that diver,
+/// whoever the link belongs to by the time the mark arrives.
 class WatchLinkCoordinator {
   WatchLinkCoordinator({
     required WatchLinkService link,
@@ -145,15 +147,26 @@ class WatchLinkCoordinator {
   /// Applies the marks the watch sent, oldest first, and acknowledges the
   /// ones applied. A mark that fails stops the run, so a later one is never
   /// applied ahead of it; both stay for the next run. Never throws.
+  ///
+  /// A mark goes to the diver it names, not to the bound one: the watch may
+  /// have been handed on before its marks arrived, and a dive belongs in
+  /// the logbook of whoever dived it. One whose diver is no longer on this
+  /// phone is dropped. A mark that names no diver (the watch had been told
+  /// of none) goes to the bound diver, as every mark once did.
   Future<void> drainMarks() => _waitingDrain ??= _inTurn(() async {
     _waitingDrain = null;
     try {
-      final diverId = await _diver();
-      if (diverId == null) return;
+      final bound = await _diver();
+      if (bound == null) return;
       final applied = <String>[];
       try {
         for (final mark in await _link.pendingMarks()) {
-          await _applier.apply(mark, diverId: diverId);
+          final named = mark.diverId;
+          if (named != null && named != bound && !await _diverExists(named)) {
+            _log.warning('Dropped a watch mark for a diver who is gone');
+          } else {
+            await _applier.apply(mark, diverId: named ?? bound);
+          }
           applied.add(mark.id);
         }
       } finally {

@@ -170,6 +170,16 @@ final class SurfaceStatusTests: XCTestCase {
         XCTAssertNil(SurfaceStatus.closedOnPhoneAt(state: nil, open: open))
     }
 
+    func testADeadlineWithNoSurfacingIsStillShown() {
+        // The phone can count a dive toward no-fly without having an end
+        // to give for it: the wait is shown all the same.
+        XCTAssertEqual(
+            resolve(state(computed: 0, noFlyUntil: 600), now: 5),
+            .noFlyOnly(NoFlyLine(until: at(600), estimated: false)))
+        // One that has passed leaves nothing to show.
+        XCTAssertEqual(resolve(state(computed: 0, noFlyUntil: -1), now: 5), .idle)
+    }
+
     func testAStateFromBeforeTheEntryCannotCloseTheDive() {
         // A downloaded dive whose computer runs ahead of the real time ends
         // "after" the entry, in a state worked out before the diver went in.

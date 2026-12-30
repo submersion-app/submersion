@@ -317,6 +317,28 @@ void main() {
     expect((await dives.getDiveById(later.id))!.exitTime, isNull);
   });
 
+  test("a surfacing that names a diver never closes another diver's "
+      'dive', () async {
+    await applier.apply(entered('e1', instant(10)), diverId: 'a');
+    final theirs = (await draftsOf('a')).single;
+
+    expect(
+      await applier.apply(
+        WatchMark(
+          id: 's1',
+          action: WatchMarkAction.surfaced,
+          at: instant(10, 40),
+          enteredId: 'e1',
+          diverId: 'b',
+        ),
+        diverId: 'b',
+      ),
+      WatchMarkOutcome.noTarget,
+    );
+
+    expect((await dives.getDiveById(theirs.id))!.exitTime, isNull);
+  });
+
   test('a joined draft keeps a position it already has', () async {
     await drafts.createDraft(
       diverId: 'a',

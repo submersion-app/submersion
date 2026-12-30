@@ -85,4 +85,13 @@ public enum Targets {
         return Bearings.magnetic(
             fromTrue: Bearings.initialBearing(from: here, to: point), declination: declination)
     }
+
+    /// How far to turn an arrow, clockwise from straight up, so it points
+    /// along [bearing] as the watch is held: the short way round. Nil with
+    /// no heading or one the compass does not trust, when an arrow drawn
+    /// anyway would point somewhere with nothing behind it.
+    public static func arrowTurn(toward bearing: Double, heading: HeadingReading?) -> Double? {
+        guard let heading, HeadingTrust.assess(heading) == .trusted else { return nil }
+        return Bearings.offCourse(heading: bearing, bearing: heading.magnetic)
+    }
 }

@@ -137,7 +137,13 @@ class WatchMarkApplier {
       when,
       openOnly: true,
     )?.id;
-    final dive = diveId == null ? null : await _dives.getDiveById(diveId);
+    final found = diveId == null ? null : await _dives.getDiveById(diveId);
+    // A mark that names its diver writes only to that diver's dives,
+    // whatever the ledger points at.
+    final named = mark.diverId;
+    final dive = found == null || (named != null && found.diverId != named)
+        ? null
+        : found;
     if (dive == null) {
       // Remembered, so the same mark is not tried on every launch.
       await _ledger.record(mark.id, null);

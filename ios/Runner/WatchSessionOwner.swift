@@ -28,6 +28,11 @@ final class WatchSessionOwner: NSObject, WCSessionDelegate {
   /// A state pushed before the session finished activating. Main queue only.
   private var waitingState: String?
 
+  /// The site list files whose transfer this object cancelled itself, to
+  /// make way for a newer list. Their end is not a failure.
+  private var cancelledFiles = Set<URL>()
+  private let cancelledLock = NSLock()
+
   init(inbox: WatchInboxStore = .standard()) {
     self.inbox = inbox
   }
@@ -73,11 +78,13 @@ final class WatchSessionOwner: NSObject, WCSessionDelegate {
 
   /// Queues the site list for the watch as a file, replacing any list still
   /// on its way. Throws when the session cannot take it, so the caller does
-  /// not count the list as sent.
+  /// not count the list as sent. A transfer that fails later is handled in
+  /// [fileTransferEnded].
   func sendSites(json: String, hash: String) throws {
     guard let active else { throw WatchLinkError.sessionNotActive }
     for transfer in active.outstandingFileTransfers
     where transfer.file.metadata?["kind"] as? String == "sites" {
+      noteCancelled(transfer.file.fileURL)
       transfer.cancel()
       // A cancelled transfer is not sure to reach didFinish.
       try? FileManager.default.removeItem(at: transfer.file.fileURL)
@@ -132,7 +139,29 @@ final class WatchSessionOwner: NSObject, WCSessionDelegate {
   }
 
   func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
-    try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+    fileTransferEnded(url: fileTransfer.file.fileURL, failed: error != nil)
+  }
+
+  /// Remembers that the transfer of the file at [url] is being cancelled
+  /// here, so its end is not taken for a failure.
+  func noteCancelled(_ url: URL) {
+    cancelledLock.lock()
+    defer { cancelledLock.unlock() }
+    cancelledFiles.insert(url)
+  }
+
+  /// The transfer of the site list at [url] is over. One that failed never
+  /// reached the watch, though the Dart side counted it as sent when it was
+  /// queued: the list is marked as asked for, so the next push sends it
+  /// again. Nothing is pushed from here, or a transfer that fails at once
+  /// would be sent again at once, over and over; the watch asks again too
+  /// when a list has not come. Called on the session's own queue.
+  func fileTransferEnded(url: URL, failed: Bool) {
+    try? FileManager.default.removeItem(at: url)
+    cancelledLock.lock()
+    let cancelledHere = cancelledFiles.remove(url) != nil
+    cancelledLock.unlock()
+    if failed && !cancelledHere { inbox.sitesRequested = true }
   }
 
   private func notify(_ callback: @escaping (WatchSessionOwner) -> (() -> Void)?) {

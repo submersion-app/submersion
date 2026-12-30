@@ -270,6 +270,34 @@ final class MarkQueueTests: XCTestCase {
         XCTAssertNil(queue.lastSurfaced)
     }
 
+    func testAMarkCarriesTheDiverTheWatchBelongedTo() throws {
+        // So the phone files it under that diver, whoever the watch has
+        // been handed to by the time it arrives.
+        let queue = MarkQueue(storage: MemoryStorage())
+        let entered = queue.enter(at: t0, fix: nil, diverId: "a")
+        let surfaced = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(60), fix: nil))
+        let follow = try XCTUnwrap(queue.addExitFix(fix, to: surfaced))
+
+        XCTAssertEqual(entered.diverId, "a")
+        // A surfacing is its dive's, not whoever's the watch is by then.
+        XCTAssertEqual(surfaced.diverId, "a")
+        XCTAssertEqual(follow.diverId, "a")
+        for mark in [entered, surfaced, follow] {
+            let json = try XCTUnwrap(
+                JSONSerialization.jsonObject(with: Data(mark.wireJSON().utf8)) as? [String: Any])
+            XCTAssertEqual(json["diverId"] as? String, "a")
+        }
+    }
+
+    func testAMarkWithNoDiverNamesNone() throws {
+        let queue = MarkQueue(storage: MemoryStorage())
+        let entered = queue.enter(at: t0, fix: nil)
+        XCTAssertNil(entered.diverId)
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(entered.wireJSON().utf8)) as? [String: Any])
+        XCTAssertNil(json["diverId"])
+    }
+
     func testAMarkWithoutAFixSendsNoPosition() throws {
         let mark = Mark(id: "m1", action: .entered, at: t0, enteredId: nil, fix: nil)
         let json = try XCTUnwrap(

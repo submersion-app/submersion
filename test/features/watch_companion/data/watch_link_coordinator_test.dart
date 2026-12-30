@@ -321,6 +321,72 @@ void main() {
       expect(await drafts.getDrafts(diverId: 'a'), isEmpty);
     });
 
+    test('go to the diver they name, whoever the watch belongs to by '
+        'then', () async {
+      // The watch was handed from a to b before its marks arrived.
+      bound = 'b';
+      link.inbox.add(
+        WatchMark(
+          id: 'e1',
+          action: WatchMarkAction.entered,
+          at: instant(9),
+          diverId: 'a',
+        ),
+      );
+      link.inbox.add(
+        WatchMark(
+          id: 's1',
+          action: WatchMarkAction.surfaced,
+          at: instant(9, 40),
+          enteredId: 'e1',
+          diverId: 'a',
+        ),
+      );
+
+      await coordinator().drainMarks();
+
+      final dive = (await drafts.getDrafts(diverId: 'a')).single;
+      expect(dive.exitTime, wall(9, 40));
+      expect(await drafts.getDrafts(diverId: 'b'), isEmpty);
+      expect(link.acked, ['e1', 's1']);
+    });
+
+    test('for a diver who is gone are dropped, and hold nothing up', () async {
+      link.inbox.add(
+        WatchMark(
+          id: 'e1',
+          action: WatchMarkAction.entered,
+          at: instant(9),
+          diverId: 'gone',
+        ),
+      );
+      link.inbox.add(entered('e2', instant(11)));
+
+      await coordinator().drainMarks();
+
+      expect(link.acked, ['e1', 'e2']);
+      // Filed under nobody else.
+      expect(await drafts.getDrafts(), hasLength(1));
+      expect(await drafts.getDrafts(diverId: 'a'), hasLength(1));
+    });
+
+    test('that name a diver still wait while the link is off', () async {
+      bound = null;
+      link.inbox.add(
+        WatchMark(
+          id: 'e1',
+          action: WatchMarkAction.entered,
+          at: instant(9),
+          diverId: 'a',
+        ),
+      );
+
+      await coordinator().drainMarks();
+
+      expect(link.acked, isEmpty);
+      expect(await drafts.getDrafts(), isEmpty);
+    });
+
     test('wait, unapplied, while the link is off', () async {
       bound = null;
       link.inbox.add(entered('e1', instant(9)));

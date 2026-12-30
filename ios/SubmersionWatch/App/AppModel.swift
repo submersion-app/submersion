@@ -182,7 +182,10 @@ final class AppModel: ObservableObject {
     func enterWater() {
         guard isLinked, openDive == nil else { return }
         let now = Date()
-        let mark = marks.enter(at: now, fix: location.freshFix(now: now))
+        // The mark is this diver's from here on, whoever the watch is
+        // handed to before it reaches the phone.
+        let mark = marks.enter(
+            at: now, fix: location.freshFix(now: now), diverId: phoneState?.diverId)
         openDive = marks.openEntered
         refresh()
         sendMarks()

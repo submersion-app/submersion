@@ -57,6 +57,16 @@ struct SurfaceView: View {
             clock(now.timeIntervalSince(since))
             // A deadline that passes between two refreshes is over at once.
             noFlyLine(noFly.flatMap { $0.until > now ? $0 : nil }, now: now)
+        case .noFlyOnly(let noFly):
+            // No surfacing to count an interval from, and a wait all the
+            // same: it is what the screen then shows.
+            if noFly.until > now {
+                noFlyLine(noFly, now: now)
+            } else {
+                Label(L.okToFly, systemImage: "airplane")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.green)
+            }
         case .idle:
             Image(systemName: "water.waves")
                 .font(.title2)

@@ -210,7 +210,7 @@ class WatchSiteCatalog {
 }
 ```
 
-Mark JSON: `{"v":1,"id","action":"entered"|"surfaced","at":<epoch ms>,"enteredId"?,"lat"?,"lon"?,"accuracyM"?,"fixAt"?}`. State JSON: `{"v":1,"enabled","diverName","diverId"?,"computedAt","inWaterSince"?,"lastSurfacedAt"?,"noFlyUntil"?,"noFlyCategory"?,"noFlyPreset":"standard"|"strict","distanceUnit":"kilometers"|"miles","timeFormat":"h12"|"h24","sitesHash"}` with instants as epoch seconds. Catalog JSON: `{"v":1,"hash","sites":[{"id","name","lat","lon","shoreBearingDeg"?,"features":[{"id","name","type","lat","lon"}]}]}`, sites sorted by id, features sorted by id; `hash` is the SHA-256 of the canonical JSON of `sites`.
+Mark JSON: `{"v":1,"id","action":"entered"|"surfaced","at":<epoch ms>,"enteredId"?,"lat"?,"lon"?,"accuracyM"?,"fixAt"?,"utcOffsetS"?,"diverId"?}`. State JSON: `{"v":1,"enabled","diverName","diverId"?,"computedAt","inWaterSince"?,"lastSurfacedAt"?,"noFlyUntil"?,"noFlyCategory"?,"noFlyPreset":"standard"|"strict","distanceUnit":"kilometers"|"miles","timeFormat":"h12"|"h24","sitesHash"}` with instants as epoch seconds. Catalog JSON: `{"v":1,"hash","sites":[{"id","name","lat","lon","shoreBearingDeg"?,"features":[{"id","name","type","lat","lon"}]}]}`, sites sorted by id, features sorted by id; `hash` is the SHA-256 of the canonical JSON of `sites`.
 
 - [ ] **Step 1: Write the failing tests:** a mark round-trips from its JSON; a mark with `lat` but no `lon`, an unknown action, a missing id or `v` other than 1 returns null; `toJson` of a state omits null keys and writes instants as whole epoch seconds; two catalogs with the same sites in a different order have the same hash; changing one site's bearing changes it.
 - [ ] **Step 2:** Run; expect failures. **Step 3:** Implement. **Step 4:** Run; expect pass.

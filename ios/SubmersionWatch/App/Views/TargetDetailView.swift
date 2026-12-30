@@ -14,10 +14,24 @@ struct TargetDetailView: View {
             ?? target.magneticBearing
         VStack(spacing: 4) {
             if let bearing {
-                Image(systemName: "location.north.fill")
-                    .font(.system(size: 34))
-                    .foregroundStyle(.teal)
-                    .rotationEffect(.degrees(bearing - (location.heading?.magnetic ?? bearing)))
+                // The arrow needs a heading the compass trusts. Without one
+                // it would point straight ahead, or somewhere a magnet near
+                // the watch chose; the bearing below is still good.
+                if let turn = Targets.arrowTurn(toward: bearing, heading: location.heading) {
+                    Image(systemName: "location.north.fill")
+                        .font(.system(size: 34))
+                        .foregroundStyle(.teal)
+                        .rotationEffect(.degrees(turn))
+                } else {
+                    Label(
+                        location.heading == nil ? L.noHeading : L.compassUnreliable,
+                        systemImage: "exclamationmark.triangle"
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.yellow)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                }
                 Text(L.degrees(bearing))
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
                     .monospacedDigit()
