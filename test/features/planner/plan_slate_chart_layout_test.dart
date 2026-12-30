@@ -14,6 +14,11 @@ void main() {
       expect(planSlateDepthStep(144, plotHeight: _plotHeight), 30);
     });
 
+    test('a single label height falls back to the widest step', () {
+      // A 600 ft axis cannot fit even two labels in this space.
+      expect(planSlateDepthStep(600, plotHeight: planSlateLabelHeight), 500);
+    });
+
     test('labels stay legible in metres and feet down to 200 m', () {
       for (var metres = 3; metres <= 200; metres++) {
         for (final scale in [1.0, 3.28084]) {
