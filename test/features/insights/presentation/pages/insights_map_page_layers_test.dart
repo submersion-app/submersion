@@ -9,7 +9,11 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/insights/domain/map/map_chamber_records.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/domain/map/map_place_records.dart';
+import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
@@ -22,9 +26,13 @@ import 'package:submersion/features/insights/presentation/map/map_record_card.da
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
+import 'package:submersion/features/safety/domain/entities/emergency_info.dart';
+import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/media/data/services/media_serving_recorder.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_provenance_providers.dart';
@@ -42,6 +50,13 @@ import '../../../../helpers/test_database.dart';
 const _home = LatLng(12.08, -68.28);
 const _away = LatLng(12.6, -68.9);
 final _date = DateTime.utc(2025, 3, 10, 9);
+
+/// Names long enough to overflow a card that does not cut them.
+const _longChamber =
+    'Hyperbaric and Diving Medicine Unit, Queen Elizabeth Hospital, '
+    'Martindales Road, St. Michael';
+const _longCentre =
+    'Buddy Dive Resort and Technical Diving Training Centre, Kralendijk';
 
 SiteMapAggregate _site(String id, LatLng at) => SiteMapAggregate(
   siteId: id,
@@ -192,6 +207,117 @@ void main() {
     mapPhotoSpotItemsProvider.overrideWith(
       (ref, key) async => const <MediaItem>[],
     ),
+    mapIncidentsProvider.overrideWith(
+      (ref) async => groupIncidentSites([
+        MapIncident(
+          id: 'i1',
+          occurredAt: _date,
+          category: IncidentCategory.buoyancy,
+          severity: IncidentSeverity.moderate,
+          diveId: 'd1',
+          siteId: 'a',
+          siteName: 'Site a',
+          position: _home,
+        ),
+      ]),
+    ),
+    mapSafetyFindingsProvider.overrideWith(
+      (ref) async => const MapSafetyFindings(
+        sites: [
+          MapFindingSite(
+            siteId: 'a',
+            name: 'Site a',
+            position: _home,
+            counts: [MapFindingCount('rapidAscent', SafetySeverity.caution, 2)],
+            dives: 2,
+            divesAboveInfo: 2,
+          ),
+        ],
+        unplacedDives: 0,
+        unplacedDivesAboveInfo: 0,
+        unreviewedDives: 0,
+      ),
+    ),
+    mapDiveCentresProvider.overrideWith(
+      (ref) async => MapDiveCentres(
+        centres: [
+          MapDiveCentre(
+            id: 'c1',
+            name: _longCentre,
+            position: const LatLng(12.15, -68.27),
+            dives: 4,
+            firstDive: _date,
+            lastDive: _date,
+            fills: 3,
+            fillsByMix: const {MapFillMix.nitrox: 2, MapFillMix.air: 1},
+          ),
+        ],
+        noPosition: 0,
+        fillsNoCentre: 0,
+        hasPassportFills: false,
+      ),
+    ),
+    mapChambersProvider.overrideWith(
+      (ref) async => const MapChambers(
+        chambers: [
+          MapChamber(
+            chamber: EmergencyChamber(
+              id: 'ch1',
+              name: _longChamber,
+              country: 'Barbados',
+              city: 'Bridgetown',
+              phone: '+1 246 000 0000',
+              latitude: 12.3,
+              longitude: -68.6,
+              capability: ChamberCapability.divingEmergency,
+              availability: ChamberAvailability.h24,
+              isBuiltIn: true,
+            ),
+            position: LatLng(12.3, -68.6),
+            treatsDivers: true,
+            nearestSite: MapSitePoint(
+              siteId: 'a',
+              name: 'Site a',
+              position: _home,
+            ),
+            nearestSiteMeters: 42000,
+          ),
+        ],
+        noPosition: 0,
+        sitesBeyond: 0,
+        siteCount: 1,
+      ),
+    ),
+    mapWishesProvider.overrideWith(
+      (ref) async => const MapWishes([
+        MapWishSite(
+          siteId: 'a',
+          name: 'Site a',
+          position: _home,
+          trips: [MapWishTrip(tripId: 't1', name: 'Bonaire')],
+        ),
+      ], 0),
+    ),
+    mapUndivedSitesProvider.overrideWith(
+      (ref) async => const [
+        MapUndivedSite(
+          siteId: 'u1',
+          name: 'Site u1',
+          position: LatLng(12.7, -68.4),
+        ),
+      ],
+    ),
+    mapLandmarksProvider.overrideWith(
+      (ref) async => const [
+        MapLandmark(
+          id: 'f1',
+          siteId: 'a',
+          siteName: 'Site a',
+          typeName: 'wreck',
+          position: LatLng(12.0805, -68.2805),
+        ),
+      ],
+    ),
     mediaStoreAttachedProvider.overrideWith((ref) async => true),
     mediaQueueFactsProvider.overrideWith((ref, id) => Stream.value(null)),
     mediaStoreIdentityProvider.overrideWith((ref) async => null),
@@ -216,13 +342,14 @@ void main() {
     List<MapRecordEntry>? records,
     Map<String, Map<String, int>> categoryCounts = const {},
     bool embedded = true,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       testApp(
-        locale: const Locale('en'),
+        locale: locale,
         overrides: [
           ...await overrides(
             sites: sites,
@@ -252,7 +379,7 @@ void main() {
   const tall = Size(1400, 2200);
   const phone = Size(390, 844);
 
-  testWidgets('the panel lists three sections with their layers in '
+  testWidgets('the panel lists four sections with their layers in '
       'order', (tester) async {
     await pumpAt(tester, tall);
     final panel = find.byType(InsightsMapPanel);
@@ -264,16 +391,23 @@ void main() {
       for (final layer in kInsightsMapLayers)
         top(find.byKey(ValueKey('insights_map_layer_${layer.id}'))),
     ];
-    expect(rows, hasLength(13));
+    expect(rows, hasLength(20));
     expect(rows, orderedEquals([...rows]..sort()));
 
     final yourDives = top(inPanel('Your dives'));
     final tracks = top(inPanel('Tracks and trips'));
     final life = top(inPanel('Life and photos'));
+    final places = top(inPanel('Places'));
     // Each heading sits above its first layer and below the section before.
     expect(yourDives, lessThan(rows[0]));
-    expect(tracks, inExclusiveRange(rows[5], rows[6]));
-    expect(life, inExclusiveRange(rows[9], rows[10]));
+    expect(tracks, inExclusiveRange(rows[7], rows[8]));
+    expect(life, inExclusiveRange(rows[11], rows[12]));
+    expect(places, inExclusiveRange(rows[14], rows[15]));
+    // Near-misses and Safety findings close the Your dives section.
+    expect(
+      top(find.byKey(const ValueKey('insights_map_layer_incidents'))),
+      rows[6],
+    );
   });
 
   testWidgets('every layer adds its map layer and legend block when '
@@ -395,13 +529,23 @@ void main() {
     );
   });
 
-  testWidgets('marks at one site do not cover each other\'s tap '
-      'targets', (tester) async {
+  /// Every layer that puts a mark at a site's position, all on at one site:
+  /// each mark must take its own tap and open its own card.
+  Future<void> tapEveryMarkAtOneSite(WidgetTester tester) async {
     final spot = _spot(_home, 7);
     final container = await pumpAt(
       tester,
       desktop,
-      enabled: const {'sites', 'planned', 'sightings', 'records', 'photos'},
+      enabled: const {
+        'sites',
+        'planned',
+        'sightings',
+        'records',
+        'photos',
+        'incidents',
+        'findings',
+        'wishList',
+      },
       photos: [spot],
     );
     controllerOf(tester).move(_home, 12);
@@ -447,6 +591,71 @@ void main() {
       ),
       'records',
     );
+    await tapAndExpect(
+      find.byKey(const ValueKey('incident_mark_a')),
+      'incidents',
+    );
+    await tapAndExpect(
+      find.byKey(const ValueKey('finding_mark_a')),
+      'findings',
+    );
+    await tapAndExpect(find.byKey(const ValueKey('wish_mark_a')), 'wishList');
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets(
+    'marks at one site do not cover each other\'s tap '
+    'targets',
+    tapEveryMarkAtOneSite,
+  );
+
+  testWidgets('marks at one site keep their own tap targets at twice the '
+      'text size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tapEveryMarkAtOneSite(tester);
+  });
+
+  testWidgets('on a 360 px phone a long chamber name and a long centre '
+      'name do not overflow their cards', (tester) async {
+    final container = await pumpAt(
+      tester,
+      const Size(360, 780),
+      enabled: const {'chambers', 'diveCentres'},
+    );
+    for (final selection in const [
+      InsightsMapSelection('chambers', 'ch1'),
+      InsightsMapSelection('diveCentres', 'c1'),
+    ]) {
+      container.read(selectedMapItemProvider.notifier).state = selection;
+      await settle(tester);
+      expect(find.byType(MapRecordCard), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: selection.layerId);
+      final card = tester.getRect(find.byType(MapRecordCard));
+      expect(card.right, lessThanOrEqualTo(360), reason: selection.layerId);
+      expect(card.left, greaterThanOrEqualTo(0), reason: selection.layerId);
+    }
+  });
+
+  testWidgets('in a right-to-left locale the panel, the legend and a card '
+      'lay out without overflow', (tester) async {
+    final container = await pumpAt(
+      tester,
+      tall,
+      enabled: {for (final l in kInsightsMapLayers) l.id},
+      locale: const Locale('ar'),
+    );
+    expect(tester.takeException(), isNull);
+    for (final selection in const [
+      InsightsMapSelection('chambers', 'ch1'),
+      InsightsMapSelection('findings', 'a'),
+      InsightsMapSelection('incidents', 'a'),
+    ]) {
+      container.read(selectedMapItemProvider.notifier).state = selection;
+      await settle(tester);
+      expect(find.byType(MapRecordCard), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: selection.layerId);
+    }
   });
 
   testWidgets('on a phone the panel scrolls to the last layer and the '
@@ -458,7 +667,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Show layers'));
     await settle(tester);
-    final last = find.byKey(const ValueKey('insights_map_layer_photoDensity'));
+    final last = find.byKey(const ValueKey('insights_map_layer_landmarks'));
     await tester.scrollUntilVisible(
       last,
       200,
