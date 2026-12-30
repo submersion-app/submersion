@@ -137,6 +137,33 @@ void main() {
     expect(opened, ['old']);
   });
 
+  testWidgets('a report row\'s icon takes the theme\'s colour, not a map '
+      'tone', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [...await getBaseOverrides(), ...data(three)],
+        child: const IncidentsCard(siteId: 'a'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    // The serious report: its map tone is too dark to see on a dark card.
+    final icon = tester.widget<Icon>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('incident_row_new')),
+            matching: find.byType(Icon),
+          )
+          .first,
+    );
+    final scheme = Theme.of(
+      tester.element(find.byType(IncidentsCard)),
+    ).colorScheme;
+    expect(icon.color, scheme.onSurfaceVariant);
+    expect(icon.color, isNot(MapDataColors.incidentsSerious));
+  });
+
   testWidgets('the legend has a row per severity present and counts what '
       'it could not place', (tester) async {
     await pumpMapLayer(

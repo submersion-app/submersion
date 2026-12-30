@@ -145,6 +145,10 @@ class _ChambersMapLayerState extends ConsumerState<_ChambersMapLayer> {
       l10n.insights_map_layer_chambers,
       what,
     );
+    final treats = {
+      for (final c in chambers)
+        if (c.treatsDivers) c.key,
+    };
 
     return Stack(
       children: [
@@ -176,15 +180,27 @@ class _ChambersMapLayerState extends ConsumerState<_ChambersMapLayer> {
                 ),
               ),
           ],
-          clusterBuilder: (context, keys) => MapMark(
-            shape: MapMarkShape.cross,
-            color: MapDataColors.chambers,
-            size: _treatsSize,
-            label: mapMarkCount(l10n, keys.length),
-            semanticsLabel: semantics(
-              l10n.insights_map_legend_chambers(keys.length),
-            ),
-          ),
+          clusterBuilder: (context, keys) {
+            // Hollow unless one of them treats divers: two clinics merged
+            // must not read as a chamber that takes diving emergencies.
+            final anyTreats = keys.any(treats.contains);
+            final count = l10n.insights_map_legend_chambers(keys.length);
+            return MapMark(
+              shape: MapMarkShape.cross,
+              color: MapDataColors.chambers,
+              size: _treatsSize,
+              hollow: !anyTreats,
+              label: mapMarkCount(l10n, keys.length),
+              semanticsLabel: semantics(
+                anyTreats
+                    ? count
+                    : mapListJoin(l10n, [
+                        count,
+                        l10n.insights_map_legend_chamberUnconfirmed,
+                      ]),
+              ),
+            );
+          },
         ),
       ],
     );

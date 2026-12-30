@@ -519,3 +519,23 @@ right.
   clustered marks; no thinning by view was needed.
 - **Found on the way:** the Sites layer's legend overflowed its size row
   by 7 px at twice the text size. Its value now wraps.
+
+## Settled in review
+
+- **Landmarks near the date line.** What is in view is measured from the
+  camera's centre the short way round, since the camera's own bounds stop
+  at longitude 180.
+- **Zooming out past zoom 14 closes a landmark's card.** Its mark is gone,
+  so the card could not be tapped shut.
+- **A merged chamber mark is hollow unless one of its chambers treats
+  divers.** Two clinics merged must not read as a confirmed chamber.
+- **Ring strengths are 1, 0.8 and 0.6,** so the outer ring keeps about 3:1
+  on a light basemap. A ring's distance label grows with the text size.
+- **A ring that encloses a pole** is left as its pieces and never joined
+  across the map.
+- **A near-miss card's row icons take the theme's colour.** The map tones
+  are picked for map tiles; the darkest was lost on a dark card.
+- **The info tone is darker** (`0xFF7D6B83`, 4.9:1), because the count is
+  written on it in small white text.
+- **"Haven't been reviewed" counts only profiles with more than one
+  sample.** The review writes no marker for a profile it cannot analyse.

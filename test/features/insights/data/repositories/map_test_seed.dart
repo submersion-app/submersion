@@ -517,15 +517,16 @@ class MapTestSeed {
     return id;
   }
 
-  /// A primary profile series on [diveId]: what makes a dive reviewable.
-  Future<void> profile(String diveId) async {
+  /// A primary profile series of [samples] samples on [diveId]: what makes
+  /// a dive reviewable, when it has more than one.
+  Future<void> profile(String diveId, {int samples = 2}) async {
     await db
         .into(db.diveProfileSeries)
         .insert(
           DiveProfileSeriesCompanion(
             id: Value(_id('series')),
             diveId: Value(diveId),
-            sampleCount: const Value(2),
+            sampleCount: Value(samples),
             startTimestamp: const Value(0),
             endTimestamp: const Value(60),
             maxDepth: const Value(10),

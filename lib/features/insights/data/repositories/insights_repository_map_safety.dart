@@ -125,8 +125,10 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
   /// and what the map cannot show: the dives with findings and no site on
   /// the map, and the dives in scope that have a profile and no review.
   ///
-  /// A dive with no profile is never reviewed, so it is not "unreviewed":
-  /// a hand-logged logbook would otherwise carry that note for ever.
+  /// A dive the review can never mark is not "unreviewed": one with no
+  /// profile, or with a profile of a single sample, which has no ascent to
+  /// look at. A hand-logged logbook would otherwise carry that note for
+  /// ever.
   Future<MapSafetyFindings> getMapSafetyFindings({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -169,7 +171,8 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
             'SELECT COUNT(*) AS n FROM dives d WHERE 1 = 1 '
             '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause} '
             'AND EXISTS (SELECT 1 FROM dive_profile_series ps '
-            'WHERE ps.dive_id = d.id AND ps.is_primary = 1) '
+            'WHERE ps.dive_id = d.id AND ps.is_primary = 1 '
+            'AND ps.sample_count > 1) '
             'AND NOT EXISTS (SELECT 1 FROM dive_safety_reviews r '
             'WHERE r.dive_id = d.id)',
             variables: [

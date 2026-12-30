@@ -117,6 +117,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a merged mark is hollow when none of its chambers treats '
+      'divers, and solid when one does', (tester) async {
+    const near = LatLng(12.12, -68.94);
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        chamber('clinic1', capability: ChamberCapability.elective),
+        chamber('clinic2', at: near, capability: ChamberCapability.unknown),
+      ]),
+      center: curacao,
+      zoom: 4,
+    );
+    final clinics = tester.widget<MapMark>(onMap(find.byType(MapMark)));
+    expect(clinics.label, '2');
+    expect(clinics.hollow, isTrue);
+
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        chamber('clinic1', capability: ChamberCapability.elective),
+        chamber('treats', at: near),
+      ]),
+      center: curacao,
+      zoom: 4,
+    );
+    final mixed = tester.widget<MapMark>(onMap(find.byType(MapMark)));
+    expect(mixed.label, '2');
+    expect(mixed.hollow, isFalse);
+  });
+
+  testWidgets('the rings fade outward and the faintest still stands out', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 8,
+    );
+    final alphas = [
+      for (final line
+          in tester.widget<PolylineLayer>(find.byKey(rings)).polylines)
+        line.color.a,
+    ];
+    expect(alphas, hasLength(3));
+    expect(alphas[0], greaterThan(alphas[1]));
+    expect(alphas[1], greaterThan(alphas[2]));
+    // Under about 0.6 the outer ring falls below 3:1 on a light basemap.
+    expect(alphas[2], greaterThanOrEqualTo(0.6));
+  });
+
   testWidgets('Distance rings off removes the rings and keeps the marks', (
     tester,
   ) async {

@@ -8,8 +8,10 @@ import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/domain/map/map_chamber_records.dart';
 
-/// How strong each ring is drawn, nearest first: fainter outward.
-const List<double> _ringAlpha = [1, 0.7, 0.45];
+/// How strong each ring is drawn, nearest first: fainter outward, but the
+/// faintest still about 3:1 against a light basemap. The outer ring is the
+/// one a remote site is judged by.
+const List<double> _ringAlpha = [1, 0.8, 0.6];
 
 /// The least a ring's radius is on screen, in pixels, for it to carry its
 /// distance: under this the text would not fit inside the ring it names.

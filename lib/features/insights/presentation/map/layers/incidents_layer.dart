@@ -195,10 +195,14 @@ class IncidentsCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
                 child: Row(
                   children: [
+                    // In the theme's colour, not the mark's tone: the
+                    // tones are picked for map tiles, and the darkest is
+                    // lost on a dark card. The line below names the
+                    // severity.
                     Icon(
                       incidentCategoryIcon(incident.category),
                       size: 18,
-                      color: incidentTone(incident.severity),
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: Spacing.s8),
                     Expanded(

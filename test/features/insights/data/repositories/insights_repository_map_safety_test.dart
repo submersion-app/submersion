@@ -265,6 +265,9 @@ void main() {
       await seed.profile(withProfile);
       // Hand-logged: no profile, so it can never be reviewed.
       await seed.dive(siteId: site);
+      // One sample has no ascent to look at: the review writes no marker
+      // for it, so it must not be counted as waiting for one.
+      await seed.profile(await seed.dive(siteId: site), samples: 1);
 
       expect((await repository.getMapSafetyFindings()).unreviewedDives, 1);
     });
