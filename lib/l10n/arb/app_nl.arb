@@ -21901,6 +21901,8 @@
   "settings_immich_scan_running": "Immich wordt gescand...",
   "settings_immich_scan_summary": "{attached} gekoppeld, {suggested} voorgesteld, {skipped} al gekoppeld",
   "settings_immich_scan_failed": "De laatste scan is mislukt",
+  "settings_immich_scan_incomplete": "Scan onvolledig: {count, plural, =1{{count} album} other{{count} albums}} niet gelezen",
+  "settings_immich_scan_incompleteList": "Scan onvolledig: gedeelde albums niet gelezen",
   "media_immich_scanTooltip": "Immich doorzoeken naar foto's",
   "media_scanMenu_tooltip": "Foto's zoeken",
   "media_immich_openInImmich": "Openen in Immich",

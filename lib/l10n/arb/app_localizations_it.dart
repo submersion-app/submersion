@@ -76857,6 +76857,21 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'ultima scansione non è riuscita';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album non letti',
+      one: '$count album non letto',
+    );
+    return 'Scansione incompleta: $_temp0';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Scansione incompleta: album condivisi non letti';
+
+  @override
   String get media_immich_scanTooltip => 'Cerca foto in Immich';
 
   @override

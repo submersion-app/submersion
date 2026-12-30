@@ -1,0 +1,343 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/core/services/immich/immich_api_client.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/connector_scan_core.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
+import 'package:submersion/features/media/data/services/immich_scan_service.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// Marks an answer that never comes: the connection fails instead.
+const int _noAnswer = 0;
+
+/// An Immich server with one photo on the timeline and one in each of
+/// [albums], both taken during the dive. [answers] gives an album's reads
+/// their statuses in turn, the last one for every read after it.
+class _Server {
+  _Server({
+    required this.albums,
+    this.answers = const {},
+    this.listAnswers = const [200],
+  });
+
+  final List<String> albums;
+  final Map<String, List<int>> answers;
+  final List<int> listAnswers;
+
+  /// Every album read asked for, retries included.
+  final albumReads = <String>[];
+  int listReads = 0;
+
+  late final client = MockClient((request) async {
+    final path = request.url.path;
+    if (path == '/api/albums') {
+      return _answer(_inTurn(listAnswers, listReads++), [
+        for (final id in albums) {'id': id, 'ownerId': 'friend'},
+      ]);
+    }
+    if (path != '/api/search/metadata') return http.Response('', 404);
+    final body = jsonDecode(request.body) as Map<String, Object?>;
+    if (body['albumIds'] case [final String id]) {
+      final before = albumReads.where((read) => read == id).length;
+      albumReads.add(id);
+      return _answer(
+        _inTurn(answers[id] ?? const [200], before),
+        _page('in-$id'),
+      );
+    }
+    return _answer(200, _page('mine'));
+  });
+
+  static int _inTurn(List<int> statuses, int read) =>
+      read < statuses.length ? statuses[read] : statuses.last;
+
+  static http.Response _answer(int status, Object body) {
+    if (status == _noAnswer) throw http.ClientException('connection lost');
+    return http.Response(status == 200 ? jsonEncode(body) : '', status);
+  }
+
+  static Map<String, Object?> _page(String assetId) => {
+    'assets': {
+      'items': [
+        {
+          'id': assetId,
+          'type': 'IMAGE',
+          'originalFileName': '$assetId.jpg',
+          'localDateTime': '2026-07-01T10:30:00.000Z',
+        },
+      ],
+      'nextPage': null,
+    },
+  };
+}
+
+/// Issue #6299: a server lost part way through a scan.
+void main() {
+  final account = ConnectedAccount(
+    id: 'immich1',
+    kind: AccountKind.immich,
+    label: 'photos.example.com',
+    accountIdentifier: 'https://photos.example.com',
+    createdAt: DateTime.utc(2026, 12, 1),
+    updatedAt: DateTime.utc(2026, 12, 1),
+  );
+  late Dive dive;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    dive = await DiveRepository().createDive(
+      Dive(
+        id: '',
+        dateTime: DateTime.utc(2026, 7, 1, 10),
+        entryTime: DateTime.utc(2026, 7, 1, 10),
+        exitTime: DateTime.utc(2026, 7, 1, 11),
+      ),
+    );
+  });
+
+  tearDown(() => tearDownTestDatabase());
+
+  ImmichScanService service(_Server server) => ImmichScanService(
+    clientFor: (_) async => ImmichApiClient(
+      'https://photos.example.com',
+      'test-key',
+      client: server.client,
+    ),
+    mediaRepository: MediaRepository(),
+    diveRepository: DiveRepository(),
+    enqueueUpload: (_) {},
+    now: () => DateTime(2026, 7, 2, 12),
+    albumRetryDelay: Duration.zero,
+  );
+
+  Future<ConnectorScanSummary> scan(
+    _Server server, {
+    List<String> albumIds = const [],
+  }) => service(
+    server,
+  ).scanDives(account: account, dives: [dive], albumIds: albumIds);
+
+  Matcher unreachable() => isA<ImmichApiException>().having(
+    (e) => e.kind,
+    'kind',
+    ImmichErrorKind.unreachable,
+  );
+
+  void expectAllRead(ConnectorScanSummary summary) {
+    expect(summary.albumsNotRead, 0);
+    expect(summary.albumListNotRead, isFalse);
+    expect(summary.stoppedBy, isNull);
+  }
+
+  Future<Set<String?>> linked() async => {
+    for (final row in await MediaRepository().getMediaForDive(dive.id))
+      row.remoteAssetId,
+  };
+
+  test('a server that stops answering ends the album reads after one retry, '
+      'and the summary counts every album not read', () async {
+    final server = _Server(
+      albums: ['a', 'b', 'c', 'd'],
+      answers: {
+        'b': [_noAnswer],
+      },
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, ['a', 'b', 'b']);
+    expect(summary.albumsNotRead, 3);
+    expect(summary.stoppedBy, unreachable());
+    // What was read before the connection went still counts.
+    expect(await linked(), {'mine', 'in-a'});
+  });
+
+  test('an album read that works the second time loses nothing', () async {
+    final server = _Server(
+      albums: ['a', 'b'],
+      answers: {
+        'a': [_noAnswer, 200],
+      },
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, ['a', 'a', 'b']);
+    expectAllRead(summary);
+    expect(await linked(), {'mine', 'in-a', 'in-b'});
+  });
+
+  // A proxy in front of a server that is down answers for it.
+  for (final status in [502, 503, 504]) {
+    test('a proxy answering $status for the server ends the album reads '
+        'too', () async {
+      final server = _Server(
+        albums: ['a', 'b', 'c'],
+        answers: {
+          'a': [status],
+        },
+      );
+
+      final summary = await scan(server);
+
+      expect(server.albumReads, ['a', 'a']);
+      expect(summary.albumsNotRead, 3);
+    });
+  }
+
+  test('an album gone from the server is skipped, and the scan is still '
+      'complete', () async {
+    final server = _Server(
+      albums: ['gone', 'b'],
+      answers: {
+        'gone': [400],
+      },
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, ['gone', 'b']);
+    expectAllRead(summary);
+    expect(await linked(), {'mine', 'in-b'});
+  });
+
+  test('an album the server fails on is counted, and the others are still '
+      'read', () async {
+    final server = _Server(
+      albums: ['bad', 'b'],
+      answers: {
+        'bad': [500],
+      },
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, ['bad', 'b']);
+    expect(summary.albumsNotRead, 1);
+    expect(summary.stoppedBy, isNull);
+    expect(await linked(), {'mine', 'in-b'});
+  });
+
+  test('a connection lost before the album list is read leaves the scan '
+      'incomplete, after one retry', () async {
+    final server = _Server(albums: ['a'], listAnswers: [_noAnswer]);
+
+    final summary = await scan(server);
+
+    expect(server.listReads, 2);
+    expect(server.albumReads, isEmpty);
+    expect(summary.albumListNotRead, isTrue);
+    expect(summary.stoppedBy, unreachable());
+    expect(await linked(), {'mine'});
+  });
+
+  test('a key that may not list albums reads the timeline alone, which is '
+      'all such a scan reads', () async {
+    final server = _Server(albums: ['a'], listAnswers: [403]);
+
+    final summary = await scan(server);
+
+    expect(server.listReads, 1);
+    expectAllRead(summary);
+  });
+
+  test('chosen albums: a server lost part way keeps what was read', () async {
+    final server = _Server(
+      albums: const [],
+      answers: {
+        'b': [_noAnswer],
+      },
+    );
+
+    final summary = await scan(server, albumIds: ['a', 'b', 'c']);
+
+    expect(summary.albumsNotRead, 2);
+    expect(await linked(), {'in-a'});
+  });
+
+  test('chosen albums: a server lost before any was read fails the scan as '
+      'unreachable, a gone album before it or not', () async {
+    final server = _Server(
+      albums: const [],
+      answers: {
+        'gone': [400],
+        'b': [_noAnswer],
+      },
+    );
+
+    await expectLater(
+      scan(server, albumIds: ['gone', 'b', 'c']),
+      throwsA(unreachable()),
+    );
+    expect(server.albumReads, ['gone', 'b', 'b']);
+  });
+
+  test('preparing rows reports the albums not read', () async {
+    final server = _Server(
+      albums: ['a', 'b'],
+      answers: {
+        'a': [_noAnswer],
+      },
+    );
+    final summary = ConnectorScanSummary();
+
+    final rows = await service(
+      server,
+    ).prepareForDive(account: account, dive: dive, summary: summary);
+
+    expect(rows.map((row) => row.item.remoteAssetId), ['mine']);
+    expect(summary.albumsNotRead, 2);
+  });
+
+  group('poll', () {
+    late ImmichConnectorState state;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      state = ImmichConnectorState(
+        prefs: await SharedPreferences.getInstance(),
+        accountId: account.id,
+      );
+    });
+
+    test('a server lost part way fails the check, so the next start checks '
+        'again, and keeps what was read', () async {
+      final server = _Server(
+        albums: ['a', 'b'],
+        answers: {
+          'b': [_noAnswer],
+        },
+      );
+
+      await expectLater(
+        service(server).poll(account: account, state: state),
+        throwsA(unreachable()),
+      );
+
+      expect(await state.lastPollAt(), isNull);
+      expect(await linked(), {'mine', 'in-a'});
+    });
+
+    test('one album the server fails on does not fail the check', () async {
+      final server = _Server(
+        albums: ['bad'],
+        answers: {
+          'bad': [500],
+        },
+      );
+
+      await service(server).poll(account: account, state: state);
+
+      expect(await state.lastPollAt(), isNotNull);
+    });
+  });
+}

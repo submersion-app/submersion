@@ -71999,6 +71999,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_immich_scan_failed => '上次扫描失败';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    return '扫描不完整：$count 个相册未读取';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList => '扫描不完整：共享相册未读取';
+
+  @override
   String get media_immich_scanTooltip => '在 Immich 中扫描照片';
 
   @override

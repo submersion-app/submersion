@@ -22026,6 +22026,8 @@
   "settings_immich_scan_running": "Immich wird durchsucht...",
   "settings_immich_scan_summary": "{attached} verknüpft, {suggested} vorgeschlagen, {skipped} bereits verknüpft",
   "settings_immich_scan_failed": "Die letzte Suche ist fehlgeschlagen",
+  "settings_immich_scan_incomplete": "Suche unvollständig: {count, plural, =1{{count} Album} other{{count} Alben}} nicht gelesen",
+  "settings_immich_scan_incompleteList": "Suche unvollständig: geteilte Alben nicht gelesen",
   "media_immich_scanTooltip": "Immich nach Fotos durchsuchen",
   "media_scanMenu_tooltip": "Nach Fotos suchen",
   "media_immich_openInImmich": "In Immich öffnen",

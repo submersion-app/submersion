@@ -21901,6 +21901,8 @@
   "settings_immich_scan_running": "Analyse d'Immich...",
   "settings_immich_scan_summary": "{attached} liées, {suggested} suggérées, {skipped} déjà liées",
   "settings_immich_scan_failed": "La dernière analyse a échoué",
+  "settings_immich_scan_incomplete": "Analyse incomplète : {count, plural, =1{{count} album non lu} other{{count} albums non lus}}",
+  "settings_immich_scan_incompleteList": "Analyse incomplète : albums partagés non lus",
   "media_immich_scanTooltip": "Rechercher des photos dans Immich",
   "media_scanMenu_tooltip": "Rechercher des photos",
   "media_immich_openInImmich": "Ouvrir dans Immich",

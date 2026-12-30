@@ -76392,6 +76392,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_immich_scan_failed => 'De laatste scan is mislukt';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return 'Scan onvolledig: $_temp0 niet gelezen';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Scan onvolledig: gedeelde albums niet gelezen';
+
+  @override
   String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';
 
   @override

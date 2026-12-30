@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
@@ -18,6 +19,26 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 String _scanErrorText(AppLocalizations l10n, Object error) =>
     immichErrorText(l10n, error, other: l10n.settings_immich_scan_failed);
+
+/// What [scans] could not read, or null when they read it all: photos may
+/// be missing, which their counts alone do not say (issue #6299).
+String? _incompleteText(
+  AppLocalizations l10n,
+  Iterable<ConnectorScanSummary> scans,
+) {
+  final albums = scans.fold(0, (sum, scan) => sum + scan.albumsNotRead);
+  return _lines([
+    if (albums > 0) l10n.settings_immich_scan_incomplete(albums),
+    if (scans.any((scan) => scan.albumListNotRead))
+      l10n.settings_immich_scan_incompleteList,
+  ]);
+}
+
+/// The [texts] there are, one a line; null for none.
+String? _lines(List<String?> texts) {
+  final lines = texts.nonNulls;
+  return lines.isEmpty ? null : lines.join('\n');
+}
 
 /// Scans [account] over [dives] with progress and summary snackbars.
 Future<void> runImmichScan(
@@ -44,18 +65,22 @@ Future<void> runImmichScan(
       includePartners: await state.includePartners(),
     );
     // A full scan that reached the server clears a kept check failure. With
-    // no dives it asked the server nothing, so the failure still stands.
-    if (dives.isNotEmpty) {
+    // no dives it asked the server nothing, so the failure still stands, as
+    // it does when the server was lost part way.
+    if (dives.isNotEmpty && summary.stoppedBy == null) {
       await state.setLastError(null);
       container.invalidate(immichPollProblemsProvider);
     }
     _replaceSnackBar(
       messenger,
-      l10n.settings_immich_scan_summary(
-        summary.attached,
-        summary.suggested,
-        summary.skippedExisting,
-      ),
+      _lines([
+        l10n.settings_immich_scan_summary(
+          summary.attached,
+          summary.suggested,
+          summary.skippedExisting,
+        ),
+        _incompleteText(l10n, [summary]),
+      ]),
     );
     for (final dive in dives) {
       container.invalidate(pendingSuggestionsForDiveProvider(dive.id));
@@ -118,28 +143,36 @@ Future<void> runImmichScanForDivesInSitting<T>(
   final rows = <PreparedMedia>[];
   // One account that fails, with an Error too, loses only its own photos.
   Object? failure;
+  final finished = <ConnectorScanSummary>[];
   for (final (:account, :state) in scans) {
     try {
+      final summary = ConnectorScanSummary();
       // The dives together, so a photo goes to the dive it was taken on.
       for (final row in await service.prepareForDives(
         account: account,
         dives: dives,
         albumIds: await state.albumIds(),
         includePartners: await state.includePartners(),
+        summary: summary,
       )) {
         final assetId = row.item.remoteAssetId;
         if (assetId == null || assetIds.add(assetId)) rows.add(row);
       }
+      finished.add(summary);
     } on Object catch (e) {
       failure ??= e;
     }
   }
   final failed = failure == null ? null : _scanErrorText(l10n, failure);
+  final incomplete = _incompleteText(l10n, finished);
   if (rows.isEmpty) {
-    _replaceSnackBar(messenger, failed ?? l10n.media_diveScan_noPhotosFound);
+    _replaceSnackBar(
+      messenger,
+      _lines([failed ?? l10n.media_diveScan_noPhotosFound, incomplete]),
+    );
     return;
   }
-  _replaceSnackBar(messenger, failed);
+  _replaceSnackBar(messenger, _lines([failed, incomplete]));
   if (session.isDisposed || session.isFrozen) return;
   addMediaToSitting(session, [for (final r in rows) HeldMediaRow(r)]);
 }

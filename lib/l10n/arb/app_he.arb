@@ -21901,6 +21901,8 @@
   "settings_immich_scan_running": "סורק את Immich...",
   "settings_immich_scan_summary": "{attached} קושרו, {suggested} הוצעו, {skipped} כבר מקושרות",
   "settings_immich_scan_failed": "הסריקה האחרונה נכשלה",
+  "settings_immich_scan_incomplete": "הסריקה לא הושלמה: {count, plural, =1{אלבום אחד לא נקרא} other{{count} אלבומים לא נקראו}}",
+  "settings_immich_scan_incompleteList": "הסריקה לא הושלמה: האלבומים המשותפים לא נקראו",
   "media_immich_scanTooltip": "סרוק את Immich לחיפוש תמונות",
   "media_scanMenu_tooltip": "חיפוש תמונות",
   "media_immich_openInImmich": "פתח ב-Immich",

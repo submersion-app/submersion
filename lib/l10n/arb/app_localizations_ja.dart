@@ -73609,6 +73609,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_immich_scan_failed => '前回のスキャンに失敗しました';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    return 'スキャンは完了していません。アルバム$count件を読み込めませんでした';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'スキャンは完了していません。共有アルバムを読み込めませんでした';
+
+  @override
   String get media_immich_scanTooltip => 'Immichから写真をスキャン';
 
   @override

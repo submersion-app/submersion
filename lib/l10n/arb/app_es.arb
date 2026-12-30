@@ -21901,6 +21901,8 @@
   "settings_immich_scan_running": "Escaneando Immich...",
   "settings_immich_scan_summary": "{attached} vinculadas, {suggested} sugeridas, {skipped} ya vinculadas",
   "settings_immich_scan_failed": "El último escaneo falló",
+  "settings_immich_scan_incomplete": "Escaneo incompleto: {count, plural, =1{{count} álbum} other{{count} álbumes}} sin leer",
+  "settings_immich_scan_incompleteList": "Escaneo incompleto: álbumes compartidos sin leer",
   "media_immich_scanTooltip": "Buscar fotos en Immich",
   "media_scanMenu_tooltip": "Buscar fotos",
   "media_immich_openInImmich": "Abrir en Immich",
