@@ -52,6 +52,7 @@ import 'package:submersion/features/media_store/domain/media_backup_status.dart'
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -331,6 +332,7 @@ final mediaBackfillServiceProvider = Provider<MediaBackfillService>(
     queue: ref.watch(mediaTransferQueueRepositoryProvider),
     attachState: ref.watch(mediaStoreAttachStateProvider),
     stores: ref.watch(mediaStoresRepositoryProvider),
+    libraryRule: ref.watch(libraryThumbnailsPolicyProvider).rule,
   ),
 );
 

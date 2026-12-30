@@ -6,6 +6,9 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 /// "only keep thumbnails" switch (issue #5815).
 enum PhotoLibraryKind { apple, android }
 
+/// Reads the rule in force now.
+typedef LibraryThumbnailRuleReader = Future<LibraryThumbnailRule> Function();
+
 /// Which photo library items keep only a thumbnail in the media store
 /// (issue #5815).
 ///
