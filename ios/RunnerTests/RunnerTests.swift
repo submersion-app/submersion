@@ -22,12 +22,18 @@ class RunnerTests: XCTestCase {
   private let rightColumn = CGRect(x: 382, y: 0, width: 84, height: 678)
 
   private func railTop(
-    vertical: Bool = true, safeTop: CGFloat = 0, statusFrame: CGRect? = nil,
-    occlusions: [CGRect] = [], in area: CGRect? = nil
+    vertical: Bool = true, fillsScreen: Bool = true, safeTop: CGFloat = 0,
+    statusFrame: CGRect? = nil, occlusions: [CGRect] = [], in area: CGRect? = nil
   ) -> CGFloat {
     systemBarRailTop(
       in: area ?? bounds, column: rightColumn, safeTop: safeTop, vertical: vertical,
-      statusFrame: statusFrame, occlusions: occlusions)
+      fillsScreen: fillsScreen, statusFrame: statusFrame, occlusions: occlusions)
+  }
+
+  // A Split View pane can report a vertical edge whose status column sits
+  // in the other pane, so nothing needs to be cleared above its rail.
+  func testASplitViewPaneWithoutTheStatusColumnKeepsTheSafeAreaTop() {
+    XCTAssertEqual(railTop(fillsScreen: false, safeTop: 12), 12)
   }
 
   func testTheRailStartsBelowTheStatusColumnRegion() {

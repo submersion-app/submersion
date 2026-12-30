@@ -266,9 +266,12 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     )
     let column = CGRect(x: left ? 0 : bounds.width - width,
                         y: 0, width: width, height: bounds.height)
+    let fillsScreen = window.windowScene.map {
+      windowFillsScreen(window.bounds.size, screen: $0.screen.bounds.size)
+    } ?? true
     let top = systemBarRailTop(
       in: bounds, column: column, safeTop: insets.top, vertical: vertical,
-      statusFrame: statusFrame, occlusions: occlusions)
+      fillsScreen: fillsScreen, statusFrame: statusFrame, occlusions: occlusions)
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
       "top": top, "width": width,
@@ -316,10 +319,12 @@ let systemBarFallbackTop: CGFloat = 174
 /// source that starts at the top of the column is the status column itself:
 /// the camera's region alone leaves the clock uncovered, and the status strip
 /// a few points tall that the Duo reports across the whole width is not the
-/// column either, so neither can stand in for a missing region.
+/// column either, so neither can stand in for a missing region. The fallback
+/// is only for a window that fills its screen: a Split View pane can report a
+/// vertical edge while the status column belongs to the other pane.
 func systemBarRailTop(
   in bounds: CGRect, column: CGRect, safeTop: CGFloat, vertical: Bool,
-  statusFrame: CGRect?, occlusions: [CGRect]
+  fillsScreen: Bool, statusFrame: CGRect?, occlusions: [CGRect]
 ) -> CGFloat {
   var sources = occlusions
   if let frame = statusFrame, frame.width < bounds.width / 2 {
@@ -328,7 +333,7 @@ func systemBarRailTop(
   let overlapping = sources.filter { $0.intersects(column) }
   var top = overlapping.map(\.maxY).reduce(safeTop, max)
   let statusColumnFound = overlapping.contains { $0.minY <= column.minY + 1 }
-  if vertical && !statusColumnFound {
+  if vertical && fillsScreen && !statusColumnFound {
     top = max(top, systemBarFallbackTop)
   }
   return min(top, bounds.height)
