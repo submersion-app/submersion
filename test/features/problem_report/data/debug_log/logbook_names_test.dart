@@ -82,6 +82,23 @@ void main() {
     );
   });
 
+  test('buddies written in brackets are still names', () async {
+    await insert('dives', {
+      'id': 'x',
+      'dive_date_time': 0,
+      'buddy': '[Carl], Dora',
+      ...times,
+    });
+
+    expect(
+      await loadLogbookNames(db),
+      unorderedEquals(<KnownName>[
+        (kind: NameKind.person, text: '[Carl]'),
+        (kind: NameKind.person, text: 'Dora'),
+      ]),
+    );
+  });
+
   test('gear and computers called by their model keep their name', () async {
     Future<void> gear(String id, String name) => insert('equipment', {
       'id': id,

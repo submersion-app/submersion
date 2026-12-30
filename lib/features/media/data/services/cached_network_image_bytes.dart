@@ -14,7 +14,8 @@ const _log = LoggerService('CachedNetworkImageBytes');
 /// Null after [timeout] too: a cache whose index cannot be opened or read
 /// never answers, and the photo may still be there to download.
 ///
-/// Logs name only the host: a URL's query may carry a signature or a token.
+/// Logs name only the host, as a web address, which the masking of a problem
+/// report knows: a URL's query may carry a signature or a token.
 Future<Uint8List?> cachedNetworkImageBytes(
   Uri url, {
   BaseCacheManager? cache,
@@ -28,7 +29,10 @@ Future<Uint8List?> cachedNetworkImageBytes(
     final bytes = await held?.file.readAsBytes();
     return bytes != null && looksLikeImage(bytes) ? bytes : null;
   } on Object catch (e) {
-    _log.warning('Cached photo from ${url.host} not read: ${e.runtimeType}');
+    _log.warning(
+      'Cached photo from ${url.scheme}://${url.host} not read: '
+      '${e.runtimeType}',
+    );
     return null;
   }
 }

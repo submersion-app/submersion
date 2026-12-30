@@ -329,6 +329,8 @@ void main() {
     'key 0123456789abcdef0123456789ABCDEF end': 'key [data] end',
     'blob iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA/w== end':
         'blob [data] end',
+    'token q7w8e9r0t1y2u3i4o5p6a7s8d9f0g1h2j3k4l5z6x7c8 end':
+        'token [data] end',
   });
 
   group('stays as it is', () {
@@ -341,6 +343,7 @@ void main() {
       'Read 1024 bytes from /dev and then a/b or n/a',
       'HTTP 503 for image/jpeg in Europe/Berlin',
       'Index idx_dive_computer_download_repository_events_by_time rebuilt',
+      'Index idx_dive_computer_download_repository_events_v2_by_time rebuilt',
       "type 'Null' is not a subtype of type 'String' in type cast",
       'Service 0000fefb-0000-1000-8000-00805f9b34fb, char 2',
     ]) {

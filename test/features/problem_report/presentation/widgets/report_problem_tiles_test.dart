@@ -7,6 +7,7 @@ import 'package:submersion/features/problem_report/domain/problem_report_draft.d
 import 'package:submersion/features/problem_report/presentation/pages/my_reports_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_preview_page.dart';
+import 'package:submersion/features/problem_report/presentation/pages/report_log_page.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_routes.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
@@ -76,6 +77,9 @@ void main() {
           reportEnvironmentProvider.overrideWith(
             (ref) async => fakeEnvironment,
           ),
+          maintainerLogKeysProvider.overrideWithValue(const ['a key']),
+          fakeDebugMode(isOn: false),
+          debugLogSnapshotProvider.overrideWith((ref) async => fakeLog()),
         ],
       ),
     );
@@ -110,6 +114,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ProblemReportPage), findsOneWidget);
     expect(opened, isEmpty);
+  });
+
+  testWidgets('the preview opens the log to read', (tester) async {
+    final router = await pump(
+      tester,
+      store: MemoryReportStore(
+        draft: draft.copyWith(description: 'It stays blank.', includeLog: true),
+      ),
+    );
+    router.go(ProblemReportPaths.preview);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Read the log'));
+    await tester.tap(find.text('Read the log'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportLogPage), findsOneWidget);
+    expect(find.text('First line'), findsOneWidget);
   });
 
   testWidgets('says that a draft is waiting', (tester) async {

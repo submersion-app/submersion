@@ -12,6 +12,7 @@ import 'package:submersion/features/problem_report/presentation/problem_report_p
 import 'package:submersion/features/problem_report/presentation/widgets/report_log_switch.dart';
 
 import '../../../../helpers/test_app.dart';
+import '../../support/fake_report_relay.dart';
 import '../../support/problem_report_harness.dart';
 
 const _key = 'sO7nOAbtAu64MMnGCAQWi4U85ml6Ilj33LWuZB5rhGE=';
@@ -42,6 +43,13 @@ void main() {
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
+
+  // Why there is no log to send, as the pages word it.
+  final noLog = <String, Future<DebugLogSnapshot> Function()>{
+    'debug log is empty': () async =>
+        const DebugLogSnapshot(text: 'h', lineCount: 0, bytes: 1),
+    'debug log could not be prepared': () async => throw StateError('locked'),
+  };
 
   group('the switch', () {
     final off = draft.copyWith(includeLog: false);
@@ -215,13 +223,10 @@ void main() {
       expect(find.textContaining(_publicLine), findsNothing);
     });
 
-    final without = <String, Future<DebugLogSnapshot> Function()>{
-      'debug log is empty': () async =>
-          const DebugLogSnapshot(text: 'h', lineCount: 0, bytes: 1),
-      'could not be prepared': () async => throw StateError('locked'),
-    };
-    for (final MapEntry(key: reason, value: readLog) in without.entries) {
-      testWidgets('a log that $reason holds nothing up', (tester) async {
+    for (final MapEntry(key: reason, value: readLog) in noLog.entries) {
+      testWidgets('a preview where the $reason holds nothing up', (
+        tester,
+      ) async {
         harness.readLog = readLog;
         await open(tester);
 
@@ -274,6 +279,75 @@ void main() {
         expect(find.text('Report sent'), findsOneWidget);
       });
     }
+
+    testWidgets('sends nothing without consent, only leaves the log out', (
+      tester,
+    ) async {
+      harness.relay.onSend = (_) =>
+          throw const RelayException(RelayError.offline);
+      await open(tester);
+      await tapText(tester, _publishConsent);
+      await tapText(tester, _logConsent);
+      await tapText(tester, 'Send report');
+      await tapText(tester, _publishConsent);
+
+      await tester.ensureVisible(find.text('Send without the log').first);
+      await tester.tap(find.text('Send without the log').first);
+      await tester.pumpAndSettle();
+
+      expect(harness.relay.sends, hasLength(1));
+      expect(find.text('Private debug log'), findsNothing);
+      expect(harness.state(tester).data.draft?.includeLog, isFalse);
+    });
+
+    testWidgets('offers it while choosing among similar issues too', (
+      tester,
+    ) async {
+      harness.relay.onSend = (_) async => SendNeedsChoice([fakeSimilar(1)]);
+      await open(tester);
+      await tapText(tester, _publishConsent);
+      await tapText(tester, _logConsent);
+      await tapText(tester, 'Send report');
+      harness.relay.onSend = (_) =>
+          throw const RelayException(RelayError.logRefused);
+      await tapText(tester, 'Send as a new report');
+
+      harness.relay.onSend = null;
+      await tapText(tester, 'Send without the log');
+
+      expect(harness.relay.logs, [isNotNull, isNotNull, isNull]);
+      expect(harness.relay.targets.last, isA<TargetNewIssue>());
+      expect(find.text('Report sent'), findsOneWidget);
+    });
+
+    testWidgets('says that a report arrived earlier without the log', (
+      tester,
+    ) async {
+      final without = draft.copyWith(includeLog: false);
+      harness = harnessFor(without);
+      harness.relay.onSend = (_) =>
+          throw const RelayException(RelayError.offline, resultUnknown: true);
+      await harness.pump(tester);
+      await tapText(tester, 'Preview');
+      await tapText(tester, _publishConsent);
+      await tapText(tester, 'Send report');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(SwitchListTile));
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Preview');
+      harness.relay.found = fakePublished(6071, text: without);
+      await tapText(tester, _publishConsent);
+      await tapText(tester, _logConsent);
+      await tapText(tester, 'Send report');
+
+      expect(harness.relay.logs, [null]);
+      expect(
+        find.textContaining('already arrived without the debug log'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('does not offer that when no log was to go', (tester) async {
       harness = harnessFor(draft.copyWith(includeLog: false));
@@ -362,6 +436,16 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Line ').evaluate().length, lessThan(40));
     });
+
+    for (final MapEntry(key: reason, value: readLog) in noLog.entries) {
+      testWidgets('says that the $reason', (tester) async {
+        final harness = harnessFor(draft)..readLog = readLog;
+        await harness.pump(tester, path: ProblemReportPaths.log);
+
+        expect(find.textContaining(reason), findsOneWidget);
+        expect(find.byType(TextField), findsNothing);
+      });
+    }
 
     testWidgets('leads to the form when there is no report', (tester) async {
       final harness = ProblemReportHarness(logKeys: const [_key]);
