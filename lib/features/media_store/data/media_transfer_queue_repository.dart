@@ -11,6 +11,7 @@ import 'package:submersion/features/media_store/domain/media_transfer_hold.dart'
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 
 part 'media_transfer_queue_cleanup.dart';
+part 'media_transfer_queue_removals.dart';
 part 'media_transfer_queue_resume.dart';
 
 /// Row type alias so callers do not depend on the Drift-generated name.
@@ -688,14 +689,16 @@ class MediaTransferQueueRepository {
     var transferring = 0;
     var queued = 0;
     var waiting = 0;
+    var removing = 0;
     String? reason;
     int? reasonAt;
     // Single pass, no intermediate list: this re-runs on every queue write,
     // and a backfill writes once per row transition over the whole library.
     for (final row in rows) {
       final until = row.nextAttemptAt;
+      final removal = row.direction == kRemovalDirection;
       if (row.state == 'transferring') {
-        transferring++;
+        removal ? removing++ : transferring++;
       } else if (until != null && until > nowMs) {
         waiting++;
         // Newest wins: of several parked rows, the freshest failure is the
@@ -706,13 +709,14 @@ class MediaTransferQueueRepository {
           reasonAt = row.updatedAt;
         }
       } else {
-        queued++;
+        removal ? removing++ : queued++;
       }
     }
     return MediaTransferSummary(
       transferring: transferring,
       queued: queued,
       waiting: waiting,
+      removing: removing,
       waitingReason: hold?.message ?? reason,
       hold: hold,
     );

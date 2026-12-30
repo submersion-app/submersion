@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media_store/data/full_copy_removal_processor.dart';
 import 'package:submersion/features/media_store/data/media_delete_processor.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/media_upload_pipeline.dart';
@@ -21,6 +22,7 @@ class MediaStoreWorker {
     required MediaTransferQueueRepository queue,
     required MediaUploadPipeline pipeline,
     MediaDeleteProcessor? deleteProcessor,
+    FullCopyRemovalProcessor? removalProcessor,
     Future<MediaTransferHoldKind?> Function()? preflight,
     Future<bool> Function()? isOffline,
     Future<WorkerGate> Function(MediaTransferQueueEntry entry)? gate,
@@ -30,6 +32,7 @@ class MediaStoreWorker {
   }) : _queue = queue,
        _pipeline = pipeline,
        _deleteProcessor = deleteProcessor,
+       _removalProcessor = removalProcessor,
        _preflight = preflight,
        _isOffline = isOffline,
        _gate = gate,
@@ -61,6 +64,10 @@ class MediaStoreWorker {
   /// Null in wiring shapes that predate the delete fast path; such
   /// entries are parked in the defer window instead of processed.
   final MediaDeleteProcessor? _deleteProcessor;
+
+  /// Handles [kRemovalDirection] entries (issue #5815). Null on a device
+  /// with no photo library, which never queues one.
+  final FullCopyRemovalProcessor? _removalProcessor;
 
   /// Returns null to admit the drain, or the kind of refusal that suspends
   /// it (detached, or a store marker mismatch; design spec section 13).
@@ -249,6 +256,20 @@ class MediaStoreWorker {
             }
             handedOff = true;
             await _withinBudget(entry, () => deleteProcessor.process(entry));
+            continue;
+          }
+          if (entry.direction == kRemovalDirection) {
+            final removalProcessor = _removalProcessor;
+            if (removalProcessor == null) {
+              // Never handed to the pipeline, which would upload the item.
+              await _queue.fail(
+                entry.id,
+                'No photo library on this device to look in',
+              );
+              continue;
+            }
+            handedOff = true;
+            await _withinBudget(entry, () => removalProcessor.process(entry));
             continue;
           }
           handedOff = true;

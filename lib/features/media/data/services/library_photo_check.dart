@@ -34,14 +34,10 @@ class LibraryPhotoCheck {
     required GalleryAssetReader reader,
     required CloudIdentifierSource identifiers,
     required Future<PhotoPermissionStatus> Function() permission,
-    required PhotoLibraryKind library,
-    required String? deviceId,
   }) : _resolution = resolution,
        _reader = reader,
        _identifiers = identifiers,
-       _permission = permission,
-       _library = library,
-       _deviceId = deviceId;
+       _permission = permission;
 
   final AssetResolutionService _resolution;
   final GalleryAssetReader _reader;
@@ -49,18 +45,21 @@ class LibraryPhotoCheck {
 
   /// Reads the access in force; must never prompt.
   final Future<PhotoPermissionStatus> Function() _permission;
-  final PhotoLibraryKind _library;
-  final String? _deviceId;
 
   final _log = LoggerService.forClass(
     LibraryPhotoCheck,
     category: LogCategory.media,
   );
 
-  Future<LibraryPresence> check(MediaItem item) async {
+  /// [rule] says which device this is and which library it has.
+  Future<LibraryPresence> check(
+    MediaItem item,
+    LibraryThumbnailRule rule,
+  ) async {
     try {
-      if (await _linkedHereAndPresent(item) ||
-          await _presentByIdentifier(item)) {
+      if (await _linkedHereAndPresent(item, rule) ||
+          rule.library == PhotoLibraryKind.apple &&
+              await _presentByIdentifier(item)) {
         return LibraryPresence.present;
       }
       return await _permission() == PhotoPermissionStatus.authorized
@@ -77,10 +76,12 @@ class LibraryPhotoCheck {
   }
 
   /// The stored id is this library's own, so it names the exact photo.
-  Future<bool> _linkedHereAndPresent(MediaItem item) async {
+  Future<bool> _linkedHereAndPresent(
+    MediaItem item,
+    LibraryThumbnailRule rule,
+  ) async {
     final id = item.platformAssetId;
-    return _deviceId != null &&
-        item.originDeviceId == _deviceId &&
+    return rule.isOwn(item.originDeviceId) &&
         id != null &&
         id.isNotEmpty &&
         await _reader.exists(id);
@@ -88,10 +89,7 @@ class LibraryPhotoCheck {
 
   Future<bool> _presentByIdentifier(MediaItem item) async {
     final wanted = item.cloudAssetId;
-    if (_library != PhotoLibraryKind.apple ||
-        !_identifiers.isSupported ||
-        wanted == null ||
-        wanted.isEmpty) {
+    if (!_identifiers.isSupported || wanted == null || wanted.isEmpty) {
       return false;
     }
     final first = await _resolution.resolveAssetId(item);

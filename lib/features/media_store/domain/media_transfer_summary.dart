@@ -22,6 +22,11 @@ class MediaTransferSummary {
   /// nextAttemptAt passes.
   final int waiting;
 
+  /// Full copies being removed or about to be (issue #5815). Kept apart
+  /// from [transferring] and [queued] so they never read as uploads; one
+  /// parked after a failure is [waiting] like any other row.
+  final int removing;
+
   /// Why work is not moving: the [hold]'s message when the drain is
   /// holding, else the most recently recorded failure among the [waiting]
   /// rows. Null when neither applies (a cellular deferral consumes no
@@ -37,14 +42,15 @@ class MediaTransferSummary {
     this.transferring = 0,
     this.queued = 0,
     this.waiting = 0,
+    this.removing = 0,
     this.waitingReason,
     this.hold,
   });
 
-  int get total => transferring + queued + waiting;
+  int get total => transferring + queued + waiting + removing;
 
-  /// Whether the queue is working or about to. Deliberately excludes
-  /// [waiting]: parked work is not progress, and must never drive a
+  /// Whether the queue is uploading or about to. Deliberately excludes
+  /// [removing], and [waiting]: parked work is not progress, and must never drive a
   /// progress indicator.
   bool get isBusy => transferring > 0 || queued > 0;
 
@@ -59,15 +65,17 @@ class MediaTransferSummary {
       other.transferring == transferring &&
       other.queued == queued &&
       other.waiting == waiting &&
+      other.removing == removing &&
       other.waitingReason == waitingReason &&
       other.hold == hold;
 
   @override
   int get hashCode =>
-      Object.hash(transferring, queued, waiting, waitingReason, hold);
+      Object.hash(transferring, queued, waiting, removing, waitingReason, hold);
 
   @override
   String toString() =>
       'MediaTransferSummary(transferring: $transferring, queued: $queued, '
-      'waiting: $waiting, waitingReason: $waitingReason, hold: $hold)';
+      'waiting: $waiting, removing: $removing, '
+      'waitingReason: $waitingReason, hold: $hold)';
 }

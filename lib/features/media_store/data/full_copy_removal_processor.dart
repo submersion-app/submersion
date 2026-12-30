@@ -1,0 +1,188 @@
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/media_store/media_object_store.dart';
+import 'package:submersion/core/services/media_store/store_keys.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/library_photo_check.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/domain/media_backup_status.dart';
+
+/// Drains [kRemovalDirection] entries: deletes the full copy of a photo
+/// library item that is to keep only its thumbnail (issue #5815).
+///
+/// The copy it deletes may be the only other one there is, so every
+/// question is asked here, at the last moment, and any answer short of a
+/// clear yes keeps the copy: the switch is still on, this exact photo is in
+/// this device's library, the thumbnail is in the store, and no other item
+/// needs the same bytes.
+///
+/// Never touches the photo library itself.
+class FullCopyRemovalProcessor {
+  FullCopyRemovalProcessor({
+    required MediaTransferQueueRepository queue,
+    required MediaObjectStore store,
+    required String storeId,
+    required MediaRepository mediaRepository,
+    required LibraryFullCopiesRepository copies,
+    required ThumbnailGenerator thumbnails,
+    required LibraryThumbnailRuleReader rule,
+    required Future<LibraryPresence> Function(
+      MediaItem item,
+      LibraryThumbnailRule rule,
+    )
+    presence,
+    required Future<bool> Function() takesOver,
+    DateTime Function()? now,
+  }) : _queue = queue,
+       _store = store,
+       _storeId = storeId,
+       _mediaRepository = mediaRepository,
+       _copies = copies,
+       _thumbnails = thumbnails,
+       _rule = rule,
+       _presence = presence,
+       _takesOver = takesOver,
+       _now = now ?? DateTime.now;
+
+  final MediaTransferQueueRepository _queue;
+  final MediaObjectStore _store;
+  final String _storeId;
+  final MediaRepository _mediaRepository;
+  final LibraryFullCopiesRepository _copies;
+  final ThumbnailGenerator _thumbnails;
+  final LibraryThumbnailRuleReader _rule;
+  final Future<LibraryPresence> Function(MediaItem, LibraryThumbnailRule)
+  _presence;
+
+  /// Whether this store is the one the library announces (issue #3569): a
+  /// device left on an older store changes no records.
+  final Future<bool> Function() _takesOver;
+  final DateTime Function() _now;
+  final _log = LoggerService.forClass(
+    FullCopyRemovalProcessor,
+    category: LogCategory.media,
+  );
+
+  Future<void> process(MediaTransferQueueEntry entry) async {
+    await _queue.markTransferring(entry.id);
+    try {
+      final kept = await _remove(entry.mediaId);
+      if (kept == null) {
+        await _queue.markDone(entry.id);
+      } else {
+        await _queue.markKept(entry.id, kept);
+      }
+    } on Object catch (e, stackTrace) {
+      // Untyped for the reason the upload pipeline gives (issue #1270): an
+      // escaping error would strand the row in 'transferring'.
+      _log.warning(
+        'Removing the full copy failed for media ${entry.mediaId}',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      await _queue.markFailed(entry.id, e.toString());
+    }
+  }
+
+  /// Why the copy stays, or null when it went or is not to go any more.
+  Future<CopyKept?> _remove(String mediaId) async {
+    final found = await _stillWanted(mediaId);
+    if (found == null) return null;
+    switch (await _presence(found.item, found.rule)) {
+      case LibraryPresence.present:
+        break;
+      case LibraryPresence.notFound:
+        return CopyKept.notFound;
+      case LibraryPresence.unknown:
+        return CopyKept.noAccess;
+    }
+    if (!await _ensureThumbnail(found.item)) return null;
+
+    // Asked again: searching the library and sending a thumbnail take time,
+    // and either can outlast the user turning the switch off elsewhere.
+    final latest = await _stillWanted(mediaId);
+    if (latest == null) return null;
+    final sharing = await _copies.rowsWithHash(latest.item.contentHash!);
+    final needed = sharing.any(
+      (row) => row.id != mediaId && _needsFullCopy(row, latest.rule),
+    );
+    // Deleted before it is recorded. A crash between the two leaves a record
+    // of a copy that is gone, which running again puts right; the other
+    // order would leave a copy nothing knows about.
+    if (!needed) await _deleteCopies(latest.item.contentHash!, sharing);
+    await _copies.clearFullCopyStamps(mediaId);
+    return null;
+  }
+
+  /// The row and rule as they are now, or null when the removal no longer
+  /// applies: the item is gone, is not covered, or another store is in play.
+  Future<({MediaItem item, LibraryThumbnailRule rule})?> _stillWanted(
+    String mediaId,
+  ) async {
+    final item = await _mediaRepository.getMediaById(mediaId);
+    if (item == null ||
+        (item.contentHash ?? '').isEmpty ||
+        stampedElsewhere(item, _storeId)) {
+      return null;
+    }
+    final rule = await _rule();
+    if (!rule.ownIsOn || !rule.covers(item) || !await _takesOver()) return null;
+    return (item: item, rule: rule);
+  }
+
+  /// Another item needs the shared bytes when it is one that uploads in
+  /// full, sent yet or not, or still counts on a copy of its own.
+  bool _needsFullCopy(MediaItem row, LibraryThumbnailRule rule) =>
+      !rule.covers(row) || hasFullCopyStamp(stampsInStore(row, _storeId));
+
+  /// Puts the thumbnail in the store and on record, or throws when none can
+  /// be made. False when another store took the item over meanwhile.
+  Future<bool> _ensureThumbnail(MediaItem item) async {
+    final key = StoreKeys.thumbKey(item.contentHash!);
+    if (await _store.head(key) == null) {
+      final thumb = await _thumbnails.generateFor(item);
+      if (thumb == null) {
+        throw StateError('no thumbnail could be made on this device');
+      }
+      try {
+        await _store.putFile(key, thumb, contentType: 'image/jpeg');
+      } finally {
+        if (await thumb.exists()) await thumb.delete();
+      }
+    } else if (item.remoteThumbUploadedAt != null) {
+      return true;
+    }
+    return _mediaRepository.stampRemoteThumbUploaded(
+      item.id,
+      uploadedAt: _now(),
+      storeId: _storeId,
+      takesOver: _takesOver,
+    );
+  }
+
+  /// Under every name the items sharing the bytes give them: the same photo
+  /// linked as `.jpg` and `.jpeg` has two originals.
+  Future<void> _deleteCopies(String hash, List<MediaItem> sharing) async {
+    final keys = {
+      for (final row in sharing) ...[
+        StoreKeys.objectKey(
+          hash,
+          extension: StoreKeys.extensionFor(row.originalFilename),
+        ),
+        StoreKeys.renditionKey(
+          hash,
+          ext: StoreKeys.renditionExtension(
+            isVideo: row.mediaType == MediaType.video,
+          ),
+        ),
+      ],
+    };
+    for (final key in keys) {
+      await _store.delete(key);
+    }
+  }
+}

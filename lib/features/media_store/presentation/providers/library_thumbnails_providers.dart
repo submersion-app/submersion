@@ -2,6 +2,12 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/library_thumbnails_policy.dart';
+import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
+import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
+import 'package:submersion/features/media/data/services/library_photo_check.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
     show appSettingsRepositoryProvider;
@@ -34,3 +40,18 @@ final libraryThumbnailRuleProvider = FutureProvider<LibraryThumbnailRule>((
   );
   return ref.watch(libraryThumbnailsPolicyProvider).rule();
 });
+
+final libraryFullCopiesRepositoryProvider =
+    Provider<LibraryFullCopiesRepository>(
+      (ref) => LibraryFullCopiesRepository(),
+    );
+
+/// Whether this device's photo library holds one exact photo.
+final libraryPhotoCheckProvider = Provider<LibraryPhotoCheck>(
+  (ref) => LibraryPhotoCheck(
+    resolution: ref.watch(assetResolutionServiceProvider),
+    reader: const PhotoManagerAssetReader(),
+    identifiers: const PhotoManagerCloudIdentifierSource(),
+    permission: ref.watch(photoPickerServiceProvider).currentPermission,
+  ),
+);

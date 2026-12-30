@@ -36,10 +36,7 @@ void main() {
     await cacheDb.close();
   });
 
-  LibraryPhotoCheck check({
-    PhotoLibraryKind kind = PhotoLibraryKind.apple,
-    String? deviceId = 'me',
-  }) => LibraryPhotoCheck(
+  LibraryPhotoCheck lookup() => LibraryPhotoCheck(
     resolution: AssetResolutionService(
       cacheRepository: cache,
       photoPickerService: library,
@@ -48,8 +45,20 @@ void main() {
     reader: library,
     identifiers: library,
     permission: library.currentPermission,
-    library: kind,
-    deviceId: deviceId,
+  );
+
+  Future<LibraryPresence> check(
+    MediaItem item, {
+    PhotoLibraryKind kind = PhotoLibraryKind.apple,
+    String? deviceId = 'me',
+  }) => lookup().check(
+    item,
+    LibraryThumbnailRule(
+      apple: true,
+      android: true,
+      library: kind,
+      deviceId: deviceId,
+    ),
   );
 
   void add(String id, {String? cloudId, String filename = 'IMG_0001.JPG'}) =>
@@ -81,25 +90,25 @@ void main() {
 
   test('a photo linked here is present while its asset is', () async {
     add('A-1');
-    expect(await check().check(row()), LibraryPresence.present);
+    expect(await check(row()), LibraryPresence.present);
     library.remove('A-1');
-    expect(await check().check(row()), LibraryPresence.notFound);
+    expect(await check(row()), LibraryPresence.notFound);
   });
 
   test('a look-alike never stands in for a photo linked here', () async {
     add('A-2');
-    expect(await check().check(row()), LibraryPresence.notFound);
+    expect(await check(row()), LibraryPresence.notFound);
   });
 
   test('a photo linked here under a new id is found by identifier', () async {
     add('A-2', cloudId: 'C-1');
-    expect(await check().check(row(cloudId: 'C-1')), LibraryPresence.present);
+    expect(await check(row(cloudId: 'C-1')), LibraryPresence.present);
   });
 
   test('another device\'s photo is found by its identifier', () async {
     add('B-1', cloudId: 'C-1');
     expect(
-      await check().check(row(origin: 'iphone', cloudId: 'C-1')),
+      await check(row(origin: 'iphone', cloudId: 'C-1')),
       LibraryPresence.present,
     );
   });
@@ -112,7 +121,7 @@ void main() {
       method: 'metadata',
     );
     expect(
-      await check().check(row(origin: 'iphone', cloudId: 'C-1')),
+      await check(row(origin: 'iphone', cloudId: 'C-1')),
       LibraryPresence.notFound,
     );
   });
@@ -126,33 +135,30 @@ void main() {
       method: 'metadata',
     );
     expect(
-      await check().check(row(origin: 'iphone', cloudId: 'C-1')),
+      await check(row(origin: 'iphone', cloudId: 'C-1')),
       LibraryPresence.present,
     );
   });
 
   test('another device\'s photo without an identifier is not found', () async {
     add('A-1');
-    expect(
-      await check().check(row(origin: 'iphone')),
-      LibraryPresence.notFound,
-    );
+    expect(await check(row(origin: 'iphone')), LibraryPresence.notFound);
   });
 
   test('an Android phone never vouches for another phone\'s photo', () async {
     library.supportsCloudIdentifiers = false;
     add('A-1');
-    final android = check(kind: PhotoLibraryKind.android);
-    expect(await android.check(row()), LibraryPresence.present);
+    const android = PhotoLibraryKind.android;
+    expect(await check(row(), kind: android), LibraryPresence.present);
     expect(
-      await android.check(row(origin: 'other phone')),
+      await check(row(origin: 'other phone'), kind: android),
       LibraryPresence.notFound,
     );
   });
 
   test('an unknown device vouches for nothing', () async {
     add('A-1');
-    expect(await check(deviceId: null).check(row()), LibraryPresence.notFound);
+    expect(await check(row(), deviceId: null), LibraryPresence.notFound);
   });
 
   test('without full access a miss proves nothing', () async {
@@ -164,12 +170,12 @@ void main() {
     ]) {
       library.permission = permission;
       expect(
-        await check().check(row()),
+        await check(row()),
         LibraryPresence.unknown,
         reason: '$permission',
       );
       expect(
-        await check().check(row(origin: 'iphone', cloudId: 'C-1')),
+        await check(row(origin: 'iphone', cloudId: 'C-1')),
         LibraryPresence.unknown,
         reason: '$permission',
       );
@@ -179,7 +185,7 @@ void main() {
   test('a photo in the allowed selection is present', () async {
     library.permission = PhotoPermissionStatus.limited;
     add('A-1');
-    expect(await check().check(row()), LibraryPresence.present);
+    expect(await check(row()), LibraryPresence.present);
   });
 
   test('a library that throws proves nothing', () async {
@@ -191,7 +197,7 @@ void main() {
     );
     library.cloudIdError = StateError('channel');
     expect(
-      await check().check(row(origin: 'iphone', cloudId: 'C-1')),
+      await check(row(origin: 'iphone', cloudId: 'C-1')),
       LibraryPresence.unknown,
     );
   });
@@ -199,7 +205,7 @@ void main() {
   test('a search that throws proves nothing', () async {
     library.queryError = StateError('channel');
     expect(
-      await check().check(row(origin: 'iphone', cloudId: 'C-1')),
+      await check(row(origin: 'iphone', cloudId: 'C-1')),
       LibraryPresence.unknown,
     );
   });

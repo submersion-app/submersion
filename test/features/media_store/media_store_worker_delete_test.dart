@@ -6,12 +6,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/library_photo_check.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media_store/data/full_copy_removal_processor.dart';
+import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/media_delete_processor.dart';
 import 'package:submersion/features/media_store/data/media_store_worker.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/media_upload_pipeline.dart';
+import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 
 import '../../helpers/in_memory_media_object_store.dart';
 import '../../helpers/test_database.dart';
@@ -51,6 +56,30 @@ class _RecordingDeleteProcessor extends MediaDeleteProcessor {
   @override
   Future<void> process(MediaTransferQueueEntry entry) async {
     processed.add(entry.id);
+    await queueRef.markDone(entry.id);
+  }
+}
+
+class _RecordingRemovalProcessor extends FullCopyRemovalProcessor {
+  _RecordingRemovalProcessor({
+    required this.queueRef,
+    required super.queue,
+    required super.store,
+    required super.storeId,
+    required super.mediaRepository,
+    required super.copies,
+    required super.thumbnails,
+    required super.rule,
+    required super.presence,
+    required super.takesOver,
+  });
+
+  final MediaTransferQueueRepository queueRef;
+  final processed = <String>[];
+
+  @override
+  Future<void> process(MediaTransferQueueEntry entry) async {
+    processed.add(entry.mediaId);
     await queueRef.markDone(entry.id);
   }
 }
@@ -114,6 +143,46 @@ void main() {
 
     expect(deleteProcessor.processed, [deleteId]);
     expect(pipeline.processed, ['alive']);
+  });
+
+  // Issue #5815: the pipeline would answer a removal by uploading the item.
+  test('a removal is never handed to the upload pipeline', () async {
+    await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
+
+    await MediaStoreWorker(
+      queue: queue,
+      pipeline: pipeline,
+      deleteProcessor: deleteProcessor,
+    ).drain();
+    expect((await queue.allForTesting()).single.state, 'failed');
+    expect(pipeline.processed, isEmpty);
+    expect(deleteProcessor.processed, isEmpty);
+
+    final removals = _RecordingRemovalProcessor(
+      queueRef: queue,
+      queue: queue,
+      store: store,
+      storeId: 's1',
+      mediaRepository: mediaRepository,
+      copies: LibraryFullCopiesRepository(),
+      thumbnails: ThumbnailGenerator(
+        registry: MediaSourceResolverRegistry({}),
+        cache: MediaCacheStore(database: cacheDb, root: root),
+      ),
+      rule: () async => LibraryThumbnailRule.off,
+      presence: (_, _) async => LibraryPresence.unknown,
+      takesOver: () async => true,
+    );
+    await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
+    await MediaStoreWorker(
+      queue: queue,
+      pipeline: pipeline,
+      deleteProcessor: deleteProcessor,
+      removalProcessor: removals,
+    ).drain();
+    expect(removals.processed, ['reef']);
+    expect(pipeline.processed, isEmpty);
+    expect(deleteProcessor.processed, isEmpty);
   });
 
   // A deferral hid an entry this worker can never process behind a retry

@@ -1,0 +1,376 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show Size;
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/services/media_store/store_keys.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/library_photo_check.dart';
+import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
+import 'package:submersion/features/media_store/data/full_copy_removal_processor.dart';
+import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+
+import '../../helpers/in_memory_media_object_store.dart';
+import '../../helpers/test_database.dart';
+
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpe'
+  'qz8AAAAASUVORK5CYII=',
+);
+
+class _Gallery implements MediaSourceResolver {
+  bool posterMissing = false;
+
+  @override
+  MediaSourceType get sourceType => MediaSourceType.platformGallery;
+
+  @override
+  bool canResolveOnThisDevice(MediaItem item) => true;
+
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) =>
+      throw StateError('a removal must not read an original');
+
+  @override
+  Future<MediaSourceData> resolveThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) async => posterMissing
+      ? const UnavailableData(kind: UnavailableKind.notFound)
+      : BytesData(bytes: _png);
+
+  @override
+  Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
+}
+
+/// Deletes a cloud copy only when every check passes (issue #5815).
+void main() {
+  const hash = 'aabbccdd';
+  final original = StoreKeys.objectKey(hash, extension: 'jpg');
+  final rendition = StoreKeys.renditionKey(hash, ext: 'jpg');
+  final thumb = StoreKeys.thumbKey(hash);
+
+  late AppDatabase db;
+  late LocalCacheDatabase cacheDb;
+  late Directory root;
+  late MediaRepository media;
+  late MediaTransferQueueRepository queue;
+  late InMemoryMediaObjectStore store;
+  late _Gallery gallery;
+  late LibraryThumbnailRule rule;
+  late LibraryPresence presence;
+  late bool takesOver;
+  late FullCopyRemovalProcessor processor;
+  late String me;
+  final checked = <String>[];
+  void Function()? whileChecking;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    db = await setUpTestDatabase();
+    me = await SyncRepository().getDeviceId();
+    cacheDb = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    root = await Directory.systemTemp.createTemp('removal_test');
+    media = MediaRepository();
+    queue = MediaTransferQueueRepository(database: cacheDb);
+    store = InMemoryMediaObjectStore();
+    gallery = _Gallery();
+    rule = LibraryThumbnailRule(
+      apple: true,
+      deviceId: me,
+      library: PhotoLibraryKind.apple,
+    );
+    presence = LibraryPresence.present;
+    takesOver = true;
+    checked.clear();
+    whileChecking = null;
+    processor = FullCopyRemovalProcessor(
+      queue: queue,
+      store: store,
+      storeId: 's1',
+      mediaRepository: media,
+      copies: LibraryFullCopiesRepository(),
+      thumbnails: ThumbnailGenerator(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.platformGallery: gallery,
+        }),
+        cache: MediaCacheStore(database: cacheDb, root: root),
+      ),
+      rule: () async => rule,
+      presence: (item, rule) async {
+        checked.add(item.id);
+        whileChecking?.call();
+        return presence;
+      },
+      takesOver: () async => takesOver,
+    );
+    store.objects[original] = [1, 2, 3];
+    store.objects[rendition] = [4, 5];
+    store.objects[thumb] = [6];
+  });
+
+  tearDown(() async {
+    await cacheDb.close();
+    await root.delete(recursive: true);
+    await tearDownTestDatabase();
+  });
+
+  Future<String> add({
+    MediaSourceType source = MediaSourceType.platformGallery,
+    String filename = 'reef.jpg',
+    MediaType type = MediaType.photo,
+    int? uploaded = 1000,
+    int? compressed,
+    int? thumbStamp = 1000,
+    String storeId = 's1',
+  }) async {
+    final row = await media.createMedia(
+      MediaItem(
+        id: '',
+        mediaType: type,
+        sourceType: source,
+        platformAssetId: 'asset',
+        filePath: '/photos/reef.jpg',
+        originalFilename: filename,
+        contentHash: hash,
+        takenAt: DateTime(2026),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await (db.update(db.media)..where((m) => m.id.equals(row.id))).write(
+      MediaCompanion(
+        originDeviceId: Value(me),
+        contentHash: const Value(hash),
+        remoteStoreId: Value(storeId),
+        remoteUploadedAt: Value(uploaded),
+        remoteCompressedUploadedAt: Value(compressed),
+        remoteThumbUploadedAt: Value(thumbStamp),
+      ),
+    );
+    return row.id;
+  }
+
+  Future<MediaTransferQueueEntry> run(String id) async {
+    await queue.enqueueRemovals([(mediaId: id, contentHash: hash)]);
+    final entry = (await queue.allForTesting()).lastWhere(
+      (r) => r.mediaId == id,
+    );
+    await processor.process(entry);
+    return (await queue.allForTesting()).firstWhere((r) => r.id == entry.id);
+  }
+
+  Future<MediaItem> read(String id) async => (await media.getMediaById(id))!;
+
+  void expectAllKept(MediaItem item) {
+    expect(store.objects.keys, containsAll([original, rendition]));
+    expect(item.remoteUploadedAt, isNotNull);
+  }
+
+  test('removes the full copies and keeps the thumbnail', () async {
+    final id = await add(compressed: 1000);
+
+    final entry = await run(id);
+
+    expect(entry.state, 'done');
+    expect(copyKeptReason(entry), isNull);
+    expect(store.objects.keys, [thumb]);
+    final item = await read(id);
+    expect(item.remoteUploadedAt, isNull);
+    expect(item.remoteCompressedUploadedAt, isNull);
+    expect(item.remoteThumbUploadedAt, isNotNull);
+  });
+
+  test('a video goes with its rendition', () async {
+    store.objects
+      ..remove(original)
+      ..remove(rendition);
+    store.objects[StoreKeys.objectKey(hash, extension: 'mov')] = [1];
+    store.objects[StoreKeys.renditionKey(hash, ext: 'mp4')] = [2];
+    await run(
+      await add(filename: 'reef.mov', type: MediaType.video, compressed: 1),
+    );
+    expect(store.objects.keys, [thumb]);
+  });
+
+  test('a photo not in the library keeps its copy, and says why', () async {
+    final id = await add();
+    presence = LibraryPresence.notFound;
+    var entry = await run(id);
+    expect(entry.state, 'done');
+    expect(copyKeptReason(entry), CopyKept.notFound);
+    expectAllKept(await read(id));
+
+    presence = LibraryPresence.unknown;
+    entry = await run(id);
+    expect(copyKeptReason(entry), CopyKept.noAccess);
+    expectAllKept(await read(id));
+  });
+
+  test('a switch turned off since leaves every copy', () async {
+    final id = await add();
+    rule = LibraryThumbnailRule.off;
+
+    expect((await run(id)).state, 'done');
+    expect(checked, isEmpty);
+    expectAllKept(await read(id));
+  });
+
+  test('a switch turned off during the library check does too', () async {
+    final id = await add();
+    whileChecking = () => rule = LibraryThumbnailRule.off;
+
+    expect((await run(id)).state, 'done');
+    expect(checked, [id]);
+    expectAllKept(await read(id));
+  });
+
+  test('an item deleted since is left to the delete job', () async {
+    final id = await add();
+    await db.delete(db.media).go();
+
+    expect((await run(id)).state, 'done');
+    expect(store.objects.keys, containsAll([original, rendition, thumb]));
+  });
+
+  test('a row whose copy is in another store is left alone', () async {
+    final id = await add(storeId: 'other');
+
+    expect((await run(id)).state, 'done');
+    expectAllKept(await read(id));
+  });
+
+  test('a device whose store the library left removes nothing', () async {
+    final id = await add();
+    takesOver = false;
+
+    expect((await run(id)).state, 'done');
+    expectAllKept(await read(id));
+  });
+
+  test('a missing thumbnail is made and sent first', () async {
+    store.objects.remove(thumb);
+    final id = await add(thumbStamp: null);
+
+    expect((await run(id)).state, 'done');
+    expect(store.objects.keys, [thumb]);
+    expect((await read(id)).remoteThumbUploadedAt, isNotNull);
+  });
+
+  test('a thumbnail in the store but not on record is recorded', () async {
+    final id = await add(thumbStamp: null);
+
+    await run(id);
+    expect((await read(id)).remoteThumbUploadedAt, isNotNull);
+    expect(store.objects.keys, [thumb]);
+  });
+
+  test('without a thumbnail nothing goes, and it is tried again', () async {
+    store.objects.remove(thumb);
+    gallery.posterMissing = true;
+    final id = await add();
+
+    final entry = await run(id);
+    expect(entry.state, 'pending');
+    expect(entry.attempts, 1);
+    expect(entry.errorMessage, contains('thumbnail'));
+    expectAllKept(await read(id));
+  });
+
+  test('the same bytes linked from a file keep the copy', () async {
+    final id = await add();
+    final file = await add(source: MediaSourceType.localFile);
+
+    expect((await run(id)).state, 'done');
+    expect(store.objects.keys, containsAll([original, rendition, thumb]));
+    // The library item no longer claims a full copy: the file does.
+    expect((await read(id)).remoteUploadedAt, isNull);
+    expect((await read(file)).remoteUploadedAt, isNotNull);
+  });
+
+  test('a file still waiting to upload the same bytes keeps it too', () async {
+    final id = await add();
+    await add(source: MediaSourceType.localFile, uploaded: null);
+
+    await run(id);
+    expect(store.objects.keys, containsAll([original, rendition]));
+  });
+
+  test('two library items share a copy until the second lets go', () async {
+    final first = await add();
+    final second = await add(filename: 'REEF COPY.jpeg');
+    final other = StoreKeys.objectKey(hash, extension: 'jpeg');
+    store.objects[other] = [1, 2, 3];
+
+    await run(first);
+    expect(store.objects.keys, containsAll([original, other]));
+    await run(second);
+    expect(store.objects.keys, [thumb]);
+  });
+
+  test('a delete that fails keeps the record and is retried', () async {
+    final id = await add();
+    store.failDeleteWith = Exception('store said no');
+
+    final entry = await run(id);
+    expect(entry.state, 'pending');
+    expect(entry.errorMessage, contains('store said no'));
+    expect((await read(id)).remoteUploadedAt, isNotNull);
+
+    await processor.process(entry);
+    expect(store.objects.keys, [thumb]);
+    expect((await read(id)).remoteUploadedAt, isNull);
+  });
+
+  test('a run after a crash between delete and record finishes', () async {
+    final id = await add();
+    store.objects
+      ..remove(original)
+      ..remove(rendition);
+
+    expect((await run(id)).state, 'done');
+    expect((await read(id)).remoteUploadedAt, isNull);
+  });
+
+  test('objects left with no record of them are removed', () async {
+    final id = await add(uploaded: null);
+
+    expect((await run(id)).state, 'done');
+    expect(store.objects.keys, [thumb]);
+  });
+
+  test('running twice is harmless', () async {
+    final id = await add();
+    await run(id);
+    expect((await run(id)).state, 'done');
+    expect(store.objects.keys, [thumb]);
+    expect((await read(id)).remoteThumbUploadedAt, isNotNull);
+  });
+
+  test('a store that cannot be read fails for retry', () async {
+    final id = await add();
+    store.failNextWith = Exception('offline');
+    final entry = await run(id);
+    expect(entry.state, 'pending');
+    expect(entry.attempts, 1);
+    expectAllKept(await read(id));
+  });
+}
