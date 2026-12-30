@@ -1,6 +1,6 @@
 # Sign your own dive
 
-Date: 2026-12-29. Release: v1.9.0. Status: proposed.
+Date: 2026-12-29. Release: v1.9.0. Status: approved 2026-12-29.
 
 Request: [discussion 6245](https://github.com/submersion-app/submersion/discussions/6245#discussioncomment-20883407).
 
@@ -63,7 +63,10 @@ it; the buddy read does not.
   shows the diver's name with "You" beneath it, and the same status icon,
   signed date and preview as a buddy's row.
 - The diver is the dive's owner (`diveOwnerProvider`), not the active profile.
-- The row is on every dive, so the card is too. The diver can still hide the
+- The row is on every dive the card is on. A dive with no buddy, no course and
+  no signature shows no card while it is locked. Unlocking the dive offers
+  Signatures in the Add strip, as the page does for its other empty cards. Once
+  the diver has signed, the card always shows. The diver can still hide the
   section.
 - The badge counts the diver: 1/2 for the diver and one buddy, one signed. Its
   screen reader text says how many have signed, without the word "buddies".
@@ -102,7 +105,8 @@ The user guide's signature section in
 - Sitting: sign, sign again, delete, Save and Discard; removing a buddy keeps
   the diver's signature.
 - Card: solo dive, one buddy, many buddies, long names at phone width, locked
-  and unlocked, and a dive owned by another profile.
+  and unlocked, and a dive owned by another profile. An unsigned solo dive has
+  no card while locked and a Signatures chip once unlocked.
 - PDFs: the self-signature lands on the Diver line and never in the instructor
   slot.
 
