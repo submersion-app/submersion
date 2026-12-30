@@ -27,7 +27,7 @@ Tap the **+** button (or **Add Buddy** on desktop). The new buddy opens on its o
 | **Certifications** | Tap **Add certification** for each card the buddy holds, with its agency and level. A buddy with an instructor-level certification is offered first when you pick an instructor. |
 | **Notes** | Free text. |
 
-You can also give a buddy a profile photo.
+You can also give a buddy a profile photo. While editing, tap their picture and choose where it comes from. For a buddy you have [tagged in photos](marine-life-and-photos.md#tagging-people-in-photos-and-videos), **Choose from Tagged Photos** shows those photos, newest first; the one you pick opens on the spot where they are tagged, ready to adjust and save.
 
 ### Changing a buddy
 
