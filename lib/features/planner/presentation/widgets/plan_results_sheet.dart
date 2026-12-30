@@ -71,6 +71,13 @@ class PlanResultsSheet extends ConsumerWidget {
     final bailout = ref.watch(planMayHaveBailoutProvider)
         ? ref.watch(planShownBailoutProvider)
         : null;
+    // Match the chart's actual picture, including fallback for a gas gap.
+    final picture = ref.watch(
+      planChartBailoutProvider.select((c) => c.picture),
+    );
+    final tissues = picture == null
+        ? outcome.tissueProfile
+        : picture.tissueProfile;
     final rangeTable = state.segments.isEmpty
         ? null
         : planResultView(ref.watch(planRangeTableProvider), state.id);
@@ -129,12 +136,12 @@ class PlanResultsSheet extends ConsumerWidget {
               label: tankLabel(usage.tankId),
               units: units,
             ),
-          if (outcome.tissueProfile case final profile?) ...[
+          if (tissues case final profile?) ...[
             const SizedBox(height: Spacing.s16),
             PlanTissueReadout(
               key: ObjectKey(profile),
               profile: profile,
-              showSlider: shrinkWrap,
+              bailout: picture != null,
             ),
           ],
           if (ref.watch(

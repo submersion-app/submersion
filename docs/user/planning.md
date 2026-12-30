@@ -169,10 +169,11 @@ It starts at the end of the deepest part of the plan. The outlined bar marks
 the compartment leading GF99 at the displayed depth. SurfGF uses the same
 16 compartments at surface pressure.
 Move the chart cursor to inspect the nearest sample, including during ascent
-and stops. Check the time and depth above the bars, as samples can be up to
-30 seconds apart. On a phone, drag the slider below the bars to inspect a
-sample while the chart is offscreen. The slider keeps your selection when
-you lift your finger. Tap the reset arrow to return to bottom time.
+and stops. In **Bailout** view the default reading is at the failure point,
+and the samples follow the displayed open-circuit ascent. Check the time and
+depth above the bars, especially before bailout where samples can be farther
+apart. On any screen, drag the slider below the bars or focus it and use
+the arrow keys. The reset arrow returns to bottom time or the bailout point.
 
 ### Cave and overhead dives
 

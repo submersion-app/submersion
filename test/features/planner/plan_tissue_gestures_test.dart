@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
@@ -60,6 +63,40 @@ void main() {
         .read(divePlanNotifierProvider.notifier)
         .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
   }
+
+  testWidgets('small keyboard steps accumulate between tissue samples', (
+    tester,
+  ) async {
+    await setSize(tester, const Size(1400, 900));
+    await tester.pumpWidget(harness());
+    ProviderScope.containerOf(tester.element(find.byType(PlanCanvasPage)))
+        .read(divePlanNotifierProvider.notifier)
+        .addSimplePlan(maxDepth: 9, bottomTimeMinutes: 2);
+    await tester.pumpAndSettle();
+    final slider = find.descendant(
+      of: find.byType(PlanTissueReadout),
+      matching: find.byType(Slider),
+    );
+    await tester.ensureVisible(slider);
+    await tester.pumpAndSettle();
+    Slider control() => tester.widget<Slider>(slider);
+    final start = control().value;
+    final spoken = control().semanticFormatterCallback!;
+    tester.semantics.performAction(
+      find.semantics.byValue(spoken(start)),
+      SemanticsAction.focus,
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(control().value, lessThan(start));
+    expect(spoken(control().value), spoken(start));
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+    }
+    expect(spoken(control().value), isNot(spoken(start)));
+  });
 
   for (final phone in [true, false]) {
     testWidgets(
@@ -139,6 +176,41 @@ void main() {
           tester.widget<TissuePressureBarChart>(bars).status.currentDepthMeters,
           30,
         );
+        if (!phone) {
+          final slider = find.descendant(
+            of: section,
+            matching: find.byType(Slider),
+          );
+          await tester.ensureVisible(slider);
+          await tester.pumpAndSettle();
+          final bottom = find.semantics.byValue('20:00 at 30.0m');
+          expect(bottom, findsOneWidget);
+          tester.semantics.performAction(bottom, SemanticsAction.focus);
+          await tester.pumpAndSettle();
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+          await tester.pumpAndSettle();
+          final afterKey = tester.widget<Slider>(slider).value;
+          expect(afterKey, greaterThan(1200));
+          final control = tester.widget<Slider>(slider);
+          final spoken = control.semanticFormatterCallback!;
+          tester.semantics.increase(find.semantics.byValue(spoken(afterKey)));
+          await tester.pumpAndSettle();
+          expect(tester.widget<Slider>(slider).value, greaterThan(afterKey));
+          expect(
+            find.semantics.byValue(spoken(tester.widget<Slider>(slider).value)),
+            findsOneWidget,
+          );
+          expect(
+            tester
+                .widget<TissuePressureBarChart>(bars)
+                .status
+                .currentDepthMeters,
+            lessThan(30),
+          );
+          await tester.tap(find.byTooltip('Bottom Time'));
+          await tester.pumpAndSettle();
+          expect(bottom, findsOneWidget);
+        }
         if (phone) {
           await tester.drag(find.text('Results'), const Offset(0, -600));
           await tester.pumpAndSettle();

@@ -15,6 +15,9 @@ class PlanTissueProfile {
   });
 
   final List<PlanTissueSample> samples;
+
+  /// Default reading at the end of the deepest leg, or at loop failure
+  /// when the displayed profile is a bailout.
   final PlanTissueSample bottom;
   final DiveEnvironment environment;
   final double gfLow;

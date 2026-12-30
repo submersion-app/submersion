@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/entities/plan_tissue_profile.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
@@ -195,6 +196,9 @@ class BailoutOutcome {
   /// the bailout never owes deco.
   final List<DecoZoneSample> decoZoneTrace;
 
+  /// The chart's loop samples through failure and its open-circuit replay.
+  final PlanTissueProfile? tissueProfile;
+
   /// When the final ascent starts: at the worst case, or before it when that
   /// falls on the way up. Null when that is not known.
   final int? ascentStartSeconds;
@@ -240,6 +244,7 @@ class BailoutOutcome {
     required this.bailoutTankUsages,
     required this.ceilingTrace,
     this.decoZoneTrace = const [],
+    this.tissueProfile,
     this.ascentStartSeconds,
     required this.ocStops,
     this.ocTravel = const [],
@@ -441,7 +446,8 @@ class BailoutSolver {
     var cns = plan.startCns;
     final cnsAtPoints = <double>[];
 
-    var state = startState ?? model.initial();
+    final seed = startState ?? model.initial();
+    var state = seed;
     var elapsed = 0;
     final points = <BailoutPoint>[];
     // Tissue state at each point, same index -- retained so the worst
@@ -643,7 +649,24 @@ class BailoutSolver {
       capacityOf: capacityOf,
       alreadyUsed: spentAtWorst,
     );
+    // Reuse the solver's actual seed, failure state and OC replay. The
+    // nominal loop can have different stops and even a different runtime.
+    final samples = <PlanTissueSample>[
+      (seconds: 0, depth: 0.0, state: seed as BuhlmannState),
+      for (var i = 0; i <= worstIndex; i++)
+        (
+          seconds: points[i].runtimeSeconds,
+          depth: points[i].depthMeters,
+          state: states[i] as BuhlmannState,
+        ),
+    ];
+    final failure = samples.last;
     final traces = worstCaseCeilingTrace(
+      onAscentSample: (seconds, depth, tissue) => samples.add((
+        seconds: seconds,
+        depth: depth,
+        state: tissue as BuhlmannState,
+      )),
       model: model,
       points: points,
       states: states,
@@ -699,6 +722,13 @@ class BailoutSolver {
       ),
       ceilingTrace: traces.ceiling,
       decoZoneTrace: traces.decoZone,
+      tissueProfile: PlanTissueProfile(
+        samples: List.unmodifiable(samples),
+        bottom: failure,
+        environment: environment,
+        gfLow: config.gfLow / 100,
+        gfHigh: config.gfHigh / 100,
+      ),
       ascentStartSeconds: math.min(
         worst.runtimeSeconds,
         planAscentStartSeconds(legs) ?? worst.runtimeSeconds,

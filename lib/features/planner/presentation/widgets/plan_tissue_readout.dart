@@ -15,12 +15,12 @@ class PlanTissueReadout extends ConsumerStatefulWidget {
   const PlanTissueReadout({
     super.key,
     required this.profile,
-    required this.showSlider,
+    required this.bailout,
   });
 
   final PlanTissueProfile profile;
 
-  final bool showSlider;
+  final bool bailout;
 
   @override
   ConsumerState<PlanTissueReadout> createState() => _PlanTissueReadoutState();
@@ -36,6 +36,7 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
     final profile = widget.profile;
     final cursor = ref.watch(scrubTimeProvider) ?? _selectedTime;
     final sample = profile.at(cursor);
+    final end = profile.samples.last.seconds.toDouble();
     final units = ref.watch(unitFormatterProvider);
     final l10n = context.l10n;
     String describe(PlanTissueSample point) {
@@ -49,6 +50,9 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
     }
 
     final position = describe(sample);
+    final reference = widget.bailout
+        ? l10n.plannerCanvas_chartMode_bailout
+        : l10n.diveLog_detail_stat_bottomTime;
     // The logged-dive bar chart and GF getters only need tensions and
     // pressures. Keep this adapter local: no schedule is calculated here.
     final status = DecoStatus(
@@ -69,9 +73,7 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
       children: [
         PlanSectionHeader(l10n.diveDetailSection_tissueLoading_name),
         Text(
-          cursor == null
-              ? '${l10n.diveLog_detail_stat_bottomTime} · $position'
-              : position,
+          cursor == null ? '$reference · $position' : position,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: Spacing.s8),
@@ -100,27 +102,27 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
           leadingIndex: leading - 1,
           highlightedIndex: leading - 1,
         ),
-        if (widget.showSlider)
-          Row(
-            children: [
-              Expanded(
-                child: Slider(
-                  value: sample.seconds.toDouble(),
-                  max: profile.samples.last.seconds.toDouble(),
-                  semanticFormatterCallback: (time) =>
-                      describe(profile.at(time)),
-                  onChanged: (time) => setState(() => _selectedTime = time),
-                ),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                // Keep sub-sample keyboard steps so repeated arrows advance
+                // even when a short dive has widely spaced samples.
+                value: (cursor ?? sample.seconds.toDouble()).clamp(0.0, end),
+                max: end,
+                semanticFormatterCallback: (time) => describe(profile.at(time)),
+                onChanged: (time) => setState(() => _selectedTime = time),
               ),
-              IconButton(
-                tooltip: l10n.diveLog_detail_stat_bottomTime,
-                onPressed: _selectedTime == null
-                    ? null
-                    : () => setState(() => _selectedTime = null),
-                icon: const Icon(Icons.restore),
-              ),
-            ],
-          ),
+            ),
+            IconButton(
+              tooltip: reference,
+              onPressed: _selectedTime == null
+                  ? null
+                  : () => setState(() => _selectedTime = null),
+              icon: const Icon(Icons.restore),
+            ),
+          ],
+        ),
       ],
     );
   }
