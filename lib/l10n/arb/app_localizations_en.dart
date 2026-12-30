@@ -68810,6 +68810,255 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_photos_quality => 'Upload quality';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Only keep thumbnails of Apple Photos items';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'Full photos and videos stay in your Photos library. Your other Apple devices find them there. Other devices and the web app show a thumbnail.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'Only keep thumbnails of photos from this phone\'s library';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'Full photos and videos stay on this phone. If Google Photos frees up space, Submersion can show only the thumbnail.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Nothing is uploaded now. For full copies, use \"$action\".';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'Couldn\'t save this setting. Try again.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'Remove full copies from $account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'Remove full copies?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Up to $countString photos and videos, about $size. A thumbnail of each stays, and nothing is deleted from your Photos library.',
+      one:
+          'Up to $countString photo or video, about $size. A thumbnail stays, and nothing is deleted from your Photos library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Up to $countString photos and videos, about $size. A thumbnail of each stays, and nothing is deleted from this phone.',
+      one:
+          'Up to $countString photo or video, about $size. A thumbnail stays, and nothing is deleted from this phone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Only copies of items found in this device\'s library are removed.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Only copies of items found in this phone\'s library are removed.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion can\'t check that iCloud Photos is on. If it\'s off, the only full copy is on this device.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion can\'t check that Google Photos has backed these up.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Keep them';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Remove copies';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'Remove full copies';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $countString items, about $size',
+      one: 'Up to $countString item, about $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString to go';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString full copies stay: not found in this device\'s library.',
+      one: '$countString full copy stays: not found in this device\'s library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString full copies stay: not found in this phone\'s library.',
+      one: '$countString full copy stays: not found in this phone\'s library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString full copies stay: Submersion can\'t see this device\'s whole photo library.',
+      one:
+          '$countString full copy stays: Submersion can\'t see this device\'s whole photo library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'Couldn\'t start removing the copies. Try again.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Removing full copies, $countString to go';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'Removing the full copy';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Full copy removed';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Full copy kept: not found in this device\'s library';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Full copy kept: no access to the whole photo library';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Thumbnail only';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'Not on this phone. The thumbnail is kept.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => 'Not on this phone';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Thumbnail only. The full video is in the photo library on $device.',
+      'other':
+          'Thumbnail only. The full photo is in the photo library on $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Thumbnail only. The full video is in the photo library it was added from.',
+      'other':
+          'Thumbnail only. The full photo is in the photo library it was added from.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Thumbnail only. The full video isn\'t on this phone. Look for it in Google Photos.',
+      'other':
+          'Thumbnail only. The full photo isn\'t on this phone. Look for it in Google Photos.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Thumbnail only. The full video is no longer in your Photos library.',
+      'other':
+          'Thumbnail only. The full photo is no longer in your Photos library.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'Upload everything already attached';
 
   @override

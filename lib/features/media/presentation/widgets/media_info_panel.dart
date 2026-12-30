@@ -392,12 +392,14 @@ class _BackupSection extends ConsumerWidget {
   ///
   /// Hidden while pending or transferring: the answer to "is it uploading"
   /// is already on screen, and a second nudge would only re-enqueue what is
-  /// already queued.
+  /// already queued. Hidden too once the thumbnail of a photo library item
+  /// is copied and that is all the diver keeps there (issue #5815).
   bool get _offerUpload =>
       canUpload &&
       backup.eligible &&
       backup.storeAttached &&
       backup.tier != BackupTier.full &&
+      !(backup.thumbnailIsEnough && backup.backedUp) &&
       backup.queueState != 'pending' &&
       backup.queueState != 'transferring';
 
@@ -448,6 +450,10 @@ class _BackupSection extends ConsumerWidget {
     if (!backup.storeAttached) return null;
     return switch (backup.tier) {
       BackupTier.full => l10n.media_info_backupFull,
+      // "Original not sent" would read as a fault where the diver asked
+      // for just this.
+      BackupTier.thumbOnly when backup.thumbnailIsEnough =>
+        l10n.media_info_backupThumbnailKept,
       BackupTier.thumbOnly => l10n.media_info_backupThumbOnly,
       BackupTier.renditionOnly => l10n.media_info_backupRenditionOnly,
       BackupTier.none => l10n.media_info_backupNone,

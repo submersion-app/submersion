@@ -69717,6 +69717,259 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_photos_quality => 'Upload-Qualität';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Von Objekten aus Apple Fotos nur Miniaturen behalten';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'Vollständige Fotos und Videos bleiben in deiner Fotomediathek. Deine anderen Apple-Geräte finden sie dort. Andere Geräte und die Web-App zeigen eine Miniatur.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'Von Fotos aus der Fotomediathek dieses Telefons nur Miniaturen behalten';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'Vollständige Fotos und Videos bleiben auf diesem Telefon. Wenn Google Fotos Speicherplatz freigibt, kann Submersion nur noch die Miniatur zeigen.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Jetzt wird nichts hochgeladen. Für vollständige Kopien „$action“ verwenden.';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'Diese Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'Vollständige Kopien aus $account entfernen?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'Vollständige Kopien entfernen?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bis zu $countString Fotos und Videos, etwa $size. Von jedem bleibt eine Miniatur, und aus deiner Fotomediathek wird nichts gelöscht.',
+      one:
+          'Bis zu $countString Foto oder Video, etwa $size. Eine Miniatur bleibt, und aus deiner Fotomediathek wird nichts gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bis zu $countString Fotos und Videos, etwa $size. Von jedem bleibt eine Miniatur, und von diesem Telefon wird nichts gelöscht.',
+      one:
+          'Bis zu $countString Foto oder Video, etwa $size. Eine Miniatur bleibt, und von diesem Telefon wird nichts gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Nur Kopien von Objekten, die in der Mediathek dieses Geräts gefunden werden, werden entfernt.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Nur Kopien von Objekten, die in der Mediathek dieses Telefons gefunden werden, werden entfernt.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion kann nicht prüfen, ob iCloud-Fotos eingeschaltet ist. Ist es aus, liegt die einzige vollständige Kopie auf diesem Gerät.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion kann nicht prüfen, ob Google Fotos diese gesichert hat.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Behalten';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Kopien entfernen';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle =>
+      'Vollständige Kopien entfernen';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bis zu $countString Objekte, etwa $size',
+      one: 'Bis zu $countString Objekt, etwa $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Noch $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString vollständige Kopien bleiben: in der Mediathek dieses Geräts nicht gefunden.',
+      one:
+          '$countString vollständige Kopie bleibt: in der Mediathek dieses Geräts nicht gefunden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString vollständige Kopien bleiben: in der Mediathek dieses Telefons nicht gefunden.',
+      one:
+          '$countString vollständige Kopie bleibt: in der Mediathek dieses Telefons nicht gefunden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString vollständige Kopien bleiben: Submersion sieht nicht die ganze Fotomediathek dieses Geräts.',
+      one:
+          '$countString vollständige Kopie bleibt: Submersion sieht nicht die ganze Fotomediathek dieses Geräts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'Das Entfernen der Kopien konnte nicht gestartet werden. Bitte erneut versuchen.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Vollständige Kopien werden entfernt, noch $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'Vollständige Kopie wird entfernt';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Vollständige Kopie entfernt';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Vollständige Kopie behalten: in der Mediathek dieses Geräts nicht gefunden';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Vollständige Kopie behalten: kein Zugriff auf die ganze Fotomediathek';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Nur Miniaturbild';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'Nicht auf diesem Telefon. Die Miniatur bleibt erhalten.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'Nicht auf diesem Telefon';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Nur Miniatur. Das vollständige Video ist in der Fotomediathek auf $device.',
+      'other':
+          'Nur Miniatur. Das vollständige Foto ist in der Fotomediathek auf $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Nur Miniatur. Das vollständige Video ist in der Fotomediathek, aus der es hinzugefügt wurde.',
+      'other':
+          'Nur Miniatur. Das vollständige Foto ist in der Fotomediathek, aus der es hinzugefügt wurde.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Nur Miniatur. Das vollständige Video ist nicht auf diesem Telefon. Suche es in Google Fotos.',
+      'other':
+          'Nur Miniatur. Das vollständige Foto ist nicht auf diesem Telefon. Suche es in Google Fotos.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Nur Miniatur. Das vollständige Video ist nicht mehr in deiner Fotomediathek.',
+      'other':
+          'Nur Miniatur. Das vollständige Foto ist nicht mehr in deiner Fotomediathek.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'Alles bereits Angehängte hochladen';
 
   @override

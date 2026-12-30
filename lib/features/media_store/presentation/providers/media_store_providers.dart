@@ -666,6 +666,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
           for (final account in await connectedAccounts.getAll())
             if (account.kind == AccountKind.adobeLightroom) account.id,
         },
+        libraryRule: ref.watch(libraryThumbnailsPolicyProvider).rule,
       );
       final deleteProcessor = MediaDeleteProcessor(
         queue: MediaTransferQueueRepository(),

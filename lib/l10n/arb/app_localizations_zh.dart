@@ -65570,6 +65570,226 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_photos_quality => '上传质量';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple => 'Apple 照片中的项目只保留缩略图';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      '完整的照片和视频保留在你的照片图库中，你的其他 Apple 设备可以在那里找到它们。其他设备和网页版显示缩略图。';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid => '此手机图库中的照片只保留缩略图';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      '完整的照片和视频保留在此手机上。如果 Google 相册释放空间，Submersion 只能显示缩略图。';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return '现在不会上传任何内容。如需完整副本，请使用“$action”。';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed => '无法保存此设置。请重试。';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '从 $account 移除完整副本？';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed => '移除完整副本？';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多 $countString 个照片和视频，约 $size。每个都会保留缩略图，且不会从你的照片图库中删除任何内容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多 $countString 个照片和视频，约 $size。每个都会保留缩略图，且不会从此手机中删除任何内容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      '只移除在此设备图库中找到的项目的副本。';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      '只移除在此手机图库中找到的项目的副本。';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion 无法确认 iCloud 照片是否已开启。如果未开启，唯一的完整副本就在此设备上。';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion 无法确认 Google 相册是否已备份这些内容。';
+
+  @override
+  String get settings_photos_fullCopies_keep => '保留';
+
+  @override
+  String get settings_photos_fullCopies_remove => '移除副本';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => '移除完整副本';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多 $countString 个项目，约 $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '还剩 $countString 个';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：在此设备的图库中未找到。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：在此手机的图库中未找到。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：Submersion 无法查看此设备的整个照片图库。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed => '无法开始移除副本。请重试。';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '正在移除完整副本，还剩 $countString 个';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      '正在移除完整副本';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved => '已移除完整副本';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      '已保留完整副本：在此设备的图库中未找到';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      '已保留完整副本：无法访问整个照片图库';
+
+  @override
+  String get media_info_backupThumbnailKept => '仅缩略图';
+
+  @override
+  String get media_info_checkThumbnailKept => '不在此手机上。缩略图已保留。';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => '不在此手机上';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频在 $device 的照片图库中。',
+      'other': '仅缩略图。完整照片在 $device 的照片图库中。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频在添加它时所用的照片图库中。',
+      'other': '仅缩略图。完整照片在添加它时所用的照片图库中。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频不在此手机上。请在 Google 相册中查找。',
+      'other': '仅缩略图。完整照片不在此手机上。请在 Google 相册中查找。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频已不在你的照片图库中。',
+      'other': '仅缩略图。完整照片已不在你的照片图库中。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => '上传所有已附加的内容';
 
   @override

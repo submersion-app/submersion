@@ -16,6 +16,7 @@ import 'package:submersion/features/media_store/data/image_compressor.dart';
 import 'package:submersion/features/media_store/data/media_compressor.dart';
 import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
 import 'package:submersion/features/media_store/data/video_transcoder.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 
@@ -53,9 +54,11 @@ class MediaUploadPipeline {
     String? storeId,
     Future<bool> Function()? takesOver,
     Future<Set<String>> Function()? lightroomAccountIds,
+    LibraryThumbnailRuleReader? libraryRule,
     DateTime Function()? now,
   }) : _mediaRepository = mediaRepository,
        _lightroomAccountIds = lightroomAccountIds,
+       _libraryRule = libraryRule,
        _storeId = storeId,
        _takesOver = takesOver,
        _queue = queue,
@@ -107,14 +110,22 @@ class MediaUploadPipeline {
   /// answer depends on it: connector rows of other accounts are thumb-only.
   final Future<Set<String>> Function()? _lightroomAccountIds;
 
+  /// Asked per item, so entries queued before a switch changed obey it as
+  /// it is now (issue #5815). Null uploads every original.
+  final LibraryThumbnailRuleReader? _libraryRule;
+
   /// Connector videos never download their original in v1 (Lightroom spec:
   /// match + thumbnail only), and Immich rows keep theirs on the server.
   /// The store carries just the thumb, derived from the rendition the
   /// resolver materializes (for Immich the preview, whose hash is the row's
   /// contentHash), and remoteUploadedAt stays null so a future playback
   /// phase can tell a poster frame from a playable original.
-  Future<bool> _isThumbOnly(MediaItem item) async => isThumbOnlyMedia(
+  Future<bool> _isThumbOnly(
+    MediaItem item,
+    LibraryThumbnailRule library,
+  ) async => isThumbOnlyMedia(
     item,
+    library: library,
     // A query over every account: skipped for the gallery photos, local
     // files and connector videos a backfill is mostly made of.
     lightroomAccountIds: thumbOnlyAsksAccounts(item)
@@ -157,8 +168,10 @@ class MediaUploadPipeline {
       return UploadOutcome.skippedIneligible;
     }
     final isOverride = entry.overrideLevel != null;
-    final thumbOnly = await _isThumbOnly(item);
-    if (!isOverride) {
+    final library = await _libraryRule?.call() ?? LibraryThumbnailRule.off;
+    final thumbOnly = await _isThumbOnly(item, library);
+    // No level to choose for an item that sends only its thumbnail.
+    if (!isOverride || thumbOnly) {
       final alreadyUploaded =
           item.remoteUploadedAt != null ||
           item.remoteCompressedUploadedAt != null;
@@ -225,6 +238,10 @@ class MediaUploadPipeline {
       // the store the library announces while this upload ran, so nothing
       // more is written for it (issue #3569).
       var takenOver = false;
+      // Best-effort only while the original follows. For a photo library
+      // item that keeps only a thumbnail it is the whole upload, so calling
+      // it done without one would leave the photo with no copy and no retry.
+      String? thumbProblem;
       if (item.remoteThumbUploadedAt == null) {
         File? thumb;
         try {
@@ -240,8 +257,11 @@ class MediaUploadPipeline {
               storeId: _storeId,
               takesOver: _takesOver,
             );
+          } else {
+            thumbProblem = 'no thumbnail could be made on this device';
           }
         } on Exception catch (e) {
+          thumbProblem = '$e';
           _log.warning('Thumb upload failed for ${item.id}: $e');
         } finally {
           if (thumb != null && await thumb.exists()) {
@@ -255,6 +275,10 @@ class MediaUploadPipeline {
       }
 
       if (thumbOnly) {
+        if (thumbProblem != null && library.covers(item)) {
+          await _queue.markFailed(entry.id, thumbProblem);
+          return UploadOutcome.failed;
+        }
         await _queue.markDone(entry.id);
         return UploadOutcome.uploaded;
       }
