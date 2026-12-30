@@ -98,11 +98,13 @@ class MediaVerifyService {
     required MediaRepository mediaRepository,
     required MediaTransferQueueRepository queue,
     String? storeId,
+    Future<void> Function(String contentHash)? queueLeftover,
     DateTime Function() now = DateTime.now,
   }) : _store = store,
        _mediaRepository = mediaRepository,
        _queue = queue,
        _storeId = storeId,
+       _queueLeftover = queueLeftover,
        _now = now;
 
   static const staleSessionAge = Duration(days: 7);
@@ -123,6 +125,12 @@ class MediaVerifyService {
   /// The attached store [_store] is (issue #3482): reverse repair judges
   /// only the stamps made in it, or naming no store.
   final String? _storeId;
+
+  /// Offered every hash with a full copy in the store that no row has on
+  /// record, though rows with that hash exist (issue #5815). The sweep
+  /// itself keeps the object: a lost record looks the same, and only a look
+  /// in the photo library can tell whether this copy is the last one.
+  final Future<void> Function(String contentHash)? _queueLeftover;
   final DateTime Function() _now;
   final _log = LoggerService.forClass(MediaVerifyService);
 
@@ -407,6 +415,30 @@ class MediaVerifyService {
           // plain enqueueUpload deliberately refuses to resurrect.
           await _queue.enqueueRepairUpload(mediaId: row.id);
           repairsQueued++;
+        }
+      }
+    }
+
+    final queueLeftover = _queueLeftover;
+    if (!deferred && queueLeftover != null) {
+      final leftovers = {
+        for (final ns in const [
+          StoreNamespace.objects,
+          StoreNamespace.renditions,
+        ])
+          for (final key in listings[ns]!.keys)
+            if (_parseKey(key, _prefixFor(ns)) case final parsed?)
+              if (references[parsed.hash] case final refs?
+                  when !refs.any(
+                    (r) => r.hasOriginalStamp || r.hasRenditionStamp,
+                  ))
+                parsed.hash,
+      };
+      for (final hash in leftovers) {
+        try {
+          await queueLeftover(hash);
+        } on Exception catch (e) {
+          _log.warning('Queueing a leftover copy failed for $hash', error: e);
         }
       }
     }

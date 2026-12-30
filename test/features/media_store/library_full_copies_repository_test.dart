@@ -153,6 +153,45 @@ void main() {
     expect({for (final m in await copies.rowsWithHash('hash')) m.id}, {a, b});
   });
 
+  group('a leftover copy no row has on record', () {
+    Future<String?> owner(LibraryThumbnailRule rule) =>
+        copies.leftoverOwner('hash', storeId: 's1', rule: rule);
+
+    test('goes to a row this device may try', () async {
+      await add(origin: 'iphone', original: null);
+      final mine = await add(original: null);
+      expect(await owner(appleRule()), mine);
+      expect(await owner(LibraryThumbnailRule.off), isNull);
+    });
+
+    test('is not one while any row has a full copy on record', () async {
+      await add(original: null);
+      await add();
+      expect(await owner(appleRule()), isNull);
+    });
+
+    test('is not one while a file or an upload still wants it', () async {
+      await add(original: null);
+      final file = await add(source: MediaSourceType.localFile, original: null);
+      expect(await owner(appleRule()), isNull);
+      await media.deleteMedia(file);
+      expect(await owner(appleRule()), isNotNull);
+      await add(original: null, thumb: null);
+      expect(await owner(appleRule()), isNull);
+    });
+
+    test('is not this device\'s when it cannot look for the photo', () async {
+      await add(origin: 'iphone', original: null);
+      expect(await owner(appleRule()), isNull);
+      await add(origin: 'iphone', original: null, appleId: 'cloud-1');
+      expect(await owner(appleRule()), isNotNull);
+    });
+
+    test('is not one for a hash no row has', () async {
+      expect(await owner(appleRule()), isNull);
+    });
+  });
+
   test('clearing keeps the thumbnail and queues the change to sync', () async {
     final id = await add(rendition: 1000, renditionSize: 70);
     await db.delete(db.syncRecords).go();

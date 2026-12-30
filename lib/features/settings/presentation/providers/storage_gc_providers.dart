@@ -20,6 +20,7 @@ import 'package:submersion/features/media_store/data/media_cache_index_sweep.dar
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/media_verify_service.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -241,6 +242,8 @@ Future<VerifyLibraryReport?> _mediaSweep(
         mediaRepository: ref.read(mediaRepositoryProvider),
         queue: ref.read(mediaTransferQueueRepositoryProvider),
         storeId: runtime.storeId,
+        queueLeftover: (hash) =>
+            ref.read(leftoverCopyQueueProvider)(runtime.storeId, hash),
       ).run(
         policy: ref.read(orphanDeletePolicyFactoryProvider)(),
         dryRun: dryRun,

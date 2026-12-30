@@ -8,6 +8,7 @@ import 'package:submersion/features/media/data/repositories/media_row_mapper.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/library_thumbnail_sql.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
 /// A photo library item whose full copy is in the media store although only
 /// its thumbnail should be (issue #5815).
@@ -99,6 +100,39 @@ class LibraryFullCopiesRepository {
       _db.media,
     )..where((m) => m.contentHash.equals(contentHash))).get();
     return [for (final row in rows) mediaItemFromRow(row)];
+  }
+
+  /// The item a removal of the bytes [contentHash] names should run for,
+  /// when store [storeId] holds a full copy that no row has on record: the
+  /// last item that needed it was deleted, or its record was lost.
+  ///
+  /// Null when some row does need it, still waits for its first upload, or
+  /// this device could not look for the photo in its library.
+  Future<String?> leftoverOwner(
+    String contentHash, {
+    required String storeId,
+    required LibraryThumbnailRule rule,
+  }) async {
+    if (!rule.ownIsOn) return null;
+    final rows = [
+      for (final row in await rowsWithHash(contentHash))
+        stampsInStore(row, storeId),
+    ];
+    final settled = rows.every(
+      (row) =>
+          rule.covers(row) &&
+          !hasFullCopyStamp(row) &&
+          row.remoteThumbUploadedAt != null,
+    );
+    if (!settled) return null;
+    for (final row in rows) {
+      if (rule.isOwn(row.originDeviceId) ||
+          rule.library == PhotoLibraryKind.apple &&
+              (row.cloudAssetId?.isNotEmpty ?? false)) {
+        return row.id;
+      }
+    }
+    return null;
   }
 
   /// Records that [mediaId]'s full copies are gone from the store. Its

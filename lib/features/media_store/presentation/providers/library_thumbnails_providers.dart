@@ -8,7 +8,10 @@ import 'package:submersion/features/media/data/services/library_photo_check.dart
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart'
+    show mediaTransferQueueRepositoryProvider;
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
     show appSettingsRepositoryProvider;
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart'
@@ -55,3 +58,23 @@ final libraryPhotoCheckProvider = Provider<LibraryPhotoCheck>(
     permission: ref.watch(photoPickerServiceProvider).currentPermission,
   ),
 );
+
+/// Queues the removal of a full copy the storage check found in store
+/// `storeId` with no item recording it, when only thumbnails are to be kept
+/// and this device can look for the photo.
+final leftoverCopyQueueProvider =
+    Provider<Future<void> Function(String storeId, String contentHash)>(
+      (ref) => (storeId, contentHash) async {
+        final mediaId = await ref
+            .read(libraryFullCopiesRepositoryProvider)
+            .leftoverOwner(
+              contentHash,
+              storeId: storeId,
+              rule: await ref.read(libraryThumbnailsPolicyProvider).rule(),
+            );
+        if (mediaId == null) return;
+        await ref.read(mediaTransferQueueRepositoryProvider).enqueueRemovals([
+          (mediaId: mediaId, contentHash: contentHash),
+        ]);
+      },
+    );

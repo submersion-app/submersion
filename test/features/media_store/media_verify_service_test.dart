@@ -835,4 +835,82 @@ void main() {
       expect(report.waitingBytes, 7);
     });
   });
+
+  // Issue #5815: a full copy left behind by an item that keeps only its
+  // thumbnail is offered for a proper removal, never deleted on a lost record.
+  group('a full copy with no record', () {
+    late List<String> offered;
+    late MediaVerifyService sweep;
+
+    setUp(() async {
+      await insertDive('d1');
+      offered = [];
+      sweep = MediaVerifyService(
+        store: store,
+        mediaRepository: repo,
+        queue: queue,
+        queueLeftover: (hash) async => offered.add(hash),
+        now: () => now,
+      );
+    });
+
+    void putAll(String hash) {
+      for (final key in [
+        StoreKeys.objectKey(hash, extension: 'jpg'),
+        StoreKeys.renditionKey(hash, ext: 'jpg'),
+        StoreKeys.thumbKey(hash),
+      ]) {
+        store.objects[key] = [1];
+        store.modified[key] = old;
+      }
+    }
+
+    test('is offered once and kept', () async {
+      putAll('aabb01');
+      await photo('a.jpg', hash: 'aabb01', thumbAt: old);
+      await sweep.run();
+      expect(offered, ['aabb01']);
+      expect(store.objects, hasLength(3));
+    });
+
+    test('is not one when a row has it on record, or no row has it', () async {
+      putAll('aabb01');
+      await photo('a.jpg', hash: 'aabb01', thumbAt: old);
+      await photo('b.jpg', hash: 'aabb01', uploadedAt: old, thumbAt: old);
+      putAll('aabb02');
+      await sweep.run();
+      expect(offered, isEmpty);
+    });
+
+    test('a thumbnail alone is not a leftover', () async {
+      final key = StoreKeys.thumbKey('aabb01');
+      store.objects[key] = [1];
+      store.modified[key] = old;
+      await photo('a.jpg', hash: 'aabb01', thumbAt: old);
+      await sweep.run();
+      expect(offered, isEmpty);
+      expect((await queue.allForTesting()), isEmpty);
+    });
+
+    test('is not offered by a measurement or a deferred run', () async {
+      putAll('aabb01');
+      await photo('a.jpg', hash: 'aabb01', thumbAt: old);
+      await sweep.run(dryRun: true);
+      await sweep.run(deleteGuard: () => false);
+      expect(offered, isEmpty);
+    });
+
+    test('one that cannot be queued does not fail the sweep', () async {
+      putAll('aabb01');
+      await photo('a.jpg', hash: 'aabb01', thumbAt: old);
+      final failing = MediaVerifyService(
+        store: store,
+        mediaRepository: repo,
+        queue: queue,
+        queueLeftover: (_) async => throw Exception('busy'),
+        now: () => now,
+      );
+      expect((await failing.run()).deferred, isFalse);
+    });
+  });
 }

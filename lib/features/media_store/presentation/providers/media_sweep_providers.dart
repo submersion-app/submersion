@@ -11,6 +11,7 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media_store/data/media_store_preflight.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/media_verify_service.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
@@ -109,6 +110,8 @@ final mediaVerifyRunnerProvider =
           mediaRepository: ref.read(mediaRepositoryProvider),
           queue: ref.read(mediaTransferQueueRepositoryProvider),
           storeId: runtime.storeId,
+          queueLeftover: (hash) =>
+              ref.read(leftoverCopyQueueProvider)(runtime.storeId, hash),
         );
         // The same gates as the scheduled cleanup: no delete while an upload is
         // transferring, nor during or after a merge, a restore or an
