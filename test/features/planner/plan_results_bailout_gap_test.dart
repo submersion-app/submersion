@@ -250,7 +250,6 @@ void main() {
   group('the slate', () {
     final labels = PlanSlateLabels(
       runtimeTable: '',
-      gasPlan: '',
       contingencies: '',
       lostGasLabel: (gas) => gas,
       rangeTable: '',

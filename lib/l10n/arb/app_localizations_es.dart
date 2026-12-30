@@ -3804,6 +3804,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotos de $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Esta foto no está disponible en este dispositivo. Prueba con otra.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Error: $error';
   }
@@ -25510,6 +25519,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Exportar pizarra (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Elegir formato de pizarra';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Imprimible';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Diseño compacto de alto contraste para imprimir';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Gráfico';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Diseño visual con el estilo del planificador';
 
   @override
   String get plannerCanvas_slate_minGas => 'Gas mínimo';
@@ -65818,6 +65844,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => 'Elegir de Contactos';
+
+  @override
+  String get profilePhoto_source_tagged => 'Elegir de las fotos etiquetadas';
 
   @override
   String get profilePhoto_action_remove => 'Quitar foto';

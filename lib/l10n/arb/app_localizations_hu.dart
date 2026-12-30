@@ -3789,6 +3789,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotók: $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Ez a fotó nem érhető el ezen az eszközön. Kérem, próbáljon meg egy másikat.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Hiba: $error';
   }
@@ -25412,6 +25421,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Tábla exportálása (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Palaformátum kiválasztása';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Nyomtatható';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Kontrasztos, kompakt elrendezés nyomtatáshoz';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Grafikus';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'A tervező felületéhez illő vizuális elrendezés';
 
   @override
   String get plannerCanvas_slate_minGas => 'Minimális gáz';
@@ -65397,6 +65423,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => 'Választás a névjegyekből';
+
+  @override
+  String get profilePhoto_source_tagged => 'Választás a megjelölt fotókból';
 
   @override
   String get profilePhoto_action_remove => 'Fénykép eltávolítása';
