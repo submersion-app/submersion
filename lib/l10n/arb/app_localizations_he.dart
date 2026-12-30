@@ -50633,6 +50633,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dataQuality_redundantSources_button => 'הסרת מקורות קובץ מיותרים';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'ניקוי הערות Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לנקות את ההערות של $count צלילות?',
+      one: 'לנקות את ההערות של צלילה אחת?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'מסיר שורות שייבוא Diving Log כתב ואינן מוסיפות דבר: שם גז בלבד, טווח הגובה הנמוך ביותר, והחליפה כאשר חליפה רטובה או יבשה משויכת לצלילה. כל טקסט אחר נשאר. ביטול מחזיר את השורות.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ההערות של $count צלילות נוקו',
+      one: 'ההערות של צלילה אחת נוקו',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -70079,6 +70110,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'הראות דורגה מחדש לפי סולם הטיול';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'הערות מיובאות נוקו';
 
   @override
   String get changeLog_label_autoSiteLink =>

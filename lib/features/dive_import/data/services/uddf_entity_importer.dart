@@ -119,6 +119,7 @@ import 'package:submersion/features/trips/domain/services/imported_dive_trip.dar
 import 'package:submersion/features/trips/domain/services/trip_for_dive_date.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/core/text/blank_text.dart';
+import 'package:submersion/core/text/markdown/notes_markdown.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_catalogue_restorer.dart';
 import 'package:submersion/features/marine_life/data/services/imported_species_resolver.dart';
@@ -3364,7 +3365,7 @@ class UddfEntityImporter {
         repos.diveRepository,
       );
       final notes = renameAnnotationLinks(
-        diveData['notes'] as String? ?? '',
+        _notesWithUnlinkedSuit(diveData, linkedEquipment),
         freshEventIds,
       );
       final diveTypeIds = _resolveDiveTypeIds(
@@ -4360,6 +4361,24 @@ class UddfEntityImporter {
               : word,
         )
         .join(' ');
+  }
+
+  /// The dive's notes, with the file's suit text when no wetsuit or drysuit
+  /// ended up on the dive, such as when its gear was left out of the import
+  /// (issue #6332).
+  static String _notesWithUnlinkedSuit(
+    Map<String, dynamic> diveData,
+    List<EquipmentItem> linkedEquipment,
+  ) {
+    final notes = diveData['notes'] as String? ?? '';
+    final suit = diveData['suitNoteIfUnlinked'];
+    if (suit is! String) return notes;
+    final linked = linkedEquipment.any(
+      (item) =>
+          item.type == EquipmentType.wetsuit ||
+          item.type == EquipmentType.drysuit,
+    );
+    return linked ? notes : appendMarkdownParagraph(notes, suit);
   }
 
   Future<List<EquipmentItem>> _resolveEquipmentRefs(

@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
@@ -6,6 +7,7 @@ import 'package:submersion/features/universal_import/data/services/divemate_dive
 import 'package:submersion/features/universal_import/data/services/divemate_payload_extras.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_dive_fields.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_equipment_mapper.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_note_lines.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_tank_slots.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
@@ -123,10 +125,20 @@ class DivingLogDiveMapper {
       // The suit goes to notes, not equipment. The CSV importer learned
       // that the gear path duplicates suits: the exposure_suit type plus a
       // name-and-type dedupe that never matches. Equipment arrives in phase
-      // 2 from the equipment table, where it has real identity.
+      // 2 from the equipment table, where it has real identity. A dive that
+      // lists such a suit needs no line (#6332); the importer adds it back
+      // when that suit does not end up on the dive.
+      final gearRefs = DivingLogEquipmentMapper.refsFor(logbook, raw);
+      final suitLine = raw.divesuit == null
+          ? null
+          : '${DivingLogNoteLines.suitPrefix}${raw.divesuit}';
+      final suitListed = gearRefs.any(
+        (ref) => _suitTypes.contains(equipment[ref]?['type']),
+      );
+      if (suitLine != null && suitListed) map['suitNoteIfUnlinked'] = suitLine;
       final notes = [
         if (raw.comments != null) raw.comments!,
-        if (raw.divesuit != null) 'Suit: ${raw.divesuit}',
+        if (suitLine != null && !suitListed) suitLine,
       ].join('\n\n');
       if (notes.isNotEmpty) map['notes'] = notes;
 
@@ -211,7 +223,6 @@ class DivingLogDiveMapper {
       if (switches.isNotEmpty) map['gasSwitches'] = switches;
       if (raw.samples.any((s) => s.otu != null)) sawOtu = true;
 
-      final gearRefs = DivingLogEquipmentMapper.refsFor(logbook, raw);
       if (gearRefs.isNotEmpty) map['equipmentRefs'] = gearRefs;
 
       if (raw.tripId != null &&
@@ -454,6 +465,11 @@ class DivingLogDiveMapper {
   }
 
   static final _nameSeparators = RegExp(r'[,;/+\r\n]');
+
+  static final _suitTypes = {
+    EquipmentType.wetsuit.name,
+    EquipmentType.drysuit.name,
+  };
 
   /// The tag a dive DiveMate marked as a decompression dive gets (#5944).
   static const _decoTag = 'Deco';

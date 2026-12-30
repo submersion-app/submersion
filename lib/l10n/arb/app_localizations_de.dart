@@ -51744,6 +51744,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Überflüssige Dateiquellen entfernen';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving-Log-Notizen aufräumen ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notizen von $count Tauchgängen aufräumen?',
+      one: 'Notizen von 1 Tauchgang aufräumen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Entfernt Zeilen aus dem Diving-Log-Import, die nichts aussagen: einen blossen Gasnamen, den tiefsten Höhenbereich und den Anzug, wenn ein Nass- oder Trockenanzug beim Tauchgang erfasst ist. Aller übrige Text bleibt. Rückgängig stellt die Zeilen wieder her.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notizen von $count Tauchgängen aufgeräumt',
+      one: 'Notizen von 1 Tauchgang aufgeräumt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71401,6 +71432,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Sichtweite auf der Skala der Reise neu bewertet';
+
+  @override
+  String get changeLog_label_cleanImportNotes =>
+      'Importierte Notizen aufgeräumt';
 
   @override
   String get changeLog_label_autoSiteLink =>

@@ -48760,6 +48760,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_redundantSources_button => '移除冗余的文件来源';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return '清理 Diving Log 备注 ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '清理 $count 次潜水的备注？',
+      one: '清理 1 次潜水的备注？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      '移除 Diving Log 导入时写入的无用行：仅有气体名称的行、最低海拔范围，以及潜水已关联湿衣或干衣时的潜水服行。其他文字均保留。撤销可恢复这些行。';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已清理 $count 次潜水的备注',
+      one: '已清理 1 次潜水的备注',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67139,6 +67170,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
+
+  @override
+  String get changeLog_label_cleanImportNotes => '已清理导入的备注';
 
   @override
   String get changeLog_label_autoSiteLink => '已将下载的潜水关联到最近的潜点';

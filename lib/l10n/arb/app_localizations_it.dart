@@ -51865,6 +51865,37 @@ class AppLocalizationsIt extends AppLocalizations {
       'Rimuovi le fonti da file ridondanti';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Ripulisci le note di Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ripulire le note di $count immersioni?',
+      one: 'Ripulire le note di 1 immersione?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Rimuove le righe dell\'importazione da Diving Log che non aggiungono nulla: un semplice nome di gas, la fascia di altitudine più bassa e la muta quando all\'immersione è associata una muta umida o stagna. Tutto il resto del testo rimane. Annulla ripristina le righe.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Note di $count immersioni ripulite',
+      one: 'Note di 1 immersione ripulite',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71564,6 +71595,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilità rivalutata sulla scala del viaggio';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'Note importate ripulite';
 
   @override
   String get changeLog_label_autoSiteLink =>

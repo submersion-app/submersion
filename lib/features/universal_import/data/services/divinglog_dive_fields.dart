@@ -1,5 +1,6 @@
 import 'package:submersion/features/universal_import/data/services/divemate_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_note_lines.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_weather_values.dart';
@@ -94,8 +95,8 @@ abstract final class DivingLogDiveFields {
         dive['surfacePressure'] = pressure / 1000;
       } else if (height != null) {
         dive['altitude'] = height;
-      } else {
-        notes.add('Altitude / surface pressure: $altitude');
+      } else if (!DivingLogNoteLines.isLowestAltitudeRange(altitude)) {
+        notes.add('${DivingLogNoteLines.altitudePrefix}$altitude');
       }
     }
 
@@ -125,8 +126,8 @@ abstract final class DivingLogDiveFields {
             : 'buhlmann';
         dive['gradientFactorLow'] = low;
         dive['gradientFactorHigh'] = high;
-      } else {
-        notes.add('Gas / computer settings: $gas');
+      } else if (!DivingLogNoteLines.isPlainGasName(gas)) {
+        notes.add('${DivingLogNoteLines.gasPrefix}$gas');
       }
     }
     // After the computer settings, so a gauge-mode dive stays gauge.
