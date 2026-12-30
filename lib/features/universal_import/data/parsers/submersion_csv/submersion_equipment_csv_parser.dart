@@ -224,6 +224,8 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           'purchaseDate': _local(table.date(row, 'Purchase Date')),
           'purchasePrice': table.number(row, 'Purchase Price'),
           'purchaseCurrency': table.text(row, 'Purchase Currency'),
+          'salePrice': table.number(row, 'Sale Price'),
+          'saleCurrency': table.text(row, 'Sale Currency'),
           'lastServiceDate': _local(lastService),
           'serviceIntervalDays': interval != null && interval > 0
               ? interval

@@ -8,6 +8,7 @@ import 'package:submersion/core/services/export/csv/codec/csv_text.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 
 /// Writes the equipment CSV. [write]'s `componentNames` maps an assembly's
 /// id to its parts' names in template order (issue #1487), and `tagNames`
@@ -70,10 +71,15 @@ class CsvEquipmentWriter {
         // Appended too. Beside Active rather than in its place: an older item
         // can be out of use while its status still reads Active.
         'Status',
+        // Appended too (issue #6254). The day and the buyer are in
+        // Attributes.
+        'Sale Price',
+        'Sale Currency',
       ],
     ];
 
-    for (final item in equipment) {
+    // Only Sold gear has a sale, whatever a sync left on another item.
+    for (final item in equipment.map(withSaleRules)) {
       rows.add([
         sanitizeCsvField(item.name),
         item.type.displayName,
@@ -125,6 +131,8 @@ class CsvEquipmentWriter {
             ? ''
             : sanitizeCsvField(item.purchaseCurrency),
         item.status.displayName,
+        item.salePrice?.toString() ?? '',
+        sanitizeCsvField(item.saleCurrency),
       ]);
     }
 

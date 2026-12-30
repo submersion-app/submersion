@@ -1268,6 +1268,9 @@ class UddfEntityImporter {
         purchaseCurrency:
             equipData['purchaseCurrency'] as String? ??
             _defaultPurchaseCurrency,
+        // Kept by the save only when the item is Sold (issue #6254).
+        salePrice: equipData['salePrice'] as double?,
+        saleCurrency: equipData['saleCurrency'] as String?,
         lastServiceDate: equipData['lastServiceDate'] as DateTime?,
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
         notes: equipData['notes'] as String? ?? '',
