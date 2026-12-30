@@ -222,12 +222,12 @@ void main() {
     });
   }
 
-  test('two albums in a row without an answer end the reads, whatever else '
-      'the server answers', () async {
+  test('three albums in a row without an answer end the reads, whatever '
+      'else the server answers', () async {
     final server = _Server(
-      albums: ['slow1', 'b', 'slow2', 'slow3', 'e'],
+      albums: ['s1', 's2', 'b', 's3', 's4', 's5', 'e'],
       answers: {
-        for (final id in ['slow1', 'slow2', 'slow3']) id: [504],
+        for (final id in ['s1', 's2', 's3', 's4', 's5']) id: [504],
       },
       userAnswer: 200,
     );
@@ -235,11 +235,45 @@ void main() {
     final summary = await scan(server);
 
     expect(server.albumReads, [
-      ...['slow1', 'slow1', 'b'],
-      ...['slow2', 'slow2', 'slow3', 'slow3'],
+      ...['s1', 's1', 's2', 's2', 'b'],
+      ...['s3', 's3', 's4', 's4', 's5', 's5'],
     ]);
-    expect(summary.albumsNotRead, 4);
+    expect(summary.albumsNotRead, 6);
     expect(summary.stoppedBy, isA<ImmichApiException>());
+  });
+
+  test('a server failing on everything ends the reads', () async {
+    // Up, but broken: its database is down.
+    final server = _Server(
+      albums: ['a', 'b', 'c'],
+      answers: {
+        'b': [500],
+      },
+      userAnswer: 500,
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, ['a', 'b']);
+    expect(summary.albumsNotRead, 2);
+    expect(summary.stoppedBy, isA<ImmichApiException>());
+  });
+
+  test('chosen albums that never answered fail the scan as unreachable, not '
+      'as a bad choice, on a server that is up', () async {
+    final server = _Server(
+      albums: const [],
+      answers: {
+        'gone': [400],
+        'slow': [_noAnswer],
+      },
+      userAnswer: 200,
+    );
+
+    await expectLater(
+      scan(server, albumIds: ['gone', 'slow']),
+      throwsA(unreachable()),
+    );
   });
 
   test('a key refused part way ends the reads, with no second try', () async {
@@ -288,6 +322,7 @@ void main() {
       answers: {
         'bad': [500],
       },
+      userAnswer: 200,
     );
 
     final summary = await scan(server);
@@ -417,6 +452,7 @@ void main() {
         answers: {
           'bad': [500],
         },
+        userAnswer: 200,
       );
 
       await service(server).poll(account: account, state: state);

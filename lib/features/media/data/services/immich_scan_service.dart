@@ -65,6 +65,10 @@ class ImmichScanService {
   /// reach is made once more, for a connection that only changed networks.
   final Duration albumRetryDelay;
 
+  /// How many albums in a row may go without an answer from a server that
+  /// answers otherwise, before a scan stops waiting for the next.
+  static const int maxUnanswered = 3;
+
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
   final DiveRepository _diveRepository;
   final DateTime Function() _now;
@@ -313,7 +317,7 @@ class ImmichScanService {
           );
         }
       },
-      serverAnswers: () => _answers(api),
+      serverWorks: () => _works(api),
       summary: summary,
       chosen: !readTimeline,
     );
@@ -326,37 +330,37 @@ class ImmichScanService {
   /// reads there: each album after it would only fail the same way (issue
   /// #6299).
   ///
-  /// An album without an answer says that of the server only when
-  /// [serverAnswers] is false too, or the album before it had none either:
-  /// one album's search can take longer than a request waits, and must not
-  /// hide every album after it.
+  /// One album's search can take longer than a request waits, or break on
+  /// that album alone, and must not hide every album after it. So a failure
+  /// is the server's only when [serverWorks] is false too, or when
+  /// [maxUnanswered] albums in a row had no answer.
   ///
   /// [chosen] albums are all such a scan reads: with none of them readable
   /// it found nothing for a reason the diver must hear, not "0 linked".
   Future<void> _readAlbums(
     List<String> albumIds, {
     required Future<void> Function(String albumId) read,
-    required Future<bool> Function() serverAnswers,
+    required Future<bool> Function() serverWorks,
     required ConnectorScanSummary summary,
     required bool chosen,
   }) async {
     final failures = <ImmichApiException>[];
     var albumsRead = 0;
-    var lastUnanswered = false;
+    var unanswered = 0;
     for (final albumId in albumIds) {
       try {
         await read(albumId);
         albumsRead++;
-        lastUnanswered = false;
+        unanswered = 0;
       } on ImmichApiException catch (e) {
         failures.add(e);
-        final unanswered = _outOfReach(e);
+        unanswered = _outOfReach(e) ? unanswered + 1 : 0;
         if (e.kind == ImmichErrorKind.keyRejected ||
-            unanswered && (lastUnanswered || !await serverAnswers())) {
+            unanswered == maxUnanswered ||
+            _serverFailed(e) && !await serverWorks()) {
           summary.stoppedBy = e;
           break;
         }
-        lastUnanswered = unanswered;
       }
     }
     if (failures.isEmpty) return;
@@ -371,8 +375,11 @@ class ImmichScanService {
       '${summary.stoppedBy == null ? '' : ', stopped early'}',
     );
     if (!chosen || albumsRead > 0) return;
-    // A refused key or a server out of reach says so itself.
-    if (summary.stoppedBy case final failure?) throw failure;
+    // A refused key or a server out of reach says so itself, and an album
+    // that had no answer is no bad choice.
+    final failure =
+        summary.stoppedBy ?? failures.where(_outOfReach).firstOrNull;
+    if (failure != null) throw failure;
     throw const ImmichAlbumsUnreadableException();
   }
 
@@ -410,14 +417,14 @@ class ImmichScanService {
     return request();
   }
 
-  /// Whether the server answers at all, a refusal included (a key without
-  /// `user.read`).
-  Future<bool> _answers(ImmichApiClient api) async {
+  /// Whether the server gives any working answer, a refusal included (a key
+  /// without `user.read`).
+  Future<bool> _works(ImmichApiClient api) async {
     try {
       await api.me();
       return true;
     } on ImmichApiException catch (e) {
-      return !_outOfReach(e);
+      return !_serverFailed(e);
     }
   }
 
@@ -426,6 +433,11 @@ class ImmichScanService {
   static bool _outOfReach(ImmichApiException e) =>
       e.kind == ImmichErrorKind.unreachable ||
       const {502, 503, 504}.contains(e.statusCode);
+
+  /// Whether [e] may be the server's failure, not the request's: out of
+  /// reach, or an error of its own (5xx).
+  static bool _serverFailed(ImmichApiException e) =>
+      _outOfReach(e) || (e.statusCode ?? 0) >= 500;
 
   static String _failureName(ImmichApiException e) => switch (e.statusCode) {
     final code? => '${e.kind.name} $code',
