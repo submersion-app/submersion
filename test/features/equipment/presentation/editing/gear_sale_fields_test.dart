@@ -164,6 +164,57 @@ void main() {
     });
   });
 
+  group('a price synced in while the card is open', () {
+    final purchasePrice = find.byKey(
+      const ValueKey('equipment-purchase-price'),
+    );
+    String textOf(WidgetTester tester, Finder field) =>
+        tester.widget<TextField>(field).controller!.text;
+
+    /// Moves the caret in every currency field, which picks nothing.
+    Future<void> touchCurrencies(WidgetTester tester) async {
+      for (final field
+          in find
+              .descendant(
+                of: find.byType(DropdownMenu<String>),
+                matching: find.byType(TextField),
+              )
+              .evaluate()
+              .toList()) {
+        final controller = (field.widget as TextField).controller!;
+        controller.selection = const TextSelection.collapsed(offset: 1);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows, and survives a touch of the currency', (tester) async {
+      final session = await pumpEditor(tester, sold);
+      session.rebase(
+        sold.copyWith(purchasePrice: 500, salePrice: 250, saleCurrency: 'EUR'),
+      );
+      await tester.pumpAndSettle();
+      expect(textOf(tester, purchasePrice), '500');
+      expect(textOf(tester, price), '250');
+
+      await touchCurrencies(tester);
+      expect(session.isDirty, isFalse);
+      expect(session.working.purchasePrice, 500);
+      expect(session.working.salePrice, 250);
+    });
+
+    testWidgets('leaves unreadable text for the diver to fix', (tester) async {
+      final session = await pumpEditor(tester, sold);
+      await tester.enterText(purchasePrice, '64x');
+      session.rebase(sold.copyWith(purchasePrice: 500));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, purchasePrice), '64x');
+      expect(gearDetailsValid(session), isFalse);
+
+      await touchCurrencies(tester);
+      expect(session.working.purchasePrice, 500);
+    });
+  });
+
   testWidgets('a negative sale price is refused', (tester) async {
     final session = await pumpEditor(tester, sold);
     await tester.enterText(price, '-50');

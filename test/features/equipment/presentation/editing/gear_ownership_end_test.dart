@@ -290,6 +290,24 @@ void main() {
         expect(session.working.ownershipEndDate, gone);
       });
 
+      test('clearing the day it sold keeps the day it was retired', () {
+        for (final after in [EquipmentStatus.retired, EquipmentStatus.lost]) {
+          final session = sitting(EquipmentStatus.retired, end: gone);
+          setGearStatus(session, EquipmentStatus.sold);
+          setGearOwnershipEnd(session, null);
+          setGearStatus(session, after);
+          expect(session.working.ownershipEndDate, gone, reason: after.name);
+        }
+      });
+
+      test('a date cleared before Sold stays cleared after it', () {
+        final session = sitting(EquipmentStatus.retired, end: gone);
+        setGearOwnershipEnd(session, null);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearStatus(session, EquipmentStatus.retired);
+        expect(session.working.ownershipEndDate, isNull);
+      });
+
       test('undated Retired gear stays undated through Sold', () {
         final session = sitting(EquipmentStatus.retired);
         setGearStatus(session, EquipmentStatus.sold);

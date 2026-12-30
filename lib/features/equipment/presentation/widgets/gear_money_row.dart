@@ -23,9 +23,10 @@ const _minCurrencyWidth = 132.0;
 /// last readable amount and is told to [onUnreadable], so a save can wait for
 /// it. A row built again opens on the last readable amount, and says so.
 ///
-/// The currency follows [value] when its owner changes it (a sale starts in
-/// what the item was bought in) until the diver picks one here, so what is
-/// shown is always what [onChanged] is told.
+/// Both follow [value] when its owner changes it, so what is shown is what
+/// [onChanged] is told: a price synced in while the row is open, and the
+/// currency (a sale starts in what the item was bought in) until the diver
+/// picks one here.
 class GearMoneyRow extends ConsumerStatefulWidget {
   const GearMoneyRow({
     super.key,
@@ -79,12 +80,8 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
     // left in it: a flag left by an earlier opening would block the Save
     // with no error to see.
     widget.onUnreadable(false);
-    // Seeded in the diver's decimal convention, read back the same way, so
-    // an untouched price is not misread (#1091).
-    final price = widget.value.price;
-    _price = TextEditingController(
-      text: price == null ? '' : formatDecimalForInput(price),
-    )..addListener(_priceTyped);
+    _price = TextEditingController(text: _priceText(widget.value.price))
+      ..addListener(_priceTyped);
     _currency = TextEditingController(text: widget.value.currency)
       ..addListener(_currencyTyped);
   }
@@ -92,20 +89,48 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   @override
   void didUpdateWidget(GearMoneyRow oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _followPrice(oldWidget.value.price);
+    _followCurrency(oldWidget.value.currency);
+  }
+
+  /// Takes a price the owner changed from [old]. Unreadable text stays for
+  /// the diver to fix.
+  void _followPrice(double? old) {
+    final price = widget.value.price;
+    if (price == old || price == _value.price) return;
+    _value = (price: price, currency: _value.currency);
+    if (_readPrice() is! NumberInvalid) {
+      _show(_price, _priceText(price), _priceTyped);
+    }
+  }
+
+  /// Takes a currency the owner changed from [old], until one is picked.
+  void _followCurrency(String old) {
     final currency = widget.value.currency;
-    if (_currencyPicked ||
-        currency == oldWidget.value.currency ||
-        currency == _value.currency) {
+    if (_currencyPicked || currency == old || currency == _value.currency) {
       return;
     }
     _value = (price: _value.price, currency: currency);
     _initialCurrency = currency;
-    // Shown, not typed: nothing to tell the owner of its own value.
-    _currency
-      ..removeListener(_currencyTyped)
-      ..text = currency
-      ..addListener(_currencyTyped);
+    _show(_currency, currency, _currencyTyped);
   }
+
+  /// Puts [text] in [field] without a word to its listener [typed]: it is
+  /// the owner's own value, not one the diver typed.
+  void _show(TextEditingController field, String text, VoidCallback typed) {
+    field
+      ..removeListener(typed)
+      ..text = text
+      ..addListener(typed);
+  }
+
+  /// Seeded in the diver's decimal convention, read back the same way, so
+  /// an untouched price is not misread (#1091).
+  static String _priceText(double? price) =>
+      price == null ? '' : formatDecimalForInput(price);
+
+  NumberRead _readPrice() =>
+      readNumber(_price.text, allowNegative: widget.allowNegative);
 
   @override
   void dispose() {
@@ -115,7 +140,7 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   }
 
   void _priceTyped() {
-    switch (readNumber(_price.text, allowNegative: widget.allowNegative)) {
+    switch (_readPrice()) {
       case NumberValue(:final value):
         widget.onUnreadable(false);
         _emit((price: value, currency: _value.currency));

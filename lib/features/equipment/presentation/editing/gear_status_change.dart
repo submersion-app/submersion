@@ -54,7 +54,6 @@ void setGearStatus(
     ..set(gearStatusField, status)
     ..set(gearKeptField, gearKeptField.read(session.stored));
   _fillPurchaseDate(session, status, now ?? DateTime.now());
-  final cleared = session.recall<bool>(_endClearedNote) ?? false;
   final current = session.valueOf(gearOwnershipEndField);
   if (endsOwnership(from)) session.remember(_endNote(from), current);
   if (status == EquipmentStatus.sold) {
@@ -66,6 +65,10 @@ void setGearStatus(
   final before = from == EquipmentStatus.sold
       ? session.recall<_Gone>(_beforeSoldNote)
       : null;
+  // With a date from before Sold, a clear since then was of the day it
+  // sold, and goes with that status.
+  if (before?.end != null) session.remember(_endClearedNote, null);
+  final cleared = session.recall<bool>(_endClearedNote) ?? false;
   final held = endsOwnership(status)
       ? session.recall<EquipmentAttribute>(_endNote(status))
       : null;
