@@ -197,7 +197,7 @@ void main() {
     testViewer('a photo only held in the dive\'s sitting opens on itself, '
         'read only, no unlock', (tester) async {
       await pumpCard(tester);
-      final events = await tester.runAsync(() => eventCount(db));
+      final events = await databaseCall(tester, () => eventCount(db));
 
       await openTile(tester, 'n1');
 
@@ -215,7 +215,7 @@ void main() {
       expect(find.text('Media info'), findsWidgets);
       expect(find.text('Check now'), findsNothing);
       expect(find.text('Copy now'), findsNothing);
-      expect(await tester.runAsync(() => eventCount(db)), events);
+      expect(await databaseCall(tester, () => eventCount(db)), events);
     });
 
     testViewer('a stored photo opened from the dive\'s sitting has a lock '
@@ -517,23 +517,24 @@ void main() {
     }
 
     Future<String?> storedPath(WidgetTester tester) async =>
-        (await tester.runAsync(
+        (await databaseCall(
+          tester,
           () => MediaRepository().getMediaById('p1'),
         ))!.localPath;
 
-    Future<List<String>> uploads(WidgetTester tester) async =>
-        (await tester.runAsync(
-          () async => [
-            for (final row
-                in await cacheDb
-                    .customSelect(
-                      "SELECT media_id FROM media_transfer_queue "
-                      "WHERE direction = 'upload'",
-                    )
-                    .get())
-              row.read<String>('media_id'),
-          ],
-        ))!;
+    Future<List<String>> uploads(WidgetTester tester) => databaseCall(
+      tester,
+      () async => [
+        for (final row
+            in await cacheDb
+                .customSelect(
+                  "SELECT media_id FROM media_transfer_queue "
+                  "WHERE direction = 'upload'",
+                )
+                .get())
+          row.read<String>('media_id'),
+      ],
+    );
 
     testViewer('Locate in a sitting: held, the viewer shows the new file, '
         'Save relinks in the same entry and then queues the upload', (
@@ -564,11 +565,15 @@ void main() {
 
       expect(photoController(tester).isUnlocked, isFalse);
       expect(await storedPath(tester), '/found/p1.jpg');
-      expect(await tester.runAsync(labels), ['record_edit:media:file']);
+      expect(await databaseCall(tester, labels), ['record_edit:media:file']);
       expect(await uploads(tester), ['p1']);
       // The viewer goes on drawing the file the photo now points at, once
       // the row's change has come through (its tick is debounced).
-      await tester.pump(const Duration(seconds: 1));
+      await settleViewerUntil(
+        tester,
+        () => drawn(tester).localPath == '/found/p1.jpg',
+        reason: 'the viewer draws the relinked file',
+      );
       await settleViewer(tester);
       expect(drawn(tester).localPath, '/found/p1.jpg');
     });
@@ -630,7 +635,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      final events = await tester.runAsync(() => eventCount(db));
+      final events = await databaseCall(tester, () => eventCount(db));
 
       await locate(tester);
       await tester.tap(find.text('Cancel'));
@@ -641,7 +646,7 @@ void main() {
       expect(photoController(tester).isUnlocked, isFalse);
       expect(drawn(tester).localPath, '/gone/p1.jpg');
       expect(await storedPath(tester), '/gone/p1.jpg');
-      expect(await tester.runAsync(() => eventCount(db)), events);
+      expect(await databaseCall(tester, () => eventCount(db)), events);
     });
   });
 }

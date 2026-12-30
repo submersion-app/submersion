@@ -46,7 +46,7 @@ void main() {
     photoController(tester).session!.set(photoPinField, 120);
     await settleViewer(tester);
 
-    await tester.runAsync(() async {
+    await databaseCall(tester, () async {
       await insertTestDive(
         id: 'd2',
         at: DateTime(2024, 1, 11, 9),
@@ -80,7 +80,7 @@ void main() {
     await settleViewer(tester);
     expect(find.byType(MediaSpeciesSheet), findsOneWidget);
 
-    await tester.runAsync(() => MediaRepository().deleteMedia('p2'));
+    await databaseCall(tester, () => MediaRepository().deleteMedia('p2'));
     await settleViewer(tester, rounds: 10);
 
     expect(find.byType(MediaSpeciesSheet), findsNothing);
@@ -104,7 +104,7 @@ void main() {
     );
     await settleViewer(tester);
 
-    await tester.runAsync(() => MediaRepository().deleteMedia('p2'));
+    await databaseCall(tester, () => MediaRepository().deleteMedia('p2'));
     await settleViewer(tester, rounds: 10);
 
     expect(find.text('A species page'), findsOneWidget);
@@ -141,7 +141,7 @@ void main() {
     await settleViewer(tester);
     await tapUnlock(tester);
 
-    await tester.runAsync(() => MediaRepository().deleteMedia('v1'));
+    await databaseCall(tester, () => MediaRepository().deleteMedia('v1'));
     await settleViewer(tester, rounds: 10);
 
     expect(

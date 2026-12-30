@@ -167,6 +167,7 @@ void main() {
     });
     await b.manager.setForeground(true);
     await manager.setForeground(true);
+    await nearbyUntil(() => finished.isNotEmpty, reason: 'a session finished');
     for (var i = 0; i < 6; i++) {
       await settleNearby();
     }

@@ -78,6 +78,29 @@ void main() {
     }
   }
 
+  /// Moves both clocks until [done] holds, then lets what startup still does
+  /// land, so a step too many shows as well.
+  ///
+  /// Each run of startup waits out a one-second splash on the fake clock
+  /// alongside the open, and leaving demo mode writes and deletes files on
+  /// the real one. How long the files take depends on the machine: a fixed
+  /// wait was over too soon in CI now and then (issue #6279).
+  Future<void> settleUntil(
+    WidgetTester tester,
+    bool Function() done, {
+    required String reason,
+  }) async {
+    const maxRounds = 1000;
+    for (var round = 0; round < maxRounds && !done(); round++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    if (!done()) fail('startup: not within $maxRounds rounds ($reason)');
+    await settleRealAsync(tester);
+  }
+
   Widget wrapper({
     required List<String> probed,
     required void Function() onInitializeStarted,
@@ -108,7 +131,7 @@ void main() {
     await tester.pumpWidget(
       wrapper(probed: probed, onInitializeStarted: () => started = true),
     );
-    await settleRealAsync(tester);
+    await settleUntil(tester, () => started, reason: 'startup goes on');
 
     expect(probed, [demoPath]);
     expect(started, isTrue);
@@ -156,14 +179,18 @@ void main() {
       await tester.pumpWidget(
         wrapper(probed: probed, onInitializeStarted: () => started = true),
       );
-      await settleRealAsync(tester);
+      await settleUntil(
+        tester,
+        () => find.byType(LockScreenView).evaluate().isNotEmpty,
+        reason: 'the lock prompts',
+      );
 
       expect(find.byType(LockScreenView), findsOneWidget);
       expect(started, isFalse);
 
       await tester.enterText(find.byType(TextField), 'hunter2');
       await tester.tap(find.text('Unlock'));
-      await settleRealAsync(tester);
+      await settleUntil(tester, () => started, reason: 'startup goes on');
 
       expect(started, isTrue);
       expect(probed, [demoPath]);
@@ -179,29 +206,6 @@ void main() {
       storedSchemaVersion: AppDatabase.currentSchemaVersion + 1,
       supportedSchemaVersion: AppDatabase.currentSchemaVersion,
     );
-
-    /// Moves both clocks until [done] holds, then lets what startup still does
-    /// land, so a step too many shows as well.
-    ///
-    /// Each run of startup waits out a one-second splash on the fake clock
-    /// alongside the open, and leaving demo mode writes and deletes files on
-    /// the real one. How long the files take depends on the machine: a fixed
-    /// wait was over too soon in CI now and then (issue #6279).
-    Future<void> settleUntil(
-      WidgetTester tester,
-      bool Function() done, {
-      required String reason,
-    }) async {
-      const maxRounds = 1000;
-      for (var round = 0; round < maxRounds && !done(); round++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      if (!done()) fail('startup: not within $maxRounds rounds ($reason)');
-      await settleRealAsync(tester);
-    }
 
     Future<void> settleToOwnLogbook(WidgetTester tester, List<String> probed) =>
         settleUntil(

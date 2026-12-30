@@ -100,13 +100,34 @@ Future<void> settleNearby() async {
 ///
 /// Fails the test if [condition] is still false after about ten seconds.
 Future<void> nearbyUntil(
-  bool Function() condition, {
+  FutureOr<bool> Function() condition, {
   required String reason,
 }) async {
-  for (var i = 0; i < 1000 && !condition(); i++) {
+  for (var i = 0; i < 1000; i++) {
+    if (await condition()) return;
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
-  if (!condition()) fail('nearbyUntil: not met within 10 s ($reason)');
+  fail('nearbyUntil: not met within 10 s ($reason)');
+}
+
+/// Waits until [a] and [b] have synced with each other [sessions] times and
+/// the last session ran to its end on both. A session records its ack
+/// partway and leaves the running ones before it stamps the row, and a Sync
+/// now before the end gets that session instead of a new one.
+Future<void> nearbySynced(
+  NearbyTestDevice a,
+  NearbyTestDevice b, {
+  int sessions = 1,
+}) {
+  Future<bool> over(NearbyTestDevice device, String peer) async =>
+      device.engine.recordedAcks.where((r) => r.peer == peer).length >=
+          sessions &&
+      device.manager.state != NearbyLinkState.syncing &&
+      (await device.peers.get(peer))?.lastSyncedAt != null;
+  return nearbyUntil(
+    () async => await over(a, b.id) && await over(b, a.id),
+    reason: '${a.id} and ${b.id} synced $sessions time(s)',
+  );
 }
 
 /// Joins device [id] to [hub] with its own in-memory database and temp

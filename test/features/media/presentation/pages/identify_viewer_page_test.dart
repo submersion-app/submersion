@@ -151,7 +151,7 @@ void main() {
     await settleViewer(tester);
     expect(find.text('Kept in your library'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(session.dispose);
+    await databaseCall(tester, session.dispose);
   });
 
   testViewer('a kept file can no longer be tagged here', (tester) async {
@@ -168,7 +168,7 @@ void main() {
     expect(find.text('Kept in your library'), findsOneWidget);
     expect(find.byTooltip('Species'), findsNothing);
     await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(session.dispose);
+    await databaseCall(tester, session.dispose);
   });
 
   testViewer('one file asks no this-or-all question', (tester) async {

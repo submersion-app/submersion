@@ -121,7 +121,7 @@ void main() {
         .selected;
     expect(annSelected(), isTrue);
 
-    await tester.runAsync(() => MediaRepository().deleteMedia('p1'));
+    await databaseCall(tester, () => MediaRepository().deleteMedia('p1'));
     await settleViewer(tester, rounds: 10);
 
     expect(annSelected(), isTrue);
@@ -152,7 +152,8 @@ void main() {
     expect(photoController(tester).isDirty, isTrue);
 
     // Another device untags it too.
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => MediaSpeciesRepository().removeTag(
         mediaId: 'p2',
         speciesId: 'sp_turtle',
@@ -182,7 +183,7 @@ void main() {
     );
     await settleViewer(tester);
 
-    await tester.runAsync(() => MediaRepository().deleteMedia('p2'));
+    await databaseCall(tester, () => MediaRepository().deleteMedia('p2'));
     await settleViewer(tester, rounds: 10);
     expect(
       find.text('This photo was removed. Your changes were not saved.'),
