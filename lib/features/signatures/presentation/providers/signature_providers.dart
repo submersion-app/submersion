@@ -22,3 +22,10 @@ final buddySignaturesForDiveProvider =
       final service = ref.watch(signatureStorageServiceProvider);
       return service.getBuddySignaturesForDive(diveId);
     });
+
+/// The diver's own signatures on a dive (issue #6303), newest first.
+final selfSignaturesForDiveProvider =
+    FutureProvider.family<List<Signature>, String>((ref, diveId) async {
+      final service = ref.watch(signatureStorageServiceProvider);
+      return service.getSelfSignaturesForDive(diveId);
+    });

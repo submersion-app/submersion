@@ -704,7 +704,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'platform_asset_id': 'Gallery photo fields - for underwater photography feature',
     'remote_store_id': 'The store the three remote_*_uploaded_at stamps refer to',
     'retain_in_library': 'Media section Phase 1: kept-in-library marker',
-    'signature_type': 'Signature type - distinguishes instructor vs buddy signatures',
+    'signature_type': 'Signature type - \'instructor\', \'buddy\', or \'self\' for the diver\'s own',
     'signer_id': 'Signature fields - used when fileType=\'instructor_signature\'',
     'site_category': 'Site attachment category key, one of SiteAttachmentCategory\'s storage keys',
     'site_id': 'Pre-v433 owner column',
