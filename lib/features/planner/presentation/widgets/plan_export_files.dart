@@ -60,6 +60,11 @@ PlanExportFile planFileExport(WidgetRef ref) {
   );
 }
 
+// The editor labels include a minute suffix, but imported cycles can
+// use seconds. Each PDF value carries its own unit.
+String _airBreakLabel(String label) =>
+    label.replaceFirst(RegExp(r'\s*[（(][^）)]*[）)]$'), '');
+
 /// The slate's headings in the active locale. Read before the destination
 /// sheet opens, since the export builds after it closes and must not reach
 /// back into a context across that gap.
@@ -92,8 +97,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     'buddyFactor': l10n.diveLab_sheet_buddyFactor,
     'turnPressureRule': l10n.plannerCanvas_contingency_turnRule,
     'airBreaks': l10n.divePlanner_label_airBreaks,
-    'airBreakO2': l10n.divePlanner_label_airBreaksOnO2,
-    'airBreakBreak': l10n.divePlanner_label_airBreaksBreak,
+    'airBreakO2': _airBreakLabel(l10n.divePlanner_label_airBreaksOnO2),
+    'airBreakBreak': _airBreakLabel(l10n.divePlanner_label_airBreaksBreak),
     'gasModel': l10n.settings_units_gasModel,
     'cnsWarning': l10n.settings_conflict_field_cnsWarningThreshold,
     'o2Narcotic': l10n.divePlanner_gasOptions_o2Narcotic,
@@ -265,9 +270,11 @@ List<PlanSlateSetting> planSlateSettings(
   UnitFormatter units,
   PlanSlateLabels labels,
 ) {
-  String minutes(int seconds) => '${(seconds / 60).round()} min';
   String setting(String key, String fallback) =>
       labels.settingLabels[key] ?? fallback;
+  String airBreakDuration(int seconds) => seconds % 60 == 0
+      ? "${seconds ~/ 60} ${setting('minutes', 'min')}"
+      : "$seconds ${setting('seconds', 's')}";
   String loopFlow(double rate) =>
       units.formatRmv(rate, decimals: units.loopFlowDecimals);
   final hypercapniaSeconds = config.hypercapniaSecondsFor(plan) ?? 0;
@@ -377,9 +384,9 @@ List<PlanSlateSetting> planSlateSettings(
       setting('airBreaks', 'Air breaks'),
       airBreaks == null
           ? setting('off', 'Off')
-          : '${minutes(airBreaks.o2Seconds)} '
+          : '${airBreakDuration(airBreaks.o2Seconds)} '
                 '${setting('airBreakO2', 'O2')} / '
-                '${minutes(airBreaks.breakSeconds)} '
+                '${airBreakDuration(airBreaks.breakSeconds)} '
                 '${setting('airBreakBreak', 'break')}',
     ),
     PlanSlateSetting(

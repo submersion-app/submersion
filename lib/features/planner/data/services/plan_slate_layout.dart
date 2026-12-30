@@ -15,11 +15,6 @@ List<DeviationOutcome> slateDeviations(
     const equal = DeepCollectionEquality();
     // Background plan snapshots omit display metadata. It cannot change a
     // scenario, unlike the cylinder selection, segment IDs or solver inputs.
-    final scenario = d.plan.copyWith(
-      name: p.name,
-      createdAt: p.createdAt,
-      updatedAt: p.updatedAt,
-    );
     List<Object?> signature(PlanOutcome value) => [
       value.schedule,
       value.tankUsages,
@@ -36,7 +31,7 @@ List<DeviationOutcome> slateDeviations(
       value.setpointChanges,
       value.authoredDecoSeconds,
     ];
-    return scenario == p &&
+    return calculationPlan(d.plan) == calculationPlan(p) &&
         o.isDiveable == other.isDiveable &&
         equal.equals(signature(o), signature(other));
   }

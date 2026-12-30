@@ -1459,6 +1459,40 @@ void main() {
     final base = const PlanEngine().compute(plan);
     DeviationOutcome variant(String key, PlanOutcome outcome) =>
         DeviationOutcome(key: key, plan: plan, outcome: outcome);
+    final marked = plan.copyWith(notes: 'Survey');
+    final annotated = plan.copyWith(
+      annotations: const [
+        PlanAnnotation(
+          id: 'a',
+          runtimeSeconds: 60,
+          depthMeters: 10,
+          tag: 'Entry',
+          icon: PlanAnnotationIcon.junction,
+        ),
+      ],
+    );
+    for (final displayed in [marked, annotated]) {
+      expect(
+        slateDeviations(
+          displayed,
+          base,
+          [
+            variant('deeper', base),
+            variant('longer', base),
+            variant('both', base),
+          ],
+          0,
+          0,
+        ),
+        isEmpty,
+      );
+      final distinct = DeviationOutcome(
+        key: 'deeper',
+        plan: displayed.copyWith(salinityPpt: 37),
+        outcome: base,
+      );
+      expect(slateDeviations(plan, base, [distinct], 0, 0), [distinct]);
+    }
     final same = variant('deeper', base);
     final invalid = variant(
       'deeper',

@@ -7,6 +7,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
@@ -215,6 +217,57 @@ void main() {
 
   for (final format in ['Graphic', 'Printable']) {
     testWidgets(
+      '$format preserves imported air breaks and omits zero deltas with notes',
+      (tester) async {
+        tester.view.physicalSize = const Size(1400, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(harness());
+        await tester.pumpAndSettle();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(PlanCanvasPage)),
+        );
+        final imported = subplanFromJson(
+          planToSubplanJson(
+            ordinaryOcPlan().copyWith(
+              airBreaks: const AirBreakPolicy(o2Seconds: 90, breakSeconds: 30),
+              airBreaksExplicitlyOff: false,
+            ),
+          ),
+        );
+        loadPlan(
+          container,
+          imported.copyWith(
+            deviationDepthDelta: 0,
+            deviationTimeMinutes: 0,
+            notes: 'Survey',
+            annotations: const [
+              PlanAnnotation(
+                id: 'n',
+                runtimeSeconds: 600,
+                depthMeters: 40,
+                tag: 'Junction',
+                icon: PlanAnnotationIcon.junction,
+                description: 'Jump left',
+              ),
+            ],
+          ),
+        );
+        container.read(contingenciesExpandedProvider.notifier).state = true;
+        await tester.pumpAndSettle();
+        await exportFromOverflow(tester, 'Export slate (PDF)', format: format);
+        final bytes = File(
+          sharePlatform.calls.single.files!.single.path,
+        ).readAsBytesSync();
+        final text = pdfVisibleText(bytes);
+        expect(text, contains('90 s On O2 / 30 s Break'));
+        expect(text, contains('Junction: Jump left'));
+        expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(1));
+        expect(pdfPageCount(bytes), 1);
+      },
+    );
+
+    testWidgets(
       '$format OC share includes gas readings in all three contingencies',
       (tester) async {
         tester.view.physicalSize = const Size(1400, 1000);
@@ -380,6 +433,13 @@ void main() {
     await tester.pumpAndSettle();
     await exportFromOverflow(tester, 'Export slate (PDF)');
     expect(sharePlatform.calls, hasLength(1));
+
+    expect(
+      pdfVisibleText(
+        File(sharePlatform.calls.single.files!.single.path).readAsBytesSync(),
+      ),
+      contains('10 min On O2 / 5 min Break'),
+    );
 
     sharePlatform.calls.clear();
     loadPlan(container, ordinaryOcPlan().copyWith(mode: domain.PlanMode.scr));
