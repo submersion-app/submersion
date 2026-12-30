@@ -6,15 +6,16 @@ import importlib.util
 import io
 import os
 import re
+import runpy
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
-_spec = importlib.util.spec_from_file_location(
-    "merge_only_push", os.path.join(_HERE, "merge_only_push.py")
-)
+_SCRIPT = os.path.join(_HERE, "merge_only_push.py")
+_spec = importlib.util.spec_from_file_location("merge_only_push", _SCRIPT)
 mop = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mop)
 
@@ -282,6 +283,51 @@ class PassedRunTest(unittest.TestCase):
         self.assertIn(f"head_sha={self.SHA}", api.paths[0])
 
 
+class RunGitTest(unittest.TestCase):
+    def test_returns_the_result_without_raising(self):
+        self.assertEqual(mop.run_git("--version").returncode, 0)
+        failed = mop.run_git("no-such-git-command")
+        self.assertNotEqual(failed.returncode, 0)
+
+
+class ApiGetTest(unittest.TestCase):
+    """api_get builds the request; urlopen is stubbed, nothing leaves the host."""
+
+    def call(self, env):
+        seen = {}
+
+        def fake_urlopen(request, timeout):
+            seen["request"] = request
+            seen["timeout"] = timeout
+            return io.BytesIO(b'{"ok": true}')
+
+        with mock.patch.object(mop.urllib.request, "urlopen", fake_urlopen):
+            body = mop.api_get("/repos/o/r/actions/runs/1/jobs", env)
+        return body, seen["request"], seen["timeout"]
+
+    def test_sends_the_token_and_decodes_the_body(self):
+        body, request, timeout = self.call({"GH_TOKEN": "t0k"})
+        self.assertEqual(body, {"ok": True})
+        self.assertEqual(
+            request.full_url, "https://api.github.com/repos/o/r/actions/runs/1/jobs"
+        )
+        self.assertEqual(request.get_header("Authorization"), "Bearer t0k")
+        self.assertEqual(request.get_header("Accept"), "application/vnd.github+json")
+        self.assertGreater(timeout, 0)
+
+    def test_falls_back_to_github_token_and_honors_the_api_url(self):
+        env = {"GITHUB_TOKEN": "gh", "GITHUB_API_URL": "https://ghe.example/api/v3"}
+        _, request, _ = self.call(env)
+        self.assertEqual(
+            request.full_url, "https://ghe.example/api/v3/repos/o/r/actions/runs/1/jobs"
+        )
+        self.assertEqual(request.get_header("Authorization"), "Bearer gh")
+
+    def test_sends_no_authorization_without_a_token(self):
+        _, request, _ = self.call({})
+        self.assertIsNone(request.get_header("Authorization"))
+
+
 class ListJobsTest(unittest.TestCase):
     def test_reads_every_page(self):
         pages = {
@@ -401,6 +447,22 @@ class MainTest(RepoTestCase):
         with contextlib.redirect_stdout(stdout):
             code = mop.main(self.env(GITHUB_OUTPUT=""), FakeApi(), self.repo.git)
         self.assertEqual(code, 0)
+
+
+class EntryPointTest(unittest.TestCase):
+    def test_running_the_file_reads_the_process_environment_and_exits_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = os.path.join(tmp, "output")
+            # patch.dict puts the environment back, HEAD_SHA included. With no
+            # head commit the script answers before it touches git or the API.
+            env = {"HEAD_SHA": "", "GITHUB_OUTPUT": output}
+            stdout = io.StringIO()
+            with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(stdout):
+                with self.assertRaises(SystemExit) as exited:
+                    runpy.run_path(_SCRIPT, run_name="__main__")
+            self.assertEqual(exited.exception.code, 0)
+            with open(output, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "merge_only=false\n")
 
 
 class WorkflowWiringTest(unittest.TestCase):
