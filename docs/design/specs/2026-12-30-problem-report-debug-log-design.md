@@ -93,8 +93,8 @@ report goes without one.
 
 ### Masking
 
-Applies to this copy only. The log on the device, the viewer, and Copy, Share and
-Save stay as they are, because the diver chooses where those go. (Call)
+The rules apply to this copy only. The viewer and its Copy, Share and Save do not
+use them, because the diver chooses where those go. (Call)
 
 The first line of an entry is masked in its message; time, category and level
 stay. The rules, in order:
@@ -136,7 +136,7 @@ them today, partly as errors that are kept without debug mode. (Call)
 
 - Log calls that write the diver's own words write the record's ID instead, or
   nothing. About 220 of the app's 2,800 calls write a name, a path or a text and
-  are checked; most are technical names and stay. Copy, Share and Save profit as
+  are checked; technical names stay. Copy, Share and Save profit as
   well. A test keeps such calls from coming back.
 - The log file survives an update, so lines from older versions are recognised by
   the wording of the calls that changed. Nothing is cut off by version: a reporter
