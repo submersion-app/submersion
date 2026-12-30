@@ -46623,6 +46623,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر الكمبيوتر الذي تعرض هذه الغطسات بياناته أولاً. تبقى الملاحظات والتقييم والقيم الأخرى التي أدخلتها كما هي.';
 
   @override
+  String get diveLog_primarySource_olderEdits =>
+      'قد يتم استبدال درجة التحفظ ووقت القاع اللذين غيّرتهما في إصدار أقدم من التطبيق.';
+
+  @override
   String diveLog_primarySource_switched(int count) {
     return 'سيتم تبديلها: $count';
   }

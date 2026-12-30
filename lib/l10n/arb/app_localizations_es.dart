@@ -45911,6 +45911,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige el ordenador cuyos datos muestran primero estas inmersiones. Las notas, la valoración y otros valores que introdujiste no cambian.';
 
   @override
+  String get diveLog_primarySource_olderEdits =>
+      'El conservadurismo y el tiempo de fondo que cambiaste en una versión anterior de la app pueden reemplazarse.';
+
+  @override
   String diveLog_primarySource_switched(int count) {
     return 'Se cambiarán: $count';
   }

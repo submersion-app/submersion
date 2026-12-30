@@ -45999,6 +45999,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez l\'ordinateur dont ces plongées affichent d\'abord les données. Les notes, l\'évaluation et les autres valeurs que vous avez saisies ne changent pas.';
 
   @override
+  String get diveLog_primarySource_olderEdits =>
+      'Le conservatisme et le temps au fond que vous avez modifiés dans une ancienne version de l\'app peuvent être remplacés.';
+
+  @override
   String diveLog_primarySource_switched(int count) {
     return 'Seront modifiées : $count';
   }

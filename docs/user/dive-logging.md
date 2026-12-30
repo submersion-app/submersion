@@ -658,7 +658,7 @@ mode, then tap dives to select them (or choose a whole date range with
 | **Delete** | Removes the selected dives, with an **Undo** option for a few seconds. |
 | **Export Selected** | Saves them as a **PDF Logbook**, **CSV** spreadsheet, or **UDDF** (Universal Dive Data Format) file. See [Import / Export](import-export.md). |
 | **Edit Selected** | Opens one page for all of them at once, titled **Edit N dives**. Each field has a switch: turn on the ones to change, and only those are written. Lists such as tags, gear and cylinders can be added to, removed from, or replaced; notes can be set or appended. **Save** asks you to confirm. |
-| **Set primary source** | Makes one computer's data the primary source of every selected dive that has some, for example after downloading dives you had imported from a file. A dialog shows how many dives each computer would switch and how many are skipped, and **Undo** puts them back. Notes, rating and values you typed over stay as they are. |
+| **Set primary source** | Makes one computer's data the primary source of every selected dive that has some, for example after downloading dives you had imported from a file. A dialog shows how many dives each computer would switch and how many are skipped, and **Undo** puts them back. Notes, rating and values you typed over stay as they are; only a conservatism or bottom time you changed in an older version of the app may be replaced. |
 | **Combine** | Merges dives that are really one dive recorded by different computers. See [Dive Computers](dive-computer.md). |
 
 ### Customising the table columns

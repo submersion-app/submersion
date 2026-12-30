@@ -43845,6 +43845,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。';
 
   @override
+  String get diveLog_primarySource_olderEdits =>
+      '以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。';
+
+  @override
   String diveLog_primarySource_switched(int count) {
     return '切り替え対象: $count';
   }

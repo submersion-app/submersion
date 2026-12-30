@@ -12604,6 +12604,7 @@
   "reparseBatch_noneWithRawData": "Ninguna de las inmersiones seleccionadas tiene datos sin procesar almacenados para reanalizar.",
   "diveLog_selection_tooltip_setPrimarySource": "Establecer fuente principal",
   "diveLog_primarySource_body": "Elige el ordenador cuyos datos muestran primero estas inmersiones. Las notas, la valoración y otros valores que introdujiste no cambian.",
+  "diveLog_primarySource_olderEdits": "El conservadurismo y el tiempo de fondo que cambiaste en una versión anterior de la app pueden reemplazarse.",
   "diveLog_primarySource_switched": "Se cambiarán: {count}",
   "diveLog_primarySource_skippedAlready": "Omitidas, ya es la principal: {count}",
   "diveLog_primarySource_skippedNoData": "Omitidas, sin datos de él: {count}",

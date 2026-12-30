@@ -12604,6 +12604,7 @@
   "reparseBatch_noneWithRawData": "Nessuna delle immersioni selezionate ha dati grezzi salvati da rianalizzare.",
   "diveLog_selection_tooltip_setPrimarySource": "Imposta fonte principale",
   "diveLog_primarySource_body": "Scegli il computer di cui queste immersioni mostrano prima i dati. Note, valutazione e altri valori inseriti da te restano invariati.",
+  "diveLog_primarySource_olderEdits": "Il conservatorismo e il tempo di fondo modificati in una versione precedente dell'app possono essere sostituiti.",
   "diveLog_primarySource_switched": "Verranno cambiate: {count}",
   "diveLog_primarySource_skippedAlready": "Saltate, già principale: {count}",
   "diveLog_primarySource_skippedNoData": "Saltate, nessun dato da questo computer: {count}",

@@ -23,16 +23,14 @@ class _FailingRepository extends Fake implements DiveRepository {
   ) => _inner.getDataSourcesForDives(diveIds);
 
   @override
-  Future<void> setPrimaryDataSource({
+  Future<bool> setPrimaryDataSourceKeepingHandSet({
     required String diveId,
     required String computerReadingId,
-    bool keepHandSet = false,
   }) => diveId == failingDive
       ? Future.error(StateError('broken'))
-      : _inner.setPrimaryDataSource(
+      : _inner.setPrimaryDataSourceKeepingHandSet(
           diveId: diveId,
           computerReadingId: computerReadingId,
-          keepHandSet: keepHandSet,
         );
 }
 
@@ -238,6 +236,49 @@ void main() {
     expect(result.failed, 1);
     expect((await dive('d1')).maxDepth, 20);
     expect((await dive('d2')).maxDepth, 30);
+  });
+
+  test('a source gone since the choice counts as not switched', () async {
+    await addDive('d1');
+    await addDive('d2');
+    final service = BulkPrimarySourceService(DiveRepository());
+    final switches = (await dcChoice(service, {'d1', 'd2'})).switches;
+    await (db.delete(
+      db.diveDataSources,
+    )..where((t) => t.id.equals('d1-dc'))).go();
+
+    final result = await service.apply(switches);
+
+    expect(result.switched, ['d2']);
+    expect(result.failed, 1);
+  });
+
+  test("a combined dive's whole-dive figures are not taken for the diver's "
+      'corrections', () async {
+    await addDive('d1');
+    // The file recorded a second, deeper segment; the dive shows both.
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion.insert(
+            id: 'd1-file-2',
+            diveId: 'd1',
+            computerId: const Value('file'),
+            isPrimary: const Value(false),
+            maxDepth: const Value(26),
+            entryTime: Value(
+              DateTime.fromMillisecondsSinceEpoch(start + 3600 * 1000),
+            ),
+            importedAt: DateTime.utc(2026, 1, 3),
+            createdAt: DateTime.utc(2026, 1, 3),
+          ),
+        );
+    await db.customStatement('UPDATE dives SET max_depth = 26');
+    final service = BulkPrimarySourceService(DiveRepository());
+
+    await service.apply((await dcChoice(service, {'d1'})).switches);
+
+    expect((await dive('d1')).maxDepth, 30);
   });
 
   test('nothing switched leaves nothing to undo', () async {

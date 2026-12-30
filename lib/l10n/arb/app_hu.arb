@@ -12604,6 +12604,7 @@
   "reparseBatch_noneWithRawData": "A kijelölt merülések egyikéhez sincs újraelemezhető nyers adat.",
   "diveLog_selection_tooltip_setPrimarySource": "Elsődleges forrás beállítása",
   "diveLog_primarySource_body": "Válaszd ki a számítógépet, amelynek adatait ezek a merülések elsőként mutatják. A jegyzetek, az értékelés és a többi általad megadott érték változatlan marad.",
+  "diveLog_primarySource_olderEdits": "Az alkalmazás egy régebbi verziójában módosított konzervativizmus és fenékidő felülíródhat.",
   "diveLog_primarySource_switched": "Átállítandó: {count}",
   "diveLog_primarySource_skippedAlready": "Kihagyva, már elsődleges: {count}",
   "diveLog_primarySource_skippedNoData": "Kihagyva, nincs róla adat: {count}",

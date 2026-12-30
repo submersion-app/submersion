@@ -45143,6 +45143,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.';
 
   @override
+  String get diveLog_primarySource_olderEdits =>
+      'Conservatism and bottom time you changed in an older version of the app may be replaced.';
+
+  @override
   String diveLog_primarySource_switched(int count) {
     return 'Will be switched: $count';
   }

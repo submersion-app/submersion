@@ -44793,7 +44793,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_primarySource_body =>
-      'בחרו את המחשב שנתוניו יוצגו ראשונים בצלילות אלה. הערות, דירוג וערכים אחרים שהזנתם יישארו כפי שהם.';
+      'בחר את המחשב שנתוניו יוצגו ראשונים בצלילות אלה. הערות, דירוג וערכים אחרים שהזנת יישארו כפי שהם.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'ייתכן שהשמרנות וזמן התחתית ששינית בגרסה ישנה יותר של האפליקציה יוחלפו.';
 
   @override
   String diveLog_primarySource_switched(int count) {

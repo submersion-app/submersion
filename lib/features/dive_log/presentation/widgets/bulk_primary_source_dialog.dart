@@ -71,7 +71,10 @@ class _BulkPrimarySourceDialogState extends State<BulkPrimarySourceDialog> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Spacing.s24),
-            child: Text(l10n.diveLog_primarySource_body),
+            child: Text(
+              '${l10n.diveLog_primarySource_body}\n\n'
+              '${l10n.diveLog_primarySource_olderEdits}',
+            ),
           ),
           const SizedBox(height: Spacing.s8),
           RadioGroup<PrimarySourceChoice>(

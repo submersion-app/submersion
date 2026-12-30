@@ -2683,10 +2683,17 @@ class DiveRepository {
     )..where((t) => t.id.equals(diveId))).getSingle();
     final edited = (await _profileSeries.liveEditIds(diveId)).isNotEmpty;
     final shown = sources.where((s) => s.isPrimary).firstOrNull;
+    // A combined dive has one row per segment, and none of them reports what
+    // the whole dive shows: held against one, its own figures would all look
+    // corrected.
+    final strandOf = dataSourceStrandKeysById(sources);
+    final segments = sources.where(
+      (s) => strandOf[s.id] == strandOf[shown?.id],
+    );
     return (written) => keepHandSetFields(
       written,
       stored,
-      source: shown,
+      source: segments.length > 1 ? null : shown,
       depthsFromEdit: edited,
     ).companion;
   }
@@ -11080,17 +11087,27 @@ class DiveRepository {
   ///
   /// Updates both [DiveDataSources] `isPrimary` flags and the parent [Dives]
   /// record. Also swaps `isPrimary` on the associated profile series.
-  ///
-  /// With [keepHandSet] the values the diver set by hand (issue #4909) stay
-  /// as they are, for a switch of many dives at once, where nobody looks at
-  /// each one (issue #6318). Otherwise the new primary's values replace them.
   Future<void> setPrimaryDataSource({
     required String diveId,
     required String computerReadingId,
-    bool keepHandSet = false,
+  }) => _switchPrimaryDataSource(diveId, computerReadingId, keepHandSet: false);
+
+  /// [setPrimaryDataSource] for a switch of many dives at once, where nobody
+  /// looks at each one (issue #6318): the values the diver set by hand (issue
+  /// #4909) stay as they are. Returns whether the dive was switched, false
+  /// when it no longer has the source.
+  Future<bool> setPrimaryDataSourceKeepingHandSet({
+    required String diveId,
+    required String computerReadingId,
+  }) => _switchPrimaryDataSource(diveId, computerReadingId, keepHandSet: true);
+
+  Future<bool> _switchPrimaryDataSource(
+    String diveId,
+    String computerReadingId, {
+    required bool keepHandSet,
   }) async {
     try {
-      await _db.transaction(() async {
+      final switched = await _db.transaction(() async {
         // Load the reading that is being promoted, without its raw download
         // (issue #4253): the switch reads only its scalars.
         final sources = await _sourceRowsInShownOrder(diveId);
@@ -11098,7 +11115,7 @@ class DiveRepository {
             .where((row) => row.id == computerReadingId)
             .firstOrNull;
 
-        if (newPrimary == null) return;
+        if (newPrimary == null) return false;
 
         final now = DateTime.now().millisecondsSinceEpoch;
         final keep = keepHandSet ? await _keepHandSetOf(diveId, sources) : null;
@@ -11141,8 +11158,10 @@ class DiveRepository {
         if (editDepths != null) {
           await _writeDepthSummary(diveId, editDepths, now: now, keep: keep);
         }
+        return true;
       });
-      SyncEventBus.notifyLocalChange();
+      if (switched) SyncEventBus.notifyLocalChange();
+      return switched;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to set primary computer $computerReadingId for dive $diveId',

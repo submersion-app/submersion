@@ -418,6 +418,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveEditedProfileWithKind',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setActiveProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setPrimaryDataSource',
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setPrimaryDataSourceKeepingHandSet',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:clearComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:clearComputersOfDiverForForeignDives',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:clearSource',

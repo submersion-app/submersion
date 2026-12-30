@@ -23,7 +23,8 @@ class PrimarySourceSwitchResult {
   /// The dives that were switched.
   final List<String> switched;
 
-  /// How many dives threw and were left as they were.
+  /// How many dives were left as they were: the switch threw, or the source
+  /// was gone by then.
   final int failed;
 }
 
@@ -65,12 +66,11 @@ class BulkPrimarySourceService {
         operationId = ChangeLogScope.currentOperationId;
         for (final (index, (:diveId, :sourceId)) in switches.indexed) {
           try {
-            await _dives.setPrimaryDataSource(
+            final done = await _dives.setPrimaryDataSourceKeepingHandSet(
               diveId: diveId,
               computerReadingId: sourceId,
-              keepHandSet: true,
             );
-            switched.add(diveId);
+            done ? switched.add(diveId) : failed++;
           } catch (error, stackTrace) {
             failed++;
             _log.warning(

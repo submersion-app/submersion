@@ -12604,6 +12604,7 @@
   "reparseBatch_noneWithRawData": "Nenhum dos mergulhos selecionados tem dados brutos armazenados para reanalisar.",
   "diveLog_selection_tooltip_setPrimarySource": "Definir fonte principal",
   "diveLog_primarySource_body": "Escolha o computador cujos dados estes mergulhos mostram primeiro. Notas, avaliação e outros valores que você inseriu permanecem como estão.",
+  "diveLog_primarySource_olderEdits": "O conservadorismo e o tempo de fundo que você alterou em uma versão anterior do app podem ser substituídos.",
   "diveLog_primarySource_switched": "Serão alterados: {count}",
   "diveLog_primarySource_skippedAlready": "Ignorados, já é a principal: {count}",
   "diveLog_primarySource_skippedNoData": "Ignorados, sem dados dele: {count}",

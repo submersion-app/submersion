@@ -13270,6 +13270,7 @@
   "reparseBatch_noneWithRawData": "選択したダイブには、再解析できる生データが保存されていません。",
   "diveLog_selection_tooltip_setPrimarySource": "メインソースを設定",
   "diveLog_primarySource_body": "これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。",
+  "diveLog_primarySource_olderEdits": "以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。",
   "diveLog_primarySource_switched": "切り替え対象: {count}",
   "diveLog_primarySource_skippedAlready": "スキップ（すでにメイン）: {count}",
   "diveLog_primarySource_skippedNoData": "スキップ（データなし）: {count}",

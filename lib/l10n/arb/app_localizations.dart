@@ -71148,6 +71148,12 @@ abstract class AppLocalizations {
   /// **'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.'**
   String get diveLog_primarySource_body;
 
+  /// No description provided for @diveLog_primarySource_olderEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Conservatism and bottom time you changed in an older version of the app may be replaced.'**
+  String get diveLog_primarySource_olderEdits;
+
   /// No description provided for @diveLog_primarySource_switched.
   ///
   /// In en, this message translates to:

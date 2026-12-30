@@ -12767,6 +12767,7 @@
   "reparseBatch_noneWithRawData": "Keiner der ausgewählten Tauchgänge hat gespeicherte Rohdaten zum Neu-Auswerten.",
   "diveLog_selection_tooltip_setPrimarySource": "Primäre Quelle festlegen",
   "diveLog_primarySource_body": "Wähle den Computer, dessen Daten diese Tauchgänge zuerst zeigen. Notizen, Bewertung und andere von dir eingegebene Werte bleiben, wie sie sind.",
+  "diveLog_primarySource_olderEdits": "Konservatismus und Grundzeit, die du in einer älteren Version der App geändert hast, können ersetzt werden.",
   "diveLog_primarySource_switched": "Werden umgestellt: {count}",
   "diveLog_primarySource_skippedAlready": "Übersprungen, bereits primär: {count}",
   "diveLog_primarySource_skippedNoData": "Übersprungen, keine Daten davon: {count}",
