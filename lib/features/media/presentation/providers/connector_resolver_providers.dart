@@ -1,5 +1,6 @@
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/resolvers/connector_media_resolver.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
@@ -11,13 +12,27 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 /// resolve. Devices without an account or Immich key keep a declining
 /// resolver: display falls back to the media store, and the upload
 /// pipeline enqueues nothing it cannot materialize.
+///
+/// Everything the resolver reaches for is taken here, while the provider
+/// builds, and none of its closures touch `ref`. The resolver outlives the
+/// build: an upload or a tile goes on using the one it was handed after an
+/// account refresh has built another, and a ref from a finished build throws
+/// on every use, which read as a failed download (issue #6292).
 final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
   final lightroom = ref.watch(lightroomAccountProvider).value;
   final immichAccounts = ref.watch(immichAccountsProvider).value ?? const [];
+  final lightroomApi = lightroom == null
+      ? null
+      : ref.watch(lightroomApiClientProvider);
+  final immichAdapter = immichAccounts.isEmpty
+      ? null
+      : ref.watch(immichAccountAdapterProvider);
+  final isBrowser = ref.watch(deviceCapabilitiesProvider).isBrowser;
+  final attachState = ref.watch(mediaStoreAttachStateProvider);
+  final cachePrefs = mediaCachePrefsOrNull(ref);
   return ConnectorMediaResolver(
     lightroomAccountId: lightroom?.id,
-    apiClient: () async =>
-        lightroom == null ? null : ref.read(lightroomApiClientProvider),
+    apiClient: () async => lightroomApi,
     catalogId: () async => lightroom?.accountIdentifier,
     // The cache the store runtime would hand over, opened here: the runtime
     // is built over the registry, this resolver among it, so asking it is a
@@ -26,13 +41,10 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
     // on a device attached to a store, and never in a browser. A cache that
     // cannot open only costs the caching: the fetch goes ahead without it.
     cache: () async {
-      if (ref.read(deviceCapabilitiesProvider).isBrowser) return null;
+      if (isBrowser) return null;
       try {
-        final attached = await ref
-            .read(mediaStoreAttachStateProvider)
-            .attachedStoreId();
-        if (attached == null) return null;
-        return await openMediaCacheStore(mediaCachePrefsOrNull(ref));
+        if (await attachState.attachedStoreId() == null) return null;
+        return await openMediaCacheStore(cachePrefs);
       } on Object {
         return null;
       }
@@ -41,11 +53,37 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
     immichSignedInIds: ref.watch(immichSignedInIdsProvider).value ?? const {},
     immichClient: (accountId) async {
       for (final account in immichAccounts) {
-        if (account.id == accountId) {
-          return ref.read(immichAccountAdapterProvider).clientFor(account);
-        }
+        if (account.id == accountId) return immichAdapter?.clientFor(account);
       }
       return null;
     },
   );
 });
+
+/// How long [connectorAccountsLoaded] waits. The accounts come from this
+/// device's database and keychain, so a longer wait is a failing one.
+const Duration _accountsLoadLimit = Duration(seconds: 10);
+
+/// Waits for the accounts [connectorMediaResolverProvider] decides by, and
+/// says whether they loaded.
+///
+/// Until they have, its resolver knows no account and declines every
+/// connector row, which is no answer about the row: an upload worker built
+/// over it would call the row ineligible and finish it unsent (issue #6292).
+///
+/// Bounded, because the future of a provider that keeps failing (a keychain
+/// still locked) does not settle while it is being retried.
+Future<bool> connectorAccountsLoaded(Ref ref) async {
+  try {
+    await Future.wait([
+      ref.read(lightroomAccountProvider.future),
+      ref.read(immichSignedInIdsProvider.future),
+    ]).timeout(_accountsLoadLimit);
+    return true;
+  } on Object catch (e) {
+    LoggerService.forClass(
+      ConnectorMediaResolver,
+    ).warning('Connector accounts did not load: $e');
+    return false;
+  }
+}

@@ -198,9 +198,11 @@ class MediaStoreWorker {
           preflightBlocked = true;
           return;
         }
+        if (_disposed) return;
         // Claimed, not just selected: another worker draining this queue (a
-        // rebuild leaves the superseded one running) must not take the same
-        // row, from here through the gate to the end of its transfer.
+        // rebuild leaves the superseded one on its transfer) must not take
+        // the same row, from here through the gate to the end of its
+        // transfer.
         final entry = await _queue.claimNextPending(DateTime.now());
         if (entry == null) {
           drainedToEmpty = true;
@@ -224,6 +226,9 @@ class MediaStoreWorker {
               preflightBlocked = true;
               break;
             }
+            // Superseded while the gate was asked: the row goes back
+            // untouched, whatever the answer was.
+            if (_disposed) return;
             if (decision == WorkerGate.stopDraining) {
               _log.info('Drain stopped by gate (offline or suspended)');
               _hold(_offlineHold);
@@ -256,7 +261,13 @@ class MediaStoreWorker {
             await _pipeline.process(entry);
           });
         } finally {
-          if (!handedOff) _queue.release(entry.id);
+          if (!handedOff) {
+            // Announced when superseded: the replacement's drain passed over
+            // the row while it was claimed here, and armed nothing for it.
+            _disposed
+                ? _queue.releaseSettled(entry.id)
+                : _queue.release(entry.id);
+          }
         }
       }
     } finally {
@@ -510,8 +521,8 @@ class MediaStoreWorker {
     _wakeup?.cancel();
     _wakeup = null;
     _wakeupDelay = null;
-    // A rebuild disposes this worker without cancelling a drain it already
-    // started, so dispose can land while one is in flight and this runs
+    // A rebuild disposes this worker without cancelling the transfer it is
+    // on, so dispose can land while one is in flight and this runs
     // afterwards. Re-arming then would leave a superseded worker waking
     // itself forever behind the runtime that replaced it.
     if (_disposed) return;
@@ -577,11 +588,14 @@ class MediaStoreWorker {
   /// and blocks any further drain, including one a still-armed timer or a
   /// late caller would otherwise start.
   ///
-  /// Deliberately does not touch an in-flight drain: a rebuild does not
-  /// cancel one, and a half-cancelled transfer is worse than one that runs
-  /// to completion against a store it already opened. That drain's finally
-  /// still calls _armWakeup, which is why the flag - not just the cancel -
-  /// is what makes disposal stick.
+  /// A drain in flight finishes the transfer it is on and takes no other: a
+  /// half-cancelled transfer is worse than one that runs to completion
+  /// against a store it already opened, but the rows after it belong to the
+  /// replacement. This worker's pipeline still has the accounts it was built
+  /// with, and would call a photo of one added since ineligible and finish
+  /// it unsent (issue #6292). That drain's finally still calls _armWakeup,
+  /// which is why the flag - not just the cancel - is what makes disposal
+  /// stick.
   ///
   /// Clears the queue's hold if this worker recorded the current one: a
   /// disconnect builds no runtime in its place, and a hold left standing

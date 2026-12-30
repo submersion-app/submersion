@@ -73,10 +73,10 @@ class MediaTransferQueueRepository {
   /// [requeueStale] leaves it alone.
   ///
   /// Exclusive: two workers draining one queue at once (a runtime rebuild
-  /// leaves the superseded one running) never take the same row. The claim
-  /// is checked and taken synchronously once the query returns, so nothing
-  /// can run between the two; a row another caller claimed while this one
-  /// was reading is skipped by asking again.
+  /// leaves the superseded one to finish its transfer) never take the same
+  /// row. The claim is checked and taken synchronously once the query
+  /// returns, so nothing can run between the two; a row another caller
+  /// claimed while this one was reading is skipped by asking again.
   ///
   /// The read that found the row may be stale: another worker can claim,
   /// finish and release it while the query is in flight. So the row is read

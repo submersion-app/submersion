@@ -29,6 +29,8 @@ import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/resolvers/media_bytes_memory.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/connector_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_cache_purge.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -84,6 +86,12 @@ class MediaStoreRuntime {
 /// resolver, for the life of the page.
 final mediaBytesMemoryProvider = Provider<MediaBytesMemory>(
   (ref) => MediaBytesMemory(),
+);
+
+/// What the transfer gate asks about the connection; a provider so tests
+/// swap in a fake.
+final networkStatusServiceProvider = Provider<NetworkStatusService>(
+  (ref) => NetworkStatusService(),
 );
 
 final mediaStoreCredentialsStoreProvider = Provider<MediaStoreCredentialsStore>(
@@ -644,8 +652,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
 
       final mediaRepository = ref.watch(mediaRepositoryProvider);
       final policies = ref.watch(mediaStorePoliciesProvider);
-      final network = NetworkStatusService();
+      final network = ref.watch(networkStatusServiceProvider);
       final stores = ref.watch(mediaStoresRepositoryProvider);
+      // Before the registry, whose connector resolver is built from them:
+      // the launch resume can be the first to ask for either.
+      final accountsLoaded = await connectorAccountsLoaded(ref);
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
@@ -695,8 +706,15 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
           // cellular media policies, gated only by being online
           // (orphan-prevention spec 5.6).
           if (entry.direction == 'delete') return WorkerGate.proceed;
-          if (kind == NetworkKind.cellular) {
+          if (!accountsLoaded || kind == NetworkKind.cellular) {
             final item = await mediaRepository.getMediaById(entry.mediaId);
+            // Whether this device can send it is not known yet, and the
+            // pipeline would take that for a no and finish the row.
+            if (!accountsLoaded &&
+                item?.sourceType == MediaSourceType.serviceConnector) {
+              return WorkerGate.deferEntry;
+            }
+            if (kind != NetworkKind.cellular) return WorkerGate.proceed;
             final isVideo = item?.mediaType == MediaType.video;
             final allowed = isVideo
                 ? await policies.videosOnCellular()
@@ -740,9 +758,8 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         if (kind != NetworkKind.offline) unawaited(worker.drain());
       });
       ref.onDispose(connectivitySub.cancel);
-      // Cancels only the retry wakeup, not an in-flight drain: a rebuild
-      // has never cancelled one, and a superseded worker's timer must not
-      // keep re-draining behind the runtime that replaced it.
+      // Lets the transfer in flight finish and stops there: the rows after
+      // it are for the runtime that replaces this one.
       ref.onDispose(worker.dispose);
       unawaited(worker.drain());
 
