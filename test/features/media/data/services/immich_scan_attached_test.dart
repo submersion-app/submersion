@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:submersion/core/database/database.dart'
+    show AppDatabase, MediaCompanion;
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/immich/immich_api_client.dart';
@@ -53,6 +56,7 @@ Map<String, Object?> _asset(
 /// Photos the diver attached from the gallery or from files are not added a
 /// second time by an Immich scan (issue #6293).
 void main() {
+  late AppDatabase db;
   late MediaRepository media;
   late DiveRepository dives;
 
@@ -66,7 +70,7 @@ void main() {
   );
 
   setUp(() async {
-    await setUpTestDatabase();
+    db = await setUpTestDatabase();
     media = MediaRepository();
     dives = DiveRepository();
   });
@@ -285,6 +289,32 @@ void main() {
       expect(summary.relinks, isEmpty);
     });
   });
+
+  for (final (title, stamps) in [
+    ('original', const MediaCompanion(remoteUploadedAt: Value(1782900000000))),
+    (
+      'compressed copy',
+      const MediaCompanion(remoteCompressedUploadedAt: Value(1782900000000)),
+    ),
+  ]) {
+    // A relink would back up a thumbnail under a new hash, and the store's
+    // clean-up would then take the copy no row names any more.
+    test('a photo whose $title is in the media store without a thumbnail '
+        'counts as linked', () async {
+      final d = await dive();
+      await attach(d.id);
+      await db.update(db.media).write(stamps);
+
+      final summary = await scan(
+        [d],
+        [_asset('a1', '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG')],
+      );
+
+      expect(summary.attached, 0);
+      expect(summary.relinks, isEmpty);
+      expect(summary.skippedExisting, 1);
+    });
+  }
 
   test('another copy of a photo Immich holds here counts as linked', () async {
     final d = await dive();

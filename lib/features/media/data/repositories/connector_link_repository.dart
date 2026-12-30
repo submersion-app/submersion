@@ -22,6 +22,14 @@ const Set<MediaSourceType> kRelinkableSources = {
   MediaSourceType.mediaStore,
 };
 
+/// Whether the media store holds [item]'s original or compressed copy but no
+/// thumbnail. Such a photo is not moved to a connector: the thumbnail backed
+/// up for it there gives the row a new content hash, and the store's clean-up
+/// would then delete the copy that no row names any more.
+bool storedWithoutThumb(domain.MediaItem item) =>
+    item.remoteThumbUploadedAt == null &&
+    (item.remoteUploadedAt != null || item.remoteCompressedUploadedAt != null);
+
 /// One row to move onto a connector's asset. [item] is the row as it was
 /// when the diver was asked.
 typedef ConnectorLinkWrite = ({
@@ -80,14 +88,13 @@ class ConnectorLinkRepository {
   /// caption, tags and place on the profile stay with it.
   ///
   /// A row that no longer points where it did when the diver was asked
-  /// (relinked meanwhile, or gone) is left alone, and so is one whose asset
-  /// another row links by now. Returns the ids of the rows moved.
+  /// (relinked meanwhile, or gone) is left alone, and so are one whose asset
+  /// another row links by now and one uploaded without its thumbnail
+  /// ([storedWithoutThumb]). Returns the ids of the rows moved.
   ///
   /// The iCloud id stays: only a gallery row is resolved by it, and it lets
-  /// an import of the same photo find this row. The upload stamps stay too
-  /// where the thumbnail is up, as the copy still serves devices without the
-  /// connector. Without a thumbnail the row counts as not backed up, and
-  /// that upload gives it a new content hash, so stamps for the old one go.
+  /// an import of the same photo find this row. The upload stamps stay too,
+  /// as the copy still serves devices without the connector.
   Future<Set<String>> relink(List<ConnectorLinkWrite> writes) async {
     if (writes.isEmpty) return const {};
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -100,14 +107,17 @@ class ConnectorLinkRepository {
       for (final write in writes) {
         if (linked.contains(write.remoteAssetId)) continue;
         final item = write.item;
-        final uploadsAgain = item.remoteThumbUploadedAt == null;
         final written =
             await (_db.update(_db.media)..where(
                   (m) =>
                       m.id.equals(item.id) &
                       m.sourceType.equals(item.sourceType.name) &
                       m.platformAssetId.equalsNullable(item.platformAssetId) &
-                      m.localPath.equalsNullable(item.localPath),
+                      m.localPath.equalsNullable(item.localPath) &
+                      // As [storedWithoutThumb], on the row as it is now.
+                      (m.remoteThumbUploadedAt.isNotNull() |
+                          (m.remoteUploadedAt.isNull() &
+                              m.remoteCompressedUploadedAt.isNull())),
                 ))
                 .write(
                   MediaCompanion(
@@ -121,12 +131,6 @@ class ConnectorLinkRepository {
                     originDeviceId: Value(origin),
                     isOrphaned: const Value(false),
                     lastVerifiedAt: Value(now),
-                    remoteUploadedAt: uploadsAgain
-                        ? const Value(null)
-                        : const Value.absent(),
-                    remoteCompressedUploadedAt: uploadsAgain
-                        ? const Value(null)
-                        : const Value.absent(),
                     updatedAt: Value(now),
                   ),
                 );
@@ -135,10 +139,7 @@ class ConnectorLinkRepository {
           entityType: 'media',
           recordId: item.id,
           localUpdatedAt: now,
-          alsoStamp: [
-            SyncFactGroups.mediaVerification,
-            if (uploadsAgain) SyncFactGroups.mediaUpload,
-          ],
+          alsoStamp: const [SyncFactGroups.mediaVerification],
         );
         moved.add(item.id);
         linked.add(write.remoteAssetId);

@@ -186,6 +186,26 @@ void main() {
     expect(uploads, isEmpty);
   });
 
+  test('one uploaded without a thumbnail since the scan is left alone, so '
+      'the store keeps its original', () async {
+    final asked = await gallery('m1');
+    await db
+        .update(db.media)
+        .write(
+          MediaCompanion(
+            contentHash: const Value('hash-1'),
+            remoteUploadedAt: Value(taken.millisecondsSinceEpoch),
+          ),
+        );
+
+    expect(await service().apply([relink(asked, 'a1')], account: account), 0);
+
+    final after = (await media.getMediaById('m1'))!;
+    expect(after.sourceType, MediaSourceType.platformGallery);
+    expect(after.remoteUploadedAt, isNotNull);
+    expect(uploads, isEmpty);
+  });
+
   test('a photo changed since the scan is left alone', () async {
     final asked = await gallery('m1');
     await (db.update(db.media)..where((m) => m.id.equals('m1'))).write(

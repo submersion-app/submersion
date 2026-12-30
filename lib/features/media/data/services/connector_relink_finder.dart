@@ -16,7 +16,9 @@ typedef SplitMatches = ({
   /// On their dives already, from another source.
   List<ConnectorRelink> relinks,
 
-  /// How many are another copy of a photo a connector already holds.
+  /// How many are another copy of a photo that stays where it is: one a
+  /// connector already holds, or one only the media store has whole
+  /// ([storedWithoutThumb]).
   int copies,
 });
 
@@ -71,7 +73,11 @@ class ConnectorRelinkFinder {
             // The same photo from a partner, or uploaded twice. Only a sure
             // one: a connector's rows are not up for review.
             isCopy = isCopy || likeness == CaptureMatch.same;
-          } else if (kRelinkableSources.contains(item.sourceType)) {
+          } else if (!kRelinkableSources.contains(item.sourceType)) {
+            continue;
+          } else if (storedWithoutThumb(item)) {
+            isCopy = true;
+          } else {
             found.putIfAbsent(
               item.id,
               () => (item: item, asset: asset, diveId: diveId, match: likeness),
