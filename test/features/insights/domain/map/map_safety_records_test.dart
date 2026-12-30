@@ -141,9 +141,9 @@ void main() {
 
   group('MapSafetyFindings', () {
     test('drawn drops a site the floor empties', () {
-      final findings = MapSafetyFindings(
+      const findings = MapSafetyFindings(
         sites: [
-          const MapFindingSite(
+          MapFindingSite(
             siteId: 'info-only',
             name: 'A',
             position: home,
@@ -151,7 +151,7 @@ void main() {
             dives: 1,
             divesAboveInfo: 0,
           ),
-          const MapFindingSite(
+          MapFindingSite(
             siteId: 'caution',
             name: 'B',
             position: away,
