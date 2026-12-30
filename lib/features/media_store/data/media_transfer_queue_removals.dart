@@ -111,6 +111,33 @@ extension MediaTransferQueueRemovals on MediaTransferQueueRepository {
         .go();
   }
 
+  /// Puts off every removal that is due until [until], with [reason] and no
+  /// try counted: what one waits for, they all do. [claimed] is the caller's
+  /// own; one another worker has claimed is left to it.
+  Future<void> deferDueRemovals(
+    DateTime until, {
+    required String reason,
+    required int claimed,
+  }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final others = _held.where((id) => id != claimed).toList();
+    return (_db.update(_db.mediaTransferQueue)..where(
+          (t) =>
+              t.direction.equals(kRemovalDirection) &
+              t.state.equals('pending') &
+              (t.nextAttemptAt.isNull() |
+                  t.nextAttemptAt.isSmallerOrEqualValue(now)) &
+              t.id.isNotIn(others),
+        ))
+        .write(
+          MediaTransferQueueCompanion(
+            nextAttemptAt: Value(until.millisecondsSinceEpoch),
+            errorMessage: Value(reason),
+            updatedAt: Value(now),
+          ),
+        );
+  }
+
   /// Finishes a removal that left the copy, with [why].
   Future<void> markKept(int id, CopyKept why) => _db.transaction(() async {
     await markDone(id);

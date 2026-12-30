@@ -208,11 +208,24 @@ void main() {
           );
       expect(await at(original: 1, small: 3), LibraryPresence.changed);
       expect(await at(small: 1, thumb: 3), LibraryPresence.changed);
-      expect(await at(small: 3, thumb: 1), LibraryPresence.present);
+      // The thumbnail goes up first, so an edit made while the full copy was
+      // still on its way is later than the thumbnail and earlier than the copy.
+      expect(await at(original: 3, thumb: 1), LibraryPresence.changed);
+      expect(await at(small: 3, thumb: 1), LibraryPresence.changed);
+      expect(await at(original: 4, thumb: 3), LibraryPresence.present);
       // A copy with no record of its own came with the thumbnail.
       expect(await at(thumb: 1), LibraryPresence.changed);
       expect(await at(thumb: 3), LibraryPresence.present);
       expect(await at(), LibraryPresence.changed);
+    });
+
+    // photo_manager reports a date the media index does not have as 1970.
+    test('is assumed when the library gives no date', () async {
+      library.modifiedAtById['A-1'] = DateTime.fromMillisecondsSinceEpoch(0);
+      expect(
+        await check(row(uploaded: const Duration(days: 3)), kind: android),
+        LibraryPresence.changed,
+      );
     });
 
     test('is not on Apple, which keeps the unedited one', () async {

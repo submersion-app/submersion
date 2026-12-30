@@ -184,6 +184,14 @@ void main() {
     return (await queue.allForTesting()).firstWhere((r) => r.id == entry.id);
   }
 
+  /// A removal that no longer applies leaves the queue: finished, it would
+  /// read as a copy removed.
+  Future<void> expectDropped(String id) async {
+    await queue.enqueueRemovals([(mediaId: id, contentHash: hash)]);
+    await processor.process((await queue.allForTesting()).single);
+    expect(await queue.allForTesting(), isEmpty);
+  }
+
   Future<MediaItem> read(String id) async => (await media.getMediaById(id))!;
 
   void expectAllKept(MediaItem item) {
@@ -240,7 +248,7 @@ void main() {
     final id = await add();
     rule = LibraryThumbnailRule.off;
 
-    expect((await run(id)).state, 'done');
+    await expectDropped(id);
     expect(checked, isEmpty);
     expectAllKept(await read(id));
   });
@@ -249,7 +257,7 @@ void main() {
     final id = await add();
     whileChecking = () => rule = LibraryThumbnailRule.off;
 
-    expect((await run(id)).state, 'done');
+    await expectDropped(id);
     expect(checked, [id]);
     expectAllKept(await read(id));
   });
@@ -258,14 +266,14 @@ void main() {
     final id = await add();
     await db.delete(db.media).go();
 
-    expect((await run(id)).state, 'done');
+    await expectDropped(id);
     expect(store.objects.keys, containsAll([original, rendition, thumb]));
   });
 
   test('a row whose copy is in another store is left alone', () async {
     final id = await add(storeId: 'other');
 
-    expect((await run(id)).state, 'done');
+    await expectDropped(id);
     expectAllKept(await read(id));
   });
 
@@ -273,7 +281,7 @@ void main() {
     final id = await add();
     takesOver = false;
 
-    expect((await run(id)).state, 'done');
+    await expectDropped(id);
     expectAllKept(await read(id));
   });
 

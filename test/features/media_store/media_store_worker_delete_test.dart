@@ -201,6 +201,43 @@ void main() {
     expect(row.errorMessage, contains('sync'));
   });
 
+  test('every due removal waits for the sync at once', () async {
+    await queue.enqueueRemovals([
+      for (var i = 0; i < 5; i++) (mediaId: 'reef$i', contentHash: 'aa$i'),
+    ]);
+    // Parked for a reason of its own, which stays.
+    final failed = (await queue.allForTesting()).last;
+    await queue.markFailed(failed.id, 'boom');
+    await queue.enqueueUpload(mediaId: 'new');
+    var preflights = 0;
+    final asked = <String>[];
+
+    await MediaStoreWorker(
+      queue: queue,
+      pipeline: pipeline,
+      preflight: () async {
+        preflights++;
+        return null;
+      },
+      gate: (entry) async {
+        asked.add(entry.mediaId);
+        return entry.direction == kRemovalDirection
+            ? WorkerGate.awaitSync
+            : WorkerGate.proceed;
+      },
+    ).drain();
+
+    expect(asked, ['reef0', 'new']);
+    expect(preflights, 3);
+    expect(pipeline.processed, ['new']);
+    for (final row in await queue.allForTesting()) {
+      if (row.direction != kRemovalDirection) continue;
+      expect(row.nextAttemptAt, isNotNull);
+      expect(row.attempts, row.id == failed.id ? 1 : 0);
+      expect(row.errorMessage, row.id == failed.id ? 'boom' : contains('sync'));
+    }
+  });
+
   // A deferral hid an entry this worker can never process behind a retry
   // that could not succeed (media sync program spec 7.1).
   test('delete entries are failed with a message when no delete processor is '

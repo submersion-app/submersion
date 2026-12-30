@@ -109,14 +109,21 @@ class LibraryPhotoCheck {
   /// Whether the library changed [item]'s file after its oldest copy went
   /// up, or that cannot be told. An Android gallery may save an edit over
   /// the original; Apple Photos keeps the unedited photo beside it.
+  ///
+  /// The thumbnail counts too: it goes up before the full copy, whose own
+  /// record is made only when a long upload ends, so an edit in between is
+  /// later than the bytes that were sent.
   Future<bool> _changedSinceUpload(MediaItem item) async {
-    final original = item.remoteUploadedAt;
-    final compressed = item.remoteCompressedUploadedAt;
-    final uploaded = original != null && compressed != null
-        ? (original.isBefore(compressed) ? original : compressed)
-        : original ?? compressed ?? item.remoteThumbUploadedAt;
+    final copies = [
+      item.remoteThumbUploadedAt,
+      item.remoteUploadedAt,
+      item.remoteCompressedUploadedAt,
+    ].nonNulls;
+    if (copies.isEmpty) return true;
     final modified = await _reader.modifiedAt(item.platformAssetId!);
-    return uploaded == null || modified == null || modified.isAfter(uploaded);
+    // photo_manager gives a date it does not have as the epoch.
+    if (modified == null || modified.millisecondsSinceEpoch <= 0) return true;
+    return copies.any(modified.isAfter);
   }
 
   Future<bool> _presentByIdentifier(MediaItem item) async {

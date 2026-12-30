@@ -902,6 +902,22 @@ void main() {
       expect(offered, isEmpty);
     });
 
+    // Another device may have sent it for an item not synced here yet.
+    test('waits while any copy is too new to be deleted', () async {
+      putAll('aabb01');
+      final fresh = StoreKeys.objectKey('aabb01', extension: 'jpeg');
+      store.objects[fresh] = [1];
+      store.modified[fresh] = now.subtract(const Duration(hours: 1));
+      await photo('a.jpg', hash: 'aabb01', thumbAt: old);
+
+      await sweep.run();
+      expect(offered, isEmpty);
+
+      store.modified[fresh] = old;
+      await sweep.run();
+      expect(offered, ['aabb01']);
+    });
+
     test('a thumbnail alone is not a leftover', () async {
       final key = StoreKeys.thumbKey('aabb01');
       store.objects[key] = [1];

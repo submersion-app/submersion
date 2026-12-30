@@ -424,22 +424,31 @@ class MediaVerifyService {
     final queueLeftover = _queueLeftover;
     if (!deferred && queueLeftover != null) {
       final leftovers = <String, List<String>>{};
+      // Bytes with a copy too new to delete: another device may have sent it
+      // for an item that has not synced here. The older copies of the same
+      // bytes wait with it, as a removal takes every one it knows.
+      final tooNew = <String>{};
       for (final ns in const [
         StoreNamespace.objects,
         StoreNamespace.renditions,
       ]) {
-        for (final key in listings[ns]!.keys) {
+        for (final MapEntry(:key, value: listed) in listings[ns]!.entries) {
           if (_parseKey(key, _prefixFor(ns)) case final parsed?) {
             if (references[parsed.hash] case final refs?
                 when !refs.any(
                   (r) => r.hasOriginalStamp || r.hasRenditionStamp,
                 )) {
               (leftovers[parsed.hash] ??= []).add(key);
+              if (rules.verdictFor(listed.info.lastModified) !=
+                  OrphanVerdict.delete) {
+                tooNew.add(parsed.hash);
+              }
             }
           }
         }
       }
       for (final MapEntry(key: hash, value: keys) in leftovers.entries) {
+        if (tooNew.contains(hash)) continue;
         try {
           await queueLeftover(hash, keys);
         } on Exception catch (e) {

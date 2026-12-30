@@ -244,10 +244,12 @@ class MediaStoreWorker {
               break;
             }
             if (decision == WorkerGate.awaitSync) {
-              await _queue.defer(
-                entry.id,
+              // All of them at once: each pass of this loop reads the
+              // store's marker first, and thousands may be queued.
+              await _queue.deferDueRemovals(
                 DateTime.now().add(deferWindow),
                 reason: 'Waiting for this device to finish a sync',
+                claimed: entry.id,
               );
               continue;
             }

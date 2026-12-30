@@ -11,6 +11,23 @@ import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
+/// What came of a removal.
+enum _Outcome {
+  /// This item's full copy is gone, or is another item's from here on.
+  removed,
+
+  /// It no longer applies, and nothing was removed.
+  dropped,
+  notFound(CopyKept.notFound),
+  noAccess(CopyKept.noAccess),
+  changed(CopyKept.changed);
+
+  const _Outcome([this.kept]);
+
+  /// Why the copy stayed, where that is worth telling.
+  final CopyKept? kept;
+}
+
 /// Drains [kRemovalDirection] entries: deletes the full copy of a photo
 /// library item that is to keep only its thumbnail (issue #5815).
 ///
@@ -70,11 +87,15 @@ class FullCopyRemovalProcessor {
   Future<void> process(MediaTransferQueueEntry entry) async {
     await _queue.markTransferring(entry.id);
     try {
-      final kept = await _remove(entry.mediaId, strayCopyKeys(entry));
-      if (kept == null) {
-        await _queue.markDone(entry.id);
-      } else {
+      final outcome = await _remove(entry.mediaId, strayCopyKeys(entry));
+      if (outcome == _Outcome.dropped) {
+        // As turning the switch off here does. Finished, it would read as
+        // a copy removed.
+        await _queue.delete(entry.id);
+      } else if (outcome.kept case final kept?) {
         await _queue.markKept(entry.id, kept);
+      } else {
+        await _queue.markDone(entry.id);
       }
     } on Object catch (e, stackTrace) {
       // Untyped for the reason the upload pipeline gives (issue #1270): an
@@ -88,26 +109,25 @@ class FullCopyRemovalProcessor {
     }
   }
 
-  /// Why the copy stays, or null when it went or is not to go any more.
-  Future<CopyKept?> _remove(String mediaId, List<String> strays) async {
+  Future<_Outcome> _remove(String mediaId, List<String> strays) async {
     final found = await _stillWanted(mediaId);
-    if (found == null) return null;
+    if (found == null) return _Outcome.dropped;
     switch (await _presence(found.item, found.rule)) {
       case LibraryPresence.present:
         break;
       case LibraryPresence.notFound:
-        return CopyKept.notFound;
+        return _Outcome.notFound;
       case LibraryPresence.unknown:
-        return CopyKept.noAccess;
+        return _Outcome.noAccess;
       case LibraryPresence.changed:
-        return CopyKept.changed;
+        return _Outcome.changed;
     }
-    if (!await _ensureThumbnail(found.item)) return null;
+    if (!await _ensureThumbnail(found.item)) return _Outcome.dropped;
 
     // Asked again: searching the library and sending a thumbnail take time,
     // and either can outlast the user turning the switch off elsewhere.
     final latest = await _stillWanted(mediaId);
-    if (latest == null) return null;
+    if (latest == null) return _Outcome.dropped;
     final sharing = await _copies.rowsWithHash(latest.item.contentHash!);
     final needed = sharing.any(
       (row) => row.id != mediaId && _needsFullCopy(row, latest.rule),
@@ -117,7 +137,7 @@ class FullCopyRemovalProcessor {
     } else {
       await _deleteCopies(latest.item, sharing, strays);
     }
-    return null;
+    return _Outcome.removed;
   }
 
   /// The row and rule as they are now, or null when the removal no longer

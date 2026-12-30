@@ -160,5 +160,12 @@ void main() {
     expect(summary.removing, 2);
     expect(summary.waiting, 1);
     expect(summary.waitingReason, 'boom');
+    // But it is no upload.
+    expect(summary.uploads, 0);
+    final upload = await queue.enqueueUpload(mediaId: 'new');
+    await queue.markFailed(upload, 'offline');
+    summary = await queue.watchSummary().first;
+    expect(summary.waiting, 2);
+    expect(summary.uploads, 1);
   });
 }

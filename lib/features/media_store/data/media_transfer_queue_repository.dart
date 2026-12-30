@@ -690,6 +690,7 @@ class MediaTransferQueueRepository {
     var queued = 0;
     var waiting = 0;
     var removing = 0;
+    var waitingRemovals = 0;
     String? reason;
     int? reasonAt;
     // Single pass, no intermediate list: this re-runs on every queue write,
@@ -701,6 +702,7 @@ class MediaTransferQueueRepository {
         removal ? removing++ : transferring++;
       } else if (until != null && until > nowMs) {
         waiting++;
+        if (removal) waitingRemovals++;
         // Newest wins: of several parked rows, the freshest failure is the
         // one someone opening this page is looking for.
         final error = row.errorMessage;
@@ -717,6 +719,7 @@ class MediaTransferQueueRepository {
       queued: queued,
       waiting: waiting,
       removing: removing,
+      waitingRemovals: waitingRemovals,
       waitingReason: hold?.message ?? reason,
       hold: hold,
     );
