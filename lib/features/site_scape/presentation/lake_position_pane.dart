@@ -49,13 +49,13 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
   /// Whether the page has shown anything but the loading page yet.
   bool _opened = false;
 
-  /// The place shown; null for [LakePositionPage.fallback].
+  /// The position shown last; null for a path without one.
   ///
-  /// Kept, as [_opened] is, while the ground of a new position is looked up:
-  /// "Show underwater track" moves a dive between its track's start and its
-  /// GPS entry, and a loading page in between would end the view, with its
-  /// timeline and playback.
-  ({GeoPoint position, SceneGround ground})? _place;
+  /// Its view stays, as [_opened] does, while the ground of another position
+  /// is looked up: "Show underwater track" moves a dive between its track's
+  /// start and its GPS entry, and a loading page in between would end the
+  /// view, with its timeline and playback.
+  GeoPoint? _shown;
 
   @override
   void didUpdateWidget(LakePositionPage oldWidget) {
@@ -63,45 +63,49 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
     // Another dive or route: what the last one showed is not its own.
     if (widget.position != oldWidget.position) {
       _opened = false;
-      _place = null;
+      _shown = null;
     }
   }
+
+  /// The pack lake of [position], or its sea terrain (see
+  /// [positionSceneGroundProvider]).
+  AsyncValue<SceneGround?> _watchGround(GeoPoint? position) => position == null
+      ? const AsyncData(null)
+      : ref.watch(positionSceneGroundProvider(position));
 
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(lakeMapUsableProvider)) return widget.fallback;
+    // Both waited for: the fallback fetches terrain of its own, which would
+    // be thrown away a frame later.
+    final loading = Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: const Center(child: CircularProgressIndicator()),
+    );
     final positionAsync = ref.watch(widget.position);
-    if (positionAsync.hasSettled) {
-      // The value kept through a reload, as the ground below is.
-      final position = positionAsync.hasValue ? positionAsync.value : null;
-      // Its pack lake, or the sea terrain of the position (see
-      // [positionSceneGroundProvider]).
-      final groundAsync = position == null
-          ? const AsyncData<SceneGround?>(null)
-          : ref.watch(positionSceneGroundProvider(position));
-      if (groundAsync.hasValue) {
-        final ground = groundAsync.value;
-        _opened = true;
-        _place = position == null || ground == null
-            ? null
-            : (position: position, ground: ground);
-      }
+    if (!positionAsync.hasSettled) return loading;
+    // The value kept through a reload, as the ground below is.
+    var position = positionAsync.hasValue ? positionAsync.value : null;
+    var groundAsync = _watchGround(position);
+    if (groundAsync.hasValue) {
+      _opened = true;
+      _shown = position;
+    } else if (_opened) {
+      // Watched on, not remembered: a view that fails meanwhile still gives
+      // way, and a lake that failed is known to have for the next position.
+      position = _shown;
+      groundAsync = _watchGround(position);
     }
-    if (!_opened) {
-      // Both waited for: the fallback fetches terrain of its own, which
-      // would be thrown away a frame later.
-      return Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-    final place = _place;
-    if (place == null) return widget.fallback;
+    // Also for a position shown already, whose lake failed and whose sea
+    // terrain is looked up now: its view has nothing to show.
+    if (!groundAsync.hasValue) return loading;
+    final ground = groundAsync.value;
+    if (position == null || ground == null) return widget.fallback;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: LakePositionPane(
-        position: place.position,
-        ground: place.ground,
+        position: position,
+        ground: ground,
         playbackContext: widget.playbackContext,
       ),
     );

@@ -93,6 +93,8 @@ void main() {
     bool routeShown = false,
     // Whose lake is never known.
     GeoPoint? unanswered,
+    // Answers whether a place has a sea terrain, in place of [seaGround].
+    Future<SeaGround?>? seaLookup,
     Size? surface,
     Widget child = const SpatialSitePage(diveId: 'd1'),
   }) async {
@@ -149,7 +151,9 @@ void main() {
             ),
           ] else
             seaGroundAtProvider.overrideWith(
-              (ref, position) async => seaGround ? SeaGround(position) : null,
+              (ref, position) =>
+                  seaLookup ??
+                  Future.value(seaGround ? SeaGround(position) : null),
             ),
           seaSquareLoaderProvider.overrideWithValue((cell) async => dry),
           seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
@@ -387,6 +391,83 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(find.byType(TextField), findsOneWidget);
+    expect(tester.state(find.byType(TextField)), same(standalone));
+    await close(tester);
+  });
+
+  Future<void> fail(WidgetTester tester) async {
+    tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+
+  testWidgets('a lake view that fails is not kept while its sea terrain is '
+      'looked up', (tester) async {
+    final sea = Completer<SeaGround?>();
+    await pumpDive(tester, seaOffered: true, seaLookup: sea.future);
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    await fail(tester);
+    expect(find.byType(LakePositionPane), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    sea.complete(const SeaGround(_entry));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(
+      tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).ground,
+      const SeaGround(_entry),
+    );
+    await close(tester);
+  });
+
+  testWidgets('a view kept for a moved dive still gives way when it fails', (
+    tester,
+  ) async {
+    await pumpDive(
+      tester,
+      routeStart: const GeoPoint(47.055, 9.055),
+      routeShown: true,
+      unanswered: _entry,
+    );
+    ProviderScope.containerOf(
+      tester.element(find.byType(LakePositionPane)),
+    ).read(showMeasuredRouteProvider('d1').notifier).state = false;
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    await fail(tester);
+    expect(find.byType(LakePositionPane), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('a lake that failed is not tried again when the dive moves '
+      'within it', (tester) async {
+    const elsewhere = GeoPoint(47.055, 9.055);
+    await pumpDive(
+      tester,
+      child: LakePositionPage(
+        position: FutureProvider(
+          (ref) async =>
+              ref.watch(showMeasuredRouteProvider('d1')) ? _entry : elsewhere,
+        ),
+        playbackContext: const DivePlaybackContext('d1'),
+        title: 'd1',
+        fallback: const Scaffold(body: TextField()),
+      ),
+    );
+    await fail(tester);
+    final standalone = tester.state(find.byType(TextField));
+    ProviderScope.containerOf(
+      tester.element(find.byType(TextField)),
+    ).read(showMeasuredRouteProvider('d1').notifier).state = false;
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(find.byType(LakePositionPane), findsNothing, reason: 'pump $i');
+    }
     expect(tester.state(find.byType(TextField)), same(standalone));
     await close(tester);
   });
