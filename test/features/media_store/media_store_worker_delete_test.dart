@@ -125,6 +125,14 @@ void main() {
     await tearDownTestDatabase();
   });
 
+  /// [worker], retired when the test ends. A drain that leaves a row parked
+  /// sets a timer for it, which would otherwise go off in a later test,
+  /// against a closed database.
+  MediaStoreWorker disposed(MediaStoreWorker worker) {
+    addTearDown(worker.dispose);
+    return worker;
+  }
+
   test('drain routes delete entries to the delete processor', () async {
     final deleteId = await queue.enqueueDelete(
       mediaId: 'dead',
@@ -134,10 +142,12 @@ void main() {
     );
     await queue.enqueueUpload(mediaId: 'alive');
 
-    final worker = MediaStoreWorker(
-      queue: queue,
-      pipeline: pipeline,
-      deleteProcessor: deleteProcessor,
+    final worker = disposed(
+      MediaStoreWorker(
+        queue: queue,
+        pipeline: pipeline,
+        deleteProcessor: deleteProcessor,
+      ),
     );
     await worker.drain();
 
@@ -149,10 +159,12 @@ void main() {
   test('a removal is never handed to the upload pipeline', () async {
     await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
 
-    await MediaStoreWorker(
-      queue: queue,
-      pipeline: pipeline,
-      deleteProcessor: deleteProcessor,
+    await disposed(
+      MediaStoreWorker(
+        queue: queue,
+        pipeline: pipeline,
+        deleteProcessor: deleteProcessor,
+      ),
     ).drain();
     expect((await queue.allForTesting()).single.state, 'failed');
     expect(pipeline.processed, isEmpty);
@@ -174,11 +186,13 @@ void main() {
       takesOver: () async => true,
     );
     await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
-    await MediaStoreWorker(
-      queue: queue,
-      pipeline: pipeline,
-      deleteProcessor: deleteProcessor,
-      removalProcessor: removals,
+    await disposed(
+      MediaStoreWorker(
+        queue: queue,
+        pipeline: pipeline,
+        deleteProcessor: deleteProcessor,
+        removalProcessor: removals,
+      ),
     ).drain();
     expect(removals.processed, ['reef']);
     expect(pipeline.processed, isEmpty);
@@ -188,10 +202,12 @@ void main() {
   test('a removal waiting for a sync says so and counts no try', () async {
     await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
 
-    await MediaStoreWorker(
-      queue: queue,
-      pipeline: pipeline,
-      gate: (_) async => WorkerGate.awaitSync,
+    await disposed(
+      MediaStoreWorker(
+        queue: queue,
+        pipeline: pipeline,
+        gate: (_) async => WorkerGate.awaitSync,
+      ),
     ).drain();
 
     final row = (await queue.allForTesting()).single;
@@ -212,19 +228,21 @@ void main() {
     var preflights = 0;
     final asked = <String>[];
 
-    await MediaStoreWorker(
-      queue: queue,
-      pipeline: pipeline,
-      preflight: () async {
-        preflights++;
-        return null;
-      },
-      gate: (entry) async {
-        asked.add(entry.mediaId);
-        return entry.direction == kRemovalDirection
-            ? WorkerGate.awaitSync
-            : WorkerGate.proceed;
-      },
+    await disposed(
+      MediaStoreWorker(
+        queue: queue,
+        pipeline: pipeline,
+        preflight: () async {
+          preflights++;
+          return null;
+        },
+        gate: (entry) async {
+          asked.add(entry.mediaId);
+          return entry.direction == kRemovalDirection
+              ? WorkerGate.awaitSync
+              : WorkerGate.proceed;
+        },
+      ),
     ).drain();
 
     expect(asked, ['reef0', 'new']);
@@ -248,7 +266,7 @@ void main() {
       originalExt: 'jpg',
       renditionExt: 'jpg',
     );
-    final worker = MediaStoreWorker(queue: queue, pipeline: pipeline);
+    final worker = disposed(MediaStoreWorker(queue: queue, pipeline: pipeline));
     await worker.drain(); // must terminate, not spin
 
     final row = (await queue.allForTesting()).single;
