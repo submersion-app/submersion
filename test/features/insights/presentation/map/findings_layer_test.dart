@@ -249,6 +249,42 @@ void main() {
     expect(find.text('None in this view'), findsOneWidget);
   });
 
+  testWidgets('sites that merge show their findings added up, in the tone '
+      'of the worst among them', (tester) async {
+    const cautionOnly = MapFindingSite(
+      siteId: 'c',
+      name: 'Abu Dabbab',
+      position: LatLng(25.34, 34.74),
+      counts: [MapFindingCount('rapidAscent', SafetySeverity.caution, 2)],
+      dives: 2,
+      divesAboveInfo: 2,
+    );
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([mixed, cautionOnly]),
+      center: elphinstone,
+      zoom: 4,
+    );
+    final merged = tester.widget<MapMark>(onMap(find.byType(MapMark)));
+    expect(merged.shape, MapMarkShape.pill);
+    expect(merged.label, '8');
+    expect(merged.color, MapDataColors.findingsSignificant);
+    expect(
+      merged.semanticsLabel,
+      allOf(
+        startsWith('Safety findings'),
+        contains('8 findings'),
+        contains('2 in this area'),
+      ),
+    );
+
+    // The switch counts for a merged mark as for a single one.
+    await tester.tap(find.byKey(toggle));
+    await settleMap(tester);
+    expect(tester.widget<MapMark>(onMap(find.byType(MapMark))).label, '13');
+  });
+
   testWidgets('frame points are the drawn sites only', (tester) async {
     final points = await readFramePoints(
       tester,

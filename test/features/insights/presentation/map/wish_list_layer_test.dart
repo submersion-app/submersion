@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
@@ -62,6 +63,30 @@ void main() {
     expect(a.shape, MapMarkShape.star);
     expect(a.label, '2');
     expect(b.label, isNull);
+  });
+
+  testWidgets('wished sites that merge are counted as sites, not as '
+      'trips', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([twice, once]),
+      center: const LatLng(25.1, 35.3),
+      zoom: 3,
+    );
+    final merged = tester.widget<MapMark>(
+      find.descendant(
+        of: find.byType(FlutterMap),
+        matching: find.byType(MapMark),
+      ),
+    );
+    expect(merged.shape, MapMarkShape.star);
+    // Two sites with three trips between them.
+    expect(merged.label, '2');
+    expect(
+      merged.semanticsLabel,
+      allOf(startsWith('Wish list'), contains('2 wished sites')),
+    );
   });
 
   testWidgets('the card lists the trips and marks a planned one', (

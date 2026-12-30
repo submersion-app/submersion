@@ -1,0 +1,162 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+import '../../data/repositories/map_test_seed.dart';
+
+/// The Near-misses and Safety findings providers read the real repository
+/// for the current diver under the Insights filter (issue #6306). Every
+/// widget test overrides them with fixtures, so this is where their own
+/// wiring runs.
+void main() {
+  late MapTestSeed seed;
+
+  setUp(() async {
+    seed = MapTestSeed(await setUpTestDatabase());
+  });
+
+  tearDown(tearDownTestDatabase);
+
+  Future<ProviderContainer> containerFor(
+    String diverId, {
+    AppSettings settings = const AppSettings(),
+  }) async {
+    final container = ProviderContainer(
+      overrides: await getBaseOverrides(
+        settingsNotifier: MockSettingsNotifier(settings),
+      ),
+    );
+    addTearDown(container.dispose);
+    await container
+        .read(currentDiverIdProvider.notifier)
+        .setCurrentDiver(diverId);
+    return container;
+  }
+
+  /// Polls until [read] gives [expected], or gives up: a refresh follows a
+  /// table tick, so it is never immediate.
+  Future<T> settle<T>(Future<T> Function() read, T expected) async {
+    var value = await read();
+    for (var i = 0; i < 200 && value != expected; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      value = await read();
+    }
+    return value;
+  }
+
+  test("the diver's near-misses are read under the filter, by site", () async {
+    final me = await seed.diver();
+    final other = await seed.diver(name: 'Other');
+    final site = await seed.site(name: 'Karpata', diverId: me);
+    final deep = await seed.dive(siteId: site, diverId: me, maxDepth: 30);
+    final shallow = await seed.dive(siteId: site, diverId: me, maxDepth: 10);
+    final theirs = await seed.dive(siteId: site, diverId: other, maxDepth: 30);
+    final atDepth = await seed.incident(diverId: me, diveId: deep);
+    await seed.incident(diverId: me, diveId: shallow);
+    await seed.incident(diverId: other, diveId: theirs);
+    final container = await containerFor(me);
+    final sub = container.listen(mapIncidentsProvider, (_, _) {});
+    addTearDown(sub.close);
+
+    final all = await container.read(mapIncidentsProvider.future);
+    expect(all.sites.single.name, 'Karpata');
+    expect(all.sites.single.count, 2);
+    expect(all.unplaced, 0);
+
+    container.read(insightsFilterProvider.notifier).state =
+        const DiveFilterState(minDepth: 20);
+
+    final narrowed = await container.read(mapIncidentsProvider.future);
+    expect(narrowed.sites.single.incidents.single.id, atDepth);
+  });
+
+  test('a near-miss reported while the map is open is counted', () async {
+    final me = await seed.diver();
+    final site = await seed.site(diverId: me);
+    final dive = await seed.dive(siteId: site, diverId: me);
+    await seed.incident(diverId: me, diveId: dive);
+    final container = await containerFor(me);
+    final sub = container.listen(mapIncidentsProvider, (_, _) {});
+    addTearDown(sub.close);
+    final before = await container.read(mapIncidentsProvider.future);
+    expect(before.sites.single.count, 1);
+
+    // The incidents table is not one Insights follows: only the layer's
+    // own change stream can bring this in.
+    await seed.incident(diverId: me, diveId: dive);
+
+    final count = await settle(
+      () async => (await container.read(
+        mapIncidentsProvider.future,
+      )).sites.single.count,
+      2,
+    );
+    expect(count, 2);
+  });
+
+  test('open findings are read under the filter, without the rules the '
+      'diver switched off', () async {
+    final me = await seed.diver();
+    final site = await seed.site(name: 'Karpata', diverId: me);
+    final dive = await seed.dive(siteId: site, diverId: me, maxDepth: 30);
+    await seed.profile(dive);
+    await seed.review(dive);
+    await seed.finding(dive, rule: 'rapidAscent', severity: 'caution');
+    await seed.finding(dive, rule: 'gasSharing', severity: 'significant');
+    final container = await containerFor(
+      me,
+      settings: const AppSettings(safetyReviewDisabledRules: {'gasSharing'}),
+    );
+    final sub = container.listen(mapSafetyFindingsProvider, (_, _) {});
+    addTearDown(sub.close);
+
+    final all = await container.read(mapSafetyFindingsProvider.future);
+    final only = all.sites.single;
+    expect(only.name, 'Karpata');
+    expect(only.counts.map((c) => c.ruleId), ['rapidAscent']);
+    expect(only.total(includeInfo: false), 1);
+
+    container.read(insightsFilterProvider.notifier).state =
+        const DiveFilterState(minDepth: 40);
+
+    final narrowed = await container.read(mapSafetyFindingsProvider.future);
+    expect(narrowed.sites, isEmpty);
+  });
+
+  test('a finding raised while the map is open is counted', () async {
+    final me = await seed.diver();
+    final site = await seed.site(diverId: me);
+    final dive = await seed.dive(siteId: site, diverId: me);
+    await seed.profile(dive);
+    await seed.review(dive);
+    await seed.finding(dive);
+    final container = await containerFor(me);
+    final sub = container.listen(mapSafetyFindingsProvider, (_, _) {});
+    addTearDown(sub.close);
+    final before = await container.read(mapSafetyFindingsProvider.future);
+    expect(before.sites.single.total(includeInfo: false), 1);
+
+    await seed.finding(dive, rule: 'gasSharing', severity: 'significant');
+
+    final total = await settle(
+      () async => (await container.read(
+        mapSafetyFindingsProvider.future,
+      )).sites.single.total(includeInfo: false),
+      2,
+    );
+    expect(total, 2);
+  });
+
+  test('info-level findings are left out until the diver asks', () async {
+    final me = await seed.diver();
+    final container = await containerFor(me);
+
+    expect(container.read(mapFindingsIncludeInfoProvider), isFalse);
+  });
+}
