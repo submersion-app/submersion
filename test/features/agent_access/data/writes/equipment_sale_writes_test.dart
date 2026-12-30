@@ -97,6 +97,26 @@ void main() {
     expect(item['buyer_buddy_id'], isNull);
   });
 
+  test('and names a dive centre it no longer sold to', () async {
+    await db.customStatement(
+      'INSERT INTO dive_centers (id, diver_id, name, created_at, updated_at) '
+      "VALUES ('anchor', '$kDiverA', 'Anchor Dive', 0, 0)",
+    );
+    final id = await created({'status': 'sold'});
+    await db.customStatement(
+      "UPDATE equipment SET buyer_dive_center_id = 'anchor' WHERE id = ?",
+      [id],
+    );
+    final plan = await h.preview([
+      updateOp('equipment', id, {'status': 'active'}),
+    ]);
+    final center = plan.items.single.fields['buyer_dive_center_id']!;
+    expect((center.oldValue, center.newValue), ('anchor', null));
+
+    await h.apply(plan);
+    expect((await doc(id))['buyer_dive_center_id'], isNull);
+  });
+
   test('a buyer a sync left on gear not sold is not read', () async {
     final id = await created(const {});
     await db.customStatement(

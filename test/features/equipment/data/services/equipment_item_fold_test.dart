@@ -622,6 +622,7 @@ void main() {
       double? price,
       String? currency,
       String? buddyId,
+      String? centerId,
       String? buyer,
     }) async {
       await (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
@@ -630,6 +631,7 @@ void main() {
           salePrice: Value(price),
           saleCurrency: Value(currency),
           buyerBuddyId: Value(buddyId),
+          buyerDiveCenterId: Value(centerId),
         ),
       );
       if (buyer == null) return;
@@ -669,6 +671,16 @@ void main() {
       expect(row.buyerBuddyId, 'anna');
       expect(await buyers(), ['Anna Berg']);
       expect(await pending('equipment'), contains('into'));
+    });
+
+    test('the survivor takes a dive centre that bought it', () async {
+      await sell('into');
+      await sell('from', centerId: 'anchor', buyer: 'Anchor Dive');
+      await fold();
+      final row = await into();
+      expect(row.buyerDiveCenterId, 'anchor');
+      expect(row.buyerBuddyId, isNull);
+      expect(await buyers(), ['Anchor Dive']);
     });
 
     test('a survivor with a price takes only the buyer', () async {
