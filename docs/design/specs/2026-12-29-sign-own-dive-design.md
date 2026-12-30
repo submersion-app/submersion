@@ -91,6 +91,9 @@ The full-size view titles it "Diver Signature".
   only. They currently take anything that is not a buddy's, which would print
   a self-signature as a verification.
 - Simple: no signatures, as today.
+- Course training log: the same as Detailed. It prints every signature of a
+  dive after "Verified by:", which becomes "Signatures:" on a dive the diver
+  signed.
 
 ### Text
 

@@ -102,18 +102,29 @@ If the same person has been entered more than once (for example, with slightly d
 
 **Leave out of buddy rankings** starts on in the merge form only if every buddy you are merging has it on, so merging an "Unknown" record into a real person puts that person in the rankings. You can change it before you confirm.
 
-### Buddy signatures on training dives
+### Signatures
 
-On a dive that has at least one buddy, a **Signatures** section appears on the dive detail page. Any buddy associated with the dive can sign the dive log entry directly on your device:
+The **Signatures** section of a dive shows who has signed it: you first, then the buddies on the dive. A number such as **1/2** tells how many of you have signed.
 
-1. Tap **Request** on the buddy's card.
-2. Hand the device to the buddy; the signature canvas opens with a "Hand your device to" prompt naming them.
-3. The buddy draws their signature and taps **Done**.
-4. The signed card shows a preview of the signature.
+To sign your own dive:
+
+1. Open the dive and tap **Unlock to edit**.
+2. Open the **Signatures** section with its pencil. On a dive with no buddy and no course, tap **Signatures** in the row of sections you can add instead.
+3. Tap **Sign** beside your name, draw your signature and tap **Done**.
+4. Tap **Save** to keep it with the dive.
+
+You draw a new signature for each dive. To replace one, open the section again, delete the signature with the trash icon beside it, and sign again.
+
+A buddy signs on your device, from the same open section:
+
+1. Tap **Request** beside the buddy's name.
+2. Hand the device to the buddy; a "Hand your device to" prompt names them.
+3. The buddy taps **Ready to Sign**, draws their signature and taps **Done**.
+4. Tap **Save**.
 
 On a training dive, **Capture Instructor Signature** collects the instructor's signature the same way.
 
-Signatures (both buddy and instructor signatures) appear inline at the bottom of each dive entry when you export your log as a PDF.
+Tap a signed row to see the signature in full. When you export your log as a PDF, the Detailed, PADI and NAUI styles print the signatures with each dive, and yours is labelled **Diver**.
 
 ---
 
