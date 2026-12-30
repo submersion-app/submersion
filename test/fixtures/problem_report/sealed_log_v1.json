@@ -1,0 +1,10 @@
+{
+  "key": {
+    "id": "09f4cda2accffacb",
+    "publicKey": "sO7nOAbtAu64MMnGCAQWi4U85ml6Ilj33LWuZB5rhGE=",
+    "privateKey": "MC4CAQAwBQYDK2VuBCIEIHAzWyTgoe7oCk0wDbksvDBNPaLL+7dK06Mpe+SXSqp7"
+  },
+  "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "text": "=== Submersion debug log ===\napp: Submersion 1.9.0.138\n[2026-12-30T09:14:02.118] [APP] [WARN] Könnte [site 1] nicht lesen, 水\n",
+  "sealed": "U0xHMXSwvkOi4nBDVxaUIF/ujwjDY7/LQo57KdlATEda6/8hAQn0zaKsz/rLt8CQNBxU1BF0bEWyw8shmReTizXoRCgIc9iy43VH2YMuFoWTGxBEZ9myMA+C36nzqfYquoqN78aqmGPGcmw8rz85o3Cex+vWYpJjuW2MbhfZHlb/3oC5aap4AGgahtSUaDVHlD6hhk5YFNmf24phy+dk4dmTj+oO7FK+IXgEw8SYz/cjUckqeMRLeKPFU5kg02h17E3oKW6GkepS1XdJLLBgQvlH6pG0V1ki26B+fFxowl2m+JTlZ5/SWnHlnmZUWFL5rkgIIBcwEJelz5uWcVbxZz3714HWWtp4RgV7cQ4="
+}

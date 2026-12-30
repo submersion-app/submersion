@@ -158,7 +158,9 @@ void main() {
           UnsettledReport(
             reportId: 'report',
             token: 'token',
-            sends: [(title: 'Lost', fingerprint: 'a', textHash: 'b')],
+            sends: [
+              (title: 'Lost', fingerprint: 'a', textHash: 'b', hasLog: false),
+            ],
           ),
         ],
       ),
@@ -174,7 +176,7 @@ void main() {
       tester,
       store: MemoryReportStore(
         draft: draft.withUnconfirmed(const [
-          (title: 'Lost', fingerprint: 'a', textHash: 'b'),
+          (title: 'Lost', fingerprint: 'a', textHash: 'b', hasLog: false),
         ]),
       ),
     );

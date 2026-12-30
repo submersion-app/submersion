@@ -372,9 +372,28 @@ void main() {
       });
     });
 
+    test('switching the log on keeps text typed there', () async {
+      await there.save(theirs.withDraft(draft.copyWith(title: 'Edited there')));
+      await here.save(start.withDraft(draft.copyWith(includeLog: true)));
+
+      final back = (await open().load()).draft;
+      expect(back?.title, 'Edited there');
+      expect(back?.includeLog, isTrue);
+    });
+
     group('while a send is under way here', () {
-      const pending = (title: 'Draft', fingerprint: 'abc', textHash: 'def');
-      const theirPending = (title: 'x', fingerprint: 'x', textHash: 'x');
+      const pending = (
+        title: 'Draft',
+        fingerprint: 'abc',
+        textHash: 'def',
+        hasLog: false,
+      );
+      const theirPending = (
+        title: 'x',
+        fingerprint: 'x',
+        textHash: 'x',
+        hasLog: false,
+      );
       late ProblemReportData sending;
       setUp(() async {
         sending = start.withDraft(draft.withUnconfirmed([pending]));

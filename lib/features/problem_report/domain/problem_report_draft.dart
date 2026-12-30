@@ -24,8 +24,14 @@ abstract final class ReportLimits {
 }
 
 /// A send whose answer never came, by the text that went out. The diver may
-/// have changed the draft since. [textHash] is what the relay knows it by.
-typedef UnconfirmedSend = ({String title, String fingerprint, String textHash});
+/// have changed the draft since. [textHash] is what the relay knows it by, and
+/// [hasLog] whether the debug log went along.
+typedef UnconfirmedSend = ({
+  String title,
+  String fingerprint,
+  String textHash,
+  bool hasLog,
+});
 
 List<UnconfirmedSend> _sendsFromJson(List? json) => List.unmodifiable([
   for (final send in json ?? const [])
@@ -33,6 +39,7 @@ List<UnconfirmedSend> _sendsFromJson(List? json) => List.unmodifiable([
       title: send['title'] as String,
       fingerprint: send['fingerprint'] as String,
       textHash: send['textHash'] as String,
+      hasLog: send['hasLog'] as bool? ?? false,
     ),
 ]);
 
@@ -42,6 +49,7 @@ List<Map<String, dynamic>> _sendsToJson(List<UnconfirmedSend> sends) => [
       'title': send.title,
       'fingerprint': send.fingerprint,
       'textHash': send.textHash,
+      'hasLog': send.hasLog,
     },
 ];
 
@@ -94,6 +102,7 @@ class ProblemReportDraft {
     this.steps = const [],
     this.expected = '',
     this.githubUsername = '',
+    this.includeLog = false,
     this.unconfirmed = const [],
   }) : draftId = draftId ?? reportId;
 
@@ -119,6 +128,7 @@ class ProblemReportDraft {
         steps: List.unmodifiable((json['steps'] as List).cast<String>()),
         expected: json['expected'] as String,
         githubUsername: json['githubUsername'] as String,
+        includeLog: json['includeLog'] as bool? ?? false,
         unconfirmed: _sendsFromJson(json['unconfirmed'] as List?),
       );
 
@@ -138,11 +148,16 @@ class ProblemReportDraft {
   final String expected;
   final String githubUsername;
 
+  /// Whether the diver wants to send the debug log along. It is no part of the
+  /// text, and a change request keeps it without sending one.
+  final bool includeLog;
+
   /// The sends no answer has settled, oldest first. At most one of them was
   /// published, because they share [reportId].
   final List<UnconfirmedSend> unconfirmed;
 
-  /// Whether the diver has written nothing yet. The IDs do not count.
+  /// Whether the diver has written nothing yet. The IDs and the log do not
+  /// count.
   bool get isEmpty => [
     title,
     description,
@@ -158,6 +173,7 @@ class ProblemReportDraft {
     List<String>? steps,
     String? expected,
     String? githubUsername,
+    bool? includeLog,
   }) => ProblemReportDraft(
     reportId: reportId,
     token: token,
@@ -168,6 +184,7 @@ class ProblemReportDraft {
     steps: steps == null ? this.steps : List.unmodifiable(steps),
     expected: expected ?? this.expected,
     githubUsername: githubUsername ?? this.githubUsername,
+    includeLog: includeLog ?? this.includeLog,
     unconfirmed: unconfirmed,
   );
 
@@ -212,6 +229,7 @@ class ProblemReportDraft {
     steps: steps,
     expected: expected,
     githubUsername: githubUsername,
+    includeLog: includeLog,
     unconfirmed: unconfirmed,
   );
 
@@ -225,6 +243,7 @@ class ProblemReportDraft {
     'steps': steps,
     'expected': expected,
     'githubUsername': githubUsername,
+    'includeLog': includeLog,
     'unconfirmed': _sendsToJson(unconfirmed),
   };
 }

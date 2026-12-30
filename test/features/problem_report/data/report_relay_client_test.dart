@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -37,6 +38,7 @@ void main() {
       return answer(request);
     }),
     timeout: const Duration(milliseconds: 50),
+    logTimeout: const Duration(milliseconds: 400),
   );
 
   http.Response json(Object body, [int status = 200]) => http.Response.bytes(
@@ -49,11 +51,13 @@ void main() {
     ReportRelayClient relay, {
     ProblemReportDraft? report,
     SendTarget target = const TargetUndecided(),
+    Uint8List? sealedLog,
   }) => relay.send(
     draft: report ?? draft,
     environment: _env,
     installationId: 'install',
     target: target,
+    sealedLog: sealedLog,
   );
 
   Matcher failsWith(
@@ -127,6 +131,31 @@ void main() {
       expect(body['textHash'], formatReport(rebuilt, _env).hash);
     });
 
+    test('takes the log along in text format 2', () async {
+      await send(
+        client((_) => json(published)),
+        sealedLog: Uint8List.fromList([1, 2, 255]),
+      );
+
+      final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(body['formatVersion'], 2);
+      expect(body['log'], 'AQL/');
+      expect(body['textHash'], formatReport(draft, _env, hasLog: true).hash);
+    });
+
+    test('waits longer for an answer when the log goes along', () async {
+      final relay = client((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+        return json(published);
+      });
+
+      expect(await send(relay, sealedLog: Uint8List(1)), isA<SendPublished>());
+      await expectLater(
+        send(relay),
+        failsWith(RelayError.offline, resultUnknown: true),
+      );
+    });
+
     test('says which text was published', () async {
       final result = await send(client((_) => json(published)));
       expect((result as SendPublished).textHash, 'abc');
@@ -182,6 +211,7 @@ void main() {
       'blocked': (RelayError.blocked, 403, false),
       'text_mismatch': (RelayError.textMismatch, 409, false),
       'target_closed': (RelayError.targetClosed, 409, false),
+      'log_refused': (RelayError.logRefused, 413, false),
       'rate_limited': (RelayError.rateLimited, 429, false),
       'github_unavailable': (RelayError.githubUnavailable, 503, true),
     };

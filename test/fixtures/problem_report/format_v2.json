@@ -1,0 +1,69 @@
+[
+  {
+    "name": "full bug with a log",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [
+        "Import a UDDF file",
+        "",
+        "Open the first\ndive"
+      ],
+      "expected": "The depth profile",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "hasLog": true
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Steps to reproduce\n<pre>1. Import a UDDF file\n2. Open the first dive</pre>\n\n### Expected behavior\n<pre>The depth profile</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16\nDebug log: sent privately to the maintainers</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "974cc84888f670e00e44a5f9f91eef5a28e680c4251c80baf7354f64ab1e2268"
+  },
+  {
+    "name": "minimal bug with a log",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "hasLog": true
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16\nDebug log: sent privately to the maintainers</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "213775405c62e694319470d33f183f783a32b6b74c1e08199dc589933221d94f"
+  },
+  {
+    "name": "username with a log",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "octo-cat",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "hasLog": true
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16\nDebug log: sent privately to the maintainers</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F\nGitHub user: @octo-cat",
+    "hash": "dc76df8bfe6b8291b6139b14d8f9bac6b898ead6811f69efb67207037a7744d6"
+  }
+]

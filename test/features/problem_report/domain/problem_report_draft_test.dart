@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
+import 'package:submersion/features/problem_report/domain/report_text_format.dart';
 
 void main() {
   final valid = ProblemReportDraft.create().copyWith(
@@ -31,6 +32,27 @@ void main() {
       expect(draft.copyWith(steps: ['Open a dive']).isEmpty, isFalse);
       expect(draft.copyWith(expected: 'A chart').isEmpty, isFalse);
       expect(draft.copyWith(githubUsername: 'octo').isEmpty, isFalse);
+      expect(draft.copyWith(includeLog: true).isEmpty, isTrue);
+    });
+
+    test('knows no log when an earlier version saved it', () {
+      final json = valid.withUnconfirmed([
+        (title: 'Sent', fingerprint: 'abc', textHash: 'def', hasLog: true),
+      ]).toJson()..remove('includeLog');
+      (json['unconfirmed'] as List).first.remove('hasLog');
+      final draft = ProblemReportDraft.fromJson(json);
+
+      expect(draft.includeLog, isFalse);
+      expect(draft.unconfirmed.single.hasLog, isFalse);
+    });
+
+    test('the log is not part of the text', () {
+      final draft = valid.copyWith(includeLog: true);
+
+      expect(draft.hasSameText(valid), isTrue);
+      expect(draftFingerprint(draft), draftFingerprint(valid));
+      expect(draft.asNewReport().includeLog, isTrue);
+      expect(draft.copyWith(title: 'x').includeLog, isTrue);
     });
 
     test('survives a JSON round trip with every field', () {
@@ -40,9 +62,10 @@ void main() {
             steps: ['One', 'Two'],
             expected: 'A chart',
             githubUsername: 'octo-cat',
+            includeLog: true,
           )
           .withUnconfirmed([
-            (title: 'Sent', fingerprint: 'abc', textHash: 'def'),
+            (title: 'Sent', fingerprint: 'abc', textHash: 'def', hasLog: false),
           ]);
 
       final json = jsonDecode(jsonEncode(draft.toJson()));
@@ -54,7 +77,7 @@ void main() {
       expect(back.reportId, draft.reportId);
       expect(back.token, draft.token);
       expect(back.unconfirmed, [
-        (title: 'Sent', fingerprint: 'abc', textHash: 'def'),
+        (title: 'Sent', fingerprint: 'abc', textHash: 'def', hasLog: false),
       ]);
     });
   });

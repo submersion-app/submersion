@@ -31,6 +31,7 @@ class ReportErrorCard extends StatelessWidget {
       RelayError.invalid ||
       RelayError.rateLimited ||
       RelayError.blocked ||
+      RelayError.logRefused ||
       RelayError.textMismatch ||
       RelayError.targetClosed => false,
     };
@@ -91,6 +92,7 @@ class ReportErrorCard extends StatelessWidget {
     RelayError.rateLimited => l10n.problemReport_failRateLimited,
     RelayError.blocked => l10n.problemReport_failBlocked,
     RelayError.textMismatch => l10n.problemReport_failTextMismatch,
+    RelayError.logRefused => l10n.problemReport_failUnexpected,
     RelayError.targetClosed => l10n.problemReport_failTargetClosed,
     RelayError.githubUnavailable => l10n.problemReport_failGithub,
     RelayError.notSaved => l10n.problemReport_failNotSaved,

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -80,6 +81,10 @@ enum RelayError {
   targetClosed,
   githubUnavailable,
 
+  /// Nothing was published, because the relay did not take the log. Without
+  /// it the same report may go through.
+  logRefused,
+
   /// Not sent: the report could not be saved on this device first.
   notSaved,
 
@@ -112,23 +117,31 @@ class ReportRelayClient {
     this._base,
     this._client, {
     this.timeout = const Duration(seconds: 30),
+    this.logTimeout = const Duration(minutes: 2),
   });
 
   final Uri _base;
   final http.Client _client;
   final Duration timeout;
 
+  /// For a report that takes the debug log along: up to 700 KB, perhaps over a
+  /// dive boat's connection.
+  final Duration logTimeout;
+
   static const _tokensPerRequest = 100;
 
+  /// With [sealedLog] the public text says that the log was sent.
   Future<SendResult> send({
     required ProblemReportDraft draft,
     required ReportEnvironment environment,
     required String installationId,
     required SendTarget target,
+    Uint8List? sealedLog,
   }) async {
     final isBug = draft.kind == ReportKind.bug;
+    final hasLog = sealedLog != null;
     final answer = await _post('reports', {
-      'formatVersion': reportFormatVersion,
+      'formatVersion': reportFormatVersionFor(hasLog: hasLog),
       'reportId': draft.reportId,
       'token': draft.token,
       'installationId': installationId,
@@ -143,7 +156,8 @@ class ReportRelayClient {
         'platform': environment.platform,
         'osVersion': environment.osVersion,
       },
-      'textHash': formatReport(draft, environment).hash,
+      'textHash': formatReport(draft, environment, hasLog: hasLog).hash,
+      if (hasLog) 'log': base64Encode(sealedLog),
       'target': switch (target) {
         TargetUndecided() => {'type': 'undecided'},
         TargetNewIssue() => {'type': 'new'},
@@ -152,7 +166,7 @@ class ReportRelayClient {
           'issueNumber': issueNumber,
         },
       },
-    });
+    }, timeout: hasLog ? logTimeout : timeout);
     return _read(
       () => switch (answer['result']) {
         'published' => _published(answer),
@@ -209,8 +223,9 @@ class ReportRelayClient {
 
   Future<Map<String, dynamic>> _post(
     String path,
-    Map<String, Object?> body,
-  ) async {
+    Map<String, Object?> body, {
+    Duration? timeout,
+  }) async {
     final http.Response response;
     try {
       response = await _client
@@ -219,7 +234,7 @@ class ReportRelayClient {
             headers: {'content-type': 'application/json'},
             body: jsonEncode(body),
           )
-          .timeout(timeout);
+          .timeout(timeout ?? this.timeout);
     } on Object {
       // Timeouts, DNS, TLS and dropped connections. Telling a refused
       // connection from a dropped one is not possible on every platform, and
@@ -240,6 +255,7 @@ class ReportRelayClient {
       'rate_limited' => const RelayException(RelayError.rateLimited),
       'blocked' => const RelayException(RelayError.blocked),
       'text_mismatch' => const RelayException(RelayError.textMismatch),
+      'log_refused' => const RelayException(RelayError.logRefused),
       'target_closed' => const RelayException(RelayError.targetClosed),
       'github_unavailable' => const RelayException(
         RelayError.githubUnavailable,

@@ -5,6 +5,7 @@ import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/problem_report/data/debug_log/debug_log_builder.dart';
 import 'package:submersion/features/problem_report/data/debug_log/logbook_names.dart';
+import 'package:submersion/features/problem_report/data/debug_log/maintainer_log_keys.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/data/report_environment_loader.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
@@ -40,6 +41,11 @@ final reportRelayClientProvider = Provider<ReportRelayClient>((ref) {
 /// send, so what is sent is what was shown.
 final reportEnvironmentProvider = FutureProvider<ReportEnvironment>(
   (ref) => loadReportEnvironment(),
+);
+
+/// Whom a debug log is sealed for. Without anyone the app offers none.
+final maintainerLogKeysProvider = Provider<List<String>>(
+  (ref) => maintainerLogKeys,
 );
 
 /// The debug log for the report in the preview: read once per visit, so that
