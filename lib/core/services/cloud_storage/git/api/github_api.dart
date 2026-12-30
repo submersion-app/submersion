@@ -66,8 +66,12 @@ final class GitHubApi extends GitHostApiBase {
 
   // A blob with no content. An empty repository answers 409.
   @override
-  GitInvalidWrite get invalidWrite =>
-      (method: 'POST', path: '/git/blobs', body: const {});
+  GitInvalidWrite get invalidWrite => (
+    method: 'POST',
+    path: '/git/blobs',
+    body: const {},
+    refusals: const {409, 422},
+  );
 
   /// GitHub lets a visitor ask only 60 times an hour, counted per network
   /// address. When that is used up, the token's own view of the repository

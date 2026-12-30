@@ -150,11 +150,19 @@ applies: re-read, rebuild the change on the new tip, try again up to four
 times. A lost reply is handled as today: re-read the tip and check whether the
 change landed.
 
-GitLab checks the file just before it commits, which leaves a brief gap. If
-two commits slip through it, both land in order and no sync file is lost, as
-devices write files under their own names. The later index can miss the
-earlier commit's files; the existing index repair lists any file that is on
-the branch but not in the index. That repair is shared with the API session.
+GitLab checks the file just before it commits, which leaves a brief gap, and
+its API has no way to name the expected tip. If two commits slip through it,
+both land in order. The later index can miss the earlier commit's files; the
+existing index repair lists any file that is on the branch but not in the
+index. That repair is shared with the API session.
+
+A delete in the later commit can also remove a version of the file the earlier
+one had just written. GitLab's reply names the commit ours landed on, so the
+adapter compares the deleted files with it and adds a rewritten one back. It
+adds it as a new file, which GitLab refuses if a still newer version exists by
+then. Until that is done, every look at the branch tries it first. If the tab
+closes before then, or GitLab's reply to the raced commit is lost, the file
+stays off the branch and is only in its history.
 
 Trees larger than one reply are read to the end (GitLab's pages) or refused
 (GitHub's `truncated` flag). A partial listing is never treated as complete,

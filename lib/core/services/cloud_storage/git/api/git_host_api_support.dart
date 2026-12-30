@@ -50,8 +50,14 @@ List<GitListedFile> gitTreeFiles(
   return files;
 }
 
-/// A request that would write if anything in it were valid.
-typedef GitInvalidWrite = ({String method, String path, Object body});
+/// A request that would write if anything in it were valid, and the statuses
+/// the host refuses it with when it gets as far as reading it.
+typedef GitInvalidWrite = ({
+  String method,
+  String path,
+  Object body,
+  Set<int> refusals,
+});
 
 /// What the hosts' APIs have in common.
 abstract class GitHostApiBase implements GitHostApi {
@@ -86,7 +92,8 @@ abstract class GitHostApiBase implements GitHostApi {
   GitInvalidWrite get invalidWrite;
 
   /// Asks twice: a repository's permissions are those of the token's owner,
-  /// and a token can be granted less.
+  /// and a token can be granted less. Only the refusal [invalidWrite] expects
+  /// says the token may write; a host that is down has said nothing.
   @override
   Future<void> checkWriteAccess() async {
     GitException forbidden({GitException? cause, String? reason}) =>
@@ -102,18 +109,16 @@ abstract class GitHostApiBase implements GitHostApi {
       throw forbidden(reason: 'The repository is archived.');
     }
     if (!repo.canPush) throw forbidden();
-    final (:method, :path, :body) = invalidWrite;
+    final (:method, :path, :body, :refusals) = invalidWrite;
     final reply = await rest.send(method, path, json: body);
-    if (reply.ok) return;
+    if (refusals.contains(reply.status)) return;
     final error = rest.error(reply);
     switch (error.code) {
-      case GitErrorCode.unauthorized || GitErrorCode.rateLimited:
-        throw error;
       // A host can hide what a token may not do.
       case GitErrorCode.forbidden || GitErrorCode.notFound:
         throw forbidden(cause: error);
       default:
-        return;
+        throw error;
     }
   }
 

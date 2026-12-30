@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:submersion/core/services/cloud_storage/git/api/git_api_session.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitlab_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
@@ -101,6 +105,84 @@ void main() {
       expect(after.index.entries.keys, {mine, theirs});
       expect(await server.repo.commitCount(gitTestBranch), 3);
       expect((await session.refresh()).index.entries.keys, {mine, theirs});
+    });
+
+    group("a peer's commit slipping in behind the check of a delete", () {
+      const path = 'Submersion Sync/shared.json';
+      late FakeGitLabServer server;
+      late GitApiSession session;
+
+      setUp(() async {
+        server = FakeGitLabServer(await GitBareRepo.create());
+        session = gitApiTestSession(() async => _api(server));
+        await session.open();
+        await session.commit(
+          GitChange(puts: {path: gitText('old')}),
+          messagePrefix: 'Sync',
+        );
+      });
+
+      Future<void> peerWrites(String text, [String to = path]) => server.repo
+          .commitFiles(gitTestBranch, {to: utf8.encode(text)})
+          .then((_) {});
+
+      Future<GitApiSnapshot> delete({bool seen = true}) => session.commit(
+        GitChange(
+          deletes: {
+            path: seen ? session.current!.index.entries[path]!.blobId : null,
+          },
+        ),
+        messagePrefix: 'Sync',
+      );
+
+      Future<String> onBranch() async =>
+          utf8.decode(await server.repo.blob('$gitTestBranch:$path'));
+
+      test('puts back the version the peer wrote', () async {
+        server.onChecked = () => peerWrites('new');
+        final after = await delete();
+        expect(after.index.entries.keys, {path});
+        expect(await onBranch(), 'new');
+        expect(utf8.decode(await session.readFile(path)), 'new');
+      });
+
+      test('leaves a version newer than the one put back', () async {
+        server.onChecked = () async {
+          await peerWrites('new');
+          server.onChecked = () => peerWrites('newest');
+        };
+        expect((await delete()).index.entries.keys, {path});
+        expect(await onBranch(), 'newest');
+      });
+
+      test('is put right later when it cannot be at once', () async {
+        server.onChecked = () async {
+          await peerWrites('new');
+          server.nextWriteReply = http.Response('down', 503);
+        };
+        await expectLater(delete(), failsWithGitCode(GitErrorCode.server));
+        expect((await session.refresh()).index.entries.keys, {path});
+        expect(await onBranch(), 'new');
+      });
+
+      test('still deletes a file the peer left alone', () async {
+        const other = 'Submersion Sync/other.json';
+        server.onChecked = () => peerWrites('x', other);
+        expect((await delete()).index.entries.keys, {other});
+        expect(
+          (await server.repo.files(gitTestBranch)).map((file) => file.path),
+          isNot(contains(path)),
+        );
+      });
+
+      test('still deletes whatever a file holds when asked to', () async {
+        server.onChecked = () => peerWrites('new');
+        expect((await delete(seen: false)).index.entries, isEmpty);
+        expect(
+          (await server.repo.files(gitTestBranch)).map((file) => file.path),
+          isNot(contains(path)),
+        );
+      });
     });
   }, skip: skipUnlessGit());
 }

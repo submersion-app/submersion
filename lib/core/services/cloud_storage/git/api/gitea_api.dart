@@ -81,6 +81,7 @@ final class GiteaApi extends GitHostApiBase {
         {'operation': 'none', 'path': ''},
       ],
     },
+    refusals: const {422},
   );
 
   @override

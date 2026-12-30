@@ -189,9 +189,11 @@ class Host:
     # ---- Operations
 
     def invalid_write(self):
-        """The reply to a write with nothing valid in it (method, path, body)."""
-        method, path, body = self.invalid
-        return self.call(method, self.root + path, body)
+        """The reply to a write with nothing valid in it, and whether its status
+        is one the app expects (method, path, body, statuses)."""
+        method, path, body, statuses = self.invalid
+        reply = self.call(method, self.root + path, body)
+        return reply, reply.status in statuses
 
     def repository(self):
         return self.json("GET", self.root)
@@ -213,7 +215,7 @@ class Host:
 
 
 class GitHub(Host):
-    invalid = ("POST", "/git/blobs", {})
+    invalid = ("POST", "/git/blobs", {}, (409, 422))
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -387,7 +389,7 @@ class GitHub(Host):
 
 class GitLab(Host):
     empty_key = "empty_repo"
-    invalid = ("POST", "/repository/commits", {})
+    invalid = ("POST", "/repository/commits", {}, (400,))
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -479,7 +481,12 @@ class GitLab(Host):
 class Gitea(Host):
     scheme = "token"
     empty_key = "empty"
-    invalid = ("POST", "/contents", {"files": [{"operation": "none", "path": ""}]})
+    invalid = (
+        "POST",
+        "/contents",
+        {"files": [{"operation": "none", "path": ""}]},
+        (422,),
+    )
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -585,12 +592,11 @@ def run_checks(host, out):
     )
 
     # The app tells a token that may write from one that may not by this.
-    reply = host.invalid_write()
+    reply, expected = host.invalid_write()
     out.expect(
-        400 <= reply.status < 500
-        and reply.status not in (401, 403, 404, 423, 429)
-        and host.is_empty(host.repository()),
-        "an invalid write is refused as invalid, and writes nothing",
+        expected and host.is_empty(host.repository()),
+        "an invalid write is refused as invalid (HTTP %d), and writes nothing"
+        % reply.status,
         excerpt(reply),
     )
 

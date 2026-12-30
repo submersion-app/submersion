@@ -133,6 +133,7 @@ class FakeGitLabServer extends FakeGitServer {
     };
     final blobs = <String, String>{};
     final deletes = <String>[];
+    final creates = <String>{};
     for (final item in body['actions']! as List) {
       final action = item as Map<String, Object?>;
       final path = action['file_path']! as String;
@@ -141,6 +142,7 @@ class FakeGitLabServer extends FakeGitServer {
         if (now.contains(path)) {
           return refuse('A file with this name already exists');
         }
+        creates.add(path);
       } else {
         if (!now.contains(path)) {
           return refuse("A file with this name doesn't exist");
@@ -166,6 +168,12 @@ class FakeGitLabServer extends FakeGitServer {
     if (meanwhile != null) {
       await meanwhile();
       parent = await repo.tip(branch);
+      // Whether a new file is new is checked again as the commit is made;
+      // what an updated or deleted one holds is not.
+      final late = (await repo.files(parent!)).map((file) => file.path);
+      if (late.any(creates.contains)) {
+        return refuse('A file with this name already exists');
+      }
     }
     final commit = await repo.writeCommit(
       await repo.writeTree(parent, blobs, deletes),

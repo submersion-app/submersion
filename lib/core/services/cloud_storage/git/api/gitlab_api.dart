@@ -16,7 +16,9 @@ import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 ///
 /// One request makes a whole commit. It names the tip each file was seen at,
 /// and Submersion's own files change with every commit, so a peer's commit
-/// makes the request fail instead of being overwritten.
+/// makes the request fail instead of being overwritten. One that lands
+/// between GitLab's check and its commit does not; what our commit deleted
+/// of it is put back.
 final class GitLabApi extends GitHostApiBase {
   GitLabApi(GitRemote remote, {http.Client? client})
     : _projects = '${remote.cloneUrl.origin}/api/v4/projects',
@@ -38,6 +40,13 @@ final class GitLabApi extends GitHostApiBase {
 
   /// The first role that may push.
   static const int _developer = 30;
+
+  /// How often putting a file back is tried while peers keep committing.
+  static const int _putBackAttempts = 4;
+
+  /// Our commits that landed on a peer's commit GitLab's check had not seen,
+  /// each with that peer's commit. Their deletes are still to be looked over.
+  final List<({GitHostCommit ours, GitObjectId theirs})> _unchecked = [];
 
   @override
   bool get canResetHistory => false;
@@ -87,11 +96,24 @@ final class GitLabApi extends GitHostApiBase {
 
   // A commit to no branch.
   @override
-  GitInvalidWrite get invalidWrite =>
-      (method: 'POST', path: '/repository/commits', body: const {});
+  GitInvalidWrite get invalidWrite => (
+    method: 'POST',
+    path: '/repository/commits',
+    body: const {},
+    refusals: const {400},
+  );
 
+  /// First puts back what an earlier commit deleted of a peer's.
   @override
   Future<GitObjectId?> branchTip(String branch) async {
+    for (final late in [..._unchecked]) {
+      await _putBack(late.ours, late.theirs);
+      _unchecked.remove(late);
+    }
+    return _tip(branch);
+  }
+
+  Future<GitObjectId?> _tip(String branch) async {
     final reply = await rest.send(
       'GET',
       '/repository/branches/${Uri.encodeComponent(branch)}',
@@ -158,50 +180,113 @@ final class GitLabApi extends GitHostApiBase {
   Future<GitObjectId> _commit(GitHostCommit commit) =>
       staleWhenMoved(commit.branch, commit.parent, () async {
         final parent = commit.parent?.hex;
-        final reply = await rest.call(
-          'POST',
-          '/repository/commits',
-          json: {
-            'branch': commit.branch,
-            'commit_message': commit.message,
-            'author_name': commit.author.name,
-            'author_email': kGitCommitEmail,
-            'actions': [
-              for (final MapEntry(:key, :value) in commit.puts.entries)
-                {
-                  'action': commit.known.containsKey(key) ? 'update' : 'create',
-                  'file_path': key,
-                  'content': base64.encode(value),
-                  'encoding': 'base64',
-                  if (commit.known.containsKey(key)) 'last_commit_id': ?parent,
-                },
-              for (final path in commit.deletes)
-                {
-                  'action': 'delete',
-                  'file_path': path,
-                  'last_commit_id': ?parent,
-                },
-            ],
-          },
-        );
-        final made = reply.object;
+        final made = await _post(commit, commit.message, [
+          for (final MapEntry(:key, :value) in commit.puts.entries)
+            {
+              'action': commit.known.containsKey(key) ? 'update' : 'create',
+              'file_path': key,
+              'content': base64.encode(value),
+              'encoding': 'base64',
+              if (commit.known.containsKey(key)) 'last_commit_id': ?parent,
+            },
+          for (final path in commit.deletes)
+            {'action': 'delete', 'file_path': path, 'last_commit_id': ?parent},
+        ]);
         // GitLab checks the files before it commits, so a peer's commit can
         // land in between and ours on top of it. Ours is made, but what the
         // caller believes the branch holds is out of date: an unexpected
-        // reply has it read the branch again, and find this commit there.
+        // reply has it read the branch again, and find this commit there. One
+        // that deleted files may have deleted a peer's new version, so it is
+        // stale instead: the next look at the branch puts that back, and the
+        // caller works out its change again.
         final parents = made['parent_ids'];
         if (parent != null &&
             parents is List &&
             parents.isNotEmpty &&
             !parents.contains(parent)) {
+          final deleted = commit.deletes.isNotEmpty;
+          if (deleted) {
+            _unchecked.add((ours: commit, theirs: gitHostId(parents.first)));
+          }
           throw GitException(
             'Another device changed the branch at the same moment.',
-            code: GitErrorCode.unexpected,
+            code: deleted ? GitErrorCode.staleTip : GitErrorCode.unexpected,
             host: host,
           );
         }
         return gitHostId(made['id']);
       });
+
+  Future<Map<String, Object?>> _post(
+    GitHostCommit commit,
+    String message,
+    List<Map<String, Object?>> actions,
+  ) async => (await rest.call(
+    'POST',
+    '/repository/commits',
+    json: {
+      'branch': commit.branch,
+      'commit_message': message,
+      'author_name': commit.author.name,
+      'author_email': kGitCommitEmail,
+      'actions': actions,
+    },
+  )).object;
+
+  /// Adds the files again that [ours] deleted although [theirs], the commit
+  /// it landed on, held another version than the one it meant to delete.
+  ///
+  /// GitLab refuses to create a file that exists as it makes the commit, not
+  /// before, so a version newer still is never overwritten.
+  Future<void> _putBack(GitHostCommit ours, GitObjectId theirs) async {
+    final lost = {
+      for (final file in (await tree(theirs)).files)
+        if (ours.deletes.contains(file.path) &&
+            file.id != ours.known[file.path])
+          file.path: file,
+    };
+    if (lost.isEmpty) return;
+    final contents = {
+      for (final MapEntry(:key, :value) in lost.entries)
+        key: base64.encode(await _checked(theirs, value)),
+    };
+    for (var attempt = 1; ; attempt++) {
+      final tip = await _tip(ours.branch);
+      if (tip == null) return;
+      final present = {for (final file in (await tree(tip)).files) file.path};
+      final missing = contents.keys.where((path) => !present.contains(path));
+      if (missing.isEmpty) return;
+      try {
+        await _post(ours, 'Put back what another device had just changed', [
+          for (final path in missing)
+            {
+              'action': 'create',
+              'file_path': path,
+              'content': contents[path],
+              'encoding': 'base64',
+            },
+        ]);
+        return;
+      } on GitException {
+        if (attempt >= _putBackAttempts || await _tip(ours.branch) == tip) {
+          rethrow;
+        }
+      }
+    }
+  }
+
+  /// The bytes of [file], or an error when they are not what its id says.
+  Future<Uint8List> _checked(GitObjectId commit, GitListedFile file) async {
+    final bytes = await readFile(commit, file);
+    if (await hashGitObjectOffIsolate(GitObjectType.blob, bytes) == file.id) {
+      return bytes;
+    }
+    throw GitException(
+      'The Git host sent a damaged copy of ${file.path}.',
+      code: GitErrorCode.unexpected,
+      host: host,
+    );
+  }
 
   @override
   Future<GitObjectId> replaceHistory(GitHostCommit commit) =>

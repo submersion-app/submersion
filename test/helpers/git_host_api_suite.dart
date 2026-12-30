@@ -138,6 +138,25 @@ void runGitHostApiSuite<S extends FakeGitServer>(
       );
     });
 
+    test('the check passes on nothing but the refusal it asked for', () async {
+      final server = newServer(await GitBareRepo.create());
+      for (final (status, code) in [
+        (500, GitErrorCode.server),
+        (503, GitErrorCode.server),
+        // Not a refusal at all, or not one of an invalid request.
+        (200, GitErrorCode.unexpected),
+        (302, GitErrorCode.unexpected),
+        (405, GitErrorCode.unexpected),
+      ]) {
+        server.nextWriteReply = http.Response('no answer', status);
+        await expectLater(
+          newApi(server).checkWriteAccess(),
+          failsWithGitCode(code),
+          reason: '$status',
+        );
+      }
+    });
+
     test('an archived repository is refused, saying so', () async {
       final server = newServer(await GitBareRepo.create())..archived = true;
       await expectLater(
