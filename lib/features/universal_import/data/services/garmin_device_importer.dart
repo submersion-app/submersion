@@ -316,7 +316,7 @@ class GarminDeviceImporter {
     try {
       return await File(path).readAsBytes();
     } catch (e) {
-      _log.warning('Could not read ${p.basename(path)}: $e');
+      _log.warning('Could not read "${p.basename(path)}": $e');
       return null;
     }
   }

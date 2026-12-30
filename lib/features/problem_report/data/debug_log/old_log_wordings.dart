@@ -59,6 +59,37 @@ final oldPlaceWording = RegExp(
   r'|Reverse geocoding): )(.+?)(?= \(accuracy: | \([\w-]+\)$| \| error: |$)',
 );
 
+/// Files and folders the diver chose, before they were put in quotes. The name
+/// may have spaces, so only the words around it tell where it ends.
+final oldFileWording = RegExp(
+  '^(Could not store the imported file |Could not attach remote photo '
+  '|Failed to attach bundled photo |Could not read (?=.+ as a Suunto export)'
+  r'|Could not read (?=[^:]+\.[Ff][Ii][Tt]: )'
+  '|Restore from (?:file|database copy) completed: '
+  '|Starting restore from (?:file|database copy): |Exporting backup to: '
+  '|Keyed open of |Adopted (?=.+ without a security-scoped)'
+  '|Could not bookmark |Could not check the backup file at '
+  r'|Could not (?:move|delete) (?=/|[A-Z]:\\)|Photo resolution failed under '
+  r'|Bundled photo folder is not writable: |Failed sweeping \.tmp files in '
+  '|Volume probe failed for )(?!")(.+?)'
+  r'(?=; the import continues|; assuming online| as a Suunto export'
+  r'| without a security-scoped| \(mode: | failed(?: \||$)| \| error: '
+  r'|: |$)',
+);
+
+/// The diver's own servers, before they were written as web addresses.
+final oldHostWording = RegExp(
+  '^((?:WebDAV probe succeeded|Header lookup failed|Motion photo probe failed'
+  '|(?:Motion photo|Video) download (?:failed|refused)'
+  '|No Synology share session) for |Photo from |Downloading video from '
+  '|No motion video in the photo from |Video download from '
+  r'|Scan failed for media [\w-]+ \()(?!https?:)([^\s:()]+)',
+);
+final oldBucketWording = RegExp(r'^(S3 probe succeeded for bucket )(\S+)');
+final oldVideoLinkWording = RegExp(
+  r'^(Video link for )(?!https?:)(\S+)(?= signed for )',
+);
+
 /// Where the depth data was looked up, which is a dive site.
 final oldDepthWording = RegExp(
   r'((?:rejected|no data|failed|unexpectedly) at )-?\d[\d.e-]*,-?\d[\d.e-]*',

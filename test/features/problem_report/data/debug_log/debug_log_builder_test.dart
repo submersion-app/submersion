@@ -92,6 +92,28 @@ void main() {
     expect(snapshot.isEmpty, isTrue);
   });
 
+  test('a huge statement does not push out what came before it', () async {
+    final snapshot = await build([
+      line(1, 'useful'),
+      line(2, 'Import failed | error: SqliteException(19): x'),
+      '  Causing statement: INSERT INTO "a" VALUES (?), '
+          'parameters: ${'1, ' * 500000}',
+      line(3, 'after'),
+    ]);
+    expect(snapshot.text, contains(line(1, 'useful')));
+    expect(snapshot.text, contains('VALUES (?), parameters: [values]'));
+    expect(snapshot.text, endsWith(line(3, 'after')));
+    expect(snapshot.text, isNot(contains(olderEntriesNote)));
+  });
+
+  test('an entry that stays long is cut short, and says so', () async {
+    final snapshot = await build([line(1, 'useful'), line(2, 'x ' * 1000000)]);
+    final lines = snapshot.text.split('\n');
+    expect(snapshot.text, contains(line(1, 'useful')));
+    expect(lines.last.length, lessThan(21000));
+    expect(lines.last, matches(RegExp(r' \[\d+ characters left out\]$')));
+  });
+
   // The design's anti-goal, end to end: what a failing import leaves in the
   // log must not give away who dived where.
   test('a failing import leaves no names, places or notes', () async {

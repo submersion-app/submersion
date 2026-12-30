@@ -25,6 +25,11 @@ void main() {
     r'(?:\w*[nN]ame|displayName|title|query|email|address|phone|notes?'
     r'|locality|region|country|city|administrativeArea)[!?]*$',
   );
+
+  /// The diver's own server, unless it is written as a web address, which the
+  /// masking knows; and a file they chose, unless it is in quotes.
+  final server = RegExp(r'\.(?:host|bucket)$');
+  final file = RegExp(r'^p\.basename\(');
   final position = RegExp(r'(?:^|\.)(?:lat|lon|lng|latitude|longitude)$');
 
   // Names nobody chose, by file.
@@ -91,7 +96,13 @@ void main() {
         final text = masked.text.substring(call.end, end);
         for (final match in interpolation.allMatches(text)) {
           final value = (match[1] ?? match[2]!).trim();
-          if (!personal.hasMatch(value) && !position.hasMatch(value)) continue;
+          final before = text.substring(0, match.start);
+          if (!personal.hasMatch(value) &&
+              !position.hasMatch(value) &&
+              !(server.hasMatch(value) && !before.endsWith('://')) &&
+              !(file.hasMatch(value) && !before.endsWith('"'))) {
+            continue;
+          }
           if (allowed[path]?.contains(value) ?? false) {
             unused.remove('$path $value');
             continue;

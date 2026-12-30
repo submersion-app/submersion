@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:submersion/core/platform/zlib/platform_zlib.dart';
@@ -13,6 +14,9 @@ const _maxBytes = 1000 * 1000;
 /// The relay takes 512 KB once sealed. Sealing adds under 100 bytes, and 68
 /// for each recipient.
 const _maxPackedBytes = 512 * 1024 - 2048;
+
+/// The most of one entry, which leaves room for others beside a huge one.
+const _maxEntryLength = 20000;
 
 /// Stands where the start of the log was cut off.
 const olderEntriesNote = '[older entries left out]';
@@ -47,11 +51,17 @@ DebugLogSnapshot _build(
   // start from, and a file five times as large costs no more time.
   final from = _firstWithin(entries.length, maxBytes * 4 ~/ 3, (i) {
     final (:header, :lines) = entries[i];
-    return lines.fold(header.length, (sum, line) => sum + line.length + 1);
+    final length = lines.fold(
+      header.length,
+      (sum, line) => sum + line.length + 1,
+    );
+    return min(length, _maxEntryLength);
   });
   final masker = LogMasker(NameMatcher(names));
   // In the order of the log, which is also the order names are numbered in.
-  final masked = [for (final entry in entries.skip(from)) masker.mask(entry)];
+  final masked = [
+    for (final entry in entries.skip(from)) _shortened(masker.mask(entry)),
+  ];
 
   final room = maxBytes - _sizeOf(header) - olderEntriesNote.length - 1;
   var start = _firstWithin(masked.length, room, (i) => _sizeOf(masked[i]) + 1);
@@ -72,6 +82,15 @@ DebugLogSnapshot _build(
     }
     return _snapshotOf(bytes, kept);
   }
+}
+
+/// Only after masking, which has to see a name whole to recognise it.
+String _shortened(String entry) {
+  final leftOut = entry.length - _maxEntryLength;
+  return leftOut <= 0
+      ? entry
+      : '${entry.substring(0, _maxEntryLength)}'
+            ' [$leftOut characters left out]';
 }
 
 DebugLogSnapshot _snapshotOf(Uint8List bytes, List<String> entries) {

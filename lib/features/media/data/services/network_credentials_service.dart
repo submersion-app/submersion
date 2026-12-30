@@ -200,7 +200,7 @@ class NetworkCredentialsService {
       // as missing would have a check ask the user for one while offline.
       if (e.kind != SynologyShareErrorKind.wrongPassword) rethrow;
       _log.warning(
-        'No Synology share session for ${link.origin.host}: ${e.kind}',
+        'No Synology share session for ${link.origin.scheme}://${link.origin.host}: ${e.kind}',
       );
       return null;
     }

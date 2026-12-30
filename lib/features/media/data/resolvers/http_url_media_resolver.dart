@@ -130,7 +130,9 @@ class HttpUrlMediaResolver implements MediaSourceResolver {
       } catch (e) {
         // Headers are optional for painting: without them the host answers
         // with its own error, which the image widget already renders.
-        _log.warning('Header lookup failed for ${uri.host}: $e');
+        _log.warning(
+          'Header lookup failed for ${uri.scheme}://${uri.host}: $e',
+        );
       }
     }
     return NetworkData(
@@ -155,7 +157,9 @@ class HttpUrlMediaResolver implements MediaSourceResolver {
       try {
         headers = await lookup(uri);
       } catch (e) {
-        _log.warning('Header lookup failed for ${uri.host}: $e');
+        _log.warning(
+          'Header lookup failed for ${uri.scheme}://${uri.host}: $e',
+        );
         return VerifyResult.transientError;
       }
       if (headers == null || headers.isEmpty) {

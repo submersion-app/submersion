@@ -39,17 +39,21 @@ Future<Uint8List?> fetchInventoryPhoto(
       case NetworkBytesOk(:final bytes) when looksLikeImage(bytes):
         return bytes;
       case NetworkBytesOk(:final contentType):
-        _log.warning('Photo from ${url.host} is not an image ($contentType)');
+        _log.warning(
+          'Photo from ${url.scheme}://${url.host} is not an image ($contentType)',
+        );
       case NetworkBytesUnauthenticated():
-        _log.warning('Photo from ${url.host} needs a sign-in');
+        _log.warning('Photo from ${url.scheme}://${url.host} needs a sign-in');
       case NetworkBytesError(:final statusCode):
         _log.warning(
-          'Photo from ${url.host} not fetched'
+          'Photo from ${url.scheme}://${url.host} not fetched'
           '${statusCode == null ? '' : ' (HTTP $statusCode)'}',
         );
     }
   } on Object catch (e) {
-    _log.warning('Photo from ${url.host} not fetched: ${e.runtimeType}');
+    _log.warning(
+      'Photo from ${url.scheme}://${url.host} not fetched: ${e.runtimeType}',
+    );
   }
   return null;
 }

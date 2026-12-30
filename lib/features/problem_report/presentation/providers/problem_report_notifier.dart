@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -245,6 +246,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         environment,
         hasLog: log != null,
       ).hash;
+      final sealed = log == null ? null : await _seal(log, draft.reportId);
       // Stored before the request: if the answer is lost and the app closed,
       // only this can find the report again, and sending it anew would publish
       // it twice.
@@ -266,13 +268,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         environment: environment,
         installationId: before.data.installationId,
         target: target,
-        sealedLog: log == null
-            ? null
-            : await sealLog(
-                text: log.text,
-                reportId: draft.reportId,
-                publicKeys: ref.read(maintainerLogKeysProvider),
-              ),
+        sealedLog: sealed,
       );
       switch (result) {
         case SendPublished():
@@ -345,6 +341,25 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       return log.isEmpty ? null : log;
     } on Object {
       return null;
+    }
+  }
+
+  /// Seals [log] before anything is on its way, so a failure is no send whose
+  /// outcome is unknown. The report can still go without the log.
+  Future<Uint8List> _seal(DebugLogSnapshot log, String reportId) async {
+    try {
+      return await sealLog(
+        text: log.text,
+        reportId: reportId,
+        publicKeys: ref.read(maintainerLogKeysProvider),
+      );
+    } on Object catch (e, stackTrace) {
+      _logger.error(
+        'Debug log could not be sealed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw const RelayException(RelayError.logRefused);
     }
   }
 

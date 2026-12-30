@@ -81,8 +81,8 @@ enum RelayError {
   targetClosed,
   githubUnavailable,
 
-  /// Nothing was published, because the relay did not take the log. Without
-  /// it the same report may go through.
+  /// Nothing was published, because the relay did not take the log, or this
+  /// device could not seal it. Without it the same report may go through.
   logRefused,
 
   /// Not sent: the report could not be saved on this device first.

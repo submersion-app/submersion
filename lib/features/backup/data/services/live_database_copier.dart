@@ -150,7 +150,7 @@ class LiveDatabaseCopier {
       }
     } catch (e, stack) {
       _log.warning(
-        'Failed sweeping .tmp files in $backupsDir',
+        'Failed sweeping .tmp files in "$backupsDir"',
         error: e,
         stackTrace: stack,
       );

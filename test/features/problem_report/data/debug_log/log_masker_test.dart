@@ -92,6 +92,67 @@ void main() {
     'Set "x" is unknown': 'Set "x" is unknown',
   });
 
+  table('files, folders and servers the app used to log without quotes', {
+    'Could not store the imported file Reef with Ann.fit; the import continues '
+            'without a resync path for it | error: x':
+        'Could not store the imported file [file].fit; the import continues '
+        'without a resync path for it | error: x',
+    'Could not read Reef with Ann.json as a Suunto export | error: x':
+        'Could not read [file].json as a Suunto export | error: x',
+    'Could not read Reef with Ann.fit: x': 'Could not read [file].fit: x',
+    'Could not attach remote photo Ann at the reef.jpg: boom':
+        'Could not attach remote photo [file].jpg: boom',
+    'Failed to attach bundled photo Trip 1/Ann at the reef.jpg: boom':
+        'Failed to attach bundled photo [folder]/[file].jpg: boom',
+    'Restore from file completed: Ann and Bob.sbe':
+        'Restore from file completed: [file].sbe',
+    'Restore from file completed: Ann v1.of Bob':
+        'Restore from file completed: [file]',
+    'Starting restore from file: /Users/ann/With Bob/a b.sbe (mode: x)':
+        'Starting restore from file: [folder]/[file].sbe (mode: x)',
+    'Keyed open of Ann and Bob.db failed | error: x':
+        'Keyed open of [file].db failed | error: x',
+    'Adopted /Volumes/NAS/Dives with Ann without a security-scoped bookmark; x':
+        'Adopted [folder] without a security-scoped bookmark; x',
+    'Could not bookmark /Users/ann/Dives with Ann: x':
+        'Could not bookmark [folder]: x',
+    'Failed sweeping .tmp files in /Users/ann/Dives with Ann | error: x':
+        'Failed sweeping .tmp files in [folder] | error: x',
+    'Restore from file completed: submersion_backup_2026-12-30_091402.db':
+        'Restore from file completed: '
+        'submersion_backup_2026-12-30_091402.db',
+    'Could not read the file size: x': 'Could not read the file size: x',
+    'WebDAV probe succeeded for nas.example.net':
+        'WebDAV probe succeeded for [host]',
+    'S3 probe succeeded for bucket anns-photos':
+        'S3 probe succeeded for bucket [name]',
+    'Photo from nas.example.net needs a sign-in':
+        'Photo from [host] needs a sign-in',
+    'Photo from www.dropbox.com needs a sign-in':
+        'Photo from www.dropbox.com needs a sign-in',
+    'Photo from 192.168.1.20 needs a sign-in':
+        'Photo from [address] needs a sign-in',
+    'Header lookup failed for nas.example.net: x':
+        'Header lookup failed for [host]: x',
+    'Video download refused for nas.example.net: HTTP 500, text/html':
+        'Video download refused for [host]: HTTP 500, text/html',
+    'Scan failed for media m1 (nas.example.net): x':
+        'Scan failed for media m1 ([host]): x',
+    'Video link for nas.example.net:9000/bucket/a1 signed for region x':
+        'Video link for [host]/[path] signed for region x',
+  });
+
+  table('files, folders and servers as the app logs them now', {
+    'Restore from file completed: "Ann and Bob.sbe"':
+        'Restore from file completed: "[file].sbe"',
+    'Could not bookmark "/Users/ann/Dives with Ann": x':
+        'Could not bookmark "[folder]": x',
+    'Photo from https://nas.example.net needs a sign-in':
+        'Photo from https://[host] needs a sign-in',
+    'Scan failed for media m1 (https://nas.example.net): x':
+        'Scan failed for media m1 (https://[host]): x',
+  });
+
   table('lines that continue an entry', {
     'Bad row | error: FormatException: Unexpected character\nAnn, 20 m\n   ^':
         'Bad row | error: FormatException: Unexpected character\n'

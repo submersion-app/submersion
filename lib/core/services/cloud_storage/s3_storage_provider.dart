@@ -101,7 +101,7 @@ class S3StorageProvider
     } finally {
       client.close();
     }
-    _log.info('S3 probe succeeded for bucket ${config.bucket}');
+    _log.info('S3 probe succeeded');
   }
 
   /// Validates [config] with the same live read+write probe as

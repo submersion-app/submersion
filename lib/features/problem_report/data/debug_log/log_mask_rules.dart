@@ -19,6 +19,10 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   // First, because the words may hold anything the other rules look for.
   ([''], oldNameWording, (match) => '${match[1]}[name]'),
   ([''], oldPlaceWording, (match) => '${match[1]}[place]'),
+  ([''], oldFileWording, (match) => '${match[1]}${_maskChosen(match[2]!)}'),
+  ([''], oldHostWording, _maskOldHost),
+  (['bucket '], oldBucketWording, (match) => '${match[1]}[name]'),
+  (['Video link'], oldVideoLinkWording, (match) => '${match[1]}[host]/[path]'),
   ([' at '], oldDepthWording, (match) => '${match[1]}[position]'),
   (['@'], _email, (_) => '[email]'),
   (
@@ -144,6 +148,11 @@ String? _maskHost(String host) {
   return _isService(host) ? host : '[host]';
 }
 
+String? _maskOldHost(Match match) {
+  final host = _maskHost(match[2]!);
+  return host == null ? null : '${match[1]}$host';
+}
+
 String? _maskUrl(Match match) {
   final scheme = match[1]!;
   final hasAuthority = match[2] == '//';
@@ -173,7 +182,7 @@ const _endings =
     '(?:3gp|aac|arw|asd|avi|bak|bin|bmp|cr2|cr3|csv|db|divelog|dlf|dm5|dng'
     '|docx?|enc|fit|gif|glb|gpkg|gpx|gz|heic|heif|html?|ics|insp|insv|jpe?g'
     '|jsonl?|kml|kmz|log|lrf|m4a|m4v|mbtiles|mdb|mkv|mov|mp3|mp4|mts|nef'
-    '|numbers|obj|orf|part|pdf|plist|png|raf|raw|rtf|rw2|sde|sdb|sml|sqlite3?'
+    '|numbers|obj|orf|part|pdf|plist|png|raf|raw|rtf|rw2|sbe|sde|sdb|sml|sqlite3?'
     '|srt|ssrf|ssv1|stl|sub|tar|tcx|temp|tiff?|tmp|txt|udcf|uddf|usdz|vcf|wav'
     '|webm|webp|xlsx?|xml|xmp|zip|zxl|zxu)';
 
@@ -253,6 +262,13 @@ String _maskPath(String path) {
 String _maskFile(String name) => _ownFile.hasMatch(name)
     ? name
     : '[file]${name.substring(name.lastIndexOf('.'))}';
+
+/// A path or a name the diver chose, which may hold anything.
+String _maskChosen(String path) => path.contains(RegExp(r'[/\\]'))
+    ? _maskPath(path)
+    : _knownEnding.hasMatch(path)
+    ? _maskFile(path)
+    : '[file]';
 
 /// Null for what is rather a name in the code, such as 'library.module'.
 String? _maskQuotedFile(String name) =>

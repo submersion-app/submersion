@@ -251,6 +251,11 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         (state) => state.value?.saveFailed ?? false,
       ),
     );
+    final includeLog = ref.watch(
+      problemReportNotifierProvider.select(
+        (state) => state.value?.data.draft?.includeLog,
+      ),
+    );
     // A browser's Back button leaves the preview even during a send. Text
     // typed now would be lost when the send ends.
     final isSending = ref.watch(
@@ -358,7 +363,8 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                         ),
                         if (ref.watch(maintainerLogKeysProvider).isNotEmpty)
                           ReportLogSwitch(
-                            value: _draft.includeLog,
+                            // The preview can switch it off as well.
+                            value: includeLog ?? _draft.includeLog,
                             onChanged: (value) => _edit(
                               (draft) => draft.copyWith(includeLog: value),
                             ),

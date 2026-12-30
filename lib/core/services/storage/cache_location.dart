@@ -144,7 +144,7 @@ Future<List<Directory>> moveCachesToOsDirectory(CacheLocation location) async {
       await to.parent.create(recursive: true);
       await from.rename(to.path);
     } on FileSystemException catch (e) {
-      _log.warning('Could not move ${from.path}', error: e);
+      _log.warning('Could not move "${from.path}"', error: e);
       leftovers.add(from);
     }
   }
@@ -160,7 +160,7 @@ Future<void> deleteLeftoverCaches(List<Directory> leftovers) async {
     try {
       if (await directory.exists()) await directory.delete(recursive: true);
     } on FileSystemException catch (e) {
-      _log.warning('Could not delete ${directory.path}', error: e);
+      _log.warning('Could not delete "${directory.path}"', error: e);
     }
   }
 }

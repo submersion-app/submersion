@@ -613,7 +613,7 @@ class LocalFileResolver
     try {
       return await _volumeOnline(path);
     } on FileSystemException catch (e) {
-      _log.debug('Volume probe failed for $path; assuming online', error: e);
+      _log.debug('Volume probe failed for "$path"; assuming online', error: e);
       return true;
     }
   }

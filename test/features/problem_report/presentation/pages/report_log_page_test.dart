@@ -65,6 +65,16 @@ void main() {
       expect(harness.logReads, 0);
     });
 
+    testWidgets('is off once the preview has left the log out', (tester) async {
+      await harnessFor(draft).pump(tester);
+      expect(tester.widget<SwitchListTile>(theSwitch).value, isTrue);
+      await tapText(tester, 'Preview');
+      await tapText(tester, 'Send without the log');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(theSwitch).value, isFalse);
+    });
+
     testWidgets('is hidden by a change request, which keeps it', (
       tester,
     ) async {

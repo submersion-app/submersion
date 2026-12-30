@@ -458,7 +458,7 @@ class BackupService {
     String? note,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.backup);
-    _log.info('Exporting backup to: $destinationPath');
+    _log.info('Exporting backup to: "$destinationPath"');
     final normalizedNote = normalizeBackupNote(note);
 
     final encKey = await _activeBackupKey();
@@ -975,7 +975,7 @@ class BackupService {
       // log rather than the message.
       if (deepCheckKeyHex != null) {
         _log.warning(
-          'Keyed open of ${p.basename(filePath)} failed',
+          'Keyed open of "${p.basename(filePath)}" failed',
           error: e,
           stackTrace: stack,
         );
@@ -1099,7 +1099,7 @@ class BackupService {
     void Function(int currentStep, int totalSteps)? onMigrationProgress,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.restore);
-    _log.info('Starting restore from file: $filePath (mode: $mode)');
+    _log.info('Starting restore from file: "$filePath" (mode: $mode)');
 
     final file = File(filePath);
     if (!await file.exists()) {
@@ -1175,7 +1175,7 @@ class BackupService {
     }
     await _armPostRestoreSync(mode);
 
-    _log.info('Restore from file completed: ${p.basename(filePath)}');
+    _log.info('Restore from file completed: "${p.basename(filePath)}"');
   }
 
   /// A browser's restore of a backup held in memory (issue #4121); see
@@ -1216,7 +1216,7 @@ class BackupService {
     void Function(int currentStep, int totalSteps)? onMigrationProgress,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.restore);
-    _log.info('Starting restore from database copy: ${p.basename(path)}');
+    _log.info('Starting restore from database copy: "${p.basename(path)}"');
 
     final validation = await validateBackupFile(
       path,
@@ -1248,7 +1248,7 @@ class BackupService {
     );
     await _armPostRestoreSync(mode);
 
-    _log.info('Restore from database copy completed: ${p.basename(path)}');
+    _log.info('Restore from database copy completed: "${p.basename(path)}"');
   }
 
   /// Folds a database copy's -wal in on a worker isolate: the checkpoint is

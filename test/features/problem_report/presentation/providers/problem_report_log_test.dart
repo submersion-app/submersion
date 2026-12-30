@@ -150,6 +150,21 @@ void main() {
     expect(state(container).logNotSent, isFalse);
   });
 
+  test(
+    'a log that cannot be sealed was not sent, nor was the report',
+    () async {
+      final container = await open(keys: ['not a key']);
+      await notifier(container).send(const TargetUndecided());
+
+      expect(relay.sends, isEmpty);
+      expect(state(container).error?.error, RelayError.logRefused);
+      expect(state(container).error?.resultUnknown, isFalse);
+      expect(state(container).data.draft?.unconfirmed, isEmpty);
+      expect(store.data.draft?.unconfirmed, isEmpty);
+      expect(state(container).unanswered, isEmpty);
+    },
+  );
+
   test('a retry after that leaves the log out as well', () async {
     final container = await open();
     relay.onSend = (_) => throw offline;
