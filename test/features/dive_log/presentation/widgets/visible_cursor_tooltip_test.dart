@@ -1,15 +1,17 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visible_cursor_tooltip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+
+final _card = find.byKey(const Key('visible_cursor_tooltip_card'));
 
 DiveProfileChart _chart() => DiveProfileChart(
   profile: [
@@ -106,7 +108,7 @@ void main() {
     await hoverPlot(tester);
 
     expect(drawsBubble(tester), isFalse);
-    final card = tester.getRect(find.byType(TooltipCard));
+    final card = tester.getRect(_card);
     expect(card.top, greaterThanOrEqualTo(appBarHeight));
     expect(
       card.bottom,
@@ -122,17 +124,17 @@ void main() {
     final scroll = await pumpPage(tester, header: 220);
     // High in the plot, so the chart is still under the cursor afterwards.
     await hoverPlot(tester, offset: const Offset(0, -60));
-    expect(find.byType(TooltipCard), findsNothing);
+    expect(_card, findsNothing);
 
     scroll.jumpTo(80);
     await tester.pump();
     await tester.pump();
-    expect(find.byType(TooltipCard), findsOneWidget);
+    expect(_card, findsOneWidget);
 
     scroll.jumpTo(0);
     await tester.pump();
     await tester.pump();
-    expect(find.byType(TooltipCard), findsNothing);
+    expect(_card, findsNothing);
     expect(drawsBubble(tester), isTrue);
   });
 
@@ -174,12 +176,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await hoverPlot(tester, offset: const Offset(0, -60));
-    expect(find.byType(TooltipCard), findsNothing);
+    expect(_card, findsNothing);
 
     top.value = 180;
     await tester.pump();
     await tester.pump();
-    expect(find.byType(TooltipCard), findsOneWidget);
+    expect(_card, findsOneWidget);
   });
 
   testWidgets('the readout goes when the cursor leaves the chart', (
@@ -189,12 +191,12 @@ void main() {
     scroll.jumpTo(above);
     await tester.pumpAndSettle();
     final mouse = await hoverPlot(tester);
-    expect(find.byType(TooltipCard), findsOneWidget);
+    expect(_card, findsOneWidget);
 
     await mouse.moveTo(const Offset(200, 700));
     await tester.pump();
     await tester.pump();
-    expect(find.byType(TooltipCard), findsNothing);
+    expect(_card, findsNothing);
   });
 
   testWidgets('many rows shrink to the visible part of the chart', (
@@ -226,10 +228,58 @@ void main() {
       ),
     );
 
-    final card = tester.getRect(find.byType(TooltipCard));
+    final card = tester.getRect(_card);
     expect(card.top, greaterThanOrEqualTo(visible.top));
     expect(card.bottom, lessThanOrEqualTo(visible.bottom));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the card is as wide as its rows and beside the cursor', (
+    tester,
+  ) async {
+    Future<Rect> cardAt(double x, {String label = 'Depth'}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 700,
+              height: 300,
+              child: VisibleCursorTooltip(
+                rows: [
+                  TooltipRow(
+                    label: label,
+                    value: '28.0m',
+                    bulletColor: Colors.blue,
+                  ),
+                ],
+                cursorLocal: Offset(x, 100),
+                insets: (left: 30, top: 10, right: 30, bottom: 20),
+                visible: const Rect.fromLTRB(0, 0, 700, 300),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(_card);
+    }
+
+    final short = await cardAt(100);
+    expect(short.left, greaterThan(100));
+    expect((await cardAt(650)).right, lessThan(650));
+
+    final long = await cardAt(100, label: 'Diluent (Tx 15/55)');
+    expect(long.width, greaterThan(short.width));
+    // Nothing is elided: the whole row has its natural width.
+    final label = tester.renderObject<RenderParagraph>(
+      find.text('Diluent (Tx 15/55)'),
+    );
+    expect(label.didExceedMaxLines, isFalse);
+
+    // Too long for the room right of the cursor by a little: it shrinks.
+    final middle = 670 - long.width * 0.9;
+    final shrunk = await cardAt(middle, label: 'Diluent (Tx 15/55)');
+    expect(shrunk.overlaps(Rect.fromLTWH(middle, 0, 1, 300)), isFalse);
   });
 
   testWidgets('visibleBoundsOf reads the clips in the box\'s own coordinates', (

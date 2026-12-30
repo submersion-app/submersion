@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
 import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
@@ -29,6 +30,9 @@ Rect visibleBoundsOf(RenderBox box) {
 /// The dive page's cursor readout while there is no room for it above the
 /// chart (issue #6322): the readout as a card beside the cursor, moved, and
 /// if need be shrunk, to stay within the part of the chart that is on screen.
+///
+/// The card is as wide as its longest row, unlike [TooltipCard], so it leaves
+/// as much of the curves free as it can.
 class VisibleCursorTooltip extends StatelessWidget {
   const VisibleCursorTooltip({
     super.key,
@@ -54,6 +58,59 @@ class VisibleCursorTooltip extends StatelessWidget {
   /// The metric whose row reads bold.
   final Object? highlightedMetric;
 
+  /// How far above the chart the card may reach where nothing clips it.
+  static const double _reachAbove = 4000;
+
+  /// How far the text may shrink so that the card fits beside the cursor
+  /// rather than over it.
+  static const double _besideMinScale = 10 / tooltipBaseFontSize;
+
+  static const double _bulletSize = 8;
+  static const double _bulletMargin = 6;
+  static const double _labelGap = 12;
+
+  static const _rowStyle = TextStyle(
+    fontFamily: 'RobotoMono',
+    fontSize: tooltipBaseFontSize,
+    color: ChartTooltipColors.text,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  TextStyle _styleOf(TooltipRow row) =>
+      row.metric != null && row.metric == highlightedMetric
+      ? _rowStyle.copyWith(fontWeight: FontWeight.bold)
+      : _rowStyle;
+
+  /// The card's width before any shrinking.
+  double _naturalWidth(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style;
+    double widthOf(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    var widest = 0.0;
+    for (final row in rows) {
+      final style = _styleOf(row);
+      widest = math.max(
+        widest,
+        widthOf(row.label, style) + widthOf(row.value, style),
+      );
+    }
+    return widest +
+        _bulletSize +
+        _bulletMargin +
+        _labelGap +
+        2 * tooltipContentPadding;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -71,42 +128,94 @@ class VisibleCursorTooltip extends StatelessWidget {
       if (rows.isEmpty || room.width <= 0 || room.height <= 0) {
         return const SizedBox.shrink();
       }
-      // computeTooltipCardSize keeps its margin clear of the hard limit; the
-      // room here has its margins taken off already.
-      final hardMaxHeight = room.height + tooltipCeilingMargin;
-      final size = computeTooltipCardSize(
-        rowCount: rows.length,
-        maxWidth: room.width,
-        shortSideForCap: room.height,
-        hardMaxHeight: hardMaxHeight,
-      );
-      final beside = computeTooltipBoxPosition(
-        cursorLocal: cursorLocal,
-        boxSize: size,
-        plotRect: room,
-      );
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: beside.left,
-            top: cursorLocal.dy.clamp(
-              room.top,
-              math.max(room.top, room.bottom - size.height),
-            ),
-            child: TooltipCard(
-              rows: rows,
-              maxWidth: room.width,
-              shortSideForCap: room.height,
-              hardMaxHeight: hardMaxHeight,
-              highlightedMetric: highlightedMetric,
-            ),
-          ),
-        ],
+      final widerSide =
+          math.max(cursorLocal.dx - room.left, room.right - cursorLocal.dx) -
+          tooltipCursorGap;
+      final fitsBeside = widerSide >= _naturalWidth(context) * _besideMinScale;
+      return CustomSingleChildLayout(
+        delegate: _BesideCursor(
+          cursor: cursorLocal,
+          room: room,
+          maxWidth: fitsBeside ? widerSide : room.width,
+        ),
+        child: _card(),
       );
     },
   );
 
-  /// How far above the chart the card may reach where nothing clips it.
-  static const double _reachAbove = 4000;
+  Widget _card() => DecoratedBox(
+    key: const Key('visible_cursor_tooltip_card'),
+    decoration: BoxDecoration(
+      color: ChartTooltipColors.background,
+      border: Border.all(color: ChartTooltipColors.outline),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: const EdgeInsets.all(tooltipContentPadding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final row in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 1),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TooltipBullet(
+                      color: row.bulletColor,
+                      diamond: row.diamondBullet,
+                      size: _bulletSize,
+                      margin: _bulletMargin,
+                    ),
+                    Text(row.label, style: _styleOf(row), maxLines: 1),
+                    const SizedBox(width: _labelGap),
+                    Text(row.value, style: _styleOf(row), maxLines: 1),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Puts the card right of the cursor, else left of it, else at the end of
+/// [room] farther from it; its top at the cursor while it fits there.
+class _BesideCursor extends SingleChildLayoutDelegate {
+  const _BesideCursor({
+    required this.cursor,
+    required this.room,
+    required this.maxWidth,
+  });
+
+  final Offset cursor;
+  final Rect room;
+  final double maxWidth;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: maxWidth, maxHeight: room.height);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final right = cursor.dx + tooltipCursorGap;
+    final left = cursor.dx - tooltipCursorGap - childSize.width;
+    final x = right + childSize.width <= room.right
+        ? right
+        : left >= room.left
+        ? left
+        : cursor.dx > room.center.dx
+        ? room.left
+        : room.right - childSize.width;
+    final lowest = math.max(room.top, room.bottom - childSize.height);
+    return Offset(x, cursor.dy.clamp(room.top, lowest));
+  }
+
+  @override
+  bool shouldRelayout(_BesideCursor old) =>
+      cursor != old.cursor || room != old.room || maxWidth != old.maxWidth;
 }
