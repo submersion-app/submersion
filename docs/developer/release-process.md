@@ -230,11 +230,13 @@ or one outside those directories appears.
 8.0.5 patch, a security fix (CVE-2026-126080) that no 7.2 release carries.
 cocoapods-core pulls activesupport in, and its latest release, 1.17.0, still
 requires a version below 8, so the Gemfiles replace that requirement with
-Bundler's `override`. That needs Bundler 4.1 or later; Bundler switches to the
-version under `BUNDLED WITH` by itself. Once a cocoapods-core release allows
-activesupport 8.0 ([CocoaPods/Core#790](https://github.com/CocoaPods/Core/pull/790)
-is merged but unreleased), swap the override for a plain
-`gem "activesupport", ">= 8.0.5.2"` and re-lock both directories (#4783).
+Bundler's `override`. That needs Bundler 4.1 or later. CI installs the version
+under `BUNDLED WITH`; if a local `bundle` stops with "Undefined local variable
+or method `override'", run `gem install bundler -v 4.1.4`. Once a
+cocoapods-core release allows activesupport 8.0
+([CocoaPods/Core#790](https://github.com/CocoaPods/Core/pull/790) is merged but
+unreleased), swap the override for a plain `gem "activesupport", ">= 8.0.5.2"`
+and re-lock both directories (#4783).
 
 The lanes run only in `beta.yml`, `promote.yml` and `release.yml`, after
 merge. So a pull request that changes a platform's `Gemfile`, `Gemfile.lock` or
