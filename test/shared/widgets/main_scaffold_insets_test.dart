@@ -238,6 +238,52 @@ void main() {
       });
     }
 
+    // The folded Duo follows rotation (#6253), so the shell also has to fit
+    // its outer display on its side.
+    for (final edge in ['left', 'right']) {
+      testWidgets('the folded Duo in landscape reaches every destination '
+          'beside a bar on the $edge', (tester) async {
+        await _pumpShell(
+          tester,
+          const _Page(),
+          size: const Size(678, 466),
+          systemBar: SystemBarLayout(edge: edge, top: 136, width: 72),
+        );
+
+        final rail = tester.getRect(find.byType(NavigationRail));
+        expect(rail.top, 136);
+        expect(rail.width, 72);
+        expect(edge == 'left' ? rail.left : 678 - rail.right, 0);
+        expect(find.byType(NavigationBar), findsNothing);
+
+        final last = find
+            .descendant(
+              of: find.byType(NavigationRail),
+              matching: find.byIcon(Icons.settings_outlined),
+            )
+            .last;
+        expect(tester.getRect(last).bottom, greaterThan(466));
+        await tester.ensureVisible(last);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(last).bottom, lessThanOrEqualTo(466));
+        expect(last.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the folded Duo in landscape with a horizontal bar keeps the '
+        'bottom bar', (tester) async {
+      await _pumpShell(
+        tester,
+        const _Page(),
+        size: const Size(678, 466),
+        systemBar: const SystemBarLayout(edge: 'horizontal'),
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a stale full-window rail width leaves the page usable', (
       tester,
     ) async {
