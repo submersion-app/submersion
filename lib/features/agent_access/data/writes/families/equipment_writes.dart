@@ -52,6 +52,12 @@ class EquipmentWrites extends WritableEntry {
       nullable: true,
     ),
     'purchase_currency': const FieldCodec.text(maxLength: 3, trim: true),
+    'sale_price': const FieldCodec.number(
+      min: 0,
+      max: 10000000,
+      nullable: true,
+    ),
+    'sale_currency': const FieldCodec.text(maxLength: 3, trim: true),
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
     'custom_reminder_enabled': const FieldCodec.flag(nullable: true),
     'custom_reminder_days': const FieldCodec.integerList(
@@ -118,7 +124,9 @@ class EquipmentWrites extends WritableEntry {
       'pounds, cubicFeet, dual on a gauge range, ...), while value_num stays '
       'metric; a regulator with a first stage part keeps its connection, '
       'ports, cold-water and sealed ratings on that part, so write them '
-      'there; $coverKey takes ${AgentCover.gear.rule}, in an update';
+      'there; sale_price, sale_currency and the buyer attribute are for an '
+      'item whose status is sold, and leaving sold clears them; $coverKey '
+      'takes ${AgentCover.gear.rule}, in an update';
 
   @override
   Set<String> get viewerReferences => const {coverKey};
@@ -159,6 +167,12 @@ class EquipmentWrites extends WritableEntry {
       next: check.values['status'] as String?,
     );
     if (status != null) return status;
+    final sale = saleProblem(
+      stored: check.document?['status'] as String?,
+      storedPrice: (check.document?['sale_price'] as num?)?.toDouble(),
+      values: check.values,
+    );
+    if (sale != null) return sale;
     final type = EquipmentType.values.byName(
       check.values['type'] as String? ?? check.document!['type']! as String,
     );
@@ -265,14 +279,21 @@ class EquipmentWrites extends WritableEntry {
       UniqueClaim('passport/$passport'),
   ];
 
-  /// The currency the edit page starts a new item in, listed in the plan.
+  /// The currencies the edit page starts a new item in, listed in the plan.
   @override
   Future<Map<String, Object?>> createDefaults(
     String diverId,
     Map<String, Object?> values,
-  ) async => values.containsKey(replacesKey)
-      ? const {}
-      : {'purchase_currency': await defaultCurrencyOf(diverId)};
+  ) async {
+    if (values.containsKey(replacesKey)) return const {};
+    final currency = await defaultCurrencyOf(diverId);
+    return {
+      'purchase_currency': currency,
+      // A sale follows the purchase's currency, as in the editor (#6254).
+      if (values['sale_price'] != null)
+        'sale_currency': values['purchase_currency'] ?? currency,
+    };
+  }
 
   /// A replacement retires the part it replaces.
   @override

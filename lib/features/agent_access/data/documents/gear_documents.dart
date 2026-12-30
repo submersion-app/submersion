@@ -44,6 +44,12 @@ Map<String, Object?> equipmentDocument(EquipmentItem e) => {
   // attribute either way.
   'seller_buddy_id': e.sellerBuddyId,
   'seller_dive_center_id': e.sellerDiveCenterId,
+  // What it sold for and to whom (issue #6254). The buyer's links are
+  // read-only too; the name is the `buyer` attribute either way.
+  'sale_price': e.salePrice,
+  'sale_currency': e.saleCurrency,
+  'buyer_buddy_id': e.buyerBuddyId,
+  'buyer_dive_center_id': e.buyerDiveCenterId,
   'attributes': [for (final a in e.attributes) _attributeDocument(a)],
   // The tag id the passport and gear tag cards link, a system attribute.
   'passport_id': [
