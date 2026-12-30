@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+
+/// What a gear item sold for and to whom, entered under the status in the
+/// Details card (issue #6254).
+void main() {
+  final t = DateTime(2025);
+  final anna = Buddy(id: 'b1', name: 'Anna Berg', createdAt: t, updatedAt: t);
+  const regulator = EquipmentItem(
+    id: 'g1',
+    name: 'Apex',
+    type: EquipmentType.regulator,
+    purchasePrice: 640,
+    purchaseCurrency: 'EUR',
+  );
+  final sold = regulator.copyWith(
+    status: EquipmentStatus.sold,
+    isActive: false,
+  );
+
+  final price = find.byKey(const ValueKey('gear-edit-sale-price'));
+  final currency = find.byKey(const ValueKey('gear-edit-sale-currency'));
+  final buyer = find.byKey(const ValueKey('gear-edit-buyer'));
+  final buyerChip = find.byKey(const ValueKey('gear-edit-buyer-chip'));
+
+  setUp(() async {
+    await setUpTestDatabase();
+    addTearDown(SyncCoordinator.reset);
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<EditSession<EquipmentItem>> pumpEditor(
+    WidgetTester tester,
+    EquipmentItem item, {
+    Size size = const Size(800, 2600),
+  }) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.reset);
+    final session = EditSession(item);
+    addTearDown(session.dispose);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          activeEquipmentProvider.overrideWith(
+            (ref) => Future.value(const <EquipmentItem>[]),
+          ),
+          equipmentDiveCountProvider(item.id).overrideWith((ref) async => 3),
+          equipmentTripCountProvider(item.id).overrideWith((ref) async => 1),
+          allBuddiesProvider.overrideWith((ref) async => [anna]),
+          allDiveCentersProvider.overrideWith(
+            (ref) async => const <DiveCenter>[],
+          ),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: GearItemDetailsEditor(session: session),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return session;
+  }
+
+  Future<void> pickStatus(WidgetTester tester, String label) async {
+    await tester.tap(find.byKey(const ValueKey('gear-edit-status')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the sale shows for Sold only, between date and purchase', (
+    tester,
+  ) async {
+    await pumpEditor(tester, regulator);
+    for (final status in ['Active', 'Retired', 'Lost']) {
+      if (status != 'Active') await pickStatus(tester, status);
+      expect(price, findsNothing, reason: status);
+      expect(currency, findsNothing, reason: status);
+      expect(buyer, findsNothing, reason: status);
+    }
+
+    await pickStatus(tester, 'Sold');
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    expect(find.text('Sale Price'), findsOneWidget);
+    expect(find.text('Buyer'), findsOneWidget);
+    expect(
+      top(find.byKey(const ValueKey('gear-edit-ownership-end'))),
+      lessThan(top(price)),
+    );
+    expect(top(price), lessThan(top(buyer)));
+    expect(
+      top(buyer),
+      lessThan(top(find.byKey(const ValueKey('equipment-purchase-price')))),
+    );
+  });
+
+  testWidgets('typed values come back after Sold, Retired, Sold', (
+    tester,
+  ) async {
+    final session = await pumpEditor(tester, regulator);
+    await pickStatus(tester, 'Sold');
+    await tester.enterText(price, '250');
+    await tester.enterText(buyer, 'Lars Holm');
+    await tester.pumpAndSettle();
+
+    await pickStatus(tester, 'Retired');
+    expect(price, findsNothing);
+    await pickStatus(tester, 'Sold');
+
+    expect(tester.widget<TextField>(price).controller!.text, '250');
+    expect(session.working.salePrice, 250);
+    expect(session.working.saleCurrency, 'EUR');
+    expect(session.working.buyer, 'Lars Holm');
+  });
+
+  testWidgets('an unreadable price blocks a save only while it shows', (
+    tester,
+  ) async {
+    final session = await pumpEditor(tester, sold);
+    await tester.enterText(price, '25x');
+    await tester.pumpAndSettle();
+    expect(gearDetailsValid(session), isFalse);
+
+    await pickStatus(tester, 'Retired');
+    expect(gearDetailsValid(session), isTrue);
+
+    await pickStatus(tester, 'Sold');
+    expect(gearDetailsValid(session), isTrue);
+    expect(tester.widget<TextField>(price).controller!.text, isEmpty);
+  });
+
+  testWidgets('zero is a price: the gear was given away', (tester) async {
+    final session = await pumpEditor(tester, sold);
+    await tester.enterText(price, '0');
+    await tester.pumpAndSettle();
+    expect(session.working.salePrice, 0);
+    expect(session.working.saleCurrency, 'EUR');
+    expect(session.isDirty, isTrue);
+  });
+
+  testWidgets('a decimal comma is read in a comma locale', (tester) async {
+    final before = Intl.defaultLocale;
+    Intl.defaultLocale = 'de';
+    addTearDown(() => Intl.defaultLocale = before);
+    final session = await pumpEditor(tester, sold);
+    await tester.enterText(price, '249,50');
+    await tester.pumpAndSettle();
+    expect(session.working.salePrice, 249.5);
+  });
+
+  testWidgets('a currency alone is no change, and applies to a price typed '
+      'after it', (tester) async {
+    final session = await pumpEditor(tester, sold);
+    await tester.enterText(
+      find.descendant(of: currency, matching: find.byType(TextField)),
+      'SEK',
+    );
+    await tester.pumpAndSettle();
+    expect(session.isDirty, isFalse);
+
+    await tester.enterText(price, '1500');
+    await tester.pumpAndSettle();
+    expect(session.working.saleCurrency, 'SEK');
+    // The purchase keeps its own currency.
+    expect(session.working.purchaseCurrency, 'EUR');
+  });
+
+  testWidgets('with nothing paid, the currency is the diver default', (
+    tester,
+  ) async {
+    final session = await pumpEditor(
+      tester,
+      const EquipmentItem(
+        id: 'g1',
+        name: 'Apex',
+        type: EquipmentType.regulator,
+        status: EquipmentStatus.sold,
+        isActive: false,
+        purchaseCurrency: 'SEK',
+      ),
+    );
+    await tester.enterText(price, '10');
+    await tester.pumpAndSettle();
+    expect(session.working.saleCurrency, 'USD');
+  });
+
+  testWidgets('picking a buddy links the buyer, and clearing keeps the '
+      'seller', (tester) async {
+    final session = await pumpEditor(
+      tester,
+      sold.copyWith(
+        sellerBuddyId: 'b1',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'g1',
+            key: 'retailer',
+            valueText: 'Anna Berg',
+          ),
+        ],
+      ),
+    );
+    await tester.enterText(buyer, 'ann');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buddy'));
+    await tester.pumpAndSettle();
+    expect(buyerChip, findsOneWidget);
+    expect(session.working.buyerBuddyId, 'b1');
+    expect(session.working.buyer, 'Anna Berg');
+
+    await tester.tap(find.byTooltip('Clear buyer'));
+    await tester.pumpAndSettle();
+    expect(session.working.buyerBuddyId, isNull);
+    expect(session.working.buyer, isNull);
+    expect(session.working.sellerBuddyId, 'b1');
+    expect(session.working.retailer, 'Anna Berg');
+  });
+
+  testWidgets('a long buyer and a large price fit a narrow phone', (
+    tester,
+  ) async {
+    await pumpEditor(
+      tester,
+      sold.copyWith(
+        salePrice: 12345678.99,
+        saleCurrency: 'IDR',
+        buyerBuddyId: 'b9',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'g1',
+            key: 'buyer',
+            valueText: 'Maximiliana Oberhuber-Schwarzenbacher of the Lake Club',
+          ),
+        ],
+      ),
+      size: const Size(320, 3200),
+    );
+    expect(buyerChip, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('a stored sale opens unchanged', () {
+    final session = EditSession(
+      sold.copyWith(salePrice: 250, saleCurrency: 'SEK'),
+    );
+    addTearDown(session.dispose);
+    session.set(gearSalePriceField, (price: 250.0, currency: 'SEK'));
+    expect(session.isDirty, isFalse);
+    session.set(gearSalePriceField, (price: null, currency: 'SEK'));
+    expect(session.working.salePrice, isNull);
+    expect(session.working.saleCurrency, isNull);
+  });
+}
