@@ -232,8 +232,8 @@ cocoapods-core pulls activesupport in, and its latest release, 1.17.0, still
 requires a version below 8, so the Gemfiles replace that requirement with
 Bundler's `override`. That needs Bundler 4.1 or later. CI installs the version
 under `BUNDLED WITH`; if a local `bundle` stops with "Undefined local variable
-or method `override'", run `gem install bundler -v 4.1.4`. Once a
-cocoapods-core release allows activesupport 8.0
+or method `override'", install that same version with `gem install bundler -v`.
+Once a cocoapods-core release allows activesupport 8.0
 ([CocoaPods/Core#790](https://github.com/CocoaPods/Core/pull/790) is merged but
 unreleased), swap the override for a plain `gem "activesupport", ">= 8.0.5.2"`
 and re-lock both directories (#4783).
