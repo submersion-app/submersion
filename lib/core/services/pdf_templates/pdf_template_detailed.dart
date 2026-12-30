@@ -956,7 +956,12 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     if (signatures == null || signatures.isEmpty) return const [];
 
     return [
-      _sectionTitle(l10n.pdf_sectionVerifiedBy),
+      // A diver's own signature verifies nothing (issue #6303).
+      _sectionTitle(
+        signatures.any((s) => s.isSelfSignature)
+            ? l10n.signatures_title
+            : l10n.pdf_sectionVerifiedBy,
+      ),
       pw.SizedBox(height: 6),
       pw.Wrap(
         spacing: 8,

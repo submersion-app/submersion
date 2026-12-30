@@ -272,6 +272,9 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
     // The dive's gas is its first breathing cylinder's, never a suit
     // inflation bottle's (issue #4243).
     final tank = dive.breathingTanks.firstOrNull;
+    final selfSignature = signatures
+        ?.where((s) => s.isSelfSignature)
+        .firstOrNull;
     final isTrainingDive =
         dive.diveTypeIds.any((t) => t.toLowerCase().contains('training')) ||
         dive.courseId != null;
@@ -453,9 +456,20 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
                         l10n.pdf_verifiedBy,
                         dive.resolvedDiveMasterNames,
                         signatures
-                            ?.where((s) => !s.isBuddySignature)
+                            ?.where((s) => s.isInstructorSignature)
                             .firstOrNull,
                       ),
+                      // Only once the diver signed their own dive (issue
+                      // #6303); the row's other two are always there.
+                      if (selfSignature != null) ...[
+                        pw.SizedBox(width: 16),
+                        _buildSignOffField(
+                          l10n,
+                          l10n.pdf_signerDiver,
+                          selfSignature.signerName,
+                          selfSignature,
+                        ),
+                      ],
                     ],
                   ),
                 ),

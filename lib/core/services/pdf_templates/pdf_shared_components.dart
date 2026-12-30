@@ -176,9 +176,11 @@ class PdfSharedComponents {
             textAlign: pw.TextAlign.center,
           ),
           pw.Text(
-            signature.isBuddySignature
-                ? l10n.pdf_signerBuddy
-                : l10n.pdf_signerInstructor,
+            switch (signature.type) {
+              SignatureType.buddy => l10n.pdf_signerBuddy,
+              SignatureType.self => l10n.pdf_signerDiver,
+              SignatureType.instructor || null => l10n.pdf_signerInstructor,
+            },
             style: const pw.TextStyle(fontSize: 6, color: PdfColors.grey600),
             textAlign: pw.TextAlign.center,
           ),

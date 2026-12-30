@@ -400,7 +400,13 @@ class PdfCourseExportService {
             pw.Row(
               children: [
                 pw.Text(
-                  l10n.pdf_labelValue(l10n.pdf_verifiedBy, ''),
+                  // A diver's own signature verifies nothing (issue #6303).
+                  l10n.pdf_labelValue(
+                    signatures.any((s) => s.isSelfSignature)
+                        ? l10n.signatures_title
+                        : l10n.pdf_verifiedBy,
+                    '',
+                  ),
                   style: const pw.TextStyle(
                     fontSize: 9,
                     fontWeight: pw.FontWeight.bold,
