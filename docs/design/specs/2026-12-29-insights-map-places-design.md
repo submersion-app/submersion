@@ -476,3 +476,46 @@ availability names, the site feature type names.
 - Screenshots: before and after of the layers panel, and each new layer,
   light and dark, phone and desktop, rendered headlessly as steps 1 to 3
   were.
+
+## Settled while building
+
+Where this list and the text above differ, this list and the code are
+right.
+
+- **"Near-misses", not "Incidents".** The app calls these records
+  near-misses everywhere (the Near-miss log, the dive page's section) and
+  has no screen called Incidents, so the layer is titled Near-misses and
+  its strings say near-miss. The code id of the layer stays `incidents`,
+  as the table's is. English strings use the app's own spelling ("Dive
+  centers").
+- **Chambers draw above the site bubbles** (draw order 39), rings and all.
+  A chamber often stands beside a dive site, and under the Sites layer its
+  cross was hidden by that site's bubble. The cost is that a thin ring
+  line can cross a bubble.
+- **A site the diver has a stake in** is one with a dive of theirs that is
+  not a draft (logged or planned) or a wish that still stands.
+- **A wish is read against its own trip** (that trip's dives and its side
+  trips'), which is what that trip's page shows.
+- **Near-misses with no view filter:** every report is read, one on a dive
+  left out of statistics included. With a view filter, only reports whose
+  dive is in scope.
+- **Safety findings are read once with every severity.** The "Include
+  info-level" switch re-reads nothing. "Above info" is caution and
+  significant; a severity text this build does not know is read as info.
+- **Dive centers:** the card offers View dives only when a dive is
+  counted there. A mark's radius runs from 9 to 18 px, so a centre under
+  a quarter of the busiest keeps the smallest size.
+- **The chamber legend is never "None in this view".** Its two caveats
+  show whenever the layer is on. With rings switched off it drops the row
+  that describes them.
+- **A near-miss row does not open in a view-only browser,** as the
+  Near-miss log's own rows do not: the report's page is its editor.
+- **Landmarks:** the legend sits outside the map and cannot read its
+  zoom, so the layer's map widget reports whether it is zoomed in through
+  `mapLandmarksZoomedInProvider`.
+- **Strings:** 58 new keys. "Other" and "Planned" reuse
+  `insights_map_legend_other` and `diveLog_planned_chip`.
+- **Ten thousand sites not dived** build and merge with the shared
+  clustered marks; no thinning by view was needed.
+- **Found on the way:** the Sites layer's legend overflowed its size row
+  by 7 px at twice the text size. Its value now wraps.
