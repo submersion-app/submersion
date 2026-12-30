@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,8 +58,10 @@ void main() {
   late _AttachState attachState;
   late _Lightroom lightroom;
   late List<ConnectedAccount> immichAccounts;
+  Completer<void>? signedInHold;
 
   setUp(() async {
+    signedInHold = null;
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final adapter = ImmichAccountAdapter(
@@ -80,7 +83,10 @@ void main() {
         ),
         lightroomApiClientProvider.overrideWithValue(lightroom),
         immichAccountsProvider.overrideWith((ref) async => immichAccounts),
-        immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+        immichSignedInIdsProvider.overrideWith((ref) async {
+          await signedInHold?.future;
+          return {'im1'};
+        }),
         immichAccountAdapterProvider.overrideWithValue(adapter),
         mediaStoreAttachStateProvider.overrideWithValue(attachState),
       ],
@@ -131,6 +137,21 @@ void main() {
 
     expect(data, isA<BytesData>());
     expect((data as BytesData).bytes, poster);
+  });
+
+  // Each new resolver replaces the media store runtime and its worker.
+  test('a refresh still loading builds no resolver', () async {
+    final sub = container.listen(connectorMediaResolverProvider, (_, _) {});
+    addTearDown(sub.close);
+    final held = sub.read();
+    signedInHold = Completer<void>();
+
+    container.invalidate(immichSignedInIdsProvider);
+    await container.pump();
+
+    expect(container.read(immichSignedInIdsProvider).isLoading, isTrue);
+    expect(sub.read(), same(held));
+    signedInHold!.complete();
   });
 
   // A cache that cannot open costs only the caching, so a dead ref here was

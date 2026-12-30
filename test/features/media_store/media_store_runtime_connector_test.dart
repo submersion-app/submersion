@@ -68,6 +68,7 @@ void main() {
   /// The accounts, held back until a test lets them load, or failing.
   Completer<void>? accountsHold;
   late bool accountsFail;
+  late bool lightroomFails;
 
   setUp(() async {
     await setUpTestDatabase();
@@ -97,6 +98,7 @@ void main() {
     serverHold = null;
     accountsHold = null;
     accountsFail = false;
+    lightroomFails = false;
     final adapter = ImmichAccountAdapter(
       credentials: AccountCredentialsStore(storage: InMemoryKeychain()),
       httpClient: MockClient((request) async {
@@ -117,7 +119,10 @@ void main() {
         ),
         attachedMediaObjectStoreProvider.overrideWith((ref) async => store),
         networkStatusServiceProvider.overrideWithValue(_Online()),
-        lightroomAccountProvider.overrideWith((ref) async => null),
+        lightroomAccountProvider.overrideWith((ref) async {
+          if (lightroomFails) throw StateError('locked');
+          return null;
+        }),
         immichAccountsProvider.overrideWith((ref) async {
           await accountsHold?.future;
           if (accountsFail) throw StateError('locked');
@@ -250,6 +255,49 @@ void main() {
     expect(row.state, 'pending');
     expect(row.attempts, 0);
     expect(asked, isEmpty);
+  });
+
+  /// Waits for the only row to be deferred, then makes it due again: its
+  /// ten minutes are up.
+  Future<void> deferredThenDue() async {
+    await waitUntil(
+      () async => (await queue.allForTesting()).single.nextAttemptAt != null,
+    );
+    await queue.retry((await queue.allForTesting()).single.id);
+  }
+
+  // Nothing listens to the runtime, so accounts that load later rebuild
+  // nothing: the worker has to ask again.
+  test('a waiting photo is sent once the accounts can be read', () async {
+    await enqueue('m1');
+    accountsFail = true;
+    await container.read(mediaTransferResumeProvider)();
+    final runtime = await container.read(mediaStoreRuntimeProvider.future);
+    await deferredThenDue();
+
+    accountsFail = false;
+    container.invalidate(immichAccountsProvider);
+    await runtime!.worker!.drain();
+
+    await expectAllBackedUp(['m1']);
+  });
+
+  // No Lightroom account reads as null both before and after it loads, so
+  // the resolver, and the runtime over it, see no change.
+  test('a photo goes out once a missing Lightroom account loads', () async {
+    await enqueue('m1');
+    lightroomFails = true;
+    final sub = container.listen(mediaStoreRuntimeProvider, (_, _) {});
+    addTearDown(sub.close);
+    final runtime = await container.read(mediaStoreRuntimeProvider.future);
+    await deferredThenDue();
+
+    lightroomFails = false;
+    container.invalidate(lightroomAccountProvider);
+    await container.read(lightroomAccountProvider.future);
+    await runtime!.worker!.drain();
+
+    await expectAllBackedUp(['m1']);
   });
 }
 

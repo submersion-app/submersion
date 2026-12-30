@@ -19,8 +19,12 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 /// account refresh has built another, and a ref from a finished build throws
 /// on every use, which read as a failed download (issue #6292).
 final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
-  final lightroom = ref.watch(lightroomAccountProvider).value;
-  final immichAccounts = ref.watch(immichAccountsProvider).value ?? const [];
+  // Only the values: a refresh or a retry passes through loading states with
+  // the accounts unchanged, and each rebuild here replaces the media store
+  // runtime and stops its upload worker.
+  final lightroom = ref.watch(lightroomAccountProvider.select((a) => a.value));
+  final immichAccounts =
+      ref.watch(immichAccountsProvider.select((a) => a.value)) ?? const [];
   final lightroomApi = lightroom == null
       ? null
       : ref.watch(lightroomApiClientProvider);
@@ -50,7 +54,8 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
       }
     },
     immichAccountIds: ref.watch(immichAccountIdsProvider),
-    immichSignedInIds: ref.watch(immichSignedInIdsProvider).value ?? const {},
+    immichSignedInIds:
+        ref.watch(immichSignedInIdsProvider.select((a) => a.value)) ?? const {},
     immichClient: (accountId) async {
       for (final account in immichAccounts) {
         if (account.id == accountId) return immichAdapter?.clientFor(account);
@@ -73,8 +78,9 @@ const Duration _accountsLoadLimit = Duration(seconds: 3);
 /// over it would call the row ineligible and finish it unsent (issue #6292).
 ///
 /// Bounded, because the future of a provider that keeps failing (a keychain
-/// still locked) does not settle while it is being retried.
-Future<bool> connectorAccountsLoaded(Ref ref) async {
+/// still locked) does not settle while it is being retried. [quiet] keeps a
+/// failure out of the log, for a caller that asks once per photo.
+Future<bool> connectorAccountsLoaded(Ref ref, {bool quiet = false}) async {
   if (!ref.mounted) return false;
   try {
     await Future.wait([
@@ -83,9 +89,11 @@ Future<bool> connectorAccountsLoaded(Ref ref) async {
     ]).timeout(_accountsLoadLimit);
     return true;
   } on Object catch (e) {
-    LoggerService.forClass(
-      ConnectorMediaResolver,
-    ).warning('Connector accounts did not load: $e');
+    if (!quiet) {
+      LoggerService.forClass(
+        ConnectorMediaResolver,
+      ).warning('Connector accounts did not load: $e');
+    }
     return false;
   }
 }
