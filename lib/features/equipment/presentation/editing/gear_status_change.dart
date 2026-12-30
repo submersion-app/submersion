@@ -19,6 +19,11 @@ const _purchaseFilledNote = 'gear-purchase-date-filled';
 /// status change neither brings the stored date back nor fills in today.
 const _endClearedNote = 'gear-ownership-end-cleared';
 
+/// Set while a clear of the day gear sold stands for Sold alone: the item
+/// has a date from before it, which another status goes back to (issue
+/// #6254).
+const _soldClearedNote = 'gear-sold-date-cleared';
+
 /// The end date held under [status] when the sitting left it, so changing
 /// back brings back that one: the day gear sold and the day it was retired
 /// are not the same date (issue #6254).
@@ -66,9 +71,16 @@ void setGearStatus(
       ? session.recall<_Gone>(_beforeSoldNote)
       : null;
   // With a date from before Sold, a clear since then was of the day it
-  // sold, and goes with that status.
-  if (before?.end != null) session.remember(_endClearedNote, null);
-  final cleared = session.recall<bool>(_endClearedNote) ?? false;
+  // sold: it holds for that status, and no other.
+  if (before?.end != null && session.recall<bool>(_endClearedNote) == true) {
+    session
+      ..remember(_endClearedNote, null)
+      ..remember(_soldClearedNote, true);
+  }
+  final cleared =
+      session.recall<bool>(_endClearedNote) == true ||
+      (status == EquipmentStatus.sold &&
+          session.recall<bool>(_soldClearedNote) == true);
   final held = endsOwnership(status)
       ? session.recall<EquipmentAttribute>(_endNote(status))
       : null;
@@ -144,5 +156,6 @@ void setGearOwnershipEnd(
   EquipmentAttribute? end,
 ) {
   session.remember(_endClearedNote, end == null ? true : null);
+  if (end != null) session.remember(_soldClearedNote, null);
   session.set(gearOwnershipEndField, end);
 }

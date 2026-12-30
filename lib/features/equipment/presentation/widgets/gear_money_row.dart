@@ -24,9 +24,9 @@ const _minCurrencyWidth = 132.0;
 /// it. A row built again opens on the last readable amount, and says so.
 ///
 /// Both follow [value] when its owner changes it, so what is shown is what
-/// [onChanged] is told: a price synced in while the row is open, and the
-/// currency (a sale starts in what the item was bought in) until the diver
-/// picks one here.
+/// [onChanged] is told: a price synced in while the row is open, with its
+/// currency. With no price, the currency (a sale starts in what the item was
+/// bought in) follows until the diver picks another here.
 class GearMoneyRow extends ConsumerStatefulWidget {
   const GearMoneyRow({
     super.key,
@@ -68,9 +68,6 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   /// value the fields do not show.
   late GearPrice _value;
 
-  /// Whether the diver has picked a currency here.
-  bool _currencyPicked = false;
-
   @override
   void initState() {
     super.initState();
@@ -104,12 +101,13 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
     }
   }
 
-  /// Takes a currency the owner changed from [old], until one is picked.
+  /// Takes a currency the owner changed from [old]. A price is in its own
+  /// currency, whatever was picked here; with none, a currency the diver
+  /// picked, so not the owner's [old], stays.
   void _followCurrency(String old) {
     final currency = widget.value.currency;
-    if (_currencyPicked || currency == old || currency == _value.currency) {
-      return;
-    }
+    if (currency == old || currency == _value.currency) return;
+    if (widget.value.price == null && _value.currency != old) return;
     _value = (price: _value.price, currency: currency);
     _initialCurrency = currency;
     _show(_currency, currency, _currencyTyped);
@@ -154,8 +152,6 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   }
 
   void _currencyTyped() {
-    // A tap moves the caret, which is told here too, and picks nothing.
-    if (_currency.text != _value.currency) _currencyPicked = true;
     // The diver's default currency, for a currency left blank.
     final fallback = normalizeCurrencyCode(
       ref.read(defaultCurrencyProvider),

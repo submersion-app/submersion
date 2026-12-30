@@ -202,6 +202,54 @@ void main() {
       expect(session.working.salePrice, 250);
     });
 
+    testWidgets('brings its currency after one was changed and changed back', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, regulator);
+      final currencyText = find.descendant(
+        of: find.byType(DropdownMenu<String>),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(currencyText, 'SEK');
+      await tester.enterText(currencyText, 'EUR');
+      await tester.pumpAndSettle();
+      expect(session.isDirty, isFalse);
+
+      session.rebase(
+        regulator.copyWith(purchasePrice: 500, purchaseCurrency: 'SEK'),
+      );
+      await tester.pumpAndSettle();
+      expect(textOf(tester, purchasePrice), '500');
+      expect(textOf(tester, currencyText), 'SEK');
+
+      await tester.enterText(purchasePrice, '510');
+      await tester.pumpAndSettle();
+      expect(session.working.purchasePrice, 510);
+      expect(session.working.purchaseCurrency, 'SEK');
+    });
+
+    testWidgets('brings its currency over one picked with no price', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, sold);
+      final currencyText = find.descendant(
+        of: currency,
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(currencyText, 'GBP');
+      await tester.pumpAndSettle();
+
+      session.rebase(sold.copyWith(salePrice: 250, saleCurrency: 'SEK'));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, price), '250');
+      expect(textOf(tester, currencyText), 'SEK');
+
+      await tester.enterText(price, '260');
+      await tester.pumpAndSettle();
+      expect(session.working.salePrice, 260);
+      expect(session.working.saleCurrency, 'SEK');
+    });
+
     testWidgets('leaves unreadable text for the diver to fix', (tester) async {
       final session = await pumpEditor(tester, sold);
       await tester.enterText(purchasePrice, '64x');

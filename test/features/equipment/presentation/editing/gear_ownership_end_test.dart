@@ -300,6 +300,39 @@ void main() {
         }
       });
 
+      test('a cleared day it sold stays cleared on the way back to Sold', () {
+        for (final via in [
+          EquipmentStatus.retired,
+          EquipmentStatus.lost,
+          EquipmentStatus.active,
+        ]) {
+          final session = sitting(EquipmentStatus.retired, end: gone);
+          setGearStatus(session, EquipmentStatus.sold);
+          setGearOwnershipEnd(session, null);
+          setGearStatus(session, via);
+          setGearStatus(session, EquipmentStatus.sold);
+          expect(session.working.ownershipEndDate, isNull, reason: via.name);
+
+          // The clear was of the day it sold, not the day it was retired.
+          setGearStatus(session, EquipmentStatus.retired);
+          expect(session.working.ownershipEndDate, gone, reason: via.name);
+        }
+      });
+
+      test('a date picked after that clear is kept', () {
+        final session = sitting(EquipmentStatus.retired, end: gone);
+        final picked = DateTime(2024, 6, 2);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearOwnershipEnd(session, null);
+        setGearStatus(session, EquipmentStatus.retired);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearOwnershipEnd(session, endOn(picked));
+
+        setGearStatus(session, EquipmentStatus.retired);
+        setGearStatus(session, EquipmentStatus.sold);
+        expect(session.working.ownershipEndDate, picked);
+      });
+
       test('a date cleared before Sold stays cleared after it', () {
         final session = sitting(EquipmentStatus.retired, end: gone);
         setGearOwnershipEnd(session, null);

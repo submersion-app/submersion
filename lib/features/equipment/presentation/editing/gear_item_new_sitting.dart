@@ -135,21 +135,24 @@ Future<GearCloneSource?> readGearClone(
     final place = places[itemId];
     return place != null && mine.any((l) => l.id == place.id) ? place : null;
   }, 'place');
-  final copy = cloneFormSeed(source, copyName: copyName);
-  // A seller link only to the diver's own buddy or centre (issue #5140):
-  // shared gear's owner sold it through their contacts, so the clone keeps
-  // the name alone.
-  final ownSeller = await _readOrNull(() async {
-    final buddies = await read(allBuddiesProvider.future);
-    final centers = await read(allDiveCentersProvider.future);
-    return (copy.sellerBuddyId == null ||
-            buddies.any((b) => b.id == copy.sellerBuddyId)) &&
-        (copy.sellerDiveCenterId == null ||
-            centers.any((c) => c.id == copy.sellerDiveCenterId));
-  }, 'seller');
+  var copy = cloneFormSeed(source, copyName: copyName);
+  // A seller or buyer link only to the diver's own buddy or centre (issues
+  // #5140, #6254): shared gear's owner bought and sold it through their
+  // contacts, so the clone keeps the name alone.
+  for (final role in GearContactRole.values) {
+    final buddyId = role.buddyIdOf(copy);
+    final centerId = role.diveCenterIdOf(copy);
+    final isOwn = await _readOrNull(() async {
+      final buddies = await read(allBuddiesProvider.future);
+      final centers = await read(allDiveCentersProvider.future);
+      return (buddyId == null || buddies.any((b) => b.id == buddyId)) &&
+          (centerId == null || centers.any((c) => c.id == centerId));
+    }, role.name);
+    if (isOwn != true) copy = role.withoutLinks(copy);
+  }
   return (
     sourceId: itemId,
-    copy: ownSeller == true ? copy : copy.copyWith(clearSellerLinks: true),
+    copy: copy,
     ownTags: [
       for (final t in tags ?? const <Tag>[])
         if (isOwnOrUnowned(ownerId: t.diverId, activeDiverId: diverId)) t,
