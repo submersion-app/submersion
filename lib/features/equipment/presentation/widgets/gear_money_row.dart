@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -9,6 +11,9 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+
+/// The least width the currency field shows a three-letter code whole in.
+const _minCurrencyWidth = 132.0;
 
 /// An amount and its currency on one row: what a gear item cost, or what it
 /// sold for (issue #6254).
@@ -112,12 +117,26 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _row(
+      context,
+      // A third of the row, more on a narrow phone or with large text, and
+      // never more than half: the amount is there to be read.
+      currencyWidth: math.min(
+        constraints.maxWidth / 2,
+        math.max(
+          (constraints.maxWidth - Spacing.s16) / 3,
+          MediaQuery.textScalerOf(context).scale(_minCurrencyWidth),
+        ),
+      ),
+    ),
+  );
+
+  Widget _row(BuildContext context, {required double currencyWidth}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          flex: 2,
           child: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _currency,
             builder: (context, value, _) {
@@ -138,7 +157,8 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
           ),
         ),
         const SizedBox(width: Spacing.s16),
-        Expanded(
+        SizedBox(
+          width: currencyWidth,
           // Every ISO currency, the diver's preferred ones first,
           // searchable by code or name; any other code can still be
           // typed. The stored code leads the list when it is not a

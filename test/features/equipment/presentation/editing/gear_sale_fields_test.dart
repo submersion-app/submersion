@@ -276,4 +276,23 @@ void main() {
     expect(session.working.salePrice, isNull);
     expect(session.working.saleCurrency, isNull);
   });
+
+  testWidgets('a three-letter currency code fits the narrowest phone', (
+    tester,
+  ) async {
+    await pumpEditor(
+      tester,
+      sold.copyWith(salePrice: 12345678.99, saleCurrency: 'NOK'),
+      size: const Size(320, 2600),
+    );
+    // Its box: the field less its arrow and padding, against the text's own
+    // width.
+    final field = find.descendant(
+      of: currency,
+      matching: find.byType(EditableText),
+    );
+    final text = tester.state<EditableTextState>(field).renderEditable;
+    expect(text.maxScrollExtent, 0);
+    expect(tester.takeException(), isNull);
+  });
 }
