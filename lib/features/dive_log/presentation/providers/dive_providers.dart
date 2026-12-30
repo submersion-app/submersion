@@ -165,18 +165,19 @@ final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
         ? repository.watchDivesChanges()
         : repository.watchTables({'dives', ...extra}),
   );
+  final byAge =
+      sort.field == DiveSortField.date ||
+      sort.field == DiveSortField.diveNumber;
   final ids = await repository.getOrderedDiveIds(
     diverId: diverId,
     filter: filter,
-    sort: sort,
+    sort: byAge
+        ? SortState(field: sort.field, direction: SortDirection.descending)
+        : sort,
   );
-  final newestFirst =
-      sort.direction == SortDirection.descending &&
-      (sort.field == DiveSortField.date ||
-          sort.field == DiveSortField.diveNumber);
-  // Turned round rather than sorted ascending, so dives that tie (two without
-  // a number) keep the neighbours they have in the list.
-  return newestFirst ? ids.reversed.toList() : ids;
+  // Always the descending order turned round, never the ascending one: dives
+  // that tie (several without a number) come newest first in both.
+  return byAge ? ids.reversed.toList() : ids;
 });
 
 /// The dive ids to either side of [diveId] in [orderedDiveIdsProvider]'s order.

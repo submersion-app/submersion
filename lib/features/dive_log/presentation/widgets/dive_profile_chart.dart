@@ -1517,7 +1517,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   Rect _visibleBounds = Rect.largest;
   double _bubbleHeight = 0;
   double _bubbleBottom = 0;
-  ScrollPosition? _pagePosition;
+  bool _followingPlace = false;
 
   /// Decides where the native bubble's readout goes for the rows on show.
   /// [bubbleBottom] is the plot's top edge, where fl_chart rests the bubble.
@@ -1537,15 +1537,21 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     });
   }
 
-  // The page scrolling under a resting cursor changes the room above the
-  // chart. After the frame, when the chart is where it was scrolled to.
-  void _onPageScrolled() {
-    if (widget.tooltipPresentation != TooltipPresentation.nativeBubble ||
-        _liveCursorTooltipRows.isEmpty) {
-      return;
-    }
+  /// Places the readout again after every frame while it shows: the page can
+  /// move the chart under a resting cursor, by scrolling it or, for the pinned
+  /// copy, by laying it out elsewhere. Asks for no frame of its own.
+  void _followNativeBubblePlace() {
+    if (_followingPlace) return;
+    _followingPlace = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _placeNativeBubble();
+      _followingPlace = false;
+      if (!mounted ||
+          widget.tooltipPresentation != TooltipPresentation.nativeBubble ||
+          _liveCursorTooltipRows.isEmpty) {
+        return;
+      }
+      _placeNativeBubble();
+      _followNativeBubblePlace();
     });
   }
 
@@ -2025,17 +2031,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final position = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
-    if (identical(position, _pagePosition)) return;
-    _pagePosition?.removeListener(_onPageScrolled);
-    _pagePosition = position?..addListener(_onPageScrolled);
-  }
-
-  @override
   void dispose() {
-    _pagePosition?.removeListener(_onPageScrolled);
     _legendSnapshot?.release(this);
     _viewportNotifier.dispose();
     _zoomNotifier.dispose();
@@ -5434,6 +5430,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                       rows: rows,
                       bubbleBottom: plotInsets.top,
                     );
+                    _followNativeBubblePlace();
                   }
                 }
 

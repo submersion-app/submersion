@@ -11,6 +11,18 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
+DiveProfileChart _chart() => DiveProfileChart(
+  profile: [
+    for (var i = 0; i <= 60; i++)
+      DiveProfilePoint(
+        timestamp: i * 30,
+        depth: i < 30 ? i * 1.0 : 60.0 - i,
+        temperature: 20,
+      ),
+  ],
+  tooltipPresentation: TooltipPresentation.nativeBubble,
+);
+
 /// The dive page's profile readout stays fully on screen at any scroll
 /// position and with any number of metrics (issue #6322).
 void main() {
@@ -40,20 +52,7 @@ void main() {
               child: Column(
                 children: [
                   SizedBox(height: header),
-                  SizedBox(
-                    height: 300,
-                    child: DiveProfileChart(
-                      profile: [
-                        for (var i = 0; i <= 60; i++)
-                          DiveProfilePoint(
-                            timestamp: i * 30,
-                            depth: i < 30 ? i * 1.0 : 60.0 - i,
-                            temperature: 20,
-                          ),
-                      ],
-                      tooltipPresentation: TooltipPresentation.nativeBubble,
-                    ),
-                  ),
+                  SizedBox(height: 300, child: _chart()),
                   const SizedBox(height: 1500),
                 ],
               ),
@@ -135,6 +134,52 @@ void main() {
     await tester.pump();
     expect(find.byType(TooltipCard), findsNothing);
     expect(drawsBubble(tester), isTrue);
+  });
+
+  testWidgets('a chart moved without a scroll view, as the pinned copy is, '
+      'moves the readout too', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final top = ValueNotifier(300.0);
+    addTearDown(top.dispose);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ClipRect(
+              child: ValueListenableBuilder(
+                valueListenable: top,
+                builder: (context, value, child) => Stack(
+                  children: [
+                    Positioned(
+                      top: value,
+                      left: 0,
+                      right: 0,
+                      height: 300,
+                      child: child!,
+                    ),
+                  ],
+                ),
+                child: _chart(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await hoverPlot(tester, offset: const Offset(0, -60));
+    expect(find.byType(TooltipCard), findsNothing);
+
+    top.value = 180;
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TooltipCard), findsOneWidget);
   });
 
   testWidgets('the readout goes when the cursor leaves the chart', (

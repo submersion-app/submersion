@@ -191,6 +191,14 @@ void main() {
       expect(blocks(item.children!), 'p,p');
     });
 
+    test('come out once above a line that only looks like a link reference or '
+        'a table', () {
+      expect(outline('a\n\n[Video](https://x.test)'), 'p,1,p');
+      expect(outline('a\n\n[ ] todo'), 'p,1,p');
+      expect(outline('a\n\n[^1]: note'), startsWith('p,'));
+      expect(outline('a\n\n| a |\n| - | - |'), 'p,1,p');
+    });
+
     test('leave a table and a task list as they are', () {
       const table = '| a |\n| - |\n| 1 |';
       expect(outline('x\n\n$table\n\n- [ ] t'), 'p,1,table,1,ul');

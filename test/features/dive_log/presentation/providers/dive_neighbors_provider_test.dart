@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -102,6 +103,22 @@ void main() {
         });
       }
     }
+
+    test('dives without a number step by age too, either way', () async {
+      final dives = DiveRepository();
+      for (final (id, day) in [('u1', 5), ('u2', 6), ('u3', 7)]) {
+        await dives.createDive(
+          Dive(id: id, dateTime: DateTime.utc(2026, 3, day, 9)),
+        );
+      }
+      await DatabaseService.instance.database.customStatement(
+        "UPDATE dives SET dive_number = NULL WHERE id LIKE 'u%'",
+      );
+      for (final direction in SortDirection.values) {
+        final ids = await idsFor(DiveSortField.diveNumber, direction);
+        expect(ids.where((id) => id.startsWith('u')), ['u1', 'u2', 'u3']);
+      }
+    });
 
     test('any other sort follows the list', () async {
       expect(await idsFor(DiveSortField.depth, SortDirection.descending), [

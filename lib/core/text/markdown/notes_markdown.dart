@@ -34,7 +34,10 @@ int? notesBlankLinesOf(md.Node node) =>
 /// It looks back rather than counting as the parser passes them, because a
 /// list takes the blank lines after it with it.
 class _BlankLinesSyntax extends md.BlockSyntax {
-  const _BlankLinesSyntax();
+  /// The line last reported above. Another syntax may turn that line down
+  /// too (a link reference that is none), and the parser then offers it to
+  /// every syntax afresh; reporting it again would never end.
+  md.Line? _reported;
 
   @override
   RegExp get pattern => RegExp('');
@@ -44,17 +47,19 @@ class _BlankLinesSyntax extends md.BlockSyntax {
   bool canParse(md.BlockParser parser) =>
       parser.parentSyntax is! md.ListSyntax &&
       !parser.current.isBlankLine &&
+      !identical(parser.current, _reported) &&
       _blankLinesAbove(parser) > 0;
 
   @override
   bool canEndBlock(md.BlockParser parser) => false;
 
-  /// Consumes nothing. The parser does not offer a line again to a syntax
-  /// that left it where it was, so the block itself is parsed next.
+  /// Consumes nothing, so the block itself is parsed next.
   @override
-  md.Node? parse(md.BlockParser parser) =>
-      md.Element.empty(_blankLinesTag)
-        ..attributes['count'] = '${_blankLinesAbove(parser)}';
+  md.Node? parse(md.BlockParser parser) {
+    _reported = parser.current;
+    return md.Element.empty(_blankLinesTag)
+      ..attributes['count'] = '${_blankLinesAbove(parser)}';
+  }
 
   int _blankLinesAbove(md.BlockParser parser) {
     var count = 0;
@@ -81,7 +86,7 @@ md.Document _document({bool keepBlankLines = false}) => md.Document(
   withDefaultInlineSyntaxes: false,
   extensionSet: md.ExtensionSet.none,
   blockSyntaxes: [
-    if (keepBlankLines) const _BlankLinesSyntax(),
+    if (keepBlankLines) _BlankLinesSyntax(),
     const md.EmptyBlockSyntax(),
     const md.FencedCodeBlockSyntax(),
     const md.HeaderSyntax(),
