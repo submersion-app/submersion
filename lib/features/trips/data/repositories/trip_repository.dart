@@ -147,7 +147,7 @@ class TripRepository {
   /// Create a new trip
   Future<domain.Trip> createTrip(domain.Trip trip) async {
     try {
-      _log.info('Creating trip: ${trip.name}');
+      _log.info('Creating trip');
       checkTripDates(trip);
       final id = trip.id.isEmpty ? _uuid.v4() : trip.id;
       final now = DateTime.now();
@@ -209,11 +209,7 @@ class TripRepository {
         updatedAt: now,
       );
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to create trip: ${trip.name}',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to create trip', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

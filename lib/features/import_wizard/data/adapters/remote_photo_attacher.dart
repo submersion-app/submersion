@@ -99,7 +99,9 @@ Future<RemotePhotoOutcome> attachRemotePhotos({
         await attach(file, job.diveId, job.diveStart);
         attached++;
       } catch (e) {
-        _log.warning('Could not attach remote photo ${job.photo.fileName}: $e');
+        _log.warning(
+          'Could not attach remote photo "${job.photo.fileName}": $e',
+        );
         if (stopOn?.call(e) ?? false) {
           failed += jobs.length - slot;
           // Every photo left is now accounted for, so the count ends full.

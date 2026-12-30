@@ -366,7 +366,7 @@ class EquipmentRepository {
     try {
       // One seller at most (issue #5140).
       await applySellerRules(_db, stored: null, next: equipment);
-      _log.info('Creating equipment: ${equipment.name}');
+      _log.info('Creating equipment');
       final id = equipment.id.isEmpty ? _uuid.v4() : equipment.id;
       final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -476,7 +476,7 @@ class EquipmentRepository {
       );
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to create equipment: ${equipment.name}',
+        'Failed to create equipment',
         error: e,
         stackTrace: stackTrace,
       );
@@ -1394,7 +1394,7 @@ class EquipmentRepository {
           .toList();
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to search equipment: $query',
+        'Failed to search equipment',
         error: e,
         stackTrace: stackTrace,
       );

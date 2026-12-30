@@ -400,7 +400,7 @@ class DiveComputerRepository {
     domain.DiveComputer computer,
   ) async {
     try {
-      _log.info('Creating dive computer: ${computer.name}');
+      _log.info('Creating dive computer');
       final id = computer.id.isEmpty ? _uuid.v4() : computer.id;
       final now = DateTime.now().millisecondsSinceEpoch;
 

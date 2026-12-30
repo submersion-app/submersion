@@ -86,7 +86,7 @@ class BathymetryResolver {
           // minKnownFraction]'s doc for why the same number is wrong for a
           // regional, already-confirmed-covered source like swissBATHY3D.
           _log.debug(
-            '${source.id} rejected at ${center.latitude},${center.longitude}: '
+            '${source.id} rejected: '
             'knownFraction ${grid.knownFraction} < ${source.minKnownFraction}',
           );
           continue;
@@ -97,7 +97,7 @@ class BathymetryResolver {
               : BathymetryResolution.ok(grid);
         }
         _log.debug(
-          '${source.id} rejected at ${center.latitude},${center.longitude}: '
+          '${source.id} rejected: '
           'wetFraction ${grid.wetFraction} < $minWetFraction',
         );
         // A dry answer only proves "no water here" if the source actually
@@ -106,26 +106,18 @@ class BathymetryResolver {
       } on BathymetryNoDataException catch (e) {
         // A stable "nothing here", not a hiccup: fall through without
         // marking the walk as failed.
-        _log.debug(
-          '${source.id} has no data at '
-          '${center.latitude},${center.longitude}',
-          error: e,
-        );
+        _log.debug('${source.id} has no data there', error: e);
       } on BathymetryFetchException catch (e) {
         // Transient: fall through to the next source.
         anySourceFailed = true;
-        _log.warning(
-          '${source.id} fetch failed at ${center.latitude},${center.longitude}',
-          error: e,
-        );
+        _log.warning('${source.id} fetch failed', error: e);
       } catch (e, stackTrace) {
         // A source blowing up with anything else (a TypeError from an
         // unexpected response shape, an ArgumentError) must not kill the
         // whole scene: treat it exactly like a transient failure.
         anySourceFailed = true;
         _log.warning(
-          '${source.id} fetch threw unexpectedly at '
-          '${center.latitude},${center.longitude}',
+          '${source.id} fetch threw unexpectedly',
           error: e,
           stackTrace: stackTrace,
         );
@@ -151,10 +143,7 @@ class BathymetryResolver {
           return await s.probe(center);
         } catch (e) {
           anyProbeFailed = true;
-          _log.warning(
-            '${s.id} probe failed at ${center.latitude},${center.longitude}',
-            error: e,
-          );
+          _log.warning('${s.id} probe failed', error: e);
           return null;
         }
       }),

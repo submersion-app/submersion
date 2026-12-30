@@ -201,7 +201,7 @@ class SiteRepository {
     SiteClassification? classification,
   }) async {
     try {
-      _log.info('Creating site: ${site.name}');
+      _log.info('Creating site');
       final id = site.id.isEmpty ? _uuid.v4() : site.id;
       final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -266,11 +266,7 @@ class SiteRepository {
       _log.info('Created site with id: $id');
       return site.copyWith(id: id);
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to create site: ${site.name}',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to create site', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -1674,11 +1670,7 @@ class SiteRepository {
         return sortedByText(rows, (r) => r.name).map(_mapRowToSite).toList();
       });
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to search sites: $query',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to search sites', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

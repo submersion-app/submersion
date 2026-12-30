@@ -333,7 +333,7 @@ class CourseRepository {
   /// Create a new course
   Future<domain.Course> createCourse(domain.Course course) async {
     try {
-      _log.info('Creating course: ${course.name}');
+      _log.info('Creating course');
       final id = course.id.isEmpty ? _uuid.v4() : course.id;
       final now = DateTime.now();
       final lead = _representative(course);
@@ -387,11 +387,7 @@ class CourseRepository {
         updatedAt: now,
       );
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to create course: ${course.name}',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to create course', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

@@ -192,7 +192,7 @@ class DiveCenterRepository {
   /// Create a new dive center
   Future<domain.DiveCenter> createDiveCenter(domain.DiveCenter center) async {
     try {
-      _log.info('Creating dive center: ${center.name}');
+      _log.info('Creating dive center');
       final id = center.id.isEmpty ? _uuid.v4() : center.id;
       final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -241,7 +241,7 @@ class DiveCenterRepository {
       return center.copyWith(id: id);
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to create dive center: ${center.name}',
+        'Failed to create dive center',
         error: e,
         stackTrace: stackTrace,
       );

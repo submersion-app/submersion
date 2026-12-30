@@ -46,7 +46,7 @@ class CsvPresetRepository {
   /// Inserts or updates a preset. The full preset is serialized to JSON.
   Future<void> savePreset(domain.CsvPreset preset) async {
     try {
-      _log.info('Saving CSV preset: ${preset.name} (${preset.id})');
+      _log.info('Saving CSV preset: ${preset.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       final json = preset.toJson();

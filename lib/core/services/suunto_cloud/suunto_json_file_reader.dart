@@ -89,7 +89,7 @@ SuuntoFileReadResult readSuuntoJsonFile(SuuntoJsonFile file) {
     // as Infinity, say) skips this one file rather than escaping and
     // losing the rest of the diver's pick.
     _log.warning(
-      'Could not read ${file.name} as a Suunto export',
+      'Could not read "${file.name}" as a Suunto export',
       error: e,
       stackTrace: st,
     );

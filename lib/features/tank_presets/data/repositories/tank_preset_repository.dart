@@ -142,7 +142,7 @@ class TankPresetRepository {
       return null;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to get tank preset by name: $name',
+        'Failed to get tank preset by name',
         error: e,
         stackTrace: stackTrace,
       );
@@ -161,9 +161,7 @@ class TankPresetRepository {
         );
       }
 
-      _log.info(
-        'Creating tank preset: ${preset.displayName} for diver: ${preset.diverId}',
-      );
+      _log.info('Creating tank preset for diver: ${preset.diverId}');
 
       // Generate ID from name if empty
       final id = preset.id.isEmpty

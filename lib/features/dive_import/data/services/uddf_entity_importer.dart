@@ -2659,7 +2659,7 @@ class UddfEntityImporter {
         // Untrusted input: refs that nest deeper than the one level the app
         // allows were dropped above, but the repository can still refuse a
         // list. The set still lands, without those includes.
-        _log.warning('Set "${set.name}": included sets not restored ($e)');
+        _log.warning('Equipment set: included sets not restored ($e)');
       }
     }
 
@@ -3176,7 +3176,7 @@ class UddfEntityImporter {
         // that file's dives their resync path, not the dives themselves, and
         // never the other files in the batch.
         _log.warning(
-          'Could not store the imported file ${source.fileName}; '
+          'Could not store the imported file "${source.fileName}"; '
           'the import continues without a resync path for it',
           error: e,
           stackTrace: stackTrace,

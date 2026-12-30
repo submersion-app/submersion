@@ -204,7 +204,7 @@ class GoogleSignInAuthenticator implements GoogleDriveAuthenticator {
       }
 
       _installClient(account, authorization);
-      _log.info('Authenticated with Google Drive as ${account.email}');
+      _log.info('Authenticated with Google Drive');
     } on CloudStorageException {
       rethrow;
     } on GoogleScriptNotLoaded catch (_, stackTrace) {
@@ -322,7 +322,7 @@ class GoogleSignInAuthenticator implements GoogleDriveAuthenticator {
       throw CloudAccountMismatchException(email ?? '');
     }
     _install(client, accessToken: authorization.accessToken, email: email);
-    _log.info('Authenticated with Google Drive as $email');
+    _log.info('Authenticated with Google Drive');
   }
 
   /// The browser's silent path: the authorization Google still holds for

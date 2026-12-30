@@ -206,7 +206,7 @@ class CertificationRepository {
     bool notify = true,
   }) async {
     try {
-      _log.info('Creating certification: ${cert.name}');
+      _log.info('Creating certification');
       final id = cert.id.isEmpty ? _uuid.v4() : cert.id;
       final now = DateTime.now();
 
@@ -259,7 +259,7 @@ class CertificationRepository {
       return cert.copyWith(id: id, createdAt: now, updatedAt: now);
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to create certification: ${cert.name}',
+        'Failed to create certification',
         error: e,
         stackTrace: stackTrace,
       );

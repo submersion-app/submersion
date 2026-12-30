@@ -5,7 +5,8 @@ import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/problem_report/data/debug_log/name_matcher.dart';
 
 /// Where the logbook holds what a diver or a synced device can name, by table
-/// and column. Rows the app ships, marked by `is_built_in`, do not count.
+/// and column. Rows the app ships, marked by `is_built_in`, do not count. An
+/// `id` is listed where the app makes it from the name.
 ///
 /// A test finds every column that sounds like a name and is missing both here
 /// and in [unmaskedNameColumns].
@@ -45,7 +46,7 @@ const maskedNameColumns = <String, Map<String, NameKind>>{
     'email': NameKind.site,
   },
   'site_features': {'name': NameKind.site},
-  'site_types': {'name': NameKind.item},
+  'site_types': {'id': NameKind.item, 'name': NameKind.item},
   'shared_site_suggestions': {'member_name': NameKind.person},
   'trips': {
     'name': NameKind.trip,
@@ -158,7 +159,11 @@ const maskedNameColumns = <String, Map<String, NameKind>>{
   'cached_regions': {'name': NameKind.place},
   'species': {'common_name': NameKind.item},
   'tags': {'name': NameKind.item},
-  'dive_types': {'name': NameKind.item, 'short_name': NameKind.item},
+  'dive_types': {
+    'id': NameKind.item,
+    'name': NameKind.item,
+    'short_name': NameKind.item,
+  },
   'dive_roles': {'name': NameKind.item},
   'service_kinds': {'name': NameKind.item},
   'saved_queries': {'name': NameKind.item},
@@ -168,7 +173,11 @@ const maskedNameColumns = <String, Map<String, NameKind>>{
   'csv_presets': {'name': NameKind.item},
   'field_presets': {'name': NameKind.item},
   'cylinder_configs': {'name': NameKind.item},
-  'tank_presets': {'name': NameKind.item, 'display_name': NameKind.item},
+  'tank_presets': {
+    'id': NameKind.item,
+    'name': NameKind.item,
+    'display_name': NameKind.item,
+  },
   'weight_presets': {'display_name': NameKind.item},
   'checklist_templates': {'name': NameKind.item},
   'pre_dive_checklist_templates': {'name': NameKind.item},

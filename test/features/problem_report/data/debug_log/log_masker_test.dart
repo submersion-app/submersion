@@ -44,6 +44,54 @@ void main() {
         'WHERE depth > 20',
   });
 
+  table('names and places the app used to log', {
+    'Creating buddy: Ann': 'Creating buddy: [name]',
+    'Creating new buddy from import: Ann':
+        'Creating new buddy from import: [name]',
+    'Failed to create site: Ann at 12, reef | error: x':
+        'Failed to create site: [name] | error: x',
+    'Failed to find or create buddy: Ann | error: Bad':
+        'Failed to find or create buddy: [name] | error: Bad',
+    'Failed to create buddy group Club | error: x':
+        'Failed to create buddy group [name] | error: x',
+    'Failed to search dive summaries: ann | error: x':
+        'Failed to search dive summaries: [name] | error: x',
+    'Creating tank preset: Ann 12 for diver: d1':
+        'Creating tank preset: [name] for diver: d1',
+    'Created requirement r1 (Swim (Ann)) for course: c1':
+        'Created requirement r1 ([name]) for course: c1',
+    'Imported dive role r1 (Leader)': 'Imported dive role r1 ([name]',
+    'Renamed dive role r1 to Leader': 'Renamed dive role r1 to [name]',
+    'Merged custom agency a1 into Club': 'Merged custom agency a1 into [name]',
+    'Applied template "Ann" (3 requirements) to course: c1':
+        'Applied template "[name]" (3 requirements) to course: c1',
+    'Tag "Ann" already exists as t1': 'Tag "[name]" already exists as t1',
+    'Renaming t1 onto "Ann" merges into t2':
+        'Renaming t1 onto "[name]" merges into t2',
+    'Saving CSV preset: Ann (p1)': 'Saving CSV preset: [name] (p1)',
+    'Set "Ann": included sets not restored (x)':
+        'Set "[name]": included sets not restored (x)',
+    'Could not export "Ann" | error: x': 'Could not export "[name]" | error: x',
+    'Import stopped before profile Ann | error: x':
+        'Import stopped before profile [name] | error: x',
+    'Scheduled notification 7 for Ann reg at 2027-01-01 09:00:00.000+0100':
+        'Scheduled notification 7 for [name] at 2027-01-01 09:00:00.000+0100',
+    'Failed to read peer p1 (Ann phone); cursor kept for retry':
+        'Failed to read peer p1 ([name]); cursor kept for retry',
+    'Native geocoded: Dahab, Sinai, Egypt': 'Native geocoded: [place]',
+    'Forward geocoding address: 1 Main St':
+        'Forward geocoding address: [place]',
+    'Got position: 27.5, 34.5 (accuracy: 5.0m)':
+        'Got position: [place] (accuracy: 5.0m)',
+    'Reverse geocoding: 27.5, 34.5 (en)': 'Reverse geocoding: [place] (en)',
+    'gmrt rejected at 27.5,-34.5: knownFraction 0.1':
+        'gmrt rejected at [position]: knownFraction 0.1',
+    'Failed to create site from a backup':
+        'Failed to create site from a backup',
+    'Creating trip': 'Creating trip',
+    'Set "x" is unknown': 'Set "x" is unknown',
+  });
+
   table('lines that continue an entry', {
     'Bad row | error: FormatException: Unexpected character\nAnn, 20 m\n   ^':
         'Bad row | error: FormatException: Unexpected character\n'

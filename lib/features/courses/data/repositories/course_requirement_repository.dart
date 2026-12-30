@@ -332,7 +332,7 @@ class CourseRequirementRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Created requirement $id ($name) for course: $courseId');
+      _log.info('Created requirement $id for course: $courseId');
 
       final row = await (_db.select(
         _db.courseRequirements,
@@ -495,8 +495,8 @@ class CourseRequirementRepository {
       }
       SyncEventBus.notifyLocalChange();
       _log.info(
-        'Applied template "${template.name}" '
-        '(${pendingIds.length} requirements) to course: $courseId',
+        'Applied a template of ${pendingIds.length} requirements '
+        'to course: $courseId',
       );
     } catch (e, stackTrace) {
       _log.error(

@@ -112,11 +112,7 @@ class TagRepository {
       final row = await query.getSingleOrNull();
       return row != null ? _mapRowToTag(row) : null;
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to get tag by name: $name',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to get tag by name', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -172,7 +168,7 @@ class TagRepository {
       _requireScope(tag);
       final incumbent = await _tagOccupying(tag.name, tag.diverId);
       if (incumbent != null) {
-        _log.info('Tag "${tag.name}" already exists as ${incumbent.id}');
+        _log.info('Tag already exists as ${incumbent.id}');
         return await _widenTo(incumbent, incumbentScopes);
       }
 
@@ -180,7 +176,7 @@ class TagRepository {
       // Persisting the raw value while matching on a trimmed one is what let
       // " Wreck" and "Wreck" coexist as two rows (PR #1033 review).
       final name = tag.name.trim();
-      _log.info('Creating tag: $name');
+      _log.info('Creating tag');
       final id = tag.id.isEmpty ? _uuid.v4() : tag.id;
       final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -208,7 +204,7 @@ class TagRepository {
           );
       if (created == null) {
         final winner = await _tagOccupying(name, tag.diverId);
-        _log.info('Tag "$name" was created concurrently as ${winner?.id}');
+        _log.info('Tag was created concurrently as ${winner?.id}');
         if (winner != null) return await _widenTo(winner, incumbentScopes);
         // Vanishingly unlikely: the conflicting row was deleted between the
         // insert and this read. Surfacing it beats returning a tag id that
@@ -263,7 +259,7 @@ class TagRepository {
       );
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to get or create tag: $name',
+        'Failed to get or create tag',
         error: e,
         stackTrace: stackTrace,
       );
@@ -289,9 +285,7 @@ class TagRepository {
       final name = tag.name.trim();
       final incumbent = await _tagOccupying(name, tag.diverId);
       if (incumbent != null && incumbent.id != tag.id) {
-        _log.info(
-          'Renaming ${tag.id} onto "$name" merges into ${incumbent.id}',
-        );
+        _log.info('Renaming ${tag.id} merges into ${incumbent.id}');
         await mergeTags(
           sourceTagIds: [tag.id],
           survivingTagId: incumbent.id,
@@ -926,11 +920,7 @@ class TagRepository {
       final rows = await searchQuery.get();
       return sortedByText(rows, (r) => r.name).map(_mapRowToTag).toList();
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to search tags: $query',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to search tags', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

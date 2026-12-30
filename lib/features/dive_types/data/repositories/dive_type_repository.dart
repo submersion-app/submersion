@@ -145,7 +145,7 @@ class DiveTypeRepository {
       return row != null ? _mapRowToDiveType(row) : null;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to get dive type by name: $name',
+        'Failed to get dive type by name',
         error: e,
         stackTrace: stackTrace,
       );
@@ -167,9 +167,7 @@ class DiveTypeRepository {
         );
       }
 
-      _log.info(
-        'Creating dive type: ${diveType.name} for diver: ${diveType.diverId}',
-      );
+      _log.info('Creating dive type for diver: ${diveType.diverId}');
 
       // Generate slug from name if id is empty
       final id = diveType.id.isEmpty

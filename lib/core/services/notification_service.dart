@@ -272,7 +272,7 @@ class NotificationService with _FillCardReminders {
     );
 
     _log.info(
-      'Scheduled notification $notificationId for $equipmentName at $scheduledTz',
+      'Scheduled notification $notificationId for equipment $equipmentId at $scheduledTz',
     );
 
     return notificationId;
@@ -325,7 +325,7 @@ class NotificationService with _FillCardReminders {
     );
 
     _log.info(
-      'Scheduled trip service notification $notificationId for $tripName '
+      'Scheduled trip service notification $notificationId '
       'at $scheduledTz',
     );
     return notificationId;

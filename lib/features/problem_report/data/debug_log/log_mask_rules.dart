@@ -1,4 +1,5 @@
 import 'package:submersion/features/problem_report/data/debug_log/masked_text.dart';
+import 'package:submersion/features/problem_report/data/debug_log/old_log_wordings.dart';
 
 /// Masks what can be told by its form: addresses, places, files and encoded
 /// data. Names need the logbook, see `NameMatcher`.
@@ -15,6 +16,10 @@ void applyFormRules(MaskedText text) {
 /// The rules in order. Looking for the hints first, one of which every match
 /// holds, saves most of the time: few entries have anything to mask.
 final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
+  // First, because the words may hold anything the other rules look for.
+  ([''], oldNameWording, (match) => '${match[1]}[name]'),
+  ([''], oldPlaceWording, (match) => '${match[1]}[place]'),
+  ([' at '], oldDepthWording, (match) => '${match[1]}[position]'),
   (['@'], _email, (_) => '[email]'),
   (
     ['lat', 'Lat', 'lon', 'Lon', 'lng', 'Lng'],

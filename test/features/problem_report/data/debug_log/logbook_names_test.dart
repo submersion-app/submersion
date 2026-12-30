@@ -108,6 +108,18 @@ void main() {
     ]);
   });
 
+  test('IDs made from a name', () async {
+    await insert('dive_types', {
+      'id': 'anns_night_dive',
+      'name': "Ann's night dive",
+      ...times,
+    });
+    expect(
+      await loadLogbookNames(db),
+      contains((kind: NameKind.item, text: 'anns_night_dive')),
+    );
+  });
+
   // A new column that holds a name has to go into one of the two lists.
   test('every column that sounds like a name is decided on', () async {
     final local = LocalCacheDatabase(NativeDatabase.memory());
