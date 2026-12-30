@@ -560,6 +560,12 @@ final FutureProvider<MediaStoreResolver?> mediaStoreProbeResolverProvider =
       return resolver;
     });
 
+/// The connection transfers check before they run. A seam so tests can
+/// choose one without the platform plugin.
+final mediaTransferNetworkProvider = Provider<NetworkStatusService>(
+  (ref) => NetworkStatusService(),
+);
+
 /// The configured media store runtime, or null when this device has no
 /// store attached. Lazy: the first watcher (a media view or the settings
 /// page) triggers construction and a queue drain. Invalidate after connect
@@ -647,7 +653,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
 
       final mediaRepository = ref.watch(mediaRepositoryProvider);
       final policies = ref.watch(mediaStorePoliciesProvider);
-      final network = NetworkStatusService();
+      final network = ref.watch(mediaTransferNetworkProvider);
       final stores = ref.watch(mediaStoresRepositoryProvider);
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>

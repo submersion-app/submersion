@@ -3,14 +3,19 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/media_store/library_thumbnails_policy.dart';
 import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
@@ -32,6 +37,8 @@ import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/media_cache_index_sweep.dart';
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -137,10 +144,13 @@ void main() {
     Future<void> Function()? whileRuntimeBuilds,
     MediaCacheIndexSweep? indexSweep,
     DeviceCapabilities? capabilities,
+    PhotoLibraryKind? library,
   }) {
     final cache = MediaCacheStore(database: cacheDb, root: root);
     final c = ProviderContainer(
       overrides: [
+        if (library != null)
+          photoLibraryKindProvider.overrideWithValue(library),
         if (capabilities != null)
           deviceCapabilitiesProvider.overrideWithValue(capabilities),
         if (runtimeHangs)
@@ -307,6 +317,39 @@ void main() {
     final usage = c.read(storageGcStoreProvider).cloudUsage!;
     expect(usage.syncBytes, isNull, reason: 'no sync backend set up');
     expect(c.read(storageGcStoreProvider).lastCloudResult!.bytes, 3);
+  });
+
+  // Issue #5815: a removal that stopped halfway leaves a copy no item has on
+  // record. The cleanup hands it to a removal, which looks for the photo.
+  test('a full copy left behind is queued for removal, not swept', () async {
+    await registerStore();
+    await knownPhoto();
+    final db = DatabaseService.instance.database;
+    await db
+        .update(db.media)
+        .write(
+          MediaCompanion(
+            sourceType: Value(MediaSourceType.platformGallery.name),
+            originDeviceId: Value(await SyncRepository().getDeviceId()),
+            remoteUploadedAt: const Value(null),
+            remoteThumbUploadedAt: const Value(1000),
+          ),
+        );
+    store.objects[StoreKeys.thumbKey('aabb')] = [1];
+    await LibraryThumbnailsPolicy().set(PhotoLibraryKind.apple, true);
+
+    await container(
+      syncOn: false,
+      library: PhotoLibraryKind.apple,
+    ).read(storageGcCoordinatorProvider).run(StorageGcTrigger.manual);
+
+    final queued = await MediaTransferQueueRepository(
+      database: cacheDb,
+    ).allForTesting();
+    expect(queued.single.direction, kRemovalDirection);
+    final key = StoreKeys.objectKey('aabb', extension: 'jpg');
+    expect(strayCopyKeys(queued.single), contains(key));
+    expect(store.objects.keys, contains(key));
   });
 
   test('no cloud deletes without a media_stores row for the store', () async {

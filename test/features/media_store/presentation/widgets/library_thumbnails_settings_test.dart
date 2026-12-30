@@ -47,11 +47,15 @@ class _Removal implements LibraryCopyRemoval {
 
   final FullCopiesLeft answer;
   Object? failure;
+  Object? countFailure;
   int starts = 0;
   int stops = 0;
 
   @override
-  Future<FullCopiesLeft> left() async => answer;
+  Future<FullCopiesLeft> left() async {
+    if (countFailure case final f?) throw f;
+    return answer;
+  }
 
   @override
   Future<int> start() async {
@@ -257,6 +261,19 @@ void main() {
     expect(shown(tester), isFalse);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text("Couldn't save this setting. Try again."), findsOneWidget);
+  });
+
+  testWidgets('copies that cannot be counted leave the switch saved', (
+    tester,
+  ) async {
+    await pump(tester, left: some);
+    removal.countFailure = StateError('locked');
+    await tester.tap(find.byKey(_switch));
+    await tester.pumpAndSettle();
+    expect(shown(tester), isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byKey(_row), findsOneWidget);
   });
 
   testWidgets('it holds still while its value saves', (tester) async {
