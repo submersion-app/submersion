@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -9,8 +10,12 @@ import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/core/services/storage/gc/cloud_usage_measure.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/media_store/library_thumbnails_policy.dart';
 import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
@@ -26,6 +31,8 @@ import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/orphan_delete_policy.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -198,6 +205,42 @@ void main() {
       );
     },
   );
+
+  // Issue #5815: a removal that stopped halfway leaves a copy no item has on
+  // record. The sweep hands it to a removal, which looks for the photo first.
+  test('a full copy left behind is queued for removal, not swept', () async {
+    await knownPhotoAndDeadObject();
+    final db = DatabaseService.instance.database;
+    await db
+        .update(db.media)
+        .write(
+          MediaCompanion(
+            sourceType: Value(MediaSourceType.platformGallery.name),
+            originDeviceId: Value(await SyncRepository().getDeviceId()),
+            remoteUploadedAt: const Value(null),
+            remoteThumbUploadedAt: const Value(1000),
+          ),
+        );
+    store.objects[StoreKeys.thumbKey('aabb')] = [1];
+    ProviderContainer sweeper() => container(
+      policy: () => OrphanDeletePolicy.unrestricted(DateTime.now()),
+      extraOverrides: [
+        photoLibraryKindProvider.overrideWithValue(PhotoLibraryKind.apple),
+      ],
+    );
+    final queue = MediaTransferQueueRepository(database: cacheDb);
+
+    await sweeper().read(mediaVerifyRunnerProvider)();
+    expect((await queue.watchRemovals().first).outstanding, isEmpty);
+
+    await LibraryThumbnailsPolicy().set(PhotoLibraryKind.apple, true);
+    await sweeper().read(mediaVerifyRunnerProvider)();
+    expect((await queue.watchRemovals().first).outstanding, hasLength(1));
+    expect(
+      store.objects.keys,
+      contains(StoreKeys.objectKey('aabb', extension: 'jpg')),
+    );
+  });
 
   test('a Verify Library run shows on the Storage usage page', () async {
     await knownPhotoAndDeadObject();
