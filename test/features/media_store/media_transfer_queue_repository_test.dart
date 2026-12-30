@@ -202,6 +202,22 @@ void main() {
     expect(await repo.nextPending(DateTime.now()), isNotNull);
   });
 
+  test('retry leaves a row that has since started or finished alone', () async {
+    // Bulk retry acts on the rows as last drawn, while the worker may be
+    // draining the same queue.
+    final started = await repo.enqueueUpload(mediaId: 'm1');
+    await repo.markFailed(started, 'boom');
+    await repo.markTransferring(started);
+    final finished = await repo.enqueueUpload(mediaId: 'm2');
+    await repo.markDone(finished);
+    final before = await repo.allForTesting();
+
+    await repo.retry(started);
+    await repo.retry(finished);
+
+    expect(await repo.allForTesting(), before);
+  });
+
   test('defer postpones without consuming an attempt', () async {
     final id = await repo.enqueueUpload(mediaId: 'm1');
     final until = DateTime.now().add(const Duration(minutes: 10));
