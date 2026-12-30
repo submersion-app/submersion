@@ -759,8 +759,15 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       });
       ref.onDispose(connectivitySub.cancel);
       // Lets the transfer in flight finish and stops there: the rows after
-      // it are for the runtime that replaces this one.
-      ref.onDispose(worker.dispose);
+      // it are for the runtime that replaces this one. With nothing
+      // listening (the launch resume only reads this provider) Riverpod
+      // builds none until someone asks, so the queue is resumed here.
+      final container = ref.container;
+      ref.onDispose(() {
+        worker.dispose();
+        // No provider may be read inside a life-cycle.
+        scheduleMicrotask(() => _resumeAfterDispose(container));
+      });
       unawaited(worker.drain());
 
       return MediaStoreRuntime(
@@ -771,6 +778,20 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         worker: worker,
       );
     });
+
+/// Resumes the queue a disposed runtime left behind. Does nothing once the
+/// device has detached or the queue is empty, and costs one local read when
+/// a listener has the runtime rebuilt already.
+void _resumeAfterDispose(ProviderContainer container) {
+  final Future<void> Function() resume;
+  try {
+    resume = container.read(mediaTransferResumeProvider);
+  } on StateError {
+    // The whole container is gone, and the queue waits for the next one.
+    return;
+  }
+  unawaited(resume());
+}
 
 /// Whether the worker's last preflight suspended the transfer queue (issue
 /// #1356). False without a runtime, and it follows the live worker from then

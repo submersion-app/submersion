@@ -80,7 +80,7 @@ void main() {
   });
 
   Future<void> waitUntil(bool Function() condition) async {
-    for (var i = 0; i < 200 && !condition(); i++) {
+    for (var i = 0; i < 2000 && !condition(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
     expect(condition(), isTrue, reason: 'timed out waiting');

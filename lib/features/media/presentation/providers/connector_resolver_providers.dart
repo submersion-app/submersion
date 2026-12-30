@@ -61,8 +61,9 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
 });
 
 /// How long [connectorAccountsLoaded] waits. The accounts come from this
-/// device's database and keychain, so a longer wait is a failing one.
-const Duration _accountsLoadLimit = Duration(seconds: 10);
+/// device's database and keychain, so a longer wait is a failing one, and
+/// the store's photos are not shown until it ends.
+const Duration _accountsLoadLimit = Duration(seconds: 3);
 
 /// Waits for the accounts [connectorMediaResolverProvider] decides by, and
 /// says whether they loaded.
@@ -74,6 +75,7 @@ const Duration _accountsLoadLimit = Duration(seconds: 10);
 /// Bounded, because the future of a provider that keeps failing (a keychain
 /// still locked) does not settle while it is being retried.
 Future<bool> connectorAccountsLoaded(Ref ref) async {
+  if (!ref.mounted) return false;
   try {
     await Future.wait([
       ref.read(lightroomAccountProvider.future),

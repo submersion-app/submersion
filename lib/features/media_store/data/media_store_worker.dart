@@ -191,7 +191,7 @@ class MediaStoreWorker {
       // transfer in this process owns, so it runs on every drain: launch,
       // resume and rebuild alike (spec 7.1).
       await _reclaimStranded();
-      while (true) {
+      while (!_disposed) {
         // Re-checked per entry, not once per drain: a store wipe or user
         // disconnect mid-drain must suspend the rest of the queue.
         if (!await _preflightPasses()) {

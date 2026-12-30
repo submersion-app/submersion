@@ -201,6 +201,25 @@ void main() {
     await expectAllBackedUp(ids);
   });
 
+  // The launch resume only reads the runtime. Riverpod then disposes it when
+  // the accounts change and builds no other until someone asks, so a worker
+  // that stops there needs the queue resumed for it.
+  test('uploads carry on when nothing listens to the runtime', () async {
+    final ids = [for (var i = 1; i <= 5; i++) 'm$i'];
+    for (final id in ids) {
+      await enqueue(id);
+    }
+    serverHold = Completer<void>();
+    await container.read(mediaTransferResumeProvider)();
+    await waitUntil(() => asked.isNotEmpty);
+
+    container.invalidate(immichAccountsProvider);
+    await container.pump();
+    serverHold!.complete();
+
+    await expectAllBackedUp(ids);
+  });
+
   // At launch the queue resumes before anything has read the accounts, and
   // a worker built over a resolver that knows none calls every connector
   // row ineligible and finishes it unsent.
