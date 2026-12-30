@@ -58,7 +58,7 @@ On a wide enough window the rail shows a label next to each icon. **Home** alway
 
 ## Help and source
 
-- **Found a bug or have a request?** [Open an issue on GitHub](https://github.com/submersion-app/submersion/issues).
+- **Found a bug or have a request?** [Report a problem](report-a-problem.md) from inside the app, or [open an issue on GitHub](https://github.com/submersion-app/submersion/issues).
 - **Want to read or contribute to the code?** [Browse the repository](https://github.com/submersion-app/submersion). Submersion is built by divers, for divers, and contributions are welcome.
 - **Looking for a release?** Downloads for every platform are on the [releases page](https://github.com/submersion-app/submersion/releases).
 

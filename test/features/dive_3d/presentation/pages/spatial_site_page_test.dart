@@ -16,6 +16,8 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_handle.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -178,6 +180,12 @@ void main() {
       find.byKey(const ValueKey('seascapeAppearanceButton')),
       findsOneWidget,
     );
+
+    // The switches fold away here as in every other terrain view.
+    await tester.tap(find.byType(OverlayBarHandle));
+    await tester.pump();
+    expect(find.byType(FilterChip), findsNothing);
+    expect(container.read(overlayBarOpenProvider), isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

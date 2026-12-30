@@ -13,6 +13,7 @@ import 'package:submersion/features/settings/presentation/providers/media_badge_
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
@@ -67,6 +68,7 @@ List<dynamic> rootProviderOverrides({
       (ref) => MediaProvenanceBadgesNotifier(prefs),
     ),
     mediaTagBadgesProvider.overrideWith((ref) => MediaTagBadgesNotifier(prefs)),
+    overlayBarOpenProvider.overrideWith((ref) => OverlayBarOpenNotifier(prefs)),
     identifyFishOnOpenProvider.overrideWith(
       (ref) => IdentifyFishOnOpenNotifier(prefs),
     ),

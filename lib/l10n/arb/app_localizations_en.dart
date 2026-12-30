@@ -13638,119 +13638,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_filter_title => 'Filter Sites';
 
   @override
-  String get diveSites_import_appBar_title => 'Import Dive Site';
-
-  @override
-  String get diveSites_import_badge_imported => 'Imported';
-
-  @override
-  String get diveSites_import_badge_saved => 'Saved';
-
-  @override
-  String get diveSites_import_button_import => 'Import';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Source: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Search for dive sites from our database of popular dive destinations around the world.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Try searching by site name, country, or region.';
-
-  @override
-  String get diveSites_import_empty_title => 'Search Dive Sites';
-
-  @override
-  String get diveSites_import_error_retry => 'Retry';
-
-  @override
-  String get diveSites_import_error_title => 'Search Error';
-
-  @override
-  String get diveSites_import_error_unknown => 'Unknown error';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => 'Location not set';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'No dive sites found for \"$query\". Try a different search term.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'No Results';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Caribbean';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonesia';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Maldives';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Mediterranean';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Philippines';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Red Sea';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thailand';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Clear search';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Search dive sites (e.g., \"Blue Hole\", \"Thailand\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Import from Database ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'My Sites ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'Showing the first $count sites. Search for something more specific to see the rest.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'View details for $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'View saved site $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'Failed to import site';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return 'Imported \"$name\"';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'View';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Clear';
@@ -13900,9 +13796,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Add Your First Site';
 
   @override
-  String get diveSites_list_empty_import => 'Import';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Add dive sites to track your favorite locations';
 
@@ -13916,9 +13809,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Retry';
-
-  @override
-  String get diveSites_list_menu_import => 'Import';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14634,11 +14524,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This built-in site is no longer available';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'Search built-in sites for \"$text\"';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Add coordinates to your dive sites to see them on the map';
 
@@ -14682,9 +14567,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Add Site';
-
-  @override
-  String get diveSites_summary_action_import => 'Import';
 
   @override
   String get diveSites_summary_action_viewMap => 'View Map';
@@ -17565,6 +17447,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_detail_detailsTitle => 'Details';
+
+  @override
+  String get equipment_detail_groupAbout => 'About';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Purchase';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Specification';
 
   @override
   String get equipment_detail_diveTimeLabel => 'Dive Time';
@@ -26819,6 +26710,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Equipment Detail Sections';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'On a wide page the shorter sections sit in a side column. This order applies within each column.';
 
   @override
   String get settings_appearance_header_equipmentDetails => 'Equipment Details';
@@ -43881,6 +43776,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heat map overlay is off';
 
   @override
+  String get maps_credits_tooltip => 'Map credits';
+
+  @override
   String get maps_layers_tooltip => 'Map layers';
 
   @override
@@ -46452,6 +46350,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Dive paths';
 
   @override
+  String get dive3d_overlayBar_hide => 'Hide the overlay buttons';
+
+  @override
+  String get dive3d_overlayBar_show => 'Show the overlay buttons';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Contours';
 
   @override
@@ -46468,6 +46372,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Terrain appearance';
+
+  @override
+  String get dive3d_seascape_viewSettings => '3D view settings';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'One finger turns the view, a pinch zooms and two fingers drag it. With a mouse, the left button turns the view and the wheel zooms; on a trackpad, two fingers drag it.';
 
   @override
   String get dive3d_seascape_chartView => 'Chart view';
@@ -69638,7 +69549,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Your dives are stored only in the account you choose. Submersion has no server of its own.';
+      'Your dives are stored only in the account you choose. They are never sent to a Submersion server.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -76018,24 +75929,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'What would help next time';
 
   @override
-  String get lakeMap_title => '3D lake map';
-
-  @override
-  String get lakeMap_action_open => '3D lake map';
-
-  @override
-  String get lakeMap_lakes_title => 'Lakes in 3D';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lakes',
-      one: '1 lake',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Lake map';
 
   @override
   String get lakeMap_action_home => 'Back to the start view';
@@ -76071,6 +75965,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The lake could not be loaded. Check the connection and try again.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'The terrain could not be loaded. Check the connection and try again.';
+
+  @override
   String get lakeMap_error_noPack => 'No lake data is available.';
 
   @override
@@ -76082,10 +75980,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'This device cannot draw the 3D lake map.';
+      'This device cannot draw the lake map.';
 
   @override
-  String get lakeMap_offline_section => '3D lake map';
+  String get lakeMap_offline_section => 'Lake maps';
 
   @override
   String get lakeMap_offline_cache_title => 'Viewed lake tiles';
@@ -76103,7 +76001,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Download a lake to view it in 3D without a connection.';
+      'Download a lake to view it without a connection.';
+
+  @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count offline';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count unfinished';
+  }
 
   @override
   String lakeMap_offline_saved(String size) {
@@ -76139,9 +76050,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Open in the 3D lake map';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Older offline copy · update: $size';
   }
@@ -76160,11 +76068,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake in 3D';
+    return 'Lake map of $lake';
   }
 
   @override
   String get lakeMap_action_sites => 'Go to a dive site';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height above the water';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Close the depth display';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Measure from here';
+
+  @override
+  String get lakeMap_measure_first => 'Tap the terrain to set the first point';
+
+  @override
+  String get lakeMap_measure_next => 'Tap the terrain to set the next point';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Greatest depth: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Remove the last point';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'Remove point $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Remove all points';
+
+  @override
+  String get lakeMap_measure_section => 'Depth cross-section';
+
+  @override
+  String get lakeMap_measure_showSection => 'Show the cross-section';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Hide the cross-section';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Horizontal: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Along the bottom: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Straight line: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Depth difference: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed along the bottom)';
+  }
 
   @override
   String get lakeMap_sources_title => 'Data sources';
@@ -76182,6 +76157,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'The link could not be opened.';
+
+  @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
+  String get siteCatalogue_searchHint => 'Search the catalogue';
+
+  @override
+  String get siteCatalogue_section_sites => 'Dive sites';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Wrecks and reefs';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Lakes';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Other';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Search in $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'In my sites';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Nothing here matches \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'Showing the first $count. Search for something more specific to see the rest.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of your sites',
+      one: '1 of your sites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'Choose a site to see its details.';
+
+  @override
+  String get siteCatalogue_empty => 'No catalogue data available.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'Search the site catalogue for \"$text\"';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'None';
@@ -76887,4 +76940,255 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'Ascent setpoint switches';
+
+  @override
+  String get problemReport_title => 'Report a problem';
+
+  @override
+  String get problemReport_kindBug => 'Bug';
+
+  @override
+  String get problemReport_kindChange => 'Change request';
+
+  @override
+  String get problemReport_fieldTitle => 'Title';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Example: The depth chart is empty after an import';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'What happened';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'What would you like';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Write in your own language. Your text is published as you write it.';
+
+  @override
+  String get problemReport_stepsTitle => 'Steps to reproduce';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Add step';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Remove step $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'What did you expect';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub username (optional)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Shown in the report, so GitHub tells you about replies.';
+
+  @override
+  String get problemReport_errorRequired => 'Fill in this field';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Too long. The limit is $limit characters.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'GitHub usernames have only letters, digits and hyphens';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'GitHub has no user with this name. Go back to correct it or leave it empty.';
+
+  @override
+  String get problemReport_draftSaved => 'Draft saved on this device';
+
+  @override
+  String get problemReport_draftExists => 'Draft saved';
+
+  @override
+  String get problemReport_useGithub => 'Open GitHub instead';
+
+  @override
+  String get problemReport_discard => 'Discard draft';
+
+  @override
+  String get problemReport_discardTitle => 'Discard this draft?';
+
+  @override
+  String get problemReport_discardBody =>
+      'What you have written will be deleted.';
+
+  @override
+  String get problemReport_preview => 'Preview';
+
+  @override
+  String get problemReport_publicTitle => 'Public on GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Anyone can read this. It becomes a new issue, or a comment if you choose an existing one.';
+
+  @override
+  String get problemReport_privateTitle => 'Not public';
+
+  @override
+  String get problemReport_privateNote =>
+      'A random ID for this installation and a scrambled form of your IP address, to limit abuse. The IP address is deleted within 24 hours.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Privacy policy';
+
+  @override
+  String get problemReport_ageNote =>
+      'If you are under 16, you may need a parent\'s consent to send this. The age depends on your country.';
+
+  @override
+  String get problemReport_consent => 'I agree to publish this report';
+
+  @override
+  String get problemReport_consentNeeded => 'Tick this box before you send';
+
+  @override
+  String get problemReport_send => 'Send report';
+
+  @override
+  String get problemReport_sending => 'Sending report';
+
+  @override
+  String get problemReport_similarTitle => 'Already reported?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Nothing is published yet. If one of these is your problem, your report is added to it as a comment.';
+
+  @override
+  String get problemReport_similarOpen => 'Open';
+
+  @override
+  String get problemReport_similarMine => 'This is my problem';
+
+  @override
+  String get problemReport_sendAsNew => 'Send as a new report';
+
+  @override
+  String get problemReport_failInvalid =>
+      'The report was not accepted. Go back and check your text.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Too many reports for today. Your draft is kept, so you can send it tomorrow.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Reports from this installation are no longer accepted.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'This version of the app can no longer send reports. Update the app and try again. Your draft is kept.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'That issue has been closed in the meantime. Choose another one or send a new report.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'The report was not sent because it could not be saved on this device. Free up some storage space, then retry.';
+
+  @override
+  String get problemReport_failOffline =>
+      'No answer arrived, so the report may or may not have been sent. Check your connection and retry. Your draft is kept.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Something went wrong while sending. The report may or may not have been sent. Retry in a few minutes. Your draft is kept.';
+
+  @override
+  String get problemReport_sentTitle => 'Report sent';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'It is public on GitHub as issue #$number. You can find it again under My reports.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'It was added to issue #$number on GitHub. You can find it again under My reports.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Open on GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Link copied';
+
+  @override
+  String get problemReport_done => 'Done';
+
+  @override
+  String get problemReport_myReports => 'My reports';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'You have not sent a report from this device yet.';
+
+  @override
+  String get problemReport_stateOpen => 'Open';
+
+  @override
+  String get problemReport_stateClosed => 'Closed';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      'Not confirmed. No answer arrived, so it may or may not be public.';
+
+  @override
+  String get problemReport_statusStale =>
+      'The current status could not be loaded. This is the last known one.';
+
+  @override
+  String get problemReport_removeTitle => 'Remove this report?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'It disappears from your list and you can no longer check its status here. The public text stays on GitHub; to have it removed, write to $email. To stop abuse, the link between the issue and this installation is kept for up to 30 more days.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'No answer arrived for this report, so it may already be public. It disappears from your list and you can no longer follow it here. To have a public text removed, write to $email.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'The report could not be removed. Try again when you are online.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'This could not be deleted, because the change could not be saved on this device. Free up some storage space, then retry.';
+
+  @override
+  String get problemReport_earlierTitle => 'Earlier version already public';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Your first send did arrive and is public on GitHub as issue #$number. The changes you made since were not sent. They are kept as a new draft.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.';
 }

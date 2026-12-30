@@ -13325,117 +13325,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_filter_title => 'サイトを絞り込む';
 
   @override
-  String get diveSites_import_appBar_title => 'ダイブサイトをインポート';
-
-  @override
-  String get diveSites_import_badge_imported => 'インポート済み';
-
-  @override
-  String get diveSites_import_badge_saved => '保存済み';
-
-  @override
-  String get diveSites_import_button_import => 'インポート';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return '出典：$source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      '世界中の人気ダイビングスポットのデータベースからダイブサイトを検索できます。';
-
-  @override
-  String get diveSites_import_empty_hint => 'サイト名、国、地域で検索してみてください。';
-
-  @override
-  String get diveSites_import_empty_title => 'ダイブサイトを検索';
-
-  @override
-  String get diveSites_import_error_retry => '再試行';
-
-  @override
-  String get diveSites_import_error_title => '検索エラー';
-
-  @override
-  String get diveSites_import_error_unknown => '不明なエラー';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => '場所が未設定';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return '「$query」に一致するダイブサイトは見つかりませんでした。別の検索語をお試しください。';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => '結果なし';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'カリブ海';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'インドネシア';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'モルディブ';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => '地中海';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'フィリピン';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => '紅海';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'タイ';
-
-  @override
-  String get diveSites_import_search_clearTooltip => '検索をクリア';
-
-  @override
-  String get diveSites_import_search_hint => 'ダイブサイトを検索（例：「ブルーホール」「タイ」）';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'データベースからインポート（$count）';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'マイサイト（$count）';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return '最初の$count件のサイトを表示しています。残りを表示するには、より具体的に検索してください。';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return '$nameの詳細を表示';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return '保存済みサイト$nameを表示';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'サイトをインポートできませんでした';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '「$name」をインポートしました';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => '表示';
 
   @override
   String get diveSites_list_activeFilter_clear => 'クリア';
@@ -13583,9 +13481,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => '最初のサイトを追加';
 
   @override
-  String get diveSites_list_empty_import => 'インポート';
-
-  @override
   String get diveSites_list_empty_subtitle => 'ダイブサイトを追加して、お気に入りの場所を記録しましょう';
 
   @override
@@ -13598,9 +13493,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => '再試行';
-
-  @override
-  String get diveSites_list_menu_import => 'インポート';
 
   @override
   String get diveSites_list_menu_fillLocationDetails => '不足している場所の詳細を補完';
@@ -14284,11 +14176,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_builtInPage_notFound => 'この組み込みサイトはもう利用できません';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return '組み込みサイトで「$text」を検索';
-  }
-
-  @override
   String get diveSites_map_empty_description => 'ダイブサイトに座標を追加すると、地図上に表示されます';
 
   @override
@@ -14331,9 +14218,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'サイトを追加';
-
-  @override
-  String get diveSites_summary_action_import => 'インポート';
 
   @override
   String get diveSites_summary_action_viewMap => '地図を表示';
@@ -17180,6 +17064,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_detail_detailsTitle => '詳細';
+
+  @override
+  String get equipment_detail_groupAbout => '基本情報';
+
+  @override
+  String get equipment_detail_groupPurchase => '購入';
+
+  @override
+  String get equipment_detail_groupSpecification => '仕様';
 
   @override
   String get equipment_detail_diveTimeLabel => '潜水時間';
@@ -26148,6 +26041,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_equipmentDetailSections_title => '器材詳細のセクション';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      '幅の広いページでは、短いセクションはサイドの列に表示されます。この順序はそれぞれの列の中で適用されます。';
 
   @override
   String get settings_appearance_header_equipmentDetails => '器材の詳細';
@@ -42610,6 +42507,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'ヒートマップのオーバーレイはオフです';
 
   @override
+  String get maps_credits_tooltip => '地図のクレジット';
+
+  @override
   String get maps_layers_tooltip => '地図レイヤー';
 
   @override
@@ -45116,6 +45016,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'ダイブの経路';
 
   @override
+  String get dive3d_overlayBar_hide => '表示切り替えボタンを隠す';
+
+  @override
+  String get dive3d_overlayBar_show => '表示切り替えボタンを表示';
+
+  @override
   String get dive3d_seascape_overlay_contours => '等深線';
 
   @override
@@ -45132,6 +45038,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => '地形の外観';
+
+  @override
+  String get dive3d_seascape_viewSettings => '3Dビューの設定';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      '1本指でビューを回転、ピンチでズーム、2本指でドラッグします。マウスでは左ボタンで回転、ホイールでズームし、トラックパッドでは2本指でドラッグします。';
 
   @override
   String get dive3d_seascape_chartView => 'チャート表示';
@@ -67773,7 +67686,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'ダイブは選択したアカウントにのみ保存されます。Submersionは独自のサーバーを持っていません。';
+      'ダイブは選択したアカウントにのみ保存されます。Submersionのサーバーに送信されることはありません。';
 
   @override
   String get settings_setUpDevice_account_backupFile => '代わりにバックアップファイルを使う';
@@ -73915,24 +73828,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveIncidents_lessonsLearned => '次回に役立つこと';
 
   @override
-  String get lakeMap_title => '3D湖マップ';
-
-  @override
-  String get lakeMap_action_open => '3D湖マップ';
-
-  @override
-  String get lakeMap_lakes_title => '3Dで見る湖';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countか所の湖',
-      one: '1か所の湖',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => '湖マップ';
 
   @override
   String get lakeMap_action_home => '開始ビューに戻る';
@@ -73967,6 +73863,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_error_load => '湖を読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
+  String get lakeMap_error_loadTerrain => '地形を読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
   String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
 
   @override
@@ -73976,10 +73875,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_pack_loadFailed => '湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
-  String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
+  String get lakeMap_error_unsupported => 'このデバイスでは湖マップを表示できません。';
 
   @override
-  String get lakeMap_offline_section => '3D湖沼マップ';
+  String get lakeMap_offline_section => '湖沼マップ';
 
   @override
   String get lakeMap_offline_cache_title => '表示済みの湖タイル';
@@ -73996,7 +73895,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_offline_cache_cleared => '表示済みの湖タイルを削除しました';
 
   @override
-  String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで3D表示できます。';
+  String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで表示できます。';
+
+  @override
+  String get lakeMap_offline_find => 'ダウンロードする湖を探す';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count オフライン';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count 未完了';
+  }
 
   @override
   String lakeMap_offline_saved(String size) {
@@ -74032,9 +73944,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => '3D湖沼マップで開く';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '古いオフラインコピー · 更新: $size';
   }
@@ -74053,11 +73962,78 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lakeを3Dで';
+    return '$lakeの湖マップ';
   }
 
   @override
   String get lakeMap_action_sites => 'ダイビングサイトへ移動';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '水面から$height上';
+  }
+
+  @override
+  String get lakeMap_spot_close => '水深表示を閉じる';
+
+  @override
+  String get lakeMap_measure_fromHere => 'ここから測定';
+
+  @override
+  String get lakeMap_measure_first => '地形をタップして最初の点を設定';
+
+  @override
+  String get lakeMap_measure_next => '地形をタップして次の点を設定';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return '最大水深: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => '最後の点を削除';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return '点 $number を削除';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'すべての点を削除';
+
+  @override
+  String get lakeMap_measure_section => '水深断面図';
+
+  @override
+  String get lakeMap_measure_showSection => '断面図を表示';
+
+  @override
+  String get lakeMap_measure_hideSection => '断面図を隠す';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return '水平距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return '水底に沿った距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return '直線距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return '水深差: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance（水底沿い $bed）';
+  }
 
   @override
   String get lakeMap_sources_title => 'データソース';
@@ -74075,6 +74051,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'リンクを開けませんでした。';
+
+  @override
+  String get siteCatalogue_title => 'サイトカタログ';
+
+  @override
+  String get siteCatalogue_searchHint => 'カタログを検索';
+
+  @override
+  String get siteCatalogue_section_sites => 'ダイブサイト';
+
+  @override
+  String get siteCatalogue_section_wrecks => '沈船とリーフ';
+
+  @override
+  String get siteCatalogue_section_lakes => '湖';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'その他';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return '$place内を検索';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'マイサイトに追加済み';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return '「$words」に一致するものはここにありません。';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return '最大$depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return '最初の$count件を表示しています。残りを表示するには、より具体的に検索してください。';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あなたのサイト$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'サイトを選択すると詳細が表示されます。';
+
+  @override
+  String get siteCatalogue_empty => '利用できるカタログのデータがありません。';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'サイトカタログで「$text」を検索';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'なし';
@@ -74751,4 +74804,247 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_ascentSetpointStages => '浮上時のセットポイント切り替え';
+
+  @override
+  String get problemReport_title => '問題を報告する';
+
+  @override
+  String get problemReport_kindBug => '不具合';
+
+  @override
+  String get problemReport_kindChange => '変更の要望';
+
+  @override
+  String get problemReport_fieldTitle => 'タイトル';
+
+  @override
+  String get problemReport_hintTitle => '例：インポート後に深度グラフが空になる';
+
+  @override
+  String get problemReport_fieldWhatHappened => '何が起きましたか';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'どのような変更を希望しますか';
+
+  @override
+  String get problemReport_hintDescription =>
+      'ご自身の言語で書いてください。書いた文章がそのまま公開されます。';
+
+  @override
+  String get problemReport_stepsTitle => '再現手順';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return '手順 $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => '手順を追加';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return '手順 $number を削除';
+  }
+
+  @override
+  String get problemReport_fieldExpected => '期待していた動作';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub ユーザー名（任意）';
+
+  @override
+  String get problemReport_helpGithub => '報告に表示され、返信があると GitHub から通知が届きます。';
+
+  @override
+  String get problemReport_errorRequired => 'この項目を入力してください';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return '長すぎます。上限は $limit 文字です。';
+  }
+
+  @override
+  String get problemReport_errorUsername => 'GitHub ユーザー名に使えるのは英数字とハイフンだけです';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'この名前の GitHub ユーザーは存在しません。戻って修正するか、空欄にしてください。';
+
+  @override
+  String get problemReport_draftSaved => '下書きをこのデバイスに保存しました';
+
+  @override
+  String get problemReport_draftExists => '下書きあり';
+
+  @override
+  String get problemReport_useGithub => '代わりに GitHub を開く';
+
+  @override
+  String get problemReport_discard => '下書きを破棄';
+
+  @override
+  String get problemReport_discardTitle => 'この下書きを破棄しますか？';
+
+  @override
+  String get problemReport_discardBody => '書いた内容は削除されます。';
+
+  @override
+  String get problemReport_preview => 'プレビュー';
+
+  @override
+  String get problemReport_publicTitle => 'GitHub で公開される内容';
+
+  @override
+  String get problemReport_publicNote =>
+      '誰でも読むことができます。新しい Issue になるか、既存のものを選ぶとコメントになります。';
+
+  @override
+  String get problemReport_privateTitle => '公開されない内容';
+
+  @override
+  String get problemReport_privateNote =>
+      '不正利用を防ぐための、このインストールのランダムな ID と、判読できない形にした IP アドレス。IP アドレスは 24 時間以内に削除されます。';
+
+  @override
+  String get problemReport_privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get problemReport_ageNote =>
+      '16 歳未満の場合、送信に保護者の同意が必要なことがあります。年齢は国によって異なります。';
+
+  @override
+  String get problemReport_consent => 'この報告の公開に同意します';
+
+  @override
+  String get problemReport_consentNeeded => '送信する前にチェックを入れてください';
+
+  @override
+  String get problemReport_send => '報告を送信';
+
+  @override
+  String get problemReport_sending => '報告を送信中';
+
+  @override
+  String get problemReport_similarTitle => 'すでに報告されていますか？';
+
+  @override
+  String get problemReport_similarNote =>
+      'まだ何も公開されていません。同じ問題がある場合、報告はそこにコメントとして追加されます。';
+
+  @override
+  String get problemReport_similarOpen => '開く';
+
+  @override
+  String get problemReport_similarMine => 'これが私の問題です';
+
+  @override
+  String get problemReport_sendAsNew => '新しい報告として送信';
+
+  @override
+  String get problemReport_failInvalid => '報告は受け付けられませんでした。戻って文章を確認してください。';
+
+  @override
+  String get problemReport_failRateLimited =>
+      '本日の報告数の上限に達しました。下書きは残るので、明日送信できます。';
+
+  @override
+  String get problemReport_failBlocked => 'このインストールからの報告は受け付けられなくなりました。';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'このバージョンのアプリからは報告を送信できなくなりました。アプリを更新してもう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'その Issue はすでにクローズされました。別のものを選ぶか、新しい報告として送信してください。';
+
+  @override
+  String get problemReport_failGithub =>
+      '現在 GitHub に接続できないため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'このデバイスに保存できなかったため、報告は送信されませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
+  String get problemReport_failOffline =>
+      '応答がなかったため、報告が送信されたかどうかわかりません。接続を確認して、もう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_failUnexpected =>
+      '送信中に問題が発生したため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_sentTitle => '報告を送信しました';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'GitHub で Issue #$number として公開されました。「自分の報告」からいつでも確認できます。';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'GitHub の Issue #$number に追加されました。「自分の報告」からいつでも確認できます。';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'GitHub で開く';
+
+  @override
+  String get problemReport_linkCopied => 'リンクをコピーしました';
+
+  @override
+  String get problemReport_done => '完了';
+
+  @override
+  String get problemReport_myReports => '自分の報告';
+
+  @override
+  String get problemReport_myReportsEmpty => 'このデバイスからはまだ報告を送信していません。';
+
+  @override
+  String get problemReport_stateOpen => 'オープン';
+
+  @override
+  String get problemReport_stateClosed => 'クローズ';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      '未確認。応答がなかったため、公開されているかどうかわかりません。';
+
+  @override
+  String get problemReport_statusStale => '現在の状態を読み込めませんでした。最後に確認した状態を表示しています。';
+
+  @override
+  String get problemReport_removeTitle => 'この報告を削除しますか？';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return '一覧から消え、ここで状態を確認できなくなります。公開された文章は GitHub に残ります。削除を希望する場合は $email までご連絡ください。不正利用を防ぐため、Issue とこのインストールの関連付けは最長 30 日間保持されます。';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'この報告には応答がなかったため、すでに公開されている可能性があります。一覧から消え、ここで状況を確認できなくなります。公開された文章の削除を希望する場合は $email までご連絡ください。';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      '報告を削除できませんでした。オンラインのときにもう一度お試しください。';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'このデバイスに変更を保存できなかったため、削除できませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
+  String get problemReport_earlierTitle => '以前の版はすでに公開されています';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return '最初の送信は届いており、GitHub で Issue #$number として公開されています。その後の変更は送信されていません。新しい下書きとして残っています。';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
 }

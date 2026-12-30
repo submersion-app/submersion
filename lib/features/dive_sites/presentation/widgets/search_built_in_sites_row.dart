@@ -1,48 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
-import 'package:submersion/core/view_only/view_only_mode.dart';
-import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 const kSearchBuiltInSitesRowKey = ValueKey('search-built-in-sites-row');
 
 /// The row under the Sites search field that takes the typed words to the
-/// built-in catalogue: `Search built-in sites for "text"`. It opens the
-/// Import page with that search run.
+/// built-in catalogue: `Search the site catalogue for "text"`. It opens the
+/// site catalogue browser with that search run.
 ///
 /// The Sites list searches the diver's own sites. A diver who types the
 /// name of a site they do not have yet (a wreck to read about before a
 /// trip) finds nothing there, and this is the way on.
 ///
-/// Absent in demo mode and in a view-only browser, where the Import page is
-/// sealed.
-class SearchBuiltInSitesRow extends ConsumerWidget {
+/// Shown in demo mode and in a view-only browser too: the browser only
+/// reads the catalogue.
+class SearchBuiltInSitesRow extends StatelessWidget {
   const SearchBuiltInSitesRow({super.key, required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!offersLogbookChanges || ref.watch(demoModeActiveProvider)) {
-      return const SizedBox.shrink();
-    }
+  Widget build(BuildContext context) {
     final query = text.trim();
     return ListTile(
       key: kSearchBuiltInSitesRowKey,
       dense: true,
-      leading: const Icon(Icons.public),
+      leading: const Icon(kSiteCatalogueIcon),
       title: Text(
-        context.l10n.diveSites_search_builtIn(query),
+        context.l10n.siteCatalogue_searchFor(query),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.push(
-        Uri(path: '/sites/import', queryParameters: {'q': query}).toString(),
-      ),
+      onTap: () => context.push(SiteCatalogueAddress(words: query).location),
     );
   }
 }

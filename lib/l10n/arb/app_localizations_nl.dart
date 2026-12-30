@@ -13762,120 +13762,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_filter_title => 'Stekken filteren';
 
   @override
-  String get diveSites_import_appBar_title => 'Duikstek importeren';
-
-  @override
-  String get diveSites_import_badge_imported => 'Geïmporteerd';
-
-  @override
-  String get diveSites_import_badge_saved => 'Opgeslagen';
-
-  @override
-  String get diveSites_import_button_import => 'Importeren';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Bron: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Zoek naar duikstekken uit onze database van populaire\nduikbestemmingen over de hele wereld.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Probeer te zoeken op steknaam, land of regio.';
-
-  @override
-  String get diveSites_import_empty_title => 'Zoek duikstekken';
-
-  @override
-  String get diveSites_import_error_retry => 'Opnieuw proberen';
-
-  @override
-  String get diveSites_import_error_title => 'Zoekfout';
-
-  @override
-  String get diveSites_import_error_unknown => 'Onbekende fout';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet =>
-      'Locatie niet ingesteld';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'Geen duikstekken gevonden voor \"$query\".\nProbeer een andere zoekterm.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'Geen resultaten';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Caribisch gebied';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonesië';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Malediven';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Middellandse Zee';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Filipijnen';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Rode Zee';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thailand';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Zoekopdracht wissen';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Zoek duikstekken (bijv. \"Blue Hole\", \"Thailand\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Importeren uit database ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'Mijn stekken ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'De eerste $count stekken worden getoond. Zoek specifieker om de rest te zien.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'Details bekijken voor $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'Opgeslagen stek $name bekijken';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'Importeren van stek mislukt';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '\"$name\" geïmporteerd';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'Bekijken';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Wissen';
@@ -14025,9 +13920,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Voeg je eerste stek toe';
 
   @override
-  String get diveSites_list_empty_import => 'Importeren';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Voeg duikstekken toe om je favoriete locaties bij te houden';
 
@@ -14041,9 +13933,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Opnieuw proberen';
-
-  @override
-  String get diveSites_list_menu_import => 'Importeren';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14767,11 +14656,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze ingebouwde stek is niet meer beschikbaar';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'Ingebouwde stekken doorzoeken op \"$text\"';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Voeg coördinaten toe aan je duikstekken om ze op de kaart te zien';
 
@@ -14815,9 +14699,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Stek toevoegen';
-
-  @override
-  String get diveSites_summary_action_import => 'Importeren';
 
   @override
   String get diveSites_summary_action_viewMap => 'Kaart bekijken';
@@ -17713,6 +17594,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_detail_detailsTitle => 'Details';
+
+  @override
+  String get equipment_detail_groupAbout => 'Algemeen';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Aankoop';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Specificaties';
 
   @override
   String get equipment_detail_diveTimeLabel => 'Duiktijd';
@@ -27048,6 +26938,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Secties van uitrustingsdetails';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Op een brede pagina staan de kortere secties in een zijkolom. Deze volgorde geldt binnen elke kolom.';
 
   @override
   String get settings_appearance_header_equipmentDetails =>
@@ -44307,6 +44201,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-overlay is uit';
 
   @override
+  String get maps_credits_tooltip => 'Kaartbronnen';
+
+  @override
   String get maps_layers_tooltip => 'Kaartlagen';
 
   @override
@@ -46909,6 +46806,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Duikroutes';
 
   @override
+  String get dive3d_overlayBar_hide => 'Knoppen voor lagen verbergen';
+
+  @override
+  String get dive3d_overlayBar_show => 'Knoppen voor lagen tonen';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Dieptelijnen';
 
   @override
@@ -46925,6 +46828,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Terreinweergave';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'Instellingen van de 3D-weergave';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Eén vinger draait de weergave, knijpen zoomt en twee vingers verslepen haar. Met een muis draait de linkerknop de weergave en zoomt het wiel; op een trackpad verslepen twee vingers haar.';
 
   @override
   String get dive3d_seascape_chartView => 'Kaartweergave';
@@ -70291,7 +70201,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Je duiken worden alleen opgeslagen in het account dat je kiest. Submersion heeft geen eigen server.';
+      'Je duiken worden alleen opgeslagen in het account dat je kiest. Ze worden nooit naar een server van Submersion gestuurd.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -76715,24 +76625,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 
   @override
-  String get lakeMap_title => '3D-meerkaart';
-
-  @override
-  String get lakeMap_action_open => '3D-meerkaart';
-
-  @override
-  String get lakeMap_lakes_title => 'Meren in 3D';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count meren',
-      one: '1 meer',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Meerkaart';
 
   @override
   String get lakeMap_action_home => 'Terug naar het startbeeld';
@@ -76770,6 +76663,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het meer kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'Het terrein kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
+
+  @override
   String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
 
   @override
@@ -76781,10 +76678,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'Dit apparaat kan de 3D-meerkaart niet weergeven.';
+      'Dit apparaat kan de meerkaart niet weergeven.';
 
   @override
-  String get lakeMap_offline_section => '3D-merenkaart';
+  String get lakeMap_offline_section => 'Merenkaarten';
 
   @override
   String get lakeMap_offline_cache_title => 'Bekeken meertegels';
@@ -76802,7 +76699,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Download een meer om het zonder verbinding in 3D te bekijken.';
+      'Download een meer om het zonder verbinding te bekijken.';
+
+  @override
+  String get lakeMap_offline_find => 'Meren zoeken om te downloaden';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count offline';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count onvoltooid';
+  }
 
   @override
   String lakeMap_offline_saved(String size) {
@@ -76838,9 +76748,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Oudere offline kopie · update: $size';
   }
@@ -76859,11 +76766,80 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake in 3D bekijken';
+    return 'Meerkaart van $lake';
   }
 
   @override
   String get lakeMap_action_sites => 'Naar een duikstek gaan';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height boven het water';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Diepteweergave sluiten';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Vanaf hier meten';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Tik op het terrein om het eerste punt te zetten';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Tik op het terrein om het volgende punt te zetten';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Grootste diepte: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Laatste punt verwijderen';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'Punt $number verwijderen';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Alle punten verwijderen';
+
+  @override
+  String get lakeMap_measure_section => 'Dieptedoorsnede';
+
+  @override
+  String get lakeMap_measure_showSection => 'Doorsnede tonen';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Doorsnede verbergen';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Horizontaal: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Langs de bodem: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Rechte lijn: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Diepteverschil: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed langs de bodem)';
+  }
 
   @override
   String get lakeMap_sources_title => 'Gegevensbronnen';
@@ -76881,6 +76857,85 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'De link kon niet worden geopend.';
+
+  @override
+  String get siteCatalogue_title => 'Stekkencatalogus';
+
+  @override
+  String get siteCatalogue_searchHint => 'Catalogus doorzoeken';
+
+  @override
+  String get siteCatalogue_section_sites => 'Duikstekken';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Wrakken en riffen';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Meren';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Overig';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Zoeken in $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'In mijn stekken';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Niets hier komt overeen met \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'De eerste $count worden getoond. Zoek specifieker om de rest te zien.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count van je stekken',
+      one: '1 van je stekken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt =>
+      'Kies een stek om de details te zien.';
+
+  @override
+  String get siteCatalogue_empty => 'Geen catalogusgegevens beschikbaar.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'Stekkencatalogus doorzoeken op \"$text\"';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Geen';
@@ -77590,4 +77645,257 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get problemReport_title => 'Een probleem melden';
+
+  @override
+  String get problemReport_kindBug => 'Fout';
+
+  @override
+  String get problemReport_kindChange => 'Wijzigingsverzoek';
+
+  @override
+  String get problemReport_fieldTitle => 'Titel van de melding';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Voorbeeld: de dieptegrafiek is leeg na een import';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Wat is er gebeurd';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Wat zou je willen';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Schrijf in je eigen taal. Je tekst wordt gepubliceerd zoals je hem schrijft.';
+
+  @override
+  String get problemReport_stepsTitle => 'Stappen om het na te doen';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Stap $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Stap toevoegen';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Stap $number verwijderen';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Wat had je verwacht';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub-gebruikersnaam (optioneel)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Staat in de melding, zodat GitHub je over reacties informeert.';
+
+  @override
+  String get problemReport_errorRequired => 'Vul dit veld in';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Te lang. De limiet is $limit tekens.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'GitHub-gebruikersnamen bestaan alleen uit letters, cijfers en koppeltekens';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'GitHub kent geen gebruiker met deze naam. Ga terug om hem te verbeteren of laat hem leeg.';
+
+  @override
+  String get problemReport_draftSaved => 'Concept opgeslagen op dit apparaat';
+
+  @override
+  String get problemReport_draftExists => 'Concept opgeslagen';
+
+  @override
+  String get problemReport_useGithub => 'In plaats daarvan GitHub openen';
+
+  @override
+  String get problemReport_discard => 'Concept weggooien';
+
+  @override
+  String get problemReport_discardTitle => 'Dit concept weggooien?';
+
+  @override
+  String get problemReport_discardBody =>
+      'Wat je hebt geschreven, wordt verwijderd.';
+
+  @override
+  String get problemReport_preview => 'Voorbeeld';
+
+  @override
+  String get problemReport_publicTitle => 'Openbaar op GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Iedereen kan dit lezen. Het wordt een nieuwe melding, of een reactie als je een bestaande kiest.';
+
+  @override
+  String get problemReport_privateTitle => 'Niet openbaar';
+
+  @override
+  String get problemReport_privateNote =>
+      'Een willekeurige ID van deze installatie en een onherkenbare vorm van je IP-adres, om misbruik te beperken. Het IP-adres wordt binnen 24 uur verwijderd.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get problemReport_ageNote =>
+      'Ben je jonger dan 16, dan heb je misschien toestemming van een ouder nodig. De leeftijd hangt af van je land.';
+
+  @override
+  String get problemReport_consent =>
+      'Ik ga akkoord met publicatie van deze melding';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Vink dit vakje aan voordat je verzendt';
+
+  @override
+  String get problemReport_send => 'Melding verzenden';
+
+  @override
+  String get problemReport_sending => 'Melding wordt verzonden';
+
+  @override
+  String get problemReport_similarTitle => 'Al gemeld?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Er is nog niets gepubliceerd. Is een hiervan jouw probleem, dan wordt je melding daar als reactie toegevoegd.';
+
+  @override
+  String get problemReport_similarOpen => 'Openen';
+
+  @override
+  String get problemReport_similarMine => 'Dit is mijn probleem';
+
+  @override
+  String get problemReport_sendAsNew => 'Als nieuwe melding verzenden';
+
+  @override
+  String get problemReport_failInvalid =>
+      'De melding is niet geaccepteerd. Ga terug en controleer je tekst.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Te veel meldingen voor vandaag. Je concept blijft bewaard, je kunt het morgen verzenden.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Meldingen van deze installatie worden niet meer geaccepteerd.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Deze versie van de app kan geen meldingen meer verzenden. Werk de app bij en probeer het opnieuw. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Die melding is intussen gesloten. Kies een andere of verzend een nieuwe melding.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub is nu niet bereikbaar. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'De melding is niet verzonden, omdat deze niet op dit apparaat kon worden opgeslagen. Maak wat opslagruimte vrij en probeer het opnieuw.';
+
+  @override
+  String get problemReport_failOffline =>
+      'Er kwam geen antwoord. Misschien is de melding verzonden, misschien niet. Controleer je verbinding en probeer het opnieuw. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Er ging iets mis bij het verzenden. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_sentTitle => 'Melding verzonden';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'Hij staat openbaar op GitHub als nummer $number. Je vindt hem terug onder Mijn meldingen.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'Hij is op GitHub toegevoegd aan nummer $number. Je vindt hem terug onder Mijn meldingen.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Openen op GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Link gekopieerd';
+
+  @override
+  String get problemReport_done => 'Klaar';
+
+  @override
+  String get problemReport_myReports => 'Mijn meldingen';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Je hebt vanaf dit apparaat nog geen melding verzonden.';
+
+  @override
+  String get problemReport_stateOpen => 'Lopend';
+
+  @override
+  String get problemReport_stateClosed => 'Gesloten';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      'Niet bevestigd. Er kwam geen antwoord, dus misschien is de melding openbaar, misschien niet.';
+
+  @override
+  String get problemReport_statusStale =>
+      'De huidige status kon niet worden geladen. Dit is de laatst bekende.';
+
+  @override
+  String get problemReport_removeTitle => 'Deze melding verwijderen?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Hij verdwijnt uit je lijst en je kunt de status hier niet meer bekijken. De openbare tekst blijft op GitHub; schrijf naar $email om die te laten verwijderen. Om misbruik tegen te gaan, blijft de koppeling tussen de melding en deze installatie nog maximaal 30 dagen bewaard.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Op deze melding kwam geen antwoord, dus misschien is hij al openbaar. Hij verdwijnt uit je lijst en je kunt hem hier niet meer volgen. Schrijf naar $email om een openbare tekst te laten verwijderen.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'Verwijderen is niet gelukt, omdat de wijziging niet op dit apparaat kon worden opgeslagen. Maak wat opslagruimte vrij en probeer het opnieuw.';
+
+  @override
+  String get problemReport_earlierTitle => 'Eerdere versie al openbaar';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Je eerste verzending is toch aangekomen en staat openbaar op GitHub als nummer $number. Je wijzigingen daarna zijn niet verzonden. Ze blijven bewaard als nieuw concept.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen.';
 }

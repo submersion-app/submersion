@@ -199,6 +199,26 @@ void main() {
     expect(find.byType(SiteTerrainPane), findsOneWidget);
   });
 
+  testWidgets('the add button leaves the 3D view its bottom edge', (
+    tester,
+  ) async {
+    await _pumpPage(tester, const SiteMapPage(initialSiteId: 'site-1'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('siteScape3dButton')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SiteTerrainPane), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('siteScape2dButton')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
   testWidgets('plain site deep link stays in 2D with the site selected', (
     tester,
   ) async {
@@ -283,8 +303,34 @@ void main() {
     expect(locate.top, greaterThan(style.bottom));
   });
 
-  testWidgets('on a phone the 3D lake map opens from the map, not from the '
-      'app bar, which has no room left', (tester) async {
+  for (final size in const [Size(360, 780), Size(780, 360)]) {
+    testWidgets('the map has no button for the lake map at $size: the site '
+        'catalogue lists the lakes, and the outlines still open one', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const SiteMapPage(),
+        size: size,
+        drawsLakes: true,
+      );
+
+      expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
+      expect(find.byIcon(Icons.view_in_ar), findsNothing);
+      expect(find.byType(LakeOutlineLayer), findsOneWidget);
+    });
+  }
+
+  testWidgets('a device that cannot draw the lake map shows no lake '
+      'outlines, whose tap would open a map it cannot draw', (tester) async {
+    await _pumpPage(tester, const SiteMapPage(), size: const Size(360, 780));
+
+    expect(find.byType(LakeOutlineLayer), findsNothing);
+  });
+
+  testWidgets('on a phone the outlines\' credit has nothing over it', (
+    tester,
+  ) async {
     await _pumpPage(
       tester,
       const SiteMapPage(),
@@ -292,60 +338,12 @@ void main() {
       drawsLakes: true,
     );
 
-    final button = find.byKey(const ValueKey('lakeMapButton'));
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: button),
-      findsNothing,
-    );
-    expect(button.hitTestable(), findsOneWidget);
-    expect(
-      tester.getRect(button).top,
-      greaterThan(tester.getRect(find.byType(MyLocationButton)).bottom),
-    );
-    expect(find.byType(LakeOutlineLayer), findsOneWidget);
-    // The outlines' credit, with nothing over the button that opens it.
     expect(
       find.descendant(
         of: find.byType(SitesMapAttribution),
         matching: find.byIcon(Icons.info_outlined).hitTestable(),
       ),
       findsOneWidget,
-    );
-  });
-
-  testWidgets('with a wide window the 3D lake map opens from the app bar', (
-    tester,
-  ) async {
-    // A phone on its side: the column of buttons on the map would run into
-    // the Add Site button with one more.
-    await _pumpPage(
-      tester,
-      const SiteMapPage(),
-      size: const Size(780, 360),
-      drawsLakes: true,
-    );
-
-    final button = find.byKey(const ValueKey('lakeMapButton'));
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: button),
-      findsOneWidget,
-    );
-    expect(button, findsOneWidget);
-  });
-
-  testWidgets('a device that cannot draw the lake map has no way into it', (
-    tester,
-  ) async {
-    await _pumpPage(tester, const SiteMapPage(), size: const Size(360, 780));
-
-    expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
-    expect(find.byType(LakeOutlineLayer), findsNothing);
-    // No empty round face where the button would be.
-    expect(
-      tester
-          .widget<MapCornerControls>(find.byType(MapCornerControls))
-          .moreButton,
-      isNull,
     );
   });
 

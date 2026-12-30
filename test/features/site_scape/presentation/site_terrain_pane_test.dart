@@ -14,6 +14,9 @@ import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -105,7 +108,7 @@ void main() {
     await tester.pumpWidget(page(readyState()));
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    await tester.tap(find.byKey(const ValueKey('seascapeChartButton')));
     await tester.pump();
     final viewport = tester.widget<Dive3dInteractiveViewport>(
       find.byType(Dive3dInteractiveViewport),
@@ -367,6 +370,45 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
+  testWidgets('the lake pack note also shows while it is not yet known '
+      'what the site stands on', (tester) async {
+    // On a device that draws the lake renderer the pane first asks for the
+    // site's sea terrain, which waits for the very grid the seascape waits
+    // for: the note must not wait for that answer.
+    final ground = Completer<SeaGround?>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          noLake,
+          defaultDrag,
+          settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
+          lakeRendererAvailableProvider.overrideWithValue(true),
+          siteSeaGroundProvider.overrideWith((ref, id) => ground.future),
+          siteSeascapeProvider.overrideWith(
+            (ref, id) => Completer<SiteSeascapeState>().future,
+          ),
+          lakePackPendingProvider.overrideWithValue(LakePackCheck.running),
+          siteFeaturesProvider(
+            'site-1',
+          ).overrideWith((ref) async => const <SiteFeature>[]),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SiteTerrainPane(siteId: 'site-1')),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    // No sea terrain: the seascape's own loading state carries it on.
+    ground.complete(null);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+  });
+
   testWidgets('the lake pack note shows while the grid still loads, a failed '
       'pack only once the grid is missing', (tester) async {
     for (final lakePack in [LakePackCheck.running, LakePackCheck.failed]) {
@@ -377,6 +419,7 @@ void main() {
           key: ValueKey(lakePack),
           overrides: [
             noLake,
+            defaultDrag,
             settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
             siteSeascapeProvider.overrideWith((ref, id) => grid.future),
             lakePackPendingProvider.overrideWithValue(lakePack),
@@ -506,6 +549,7 @@ void main() {
         ProviderScope(
           overrides: [
             noLake,
+            defaultDrag,
             settingsProvider.overrideWith(
               (ref) => TestSettingsNotifier(const AppSettings()),
             ),

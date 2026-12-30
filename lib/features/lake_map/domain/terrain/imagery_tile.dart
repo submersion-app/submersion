@@ -23,3 +23,8 @@ ImageryTileRef imageryTileFor(TileId id, {required int maxZoom}) {
     scale: scale,
   );
 }
+
+/// Whether the map shows more on the children of terrain tile [id] than on
+/// the tile itself: above the map's [maxZoom] each child drapes a map tile
+/// of its own, at it and below they share the picture [id] already has.
+bool imageryFinerThan(TileId id, {required int maxZoom}) => id.z < maxZoom;
