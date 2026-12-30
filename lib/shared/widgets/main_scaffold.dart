@@ -389,20 +389,26 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                 // on short screens (e.g. phone landscape with 13 destinations).
                 LayoutBuilder(
                   builder: (context, constraints) {
+                    // The body already ends at the keyboard, so only the part
+                    // of the camera's space above it is still to be kept free.
+                    final keyboard =
+                        MediaQuery.sizeOf(context).height -
+                        constraints.maxHeight;
+                    final railTop = vertical ? systemBar!.top : 0.0;
+                    final railBottom = vertical
+                        ? math.max(0.0, systemBar!.bottom - keyboard)
+                        : 0.0;
                     return Padding(
                       padding: EdgeInsets.only(
-                        top: vertical ? systemBar!.top : 0,
-                        bottom: vertical ? systemBar!.bottom : 0,
+                        top: railTop,
+                        bottom: railBottom,
                       ),
                       child: SingleChildScrollView(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minHeight: math.max(
                               0,
-                              constraints.maxHeight -
-                                  (vertical
-                                      ? systemBar!.top + systemBar.bottom
-                                      : 0),
+                              constraints.maxHeight - railTop - railBottom,
                             ),
                           ),
                           child: IntrinsicHeight(

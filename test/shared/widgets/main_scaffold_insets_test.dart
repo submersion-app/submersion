@@ -286,6 +286,34 @@ void main() {
       });
     }
 
+    // The body already ends at the keyboard, which covers the camera, so the
+    // camera must not take its space a second time.
+    for (final (keyboard, end) in [(230.0, 236.0), (40.0, 400.0)]) {
+      testWidgets('the rail ends at the higher of the camera and a $keyboard '
+          'point keyboard', (tester) async {
+        await _pumpShell(
+          tester,
+          const _Page(),
+          size: const Size(678, 466),
+          keyboard: keyboard,
+          systemBar: const SystemBarLayout(
+            edge: 'right',
+            bottom: 66,
+            width: 84,
+          ),
+        );
+
+        final viewport = tester.getRect(
+          find.ancestor(
+            of: find.byType(NavigationRail),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        expect(viewport.bottom, end);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('the folded Duo in landscape with a horizontal bar keeps the '
         'bottom bar', (tester) async {
       await _pumpShell(
