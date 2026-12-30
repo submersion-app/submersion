@@ -3840,6 +3840,7 @@
   "divePlanner_gasOptions_sacStressedFactor": "ストレス時RMV係数",
   "divePlanner_gasOptions_sacStressedFactorHelp": "ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。",
   "divePlanner_gasOptions_problemSolvingMinutes": "問題対処時間",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "ガス切り替え時の最短停止時間（秒）です。0 にすると追加の停止はありません。",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "ガス切り替え停止",
   "divePlanner_gasOptions_ppO2Bottom": "ボトムppO₂",
   "divePlanner_gasOptions_ppO2Deco": "減圧時ppO₂",

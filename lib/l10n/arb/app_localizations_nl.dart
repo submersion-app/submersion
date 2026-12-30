@@ -12750,6 +12750,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Tijd voor probleemoplossing';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Minimale stoptijd in seconden bij elke gaswissel. Met 0 schakel je de extra stop uit.';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
       'Stop bij gaswissel';
 

@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "Ordre des types de plongée",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Les blocs non cochés sont du bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Durée minimale de l’arrêt en secondes à chaque changement de gaz. La valeur 0 désactive cet arrêt supplémentaire.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Arrêt de changement de gaz",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

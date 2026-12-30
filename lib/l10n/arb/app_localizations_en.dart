@@ -12634,6 +12634,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Problem solving time';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'Gas switch stop';
 
   @override

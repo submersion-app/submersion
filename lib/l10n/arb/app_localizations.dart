@@ -20132,6 +20132,12 @@ abstract class AppLocalizations {
   /// **'Problem solving time'**
   String get divePlanner_gasOptions_problemSolvingMinutes;
 
+  /// About Gas explanation of the minimum gas switch stop time in the planner
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.'**
+  String get divePlanner_gasOptions_gasSwitchStopHelp;
+
   /// Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor
   ///
   /// In en, this message translates to:

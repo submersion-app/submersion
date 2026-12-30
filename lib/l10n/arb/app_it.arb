@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "Ordine dei tipi di immersione",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Le bombole non selezionate sono bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Durata minima della sosta in secondi a ogni cambio di gas. Il valore 0 disattiva la sosta aggiuntiva.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Sosta per cambio gas",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

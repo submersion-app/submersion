@@ -7992,6 +7992,10 @@
   "divePlanner_gasOptions_sacStressedFactor": "Stressed RMV factor",
   "divePlanner_gasOptions_sacStressedFactorHelp": "Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.",
   "divePlanner_gasOptions_problemSolvingMinutes": "Problem solving time",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.",
+  "@divePlanner_gasOptions_gasSwitchStopHelp": {
+    "description": "About Gas explanation of the minimum gas switch stop time in the planner"
+  },
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Gas switch stop",
   "@divePlanner_gasOptions_gasSwitchStopSeconds": {
     "description": "Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor"

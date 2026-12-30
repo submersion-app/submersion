@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "ترتيب أنواع الغوص",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "الأسطوانات غير المحددة هي bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "الحد الأدنى لمدة التوقف بالثواني عند كل تبديل للغاز. تعيين القيمة إلى 0 يلغي التوقف الإضافي.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "توقف تبديل الغاز",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

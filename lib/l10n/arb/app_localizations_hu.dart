@@ -12795,6 +12795,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Problémamegoldási idő';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'A megálló minimális időtartama másodpercben minden gázváltáskor. A 0 érték kikapcsolja a plusz megállót.';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
       'Gázváltási megállás';
 

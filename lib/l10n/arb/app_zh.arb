@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "潜水类型顺序",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "未勾选的气瓶是 bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "每次切换气体时的最短停留时间（秒）。设为 0 可取消额外停留。",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "换气停留",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

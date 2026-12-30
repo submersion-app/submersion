@@ -103,32 +103,38 @@ class PlanGasOptionsSection extends ConsumerWidget {
         const SizedBox(height: 6),
         if (state.sacStressed != null)
           PlanNumberField(
-            // An absolute rate, matching what the plan stores (sacStressed).
+            key: const ValueKey(_StressedRmvMode.explicit),
+            // Only the mode selector may clear the override. A blank draft
+            // keeps the last rate and restores it on blur.
+            allowEmpty: false,
             label: context.l10n.divePlanner_gasOptions_sacStressed,
             value: units.convertRmv(state.sacStressed!),
             hintValue: units.convertRmv(bottomRmv * stressedFactor),
             suffixText: units.rmvSymbol,
             decimals: units.rmvDecimals,
             helperText: context.l10n.divePlanner_gasOptions_sacStressedHelp,
-            onChanged: (value) => notifier.updateGasOptions(
-              sacStressed: value != null ? units.volumeToLiters(value) : null,
-              clearSacStressed: value == null,
-            ),
+            onChanged: (value) {
+              if (value != null) {
+                notifier.updateGasOptions(
+                  sacStressed: units.volumeToLiters(value),
+                );
+              }
+            },
           )
         else
           PlanNumberField(
+            key: const ValueKey(_StressedRmvMode.factor),
             label: context.l10n.divePlanner_gasOptions_sacStressedFactor,
             value: stressedFactor,
             hintValue: stressedFactor,
             suffixText: '×',
             decimals: 1,
-            min: 1,
-            max: 10,
+            positiveOnly: true,
             allowEmpty: false,
             helperText:
                 context.l10n.divePlanner_gasOptions_sacStressedFactorHelp,
             onChanged: (value) {
-              if (value != null) {
+              if (value != null && value != stressedFactor) {
                 settingsNotifier.setPlannerSacStressedFactor(value);
               }
             },

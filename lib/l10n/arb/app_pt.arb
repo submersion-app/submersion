@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "Ordem dos tipos de mergulho",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Cilindros não marcados são bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Duração mínima da parada em segundos a cada troca de gás. O valor 0 desativa a parada adicional.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Parada para troca de gás",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

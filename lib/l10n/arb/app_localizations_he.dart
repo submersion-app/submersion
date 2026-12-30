@@ -12547,6 +12547,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_gasOptions_problemSolvingMinutes => 'זמן לפתרון תקלה';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'משך העצירה המזערי בשניות בכל החלפת גז. ערך של 0 מבטל את העצירה הנוספת.';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'עצירת החלפת גז';
 
   @override

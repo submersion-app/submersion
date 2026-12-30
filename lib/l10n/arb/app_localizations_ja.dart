@@ -12346,6 +12346,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'ガス切り替え時の最短停止時間（秒）です。0 にすると追加の停止はありません。';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'ガス切り替え停止';
 
   @override

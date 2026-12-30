@@ -12859,6 +12859,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Temps de résolution du problème';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Durée minimale de l’arrêt en secondes à chaque changement de gaz. La valeur 0 désactive cet arrêt supplémentaire.';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
       'Arrêt de changement de gaz';
 

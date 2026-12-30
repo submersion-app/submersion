@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "סדר סוגי הצלילה",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "בלונים שלא סומנו הם bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "משך העצירה המזערי בשניות בכל החלפת גז. ערך של 0 מבטל את העצירה הנוספת.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "עצירת החלפת גז",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

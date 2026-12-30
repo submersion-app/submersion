@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "Merülés típusok sorrendje",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "A nem jelölt palackok bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "A megálló minimális időtartama másodpercben minden gázváltáskor. A 0 érték kikapcsolja a plusz megállót.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Gázváltási megállás",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

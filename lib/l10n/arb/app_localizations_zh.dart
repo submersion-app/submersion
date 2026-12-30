@@ -12185,6 +12185,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_gasOptions_problemSolvingMinutes => '问题处理时间';
 
   @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      '每次切换气体时的最短停留时间（秒）。设为 0 可取消额外停留。';
+
+  @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => '换气停留';
 
   @override

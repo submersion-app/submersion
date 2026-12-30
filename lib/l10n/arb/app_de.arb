@@ -4187,6 +4187,7 @@
   "divePlanner_gasOptions_sacStressedHelp": "Notfall-Atemminutenvolumen des Plans. Leer lassen, um Grund-AMV × Stress-AMV-Faktor zu verwenden.",
   "divePlanner_gasOptions_sacStressedFactorHelp": "Wird verwendet, wenn kein Stress-AMV eingegeben ist: Grund-AMV × dieser Faktor = Stress-AMV.",
   "divePlanner_gasOptions_problemSolvingMinutes": "Zeit zur Problemlösung",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Mindeststoppzeit in Sekunden bei jedem Gaswechsel. Bei 0 entfällt der zusätzliche Stopp.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Stopp beim Gaswechsel",
   "divePlanner_gasOptions_ppO2Bottom": "Grund-ppO₂",
   "divePlanner_gasOptions_ppO2Deco": "Deko-ppO₂",

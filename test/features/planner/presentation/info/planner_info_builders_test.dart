@@ -37,6 +37,11 @@ void main() {
 
   test('the gas section explains every gas form field', () {
     final gas = planSetupSectionInfo(l10n, units, 'gas', title: 'Gas');
+    final stop = gas.terms.singleWhere(
+      (entry) => entry.term == 'Gas switch stop',
+    );
+    expect(stop.body, contains('Minimum stop duration in seconds'));
+    expect(stop.body, contains('0 disables the extra stop'));
     expect(labels(gas), [
       'Bottom RMV',
       'Reserve',

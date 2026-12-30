@@ -133,7 +133,7 @@ List<InfoEntry> _gasSetupEntries(AppLocalizations l10n, UnitFormatter units) {
     ),
     InfoEntry(
       term: l10n.divePlanner_gasOptions_gasSwitchStopSeconds,
-      body: body(DiveTerm.gasSwitchMarkers),
+      body: l10n.divePlanner_gasOptions_gasSwitchStopHelp,
     ),
     InfoEntry(
       term: l10n.divePlanner_gasOptions_ppO2Bottom,

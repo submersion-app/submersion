@@ -219,6 +219,74 @@ void main() {
     expect(container.read(divePlanNotifierProvider).sacStressed, isNull);
   });
 
+  testWidgets('an empty explicit RMV draft never edits the global factor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanGasOptionsSection)),
+    );
+    final field = find.byType(TextField).at(1);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Stressed RMV'));
+    await tester.pumpAndSettle();
+    final explicit = tester.state(field);
+    for (final text in ['', '5', '50']) {
+      await tester.enterText(field, text);
+      await tester.pumpAndSettle();
+      expect(tester.state(field), same(explicit));
+      expect(
+        container.read(divePlanNotifierProvider).sacStressed,
+        double.tryParse(text) ?? 37.5,
+      );
+      expect(container.read(settingsProvider).plannerSacStressedFactor, 2.5);
+    }
+    await tester.enterText(field, '');
+    await tester.tap(find.byType(TextField).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, '50');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Stressed RMV factor'));
+    await tester.pumpAndSettle();
+    expect(tester.state(field), isNot(same(explicit)));
+    expect(tester.widget<TextField>(field).controller!.text, '2.5');
+  });
+
+  testWidgets(
+    'planner preserves untouched factors and accepts positive Settings values',
+    (tester) async {
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanGasOptionsSection)),
+      );
+      await container
+          .read(settingsProvider.notifier)
+          .setPlannerSacStressedFactor(12);
+      await tester.pumpAndSettle();
+      final field = find.byType(TextField).at(1);
+      for (final text in [null, '0', '', '13', '0.05']) {
+        await tester.tap(field);
+        if (text != null) await tester.enterText(field, text);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(TextField).first);
+        await tester.pumpAndSettle();
+        final expected = switch (text) {
+          '13' => 13.0,
+          '0.05' => 0.05,
+          _ => 12.0,
+        };
+        expect(
+          container.read(settingsProvider).plannerSacStressedFactor,
+          expected,
+        );
+        expect(
+          double.parse(tester.widget<TextField>(field).controller!.text),
+          expected,
+        );
+      }
+    },
+  );
+
   testWidgets('editing problem solving time updates the notifier state', (
     tester,
   ) async {

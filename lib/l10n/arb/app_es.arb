@@ -20017,6 +20017,7 @@
   "settings_conflict_field_diveTypeOrder": "Orden de los tipos de inmersión",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Las botellas sin marcar son bailout",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Duración mínima de la parada en segundos en cada cambio de gas. El valor 0 desactiva la parada adicional.",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Parada de cambio de gas",
   "divePlanner_label_bailoutGases": "Bailout",
   "divePlanner_label_loopGases": "Loop",

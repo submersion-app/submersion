@@ -30,6 +30,7 @@ class PlanNumberField extends StatefulWidget {
     this.max,
     this.snap,
     this.allowEmpty = true,
+    this.positiveOnly = false,
     this.semanticsLabel,
     this.helperText,
     this.rangeText,
@@ -65,6 +66,10 @@ class PlanNumberField extends StatefulWidget {
   /// gradient factor) sets this false, and an emptied box comes back to the
   /// value the plan still holds when focus leaves.
   final bool allowEmpty;
+
+  /// Reject zero without clamping to an arbitrary minimum. Preserve the
+  /// precision of a positive factor even when it is smaller than 0.1.
+  final bool positiveOnly;
 
   final String? semanticsLabel;
   final String? helperText;
@@ -120,7 +125,9 @@ class PlanNumberFieldState extends State<PlanNumberField> {
 
   bool get _refusesOutOfRange => widget.outOfRangeText != null;
 
-  String _seed(double value) => widget.isInteger
+  String _seed(double value) => widget.positiveOnly
+      ? formatDecimalForInput(value)
+      : widget.isInteger
       ? formatDecimalForInput(value.roundToDouble())
       : formatRoundedForInput(value, widget.decimals);
 
@@ -176,7 +183,8 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     // minus, so a negative is refused here, not read as positive.
     allowNegative: false,
   )) {
-    NumberValue(:final value) => value,
+    NumberValue(:final value) =>
+      widget.positiveOnly && value == 0 ? null : value,
     // Blank is handled before parsing; unreadable text is marked by
     // [_onChanged] and put back by [commit].
     NumberBlank() || NumberInvalid() => null,
