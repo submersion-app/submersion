@@ -152,6 +152,30 @@ void main() {
       );
     });
 
+    test('a reading is not paired with one from before surfacing', () {
+      // The computer wrote no temperature in the last 600 s before the
+      // surface, nor in the first 300 s after it.
+      expect(
+        of([
+          at(0, 10, 10),
+          _p(600, null),
+          at(660, 0, 25),
+          at(4200, 0, 25),
+          _p(4260, null),
+          at(4560, 10, 20),
+          at(4860, 10, 20),
+        ])!.average,
+        closeTo((600 * 10 + 600 * 20) / 1200, 1e-9),
+      );
+    });
+
+    test('a descent without any reading does not count', () {
+      expect(
+        of([_p(0, null), _p(600, null), at(660, 0, 25), at(720, 10, 12)]),
+        (average: 12.0, maximum: 12.0),
+      );
+    });
+
     test('readings at one instant take their plain mean', () {
       expect(of([_p(5, 18), _p(5, 22)]), (average: 20.0, maximum: 22.0));
     });

@@ -54,8 +54,10 @@ abstract final class ProfileWaterTemperature {
   /// densely it was sampled (issue #5273). Samples without a temperature are
   /// bridged, as many computers write one only every few samples. Time at the
   /// surface counts for nothing, so the interval between the halves of a
-  /// combined dive leaves the average alone. Readings with no time between
-  /// them to weigh take their plain mean.
+  /// combined dive leaves the average alone, and no stretch is bridged across
+  /// it: underwater time before the first reading of a descent, or after its
+  /// last, counts at that reading. Readings with no time to weigh take their
+  /// plain mean.
   ///
   /// Unlike [inWaterOf] it keeps the first minutes: a warm upper layer the
   /// diver descended through is water, and belongs in the maximum.
@@ -70,27 +72,36 @@ abstract final class ProfileWaterTemperature {
     var count = 0;
     var weighted = 0.0;
     var weighedSeconds = 0;
-    // Underwater since the previous reading.
+    // Underwater since the previous reading, or since the descent began.
     var stretch = 0;
+    void weigh(double celsius) {
+      weighted += stretch * celsius;
+      weighedSeconds += stretch;
+      stretch = 0;
+    }
+
     for (var i = 0; i < ordered.length; i++) {
       final p = ordered[i];
-      if (i > 0 &&
-          p.depth > kGasUseSurfaceDepthM &&
-          ordered[i - 1].depth > kGasUseSurfaceDepthM) {
+      if (p.depth <= kGasUseSurfaceDepthM) {
+        if (previousReading != null) weigh(previousReading);
+        previousReading = null;
+        stretch = 0;
+        continue;
+      }
+      if (i > 0 && ordered[i - 1].depth > kGasUseSurfaceDepthM) {
         stretch += p.timestamp - ordered[i - 1].timestamp;
       }
       final reading = _inWaterReading(p);
       if (reading == null) continue;
-      if (previousReading != null) {
-        weighted += stretch * (previousReading + reading) / 2;
-        weighedSeconds += stretch;
-      }
+      weigh(
+        previousReading == null ? reading : (previousReading + reading) / 2,
+      );
       maximum = maximum == null ? reading : math.max(maximum, reading);
       sum += reading;
       count++;
       previousReading = reading;
-      stretch = 0;
     }
+    if (previousReading != null) weigh(previousReading);
     if (maximum == null) return null;
     return (
       average: weighedSeconds > 0 ? weighted / weighedSeconds : sum / count,
