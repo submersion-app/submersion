@@ -7,6 +7,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/equipment/data/services/inventory_photo_fetch.dart';
 import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
@@ -15,8 +16,14 @@ import 'package:submersion/features/media/presentation/providers/network_sources
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 
 const _log = LoggerService('BuddyTaggedPhoto');
+
+/// How long a web photo may take to download. Generous, for a large photo on
+/// a slow connection: the diver can pick another one or close the sheet
+/// meanwhile, and a download given up on starts again from nothing.
+const _downloadTimeout = Duration(minutes: 5);
 
 /// A photo to make a profile photo from, and the part of it to open the crop
 /// on: normalised 0 to 1 against the photo as it is seen, null for its middle.
@@ -50,7 +57,18 @@ final buddyTaggedPhotoReaderProvider =
     Provider<Future<TaggedPhotoRead> Function(String buddyId, MediaItem item)>(
       (ref) => (buddyId, item) async {
         try {
-          var bytes = (await readMediaBytes(ref, item)).bytes;
+          // The media store never holds a web photo, so one is not kept
+          // waiting for it.
+          final onTheWeb =
+              item.sourceType == MediaSourceType.networkUrl ||
+              item.sourceType == MediaSourceType.manifestEntry;
+          var bytes = onTheWeb
+              ? null
+              : (await readMediaBytes(
+                  ref,
+                  item,
+                  storeWait: ref.read(mediaStoreRuntimeWaitProvider),
+                )).bytes;
           var stillLoading = false;
           if (bytes == null) {
             (:bytes, :stillLoading) = await _askedAgain(ref, item);
@@ -72,11 +90,14 @@ final buddyTaggedPhotoReaderProvider =
       },
     );
 
-/// What [readMediaBytes] came back without: a photo linked by web address,
-/// which it leaves alone; one whose download outlasted its wait, which
-/// asking again joins; or another device's, in the media store before its
-/// upload stamps have synced. Found the way the photo's tile finds it, so
-/// what the grid shows can be picked.
+/// What [readMediaBytes] does not give: a photo linked by web address, which
+/// it leaves alone; one whose download outlasted its wait, which asking again
+/// joins; or another device's, in the media store before its upload stamps
+/// have synced. Found the way the photo's tile finds it, so what the grid
+/// shows can be picked.
+///
+/// The media store is asked only if it has started: [readMediaBytes] has
+/// waited for it, and one that cannot start never answers.
 ///
 /// A web photo comes from the image cache its tile is drawn from when that
 /// holds it: it shows without a connection, so it can be picked without one.
@@ -86,9 +107,10 @@ Future<({Uint8List? bytes, bool stillLoading})> _askedAgain(
 ) async {
   final found = await MediaTileResolver(
     registry: ref.read(mediaSourceResolverRegistryProvider),
-    remote: () async =>
-        (await ref.read(mediaStoreRuntimeProvider.future))?.resolver,
-    probeRemote: () => ref.read(mediaStoreProbeResolverProvider.future),
+    remote: () async => ref.read(mediaStoreRuntimeProvider).value?.resolver,
+    probeRemote: () async => ref.read(mediaStoreRuntimeProvider).hasValue
+        ? await ref.read(mediaStoreProbeResolverProvider.future)
+        : null,
     kept: ref.read(keptCopiesLookupProvider).find,
     // Unused at full size.
   ).resolve(item, thumbnail: false, thumbnailTarget: Size.zero);
@@ -96,7 +118,11 @@ Future<({Uint8List? bytes, bool stillLoading})> _askedAgain(
   final bytes = switch (data) {
     NetworkData(:final url) =>
       await ref.read(cachedNetworkImageBytesProvider)(url) ??
-          await fetchInventoryPhoto(ref.read(networkUrlResolverProvider), url),
+          await fetchInventoryPhoto(
+            ref.read(networkUrlResolverProvider),
+            url,
+            timeout: _downloadTimeout,
+          ),
     BytesData(:final bytes) => bytes,
     FileData(:final file) => await file.readAsBytes(),
     UnavailableData() => null,

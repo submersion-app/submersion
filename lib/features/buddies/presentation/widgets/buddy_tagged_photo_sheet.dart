@@ -64,8 +64,10 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
   /// The photo being read: the last one tapped.
   String? _readingId;
 
-  /// The last read, when it came without a photo: what the message is about.
-  TaggedPhotoRead? _missed;
+  /// The last photo read, when it could not be had: what the message is
+  /// about. [stillLoading] when that is only for now, and the message reads
+  /// it again.
+  ({MediaItem item, bool stillLoading})? _missed;
 
   /// On the message, to bring it into view.
   final _messageKey = GlobalKey();
@@ -91,7 +93,9 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
     }
     setState(() {
       _readingId = null;
-      _missed = photo == null ? read : null;
+      _missed = photo == null
+          ? (item: item, stillLoading: read.stillLoading)
+          : null;
     });
     if (photo == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -153,6 +157,9 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
                   maxHeight: maxHeight * _maxHeadingFraction,
                 ),
                 child: SingleChildScrollView(
+                  // The sheet's own scrolling is the grid's: with two on it, a
+                  // tablet's Page Up and Page Down move neither.
+                  primary: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -162,18 +169,29 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
                       ),
                       if (_missed case final missed?) ...[
                         const SizedBox(height: Spacing.s8),
-                        Semantics(
+                        MergeSemantics(
                           key: _messageKey,
-                          liveRegion: true,
-                          child: Text(
-                            missed.stillLoading
-                                ? l10n.media_unavailablePlaceholder_stillFetching
-                                : l10n.buddies_taggedPhotos_unavailable,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: missed.stillLoading
-                                  ? theme.colorScheme.onSurfaceVariant
-                                  : theme.colorScheme.error,
-                            ),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: missed.stillLoading
+                                ? TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                    ),
+                                    icon: const Icon(Icons.refresh),
+                                    label: Text(
+                                      l10n.media_unavailablePlaceholder_stillFetching,
+                                    ),
+                                    onPressed: () => _pick(missed.item),
+                                  )
+                                : Text(
+                                    l10n.buddies_taggedPhotos_unavailable,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.error,
+                                    ),
+                                  ),
                           ),
                         ),
                       ],

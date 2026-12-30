@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -31,19 +32,31 @@ class _BrokenCache implements BaseCacheManager {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// An index that opens but cannot be read, as a locked or damaged one.
+class _UnreadableIndex extends JsonCacheInfoRepository {
+  _UnreadableIndex(String path) : super(path: path);
+
+  @override
+  Future<CacheObject?> get(String key) async => throw StateError('locked');
+}
+
 void main() {
   final url = Uri.parse('https://example.com/a photo.jpg?token=1');
   final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
 
   /// An empty cache, in a folder of the test's own.
-  Future<CacheManager> openCache() async {
+  Future<CacheManager> openCache({
+    CacheInfoRepository Function(String path)? index,
+  }) async {
     final folder = await Directory.systemTemp.createTemp('image_cache');
     addTearDown(() => folder.delete(recursive: true));
     useFakePathProvider(_Folder(folder.path));
     final cache = CacheManager(
       Config(
         'test',
-        repo: JsonCacheInfoRepository(path: p.join(folder.path, 'index.json')),
+        repo: (index ?? (path) => JsonCacheInfoRepository(path: path))(
+          p.join(folder.path, 'index.json'),
+        ),
       ),
     );
     addTearDown(cache.dispose);
@@ -80,6 +93,25 @@ void main() {
     );
 
     expect(await cachedNetworkImageBytes(url, cache: cache), isNull);
+  });
+
+  test('gives nothing, and soon, where the index cannot be read', () async {
+    // The cache leaves whoever asked waiting and throws to the zone instead.
+    final thrown = <Object>[];
+    final answered = Completer<Uint8List?>();
+    runZonedGuarded(() async {
+      final cache = await openCache(index: _UnreadableIndex.new);
+      answered.complete(
+        await cachedNetworkImageBytes(
+          url,
+          cache: cache,
+          timeout: const Duration(milliseconds: 50),
+        ),
+      );
+    }, (error, _) => thrown.add(error));
+
+    expect(await answered.future.timeout(const Duration(seconds: 5)), isNull);
+    expect(thrown.single, isStateError);
   });
 
   test('gives nothing where the cache cannot be read', () async {

@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
@@ -195,6 +195,77 @@ void main() {
 
     expect(results, [arrived]);
   });
+
+  testWidgets('tapping the message reads that photo again', (tester) async {
+    await open(tester, [_photo('p1'), _photo('p2')]);
+    final semantics = tester.ensureSemantics();
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    finish('p1', null, stillLoading: true);
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.text(stillLoading)),
+      isSemantics(
+        label: stillLoading,
+        isLiveRegion: true,
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    reads.clear();
+    await tester.tap(find.text(stillLoading));
+    await tester.pump();
+    expect(reads.keys, ['p1']);
+    expect(find.text(stillLoading), findsNothing);
+    expect(spinnerOn('p1'), findsOneWidget);
+    final arrived = photo(1);
+    finish('p1', arrived);
+    await tester.pumpAndSettle();
+
+    expect(results, [arrived]);
+    semantics.dispose();
+  });
+
+  testWidgets('a photo that cannot be had is not offered again', (
+    tester,
+  ) async {
+    await open(tester, [_photo('p1'), _photo('p2')]);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    finish('p1', null);
+    await tester.pump();
+    reads.clear();
+    await tester.tap(find.text(unavailable), warnIfMissed: false);
+    await tester.pump();
+
+    expect(reads, isEmpty);
+    expect(find.text(unavailable), findsOneWidget);
+  });
+
+  testWidgets(
+    'Page Down on a keyboard scrolls the photos',
+    (tester) async {
+      await open(tester, [for (var i = 0; i < 200; i++) _photo('p$i')]);
+      final grid = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byType(GridView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(grid.position.pixels, greaterThan(0));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   for (final (what, size) in [
     ('small phone', const Size(375, 667)),

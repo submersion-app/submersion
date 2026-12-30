@@ -242,12 +242,12 @@ void main() {
       return Uint8List.fromList(img.encodeTiff(preview));
     }
 
-    ImageEncodeRequest request(Uint8List bytes, {Rect? crop}) =>
-        ImageEncodeRequest.fromBytes(
-          bytes: bytes,
-          spec: ImageEncodeSpec.avatar,
-          cropRect: crop,
-        );
+    ImageEncodeRequest request(
+      Uint8List bytes, {
+      Rect? crop,
+      ImageEncodeSpec spec = ImageEncodeSpec.avatar,
+    }) =>
+        ImageEncodeRequest.fromBytes(bytes: bytes, spec: spec, cropRect: crop);
 
     // The right half of a 4000 x 3000 photo, which is all blue.
     const crop = Rect.fromLTWH(2000, 1000, 2000, 2000);
@@ -281,17 +281,23 @@ void main() {
       expect(result.outcome, ImageEncodeOutcome.undecodable);
     });
 
-    test('is read by package:image, whole, where the platform has no codec '
-        'for it', () async {
+    test('is left to package:image without a crop, which turns it upright as '
+        'its tag says', () async {
+      // Windows reads a TIFF's pixels but not the tag that turns them.
+      final scan = img.Image(width: 60, height: 40);
+      scan.exif.imageIfd.orientation = 6;
       final result = await encodeStoredImage(
-        request(raw()),
+        request(
+          Uint8List.fromList(img.encodeTiff(scan)),
+          spec: ImageEncodeSpec.certificationCard,
+        ),
         platformDecode: (bytes, maxSourcePixels, {fit}) async =>
-            throw Exception('no TIFF decoder on this platform'),
+            _pixels(60, 40),
       );
 
       expect(result.outcome, ImageEncodeOutcome.encoded);
       final stored = img.decodeJpg(result.bytes!)!;
-      expect((stored.width, stored.height), (6, 6));
+      expect((stored.width, stored.height), (40, 60));
     });
 
     for (final (camera, head) in [
@@ -303,9 +309,12 @@ void main() {
       test('or a RAW of its own kind ($camera) goes to the platform codec '
           'too', () async {
         final result = await encodeStoredImage(
-          request(Uint8List.fromList([...head.codeUnits, 0, 0, 0, 0])),
+          request(
+            Uint8List.fromList([...head.codeUnits, 0, 0, 0, 0]),
+            crop: crop,
+          ),
           platformDecode: (bytes, maxSourcePixels, {fit}) async =>
-              _pixels(600, 512),
+              _pixels(1024, 768),
         );
 
         expect(result.outcome, ImageEncodeOutcome.encoded);

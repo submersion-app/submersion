@@ -192,18 +192,20 @@ class ImageEncodeResult {
 /// platform has no decoder for it either (HEIC on Windows and Linux) it is
 /// reported undecodable, as before.
 ///
-/// So is a TIFF or a camera RAW, whose small preview package:image would
-/// take for the photo (issue #6282). Where the platform has no decoder for
-/// one, package:image still reads it whole; not a crop, which was framed on
-/// the platform's decode and would land elsewhere on the preview.
+/// So is a TIFF or a camera RAW that is cropped (issue #6282): the crop was
+/// framed on the platform's decode, and package:image would take a RAW's
+/// small preview for the photo. A whole one stays with package:image, which
+/// turns it the way its orientation tag says; Windows' decoder does not.
 Future<ImageEncodeResult> encodeStoredImage(
   ImageEncodeRequest request, {
   @visibleForTesting
   PlatformImageDecoder platformDecode = decodeWithPlatformCodec,
 }) async {
-  final isoMedia = isIsoMediaImage(request.bytes);
-  if (request.pixels != null ||
-      !(isoMedia || isTiffOrRawImage(request.bytes))) {
+  final crop = request.cropRect;
+  final decodedByPlatform =
+      isIsoMediaImage(request.bytes) ||
+      (crop != null && isTiffOrRawImage(request.bytes));
+  if (request.pixels != null || !decodedByPlatform) {
     return compute(runImageEncodeRequest, request);
   }
   // The stored image never needs more pixels than the spec keeps, so the
@@ -211,7 +213,6 @@ Future<ImageEncodeResult> encodeStoredImage(
   // or with no crop the source edge the spec measures, is the stored edge.
   // A crop rect is in full-size source pixels, so it is scaled by the same
   // factor to keep the region the diver framed.
-  final crop = request.cropRect;
   final DecodeFit fit = (
     edge: request.spec.maxDimension,
     shortest: request.spec.square,
@@ -227,9 +228,6 @@ Future<ImageEncodeResult> encodeStoredImage(
   } on SourceImageTooLargeException {
     return const ImageEncodeResult(ImageEncodeOutcome.tooLarge);
   } on Object catch (e) {
-    if (!isoMedia && crop == null) {
-      return compute(runImageEncodeRequest, request);
-    }
     return ImageEncodeResult(
       ImageEncodeOutcome.undecodable,
       error: e.toString(),

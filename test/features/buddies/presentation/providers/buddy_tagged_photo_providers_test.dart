@@ -24,6 +24,7 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -34,6 +35,32 @@ import '../../../media_store/support/fake_local_file_resolver.dart';
 class _NoCredentials implements NetworkCredentialsService {
   @override
   Future<Map<String, String>?> headersFor(Uri uri) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A server that needs forty seconds to send a photo, and is hung up on by a
+/// fetch that gives it less.
+class _SlowServer implements NetworkUrlResolver {
+  _SlowServer(this.photo);
+
+  final Uint8List photo;
+
+  @override
+  Future<NetworkBytesResult> fetch(
+    Uri uri, {
+    Map<String, String>? extraHeaders,
+    int? maxBytes,
+    Duration? timeout,
+  }) async => timeout != null && timeout < const Duration(seconds: 40)
+      ? const NetworkBytesError('timed out')
+      : NetworkBytesOk(
+          bytes: photo,
+          contentType: 'image/jpeg',
+          finalUrl: uri.toString(),
+          lastModified: null,
+        );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -97,6 +124,17 @@ void main() {
   /// What the app's image cache holds, by address.
   late Map<Uri, Uint8List> cached;
 
+  /// Starts the media store; there is none unless a test sets one up.
+  late Future<MediaStoreRuntime?> Function() startStore;
+
+  /// The media store as it is when its credentials cannot be read: Riverpod
+  /// starts it over and over, and never answers whoever waits for it.
+  Future<MediaStoreRuntime?> cannotStart() async =>
+      throw Exception('no credentials');
+
+  /// What downloads web photos, when not the app's own.
+  NetworkUrlResolver? server;
+
   Future<ProviderContainer> container([
     List<dynamic> overrides = const [],
   ]) async {
@@ -109,20 +147,28 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         currentDiverIdProvider.overrideWith((ref) => diver),
         mediaSourceResolverRegistryProvider.overrideWithValue(
-          MediaSourceResolverRegistry({MediaSourceType.localFile: resolver}),
+          MediaSourceResolverRegistry({
+            MediaSourceType.localFile: resolver,
+            MediaSourceType.networkUrl: resolver,
+            MediaSourceType.manifestEntry: resolver,
+          }),
         ),
-        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        mediaStoreRuntimeProvider.overrideWith((ref) => startStore()),
+        mediaStoreRuntimeWaitProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
         cachedNetworkImageBytesProvider.overrideWithValue(
           (url) async => cached[url],
         ),
         networkUrlResolverProvider.overrideWithValue(
-          NetworkUrlResolver(
-            client: MockClient((request) async {
-              downloads.add(request.url);
-              return http.Response.bytes(jpeg, 200);
-            }),
-            credentials: _NoCredentials(),
-          ),
+          server ??
+              NetworkUrlResolver(
+                client: MockClient((request) async {
+                  downloads.add(request.url);
+                  return http.Response.bytes(jpeg, 200);
+                }),
+                credentials: _NoCredentials(),
+              ),
         ),
         ...overrides.cast(),
       ],
@@ -135,6 +181,8 @@ void main() {
     resolver = FakeLocalFileResolver();
     downloads = [];
     cached = {};
+    startStore = () async => null;
+    server = null;
     await setUpTestDatabase();
     await insertTestDiver('A');
     await insertTestDive(id: 'd1', at: DateTime(2024, 1, 10), diverId: 'A');
@@ -209,6 +257,70 @@ void main() {
 
     expect(photo!.bytes, jpeg);
     expect(downloads, [url]);
+  });
+
+  for (final source in [
+    MediaSourceType.networkUrl,
+    MediaSourceType.manifestEntry,
+  ]) {
+    test('a web photo (${source.name}) does not wait for the media store, '
+        'which never holds one', () async {
+      resolver.data = NetworkData(url: Uri.parse('https://example.com/s.jpg'));
+      var asked = 0;
+      startStore = () {
+        asked++;
+        return cannotStart();
+      };
+      final c = await container();
+
+      final read = await c
+          .read(buddyTaggedPhotoReaderProvider)(
+            'alex',
+            _item('p1').copyWith(sourceType: source),
+          )
+          .timeout(const Duration(seconds: 5));
+
+      expect(read.photo?.bytes, jpeg);
+      expect(asked, 0);
+    });
+  }
+
+  test("another device's photo is gone when the media store cannot "
+      'start', () async {
+    resolver.data = const UnavailableData(
+      kind: UnavailableKind.fromOtherDevice,
+    );
+    startStore = cannotStart;
+    final c = await container([
+      // Built from the same credentials, so it does not answer either.
+      mediaStoreProbeResolverProvider.overrideWith(
+        (ref) async => throw Exception('no credentials'),
+      ),
+    ]);
+
+    expect(
+      await c
+          .read(buddyTaggedPhotoReaderProvider)(
+            'alex',
+            _item('p1').copyWith(contentHash: 'abc'),
+          )
+          .timeout(const Duration(seconds: 5)),
+      gone,
+    );
+  });
+
+  test('a web photo that needs most of a minute to arrive is waited '
+      'for', () async {
+    resolver.data = NetworkData(url: Uri.parse('https://example.com/s.jpg'));
+    server = _SlowServer(jpeg);
+    final c = await container();
+
+    final read = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1').copyWith(sourceType: MediaSourceType.networkUrl),
+    );
+
+    expect(read.photo?.bytes, jpeg);
   });
 
   test('a photo that is not here is gone, and nothing is fetched', () async {
