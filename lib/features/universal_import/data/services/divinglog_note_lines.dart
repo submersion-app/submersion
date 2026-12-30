@@ -1,3 +1,5 @@
+import 'package:submersion/core/text/markdown/notes_markdown.dart';
+
 /// The note lines the Diving Log import writes for values no field holds,
 /// and which of them say nothing worth keeping (issue #6332).
 ///
@@ -39,7 +41,7 @@ abstract final class DivingLogNoteLines {
 
   /// A height range from zero up, such as "0m ... 850m".
   static final _rangeFromZero = RegExp(
-    r'^0\s*(?:m|ft)?\s*(?:\.{2,3}|…|-|–)\s*(\d+)(?:[.,]\d+)?\s*(m|ft)?$',
+    r'^0\s*(?:m|ft)?\s*(?:\.{2,3}|…|-|–)\s*(\d+(?:[.,]\d+)?)\s*(m|ft)?$',
     caseSensitive: false,
   );
 
@@ -65,7 +67,7 @@ abstract final class DivingLogNoteLines {
   /// from zero may hide a dive at altitude.
   static bool isLowestAltitudeRange(String altitude) {
     final match = _rangeFromZero.firstMatch(altitude.trim());
-    final top = int.tryParse(match?[1] ?? '');
+    final top = double.tryParse((match?[1] ?? '').replaceAll(',', '.'));
     if (match == null || top == null || top == 0) return false;
     return top <= (match[2]?.toLowerCase() == 'ft' ? 3300 : 1000);
   }
@@ -111,6 +113,18 @@ abstract final class DivingLogNoteLines {
       }
     }
     return kept.join('\n');
+  }
+
+  /// [notes] with [suitLine] where the import puts it: after the comment and
+  /// before the block of other generated lines.
+  static String withSuitLine(String notes, String suitLine) {
+    final split = notes.lastIndexOf('\n\n');
+    final last = split < 0 ? notes : notes.substring(split + 2);
+    if (last.isEmpty || !last.split('\n').every(_generatedLine.hasMatch)) {
+      return appendMarkdownParagraph(notes, suitLine);
+    }
+    final comment = split < 0 ? '' : notes.substring(0, split);
+    return '${appendMarkdownParagraph(comment, suitLine)}\n\n$last';
   }
 
   /// The line of the suit paragraph the import wrote, or null.

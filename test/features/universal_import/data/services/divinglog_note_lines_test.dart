@@ -51,10 +51,26 @@ void main() {
       '10m ... 850m',
       '1700 m',
       '0 - 3000 m',
+      '0m ... 1000.5m',
+      '0ft ... 3300,5ft',
       '0 - 0 m',
     ]) {
       test('"$range" is not', () {
         expect(DivingLogNoteLines.isLowestAltitudeRange(range), isFalse);
+      });
+    }
+  });
+
+  group('withSuitLine', () {
+    for (final (name, notes, expected) in [
+      ('no notes', '', suit),
+      ('a comment', 'Nice.\n\nWarm.', 'Nice.\n\nWarm.\n\n$suit'),
+      ('generated lines only', gas, '$suit\n\n$gas'),
+      ('both', 'Nice.\n\n$altitude\n$gas', 'Nice.\n\n$suit\n\n$altitude\n$gas'),
+    ]) {
+      test('puts it where the import does: $name', () {
+        final written = DivingLogNoteLines.withSuitLine(notes, suit);
+        expect(written, expected);
       });
     }
   });

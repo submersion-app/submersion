@@ -165,11 +165,15 @@ void main() {
 
     test('the suit line comes back when its gear is not imported', () async {
       final notes = await importNotes(
-        payload(gear: 'Wetsuit 5mm'),
+        payload(gear: 'Wetsuit 5mm', gas: 'Nitrox 32'),
         gear: false,
       );
       expect(await db.select(db.diveEquipment).get(), isEmpty);
-      expect(notes, 'Great reef.\n\nSuit: Black suit');
+      expect(
+        notes,
+        'Great reef.\n\nSuit: Black suit\n\n'
+        'Gas / computer settings: Nitrox 32',
+      );
     });
   });
 }
