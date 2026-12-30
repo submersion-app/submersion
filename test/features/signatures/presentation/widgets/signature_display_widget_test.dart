@@ -104,5 +104,34 @@ void main() {
 
       expect(find.text('Instructor Signature'), findsOneWidget);
     });
+
+    testWidgets('is deleted only once confirmed', (tester) async {
+      var deleted = 0;
+      await pump(
+        tester,
+        SignatureDisplayWidget(
+          signature: signatureOfType(SignatureType.instructor),
+          showDeleteButton: true,
+          onDelete: () => deleted++,
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Delete signature'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('delete the signature from Reef Buddy'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(deleted, 0);
+
+      await tester.tap(find.byTooltip('Delete signature'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(deleted, 1);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
   });
 }
