@@ -27,10 +27,10 @@ import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_ba
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+import 'package:submersion/features/site_scape/presentation/folding_overlay_bar.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
-import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground_choice.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -51,10 +51,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   seascape was one kilometres-wide grid, but the inner detail grid and
 ///   zoom now read it fine, and the standalone scene lacked the detail
 ///   levels, markers and features (#3219).
-///   A site in a lake of the lake pack (issue #5327) goes there directly:
-///   the pane draws it with the lake renderer, whatever the seascape has.
+///   A site in a lake of the lake pack (issue #5327), or one at sea with
+///   a sea terrain (issue #6236), goes there directly: the pane draws it
+///   with the lake renderer, whatever the seascape has.
 /// - no site, or one with no coordinates, but a start in a lake of the lake
-///   pack -> the lake renderer around that start (issue #6203).
+///   pack or on a sea terrain -> the lake renderer around that start (issue
+///   #6203).
 /// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_DiveSeascapeStandalone], this page's original
 ///   self-contained implementation (own terrain fetch centered on the
@@ -115,26 +117,20 @@ class _DiveAtSite extends ConsumerWidget {
         playbackContext: DivePlaybackContext(diveId),
       ),
     );
-    // A device that cannot draw the lake keeps the rule below: the pane
-    // would fall back to a seascape that may have no data for the dive.
-    if (ref.watch(lakeMapOfferedProvider) &&
-        !ref.watch(lakeRendererUnsupportedProvider)) {
-      final lakeAsync = ref.watch(siteLakeProvider(siteId));
-      if (!lakeAsync.hasSettled) {
-        return Scaffold(
-          appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
-          body: const Center(child: CircularProgressIndicator()),
-        );
-      }
-      // The value kept through a reload (its site or the pack changed):
-      // valueOrNull is null then, and the lake would give way to the
-      // seascape until the reload ends.
-      final lake = lakeAsync.value;
-      // A lake whose terrain could not be loaded keeps the rule below too.
-      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-        return pane;
-      }
+    // A site the lake renderer draws (in a lake of the lake pack, or at sea
+    // on the terrain of its place; see [siteSceneGroundProvider]) goes to
+    // the pane directly, so the seascape below would be built only to be
+    // dropped. A device that cannot draw it, or a terrain that could not be
+    // loaded, keeps the rule below: the pane would fall back to a seascape
+    // that may have no data for the dive.
+    final groundAsync = ref.watch(siteSceneGroundProvider(siteId));
+    if (!groundAsync.hasValue) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
+    if (groundAsync.value != null) return pane;
     // A site that cannot render terrain (no coordinates, or no bathymetry
     // reachable) would leave SiteTerrainPane showing only a message, with
     // no path or timeline at all; the standalone view still shows the
@@ -337,61 +333,65 @@ class _DiveSeascapeStandaloneState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (result.grid != null || hasLinkedRoute)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Wrap(
-                          spacing: 8,
-                          children: [
-                            if (result.grid != null) ...[
-                              FilterChip(
-                                label: Text(
-                                  context.l10n.dive3d_seascape_overlay_contours,
+                      FoldingOverlayBar(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Wrap(
+                            spacing: 8,
+                            children: [
+                              if (result.grid != null) ...[
+                                FilterChip(
+                                  label: Text(
+                                    context
+                                        .l10n
+                                        .dive3d_seascape_overlay_contours,
+                                  ),
+                                  selected: visible.contains(
+                                    SceneOverlay.contours,
+                                  ),
+                                  onSelected: (on) => setTerrainOverlay(
+                                    ref,
+                                    SceneOverlay.contours,
+                                    on: on,
+                                  ),
                                 ),
-                                selected: visible.contains(
-                                  SceneOverlay.contours,
+                                FilterChip(
+                                  label: Text(
+                                    context.l10n.dive3d_seascape_overlay_walls,
+                                  ),
+                                  selected: visible.contains(
+                                    SceneOverlay.steepWalls,
+                                  ),
+                                  onSelected: (on) => setTerrainOverlay(
+                                    ref,
+                                    SceneOverlay.steepWalls,
+                                    on: on,
+                                  ),
                                 ),
-                                onSelected: (on) => setTerrainOverlay(
-                                  ref,
-                                  SceneOverlay.contours,
-                                  on: on,
+                              ],
+                              if (hasLinkedRoute)
+                                FilterChip(
+                                  key: const ValueKey(
+                                    'spatial-site-show-route-toggle',
+                                  ),
+                                  label: Text(
+                                    context
+                                        .l10n
+                                        .dive3d_seascape_showUnderwaterTrack,
+                                  ),
+                                  selected: showMeasuredRoute,
+                                  onSelected: (on) =>
+                                      ref
+                                              .read(
+                                                showMeasuredRouteProvider(
+                                                  widget.diveId,
+                                                ).notifier,
+                                              )
+                                              .state =
+                                          on,
                                 ),
-                              ),
-                              FilterChip(
-                                label: Text(
-                                  context.l10n.dive3d_seascape_overlay_walls,
-                                ),
-                                selected: visible.contains(
-                                  SceneOverlay.steepWalls,
-                                ),
-                                onSelected: (on) => setTerrainOverlay(
-                                  ref,
-                                  SceneOverlay.steepWalls,
-                                  on: on,
-                                ),
-                              ),
                             ],
-                            if (hasLinkedRoute)
-                              FilterChip(
-                                key: const ValueKey(
-                                  'spatial-site-show-route-toggle',
-                                ),
-                                label: Text(
-                                  context
-                                      .l10n
-                                      .dive3d_seascape_showUnderwaterTrack,
-                                ),
-                                selected: showMeasuredRoute,
-                                onSelected: (on) =>
-                                    ref
-                                            .read(
-                                              showMeasuredRouteProvider(
-                                                widget.diveId,
-                                              ).notifier,
-                                            )
-                                            .state =
-                                        on,
-                              ),
-                          ],
+                          ),
                         ),
                       ),
                     ScenePlayerBar(player: _player),

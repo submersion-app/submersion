@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
 /// Web Mercator half world width in metres.
 const double kOrigin = 20037508.342789244;
 
@@ -43,6 +45,24 @@ double latToMercY(double lat) {
       math.pi;
 }
 
+double mercXToLon(double x) => x * 180.0 / kOrigin;
+
+double mercYToLat(double y) =>
+    (2 * math.atan(math.exp(y * math.pi / kOrigin)) - math.pi / 2) *
+    180.0 /
+    math.pi;
+
+/// Whether tile [id] and [box] share any point, their edges included.
+bool tileMeets(TileId id, LakeBbox box) {
+  final size = tileMercSize(id.z);
+  final west = -kOrigin + id.x * size;
+  final north = kOrigin - id.y * size;
+  return lonToMercX(box.west) <= west + size &&
+      lonToMercX(box.east) >= west &&
+      latToMercY(box.south) <= north &&
+      latToMercY(box.north) >= north - size;
+}
+
 /// A flat local frame around a reference point: +X east, +Z north, metres on
 /// the ground (Mercator metres scaled by cos(lat0), fine for one lake).
 class LocalFrame {
@@ -80,6 +100,15 @@ class LocalFrame {
   /// Local (x east, z north) of a WGS84 point.
   (double, double) toLocal(double lon, double lat) =>
       ((lonToMercX(lon) - mercX0) * scale, (latToMercY(lat) - mercY0) * scale);
+
+  /// The WGS84 longitude and latitude of a local point: [toLocal] reversed.
+  (double, double) toGeo(double x, double z) {
+    final mx = x / scale + mercX0, my = z / scale + mercY0;
+    return (
+      mx * 180 / kOrigin,
+      math.atan(math.exp(my * math.pi / kOrigin)) * 360 / math.pi - 90,
+    );
+  }
 
   /// Local (x, z) of a tile's centre.
   (double, double) tileCenter(TileId t) {

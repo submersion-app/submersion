@@ -59,12 +59,26 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
               Spacing.s16,
               Spacing.s8,
             ),
-            child: Text(
-              context.l10n.settings_diveDetailSections_configurableSections,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.settings_diveDetailSections_configurableSections,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: Spacing.s4),
+                // A wide gear page has two columns (issue #6209): one list
+                // here orders both.
+                Text(
+                  context.l10n.settings_equipmentDetailSections_wideHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
           const Divider(height: 1),

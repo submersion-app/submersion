@@ -173,6 +173,7 @@ Widget page(
   LakePackCheck lakePack = LakePackCheck.idle,
   // Set when [extraOverrides] says which lake the site lies in.
   bool ownLake = false,
+  bool insideScrollingPage = false,
 }) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith((ref) => TestSettingsNotifier(settings)),
@@ -192,6 +193,7 @@ Widget page(
         siteId: 'site-1',
         playbackContext: playbackContext,
         leadingActions: leadingActions,
+        insideScrollingPage: insideScrollingPage,
       ),
     ),
   ),

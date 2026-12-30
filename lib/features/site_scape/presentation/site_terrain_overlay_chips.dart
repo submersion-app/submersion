@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/folding_overlay_bar.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Switches [overlay] for every 3D terrain view and remembers it for the
@@ -26,6 +27,8 @@ void setTerrainOverlay(
 /// renderer alike. The choice is the diver's own, kept with their seascape
 /// appearance and shared by every terrain view (issue #6202).
 ///
+/// They fold away in a [FoldingOverlayBar].
+///
 /// [playbackContext] and [hasLinkedRoute] add the "show measured route"
 /// toggle for the dive variant only (a route has no alternate path to
 /// switch to -- it IS the recorded one).
@@ -34,7 +37,9 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
     super.key,
     this.playbackContext,
     this.hasLinkedRoute = false,
+    this.hasPaths = true,
     this.hasFeatures = true,
+    this.insideScrollingPage = false,
   });
 
   final SeascapePlaybackContext? playbackContext;
@@ -43,6 +48,12 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
   /// Whether the terrain can have features: they belong to a site, so a
   /// dive without one has none to switch (issue #6203).
   final bool hasFeatures;
+
+  /// False where no dive or route is drawn: nothing to switch.
+  final bool hasPaths;
+
+  /// See [FoldingOverlayBar.insideScrollingPage].
+  final bool insideScrollingPage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,12 +67,13 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
       selected: visible.contains(overlay),
       onSelected: (on) => setTerrainOverlay(ref, overlay, on: on),
     );
-    return Padding(
+    final switches = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Wrap(
         spacing: 8,
         children: [
-          chip(SceneOverlay.paths, l10n.dive3d_seascape_overlay_paths),
+          if (hasPaths)
+            chip(SceneOverlay.paths, l10n.dive3d_seascape_overlay_paths),
           chip(SceneOverlay.markers, l10n.dive3d_overlay_markers),
           chip(SceneOverlay.contours, l10n.dive3d_seascape_overlay_contours),
           chip(SceneOverlay.steepWalls, l10n.dive3d_seascape_overlay_walls),
@@ -86,6 +98,10 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
             ),
         ],
       ),
+    );
+    return FoldingOverlayBar(
+      insideScrollingPage: insideScrollingPage,
+      child: switches,
     );
   }
 }

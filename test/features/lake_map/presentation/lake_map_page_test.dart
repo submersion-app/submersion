@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -14,11 +16,13 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
@@ -111,10 +115,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Testsee'), findsOneWidget);
-    expect(
-      find.text('This device cannot draw the 3D lake map.'),
-      findsOneWidget,
-    );
+    expect(find.text('This device cannot draw the lake map.'), findsOneWidget);
     // The site, dive and track views read this and keep their seascape
     // instead of starting the lake renderer again (issue #6005).
     expect(rendererUnsupported(tester), isTrue);
@@ -139,8 +140,6 @@ void main() {
 
     Future<void> pumpPage(
       WidgetTester tester, {
-      String? focusSiteId,
-      String overlayWaterId = 'ch-test',
       List<DiveSite> sites = placed,
       SeascapeSurfaceMode surface = SeascapeSurfaceMode.depth,
       Future<LakeTileRepository> Function()? repository,
@@ -151,8 +150,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, _) =>
-                LakeMapPage(waterId: 'ch-test', focusSiteId: focusSiteId),
+            builder: (_, _) => const LakeMapPage(waterId: 'ch-test'),
           ),
           GoRoute(
             path: '/sites/:id',
@@ -179,15 +177,6 @@ void main() {
               ),
             settingsProvider.overrideWith((ref) => _Surface(surface)),
             lakeSitesProvider.overrideWith((ref, id) async => sites),
-            lakeSiteOverlayProvider.overrideWith(
-              (ref, request) async => LakeSiteOverlay(
-                water: lakeWater(id: overlayWaterId),
-                center: const GeoPoint(47.05, 9.05),
-                paths: const [],
-                sites: sites,
-                features: const [],
-              ),
-            ),
           ],
         ),
       );
@@ -201,7 +190,7 @@ void main() {
         'one kept with the offline copy', (tester) async {
       final kept = lakeWater(shoreSourceId: 'shore').copyWith(waterLevelM: 399);
       await pumpPage(tester, copy: () async => lakeCopy(kept));
-      expect(view(tester).water.waterLevelM, 400);
+      expect(view(tester).terrain.waterLevelM, 400);
     });
 
     testWidgets('an open view starts over when the level is corrected', (
@@ -219,7 +208,7 @@ void main() {
         tester.element(find.byType(LakeTerrainView)),
       ).invalidate(lakeScreenManifestProvider);
       await settle(tester);
-      expect(view(tester).water.waterLevelM, 400);
+      expect(view(tester).terrain.waterLevelM, 400);
       expect(view(tester).key, isNot(before));
     });
 
@@ -227,6 +216,7 @@ void main() {
       tester,
     ) async {
       final copy = lakeWater().copyWith(
+        minZoom: 11,
         maxZoom: 16,
         waterLevelM: 399,
         asset: LakePackAsset(
@@ -244,7 +234,11 @@ void main() {
       );
       answer.complete(lakeCopy(copy, attribution: 'Old survey'));
       await settle(tester);
-      expect(view(tester).water, copy);
+      expect(view(tester).terrain.revision, LakePackCoverage.revisionOf(copy));
+      expect(view(tester).terrain.bounds, copy.bbox);
+      expect(view(tester).terrain.rootZoom, copy.minZoom);
+      expect(view(tester).terrain.maxZoom, copy.maxZoom);
+      expect(view(tester).terrain.waterLevelM, copy.waterLevelM);
       expect('${view(tester).key}', contains('b' * 12));
       // Its licence asks for its own credit, not the published release's.
       view(tester).onStatus!(LakeViewStatus.ready);
@@ -257,13 +251,7 @@ void main() {
       tester,
     ) async {
       await pumpPage(tester, copy: () async => throw StateError('disk'));
-      expect(view(tester).water.asset.sha256, 'a' * 64);
-    });
-
-    testWidgets('opened from a site it starts there', (tester) async {
-      await pumpPage(tester, focusSiteId: 'here');
-      expect(view(tester).focus?.latitude, 47.05);
-      expect(view(tester).markers.single.highlighted, isTrue);
+      expect(view(tester).terrain.revision, startsWith('a' * 12));
     });
 
     IconButton button(WidgetTester tester, IconData icon) =>
@@ -287,6 +275,22 @@ void main() {
       await tester.pumpAndSettle();
       final target = view(tester).flyRequests!.target!;
       expect((target.latitude, target.longitude), (47.05, 9.05));
+      expect(view(tester).markers.single.highlighted, isTrue);
+    });
+
+    testWidgets('a picked site is marked with the markers switched off too', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilterChip, 'Markers'));
+      await settle(tester);
+      expect(view(tester).markers, isEmpty);
+      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Steilwand'));
+      await tester.pumpAndSettle();
       expect(view(tester).markers.single.highlighted, isTrue);
     });
 
@@ -326,9 +330,38 @@ void main() {
       );
     });
 
-    testWidgets('a site in another lake opens the whole lake', (tester) async {
-      await pumpPage(tester, focusSiteId: 'here', overlayWaterId: 'ch-alpha');
-      expect(view(tester).focus, isNull);
+    Finder chip(String label) => find.widgetWithText(FilterChip, label);
+
+    testWidgets('its overlay switches work on the map; paths and features '
+        'belong to a site and are not offered', (tester) async {
+      await pumpPage(tester);
+      expect(chip('Dive paths'), findsNothing);
+      expect(chip('Features'), findsNothing);
+      expect(view(tester).paths, isEmpty);
+      expect(view(tester).markers.map((m) => m.id), ['here']);
+      expect(view(tester).look.contours, isTrue);
+      expect(view(tester).look.wallAngleDeg, 0);
+
+      Future<void> tap(String label) async {
+        await tester.tap(chip(label));
+        await settle(tester);
+      }
+
+      await tap('Contours');
+      expect(view(tester).look.contours, isFalse);
+      await tap('Steep walls');
+      expect(view(tester).look.wallAngleDeg, greaterThan(0));
+      await tap('Markers');
+      expect(view(tester).markers, isEmpty);
+    });
+
+    testWidgets('a lake that cannot be drawn has nothing to switch', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      view(tester).onStatus!(LakeViewStatus.failed);
+      await tester.pump();
+      expect(find.byType(FilterChip), findsNothing);
     });
 
     testWidgets('a failed tile store can be retried', (tester) async {
@@ -430,6 +463,66 @@ void main() {
       view(tester).tilesLoading!.value = false;
       await tester.pump(const Duration(seconds: 1));
       expect(spinner(), findsNothing);
+    });
+
+    testWidgets('has a compass, clear of the legend on a narrow phone', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 480)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      view(tester).tools!.heading.value = const LakeHeading(
+        bearing: 1,
+        tilt: 0.5,
+      );
+      await tester.pump();
+      final compass = find.byType(LakeCompass);
+      final legend = find.byKey(const ValueKey('lakeMapLegend'));
+      expect(tester.getRect(compass).overlaps(tester.getRect(legend)), isFalse);
+      var asked = 0;
+      view(tester).tools!.north.addListener(() => asked++);
+      await tester.tap(compass);
+      expect(asked, 1);
+      expect(view(tester).tools, isNotNull);
+    });
+
+    testWidgets('measuring keeps the terrain view and shows its result', (
+      tester,
+    ) async {
+      const spot = LakeSpot(
+        longitude: 9.05,
+        latitude: 47.05,
+        elevationMeters: -20,
+      );
+      await show(tester);
+      final before = tester.state(find.byType(LakeTerrainView));
+      final tools = view(tester).tools!;
+      final readout =
+          view(tester).spotBuilder!(
+                tester.element(find.byType(LakeTerrainView)),
+                spot,
+                () {},
+              )
+              as LakeSpotReadout;
+      readout.onMeasure!();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('lakeMeasurePanel')), findsOneWidget);
+      expect(tester.state(find.byType(LakeTerrainView)), same(before));
+      tools.stopMeasuring();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('lakeMeasurePanel')), findsNothing);
+      // The one under the mouse pointer offers nothing to press.
+      final hovered =
+          view(tester).spotBuilder!(
+                tester.element(find.byType(LakeTerrainView)),
+                spot,
+                null,
+              )
+              as LakeSpotReadout;
+      expect(hovered.onMeasure, isNull);
     });
 
     testWidgets('a long credit wraps on a narrow phone', (tester) async {
@@ -555,7 +648,7 @@ void main() {
       view(tester).onStatus!(LakeViewStatus.unsupported);
       await tester.pump();
       expect(
-        find.text('This device cannot draw the 3D lake map.'),
+        find.text('This device cannot draw the lake map.'),
         findsOneWidget,
       );
       // The load may work the next time, so the lakes stay on offer.
@@ -583,9 +676,15 @@ void main() {
       expect(markers.single.latitude, 47.05);
       expect(view(tester).focus, isNull, reason: 'opened for the whole lake');
       final context = tester.element(find.byType(LakeTerrainView));
-      final marker =
-          view(tester).markerBuilder(context, markers.single) as LakeSiteMarker;
-      marker.onTap!();
+      final entry = OverlayEntry(
+        builder: (_) =>
+            Center(child: view(tester).markerBuilder(context, markers.single)),
+      );
+      Overlay.of(context).insert(entry);
+      await tester.pump();
+      tester.widget<LakeSiteMarker>(find.byType(LakeSiteMarker)).onTap!();
+      entry.remove();
+      entry.dispose();
       await settle(tester);
       expect(find.text('site in'), findsOneWidget);
     });

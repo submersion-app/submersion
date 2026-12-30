@@ -67,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps.opened, isEmpty, reason: 'a tap alone never leaves the map');
     expect(taps.mapTaps, hasLength(1), reason: 'closing a selection works');
-    expect(find.text('Testsee in 3D'), findsOneWidget);
+    expect(find.text('Lake map of Testsee'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('lakeOutlineOpen')));
     await tester.pumpAndSettle();
@@ -182,7 +182,7 @@ void main() {
       await tester.tapAt(tester.getCenter(find.byType(FlutterMap)));
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(find.text('far in 3D'), findsOneWidget);
+      expect(find.text('Lake map of far'), findsOneWidget);
     });
 
     testWidgets('with none around, nothing is drawn and a tap offers none', (
@@ -200,7 +200,7 @@ void main() {
       await tester.tapAt(middle);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(find.text('here in 3D'), findsOneWidget);
+      expect(find.text('Lake map of here'), findsOneWidget);
 
       // The Red Sea: the lake tapped last must not stick to the pointer.
       controller.move(const LatLng(27, 34), 11);

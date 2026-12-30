@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/demo_mode/data/prefs_snapshot.dart';
+import 'package:submersion/features/problem_report/data/problem_report_pref_keys.dart';
 
 void main() {
   late Directory dir;
@@ -63,6 +64,21 @@ void main() {
     expect(prefs.getString('current_diver_id'), 'real');
     expect(prefs.getStringList('l'), ['a']);
     expect(prefs.containsKey('added'), isFalse);
+  });
+
+  // A browser keeps problem reports here. They are the diver's own, also when
+  // sent from demo mode, and their tokens cannot be recovered (#5979).
+  test('problem reports are not rolled back', () async {
+    SharedPreferences.setMockInitialValues({problemReportPrefKey: 'before'});
+    final prefs = await SharedPreferences.getInstance();
+
+    final encoded = PrefsSnapshot.encode(prefs);
+    await prefs.setString(problemReportPrefKey, 'sent in the demo');
+    await prefs.setString(problemReportDamagedPrefKey, 'set aside');
+    await PrefsSnapshot.restoreEncoded(prefs, encoded);
+
+    expect(prefs.getString(problemReportPrefKey), 'sent in the demo');
+    expect(prefs.getString(problemReportDamagedPrefKey), 'set aside');
   });
 
   test('unreadable text restores nothing', () async {

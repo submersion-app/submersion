@@ -13545,119 +13545,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_filter_title => 'סנן אתרים';
 
   @override
-  String get diveSites_import_appBar_title => 'ייבא אתר צלילה';
-
-  @override
-  String get diveSites_import_badge_imported => 'יובא';
-
-  @override
-  String get diveSites_import_badge_saved => 'נשמר';
-
-  @override
-  String get diveSites_import_button_import => 'ייבא';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'מקור: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'חפש אתרי צלילה ממאגר הנתונים שלנו\nשל יעדי צלילה פופולריים ברחבי העולם.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'נסה לחפש לפי שם אתר, מדינה או אזור.';
-
-  @override
-  String get diveSites_import_empty_title => 'חפש אתרי צלילה';
-
-  @override
-  String get diveSites_import_error_retry => 'נסה שוב';
-
-  @override
-  String get diveSites_import_error_title => 'שגיאת חיפוש';
-
-  @override
-  String get diveSites_import_error_unknown => 'שגיאה לא ידועה';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => 'מיקום לא הוגדר';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'לא נמצאו אתרי צלילה עבור \"$query\".\nנסה מונח חיפוש אחר.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'אין תוצאות';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'קריביים';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'אינדונזיה';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'מלדיביים';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'הים התיכון';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'פיליפינים';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'ים סוף';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'תאילנד';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'נקה חיפוש';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'חפש אתרי צלילה (לדוגמה, \"Blue Hole\", \"תאילנד\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'ייבא ממאגר נתונים ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'האתרים שלי ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'מוצגים $count האתרים הראשונים. חפש משהו מדויק יותר כדי לראות את השאר.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'צפה בפרטים עבור $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'צפה באתר שמור $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'ייבוא האתר נכשל';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return 'יובא \"$name\"';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'צפה';
 
   @override
   String get diveSites_list_activeFilter_clear => 'נקה';
@@ -13806,9 +13702,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'הוסף את האתר הראשון שלך';
 
   @override
-  String get diveSites_list_empty_import => 'ייבא';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'הוסף אתרי צלילה כדי לעקוב אחר המיקומים האהובים עליך';
 
@@ -13822,9 +13715,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'נסה שוב';
-
-  @override
-  String get diveSites_list_menu_import => 'ייבא';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14529,11 +14419,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_builtInPage_notFound => 'האתר המובנה הזה אינו זמין עוד';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'חיפוש \"$text\" באתרים המובנים';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'הוסף קואורדינטות לאתרי הצלילה שלך כדי לראות אותם על המפה';
 
@@ -14577,9 +14462,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'הוסף אתר';
-
-  @override
-  String get diveSites_summary_action_import => 'ייבא';
 
   @override
   String get diveSites_summary_action_viewMap => 'הצג מפה';
@@ -17451,6 +17333,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_detail_detailsTitle => 'פרטים';
+
+  @override
+  String get equipment_detail_groupAbout => 'כללי';
+
+  @override
+  String get equipment_detail_groupPurchase => 'רכישה';
+
+  @override
+  String get equipment_detail_groupSpecification => 'מפרט';
 
   @override
   String get equipment_detail_diveTimeLabel => 'זמן צלילה';
@@ -26628,6 +26519,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_equipmentDetailSections_title => 'מקטעי פרטי הציוד';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'בעמוד רחב, המקטעים הקצרים מוצגים בעמודה צדדית. הסדר הזה חל בתוך כל עמודה.';
 
   @override
   String get settings_appearance_header_equipmentDetails => 'פרטי ציוד';
@@ -43542,6 +43437,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'שכבת מפת חום כבויה';
 
   @override
+  String get maps_credits_tooltip => 'קרדיטים למפה';
+
+  @override
   String get maps_layers_tooltip => 'שכבות מפה';
 
   @override
@@ -46086,6 +45984,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dive3d_seascape_overlay_paths => 'מסלולי צלילה';
+
+  @override
+  String get dive3d_overlayBar_hide => 'הסתרת לחצני השכבות';
+
+  @override
+  String get dive3d_overlayBar_show => 'הצגת לחצני השכבות';
 
   @override
   String get dive3d_seascape_overlay_contours => 'קווי עומק';
@@ -69273,7 +69177,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'הצלילות שלך נשמרות רק בחשבון שבחרת. ל-Submersion אין שרת משלה.';
+      'הצלילות שלך נשמרות רק בחשבון שבחרת. הן לעולם אינן נשלחות לשרת של Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -75606,24 +75510,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
 
   @override
-  String get lakeMap_title => 'מפת אגם בתלת־ממד';
-
-  @override
-  String get lakeMap_action_open => 'מפת אגם בתלת־ממד';
-
-  @override
-  String get lakeMap_lakes_title => 'אגמים בתלת־ממד';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count אגמים',
-      one: 'אגם אחד',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'מפת אגם';
 
   @override
   String get lakeMap_action_home => 'חזרה לתצוגת הפתיחה';
@@ -75659,6 +75546,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן לטעון את האגם. בדקו את החיבור ונסו שוב.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'לא ניתן לטעון את פני השטח. בדקו את החיבור ונסו שוב.';
+
+  @override
   String get lakeMap_error_noPack => 'אין נתוני אגם זמינים.';
 
   @override
@@ -75670,10 +75561,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.';
+      'מכשיר זה אינו יכול להציג את מפת האגם.';
 
   @override
-  String get lakeMap_offline_section => 'מפת אגמים בתלת-ממד';
+  String get lakeMap_offline_section => 'מפות אגמים';
 
   @override
   String get lakeMap_offline_cache_title => 'אריחי אגמים שנצפו';
@@ -75690,8 +75581,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_offline_cache_cleared => 'אריחי האגמים שנצפו נמחקו';
 
   @override
-  String get lakeMap_offline_hint =>
-      'הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.';
+  String get lakeMap_offline_hint => 'הורד אגם כדי לצפות בו ללא חיבור.';
+
+  @override
+  String get lakeMap_offline_find => 'חיפוש אגמים להורדה';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count לא מקוון';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count לא הושלמו';
+  }
 
   @override
   String lakeMap_offline_saved(String size) {
@@ -75727,9 +75630,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'פתיחה במפת האגמים בתלת-ממד';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'עותק לא מקוון ישן · עדכון: $size';
   }
@@ -75748,11 +75648,80 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake בתלת-ממד';
+    return 'מפת האגם: $lake';
   }
 
   @override
   String get lakeMap_action_sites => 'מעבר לאתר צלילה';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height מעל המים';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'סגירת תצוגת העומק';
+
+  @override
+  String get lakeMap_measure_fromHere => 'מדידה מכאן';
+
+  @override
+  String get lakeMap_measure_first =>
+      'יש להקיש על פני השטח כדי לקבוע את הנקודה הראשונה';
+
+  @override
+  String get lakeMap_measure_next =>
+      'יש להקיש על פני השטח כדי לקבוע את הנקודה הבאה';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'עומק מרבי: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'הסרת הנקודה האחרונה';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'הסרת נקודה $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'הסרת כל הנקודות';
+
+  @override
+  String get lakeMap_measure_section => 'חתך עומק';
+
+  @override
+  String get lakeMap_measure_showSection => 'הצגת החתך';
+
+  @override
+  String get lakeMap_measure_hideSection => 'הסתרת החתך';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'אופקי: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'לאורך הקרקעית: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'קו ישר: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'הפרש עומק: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed לאורך הקרקעית)';
+  }
 
   @override
   String get lakeMap_sources_title => 'מקורות הנתונים';
@@ -75770,6 +75739,84 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'לא ניתן היה לפתוח את הקישור.';
+
+  @override
+  String get siteCatalogue_title => 'קטלוג האתרים';
+
+  @override
+  String get siteCatalogue_searchHint => 'חיפוש בקטלוג';
+
+  @override
+  String get siteCatalogue_section_sites => 'אתרי צלילה';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'ספינות טבועות ושוניות';
+
+  @override
+  String get siteCatalogue_section_lakes => 'אגמים';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'אחר';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'חיפוש ב-$place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'באתרים שלי';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'שום דבר כאן לא תואם ל-\"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'מקסימום $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'מוצגים $count הראשונים. חפש משהו מדויק יותר כדי לראות את השאר.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מהאתרים שלך',
+      one: 'אחד מהאתרים שלך',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'בחר אתר כדי לראות את פרטיו.';
+
+  @override
+  String get siteCatalogue_empty => 'אין נתוני קטלוג זמינים.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'חיפוש \"$text\" בקטלוג האתרים';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'ללא';
@@ -76476,4 +76523,252 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get problemReport_title => 'דיווח על בעיה';
+
+  @override
+  String get problemReport_kindBug => 'באג';
+
+  @override
+  String get problemReport_kindChange => 'בקשת שינוי';
+
+  @override
+  String get problemReport_fieldTitle => 'כותרת';
+
+  @override
+  String get problemReport_hintTitle => 'דוגמה: גרף העומק ריק אחרי ייבוא';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'מה קרה';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'מה היית רוצה';
+
+  @override
+  String get problemReport_hintDescription =>
+      'אפשר לכתוב בשפה שלך. הטקסט מתפרסם כפי שנכתב.';
+
+  @override
+  String get problemReport_stepsTitle => 'שלבים לשחזור';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'שלב $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'הוספת שלב';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'הסרת שלב $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'למה ציפית';
+
+  @override
+  String get problemReport_fieldGithub => 'שם משתמש ב-GitHub (לא חובה)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'מופיע בדיווח, כדי ש-GitHub יודיע לך על תגובות.';
+
+  @override
+  String get problemReport_errorRequired => 'יש למלא את השדה';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'ארוך מדי. המגבלה היא $limit תווים.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'שמות משתמש ב-GitHub כוללים רק אותיות, ספרות ומקפים';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'אין ב-GitHub משתמש בשם הזה. אפשר לחזור ולתקן או להשאיר ריק.';
+
+  @override
+  String get problemReport_draftSaved => 'הטיוטה נשמרה במכשיר הזה';
+
+  @override
+  String get problemReport_draftExists => 'יש טיוטה שמורה';
+
+  @override
+  String get problemReport_useGithub => 'פתיחת GitHub במקום';
+
+  @override
+  String get problemReport_discard => 'מחיקת הטיוטה';
+
+  @override
+  String get problemReport_discardTitle => 'למחוק את הטיוטה?';
+
+  @override
+  String get problemReport_discardBody => 'מה שכתבת יימחק.';
+
+  @override
+  String get problemReport_preview => 'תצוגה מקדימה';
+
+  @override
+  String get problemReport_publicTitle => 'גלוי לכולם ב-GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'כל אחד יכול לקרוא את זה. זה יהפוך לפנייה חדשה, או לתגובה אם תיבחר פנייה קיימת.';
+
+  @override
+  String get problemReport_privateTitle => 'לא גלוי לציבור';
+
+  @override
+  String get problemReport_privateNote =>
+      'מזהה אקראי של ההתקנה הזו וצורה מעורבלת של כתובת ה-IP שלך, כדי להגביל שימוש לרעה. כתובת ה-IP נמחקת תוך 24 שעות.';
+
+  @override
+  String get problemReport_privacyPolicy => 'מדיניות הפרטיות';
+
+  @override
+  String get problemReport_ageNote =>
+      'מתחת לגיל 16 ייתכן שנדרשת הסכמת הורה לשליחה. הגיל תלוי במדינה.';
+
+  @override
+  String get problemReport_consent => 'אני מסכים לפרסום הדיווח הזה';
+
+  @override
+  String get problemReport_consentNeeded => 'יש לסמן את התיבה לפני השליחה';
+
+  @override
+  String get problemReport_send => 'שליחת הדיווח';
+
+  @override
+  String get problemReport_sending => 'הדיווח נשלח';
+
+  @override
+  String get problemReport_similarTitle => 'כבר דווח?';
+
+  @override
+  String get problemReport_similarNote =>
+      'עדיין לא פורסם דבר. אם אחת מאלה היא הבעיה שלך, הדיווח יתווסף אליה כתגובה.';
+
+  @override
+  String get problemReport_similarOpen => 'פתיחה';
+
+  @override
+  String get problemReport_similarMine => 'זו הבעיה שלי';
+
+  @override
+  String get problemReport_sendAsNew => 'שליחה כדיווח חדש';
+
+  @override
+  String get problemReport_failInvalid =>
+      'הדיווח לא התקבל. יש לחזור ולבדוק את הטקסט.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'יותר מדי דיווחים להיום. הטיוטה נשמרה ואפשר לשלוח אותה מחר.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'דיווחים מההתקנה הזו אינם מתקבלים יותר.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'גרסה זו של האפליקציה כבר לא יכולה לשלוח דיווחים. יש לעדכן את האפליקציה ולנסות שוב. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'הפנייה הזו נסגרה בינתיים. אפשר לבחור אחרת או לשלוח דיווח חדש.';
+
+  @override
+  String get problemReport_failGithub =>
+      'אין כרגע גישה ל-GitHub, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לנסות שוב בעוד כמה דקות. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'הדיווח לא נשלח כי לא ניתן היה לשמור אותו במכשיר הזה. יש לפנות מעט שטח אחסון ולנסות שוב.';
+
+  @override
+  String get problemReport_failOffline =>
+      'לא התקבלה תשובה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לבדוק את החיבור ולנסות שוב. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'משהו השתבש בשליחה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לנסות שוב בעוד כמה דקות. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_sentTitle => 'הדיווח נשלח בהצלחה';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'הוא גלוי לכולם ב-GitHub כפנייה מספר $number. אפשר למצוא אותו שוב תחת הדיווחים שלי.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'הוא נוסף לפנייה מספר $number ב-GitHub. אפשר למצוא אותו שוב תחת הדיווחים שלי.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'פתיחה ב-GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'הקישור הועתק';
+
+  @override
+  String get problemReport_done => 'סיום';
+
+  @override
+  String get problemReport_myReports => 'הדיווחים שלי';
+
+  @override
+  String get problemReport_myReportsEmpty => 'עדיין לא נשלח דיווח מהמכשיר הזה.';
+
+  @override
+  String get problemReport_stateOpen => 'פתוח';
+
+  @override
+  String get problemReport_stateClosed => 'סגור';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      'טרם אומת. לא התקבלה תשובה, ולכן ייתכן שהדיווח ציבורי וייתכן שלא.';
+
+  @override
+  String get problemReport_statusStale =>
+      'לא ניתן היה לטעון את המצב הנוכחי. זהו המצב האחרון הידוע.';
+
+  @override
+  String get problemReport_removeTitle => 'להסיר את הדיווח?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'הוא ייעלם מהרשימה ולא יהיה אפשר לבדוק כאן את מצבו. הטקסט הציבורי נשאר ב-GitHub; כדי להסיר אותו יש לכתוב אל $email. למניעת שימוש לרעה, הקשר בין הפנייה להתקנה הזו נשמר עד 30 ימים נוספים.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'לא התקבלה תשובה לדיווח הזה, ולכן ייתכן שהוא כבר גלוי לכולם. הוא ייעלם מהרשימה ולא יהיה אפשר לעקוב אחריו כאן. כדי להסיר טקסט ציבורי יש לכתוב אל $email.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'לא ניתן היה להסיר את הדיווח. יש לנסות שוב כשיש חיבור לאינטרנט.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'המחיקה נכשלה כי לא ניתן היה לשמור את השינוי במכשיר הזה. יש לפנות מעט שטח אחסון ולנסות שוב.';
+
+  @override
+  String get problemReport_earlierTitle => 'הגרסה הקודמת כבר פורסמה';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'השליחה הראשונה הגיעה והיא גלויה לכולם ב-GitHub כפנייה מספר $number. השינויים שנעשו מאז לא נשלחו. הם נשמרו כטיוטה חדשה.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'לא התקבלה תשובה לשליחה האחרונה, ולכן ייתכן שהדיווח כבר גלוי לכולם. אחרי המחיקה לא יהיה אפשר לעקוב אחריו או להסיר אותו כאן.';
 }

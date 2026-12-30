@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/query/domain/query_subject.dart';
-import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
@@ -46,6 +45,8 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_grouping_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/utils/site_group_by_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_group_by_selector.dart';
@@ -991,8 +992,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.more_vert),
                       onSelected: (value) {
-                        if (value == 'import') {
-                          context.push('/sites/import');
+                        if (value == 'catalogue') {
+                          context.push(kSiteCatalogueBrowserPath);
                         } else if (value == 'fill_location_details') {
                           unawaited(
                             showSiteLocationBackfillFlow(
@@ -1039,12 +1040,10 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                             ),
                             const PopupMenuDivider(),
                             PopupMenuItem(
-                              value: 'import',
+                              value: 'catalogue',
                               child: ListTile(
-                                leading: const Icon(Icons.download),
-                                title: Text(
-                                  context.l10n.diveSites_list_menu_import,
-                                ),
+                                leading: const Icon(kSiteCatalogueIcon),
+                                title: Text(context.l10n.siteCatalogue_title),
                                 contentPadding: EdgeInsets.zero,
                               ),
                             ),
@@ -1075,7 +1074,6 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                             catalogueReviewMenuItem(context),
                           ],
                           changing: const {
-                            'import',
                             'fill_location_details',
                             'refresh_place_names',
                             kCatalogueReviewMenuValue,
@@ -1311,8 +1309,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, size: 20),
             onSelected: (value) {
-              if (value == 'import') {
-                context.push('/sites/import');
+              if (value == 'catalogue') {
+                context.push(kSiteCatalogueBrowserPath);
               } else if (value == 'fill_location_details') {
                 unawaited(
                   showSiteLocationBackfillFlow(
@@ -1357,10 +1355,10 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                   ),
                   const PopupMenuDivider(),
                   PopupMenuItem(
-                    value: 'import',
+                    value: 'catalogue',
                     child: ListTile(
-                      leading: const Icon(Icons.download),
-                      title: Text(context.l10n.diveSites_list_menu_import),
+                      leading: const Icon(kSiteCatalogueIcon),
+                      title: Text(context.l10n.siteCatalogue_title),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -1387,7 +1385,6 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                   catalogueReviewMenuItem(context),
                 ],
                 changing: const {
-                  'import',
                   'fill_location_details',
                   'refresh_place_names',
                   kCatalogueReviewMenuValue,
@@ -1860,12 +1857,12 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
             ),
             const SizedBox(height: 12),
           ],
-          if (offersLogbookChanges)
-            OutlinedButton.icon(
-              onPressed: () => context.push('/sites/import'),
-              icon: const Icon(Icons.download),
-              label: Text(context.l10n.diveSites_list_empty_import),
-            ),
+          // Open to a view-only browser too: the catalogue only shows.
+          OutlinedButton.icon(
+            onPressed: () => context.push(kSiteCatalogueBrowserPath),
+            icon: const Icon(kSiteCatalogueIcon),
+            label: Text(context.l10n.siteCatalogue_title),
+          ),
         ],
       ),
     );

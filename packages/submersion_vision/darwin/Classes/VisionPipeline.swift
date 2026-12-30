@@ -225,14 +225,22 @@ struct VisionModelSettings: Equatable {
 }
 
 /// Decodes an image, finds the animals, crops and embeds each one.
-/// Used only from the plugin's serial queue.
+/// Used only from the plugin's serial queue, except for its static functions
+/// and [settings].
 final class VisionPipeline {
   /// The decoded image's longer side is capped here, so a very large photo
   /// cannot exhaust memory. Boxes are normalised, so nothing downstream
   /// depends on the cap.
   private static let maxImageSide = 4096
 
-  private var settings: VisionModelSettings?
+  /// The loaded models' settings; nil with none loaded. Read from any
+  /// thread, by whoever prepares the next photo ([prepare]).
+  private(set) var settings: VisionModelSettings? {
+    get { settingsLock.lock(); defer { settingsLock.unlock() }; return _settings }
+    set { settingsLock.lock(); _settings = newValue; settingsLock.unlock() }
+  }
+  private let settingsLock = NSLock()
+  private var _settings: VisionModelSettings?
   /// One per detector setting, in the same order.
   private var detectors: [MLModel] = []
   private var classifier: MLModel?
@@ -272,13 +280,41 @@ final class VisionPipeline {
     settings = nil
   }
 
-  func analyze(_ args: [String: Any]) throws -> [String: Any] {
-    guard settings != nil, !detectors.isEmpty, classifier != nil else {
+  /// A photo decoded and drawn for the detectors before its turn comes
+  /// (issue #6264).
+  struct PreparedPhoto {
+    let image: CGImage
+    /// What [animals] and [people] were drawn for.
+    let settings: VisionModelSettings
+    /// Each animal detector's input, in the pack's order.
+    let animals: [MLMultiArray]
+    /// The people detector's input; nil when there is none or it could not
+    /// be drawn, which [detectPeople] then finds out for itself.
+    let people: MLMultiArray?
+  }
+
+  /// The photo [args] name, ready for [analyze] with models of [settings].
+  /// Uses the processor only, no model and no state, so it may run on any
+  /// thread while the queue is busy.
+  static func prepare(_ args: [String: Any], settings: VisionModelSettings) throws -> PreparedPhoto {
+    let image = try decode(args)
+    return PreparedPhoto(
+      image: image, settings: settings,
+      animals: try settings.detectors.map { try detectorInput(image, settings: $0) },
+      people: settings.people.flatMap { try? detectorInput(image, settings: $0.detector) })
+  }
+
+  /// The photo's animals and people. [prepared] is the same photo made ready
+  /// earlier by [prepare]; without it, or when it was drawn for other models,
+  /// the photo is decoded here from [args].
+  func analyze(_ args: [String: Any], prepared: PreparedPhoto? = nil) throws -> [String: Any] {
+    guard let settings = settings, !detectors.isEmpty, classifier != nil else {
       throw VisionError.notLoaded
     }
-    let image = try Self.decode(args)
+    let ready = prepared?.settings == settings ? prepared : nil
+    let image = try ready?.image ?? Self.decode(args)
     let detectStart = Date()
-    let runs = try detectEach(in: image)
+    let runs = try detectEach(in: image, inputs: ready?.animals)
     let boxes = try combined(runs)
     let detectMs = Date().timeIntervalSince(detectStart) * 1000
     var detections: [[String: Any]] = []
@@ -299,7 +335,7 @@ final class VisionPipeline {
       "detectMs": detectMs,
     ]
     // Absent when the people detector did not run (issue #5887).
-    if let people = detectPeople(in: image) { reply["people"] = Self.channelBoxes(people) }
+    if let people = detectPeople(in: image, input: ready?.people) { reply["people"] = Self.channelBoxes(people) }
     if let failure = peopleFailure { reply["peopleFailure"] = failure }
     // Each detector's own boxes and the merged boxes, before any is
     // cropped, for the accuracy tool's check that the merge matches the one
@@ -332,11 +368,12 @@ final class VisionPipeline {
     try combined(try detectEach(in: image))
   }
 
-  /// Each detector's boxes, in the pack's order.
-  func detectEach(in image: CGImage) throws -> [[Box]] {
+  /// Each detector's boxes, in the pack's order. [inputs] are the detectors'
+  /// inputs when they are drawn already ([prepare]).
+  func detectEach(in image: CGImage, inputs: [MLMultiArray]? = nil) throws -> [[Box]] {
     guard let settings = settings, !detectors.isEmpty else { throw VisionError.notLoaded }
-    return try zip(settings.detectors, detectors).map { detector, model in
-      try detect(image, settings: detector, model: model)
+    return try zip(settings.detectors, detectors).enumerated().map { index, run in
+      try detect(image, settings: run.0, model: run.1, input: inputs?[index])
     }
   }
 
@@ -346,10 +383,11 @@ final class VisionPipeline {
   /// `readPeople` reads it: the sigmoid of the one class's logit, the
   /// threshold, the clamp, then the boxes best first, each dropped if it
   /// overlaps a kept one by `suppressIoU` or more, at most `maxBoxes`.
-  func detectPeople(in image: CGImage) -> [Box]? {
+  /// [input] is the detector's input when it is drawn already ([prepare]).
+  func detectPeople(in image: CGImage, input: MLMultiArray? = nil) -> [Box]? {
     guard peopleFailure == nil, let people = settings?.people, let model = peopleModel else { return nil }
     do {
-      let out = try rfdetrOutputs(image, settings: people.detector, model: model)
+      let out = try rfdetrOutputs(image, settings: people.detector, model: model, input: input)
       guard people.classIndex < out.classes else {
         throw VisionError.inferenceFailed("the people model has no class \(people.classIndex)")
       }
@@ -383,14 +421,45 @@ final class VisionPipeline {
 
   /// The box at normalised [x, y, w, h] of [image], padded, cropped and
   /// embedded: `{pixelWidth, pixelHeight, crop, embedding}`, or nil when
-  /// the crop is too small to read. Shared by photos and video moments: a
-  /// [moment]'s box under `smallBoxSide` pixels on its shorter side takes
-  /// `smallBoxPadding`, or `cropPadding` when that is larger (issue #4882);
-  /// every other box takes `cropPadding`.
+  /// the crop is too small to read. Shared by photos and video moments:
+  /// see [prepareCrop] for a [moment]'s padding.
   func cropAndEmbed(
     _ image: CGImage, x: Double, y: Double, w: Double, h: Double, moment: Bool = false
   ) throws -> [String: Any]? {
-    guard let settings = settings, let classifier = classifier else { throw VisionError.notLoaded }
+    guard let settings = settings, classifier != nil else { throw VisionError.notLoaded }
+    guard let crop = try Self.prepareCrop(
+      image, x: x, y: y, w: w, h: h, moment: moment, settings: settings) else { return nil }
+    return try embed(crop)
+  }
+
+  /// The loaded models' settings, for [prepareCrop] away from the queue.
+  func loadedSettings() throws -> VisionModelSettings {
+    guard let settings = settings, classifier != nil else { throw VisionError.notLoaded }
+    return settings
+  }
+
+  /// One animal cropped out of its image, ready for the classifier. Holds
+  /// nothing of the image, so a full-size video frame is freed once its
+  /// crops are made.
+  struct PreparedCrop {
+    /// The unpadded box, in the image's pixels.
+    let pixelWidth: Int, pixelHeight: Int
+    let jpeg: Data
+    /// The classifier's input, as RGBA bytes.
+    let pixels: [UInt8]
+    let drawMs: Double
+  }
+
+  /// The box at normalised [x, y, w, h] of [image], padded, cropped, and
+  /// drawn for the classifier; nil when the crop is too small to read. A
+  /// [moment]'s box under `smallBoxSide` pixels on its shorter side takes
+  /// `smallBoxPadding`, or `cropPadding` when that is larger (issue #4882);
+  /// every other box takes `cropPadding`. Uses no model and no state, so
+  /// it may run on any thread.
+  static func prepareCrop(
+    _ image: CGImage, x: Double, y: Double, w: Double, h: Double, moment: Bool,
+    settings: VisionModelSettings
+  ) throws -> PreparedCrop? {
     let width = image.width
     let height = image.height
     // Pixel box of the detection, then padded for the crop.
@@ -406,17 +475,31 @@ final class VisionPipeline {
       height: min(Double(height), by + bh + padY) - max(0, by - padY)
     ).integral
     guard cropRect.width >= 2, cropRect.height >= 2, let crop = image.cropping(to: cropRect),
-          let jpeg = Self.jpeg(Self.fitted(crop, within: settings.cropThumbnailSize)) else {
+          let jpeg = jpeg(fitted(crop, within: settings.cropThumbnailSize)) else {
       return nil
     }
+    let drawStart = Date()
+    let size = settings.classifierInputSize
+    let rect = fitRect(width: crop.width, height: crop.height, size: size, fit: settings.cropFit)
+    guard let pixels = rgba(crop, into: rect, canvas: size, fill: settings.classifierMean) else {
+      throw VisionError.decodeFailed("could not draw the crop")
+    }
+    return PreparedCrop(
+      pixelWidth: Int(bw.rounded()), pixelHeight: Int(bh.rounded()), jpeg: jpeg, pixels: pixels,
+      drawMs: Date().timeIntervalSince(drawStart) * 1000)
+  }
+
+  /// [crop] embedded, as [cropAndEmbed] replies.
+  func embed(_ crop: PreparedCrop) throws -> [String: Any] {
+    guard let settings = settings, let classifier = classifier else { throw VisionError.notLoaded }
     let embedStart = Date()
-    let embedding = try embed(crop, settings: settings, model: classifier)
+    let embedding = try embedding(of: crop.pixels, settings: settings, model: classifier)
     // Read by the accuracy tool (submersion-app/species-pack); the app
-    // ignores it.
-    let embedMs = Date().timeIntervalSince(embedStart) * 1000
+    // ignores it. Drawing the crop counts, as it always has.
+    let embedMs = Date().timeIntervalSince(embedStart) * 1000 + crop.drawMs
     return [
-      "pixelWidth": Int(bw.rounded()), "pixelHeight": Int(bh.rounded()),
-      "crop": FlutterStandardTypedData(bytes: jpeg),
+      "pixelWidth": crop.pixelWidth, "pixelHeight": crop.pixelHeight,
+      "crop": FlutterStandardTypedData(bytes: crop.jpeg),
       "embedding": FlutterStandardTypedData(float32: embedding.withUnsafeBufferPointer { Data(buffer: $0) }),
       "embedMs": embedMs,
     ]
@@ -458,11 +541,33 @@ final class VisionPipeline {
     return union > 0 ? inter / union : 0
   }
 
-  private func detect(_ image: CGImage, settings: DetectorSettings, model: MLModel) throws -> [Box] {
-    if settings.format == .yolo {
-      return try detectYolo(image, settings: settings, model: model)
+  /// [image] drawn for a detector: resized straight to its square for
+  /// RF-DETR, no letterbox, as it was trained; letterboxed for YOLO.
+  private static func detectorInput(_ image: CGImage, settings: DetectorSettings) throws -> MLMultiArray {
+    let size = settings.inputSize
+    let rect: CGRect
+    let fill: [Float]?
+    switch settings.format {
+    case .rfdetr:
+      rect = CGRect(x: 0, y: 0, width: size, height: size)
+      fill = nil
+    case .yolo:
+      rect = letterboxRect(width: image.width, height: image.height, size: size)
+      fill = letterboxFill
     }
-    let out = try rfdetrOutputs(image, settings: settings, model: model)
+    guard let pixels = rgba(image, into: rect, canvas: size, fill: fill) else {
+      throw VisionError.decodeFailed("could not draw the image")
+    }
+    return try tensor(pixels, size: size, mean: settings.mean, std: settings.std)
+  }
+
+  private func detect(
+    _ image: CGImage, settings: DetectorSettings, model: MLModel, input: MLMultiArray?
+  ) throws -> [Box] {
+    if settings.format == .yolo {
+      return try detectYolo(image, settings: settings, model: model, input: input)
+    }
+    let out = try rfdetrOutputs(image, settings: settings, model: model, input: input)
     var found: [Box] = []
     for q in 0..<out.queries {
       var best: Float = -.infinity
@@ -475,18 +580,13 @@ final class VisionPipeline {
     return Array(found.prefix(settings.maxBoxes))
   }
 
-  /// An RF-DETR model run on [image] resized straight to its square input,
-  /// no letterbox, as the detector was trained: its boxes (centre and size,
-  /// normalised, four a query) and raw class scores, found by their shape
-  /// and checked to agree.
+  /// An RF-DETR model run on [image], or on its [input] when that is drawn
+  /// already: its boxes (centre and size, normalised, four a query) and raw
+  /// class scores, found by their shape and checked to agree.
   private func rfdetrOutputs(
-    _ image: CGImage, settings: DetectorSettings, model: MLModel
+    _ image: CGImage, settings: DetectorSettings, model: MLModel, input: MLMultiArray?
   ) throws -> (boxes: [Float], scores: [Float], queries: Int, classes: Int) {
-    let size = settings.inputSize
-    guard let pixels = Self.rgba(image, into: CGRect(x: 0, y: 0, width: size, height: size), canvas: size, fill: nil) else {
-      throw VisionError.decodeFailed("could not draw the image")
-    }
-    let input = try Self.tensor(pixels, size: size, mean: settings.mean, std: settings.std)
+    let input = try input ?? Self.detectorInput(image, settings: settings)
     let output = try model.prediction(from: try Self.features(model, input))
 
     var boxArray: MLMultiArray?
@@ -527,13 +627,11 @@ final class VisionPipeline {
   private static let letterboxFill: [Float] = [114 / 255, 114 / 255, 114 / 255]
   private static let yoloSuppressIoU = 0.7
 
-  private func detectYolo(_ image: CGImage, settings: DetectorSettings, model: MLModel) throws -> [Box] {
-    let size = settings.inputSize
-    let rect = Self.letterboxRect(width: image.width, height: image.height, size: size)
-    guard let pixels = Self.rgba(image, into: rect, canvas: size, fill: Self.letterboxFill) else {
-      throw VisionError.decodeFailed("could not draw the image")
-    }
-    let input = try Self.tensor(pixels, size: size, mean: settings.mean, std: settings.std)
+  private func detectYolo(
+    _ image: CGImage, settings: DetectorSettings, model: MLModel, input: MLMultiArray?
+  ) throws -> [Box] {
+    let rect = Self.letterboxRect(width: image.width, height: image.height, size: settings.inputSize)
+    let input = try input ?? Self.detectorInput(image, settings: settings)
     let output = try model.prediction(from: try Self.features(model, input))
     guard let array = output.featureNames.lazy.compactMap({ output.featureValue(for: $0)?.multiArrayValue })
       .first(where: { $0.shape.count == 3 }) else {
@@ -587,12 +685,10 @@ final class VisionPipeline {
 
   // MARK: Embedding
 
-  private func embed(_ crop: CGImage, settings: VisionModelSettings, model: MLModel) throws -> [Float] {
+  private func embedding(
+    of pixels: [UInt8], settings: VisionModelSettings, model: MLModel
+  ) throws -> [Float] {
     let size = settings.classifierInputSize
-    let rect = Self.fitRect(width: crop.width, height: crop.height, size: size, fit: settings.cropFit)
-    guard let pixels = Self.rgba(crop, into: rect, canvas: size, fill: settings.classifierMean) else {
-      throw VisionError.decodeFailed("could not draw the crop")
-    }
     let input = try Self.tensor(pixels, size: size, mean: settings.classifierMean, std: settings.classifierStd)
     let output = try model.prediction(from: try Self.features(model, input))
     guard let name = output.featureNames.first,
@@ -701,41 +797,45 @@ final class VisionPipeline {
   }
 
   /// Every value of [array] as Float in row-major order, whatever its
-  /// storage type and layout. Core ML may hand back padded (strided)
-  /// outputs, which are read element by element.
-  private static func floats(_ array: MLMultiArray) -> [Float] {
-    let count = array.count
+  /// storage type and layout. Core ML may hand back padded outputs: the
+  /// people detector's 91 classes come in rows of 96 (issue #6256), so the
+  /// values are read through the strides.
+  static func floats(_ array: MLMultiArray) -> [Float] {
     let shape = array.shape.map { $0.intValue }
     let strides = array.strides.map { $0.intValue }
-    var contiguous = true
-    var expected = 1
-    for d in stride(from: shape.count - 1, through: 0, by: -1) {
-      if shape[d] > 1 && strides[d] != expected { contiguous = false }
-      expected *= shape[d]
+    switch array.dataType {
+    case .float32:
+      let p = array.dataPointer.assumingMemoryBound(to: Float.self)
+      return rowMajor(shape: shape, strides: strides) { p[$0] }
+    case .double:
+      let p = array.dataPointer.assumingMemoryBound(to: Double.self)
+      return rowMajor(shape: shape, strides: strides) { Float(p[$0]) }
+    default:
+      // Subscripting by one number counts in row-major order.
+      return (0..<array.count).map { array[$0].floatValue }
     }
-    if contiguous {
-      switch array.dataType {
-      case .float32:
-        let p = array.dataPointer.bindMemory(to: Float.self, capacity: count)
-        return Array(UnsafeBufferPointer(start: p, count: count))
-      case .double:
-        let p = array.dataPointer.bindMemory(to: Double.self, capacity: count)
-        return (0..<count).map { Float(p[$0]) }
-      default:
-        break
-      }
-    }
+  }
+
+  /// What [value] reads at each element's place in memory, row by row.
+  @inline(__always)
+  private static func rowMajor(
+    shape: [Int], strides: [Int], _ value: (Int) -> Float
+  ) -> [Float] {
+    guard let columns = shape.last, let step = strides.last, !shape.contains(0) else { return [] }
+    let count = shape.reduce(1, *)
     var values = [Float]()
     values.reserveCapacity(count)
-    var index = [Int](repeating: 0, count: shape.count)
-    for _ in 0..<count {
-      values.append(array[index.map { NSNumber(value: $0) }].floatValue)
-      var d = shape.count - 1
-      while d >= 0 {
+    var index = [Int](repeating: 0, count: shape.count - 1)
+    var start = 0
+    while values.count < count {
+      for c in 0..<columns { values.append(value(start + c * step)) }
+      // On to the next row, carrying into the dimensions before it.
+      for d in index.indices.reversed() {
         index[d] += 1
+        start += strides[d]
         if index[d] < shape[d] { break }
+        start -= index[d] * strides[d]
         index[d] = 0
-        d -= 1
       }
     }
     return values

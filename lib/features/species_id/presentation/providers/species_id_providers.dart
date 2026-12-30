@@ -555,10 +555,14 @@ final videoFileReaderProvider =
 /// A readable file when the photo has one here; otherwise the bytes the
 /// viewer itself would show; for a photo on the network, the photo fetched
 /// from the URL it is shown from.
+///
+/// With [keepBytes] off, for a run over many photos, the bytes are not kept
+/// for the viewer to show next; those it holds already are still used.
 Future<IdentificationImage?> identificationImageOf(
   Ref ref,
-  MediaItem item,
-) async {
+  MediaItem item, {
+  bool keepBytes = true,
+}) async {
   final local = item.localPath;
   if (local != null && local.isNotEmpty) {
     try {
@@ -569,7 +573,10 @@ Future<IdentificationImage?> identificationImageOf(
       // Fall through to the resolved bytes.
     }
   }
-  final resolved = await ref.read(mediaBytesProvider(item).future);
+  final kept = mediaBytesProvider(item);
+  final resolved = keepBytes || ref.exists(kept)
+      ? await ref.read(kept.future)
+      : await readMediaBytes(ref, item);
   if (resolved.isAvailable) return IdentificationImage.bytes(resolved.bytes!);
   // A photo on the network (URL, manifest, Synology share) is fetched here
   // with the viewer's credentials, kept in memory only (issue #5147).
