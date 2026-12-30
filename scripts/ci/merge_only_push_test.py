@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+"""Unit tests for merge_only_push.py."""
+
+import contextlib
+import importlib.util
+import io
+import os
+import re
+import subprocess
+import tempfile
+import unittest
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(os.path.dirname(_HERE))
+_spec = importlib.util.spec_from_file_location(
+    "merge_only_push", os.path.join(_HERE, "merge_only_push.py")
+)
+mop = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mop)
+
+REPO = "o/r"
+WORKFLOW = "ci.yaml"
+MAIN = ["main"]
+
+
+class Repo:
+    """A throwaway repository: a `main` branch and a `feature` branch off it."""
+
+    def __init__(self, root):
+        self.path = os.path.join(root, "repo")
+        os.mkdir(self.path)
+        # An empty global config, so the developer's own (signing, hooks,
+        # merge drivers) cannot change what these merges produce.
+        config = os.path.join(root, "gitconfig")
+        with open(config, "w", encoding="utf-8"):
+            pass
+        self._env = dict(
+            os.environ,
+            GIT_CONFIG_GLOBAL=config,
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_AUTHOR_NAME="Test",
+            GIT_AUTHOR_EMAIL="test@example.com",
+            GIT_COMMITTER_NAME="Test",
+            GIT_COMMITTER_EMAIL="test@example.com",
+        )
+        self.run("init", "-q", "-b", "main")
+        self.commit("base.txt", "base\n")
+        self.run("checkout", "-q", "-b", "feature")
+        self.commit("feature.txt", "feature\n")
+
+    def run(self, *args, check=True):
+        result = subprocess.run(
+            ["git", *args],
+            cwd=self.path,
+            env=self._env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if check and result.returncode != 0:
+            raise AssertionError(f"git {' '.join(args)}: {result.stderr}")
+        return result
+
+    def git(self, *args):
+        """The script's view of this repository: never raises."""
+        return self.run(*args, check=False)
+
+    def head(self):
+        return self.run("rev-parse", "HEAD").stdout.strip()
+
+    def write(self, name, content):
+        with open(os.path.join(self.path, name), "w", encoding="utf-8") as handle:
+            handle.write(content)
+
+    def commit(self, name, content):
+        self.write(name, content)
+        self.run("add", name)
+        self.run("commit", "-q", "-m", f"change {name}")
+        return self.head()
+
+    def advance_main(self, name, content):
+        """Add a commit to main, then return to the feature branch."""
+        self.run("checkout", "-q", "main")
+        self.commit(name, content)
+        self.run("checkout", "-q", "feature")
+
+    def merge_main(self):
+        self.run("merge", "-q", "--no-ff", "--no-edit", "main")
+        return self.head()
+
+
+class RepoTestCase(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Repo(tmp.name)
+
+
+class MergeChainTest(RepoTestCase):
+    def chain(self, head, main_refs=None, **kwargs):
+        refs = MAIN if main_refs is None else main_refs
+        return mop.merge_chain(self.repo.git, head, refs, **kwargs)
+
+    def test_an_ordinary_commit_has_no_chain(self):
+        self.assertEqual(self.chain(self.repo.head()), [])
+
+    def test_a_clean_merge_of_main_leads_to_the_head_before_it(self):
+        before = self.repo.head()
+        self.repo.advance_main("main1.txt", "one\n")
+        merged = self.repo.merge_main()
+        self.assertEqual(self.chain(merged), [before])
+
+    def test_stacked_merges_list_every_earlier_head_nearest_first(self):
+        before = self.repo.head()
+        self.repo.advance_main("main1.txt", "one\n")
+        first = self.repo.merge_main()
+        self.repo.advance_main("main2.txt", "two\n")
+        second = self.repo.merge_main()
+        self.assertEqual(self.chain(second), [first, before])
+
+    def test_the_chain_stops_at_the_limit(self):
+        self.repo.advance_main("main1.txt", "one\n")
+        first = self.repo.merge_main()
+        self.repo.advance_main("main2.txt", "two\n")
+        second = self.repo.merge_main()
+        self.assertEqual(self.chain(second, limit=1), [first])
+
+    def test_a_commit_after_the_merge_ends_the_chain(self):
+        self.repo.advance_main("main1.txt", "one\n")
+        self.repo.merge_main()
+        after = self.repo.commit("feature.txt", "feature, edited\n")
+        self.assertEqual(self.chain(after), [])
+
+    def test_a_resolved_conflict_is_not_a_clean_merge(self):
+        self.repo.advance_main("feature.txt", "main's version\n")
+        conflicted = self.repo.run(
+            "merge", "--no-ff", "--no-edit", "main", check=False
+        )
+        self.assertNotEqual(conflicted.returncode, 0)
+        self.repo.write("feature.txt", "resolved by hand\n")
+        self.repo.run("add", "feature.txt")
+        self.repo.run("commit", "-q", "--no-edit")
+        self.assertEqual(self.chain(self.repo.head()), [])
+
+    def test_a_merge_with_a_hand_edit_is_not_a_clean_merge(self):
+        self.repo.advance_main("main1.txt", "one\n")
+        self.repo.run("merge", "-q", "--no-ff", "--no-commit", "main")
+        self.repo.write("feature.txt", "slipped in with the merge\n")
+        self.repo.run("add", "feature.txt")
+        self.repo.run("commit", "-q", "--no-edit")
+        self.assertEqual(self.chain(self.repo.head()), [])
+
+    def test_a_merge_of_another_branch_is_not_a_merge_of_main(self):
+        self.repo.run("checkout", "-q", "-b", "other", "main")
+        self.repo.commit("other.txt", "other\n")
+        self.repo.run("checkout", "-q", "feature")
+        self.repo.run("merge", "-q", "--no-ff", "--no-edit", "other")
+        self.assertEqual(self.chain(self.repo.head()), [])
+
+    def test_main_as_the_first_parent_counts_too(self):
+        before = self.repo.head()
+        self.repo.advance_main("main1.txt", "one\n")
+        self.repo.run("checkout", "-q", "--detach", "main")
+        self.repo.run("merge", "-q", "--no-ff", "--no-edit", "feature")
+        self.assertEqual(self.chain(self.repo.head()), [before])
+
+    def test_a_branch_with_nothing_of_its_own_has_no_chain(self):
+        # Both parents are on main, so neither is the pull request's side.
+        self.repo.run("checkout", "-q", "main")
+        self.repo.run("merge", "-q", "--no-ff", "--no-edit", "feature")
+        self.assertEqual(self.chain(self.repo.head()), [])
+
+    def test_any_of_the_main_refs_can_place_a_parent_on_main(self):
+        before = self.repo.head()
+        self.repo.advance_main("main1.txt", "one\n")
+        merged = self.repo.merge_main()
+        self.assertEqual(self.chain(merged, ["no-such-ref", "main"]), [before])
+
+    def test_an_unknown_main_ref_gives_no_chain(self):
+        self.repo.advance_main("main1.txt", "one\n")
+        merged = self.repo.merge_main()
+        self.assertEqual(self.chain(merged, ["no-such-ref"]), [])
+
+    def test_an_unknown_head_gives_no_chain(self):
+        self.assertEqual(self.chain("0" * 40), [])
+
+
+def job(name, conclusion):
+    return {"name": name, "conclusion": conclusion}
+
+
+def passing_jobs(**overrides):
+    names = list(mop.SKIPPED_BUILD_JOBS) + [mop.MACOS_INTEGRATION_JOB, "Build Linux"]
+    return [job(name, overrides.get(name, "success")) for name in names]
+
+
+def ci_run(run_id, sha, event="pull_request", path=".github/workflows/ci.yaml"):
+    return {
+        "id": run_id,
+        "head_sha": sha,
+        "event": event,
+        "path": path,
+        "html_url": f"https://github.com/{REPO}/actions/runs/{run_id}",
+    }
+
+
+class FakeApi:
+    """Answers the two REST paths the script reads, and records them."""
+
+    def __init__(self, runs=(), jobs=None, error=None):
+        self._runs = list(runs)
+        self._jobs = jobs or {}
+        self._error = error
+        self.paths = []
+
+    def __call__(self, path):
+        self.paths.append(path)
+        if self._error:
+            raise self._error
+        listing = re.search(r"/runs\?head_sha=([0-9a-f]+)&", path)
+        if listing:
+            matching = [r for r in self._runs if r["head_sha"] == listing.group(1)]
+            return {"workflow_runs": matching}
+        run_id = int(re.search(r"/runs/(\d+)/jobs", path).group(1))
+        jobs = self._jobs.get(run_id, [])
+        return {"jobs": jobs, "total_count": len(jobs)}
+
+
+class PassedRunTest(unittest.TestCase):
+    SHA = "a" * 40
+
+    def passed(self, api, required=mop.SKIPPED_BUILD_JOBS):
+        return mop.passed_run(api, REPO, WORKFLOW, self.SHA, required)
+
+    def test_a_run_whose_required_jobs_all_passed_is_returned(self):
+        api = FakeApi([ci_run(1, self.SHA)], {1: passing_jobs()})
+        self.assertEqual(self.passed(api)["id"], 1)
+
+    def test_no_run_at_that_commit_is_none(self):
+        self.assertIsNone(self.passed(FakeApi()))
+
+    def test_a_cancelled_required_job_does_not_count(self):
+        jobs = passing_jobs(**{"Build iOS": "cancelled"})
+        api = FakeApi([ci_run(1, self.SHA)], {1: jobs})
+        self.assertIsNone(self.passed(api))
+
+    def test_a_skipped_required_job_does_not_count(self):
+        # A run this script trimmed itself must not vouch for the next one.
+        jobs = passing_jobs(**{"Build macOS": "skipped"})
+        api = FakeApi([ci_run(1, self.SHA)], {1: jobs})
+        self.assertIsNone(self.passed(api))
+
+    def test_a_missing_required_job_does_not_count(self):
+        api = FakeApi([ci_run(1, self.SHA)], {1: [job("Build iOS", "success")]})
+        self.assertIsNone(self.passed(api))
+
+    def test_a_later_run_at_the_same_commit_can_vouch(self):
+        runs = [ci_run(1, self.SHA), ci_run(2, self.SHA)]
+        jobs = {1: passing_jobs(**{"Build iOS": "failure"}), 2: passing_jobs()}
+        self.assertEqual(self.passed(FakeApi(runs, jobs))["id"], 2)
+
+    def test_a_run_of_another_event_is_ignored(self):
+        api = FakeApi([ci_run(1, self.SHA, event="push")], {1: passing_jobs()})
+        self.assertIsNone(self.passed(api))
+
+    def test_a_run_reported_for_another_commit_is_ignored(self):
+        # The filter is the server's; a run it returns anyway is checked here.
+        def fetch(path):
+            if "head_sha=" in path:
+                return {"workflow_runs": [ci_run(1, "b" * 40)]}
+            return {"jobs": passing_jobs(), "total_count": len(passing_jobs())}
+
+        self.assertIsNone(
+            mop.passed_run(fetch, REPO, WORKFLOW, self.SHA, mop.SKIPPED_BUILD_JOBS)
+        )
+
+    def test_the_run_list_is_asked_for_this_workflow_and_commit(self):
+        api = FakeApi()
+        self.passed(api)
+        self.assertEqual(len(api.paths), 1)
+        self.assertIn(f"/repos/{REPO}/actions/workflows/{WORKFLOW}/runs", api.paths[0])
+        self.assertIn(f"head_sha={self.SHA}", api.paths[0])
+
+
+class ListJobsTest(unittest.TestCase):
+    def test_reads_every_page(self):
+        pages = {
+            1: [job(f"job {n}", "success") for n in range(100)],
+            2: [job("last", "success")],
+        }
+        seen = []
+
+        def fetch(path):
+            seen.append(path)
+            page = int(re.search(r"&page=(\d+)", path).group(1))
+            return {"jobs": pages[page], "total_count": 101}
+
+        self.assertEqual(len(mop.list_jobs(fetch, REPO, 7)), 101)
+        self.assertEqual(len(seen), 2)
+        self.assertIn("filter=latest", seen[0])
+
+
+class WorkflowFileTest(unittest.TestCase):
+    def test_reads_the_file_name_from_the_workflow_ref(self):
+        ref = "o/r/.github/workflows/checks.yml@refs/pull/9/merge"
+        self.assertEqual(mop.workflow_file({"GITHUB_WORKFLOW_REF": ref}), "checks.yml")
+
+    def test_defaults_to_the_ci_workflow(self):
+        self.assertEqual(mop.workflow_file({}), "ci.yaml")
+
+
+class MainTest(RepoTestCase):
+    def setUp(self):
+        super().setUp()
+        self.before = self.repo.head()
+        self.repo.advance_main("main1.txt", "one\n")
+        self.merged = self.repo.merge_main()
+        handle, self.output = tempfile.mkstemp(dir=os.path.dirname(self.repo.path))
+        os.close(handle)
+
+    def env(self, **overrides):
+        env = {
+            "GITHUB_REPOSITORY": REPO,
+            "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/ci.yaml@refs/pull/9/merge",
+            "GITHUB_OUTPUT": self.output,
+            "HEAD_SHA": self.merged,
+            "MAIN_REFS": "main",
+        }
+        env.update(overrides)
+        return env
+
+    def run_main(self, api, **overrides):
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = mop.main(self.env(**overrides), api, self.repo.git)
+        self.assertEqual(code, 0)
+        with open(self.output, encoding="utf-8") as handle:
+            return handle.read(), stdout.getvalue()
+
+    def test_a_merge_of_main_onto_a_built_head_is_merge_only(self):
+        api = FakeApi([ci_run(1, self.before)], {1: passing_jobs()})
+        output, log = self.run_main(api)
+        self.assertEqual(output, "merge_only=true\n")
+        self.assertIn("::notice title=", log)
+        self.assertIn(self.before[:9], log)
+        self.assertIn("/actions/runs/1", log)
+        self.assertIn("[full-ci]", log)
+
+    def test_a_head_that_was_never_built_is_not_merge_only(self):
+        output, log = self.run_main(FakeApi())
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertNotIn("::notice", log)
+
+    def test_a_head_whose_builds_were_cancelled_is_not_merge_only(self):
+        jobs = passing_jobs(**{"Build iOS": "cancelled", "Build macOS": "cancelled"})
+        api = FakeApi([ci_run(1, self.before)], {1: jobs})
+        output, _ = self.run_main(api)
+        self.assertEqual(output, "merge_only=false\n")
+
+    def test_a_trimmed_run_in_between_is_passed_over_for_the_built_one(self):
+        self.repo.advance_main("main2.txt", "two\n")
+        second = self.repo.merge_main()
+        trimmed = passing_jobs(**{name: "skipped" for name in mop.SKIPPED_BUILD_JOBS})
+        api = FakeApi(
+            [ci_run(1, self.before), ci_run(2, self.merged)],
+            {1: passing_jobs(), 2: trimmed},
+        )
+        output, log = self.run_main(api, HEAD_SHA=second)
+        self.assertEqual(output, "merge_only=true\n")
+        self.assertIn("/actions/runs/1", log)
+
+    def test_an_ordinary_push_asks_the_api_nothing(self):
+        api = FakeApi([ci_run(1, self.before)], {1: passing_jobs()})
+        output, _ = self.run_main(api, HEAD_SHA=self.before)
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertEqual(api.paths, [])
+
+    def test_macos_native_changes_also_need_the_integration_test(self):
+        jobs = passing_jobs(**{mop.MACOS_INTEGRATION_JOB: "skipped"})
+        api = FakeApi([ci_run(1, self.before)], {1: jobs})
+        output, _ = self.run_main(api, MACOS_NATIVE="true")
+        self.assertEqual(output, "merge_only=false\n")
+        with open(self.output, "w", encoding="utf-8"):
+            pass
+        output, _ = self.run_main(api, MACOS_NATIVE="false")
+        self.assertEqual(output, "merge_only=true\n")
+
+    def test_an_api_error_runs_the_builds(self):
+        output, log = self.run_main(FakeApi(error=OSError("rate limited")))
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertIn("rate limited", log)
+
+    def test_no_head_commit_runs_the_builds(self):
+        api = FakeApi()
+        output, _ = self.run_main(api, HEAD_SHA="")
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertEqual(api.paths, [])
+
+    def test_no_output_file_is_not_an_error(self):
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = mop.main(self.env(GITHUB_OUTPUT=""), FakeApi(), self.repo.git)
+        self.assertEqual(code, 0)
+
+
+class WorkflowWiringTest(unittest.TestCase):
+    """The jobs the script vouches for are the jobs ci.yaml lets it skip."""
+
+    CONDITION = "needs.changes.outputs.merge_only != 'true'"
+
+    def job_blocks(self):
+        path = os.path.join(_ROOT, ".github", "workflows", "ci.yaml")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        jobs = text.split("\njobs:\n", 1)[1]
+        starts = list(re.finditer(r"^  ([A-Za-z0-9_-]+):[ \t]*$", jobs, re.MULTILINE))
+        blocks = {}
+        for index, match in enumerate(starts):
+            end = starts[index + 1].start() if index + 1 < len(starts) else len(jobs)
+            blocks[match.group(1)] = jobs[match.start() : end]
+        return blocks
+
+    def test_exactly_the_vouched_jobs_are_skipped_on_a_merge_only_push(self):
+        skippable = set()
+        for block in self.job_blocks().values():
+            if self.CONDITION in block:
+                skippable.add(re.search(r"^    name: (.+)$", block, re.MULTILINE).group(1))
+        expected = set(mop.SKIPPED_BUILD_JOBS) | {mop.MACOS_INTEGRATION_JOB}
+        self.assertEqual(skippable, expected)
+
+    def test_each_skippable_job_needs_the_changes_job(self):
+        # Without it the output reads as empty and the job never skips.
+        for job_id, block in self.job_blocks().items():
+            if self.CONDITION not in block:
+                continue
+            needs = re.search(r"^    needs: \[([^\]]*)\]", block, re.MULTILINE)
+            self.assertIsNotNone(needs, job_id)
+            self.assertIn("changes", [n.strip() for n in needs.group(1).split(",")], job_id)
+
+    def test_the_changes_job_publishes_the_output(self):
+        changes = self.job_blocks()["changes"]
+        self.assertIn("merge_only: ${{ steps.merge-only.outputs.merge_only }}", changes)
+        self.assertIn("scripts/ci/merge_only_push.py", changes)
+
+
+if __name__ == "__main__":
+    unittest.main()
