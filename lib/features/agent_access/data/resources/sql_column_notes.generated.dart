@@ -464,6 +464,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'show_dive_country_flags': 'A small flag beside each dive\'s site location, seeded from showCountryFlags on upgrade',
     'show_dive_figure': 'the diver figure in the dive detail equipment card, on by default and turned on once for every stored diver',
     'show_max_depth_marker': 'Dive profile markers',
+    'show_modeled_buoyancy': 'a dive\'s page shows the modeled buoyancy below its weights',
     'show_photo_background_on_dive_cards': 'Whether a dive card shows one of the dive\'s photos behind its text',
     'show_profile_panel_in_table_view': 'Table view profile panel default visibility',
     'show_trip_country_flags': 'The flags of each trip\'s countries, seeded from showCountryFlags on upgrade',

@@ -17391,6 +17391,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "عرض نسبة المصدر على مقاييس الغوص",
   "settings_appearance_showDiveFigure": "إظهار رسم الغواص في الغطسات",
   "settings_appearance_showDiveFigure_subtitle": "عرض معدات كل غطسة على غواص في بطاقة المعدات",
+  "settings_appearance_showModeledBuoyancy": "عرض الطفو المحسوب في الغطسات",
+  "settings_appearance_showModeledBuoyancy_subtitle": "يضيف الطفو المحسوب أسفل الأوزان",
   "settings_appearance_tissueColorScheme": "ألوان تحميل الأنسجة",
   "settings_appearance_tissueColorScheme_subtitle": "مقياس الألوان لخرائط الأنسجة الحرارية والعرض ثلاثي الأبعاد",
   "diveLog_detail_gearFigureName": "معدات هذه الغطسة",

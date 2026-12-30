@@ -17391,6 +17391,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Forrásmegjelölés megjelenítése a merülési mutatókon",
   "settings_appearance_showDiveFigure": "Búváralak megjelenítése a merüléseknél",
   "settings_appearance_showDiveFigure_subtitle": "Minden merülés felszerelésének megjelenítése egy búváron a felszerelés kártyán",
+  "settings_appearance_showModeledBuoyancy": "Számított felhajtóerő megjelenítése a merüléseknél",
+  "settings_appearance_showModeledBuoyancy_subtitle": "A számított felhajtóerő a súlyok alatt jelenik meg",
   "settings_appearance_tissueColorScheme": "Szövetterheltség színei",
   "settings_appearance_tissueColorScheme_subtitle": "A szövet-hőtérképek és a 3D nézet színskálája",
   "diveLog_detail_gearFigureName": "A merülés felszerelése",

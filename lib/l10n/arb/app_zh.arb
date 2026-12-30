@@ -17391,6 +17391,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "在潜水指标上显示来源归属",
   "settings_appearance_showDiveFigure": "在潜水记录中显示潜水员图",
   "settings_appearance_showDiveFigure_subtitle": "在装备卡片中将每次潜水的装备显示在潜水员图上",
+  "settings_appearance_showModeledBuoyancy": "在潜水中显示计算的浮力",
+  "settings_appearance_showModeledBuoyancy_subtitle": "在配重下方显示计算的浮力",
   "settings_appearance_tissueColorScheme": "组织饱和度颜色",
   "settings_appearance_tissueColorScheme_subtitle": "组织热力图和3D视图的配色",
   "diveLog_detail_gearFigureName": "本次潜水的装备",

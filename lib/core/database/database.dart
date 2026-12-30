@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 700;
+  static const int currentSchemaVersion = 790;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2362,6 +2362,11 @@ class AppDatabase extends _$AppDatabase {
     // and then 670 as main passed them; numbered 700: main holds 690, and
     // open #6048 claims it too.
     700,
+    // v790: diver_settings.show_modeled_buoyancy, whether a dive's page shows
+    // the modeled buoyancy below its weights (issue #6320). Defaulted on, no
+    // backfill; the floor does not move. Numbered 790: main holds 700, and
+    // open PRs claim 701 to 780.
+    790,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -35259,6 +35259,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Display source attribution on dive metrics",
   "settings_appearance_showDiveFigure": "Show diver figure on dives",
   "settings_appearance_showDiveFigure_subtitle": "Draw each dive's gear on a diver in its equipment card",
+  "settings_appearance_showModeledBuoyancy": "Show modeled buoyancy on dives",
+  "settings_appearance_showModeledBuoyancy_subtitle": "Add the calculated buoyancy below the weights",
   "settings_appearance_tissueColorScheme": "Tissue loading colors",
   "settings_appearance_tissueColorScheme_subtitle": "Color scale for tissue heat maps and the 3D view",
   "diveLog_detail_gearFigureName": "Gear on this dive",

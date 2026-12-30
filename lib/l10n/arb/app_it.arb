@@ -17391,6 +17391,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Mostra l’attribuzione della fonte sui valori dell’immersione",
   "settings_appearance_showDiveFigure": "Mostra la figura del subacqueo nelle immersioni",
   "settings_appearance_showDiveFigure_subtitle": "Mostra l’attrezzatura di ogni immersione su un subacqueo nella scheda Attrezzatura",
+  "settings_appearance_showModeledBuoyancy": "Mostra l'assetto calcolato nelle immersioni",
+  "settings_appearance_showModeledBuoyancy_subtitle": "Aggiunge l'assetto calcolato sotto la zavorra",
   "settings_appearance_tissueColorScheme": "Colori del carico tissutale",
   "settings_appearance_tissueColorScheme_subtitle": "Scala di colori delle mappe di calore dei tessuti e della vista 3D",
   "diveLog_detail_gearFigureName": "Attrezzatura di questa immersione",
