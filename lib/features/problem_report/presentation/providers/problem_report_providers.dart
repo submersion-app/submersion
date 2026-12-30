@@ -3,6 +3,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/storage/device_storage_service.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/problem_report/data/debug_log/debug_log_builder.dart';
 import 'package:submersion/features/problem_report/data/debug_log/logbook_names.dart';
 import 'package:submersion/features/problem_report/data/debug_log/maintainer_log_keys.dart';
@@ -52,8 +54,10 @@ final maintainerLogKeysProvider = Provider<List<String>>(
 /// the text shown is the text sent, also by a retry. It stays in memory only.
 ///
 /// It fails when the log or the logbook's names cannot be read. There is then
-/// no log to send, because nothing else can tell which names to mask.
+/// no log to send, because nothing else can tell which names to mask. So it is
+/// while the sample logbook is open: the log names what is in the diver's own.
 final debugLogSnapshotProvider = FutureProvider<DebugLogSnapshot>((ref) async {
+  DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.share);
   final lines = await ref.read(logFileServiceProvider).readLines();
   final environment = await LogEnvironment.capture();
   return buildDebugLogSnapshot(

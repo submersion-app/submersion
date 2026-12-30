@@ -59,23 +59,40 @@ final oldPlaceWording = RegExp(
   r'|Reverse geocoding): )(.+?)(?= \(accuracy: | \([\w-]+\)$| \| error: |$)',
 );
 
-/// Files and folders the diver chose, before they were put in quotes. The name
-/// may have spaces, so only the words around it tell where it ends.
-final oldFileWording = RegExp(
-  '^(Could not store the imported file |Could not attach remote photo '
-  '|Failed to attach bundled photo |Could not read (?=.+ as a Suunto export)'
-  r'|Could not read (?=[^:]+\.[Ff][Ii][Tt]: )'
-  '|Restore from (?:file|database copy) completed: '
-  '|Starting restore from (?:file|database copy): |Exporting backup to: '
-  '|Keyed open of |Adopted (?=.+ without a security-scoped)'
-  '|Could not bookmark |Could not check the backup file at '
-  r'|Could not (?:move|delete) (?=/|[A-Z]:\\)|Photo resolution failed under '
-  r'|Bundled photo folder is not writable: |Failed sweeping \.tmp files in '
-  '|Volume probe failed for )(?!")(.+?)'
-  r'(?=; the import continues|; assuming online| as a Suunto export'
-  r'| without a security-scoped| \(mode: | failed(?: \||$)| \| error: '
-  r'|: |$)',
-);
+/// Files and folders the diver chose, in quotes or, as older versions wrote
+/// them, without. The name may hold spaces, colons and quotes, so only the
+/// words around it tell where it ends. Its groups are what came before the
+/// name, the quote if there is one, and the name.
+final oldFileWordings = [
+  _file('Could not store the imported file ', '; the import continues'),
+  _file('Could not read ', ' as a Suunto export'),
+  _file('Could not read ', r'(?<=\.[Ff][Ii][Tt]"?): '),
+  // The error follows after a colon, so a name is cut at one of its own.
+  _file(
+    'Could not attach remote photo |Failed to attach bundled photo '
+        '|Could not bookmark |Could not check the backup file at '
+        '|Photo resolution failed under ',
+    r': |$',
+  ),
+  _file(
+    'Restore from (?:file|database copy) completed: '
+        '|Starting restore from database copy: |Exporting backup to: '
+        '|Bundled photo folder is not writable: ',
+    r'$',
+  ),
+  _file('Starting restore from file: ', r' \(mode: [^()]*\)$|$'),
+  _file('Keyed open of ', r' failed(?: \||$)'),
+  _file('Adopted ', ' without a security-scoped'),
+  _file(
+    r'Could not (?:move|delete) (?="?(?:/|[A-Z]:\\|\\\\))'
+        r'|Failed sweeping \.tmp files in ',
+    r' \| error: |$',
+  ),
+  _file('Volume probe failed for ', '; assuming online'),
+];
+
+RegExp _file(String before, String after) =>
+    RegExp('^($before)("?)(.+?)(?=\\2(?:$after))');
 
 /// The diver's own servers, before they were written as web addresses.
 final oldHostWording = RegExp(

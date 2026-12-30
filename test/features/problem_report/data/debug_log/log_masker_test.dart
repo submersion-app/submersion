@@ -118,6 +118,15 @@ void main() {
         'Could not bookmark [folder]: x',
     'Failed sweeping .tmp files in /Users/ann/Dives with Ann | error: x':
         'Failed sweeping .tmp files in [folder] | error: x',
+    'Restore from file completed: Trip: Ann Lee.db':
+        'Restore from file completed: [file].db',
+    'Starting restore from file: /mnt/Trip: Ann/a b.db (mode: x)':
+        'Starting restore from file: [folder]/[file].db (mode: x)',
+    'Keyed open of Trip: Ann failed | error: x':
+        'Keyed open of [file] failed | error: x',
+    'Could not move /mnt/Trip: Ann/Bob | error: x':
+        'Could not move [folder] | error: x',
+    'Could not read Trip: Ann Lee.fit: x': 'Could not read [file].fit: x',
     'Restore from file completed: submersion_backup_2026-12-30_091402.db':
         'Restore from file completed: '
         'submersion_backup_2026-12-30_091402.db',
@@ -147,6 +156,26 @@ void main() {
         'Restore from file completed: "[file].sbe"',
     'Could not bookmark "/Users/ann/Dives with Ann": x':
         'Could not bookmark "[folder]": x',
+    'Restore from file completed: "Ann and Carla"':
+        'Restore from file completed: "[file]"',
+    'Restore from file completed: "Ann and Carla.2026-12"':
+        'Restore from file completed: "[file]"',
+    'Restore from file completed: "Trip: 12" reef with Ann"':
+        'Restore from file completed: "[file]"',
+    'Restore from file completed: "submersion_backup_2026-12-30_091402.db"':
+        'Restore from file completed: '
+        '"submersion_backup_2026-12-30_091402.db"',
+    'Keyed open of "Backup of Carla" failed | error: x':
+        'Keyed open of "[file]" failed | error: x',
+    'Starting restore from file: "/Users/ann/With Bob/Ann" (mode: x)':
+        'Starting restore from file: "[folder]" (mode: x)',
+    'Could not attach remote photo "Carla at the reef": boom':
+        'Could not attach remote photo "[file]": boom',
+    'Failed to attach bundled photo "Trip/Carla at reef": boom':
+        'Failed to attach bundled photo "[folder]": boom',
+    'Could not read "Reef with Ann" as a Suunto export | error: x':
+        'Could not read "[file]" as a Suunto export | error: x',
+    'Could not read "Reef with Ann.fit": x': 'Could not read "[file].fit": x',
     'Photo from https://nas.example.net needs a sign-in':
         'Photo from https://[host] needs a sign-in',
     'Scan failed for media m1 (https://nas.example.net): x':
@@ -219,6 +248,43 @@ void main() {
         "Failed host lookup: 'www.googleapis.com' (OS Error)",
     'reset, address = nas.example.net, port = 443':
         'reset, address = [host], port = 443',
+    'uri=https://nas.example.net/a?lat=12.345&lon=33.1&q=Carla':
+        'uri=https://[host]/[path]',
+    'https://nas.example.net/12.34567,33.12345/ann@example.org/Carla':
+        'https://[host]/[path]',
+    'x | error: CloudStorageException: Could not reach nas.example.net. (x)':
+        'x | error: CloudStorageException: Could not reach [host]. (x)',
+    'Could not reach nas.': 'Could not reach [host].',
+    'Could not reach 192.168.1.20.': 'Could not reach [address].',
+    'Could not reach api.github.com.': 'Could not reach api.github.com.',
+    'Could not reach the server': 'Could not reach the server',
+    'Could not reach S3 endpoint nas.example.net (x)':
+        'Could not reach S3 endpoint [host] (x)',
+    'Could not reach S3 endpoint nas:9000':
+        'Could not reach S3 endpoint [host]',
+    'Could not reach SOCKS5 proxy nas.example.net:1080: refused':
+        'Could not reach SOCKS5 proxy [host]: refused',
+    'SOCKS5 proxy nas:1080 did not answer':
+        'SOCKS5 proxy [host] did not answer',
+    'SOCKS5 proxy closed the connection': 'SOCKS5 proxy closed the connection',
+    'Proxy now EffectiveProxy(socks5 nas:1080, manual, auth: true, bypass: 0)':
+        'Proxy now EffectiveProxy(socks5 [host], manual, auth: true, bypass: 0)',
+    'Proxy now EffectiveProxy(http 10.0.0.2:80, system, auth: false)':
+        'Proxy now EffectiveProxy(http [address]:80, system, auth: false)',
+    'Proxy now EffectiveProxy(direct, system)':
+        'Proxy now EffectiveProxy(direct, system)',
+    'SystemProxyFixed(http nas:80, pac: false)':
+        'SystemProxyFixed(http [host], pac: false)',
+    'The server certificate for nas.example.net is not trusted. Open':
+        'The server certificate for [host] is not trusted. Open',
+    'The server certificate for nas.example.net changed since you':
+        'The server certificate for [host] changed since you',
+    'The certificate of nas.example.net is not trusted.':
+        'The certificate of [host] is not trusted.',
+    'The connection to nas.example.net dropped.':
+        'The connection to [host] dropped.',
+    'CloudStorageException: Bucket "anns-dive-photos" not found':
+        'CloudStorageException: Bucket "[name]" not found',
     'Resolved Anns-MacBook.local': 'Resolved [host]',
   });
 

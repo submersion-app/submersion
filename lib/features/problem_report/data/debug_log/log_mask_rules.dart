@@ -19,11 +19,13 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   // First, because the words may hold anything the other rules look for.
   ([''], oldNameWording, (match) => '${match[1]}[name]'),
   ([''], oldPlaceWording, (match) => '${match[1]}[place]'),
-  ([''], oldFileWording, (match) => '${match[1]}${_maskChosen(match[2]!)}'),
+  for (final wording in oldFileWordings) ([''], wording, _maskOldFile),
   ([''], oldHostWording, _maskOldHost),
   (['bucket '], oldBucketWording, (match) => '${match[1]}[name]'),
   (['Video link'], oldVideoLinkWording, (match) => '${match[1]}[host]/[path]'),
   ([' at '], oldDepthWording, (match) => '${match[1]}[position]'),
+  // Before the rules that would cut an address in pieces.
+  ([':/'], _url, _maskUrl),
   (['@'], _email, (_) => '[email]'),
   (
     ['lat', 'Lat', 'lon', 'Lon', 'lng', 'Lng'],
@@ -33,11 +35,11 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (['.'], _coordinatePair, (_) => '[position]'),
   (['\xB0'], _coordinateDegrees, (_) => '[position]'),
   ([':', '-'], _hardwareAddress, (_) => '[address]'),
-  ([':/'], _url, _maskUrl),
   (['[REDACTED]'], _redacted, _keep),
   (['.'], _ipv4, (_) => '[address]'),
   ([':'], _ipv6, (_) => '[address]'),
-  (['Failed host', 'address = '], _namedHost, (match) => _maskHost(match[0]!)),
+  (_hostHints, _namedHost, (match) => _maskHost(match[0]!)),
+  (['Bucket "'], _namedBucket, (_) => '[name]'),
   (['.local'], _localHost, (_) => '[host]'),
   for (final path in _paths)
     (['/', r'\'], path, (match) => _maskPath(match[0]!)),
@@ -98,10 +100,28 @@ final _url = RegExp(
 );
 final _trailingPunctuation = RegExp(r'[.,;:!?)\]}]+$');
 
-/// Where a host is named outside of a web address.
+/// Where a host is named outside of a web address, mostly by the app's own
+/// connection errors.
 final _namedHost = RegExp(
-  r"(?<=Failed host lookup: ')[^'\s]+|(?<=\baddress = )[^\s,\[\]]+",
+  r"(?<=Failed host lookup: ')[^'\s]+|(?<=\baddress = )[^\s,\[\]]+"
+  r'|(?<=Could not reach )[^\s()]+(?=\.(?:\s|$))'
+  r'|(?<=Could not reach S3 endpoint )[^\s()]+'
+  r'|(?<=SOCKS5 proxy )[^\s()]+(?=: | did not answer)'
+  r'|(?<=Proxy(?:Fixed)?\((?:http|socks5) )[^\s,()]+'
+  r'|(?<=certificate (?:for|of) )[^\s()]+(?= (?:is not trusted|changed since))'
+  r'|(?<=connection to )[^\s()]+(?= dropped)',
 );
+const _hostHints = [
+  'Failed host',
+  'address = ',
+  'Could not reach ',
+  'certificate ',
+  'connection to ',
+  'SOCKS5 proxy ',
+  'Proxy(',
+  'ProxyFixed(',
+];
+final _namedBucket = RegExp(r'(?<=Bucket ")[^"\n]+(?=" not found)');
 final _localHost = RegExp(r'(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.local(?![\w-])');
 
 /// The services the app itself uses. Their subdomains count too, so a domain
@@ -140,7 +160,7 @@ bool _isService(String host) {
   return _serviceDomains.any((d) => name == d || name.endsWith('.$d'));
 }
 
-final _numericHost = RegExp(r'^[\d.]+$|:');
+final _numericHost = RegExp(r'^[\d.]+(?::\d+)?$|:.*:');
 
 /// Null leaves an address in numbers to its own rule.
 String? _maskHost(String host) {
@@ -152,6 +172,9 @@ String? _maskOldHost(Match match) {
   final host = _maskHost(match[2]!);
   return host == null ? null : '${match[1]}$host';
 }
+
+String _maskOldFile(Match match) =>
+    '${match[1]}${match[2]}${_maskChosen(match[3]!)}';
 
 String? _maskUrl(Match match) {
   final scheme = match[1]!;
