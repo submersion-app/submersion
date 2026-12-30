@@ -261,7 +261,6 @@ void main() {
       final worded = <PlanIssue>[];
       final labels = PlanSlateLabels(
         runtimeTable: '',
-        gasPlan: '',
         contingencies: '',
         lostGasLabel: (gas) => gas,
         rangeTable: '',
