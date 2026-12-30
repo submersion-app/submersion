@@ -45991,6 +45991,49 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune des plongées sélectionnées n\'a de données brutes stockées à réanalyser.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Définir la source principale';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Choisissez l\'ordinateur dont ces plongées affichent d\'abord les données. Les notes, l\'évaluation et les autres valeurs que vous avez saisies ne changent pas.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Seront modifiées : $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Ignorées, déjà principale : $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Ignorées, aucune donnée de cet ordinateur : $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Aucune des plongées sélectionnées n\'a d\'autre ordinateur à utiliser.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Source principale définie. Plongées modifiées : $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Plongées qui n\'ont pas pu être modifiées : $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Source principale rétablie';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Source principale définie';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions =>
       'Récupérer les conditions';
 

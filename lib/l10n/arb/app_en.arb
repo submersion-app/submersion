@@ -27584,6 +27584,51 @@
   "@reparseBatch_confirmOlderEditsMayChange": {"description": "Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)"},
   "reparseBatch_noneWithRawData": "None of the selected dives have stored raw data to re-parse.",
   "@reparseBatch_noneWithRawData": {"description": "Bulk re-parse (issue #224)"},
+  "diveLog_selection_tooltip_setPrimarySource": "Set primary source",
+  "diveLog_primarySource_body": "Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.",
+  "diveLog_primarySource_switched": "Will be switched: {count}",
+  "@diveLog_primarySource_switched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_skippedAlready": "Skipped, already primary: {count}",
+  "@diveLog_primarySource_skippedAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_skippedNoData": "Skipped, no data from it: {count}",
+  "@diveLog_primarySource_skippedNoData": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_none": "None of the selected dives has another computer to switch to.",
+  "diveLog_primarySource_done": "Primary source set. Dives switched: {count}",
+  "@diveLog_primarySource_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_failed": "Dives that could not be switched: {count}",
+  "@diveLog_primarySource_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_undone": "Primary source put back",
+  "changeLog_label_setPrimarySource": "Set the primary source",
   "diveLog_selection_tooltip_fetchConditions": "Fetch Conditions",
   "@diveLog_selection_tooltip_fetchConditions": {"description": "Selection bar action that fetches conditions for the checked dives (issue #4329)"},
   "diveLog_selection_tooltip_reparse": "Re-parse",

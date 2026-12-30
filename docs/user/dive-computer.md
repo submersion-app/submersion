@@ -171,7 +171,7 @@ Many divers wear two computers for redundancy, or switch between a primary and a
 
 - The **dive profile** chart can overlay each computer's depth (and ceiling, temperature, and other traces) with per-computer toggles in its **SOURCES** bar. The primary computer draws as a solid line; others as dashed lines.
 - The dive's **Data Sources** section compares the computers side by side.
-- You can promote any computer with **Set as primary** (its readings become the dive's headline figures), or **Split into separate dive** to move one back out into its own dive. See [Dive Profiles](dive-profiles.md#multiple-profiles-per-dive).
+- You can promote any computer with **Set as primary** (its readings become the dive's headline figures; for several dives at once, select them in the dive list and choose [**Set primary source**](dive-logging.md#selecting-and-bulk-editing)), or **Split into separate dive** to move one back out into its own dive. See [Dive Profiles](dive-profiles.md#multiple-profiles-per-dive).
 
 If the dives were already imported as separate entries, select them in the dive list and choose **Combine**. **Combine dives** offers two ways to bring them together:
 

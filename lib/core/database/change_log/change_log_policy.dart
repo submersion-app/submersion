@@ -754,6 +754,9 @@ bool changeLogOptsInMachineRows({
 /// And `ChangeLogLabels.databaseRepair`: a repair demotes a profile that
 /// repeats another and links series to the source it adds, and undoing it
 /// must show the profile again (issue #6053).
+///
+/// And `ChangeLogLabels.setPrimarySource`: the switch demotes one profile and
+/// promotes another, and its undo must swap them back (issue #6318).
 const Set<String> changeLogSeriesUpdateLabels = {
   'remove_source',
   'remove_duplicate_cylinders',
@@ -764,6 +767,7 @@ const Set<String> changeLogSeriesUpdateLabels = {
   'merge',
   'undo_merge',
   'database_repair',
+  'set_primary_source',
 };
 
 /// The operation sources that record updates to [changeLogOptInUpdateTables]

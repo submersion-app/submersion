@@ -71136,6 +71136,66 @@ abstract class AppLocalizations {
   /// **'None of the selected dives have stored raw data to re-parse.'**
   String get reparseBatch_noneWithRawData;
 
+  /// No description provided for @diveLog_selection_tooltip_setPrimarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set primary source'**
+  String get diveLog_selection_tooltip_setPrimarySource;
+
+  /// No description provided for @diveLog_primarySource_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.'**
+  String get diveLog_primarySource_body;
+
+  /// No description provided for @diveLog_primarySource_switched.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be switched: {count}'**
+  String diveLog_primarySource_switched(int count);
+
+  /// No description provided for @diveLog_primarySource_skippedAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, already primary: {count}'**
+  String diveLog_primarySource_skippedAlready(int count);
+
+  /// No description provided for @diveLog_primarySource_skippedNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, no data from it: {count}'**
+  String diveLog_primarySource_skippedNoData(int count);
+
+  /// No description provided for @diveLog_primarySource_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected dives has another computer to switch to.'**
+  String get diveLog_primarySource_none;
+
+  /// No description provided for @diveLog_primarySource_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source set. Dives switched: {count}'**
+  String diveLog_primarySource_done(int count);
+
+  /// No description provided for @diveLog_primarySource_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives that could not be switched: {count}'**
+  String diveLog_primarySource_failed(int count);
+
+  /// No description provided for @diveLog_primarySource_undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source put back'**
+  String get diveLog_primarySource_undone;
+
+  /// No description provided for @changeLog_label_setPrimarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the primary source'**
+  String get changeLog_label_setPrimarySource;
+
   /// Selection bar action that fetches conditions for the checked dives (issue #4329)
   ///
   /// In en, this message translates to:

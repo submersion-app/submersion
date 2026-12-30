@@ -45623,6 +45623,49 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kijelölt merülések egyikéhez sincs újraelemezhető nyers adat.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Elsődleges forrás beállítása';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Válaszd ki a számítógépet, amelynek adatait ezek a merülések elsőként mutatják. A jegyzetek, az értékelés és a többi általad megadott érték változatlan marad.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Átállítandó: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Kihagyva, már elsődleges: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Kihagyva, nincs róla adat: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'A kijelölt merülések egyikéhez sincs másik számítógép, amelyre át lehetne állni.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Elsődleges forrás beállítva. Átállított merülések: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Nem átállítható merülések: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Elsődleges forrás visszaállítva';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Elsődleges forrás beállítva';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions =>
       'Körülmények lekérése';
 

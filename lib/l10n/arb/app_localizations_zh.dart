@@ -43098,6 +43098,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => '设置主要来源';
+
+  @override
+  String get diveLog_primarySource_body =>
+      '选择这些潜水优先显示哪台电脑的数据。您输入的备注、评分和其他值保持不变。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '将切换：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return '已跳过，已是主要来源：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return '已跳过，没有该电脑的数据：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '所选潜水都没有可切换的其他电脑。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return '已设置主要来源。已切换的潜水：$count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '无法切换的潜水：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => '已恢复主要来源';
+
+  @override
+  String get changeLog_label_setPrimarySource => '已设置主要来源';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => '获取环境条件';
 
   @override

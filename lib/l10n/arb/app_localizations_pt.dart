@@ -45855,6 +45855,49 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum dos mergulhos selecionados tem dados brutos armazenados para reanalisar.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Definir fonte principal';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Escolha o computador cujos dados estes mergulhos mostram primeiro. Notas, avaliação e outros valores que você inseriu permanecem como estão.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Serão alterados: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Ignorados, já é a principal: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Ignorados, sem dados dele: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Nenhum dos mergulhos selecionados tem outro computador para o qual mudar.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Fonte principal definida. Mergulhos alterados: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Mergulhos que não puderam ser alterados: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Fonte principal restaurada';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Fonte principal definida';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'Obter condições';
 
   @override

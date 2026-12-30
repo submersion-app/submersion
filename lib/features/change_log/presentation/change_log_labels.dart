@@ -85,6 +85,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.accountMigration => l.changeLog_label_accountMigration,
       ChangeLogLabels.tableEditor => l.changeLog_label_tableEditor,
       ChangeLogLabels.removeSource => l.changeLog_label_removeSource,
+      ChangeLogLabels.setPrimarySource => l.changeLog_label_setPrimarySource,
       ChangeLogLabels.removeDuplicateCylinders =>
         l.changeLog_label_removeDuplicateCylinders,
       ChangeLogLabels.updatePlannedDives =>

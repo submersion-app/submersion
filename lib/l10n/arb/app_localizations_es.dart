@@ -45903,6 +45903,49 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ninguna de las inmersiones seleccionadas tiene datos sin procesar almacenados para reanalizar.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Establecer fuente principal';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Elige el ordenador cuyos datos muestran primero estas inmersiones. Las notas, la valoración y otros valores que introdujiste no cambian.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Se cambiarán: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Omitidas, ya es la principal: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Omitidas, sin datos de él: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Ninguna de las inmersiones seleccionadas tiene otro ordenador al que cambiar.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Fuente principal establecida. Inmersiones cambiadas: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Inmersiones que no se pudieron cambiar: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Fuente principal restaurada';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Fuente principal establecida';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'Obtener condiciones';
 
   @override
