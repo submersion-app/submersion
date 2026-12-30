@@ -20227,6 +20227,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_rmv_timeNote => '日志中的时间和深度不包括水面时间。';
 
   @override
+  String get gasCalculators_rmv_airNote => '输入的数据按空气计算。如使用其他气体，请选择已记录的潜水。';
+
+  @override
   String get gasCalculators_rmv_notCounted => '未计入：缺少容积或压力，或压力没有下降。';
 
   @override
@@ -20236,6 +20239,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       '此次潜水使用了 Avelo Hydrotank。其压力无法反映耗气量，因此没有 RMV。';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      '此次潜水由水面供气。软管没有可反映耗气量的压力，因此没有 RMV。';
 
   @override
   String get gasCalculators_rmv_incomplete =>

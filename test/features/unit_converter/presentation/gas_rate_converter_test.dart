@@ -545,7 +545,7 @@ void main() {
     expect(find.textContaining('respiratory minute volume'), findsOneWidget);
   });
 
-  testWidgets('leads to the RMV calculator', (tester) async {
+  testWidgets('leads to the RMV calculator and back', (tester) async {
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -569,11 +569,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.enterText(_field('L/min'), '17');
     final link = find.text('Calculate RMV from a dive');
     await tester.ensureVisible(link);
     await tester.tap(link);
     await tester.pumpAndSettle();
-
     expect(find.text('rmv page'), findsOneWidget);
+
+    // Back is the converter with what was typed, not a list never opened.
+    expect(router.canPop(), isTrue);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(_text(tester, 'L/min'), '17');
   });
 }

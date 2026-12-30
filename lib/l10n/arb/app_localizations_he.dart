@@ -20834,6 +20834,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'הזמן והעומק מהיומן אינם כוללים זמן על פני המים.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'הנתונים שהוזנו מחושבים כאוויר. לגז אחר, בחרו צלילה רשומה.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'לא נספר: חסרים גודל או לחצים, או שהלחץ לא ירד.';
 
@@ -20844,6 +20848,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'בצלילה זו נעשה שימוש ב-Avelo Hydrotank. הלחץ שלו אינו מראה את הגז שנוצל, ולכן אין RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'הגז בצלילה זו סופק מהשטח. לצינור אין לחץ שמראה את הגז שנוצל, ולכן אין RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

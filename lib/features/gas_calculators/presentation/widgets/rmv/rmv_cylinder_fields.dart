@@ -158,7 +158,9 @@ class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
               unit: units.pressureSymbol,
               value: shown(
                 cylinder.workingPressureBar ??
-                    (cylinder.volumeLiters == null ? null : _assumedWorkingBar),
+                    (cylinder.volumeLiters == null || _ratingCleared
+                        ? null
+                        : _assumedWorkingBar),
               ),
               decimals: pressureDecimals,
               allowZero: false,

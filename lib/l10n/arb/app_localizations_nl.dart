@@ -21162,6 +21162,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Tijd en diepte uit het logboek laten de tijd aan de oppervlakte weg.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'Ingevulde waarden gelden voor lucht. Kies voor een ander gas een gelogde duik.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'Niet meegeteld: grootte of drukken ontbreken, of de druk is niet gedaald.';
 
@@ -21172,6 +21176,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'Bij deze duik is een Avelo Hydrotank gebruikt. De druk ervan toont het gebruikte gas niet, dus er is geen RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Deze duik werd vanaf het oppervlak gevoed. De slang heeft geen druk die het gebruikte gas toont, dus er is geen RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

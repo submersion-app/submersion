@@ -21210,6 +21210,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A naplóból vett idő és mélység nem tartalmazza a felszínen töltött időt.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'A megadott értékek levegőre vonatkoznak. Más gázhoz válasszon egy naplózott merülést.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'Nem számít bele: hiányzik a méret vagy egy nyomás, vagy a nyomás nem csökkent.';
 
@@ -21220,6 +21224,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'Ezen a merülésen Avelo Hydrotank volt. A nyomása nem mutatja a felhasznált gázt, ezért nincs RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Ezt a merülést a felszínről látták el gázzal. A tömlőnek nincs olyan nyomása, amely a felhasznált gázt mutatná, ezért nincs RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

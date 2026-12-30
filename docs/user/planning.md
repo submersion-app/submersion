@@ -480,7 +480,11 @@ in your settings the result is a few percent lower.
 - A chosen dive gives the same RMV as its detail page. Time at the surface is left
   out of its time and average depth, and every cylinder you breathed counts.
 - You can change any figure after choosing a dive.
-- Rebreather dives have no RMV, because you breathe from the loop.
+- Figures you enter yourself count as air. With the real gas model that matters:
+  for trimix or another gas, choose a logged dive, which brings its own mix.
+- Rebreather dives have no RMV, because you breathe from the loop. Neither do
+  dives fed from the surface or on an Avelo Hydrotank, where no pressure shows
+  the gas you used.
 
 **Plan gas use** takes the result to the Consumption calculator, rounded up to its
 next step. In the dive planner, **Calculate RMV** under the bottom RMV opens the

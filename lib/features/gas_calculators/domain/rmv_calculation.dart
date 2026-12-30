@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -25,12 +26,16 @@ class RmvCylinder extends Equatable {
   final double? ratedCuft;
 
   /// The gas in the cylinder: under the real gas model it decides how much a
-  /// bar is worth.
-  final GasMix gasMix;
+  /// bar is worth. Null for a typed cylinder, which counts as air.
+  final GasMix? gasMix;
 
-  /// Whether the logbook has it as a cylinder that gave no gas, so its gaps
-  /// are not missing figures. Any edit makes it one that has to be complete.
-  final bool idle;
+  /// The figures the logbook has for a cylinder that gave no gas; null for
+  /// every other cylinder. See [idle].
+  final RmvFigures? unusedFigures;
+
+  /// Whether it is a matched pair with the cylinder the SAC is given in bar of
+  /// (`isMatchedPair`), so their bars count alike while a size is unknown.
+  final bool pairsWithReference;
 
   const RmvCylinder({
     this.volumeLiters,
@@ -38,9 +43,30 @@ class RmvCylinder extends Equatable {
     this.startBar,
     this.endBar,
     this.ratedCuft,
-    this.gasMix = const GasMix(),
-    this.idle = false,
+    this.gasMix,
+    this.unusedFigures,
+    this.pairsWithReference = false,
   });
+
+  RmvFigures get _figures =>
+      (volumeLiters: volumeLiters, startBar: startBar, endBar: endBar);
+
+  /// Whether this is an unused cylinder as the logbook has it, so its gaps are
+  /// not missing figures. An edit makes it one that has to be complete, until
+  /// the logged figures are back.
+  bool get idle {
+    final unused = unusedFigures;
+    if (unused == null) return false;
+    final now = _figures;
+    return _sameFigure(now.volumeLiters, unused.volumeLiters) &&
+        _sameFigure(now.startBar, unused.startBar) &&
+        _sameFigure(now.endBar, unused.endBar);
+  }
+
+  /// A figure typed back differs by what its field rounds away: half of
+  /// 0.1 L, 0.1 bar or 1 psi.
+  static bool _sameFigure(double? a, double? b) =>
+      a == b || (a != null && b != null && (a - b).abs() < 0.051);
 
   /// The gas used from it in liters at 1 bar, by the rule a logged dive's
   /// cylinders follow. Null when it adds nothing.
@@ -48,7 +74,7 @@ class RmvCylinder extends Equatable {
     volume: volumeLiters,
     start: startBar,
     end: endBar,
-    gasMix: gasMix,
+    gasMix: gasMix ?? const GasMix(),
     model: model,
   );
 
@@ -68,6 +94,8 @@ class RmvCylinder extends Equatable {
     endBar: endBar,
     ratedCuft: ratedCuft,
     gasMix: gasMix,
+    unusedFigures: unusedFigures,
+    pairsWithReference: pairsWithReference,
   );
 
   RmvCylinder withPressures({required double? start, required double? end}) =>
@@ -78,6 +106,8 @@ class RmvCylinder extends Equatable {
         endBar: end,
         ratedCuft: ratedCuft,
         gasMix: gasMix,
+        unusedFigures: unusedFigures,
+        pairsWithReference: pairsWithReference,
       );
 
   @override
@@ -88,9 +118,13 @@ class RmvCylinder extends Equatable {
     endBar,
     ratedCuft,
     gasMix,
-    idle,
+    unusedFigures,
+    pairsWithReference,
   ];
 }
+
+/// What decides whether a cylinder gave gas, in liters and bar.
+typedef RmvFigures = ({double? volumeLiters, double? startBar, double? endBar});
 
 /// Why a logged dive has no RMV at all, whatever figures are filled in.
 enum RmvBlock {
@@ -100,6 +134,9 @@ enum RmvBlock {
   /// A cylinder's pressure is not the gas used, an Avelo Hydrotank (issue
   /// #4657).
   unmeasuredCylinder,
+
+  /// The gas came down a hose, which has no pressure to read (issue #5753).
+  surfaceSupply,
 }
 
 /// Everything an RMV is worked out from.
@@ -132,6 +169,10 @@ class RmvInputs extends Equatable {
   }) : assert(cylinders.isNotEmpty),
        cylinders = List.unmodifiable(cylinders);
 
+  /// Whether a cylinder was typed without its gas and so counts as air, which
+  /// the real gas model prices differently from trimix.
+  bool get countsAsAir => cylinders.any((c) => c.gasMix == null);
+
   /// The figures of [dive], as its detail page reads them: only the breathed
   /// cylinders, a missing size borrowed from the matched partner, and the
   /// time and depth of [Dive.rmvBasis], which leave surface time out.
@@ -139,7 +180,11 @@ class RmvInputs extends Equatable {
     if (dive.isRebreather) return RmvInputs(block: RmvBlock.rebreather);
     final breathing = dive.breathingTanks;
     if (breathesUnmeasuredTank(breathing)) {
-      return RmvInputs(block: RmvBlock.unmeasuredCylinder);
+      return RmvInputs(
+        block: breathing.any((t) => t.role == TankRole.hydrotank)
+            ? RmvBlock.unmeasuredCylinder
+            : RmvBlock.surfaceSupply,
+      );
     }
     final basis = dive.rmvBasis;
     final runtimeSeconds = dive.measuredRuntime?.inSeconds ?? 0;
@@ -166,7 +211,10 @@ class RmvInputs extends Equatable {
     return RmvInputs(
       cylinders: breathing.isEmpty
           ? const [RmvCylinder()]
-          : [for (final tank in breathing) _loggedCylinder(tank, breathing)],
+          : [
+              for (final tank in breathing)
+                _loggedCylinder(tank, breathing, reference),
+            ],
       referenceIndex: reference == null
           ? 0
           : breathing.indexWhere((t) => identical(t, reference)).clamp(0, 1000),
@@ -178,31 +226,37 @@ class RmvInputs extends Equatable {
     );
   }
 
-  static RmvCylinder _loggedCylinder(DiveTank tank, List<DiveTank> breathing) {
+  static RmvCylinder _loggedCylinder(
+    DiveTank tank,
+    List<DiveTank> breathing,
+    DiveTank? reference,
+  ) {
     bool fell(DiveTank t) =>
         t.startPressure != null &&
         t.endPressure != null &&
         t.startPressure! > t.endPressure!;
-    RmvCylinder cylinder({required bool idle}) => RmvCylinder(
+    final rating = tank.workingPressure;
+    RmvCylinder cylinder({RmvFigures? unusedFigures}) => RmvCylinder(
       volumeLiters: consumptionVolume(tank, breathing),
-      workingPressureBar: tank.workingPressure,
+      // Some imports store 0 for a rating the file did not have.
+      workingPressureBar: rating != null && rating > 0 ? rating : null,
       startBar: tank.startPressure,
       endBar: tank.endPressure,
       gasMix: tank.gasMix,
-      idle: idle,
+      unusedFigures: unusedFigures,
+      pairsWithReference: reference != null && isMatchedPair(tank, reference),
     );
-    final logged = cylinder(idle: false);
+    final logged = cylinder();
     // The detail page passes over a cylinder with gaps beside one that gave
     // gas. While no cylinder has every figure, one whose pressure fell has to
     // be completed: it gave gas that only lacks a size.
     final anotherGave = breathing.any(
       (t) => fell(t) && consumptionVolume(t, breathing) != null,
     );
-    return cylinder(
-      idle:
-          logged.isIncomplete &&
-          (anotherGave || (!fell(tank) && breathing.any(fell))),
-    );
+    final unused =
+        logged.isIncomplete &&
+        (anotherGave || (!fell(tank) && breathing.any(fell)));
+    return unused ? cylinder(unusedFigures: logged._figures) : logged;
   }
 
   RmvInputs withCylinder(int index, RmvCylinder cylinder) => _with(
@@ -328,21 +382,31 @@ RmvOutcome computeRmv(RmvInputs inputs, GasModel model) {
   );
 }
 
-/// The pressure drop of every cylinder in bar of the reference one, each
-/// converted by its size, as `referencePressureDrop` does for a dive.
+/// The pressure drop of every cylinder in bar of the reference one, as
+/// `referencePressureDrop` has it for a dive: the reference's own drop needs no
+/// size, and another cylinder is converted by the two sizes, or bar for bar in
+/// a matched pair. One that cannot be related to the reference adds nothing.
 double? _referenceDrop(RmvInputs inputs) {
   final reference = inputs.cylinders[inputs.referenceIndex];
-  final referenceVolume = reference.volumeLiters;
-  final start = reference.startBar;
-  final end = reference.endBar;
-  if (referenceVolume == null || start == null || end == null) return null;
+  if (reference.startBar == null || reference.endBar == null) return null;
   var total = 0.0;
-  for (final c in inputs.cylinders) {
-    final volume = c.volumeLiters;
+  for (final (i, c) in inputs.cylinders.indexed) {
     final from = c.startBar;
     final to = c.endBar;
-    if (volume == null || from == null || to == null || from <= to) continue;
-    total += (from - to) * volume / referenceVolume;
+    if (from == null || to == null || from <= to) continue;
+    final ratio = i == inputs.referenceIndex
+        ? 1.0
+        : _barsPerReferenceBar(c, reference);
+    if (ratio != null) total += (from - to) * ratio;
   }
   return total > 0 ? total : null;
+}
+
+double? _barsPerReferenceBar(RmvCylinder cylinder, RmvCylinder reference) {
+  final volume = cylinder.volumeLiters;
+  final referenceVolume = reference.volumeLiters;
+  if (volume != null && referenceVolume != null) {
+    return volume / referenceVolume;
+  }
+  return cylinder.pairsWithReference ? 1 : null;
 }

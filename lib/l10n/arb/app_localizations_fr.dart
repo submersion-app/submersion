@@ -21325,6 +21325,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le temps et la profondeur du carnet excluent le temps passé en surface.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'Les valeurs saisies sont calculées pour de l\'air. Pour un autre gaz, choisissez une plongée enregistrée.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'Non compté : taille ou pressions manquantes, ou pression qui n\'a pas baissé.';
 
@@ -21335,6 +21339,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'Cette plongée a utilisé un Avelo Hydrotank. Sa pression n\'indique pas le gaz utilisé, il n\'y a donc pas de RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Cette plongée était alimentée depuis la surface. Le tuyau n\'a pas de pression qui indique le gaz utilisé, il n\'y a donc pas de RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

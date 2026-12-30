@@ -21252,6 +21252,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeit und Tiefe aus dem Logbuch lassen die Zeit an der Oberfläche weg.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'Eingegebene Werte gelten für Luft. Wähle für ein anderes Gas einen geloggten Tauchgang.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'Nicht mitgezählt: Größe oder Drücke fehlen, oder der Druck ist nicht gesunken.';
 
@@ -21262,6 +21266,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'Bei diesem Tauchgang war ein Avelo Hydrotank dabei. Sein Druck zeigt den Gasverbrauch nicht, daher gibt es kein AMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Dieser Tauchgang wurde von der Oberfläche versorgt. Der Schlauch hat keinen Druck, der den Gasverbrauch zeigt, daher gibt es kein AMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

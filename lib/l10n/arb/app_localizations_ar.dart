@@ -21649,6 +21649,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الوقت والعمق من السجل لا يشملان الوقت على السطح.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'تُحسب القيم المُدخلة على أنها هواء. لغاز آخر، اختر غوصة مسجلة.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'غير محسوبة: الحجم أو الضغط ناقص، أو أن الضغط لم ينخفض.';
 
@@ -21659,6 +21663,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'استُخدم في هذه الغوصة Avelo Hydrotank. ضغطه لا يُظهر الغاز المستخدم، لذلك لا توجد قيمة RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'زُوِّدت هذه الغوصة بالغاز من السطح. ليس للخرطوم ضغط يُظهر الغاز المستخدم، لذلك لا توجد قيمة RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

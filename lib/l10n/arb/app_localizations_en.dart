@@ -20981,6 +20981,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Time and depth from the logbook leave out time at the surface.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'Entered figures count as air. For another gas, choose a logged dive.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'Not counted: size or pressures are missing, or the pressure did not fall.';
 
@@ -20991,6 +20995,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'This dive was fed from the surface. The hose has no pressure that shows the gas used, so there is no RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

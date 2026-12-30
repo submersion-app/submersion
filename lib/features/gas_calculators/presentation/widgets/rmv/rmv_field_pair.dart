@@ -14,24 +14,32 @@ class RmvFieldPair extends StatelessWidget {
   static const double _sideBySideWidth = 380;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final needed = MediaQuery.textScalerOf(context).scale(_sideBySideWidth);
-      if (constraints.maxWidth < needed) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) {
+    // Scaled by how much the label text grows, not as if 380 were a font
+    // size: Android 14 and later scale large text nonlinearly, and a size
+    // near 380 barely moves while the labels nearly double.
+    final labelSize =
+        Theme.of(context).textTheme.bodyLarge?.fontSize ?? kDefaultFontSize;
+    final growth =
+        MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < _sideBySideWidth * growth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.s12,
+            children: [first, second],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Spacing.s12,
-          children: [first, second],
+          children: [
+            Expanded(child: first),
+            Expanded(child: second),
+          ],
         );
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Spacing.s12,
-        children: [
-          Expanded(child: first),
-          Expanded(child: second),
-        ],
-      );
-    },
-  );
+      },
+    );
+  }
 }

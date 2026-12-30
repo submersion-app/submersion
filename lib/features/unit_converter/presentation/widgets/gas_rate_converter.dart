@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/icons/submersion_icons.dart';
+import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -442,7 +442,9 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
           child: TextButton.icon(
             icon: const Icon(Icons.calculate),
             label: Text(l10n.gasCalculators_rmv_openFromDive),
-            onPressed: () => context.go('$kGasCalculatorsRoutePrefix/rmv'),
+            // Over the converter, so Back returns to the typed rates.
+            onPressed: () =>
+                context.pushOrReturnTo('$kGasCalculatorsRoutePrefix/rmv'),
           ),
         ),
       ],

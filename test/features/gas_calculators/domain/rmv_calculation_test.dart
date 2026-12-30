@@ -115,6 +115,15 @@ void main() {
         _tank('a'),
         _tank('b', role: TankRole.bailout, start: null, end: null),
       ]),
+      'unsized back gas beside a sized stage': _dive([
+        _tank('a', volume: null),
+        _tank('b', role: TankRole.stage, volume: 7, end: 120),
+      ]),
+      'unsized sidemount pair beside a sized stage': _dive([
+        _tank('l', role: TankRole.sidemountLeft, volume: null),
+        _tank('r', role: TankRole.sidemountRight, volume: null, end: 90),
+        _tank('b', role: TankRole.stage, volume: 7, end: 120),
+      ]),
       'suit inflation left out': _dive([
         _tank('a'),
         _tank('s', role: TankRole.suitInflation, volume: 1),
@@ -168,6 +177,46 @@ void main() {
     );
   });
 
+  test('a surface-supplied dive is not called a Hydrotank dive', () {
+    final hose = _tank('h', role: TankRole.surfaceSupply, volume: null);
+    for (final tanks in [
+      [hose],
+      [_tank('a', role: TankRole.bailout), hose],
+    ]) {
+      final outcome = computeRmv(
+        RmvInputs.fromDive(_dive(tanks)),
+        GasModel.ideal,
+      );
+      expect((outcome as RmvBlocked).reason, RmvBlock.surfaceSupply);
+    }
+  });
+
+  test('typed figures count as air, a logged cylinder has its own mix', () {
+    const trimix = GasMix(o2: 18, he: 45);
+
+    expect(_entered().countsAsAir, isTrue);
+    expect(
+      RmvInputs.fromDive(_dive([_tank('a', gasMix: trimix)])).countsAsAir,
+      isFalse,
+    );
+    // A dive without a cylinder leaves it to be typed.
+    expect(RmvInputs.fromDive(_dive(const [])).countsAsAir, isTrue);
+
+    final typed = computeRmv(_entered(), GasModel.real) as RmvResult;
+    final air =
+        computeRmv(RmvInputs.fromDive(_dive([_tank('a')])), GasModel.real)
+            as RmvResult;
+    expect(typed.rmvLitersPerMin, closeTo(air.rmvLitersPerMin, 1e-9));
+  });
+
+  test('a rated pressure of 0 is read as not known', () {
+    final inputs = RmvInputs.fromDive(
+      _dive([_tank('a').copyWith(workingPressure: 0)]),
+    );
+
+    expect(inputs.cylinders.single.workingPressureBar, isNull);
+  });
+
   test('a dive with gaps keeps what it has and can be completed', () {
     final noDepth = RmvInputs.fromDive(_dive([_tank('a')], avgDepth: null));
     expect(noDepth.minutes, 45);
@@ -197,6 +246,34 @@ void main() {
         isA<RmvIncomplete>(),
       );
     }
+  });
+
+  test('an unused cylinder put back as logged is unused again', () {
+    final inputs = RmvInputs.fromDive(
+      _dive([
+        _tank('a'),
+        _tank('b', role: TankRole.bailout, start: null, end: null),
+      ]),
+    );
+    RmvOutcome withPony(RmvCylinder pony) =>
+        computeRmv(inputs.withCylinder(1, pony), GasModel.ideal);
+    final started = inputs.cylinders[1].withPressures(start: 2, end: null);
+    final resized = inputs.cylinders[1].withSize(
+      volumeLiters: 7,
+      workingPressureBar: null,
+    );
+
+    expect(withPony(started), isA<RmvIncomplete>());
+    expect(
+      withPony(started.withPressures(start: null, end: null)),
+      isA<RmvResult>(),
+    );
+    expect(withPony(resized), isA<RmvIncomplete>());
+    // Typed back, as a field rounded to 0.1 L gives it.
+    expect(
+      withPony(resized.withSize(volumeLiters: 11.96, workingPressureBar: null)),
+      isA<RmvResult>(),
+    );
   });
 
   test('cylinders that all lack a size have to be completed one by one', () {

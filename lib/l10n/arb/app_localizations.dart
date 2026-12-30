@@ -33475,6 +33475,12 @@ abstract class AppLocalizations {
   /// **'Time and depth from the logbook leave out time at the surface.'**
   String get gasCalculators_rmv_timeNote;
 
+  /// No description provided for @gasCalculators_rmv_airNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered figures count as air. For another gas, choose a logged dive.'**
+  String get gasCalculators_rmv_airNote;
+
   /// No description provided for @gasCalculators_rmv_notCounted.
   ///
   /// In en, this message translates to:
@@ -33492,6 +33498,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.'**
   String get gasCalculators_rmv_hydrotank;
+
+  /// No description provided for @gasCalculators_rmv_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive was fed from the surface. The hose has no pressure that shows the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_surfaceSupply;
 
   /// No description provided for @gasCalculators_rmv_incomplete.
   ///

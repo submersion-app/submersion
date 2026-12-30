@@ -26,6 +26,7 @@ class RmvResultCard extends ConsumerWidget {
         text: switch (reason) {
           RmvBlock.rebreather => l10n.gasCalculators_rmv_rebreather,
           RmvBlock.unmeasuredCylinder => l10n.gasCalculators_rmv_hydrotank,
+          RmvBlock.surfaceSupply => l10n.gasCalculators_rmv_surfaceSupply,
         },
       ),
       RmvIncomplete() => _Message(

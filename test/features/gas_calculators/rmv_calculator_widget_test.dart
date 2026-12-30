@@ -270,6 +270,66 @@ void main() {
     expect(find.byType(RmvNumberField), findsNothing);
   });
 
+  testWidgets('a surface-supplied dive names its supply', (tester) async {
+    final container = await _pump(tester);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(
+          _dive().copyWith(
+            tanks: const [DiveTank(id: 'h', role: TankRole.surfaceSupply)],
+          ),
+          label: '#7',
+        );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('fed from the surface'), findsOneWidget);
+    expect(find.textContaining('Hydrotank'), findsNothing);
+    expect(find.byType(RmvNumberField), findsNothing);
+  });
+
+  testWidgets('says that typed figures count as air under real gas', (
+    tester,
+  ) async {
+    final note = find.textContaining('count as air');
+    final container = await _pump(
+      tester,
+      settings: _metric.copyWith(gasModel: GasModel.real),
+    );
+    expect(note, findsOneWidget);
+
+    // A chosen dive brings its own mix.
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(_dive(), label: '#7');
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
+  });
+
+  testWidgets('leaves the gas out while the mix makes no difference', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.textContaining('count as air'), findsNothing);
+  });
+
+  testWidgets('an unused cylinder can be put back after a try', (tester) async {
+    final container = await _pump(tester, size: const Size(800, 2400));
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(_dive(cylinders: 3), label: '#7');
+    await tester.pumpAndSettle();
+    final ponyStart = _field('Start Pressure').at(2);
+
+    await tester.enterText(ponyStart, '2');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Still missing: Cylinder 3'), findsOneWidget);
+
+    await tester.enterText(ponyStart, '');
+    await tester.pumpAndSettle();
+    expect(find.text('32.0 L/min'), findsOneWidget);
+  });
+
   testWidgets('hands the RMV to Consumption, rounded up to a step', (
     tester,
   ) async {
@@ -357,6 +417,59 @@ void main() {
     await _enter(tester, {'Cylinder Size': '100'});
 
     expect(find.text('Still missing: Working pressure'), findsOneWidget);
+  });
+
+  testWidgets('a cleared working pressure stays empty when the pair stacks', (
+    tester,
+  ) async {
+    final container = await _pump(tester, settings: _imperial);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(_dive(), label: '#7');
+    await tester.pumpAndSettle();
+    await _enter(tester, {'Working pressure': ''});
+
+    tester.view.physicalSize = const Size(360, 1600);
+    await tester.pumpAndSettle();
+
+    expect(_text(tester, 'Working pressure'), '');
+  });
+
+  testWidgets('a cylinder logged with a rating of 0 can be resized', (
+    tester,
+  ) async {
+    final container = await _pump(tester, settings: _imperial);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(
+          _dive().copyWith(
+            tanks: const [
+              DiveTank(
+                id: 'a',
+                volume: 12.9,
+                workingPressure: 0,
+                startPressure: 200,
+                endPressure: 50,
+              ),
+            ],
+          ),
+          label: '#7',
+        );
+    await tester.pumpAndSettle();
+    expect(_text(tester, 'Cylinder Size'), '91.1');
+
+    await _enter(tester, {'Cylinder Size': '80'});
+
+    expect(tester.takeException(), isNull);
+    expect(
+      container
+          .read(rmvCalculatorProvider)
+          .inputs
+          .cylinders
+          .single
+          .volumeLiters,
+      closeTo(80 * 28.3168 / 200, 1e-6),
+    );
   });
 
   testWidgets('a cylinder chip keeps its capacity at another rating', (

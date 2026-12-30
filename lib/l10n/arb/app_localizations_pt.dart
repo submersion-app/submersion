@@ -21282,6 +21282,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O tempo e a profundidade do registo excluem o tempo à superfície.';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      'Os valores introduzidos contam como ar. Para outro gás, escolha um mergulho registado.';
+
+  @override
   String get gasCalculators_rmv_notCounted =>
       'Não contado: falta o tamanho ou uma pressão, ou a pressão não desceu.';
 
@@ -21292,6 +21296,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'Este mergulho usou um Avelo Hydrotank. A sua pressão não mostra o gás usado, por isso não há RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Este mergulho foi alimentado pela superfície. A mangueira não tem uma pressão que mostre o gás usado, por isso não há RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

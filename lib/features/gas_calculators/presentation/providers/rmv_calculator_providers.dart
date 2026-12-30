@@ -48,12 +48,44 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
     revision: state.revision,
   );
 
+  /// Counts what decides the dive: a choice or a reset. A dive still loading
+  /// for an older one comes too late.
+  int _choice = 0;
+
   /// Fills in the figures of [dive], shown to the diver as [label].
-  void useDive(Dive dive, {required String label}) =>
-      _replace(RmvInputs.fromDive(dive), diveLabel: label);
+  void useDive(Dive dive, {required String label}) {
+    final inputs = RmvInputs.fromDive(dive);
+    _choice++;
+    _replace(inputs, diveLabel: label);
+  }
+
+  /// [useDive] for a dive that [read] still has to load. It fills in nothing
+  /// once another dive was chosen, the fields were reset, or another diver
+  /// became active, which disposes this notifier. [onFailed] says that the
+  /// dive could not be loaded, unless it came too late for that as well.
+  Future<void> loadDive(
+    Future<Dive?> Function() read, {
+    required String label,
+    required void Function() onFailed,
+  }) async {
+    final choice = ++_choice;
+    bool tooLate() => !mounted || choice != _choice;
+    try {
+      final dive = await read();
+      if (tooLate()) return;
+      if (dive == null) return onFailed();
+      useDive(dive, label: label);
+    } catch (_) {
+      if (!tooLate()) onFailed();
+      rethrow;
+    }
+  }
 
   /// Back to empty fields.
-  void reset() => _replace(RmvInputs());
+  void reset() {
+    _choice++;
+    _replace(RmvInputs());
+  }
 
   void setMinutes(double? value) => _edit(state.inputs.withMinutes(value));
 

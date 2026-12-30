@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/rmv/rmv
 import 'package:submersion/features/gas_calculators/presentation/widgets/rmv/rmv_field_pair.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/rmv/rmv_number_field.dart';
 import 'package:submersion/features/media/presentation/widgets/dive_picker_sheet.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
@@ -27,7 +29,8 @@ class RmvInputCard extends ConsumerStatefulWidget {
 class _RmvInputCardState extends ConsumerState<RmvInputCard> {
   Future<void> _chooseDive() async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
+    // The list is this diver's, and so is the notifier it is loaded into.
+    final notifier = ref.read(rmvCalculatorProvider.notifier);
     final row = await showDivePickerRowSheet(
       context,
       title: l10n.gasCalculators_rmv_chooseDive,
@@ -37,24 +40,17 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
     if (row == null || !mounted) return;
     final date = ref.read(unitFormatterProvider).formatDate(row.dateTime);
     final name = divePickerRowLabel(row);
-    try {
-      final dive = await ref.read(diveRepositoryProvider).getDiveById(row.id);
-      if (!mounted) return;
-      if (dive == null) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.common_error_tryAgain)),
-        );
-        return;
-      }
-      ref
-          .read(rmvCalculatorProvider.notifier)
-          .useDive(dive, label: name.isEmpty ? date : '$name, $date');
-    } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.common_error_tryAgain)),
-      );
-      rethrow;
-    }
+    final repository = ref.read(diveRepositoryProvider);
+    await notifier.loadDive(
+      () => repository.getDiveById(row.id),
+      label: name.isEmpty ? date : '$name, $date',
+      onFailed: () {
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.common_error_tryAgain)));
+      },
+    );
   }
 
   @override
@@ -67,6 +63,9 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
     final notifier = ref.watch(rmvCalculatorProvider.notifier);
     final inputs = state.inputs;
     final depth = inputs.avgDepthMeters;
+    final noteStyle = textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     // The fields hold their own text, so new figures or new units mean new
     // fields.
     final fieldsKey = (
@@ -133,12 +132,11 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
                       ),
                     ),
                     if (inputs.surfaceTimeLeftOut)
-                      Text(
-                        l10n.gasCalculators_rmv_timeNote,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                      Text(l10n.gasCalculators_rmv_timeNote, style: noteStyle),
+                    // Ideal gas gives the same RMV whatever the mix.
+                    if (inputs.countsAsAir &&
+                        ref.watch(gasModelProvider) == GasModel.real)
+                      Text(l10n.gasCalculators_rmv_airNote, style: noteStyle),
                   ],
                 ),
               ),

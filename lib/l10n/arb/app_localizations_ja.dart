@@ -20504,6 +20504,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gasCalculators_rmv_timeNote => 'ログブックの時間と水深には、水面にいた時間は含まれません。';
 
   @override
+  String get gasCalculators_rmv_airNote =>
+      '入力した値は空気として計算します。ほかのガスの場合は、記録したダイブを選択してください。';
+
+  @override
   String get gasCalculators_rmv_notCounted => '計算対象外：容量か圧力が未入力、または圧力が下がっていません。';
 
   @override
@@ -20513,6 +20517,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get gasCalculators_rmv_hydrotank =>
       'このダイブではAvelo Hydrotankを使用しています。圧力が使用ガス量を示さないため、RMVはありません。';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'このダイブは水面からガスが供給されました。ホースには使用ガス量を示す圧力がないため、RMVはありません。';
 
   @override
   String get gasCalculators_rmv_incomplete =>
