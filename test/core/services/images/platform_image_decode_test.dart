@@ -233,6 +233,86 @@ void main() {
     expect(result.outcome, ImageEncodeOutcome.encoded);
   });
 
+  group('a photo built on TIFF', () {
+    /// Stands for a camera RAW: package:image reads one as the small
+    /// picture it opens with, here 8 x 6 and grey.
+    Uint8List raw() {
+      final preview = img.Image(width: 8, height: 6);
+      img.fill(preview, color: img.ColorRgb8(128, 128, 128));
+      return Uint8List.fromList(img.encodeTiff(preview));
+    }
+
+    ImageEncodeRequest request(Uint8List bytes, {Rect? crop}) =>
+        ImageEncodeRequest.fromBytes(
+          bytes: bytes,
+          spec: ImageEncodeSpec.avatar,
+          cropRect: crop,
+        );
+
+    // The right half of a 4000 x 3000 photo, which is all blue.
+    const crop = Rect.fromLTWH(2000, 1000, 2000, 2000);
+
+    test('is cropped from the photo the platform codec shows, never from '
+        'its small preview', () async {
+      final result = await encodeStoredImage(
+        request(raw(), crop: crop),
+        platformDecode: (bytes, maxSourcePixels, {fit}) async {
+          final scale = decodeFitScale(fit!.edge, fit.crop!);
+          return _halves((4000 * scale).round(), (3000 * scale).round());
+        },
+      );
+
+      expect(result.outcome, ImageEncodeOutcome.encoded);
+      final stored = img.decodeJpg(result.bytes!)!;
+      expect((stored.width, stored.height), (512, 512));
+      final centre = stored.getPixel(256, 256);
+      expect(centre.b, greaterThan(200));
+      expect(centre.r, lessThan(60));
+    });
+
+    test('is not cropped from the preview when the platform codec '
+        'fails', () async {
+      final result = await encodeStoredImage(
+        request(raw(), crop: crop),
+        platformDecode: (bytes, maxSourcePixels, {fit}) async =>
+            throw Exception('out of memory'),
+      );
+
+      expect(result.outcome, ImageEncodeOutcome.undecodable);
+    });
+
+    test('is read by package:image, whole, where the platform has no codec '
+        'for it', () async {
+      final result = await encodeStoredImage(
+        request(raw()),
+        platformDecode: (bytes, maxSourcePixels, {fit}) async =>
+            throw Exception('no TIFF decoder on this platform'),
+      );
+
+      expect(result.outcome, ImageEncodeOutcome.encoded);
+      final stored = img.decodeJpg(result.bytes!)!;
+      expect((stored.width, stored.height), (6, 6));
+    });
+
+    for (final (camera, head) in [
+      ('Olympus', 'IIRO'),
+      ('Panasonic', 'IIU\x00'),
+      ('Nikon', 'MM\x00*'),
+      ('Fujifilm', 'FUJIFILMCCD-RAW '),
+    ]) {
+      test('or a RAW of its own kind ($camera) goes to the platform codec '
+          'too', () async {
+        final result = await encodeStoredImage(
+          request(Uint8List.fromList([...head.codeUnits, 0, 0, 0, 0])),
+          platformDecode: (bytes, maxSourcePixels, {fit}) async =>
+              _pixels(600, 512),
+        );
+
+        expect(result.outcome, ImageEncodeOutcome.encoded);
+      });
+    }
+  });
+
   test('decoded pixels honour a crop chosen in the upright preview', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(

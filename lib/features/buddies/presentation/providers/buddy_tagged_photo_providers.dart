@@ -11,6 +11,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -20,6 +21,11 @@ const _log = LoggerService('BuddyTaggedPhoto');
 /// A photo to make a profile photo from, and the part of it to open the crop
 /// on: normalised 0 to 1 against the photo as it is seen, null for its middle.
 typedef TaggedPhoto = ({Uint8List bytes, Rect? startFrame});
+
+/// What reading a tagged photo gave: the photo, or null when it cannot be had
+/// on this device. [stillLoading] when that is only for now: its download
+/// goes on, and reading it again joins it.
+typedef TaggedPhotoRead = ({TaggedPhoto? photo, bool stillLoading});
 
 /// The photos a buddy is tagged in, newest first: what their profile photo
 /// can be chosen from (issue #6282). Videos are left out.
@@ -36,21 +42,24 @@ final buddyTaggedPhotosProvider = Provider.autoDispose
     );
 
 /// Reads one of [buddyTaggedPhotosProvider]'s photos in full, with the box
-/// the buddy is tagged by; null when it cannot be had on this device.
+/// the buddy is tagged by.
 ///
 /// A function rather than a future of its own: a download outlasts an
 /// auto-disposed provider that nothing listens to.
 final buddyTaggedPhotoReaderProvider =
-    Provider<Future<TaggedPhoto?> Function(String buddyId, MediaItem item)>(
+    Provider<Future<TaggedPhotoRead> Function(String buddyId, MediaItem item)>(
       (ref) => (buddyId, item) async {
         try {
-          final bytes =
-              (await readMediaBytes(ref, item)).bytes ??
-              await _askedAgain(ref, item);
-          if (bytes == null) return null;
+          var bytes = (await readMediaBytes(ref, item)).bytes;
+          var stillLoading = false;
+          if (bytes == null) {
+            (:bytes, :stillLoading) = await _askedAgain(ref, item);
+          }
+          if (bytes == null) return (photo: null, stillLoading: stillLoading);
+          final startFrame = await _boxOf(ref, buddyId, item.id);
           return (
-            bytes: bytes,
-            startFrame: await _boxOf(ref, buddyId, item.id),
+            photo: (bytes: bytes, startFrame: startFrame),
+            stillLoading: false,
           );
         } on Object catch (e, st) {
           _log.warning(
@@ -58,7 +67,7 @@ final buddyTaggedPhotoReaderProvider =
             error: e,
             stackTrace: st,
           );
-          return null;
+          return (photo: null, stillLoading: false);
         }
       },
     );
@@ -68,7 +77,13 @@ final buddyTaggedPhotoReaderProvider =
 /// asking again joins; or another device's, in the media store before its
 /// upload stamps have synced. Found the way the photo's tile finds it, so
 /// what the grid shows can be picked.
-Future<Uint8List?> _askedAgain(Ref ref, MediaItem item) async {
+///
+/// A web photo comes from the image cache its tile is drawn from when that
+/// holds it: it shows without a connection, so it can be picked without one.
+Future<({Uint8List? bytes, bool stillLoading})> _askedAgain(
+  Ref ref,
+  MediaItem item,
+) async {
   final found = await MediaTileResolver(
     registry: ref.read(mediaSourceResolverRegistryProvider),
     remote: () async =>
@@ -77,15 +92,20 @@ Future<Uint8List?> _askedAgain(Ref ref, MediaItem item) async {
     kept: ref.read(keptCopiesLookupProvider).find,
     // Unused at full size.
   ).resolve(item, thumbnail: false, thumbnailTarget: Size.zero);
-  return switch (found.data) {
-    NetworkData(:final url) => await fetchInventoryPhoto(
-      ref.read(networkUrlResolverProvider),
-      url,
-    ),
+  final data = found.data;
+  final bytes = switch (data) {
+    NetworkData(:final url) =>
+      await ref.read(cachedNetworkImageBytesProvider)(url) ??
+          await fetchInventoryPhoto(ref.read(networkUrlResolverProvider), url),
     BytesData(:final bytes) => bytes,
     FileData(:final file) => await file.readAsBytes(),
     UnavailableData() => null,
   };
+  return (
+    bytes: bytes,
+    stillLoading:
+        data is UnavailableData && data.kind == UnavailableKind.stillFetching,
+  );
 }
 
 /// The box [buddyId] is tagged by in [mediaId]. Null when there is none, or

@@ -49,6 +49,22 @@ bool isIsoMediaImage(Uint8List bytes) {
   return true;
 }
 
+/// Whether [bytes] are a TIFF or a camera RAW: one built on TIFF, known by
+/// its byte-order mark (DNG, NEF, CR2, ARW, ORF, RW2), or Fujifilm's own
+/// RAF. package:image reads such a RAW as the small preview it opens with, or
+/// not at all, where the platforms that show it read the photo itself.
+bool isTiffOrRawImage(Uint8List bytes) {
+  bool startsWith(String mark) {
+    if (bytes.length < mark.length) return false;
+    for (var i = 0; i < mark.length; i++) {
+      if (bytes[i] != mark.codeUnitAt(i)) return false;
+    }
+    return true;
+  }
+
+  return startsWith('II') || startsWith('MM') || startsWith('FUJIFILM');
+}
+
 /// The production [PlatformImageDecoder]: the engine's image codecs, which
 /// hand formats package:image cannot read (HEIC on Android 9+ and Apple
 /// platforms) to the platform's own decoder (issue #5790).

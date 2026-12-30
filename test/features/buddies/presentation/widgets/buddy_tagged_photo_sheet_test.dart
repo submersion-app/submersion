@@ -47,9 +47,10 @@ MediaItem _photo(String id, {ColorAdjustment? adjustment}) => MediaItem(
 void main() {
   const unavailable =
       'This photo is not available on this device. Try another one.';
+  const stillLoading = 'Still loading. Tap to retry.';
 
   /// What each photo's read is waiting for, by media id.
-  late Map<String, Completer<TaggedPhoto?>> reads;
+  late Map<String, Completer<TaggedPhotoRead>> reads;
   late List<TaggedPhoto?> results;
 
   setUp(() {
@@ -64,6 +65,10 @@ void main() {
   );
   TaggedPhoto photo(int byte) =>
       (bytes: Uint8List.fromList([byte]), startFrame: null);
+
+  /// Ends the read of [id] with [photo], or without one.
+  void finish(String id, TaggedPhoto? photo, {bool stillLoading = false}) =>
+      reads[id]!.complete((photo: photo, stillLoading: stillLoading));
 
   Future<void> open(
     WidgetTester tester,
@@ -138,7 +143,7 @@ void main() {
 
     const frame = Rect.fromLTWH(0.1, 0.2, 0.3, 0.4);
     final read = (bytes: Uint8List.fromList([1]), startFrame: frame);
-    reads['p1']!.complete(read);
+    finish('p1', read);
     await tester.pumpAndSettle();
 
     expect(find.text('Photos of Sam'), findsNothing);
@@ -152,7 +157,7 @@ void main() {
 
       await tester.tap(tile('p1'));
       await tester.pump();
-      reads['p1']!.complete(null);
+      finish('p1', null);
       await tester.pump();
       expect(find.text(unavailable), findsOneWidget);
       expect(spinnerOn('p1'), findsNothing);
@@ -161,12 +166,74 @@ void main() {
       await tester.pump();
       expect(find.text(unavailable), findsNothing);
       final second = photo(2);
-      reads['p2']!.complete(second);
+      finish('p2', second);
       await tester.pumpAndSettle();
 
       expect(results, [second]);
     },
   );
+
+  testWidgets('a photo still on its way says so, and can be tapped again', (
+    tester,
+  ) async {
+    await open(tester, [_photo('p1'), _photo('p2')]);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    finish('p1', null, stillLoading: true);
+    await tester.pump();
+    expect(find.text(stillLoading), findsOneWidget);
+    expect(find.text(unavailable), findsNothing);
+    expect(spinnerOn('p1'), findsNothing);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    expect(find.text(stillLoading), findsNothing);
+    final arrived = photo(1);
+    finish('p1', arrived);
+    await tester.pumpAndSettle();
+
+    expect(results, [arrived]);
+  });
+
+  for (final (what, size) in [
+    ('small phone', const Size(375, 667)),
+    ('small phone on its side', const Size(667, 375)),
+  ]) {
+    testWidgets('at the largest text on a $what, a photo that cannot be read '
+        'says so and leaves the grid in reach', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, [for (var i = 0; i < 20; i++) _photo('p$i')]);
+
+      await tester.tap(tile('p0'));
+      await tester.pump();
+      finish('p0', null);
+      // The message is brought into view in the frame after it is laid out.
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final message = tester.getTopLeft(find.text(unavailable));
+      expect(
+        tester
+            .hitTestOnBinding(message + const Offset(20, 20))
+            .path
+            .any(
+              (entry) =>
+                  entry.target == tester.renderObject(find.text(unavailable)),
+            ),
+        isTrue,
+        reason: 'the message starts in view',
+      );
+      await tester.tap(tile('p1'));
+      await tester.pump();
+      expect(reads.keys, contains('p1'));
+    });
+  }
 
   testWidgets('the last of two taps wins', (tester) async {
     await open(tester, [_photo('p1'), _photo('p2')]);
@@ -177,11 +244,11 @@ void main() {
     await tester.pump();
     expect(spinnerOn('p1'), findsNothing);
 
-    reads['p1']!.complete(photo(1));
+    finish('p1', photo(1));
     await tester.pump();
     expect(find.text('Photos of Sam'), findsOneWidget);
     final second = photo(2);
-    reads['p2']!.complete(second);
+    finish('p2', second);
     await tester.pumpAndSettle();
 
     expect(results, [second]);
@@ -196,7 +263,7 @@ void main() {
     // Not settled: the tile's progress indicator never stops turning.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    reads['p1']!.complete(photo(1));
+    finish('p1', photo(1));
     await tester.pumpAndSettle();
 
     expect(results, [null]);
@@ -214,7 +281,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(tile('p1'), findsOneWidget, reason: 'still on its way out');
-    reads['p1']!.complete(photo(1));
+    finish('p1', photo(1));
     await tester.pumpAndSettle();
 
     expect(results, [null]);
@@ -236,7 +303,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    reads['p1']!.complete(photo(1));
+    finish('p1', photo(1));
     await tester.pump();
     expect(find.text('cover'), findsOneWidget);
     expect(spinnerOn('p1'), findsNothing);
@@ -247,7 +314,7 @@ void main() {
     await tester.tap(tile('p1'));
     await tester.pump();
     final second = photo(2);
-    reads['p1']!.complete(second);
+    finish('p1', second);
     await tester.pumpAndSettle();
 
     expect(results, [second]);
@@ -287,7 +354,7 @@ void main() {
 
     await tester.tap(tile('p1'));
     await tester.pump();
-    reads['p1']!.complete((bytes: blue, startFrame: frame));
+    finish('p1', (bytes: blue, startFrame: frame));
     for (var i = 0; i < 100 && results.isEmpty; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -313,7 +380,7 @@ void main() {
     await tester.tap(tile('p1'));
     await tester.pump();
     final original = photo(1);
-    reads['p1']!.complete(original);
+    finish('p1', original);
     await tester.pumpAndSettle();
 
     expect(results, [original]);

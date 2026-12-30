@@ -19,6 +19,11 @@ const double _tileExtent = 120;
 /// The part of the window's height the sheet may take.
 const double _maxHeightFraction = 0.7;
 
+/// The part of the sheet the title and message may take before they scroll:
+/// at the largest text sizes they are taller than a small phone's sheet, and
+/// the grid under them has to stay in reach.
+const double _maxHeadingFraction = 0.5;
+
 /// How much of the photo under the progress indicator is hidden.
 const double _loadingScrimAlpha = 0.54;
 
@@ -58,18 +63,24 @@ class BuddyTaggedPhotoSheet extends ConsumerStatefulWidget {
 class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
   /// The photo being read: the last one tapped.
   String? _readingId;
-  bool _unavailable = false;
+
+  /// The last read, when it came without a photo: what the message is about.
+  TaggedPhotoRead? _missed;
+
+  /// On the message, to bring it into view.
+  final _messageKey = GlobalKey();
 
   Future<void> _pick(MediaItem item) async {
     if (_readingId == item.id) return;
     setState(() {
       _readingId = item.id;
-      _unavailable = false;
+      _missed = null;
     });
-    var photo = await ref.read(buddyTaggedPhotoReaderProvider)(
+    final read = await ref.read(buddyTaggedPhotoReaderProvider)(
       widget.buddyId,
       item,
     );
+    var photo = read.photo;
     if (photo != null && _awaits(item)) photo = await _asShown(item, photo);
     if (!mounted || !_awaits(item)) return;
     // A pop takes the route on top, so under a dialog the photo is let go,
@@ -80,8 +91,14 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
     }
     setState(() {
       _readingId = null;
-      _unavailable = photo == null;
+      _missed = photo == null ? read : null;
     });
+    if (photo == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final message = _messageKey.currentContext;
+        if (message != null) Scrollable.ensureVisible(message);
+      });
+    }
   }
 
   /// Whether [item] is still what the sheet waits for: no other was tapped
@@ -116,11 +133,10 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
     final photos =
         ref.watch(buddyTaggedPhotosProvider(widget.buddyId)).value ??
         const <MediaItem>[];
+    final maxHeight = MediaQuery.sizeOf(context).height * _maxHeightFraction;
     return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * _maxHeightFraction,
-        ),
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             Spacing.s16,
@@ -132,22 +148,39 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.buddies_taggedPhotos_title(widget.name),
-                style: theme.textTheme.titleMedium,
-              ),
-              if (_unavailable) ...[
-                const SizedBox(height: Spacing.s8),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    l10n.buddies_taggedPhotos_unavailable,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: maxHeight * _maxHeadingFraction,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.buddies_taggedPhotos_title(widget.name),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (_missed case final missed?) ...[
+                        const SizedBox(height: Spacing.s8),
+                        Semantics(
+                          key: _messageKey,
+                          liveRegion: true,
+                          child: Text(
+                            missed.stillLoading
+                                ? l10n.media_unavailablePlaceholder_stillFetching
+                                : l10n.buddies_taggedPhotos_unavailable,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: missed.stillLoading
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : theme.colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
+              ),
               const SizedBox(height: Spacing.s12),
               Flexible(
                 child: GridView.builder(

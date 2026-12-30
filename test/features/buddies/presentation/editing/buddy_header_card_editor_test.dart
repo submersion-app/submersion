@@ -60,7 +60,9 @@ Future<EditSession<Buddy>> _pumpEditor(
       overrides: [
         ...overrides,
         mediaForBuddyProvider(buddy.id).overrideWith((ref) async => tagged),
-        buddyTaggedPhotoReaderProvider.overrideWithValue((_, _) async => read),
+        buddyTaggedPhotoReaderProvider.overrideWithValue(
+          (_, _) async => (photo: read, stillLoading: false),
+        ),
         mediaSourceResolverRegistryProvider.overrideWithValue(
           MediaSourceResolverRegistry({
             MediaSourceType.localFile: FakeLocalFileResolver(),

@@ -21,6 +21,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -87,8 +88,14 @@ MediaItem _item(String id, {MediaType type = MediaType.photo}) => MediaItem(
 
 void main() {
   final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+
+  /// A photo that cannot be had here.
+  const gone = (photo: null, stillLoading: false);
   late FakeLocalFileResolver resolver;
   late List<Uri> downloads;
+
+  /// What the app's image cache holds, by address.
+  late Map<Uri, Uint8List> cached;
 
   Future<ProviderContainer> container([
     List<dynamic> overrides = const [],
@@ -105,6 +112,9 @@ void main() {
           MediaSourceResolverRegistry({MediaSourceType.localFile: resolver}),
         ),
         mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        cachedNetworkImageBytesProvider.overrideWithValue(
+          (url) async => cached[url],
+        ),
         networkUrlResolverProvider.overrideWithValue(
           NetworkUrlResolver(
             client: MockClient((request) async {
@@ -124,6 +134,7 @@ void main() {
   setUp(() async {
     resolver = FakeLocalFileResolver();
     downloads = [];
+    cached = {};
     await setUpTestDatabase();
     await insertTestDiver('A');
     await insertTestDive(id: 'd1', at: DateTime(2024, 1, 10), diverId: 'A');
@@ -166,10 +177,9 @@ void main() {
     );
     final c = await container();
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
-      'alex',
-      _item('p1'),
-    );
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1'));
 
     expect(photo!.bytes, jpeg);
     expect(photo.startFrame, const Rect.fromLTWH(0.5, 0.4, 0.2, 0.3));
@@ -180,10 +190,9 @@ void main() {
     await MediaPeopleRepository().addTag(mediaId: 'p1', buddyId: 'alex');
     final c = await container();
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
-      'alex',
-      _item('p1'),
-    );
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1'));
 
     expect(photo!.bytes, jpeg);
     expect(photo.startFrame, isNull);
@@ -194,22 +203,21 @@ void main() {
     resolver.data = NetworkData(url: url);
     final c = await container();
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
-      'alex',
-      _item('p1'),
-    );
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1'));
 
     expect(photo!.bytes, jpeg);
     expect(downloads, [url]);
   });
 
-  test('a photo that is not here gives null, and nothing is fetched', () async {
+  test('a photo that is not here is gone, and nothing is fetched', () async {
     resolver.data = const UnavailableData(kind: UnavailableKind.notFound);
     final c = await container();
 
     expect(
       await c.read(buddyTaggedPhotoReaderProvider)('alex', _item('p1')),
-      isNull,
+      gone,
     );
     expect(downloads, isEmpty);
   });
@@ -218,12 +226,59 @@ void main() {
     resolver = _SlowResolver(BytesData(bytes: jpeg));
     final c = await container();
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1'));
+
+    expect(photo?.bytes, jpeg);
+  });
+
+  test('a photo still downloading after both waits says so', () async {
+    resolver.data = const UnavailableData(kind: UnavailableKind.stillFetching);
+    final c = await container();
+
+    expect(await c.read(buddyTaggedPhotoReaderProvider)('alex', _item('p1')), (
+      photo: null,
+      stillLoading: true,
+    ));
+  });
+
+  test('so does one still on its way from the media store', () async {
+    resolver.data = const UnavailableData(
+      kind: UnavailableKind.fromOtherDevice,
+    );
+    final c = await container([
+      mediaStoreProbeResolverProvider.overrideWith(
+        (ref) async => _UnstampedStore(
+          const UnavailableData(kind: UnavailableKind.stillFetching),
+        ),
+      ),
+    ]);
+
+    expect(
+      await c.read(buddyTaggedPhotoReaderProvider)(
+        'alex',
+        _item('p1').copyWith(contentHash: 'abc'),
+      ),
+      (photo: null, stillLoading: true),
+    );
+  });
+
+  test('a photo linked by web address comes from the copy its tile is drawn '
+      'from, with no download', () async {
+    final url = Uri.parse('https://example.com/sam.jpg');
+    resolver.data = NetworkData(url: url);
+    final held = Uint8List.fromList([...jpeg, 4]);
+    cached[url] = held;
+    final c = await container();
+
+    final read = await c.read(buddyTaggedPhotoReaderProvider)(
       'alex',
       _item('p1'),
     );
 
-    expect(photo?.bytes, jpeg);
+    expect(read.photo?.bytes, held);
+    expect(downloads, isEmpty);
   });
 
   test('a photo whose tags cannot be read comes without a frame', () async {
@@ -232,10 +287,9 @@ void main() {
       mediaPeopleRepositoryProvider.overrideWithValue(_BrokenPeople()),
     ]);
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
-      'alex',
-      _item('p1'),
-    );
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1'));
 
     expect(photo?.bytes, jpeg);
     expect(photo?.startFrame, isNull);
@@ -252,10 +306,9 @@ void main() {
       ),
     ]);
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
-      'alex',
-      _item('p1').copyWith(contentHash: 'abc'),
-    );
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1').copyWith(contentHash: 'abc'));
 
     expect(photo?.bytes, jpeg);
   });
@@ -268,15 +321,14 @@ void main() {
     resolver = _SlowResolver(FileData(file: file));
     final c = await container();
 
-    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
-      'alex',
-      _item('p1'),
-    );
+    final (:photo, stillLoading: _) = await c.read(
+      buddyTaggedPhotoReaderProvider,
+    )('alex', _item('p1'));
 
     expect(photo?.bytes, jpeg);
   });
 
-  test('an uploaded photo gives null where no media store is set up', () async {
+  test('an uploaded photo is gone where no media store is set up', () async {
     final c = await container();
 
     expect(
@@ -286,11 +338,11 @@ void main() {
           'p1',
         ).copyWith(contentHash: 'abc', remoteUploadedAt: DateTime(2026)),
       ),
-      isNull,
+      gone,
     );
   });
 
-  test('a photo from a source this build cannot read gives null', () async {
+  test('a photo from a source this build cannot read is gone', () async {
     final c = await container();
 
     expect(
@@ -298,7 +350,7 @@ void main() {
         'alex',
         _item('p1').copyWith(sourceType: MediaSourceType.platformGallery),
       ),
-      isNull,
+      gone,
     );
   });
 }
