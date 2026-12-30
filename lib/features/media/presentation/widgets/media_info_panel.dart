@@ -597,6 +597,7 @@ class _CheckNowButtonState extends ConsumerState<_CheckNowButton> {
       final message = switch (result) {
         VerifyResult.available => l10n.media_info_checkFound,
         VerifyResult.notFound => l10n.media_info_checkMissing,
+        VerifyResult.keptAsThumbnail => l10n.media_info_checkThumbnailKept,
         // Said as such, so the diver knows the photo is fine and the
         // password is what to fix (a shared album, a host's sign-in).
         VerifyResult.unauthenticated => l10n.media_info_checkNeedsPassword,

@@ -14,6 +14,7 @@ import 'package:submersion/features/media/data/services/photo_picker_service.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
@@ -21,6 +22,8 @@ import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/media_cache_settings.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 
 import '../../../../helpers/global_test_defaults.dart';
@@ -369,6 +372,44 @@ void main() {
       expect(repository.verdicts, viewOnly ? isEmpty : [true]);
     });
   }
+
+  // Issue #5815: Google Photos freeing up space must not mark a library
+  // missing, and only while the switch says a thumbnail is all to keep.
+  test('a freed photo is excused by the switch, asked at each miss', () async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final container = ProviderContainer(
+      overrides: [
+        deviceCapabilitiesProvider.overrideWithValue(
+          DeviceCapabilities.web.copyWith(devicePhotoLibrary: true),
+        ),
+        photoPickerServiceProvider.overrideWithValue(
+          _StubPicker(supportsGalleryBrowsing: true),
+        ),
+        photoLibraryKindProvider.overrideWithValue(PhotoLibraryKind.android),
+        assetResolutionServiceProvider.overrideWithValue(_GoneResolution()),
+      ],
+    );
+    addTearDown(container.dispose);
+    final resolver = container.read(platformGalleryResolverProvider);
+    final freed = MediaItem(
+      id: 'g1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.platformGallery,
+      platformAssetId: 'A',
+      originDeviceId: await SyncRepository().getDeviceId(),
+      remoteThumbUploadedAt: DateTime(2026),
+      takenAt: DateTime(2026),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    expect(await resolver.verify(freed), VerifyResult.notFound);
+    await container
+        .read(libraryThumbnailsPolicyProvider)
+        .set(PhotoLibraryKind.android, true);
+    expect(await resolver.verify(freed), VerifyResult.keptAsThumbnail);
+  });
 
   group('platformGalleryResolverProvider photo library wiring', () {
     for (final (deviceLibrary, browses) in [
