@@ -1,8 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
+
+import '../../../../helpers/test_database.dart';
+
+class _FakeLog extends LogFileService {
+  _FakeLog() : super(logDirectory: '');
+
+  @override
+  Future<List<String>> readLines() async => [
+    '[2026-12-30T09:14:02.118] [APP] [WARN] No reply for Zelda',
+  ];
+}
 
 /// The wiring every other test replaces with fakes.
 void main() {
@@ -38,5 +52,37 @@ void main() {
         predicate((e) => '$e'.contains('The report relay has no address')),
       ),
     );
+  });
+
+  group('the debug log', () {
+    ProviderContainer withLog() {
+      final container = ProviderContainer(
+        overrides: [logFileServiceProvider.overrideWithValue(_FakeLog())],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('is masked with the names in the logbook', () async {
+      final db = await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      await db.customStatement(
+        'INSERT INTO divers (id, name, created_at, updated_at) '
+        "VALUES ('d', 'Zelda', 0, 0)",
+      );
+      final log = await withLog().read(debugLogSnapshotProvider.future);
+      expect(log.text, startsWith('=== Submersion debug log ===\n'));
+      expect(log.text, endsWith('No reply for [diver 1]'));
+    });
+
+    test('is not offered while the logbook cannot be read', () async {
+      DatabaseService.instance.resetForTesting();
+      final container = withLog();
+      await expectLater(
+        container.read(debugLogSnapshotProvider.future),
+        throwsA(anything),
+      );
+      expect(container.read(debugLogSnapshotProvider), isA<AsyncError<void>>());
+    });
   });
 }

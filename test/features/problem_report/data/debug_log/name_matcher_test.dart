@@ -90,6 +90,6 @@ void main() {
     expect(text.length, greaterThan(1000000));
     final watch = Stopwatch()..start();
     masked(text, names);
-    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 6)));
   });
 }

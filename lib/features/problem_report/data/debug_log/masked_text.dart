@@ -14,18 +14,21 @@ class MaskedText {
   List<TextPiece> _pieces;
 
   /// Replaces what [pattern] finds in the open parts. [replace] returns null
-  /// to leave a match open to later rules.
-  void replaceAll(RegExp pattern, String? Function(Match match) replace) =>
-      replaceFound(
-        (text) => [
-          for (final match in pattern.allMatches(text))
-            if (replace(match) case final label?)
-              (start: match.start, end: match.end, label: label),
-        ],
-      );
-
-  /// Protects what [pattern] finds from the rules after this.
-  void keep(RegExp pattern) => replaceAll(pattern, (match) => match[0]);
+  /// to leave a match open to later rules, or the match itself to protect it
+  /// from them. A part without any of the [hints] is not searched.
+  void replaceAll(
+    RegExp pattern,
+    String? Function(Match match) replace, {
+    List<String> hints = const [''],
+  }) => replaceFound(
+    (text) => hints.any(text.contains)
+        ? [
+            for (final match in pattern.allMatches(text))
+              if (replace(match) case final label?)
+                (start: match.start, end: match.end, label: label),
+          ]
+        : const [],
+  );
 
   /// Replaces the parts of each open piece that [find] returns, which have to
   /// be in order and must not overlap.

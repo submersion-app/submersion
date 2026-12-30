@@ -7,30 +7,41 @@ import 'package:submersion/features/problem_report/data/debug_log/masked_text.da
 /// start anywhere in a run of characters therefore begins with a lookbehind
 /// that lets it start only once per run, or has a limited length.
 void applyFormRules(MaskedText text) {
-  text
-    ..replaceAll(_email, (_) => '[email]')
-    ..replaceAll(_namedCoordinate, (match) => '${match[1]}[position]')
-    ..replaceAll(_coordinatePair, (_) => '[position]')
-    ..replaceAll(_coordinateDegrees, (_) => '[position]')
-    ..replaceAll(_hardwareAddress, (_) => '[address]')
-    ..replaceAll(_url, _maskUrl)
-    ..keep(_redacted)
-    ..replaceAll(_ipv4, (_) => '[address]')
-    ..replaceAll(_ipv6, (_) => '[address]')
-    ..replaceAll(_namedHost, (match) => _maskHost(match[0]!))
-    ..replaceAll(_localHost, (_) => '[host]');
-  for (final path in _paths) {
-    text.replaceAll(path, (match) => _maskPath(match[0]!));
+  for (final (hints, pattern, replace) in _rules) {
+    text.replaceAll(pattern, replace, hints: hints);
   }
-  text
-    ..replaceAll(_doubleQuotedFile, (match) => _maskQuotedFile(match[0]!))
-    ..replaceAll(_singleQuotedFile, (match) => _maskQuotedFile(match[0]!))
-    ..replaceAll(_file, (match) => _maskFile(match[0]!))
-    // Record IDs are random and connect one line to another.
-    ..keep(_recordId)
-    ..replaceAll(_hexData, (_) => '[data]')
-    ..replaceAll(_encodedData, _maskEncoded);
 }
+
+/// The rules in order. Looking for the hints first, one of which every match
+/// holds, saves most of the time: few entries have anything to mask.
+final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
+  (['@'], _email, (_) => '[email]'),
+  (
+    ['lat', 'Lat', 'lon', 'Lon', 'lng', 'Lng'],
+    _namedCoordinate,
+    (match) => '${match[1]}[position]',
+  ),
+  (['.'], _coordinatePair, (_) => '[position]'),
+  (['\xB0'], _coordinateDegrees, (_) => '[position]'),
+  ([':', '-'], _hardwareAddress, (_) => '[address]'),
+  ([':/'], _url, _maskUrl),
+  (['[REDACTED]'], _redacted, _keep),
+  (['.'], _ipv4, (_) => '[address]'),
+  ([':'], _ipv6, (_) => '[address]'),
+  (['Failed host', 'address = '], _namedHost, (match) => _maskHost(match[0]!)),
+  (['.local'], _localHost, (_) => '[host]'),
+  for (final path in _paths)
+    (['/', r'\'], path, (match) => _maskPath(match[0]!)),
+  (['"'], _doubleQuotedFile, (match) => _maskQuotedFile(match[0]!)),
+  (["'"], _singleQuotedFile, (match) => _maskQuotedFile(match[0]!)),
+  (['.'], _file, (match) => _maskFile(match[0]!)),
+  // Record IDs are random and connect one line to another.
+  (['-'], _recordId, _keep),
+  ([''], _hexData, (_) => '[data]'),
+  ([''], _encodedData, _maskEncoded),
+];
+
+String? _keep(Match match) => match[0];
 
 final _redacted = RegExp(r'\[REDACTED\]');
 
