@@ -19,15 +19,12 @@ const _purchaseFilledNote = 'gear-purchase-date-filled';
 /// status change neither brings the stored date back nor fills in today.
 const _endClearedNote = 'gear-ownership-end-cleared';
 
-/// Set while a clear of the day gear sold stands for Sold alone: the item
-/// has a date from before it, which another status goes back to (issue
-/// #6254).
-const _soldClearedNote = 'gear-sold-date-cleared';
-
 /// The end date held under [status] when the sitting left it, so changing
 /// back brings back that one: the day gear sold and the day it was retired
-/// are not the same date (issue #6254).
+/// are not the same date (issue #6254). None is kept too, stored undated or
+/// cleared, so coming back does not make today the date.
 String _endNote(EquipmentStatus status) => 'gear-ownership-end-${status.name}';
+typedef _Left = ({EquipmentAttribute? end});
 
 /// What the item was gone as when the sitting changed it to Sold, and since
 /// when, for one that was: leaving Sold goes on from there, so a status
@@ -38,7 +35,7 @@ typedef _Gone = ({EquipmentStatus status, EquipmentAttribute? end});
 /// Sets the item's status in [session], and with it when the item left the
 /// diver's hands (issue #5588): today for a status that ends ownership, none
 /// for one that does not, a status changed and changed back getting the date
-/// it had, stored or typed. Gear stored as not owned (issue #3326) that is now
+/// it had, stored, typed or none. Gear stored as not owned (issue #3326) that is now
 /// the diver's also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting
 /// changes the status goes through here (the Details dropdown, a move's status
 /// offer, a new item's requested status), so none leaves a stale date behind.
@@ -60,7 +57,7 @@ void setGearStatus(
     ..set(gearKeptField, gearKeptField.read(session.stored));
   _fillPurchaseDate(session, status, now ?? DateTime.now());
   final current = session.valueOf(gearOwnershipEndField);
-  if (endsOwnership(from)) session.remember(_endNote(from), current);
+  if (endsOwnership(from)) session.remember(_endNote(from), (end: current));
   if (status == EquipmentStatus.sold) {
     session.remember(
       _beforeSoldNote,
@@ -71,34 +68,24 @@ void setGearStatus(
       ? session.recall<_Gone>(_beforeSoldNote)
       : null;
   // With a date from before Sold, a clear since then was of the day it
-  // sold: it holds for that status, and no other.
-  if (before?.end != null && session.recall<bool>(_endClearedNote) == true) {
-    session
-      ..remember(_endClearedNote, null)
-      ..remember(_soldClearedNote, true);
-  }
-  final cleared =
-      session.recall<bool>(_endClearedNote) == true ||
-      (status == EquipmentStatus.sold &&
-          session.recall<bool>(_soldClearedNote) == true);
-  final held = endsOwnership(status)
-      ? session.recall<EquipmentAttribute>(_endNote(status))
+  // sold, which Sold's own note keeps: other statuses go on without it.
+  if (before?.end != null) session.remember(_endClearedNote, null);
+  final left = endsOwnership(status)
+      ? session.recall<_Left>(_endNote(status))
       : null;
   final EquipmentAttribute? end;
-  if (cleared) {
+  if (session.recall<bool>(_endClearedNote) == true) {
     end = null;
-  } else if (before != null && before.status == status) {
-    end = before.end;
+  } else if (left != null) {
+    end = left.end;
   } else {
-    end =
-        held ??
-        ownershipEndAfterStatus(
-          before == null ? current : before.end,
-          status,
-          from: before?.status ?? from,
-          now: now ?? DateTime.now(),
-          restore: _storedEndFor(session.stored, status),
-        );
+    end = ownershipEndAfterStatus(
+      before == null ? current : before.end,
+      status,
+      from: before?.status ?? from,
+      now: now ?? DateTime.now(),
+      restore: _storedEndFor(session.stored, status),
+    );
   }
   session.set(gearOwnershipEndField, end);
 }
@@ -156,6 +143,5 @@ void setGearOwnershipEnd(
   EquipmentAttribute? end,
 ) {
   session.remember(_endClearedNote, end == null ? true : null);
-  if (end != null) session.remember(_soldClearedNote, null);
   session.set(gearOwnershipEndField, end);
 }

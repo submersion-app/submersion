@@ -162,6 +162,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(session.working.saleCurrency, 'GBP');
     });
+
+    testWidgets('picked before a price, it survives Sold, Retired, Sold', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, sold);
+      await tester.enterText(textIn(currency), 'GBP');
+      await tester.pumpAndSettle();
+
+      await pickStatus(tester, 'Retired');
+      await pickStatus(tester, 'Sold');
+      expect(shown(tester), 'GBP');
+      expect(session.isDirty, isFalse);
+
+      await tester.enterText(price, '100');
+      await tester.pumpAndSettle();
+      expect(session.working.salePrice, 100);
+      expect(session.working.saleCurrency, 'GBP');
+    });
+
+    testWidgets('picked back to the purchase currency, it follows again', (
+      tester,
+    ) async {
+      await pumpEditor(tester, sold);
+      await tester.enterText(textIn(currency), 'GBP');
+      await tester.enterText(textIn(currency), 'EUR');
+      await tester.enterText(textIn(purchaseCurrency), 'SEK');
+      await tester.pumpAndSettle();
+      expect(shown(tester), 'SEK');
+
+      await pickStatus(tester, 'Retired');
+      await pickStatus(tester, 'Sold');
+      expect(shown(tester), 'SEK');
+    });
   });
 
   group('a price synced in while the card is open', () {

@@ -349,6 +349,21 @@ void main() {
         expect(session.isDirty, isFalse);
       });
 
+      test('undated gear changed and changed back stays undated', () {
+        for (final (was, via) in [
+          (EquipmentStatus.sold, EquipmentStatus.retired),
+          (EquipmentStatus.sold, EquipmentStatus.active),
+          (EquipmentStatus.retired, EquipmentStatus.active),
+        ]) {
+          final session = sitting(was);
+          setGearStatus(session, via);
+          setGearStatus(session, was);
+          final reason = '${was.name} via ${via.name}';
+          expect(session.working.ownershipEndDate, isNull, reason: reason);
+          expect(session.isDirty, isFalse, reason: reason);
+        }
+      });
+
       test('owned gear passed through Sold is dated today', () {
         final session = sitting(EquipmentStatus.active);
         setGearStatus(session, EquipmentStatus.sold);
@@ -379,7 +394,7 @@ void main() {
         setGearStatus(session, EquipmentStatus.retired);
         setGearOwnershipEnd(session, endOn(DateTime(2021)));
         setGearStatus(session, EquipmentStatus.sold);
-        expect(session.working.ownershipEndDate, today());
+        expect(session.working.ownershipEndDate, isNull);
       });
     });
 

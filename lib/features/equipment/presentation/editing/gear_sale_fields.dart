@@ -17,6 +17,11 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 /// which a Save must not take as no price.
 const String _salePriceUnreadableKey = 'equipment.salePriceUnreadable';
 
+/// The currency the diver picked for the sale. Without a price it is no
+/// change to the item, so the sitting's values do not hold it, and the row
+/// goes away while another status is set.
+const String _saleCurrencyPickedKey = 'equipment.saleCurrencyPicked';
+
 /// Whether the sale can be saved: its price is readable, or it does not show.
 bool gearSaleValid(EditSession<EquipmentItem> session) =>
     session.recall<bool>(_salePriceUnreadableKey) != true ||
@@ -38,6 +43,13 @@ class GearSaleFields extends ConsumerWidget {
     }
     final sale = session.valueOf(gearSalePriceField);
     final paid = session.valueOf(gearPriceField);
+    // Sold in what it was bought in, unless told otherwise.
+    final usual = paid.price != null && paid.currency.isNotEmpty
+        ? paid.currency
+        : normalizeCurrencyCode(
+            ref.watch(defaultCurrencyProvider),
+            fallback: 'USD',
+          );
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.s16),
       child: Column(
@@ -46,15 +58,10 @@ class GearSaleFields extends ConsumerWidget {
           GearMoneyRow(
             value: (
               price: sale.price,
-              // Sold in what it was bought in, unless told otherwise.
               currency:
                   sale.currency ??
-                  (paid.price != null && paid.currency.isNotEmpty
-                      ? paid.currency
-                      : normalizeCurrencyCode(
-                          ref.watch(defaultCurrencyProvider),
-                          fallback: 'USD',
-                        )),
+                  session.recall<String>(_saleCurrencyPickedKey) ??
+                  usual,
             ),
             label: context.l10n.equipment_edit_salePriceLabel,
             priceKey: const ValueKey('gear-edit-sale-price'),
@@ -62,10 +69,12 @@ class GearSaleFields extends ConsumerWidget {
             allowNegative: false,
             onUnreadable: (bad) =>
                 session.remember(_salePriceUnreadableKey, bad),
-            onChanged: (v) => session.set(gearSalePriceField, (
-              price: v.price,
-              currency: v.currency,
-            )),
+            onChanged: (v) => session
+              ..remember(
+                _saleCurrencyPickedKey,
+                v.currency == usual ? null : v.currency,
+              )
+              ..set(gearSalePriceField, (price: v.price, currency: v.currency)),
           ),
           const SizedBox(height: Spacing.s16),
           EquipmentSellerField(
