@@ -30,8 +30,9 @@ class ConnectorScanSummary {
   /// unread is not known.
   bool albumListNotRead = false;
 
-  /// The failure that ended the reads early, the service being out of
-  /// reach; null when they ran to the end.
+  /// The failure that ended the reads early: the service out of reach, the
+  /// sign-in refused, or no list of albums to go on with. Null when they
+  /// ran to the end.
   Exception? stoppedBy;
 }
 

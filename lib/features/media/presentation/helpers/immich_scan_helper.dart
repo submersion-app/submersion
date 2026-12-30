@@ -66,7 +66,7 @@ Future<void> runImmichScan(
     );
     // A full scan that reached the server clears a kept check failure. With
     // no dives it asked the server nothing, so the failure still stands, as
-    // it does when the server was lost part way.
+    // it does when the reads ended early.
     if (dives.isNotEmpty && summary.stoppedBy == null) {
       await state.setLastError(null);
       container.invalidate(immichPollProblemsProvider);

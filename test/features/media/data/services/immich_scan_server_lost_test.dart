@@ -27,11 +27,15 @@ class _Server {
     required this.albums,
     this.answers = const {},
     this.listAnswers = const [200],
+    this.userAnswer = _noAnswer,
   });
 
   final List<String> albums;
   final Map<String, List<int>> answers;
   final List<int> listAnswers;
+
+  /// What the server answers when asked whether it is there at all.
+  final int userAnswer;
 
   /// Every album read asked for, retries included.
   final albumReads = <String>[];
@@ -43,6 +47,9 @@ class _Server {
       return _answer(_inTurn(listAnswers, listReads++), [
         for (final id in albums) {'id': id, 'ownerId': 'friend'},
       ]);
+    }
+    if (path == '/api/users/me') {
+      return _answer(userAnswer, {'id': 'me', 'name': 'Me'});
     }
     if (path != '/api/search/metadata') return http.Response('', 404);
     final body = jsonDecode(request.body) as Map<String, Object?>;
@@ -194,6 +201,70 @@ void main() {
     });
   }
 
+  // A search can take longer than a request waits, on a server that is up.
+  for (final userAnswer in [200, 403]) {
+    test('one album that never answers, on a server that does '
+        '($userAnswer), costs only that album', () async {
+      final server = _Server(
+        albums: ['a', 'slow', 'c'],
+        answers: {
+          'slow': [_noAnswer],
+        },
+        userAnswer: userAnswer,
+      );
+
+      final summary = await scan(server);
+
+      expect(server.albumReads, ['a', 'slow', 'slow', 'c']);
+      expect(summary.albumsNotRead, 1);
+      expect(summary.stoppedBy, isNull);
+      expect(await linked(), {'mine', 'in-a', 'in-c'});
+    });
+  }
+
+  test('two albums in a row without an answer end the reads, whatever else '
+      'the server answers', () async {
+    final server = _Server(
+      albums: ['slow1', 'b', 'slow2', 'slow3', 'e'],
+      answers: {
+        for (final id in ['slow1', 'slow2', 'slow3']) id: [504],
+      },
+      userAnswer: 200,
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, [
+      ...['slow1', 'slow1', 'b'],
+      ...['slow2', 'slow2', 'slow3', 'slow3'],
+    ]);
+    expect(summary.albumsNotRead, 4);
+    expect(summary.stoppedBy, isA<ImmichApiException>());
+  });
+
+  test('a key refused part way ends the reads, with no second try', () async {
+    final server = _Server(
+      albums: ['a', 'b', 'c'],
+      answers: {
+        'b': [401],
+      },
+    );
+
+    final summary = await scan(server);
+
+    expect(server.albumReads, ['a', 'b']);
+    expect(summary.albumsNotRead, 2);
+    expect(
+      summary.stoppedBy,
+      isA<ImmichApiException>().having(
+        (e) => e.kind,
+        'kind',
+        ImmichErrorKind.keyRejected,
+      ),
+    );
+    expect(await linked(), {'mine', 'in-a'});
+  });
+
   test('an album gone from the server is skipped, and the scan is still '
       'complete', () async {
     final server = _Server(
@@ -325,6 +396,19 @@ void main() {
 
       expect(await state.lastPollAt(), isNull);
       expect(await linked(), {'mine', 'in-a'});
+    });
+
+    test('an album list the server fails to give fails the check', () async {
+      final server = _Server(albums: ['a'], listAnswers: [500]);
+
+      await expectLater(
+        service(server).poll(account: account, state: state),
+        throwsA(isA<ImmichApiException>()),
+      );
+
+      expect(server.listReads, 1);
+      expect(await state.lastPollAt(), isNull);
+      expect(await linked(), {'mine'});
     });
 
     test('one album the server fails on does not fail the check', () async {

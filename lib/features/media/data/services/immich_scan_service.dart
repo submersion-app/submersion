@@ -131,9 +131,9 @@ class ImmichScanService {
   /// stamps the poll time. The same pipeline as a manual scan, so a run
   /// that fails part way leaves nothing a later run would not reconcile.
   ///
-  /// One that lost the server part way links what it had read, then fails
-  /// without the stamp: the next start checks again, instead of leaving
-  /// the unread albums until the check is due.
+  /// One whose reads ended early ([ConnectorScanSummary.stoppedBy]) links
+  /// what it had read, then fails without the stamp: the next start checks
+  /// again, instead of leaving the unread albums until the check is due.
   Future<ConnectorScanSummary> poll({
     required ConnectedAccount account,
     required ConnectorScanState state,
@@ -313,6 +313,7 @@ class ImmichScanService {
           );
         }
       },
+      serverAnswers: () => _answers(api),
       summary: summary,
       chosen: !readTimeline,
     );
@@ -321,29 +322,41 @@ class ImmichScanService {
 
   /// Reads each of [albumIds] with [read]. An album gone from the server
   /// (deleted, or no longer shared) is skipped, and one the server fails on
-  /// is counted in [summary]. A server out of reach ends the reads there:
-  /// each album after it would only fail the same way (issue #6299).
+  /// is counted in [summary]. A refused key or a server out of reach ends the
+  /// reads there: each album after it would only fail the same way (issue
+  /// #6299).
+  ///
+  /// An album without an answer says that of the server only when
+  /// [serverAnswers] is false too, or the album before it had none either:
+  /// one album's search can take longer than a request waits, and must not
+  /// hide every album after it.
   ///
   /// [chosen] albums are all such a scan reads: with none of them readable
   /// it found nothing for a reason the diver must hear, not "0 linked".
   Future<void> _readAlbums(
     List<String> albumIds, {
     required Future<void> Function(String albumId) read,
+    required Future<bool> Function() serverAnswers,
     required ConnectorScanSummary summary,
     required bool chosen,
   }) async {
     final failures = <ImmichApiException>[];
     var albumsRead = 0;
+    var lastUnanswered = false;
     for (final albumId in albumIds) {
       try {
         await read(albumId);
         albumsRead++;
+        lastUnanswered = false;
       } on ImmichApiException catch (e) {
         failures.add(e);
-        if (_outOfReach(e)) {
+        final unanswered = _outOfReach(e);
+        if (e.kind == ImmichErrorKind.keyRejected ||
+            unanswered && (lastUnanswered || !await serverAnswers())) {
           summary.stoppedBy = e;
           break;
         }
+        lastUnanswered = unanswered;
       }
     }
     if (failures.isEmpty) return;
@@ -360,9 +373,6 @@ class ImmichScanService {
     if (!chosen || albumsRead > 0) return;
     // A refused key or a server out of reach says so itself.
     if (summary.stoppedBy case final failure?) throw failure;
-    if (failures.first.kind == ImmichErrorKind.keyRejected) {
-      throw failures.first;
-    }
     throw const ImmichAlbumsUnreadableException();
   }
 
@@ -378,11 +388,12 @@ class ImmichScanService {
       return [for (final album in await _onceMore(api.albums)) album.id];
     } on ImmichApiException catch (e) {
       _log.warning('Immich shared albums not read: ${_failureName(e)}');
-      if (_outOfReach(e)) summary.stoppedBy = e;
-      summary.albumListNotRead = switch (e.kind) {
-        ImmichErrorKind.keyRejected || ImmichErrorKind.tooOld => false,
-        _ => true,
-      };
+      if (e.kind != ImmichErrorKind.keyRejected &&
+          e.kind != ImmichErrorKind.tooOld) {
+        summary
+          ..albumListNotRead = true
+          ..stoppedBy = e;
+      }
       return const [];
     }
   }
@@ -397,6 +408,17 @@ class ImmichScanService {
     }
     await Future<void>.delayed(albumRetryDelay);
     return request();
+  }
+
+  /// Whether the server answers at all, a refusal included (a key without
+  /// `user.read`).
+  Future<bool> _answers(ImmichApiClient api) async {
+    try {
+      await api.me();
+      return true;
+    } on ImmichApiException catch (e) {
+      return !_outOfReach(e);
+    }
   }
 
   /// Whether [e] says the server is not there: no answer, or a proxy in
