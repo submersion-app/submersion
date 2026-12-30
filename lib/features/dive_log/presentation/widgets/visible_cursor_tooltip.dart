@@ -27,6 +27,11 @@ Rect visibleBoundsOf(RenderBox box) {
   return visible;
 }
 
+/// Between the cursor and the card: less than the fullscreen chart's
+/// [tooltipCursorGap], which would leave the card no room beside the cursor on
+/// a phone.
+const double _cursorGap = 16;
+
 /// The dive page's cursor readout while there is no room for it above the
 /// chart (issue #6322): the readout as a card beside the cursor, moved, and
 /// if need be shrunk, to stay within the part of the chart that is on screen.
@@ -130,7 +135,7 @@ class VisibleCursorTooltip extends StatelessWidget {
       }
       final widerSide =
           math.max(cursorLocal.dx - room.left, room.right - cursorLocal.dx) -
-          tooltipCursorGap;
+          _cursorGap;
       final fitsBeside = widerSide >= _naturalWidth(context) * _besideMinScale;
       return CustomSingleChildLayout(
         delegate: _BesideCursor(
@@ -202,8 +207,8 @@ class _BesideCursor extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final right = cursor.dx + tooltipCursorGap;
-    final left = cursor.dx - tooltipCursorGap - childSize.width;
+    final right = cursor.dx + _cursorGap;
+    final left = cursor.dx - _cursorGap - childSize.width;
     final x = right + childSize.width <= room.right
         ? right
         : left >= room.left

@@ -1555,6 +1555,33 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     });
   }
 
+  /// Reads the rows again for a sample fl_chart still shows after new data
+  /// cleared them, so the readout does not go until the next pointer move.
+  /// Called while painting, so the rows are set after the frame.
+  void _restoreReadout(List<LineBarSpot> touchedSpots, double bubbleBottom) {
+    if (_liveCursorTooltipRows.isNotEmpty || _lastPointerLocal == null) return;
+    final touch = _resolveDepthTouch(touchedSpots, _depthBarStartIndices());
+    if (touch == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _lastPointerLocal == null ||
+          _liveCursorTooltipRows.isNotEmpty ||
+          touch.index >= widget.profile.length) {
+        return;
+      }
+      final rows = _buildTooltipRowsForIndex(
+        touch.index,
+        onLeadIn: touch.onLeadIn,
+        units: UnitFormatter(ref.read(settingsProvider)),
+        colorScheme: Theme.of(context).colorScheme,
+      );
+      if (rows.isEmpty) return;
+      _updatePlot(() => _liveCursorTooltipRows = rows);
+      _placeNativeBubble(rows: rows, bubbleBottom: bubbleBottom);
+      _followNativeBubblePlace();
+    });
+  }
+
   /// The height fl_chart gives the native bubble for [rows].
   double _nativeBubbleHeight(List<TooltipRow> rows) {
     final painter = TextPainter(
@@ -5607,8 +5634,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                     : BorderSide.none,
                 getTooltipItems: (touchedSpots) {
                   if (widget.tooltipPresentation !=
-                          TooltipPresentation.nativeBubble ||
-                      !_bubbleFits) {
+                      TooltipPresentation.nativeBubble) {
+                    return touchedSpots.map((_) => null).toList();
+                  }
+                  _restoreReadout(touchedSpots, plotInsets.top);
+                  if (!_bubbleFits) {
                     return touchedSpots.map((_) => null).toList();
                   }
                   final starts = _depthBarStartIndices();

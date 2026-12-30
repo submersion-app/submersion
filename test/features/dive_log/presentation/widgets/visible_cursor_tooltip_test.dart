@@ -184,6 +184,21 @@ void main() {
     expect(_card, findsOneWidget);
   });
 
+  testWidgets('new data under a resting cursor keeps the readout', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    await hoverPlot(tester);
+    expect(_card, findsOneWidget);
+
+    // Another profile of the same dive, as when its analysis arrives.
+    await pumpPage(tester);
+    await tester.pump();
+    expect(_card, findsOneWidget);
+  });
+
   testWidgets('the readout goes when the cursor leaves the chart', (
     tester,
   ) async {
