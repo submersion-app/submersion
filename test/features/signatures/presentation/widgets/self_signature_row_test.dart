@@ -241,6 +241,16 @@ void main() {
 
     expect(find.text('Owner lena'), findsOneWidget);
     expect(find.text('Marco'), findsNothing);
+    // Not "You": another profile's dive opens from the Buddies card.
+    expect(find.text('You'), findsNothing);
+    expect(find.text('Diver'), findsOneWidget);
+  });
+
+  testWidgets('a dive the active profile owns by id says You', (tester) async {
+    await pump(tester, ownerId: 'me', showUnsignedDiver: true);
+
+    expect(find.text('Marco'), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
   });
 
   testWidgets('a failed read of the diver\'s signature draws nothing', (

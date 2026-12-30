@@ -433,6 +433,35 @@ void main() {
       expect(_pairContaining('1/1'), findsOneWidget);
     });
 
+    // The Signatures card draws nothing then, and would leave its half blank.
+    testWidgets('no pairing when the diver\'s signature cannot be read', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 3000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final dive = Dive(id: 'unread', dateTime: DateTime(2026, 3, 15, 10, 0));
+      await tester.pumpWidget(
+        pairedDetailPage(
+          dive: dive,
+          settings: settingsWithVisibleSections([
+            DiveDetailSectionId.buddies,
+            DiveDetailSectionId.signatures,
+          ]),
+          extraOverrides: pairedRenderOverrides(
+            dive.id,
+            prefs,
+            buddies: [pairedBuddy],
+            selfSignaturesFail: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Alice'), findsOneWidget);
+      expect(find.byType(ResponsiveSectionPair), findsNothing);
+    });
+
     testWidgets('no pairing for a solo dive (no buddies, no course)', (
       tester,
     ) async {

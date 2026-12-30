@@ -63,6 +63,7 @@ it; the buddy read does not.
   shows the diver's name with "You" beneath it, and the same status icon,
   signed date and preview as a buddy's row.
 - The diver is the dive's owner (`diveOwnerProvider`), not the active profile.
+  On another profile's dive the line beneath the name reads "Diver", not "You".
 - The row is on every dive the card is on. A dive with no buddy, no course and
   no signature shows no card while it is locked. Unlocking the dive offers
   Signatures in the Add strip, as the page does for its other empty cards. Once

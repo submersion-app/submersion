@@ -29,7 +29,7 @@ class SignerCard extends ConsumerWidget {
   /// [name] as a screen reader says it, in the row's own label.
   final String semanticName;
 
-  /// Beneath the name: a buddy's roles, or "You".
+  /// Beneath the name: a buddy's roles, or "You" or "Diver".
   final String subtitle;
 
   final Signature? signature;

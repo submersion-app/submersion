@@ -88,6 +88,7 @@ List<Override> pairedRenderOverrides(
   SharedPreferences prefs, {
   List<BuddyWithRole> buddies = const [],
   List<Signature> selfSignatures = const [],
+  bool selfSignaturesFail = false,
   Future<void> Function()? reloadGate,
 }) => [
   sharedPreferencesProvider.overrideWithValue(prefs),
@@ -99,9 +100,10 @@ List<Override> pairedRenderOverrides(
   buddySignaturesForDiveProvider(
     diveId,
   ).overrideWith((ref) async => <Signature>[]),
-  selfSignaturesForDiveProvider(
-    diveId,
-  ).overrideWith((ref) async => selfSignatures),
+  selfSignaturesForDiveProvider(diveId).overrideWith(
+    (ref) async =>
+        selfSignaturesFail ? throw StateError('read failed') : selfSignatures,
+  ),
   currentDiverProvider.overrideWith((ref) async => null),
   surfaceIntervalProvider(diveId).overrideWith((ref) async => null),
   tankPressuresProvider(

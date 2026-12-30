@@ -351,18 +351,24 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
             )) {
           return null;
         }
-        // Emptied in the sitting, by its last signature or its last buddy,
-        // Signatures goes back to the Add strip once neither half is open,
-        // and its half of the row would stay blank.
+        // Once neither half is open, Signatures' half would stay blank when
+        // it went back to the Add strip, emptied in the sitting by its last
+        // signature or its last buddy, and when one of its reads failed.
         if (!open.contains(DiveDetailSectionId.buddies.name) &&
             !open.contains(DiveDetailSectionId.signatures.name) &&
-            !_onPage(
-              ref,
-              DiveDetailSectionId.signatures,
-              presence,
-              stored,
-              edit,
-            )) {
+            (!_onPage(
+                  ref,
+                  DiveDetailSectionId.signatures,
+                  presence,
+                  stored,
+                  edit,
+                ) ||
+                (dive.courseIds.isEmpty &&
+                    !DiveSignaturesSection.watchSignersShow(
+                      ref,
+                      this.dive,
+                      edit?.session,
+                    )))) {
           return null;
         }
         return _PairCards(

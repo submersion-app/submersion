@@ -170,6 +170,13 @@ class BuddySignaturesSection extends ConsumerWidget {
     final owner = ref.watch(diveOwnerProvider(diveOwnerId));
     final pending = isDiveOwnerPending(owner);
     final name = diveOwnerLabel(owner.value, context.l10n);
+    // Another profile's dive opens from the Buddies card, and its diver is
+    // not the one reading.
+    final ownerId = diveOwnerId;
+    final isActiveDiver =
+        ownerId == null ||
+        pending ||
+        ref.watch(currentDiverProvider.select((d) => d.value?.id == ownerId));
     final onDeleted = onSelfDeleted;
     return SignerCard(
       name: DefaultTextStyle.merge(
@@ -177,7 +184,9 @@ class BuddySignaturesSection extends ConsumerWidget {
         child: DiveOwnerName(diver: owner.value, pending: pending),
       ),
       semanticName: name,
-      subtitle: context.l10n.signatures_selfCard_you,
+      subtitle: isActiveDiver
+          ? context.l10n.signatures_selfCard_you
+          : context.l10n.pdf_signerDiver,
       signature: signature,
       actionLabel: context.l10n.signatures_action_sign,
       actionShown: onSelfCaptured != null,
