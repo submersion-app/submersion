@@ -19,6 +19,7 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/features/media/data/services/connector_relink_service.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
@@ -429,6 +430,50 @@ void main() {
     });
   });
 
+  // A pair's server side on the review of photos to relink (issue #6293).
+  group('immichThumbnailProvider', () {
+    Future<List<int>?> read(ProviderContainer c, String accountId) {
+      final sub = c.listen(
+        immichThumbnailProvider((accountId: accountId, assetId: 'a1')).future,
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+      return sub.read();
+    }
+
+    test('is null for an unknown account', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+      expect(await read(c, 'missing'), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('is null without a key on this device', () async {
+      final c = container([_account('acc-1')]);
+      expect(await read(c, 'acc-1'), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('asks the named account for the small thumbnail', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-2'), _account('acc-1')]);
+
+      expect(await read(c, 'acc-1'), isNotEmpty);
+
+      final url = requests.single.url;
+      expect(url.path, '/api/assets/a1/thumbnail');
+      expect(url.queryParameters['size'], 'thumbnail');
+    });
+
+    test('is null when the server does not give it', () async {
+      meStatus = 404;
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+      expect(await read(c, 'acc-1'), isNull);
+      expect(requests, hasLength(1));
+    });
+  });
+
   group('immichAccountOf and immichWebUrlOf', () {
     final accounts = [_account('acc-1')];
 
@@ -541,6 +586,14 @@ void main() {
   test('immichScanServiceProvider builds a scan service', () {
     final c = container(const []);
     expect(c.read(immichScanServiceProvider), isA<ImmichScanService>());
+  });
+
+  test('connectorRelinkServiceProvider builds a relink service', () {
+    final c = container(const []);
+    expect(
+      c.read(connectorRelinkServiceProvider),
+      isA<ConnectorRelinkService>(),
+    );
   });
 
   group('immichAutoPollProvider', () {

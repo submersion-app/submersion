@@ -150,6 +150,8 @@ void main() {
     expect(after.bookmarkRef, isNull);
     // Its file was gone; its copy on the server is not.
     expect(after.isOrphaned, isFalse);
+    final logged = (await MediaRepairLogRepository().recent()).single;
+    expect(logged.oldValue, '/dives/m1.JPG');
   });
 
   test('syncs, and has the thumbnail backed up, as a scanned photo', () async {

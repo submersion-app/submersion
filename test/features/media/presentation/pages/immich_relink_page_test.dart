@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -93,7 +95,11 @@ void main() {
         overrides: [
           connectorRelinkServiceProvider.overrideWithValue(service),
           immichThumbnailProvider.overrideWith(
-            (ref, key) async => key.assetId == 'a1' ? onePixelPng() : null,
+            (ref, key) async => switch (key.assetId) {
+              'a1' => onePixelPng(),
+              'a13' => Uint8List.fromList([1, 2, 3]),
+              _ => null,
+            },
           ),
         ],
         home: Builder(
@@ -188,6 +194,26 @@ void main() {
   testWidgets('a match by time alone says so', (tester) async {
     await pump(tester, [_relink(1, match: CaptureMatch.possible)]);
     expect(find.textContaining('Name or size differs'), findsOneWidget);
+  });
+
+  testWidgets('a server thumbnail that is no picture shows as a photo icon', (
+    tester,
+  ) async {
+    await pump(tester, [_relink(13)]);
+    // Decoding runs outside the test's fake clock.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is Image && w.image is MemoryImage),
+        matching: find.byIcon(Icons.photo_outlined),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a failure is told, and the choice stays', (tester) async {

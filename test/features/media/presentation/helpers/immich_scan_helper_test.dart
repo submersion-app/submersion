@@ -22,6 +22,7 @@ import 'package:submersion/features/media/presentation/editing/record_media_sitt
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/pages/immich_relink_page.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -158,12 +159,20 @@ void main() {
 
     /// Scans [sitting] for these dives, as a trip's Photos card does.
     List<Dive>? sittingDives,
+
+    /// Each read of a dive's photos.
+    List<String>? photosRead,
   }) async {
     final service = _FakeScanService();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           immichScanServiceProvider.overrideWithValue(service),
+          if (photosRead != null)
+            mediaForDiveProvider.overrideWith((ref, id) async {
+              photosRead.add(id);
+              return const [];
+            }),
           immichAccountsProvider.overrideWith((ref) async => accounts),
           immichSignedInIdsProvider.overrideWith((ref) async => signedIn),
           immichConnectorStateProvider.overrideWith(
@@ -260,7 +269,12 @@ void main() {
 
     testWidgets('opens the review of photos already on their dives, under '
         'the summary (issue #6293)', (tester) async {
-      final service = await pump(tester);
+      final photosRead = <String>[];
+      final service = await pump(tester, photosRead: photosRead);
+      final photos = ProviderScope.containerOf(
+        tester.element(find.text('scan')),
+      ).listen(mediaForDiveProvider('d1'), (_, _) {});
+      addTearDown(photos.close);
       service.relinks = [
         ConnectorRelink(
           item: _found('m1', ''),
@@ -289,6 +303,13 @@ void main() {
         find.text('3 linked, 1 suggested, 2 already linked'),
         findsOneWidget,
       );
+
+      // Once reviewed, the dive shows its photos from where they are now.
+      photosRead.clear();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(ImmichRelinkPage), findsNothing);
+      expect(photosRead, ['d1']);
     });
 
     testWidgets('with no dives it asked the server nothing, so a kept '
