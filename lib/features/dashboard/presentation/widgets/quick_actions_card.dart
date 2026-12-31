@@ -44,7 +44,7 @@ class QuickActionsCard extends StatelessWidget {
             ),
             const SizedBox(height: _titleGap),
             // Self-sizing (no Expanded): Home's extraTall row is the most
-            // the card grows to, sized to hold the six buttons on touch
+            // the card grows to, sized to hold the seven buttons on touch
             // platforms; on desktop, where buttons are shorter, the row
             // closes up under the last one.
             if (offersLogbookChanges) ...[
@@ -111,6 +111,16 @@ class QuickActionsCard extends StatelessWidget {
                     context.push('/settings/diver-profile/emergency-card'),
                 icon: const Icon(Icons.emergency_outlined),
                 label: Text(context.l10n.dashboard_quickAction_emergency),
+              ),
+            ),
+            const SizedBox(height: Spacing.s8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    context.push('/settings/diver-profile/passport'),
+                icon: const Icon(Icons.badge_outlined),
+                label: Text(context.l10n.diverPassport_title),
               ),
             ),
           ],

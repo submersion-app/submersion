@@ -16,7 +16,7 @@ Widget app({List<dynamic>? overrides, WidgetBuilder? body}) {
         builder: (context, state) => Scaffold(
           body:
               body?.call(context) ??
-              const SizedBox(height: 400, child: QuickActionsCard()),
+              const SizedBox(height: 460, child: QuickActionsCard()),
         ),
       ),
       GoRoute(
@@ -32,6 +32,11 @@ Widget app({List<dynamic>? overrides, WidgetBuilder? body}) {
         path: '/settings/diver-profile/emergency-card',
         builder: (context, state) =>
             const Scaffold(body: Text('EMERGENCY-PAGE')),
+      ),
+      GoRoute(
+        path: '/settings/diver-profile/passport',
+        builder: (context, state) =>
+            const Scaffold(body: Text('PASSPORT-PAGE')),
       ),
       GoRoute(
         path: '/tracks',
@@ -57,6 +62,14 @@ void main() {
     await tester.tap(find.text('Tracks'));
     await tester.pumpAndSettle();
     expect(find.text('TRACKS-PAGE'), findsOneWidget);
+  });
+
+  testWidgets('Diver passport opens the passport page', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Diver passport'));
+    await tester.pumpAndSettle();
+    expect(find.text('PASSPORT-PAGE'), findsOneWidget);
   });
 
   testWidgets('there is no Underwater Routes quick action', (tester) async {
@@ -112,7 +125,7 @@ void main() {
   });
 
   // Issue #5003: the card returns, as it was, as an optional Home panel.
-  testWidgets('shows all six original actions in order', (tester) async {
+  testWidgets('shows its actions in order, the passport last', (tester) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('Quick Actions'), findsOneWidget);
@@ -123,6 +136,7 @@ void main() {
       'Insights',
       'Tracks',
       'Emergency card',
+      'Diver passport',
     ];
     final tops = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
     for (var i = 1; i < tops.length; i++) {
@@ -134,6 +148,11 @@ void main() {
     testWidgets(
       'quick actions card fits its row at $width wide, text scale $scale',
       (tester) async {
+        // Taller than the row at any scale: Home scrolls, so the row's own
+        // height is the limit, not the default 600 px test screen.
+        tester.view.physicalSize = const Size(800, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           app(
             body: (context) => MediaQuery(
@@ -155,7 +174,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('Emergency card'), findsOneWidget);
+        expect(find.text('Diver passport'), findsOneWidget);
       },
     );
   }
@@ -177,7 +196,7 @@ void main() {
     final card = tester.getRect(find.byType(Card));
     final last = tester.getRect(
       find.ancestor(
-        of: find.text('Emergency card'),
+        of: find.text('Diver passport'),
         matching: find.byType(OutlinedButton),
       ),
     );

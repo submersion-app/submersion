@@ -4559,6 +4559,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certifications_appBar_title => 'الشهادات';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'جواز السفر';
+
+  @override
+  String get certifications_detail_toggle_showInPassport =>
+      'إظهار في جواز السفر';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -50641,6 +50648,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_quickAction_emergency => 'بطاقة الطوارئ';
+
+  @override
+  String get diverPassport_allHidden => 'كل شهاداتك مخفية من جواز السفر';
+
+  @override
+  String get diverPassport_title => 'جواز الغواص';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'رقم $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'أعلى مستوى';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
+  String get diverPassport_noDiver => 'أضف ملف غواص لعرض جوازك.';
 
   @override
   String get incidents_title => 'سجل الحوادث الوشيكة';

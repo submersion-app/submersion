@@ -38,6 +38,7 @@ String homePanelLabel(
   HomePanelType.photoRibbon => l10n.dashboard_media_title,
   HomePanelType.recentSitesMap => l10n.dashboard_recentSites_title,
   HomePanelType.onThisDay => l10n.dashboard_onThisDay_title,
+  HomePanelType.passport => l10n.diverPassport_title,
 };
 
 String homePresetLabel(AppLocalizations l10n, HomeLayoutPreset preset) =>

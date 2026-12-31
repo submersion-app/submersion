@@ -4401,6 +4401,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get certifications_appBar_title => 'Certificeringen';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'Paspoort';
+
+  @override
+  String get certifications_detail_toggle_showInPassport =>
+      'Toont in het paspoort';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49562,6 +49569,30 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dashboard_quickAction_emergency => 'Noodkaart';
+
+  @override
+  String get diverPassport_allHidden =>
+      'Al je brevetten zijn verborgen in het paspoort';
+
+  @override
+  String get diverPassport_title => 'Duikerspaspoort';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'Nr. $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'Hoogste niveau';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'Alle $count tonen';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Voeg een duikersprofiel toe om je paspoort te zien.';
 
   @override
   String get incidents_title => 'Bijna-ongevallenlog';

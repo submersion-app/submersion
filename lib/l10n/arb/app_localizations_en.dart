@@ -4367,6 +4367,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_appBar_title => 'Certifications';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'Passport';
+
+  @override
+  String get certifications_detail_toggle_showInPassport =>
+      'Show in the passport';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49081,6 +49088,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_quickAction_emergency => 'Emergency card';
+
+  @override
+  String get diverPassport_allHidden =>
+      'All your certifications are hidden from the passport';
+
+  @override
+  String get diverPassport_title => 'Diver passport';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'No. $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'Highest level';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Add a diver profile to see your passport.';
 
   @override
   String get incidents_title => 'Near-miss log';

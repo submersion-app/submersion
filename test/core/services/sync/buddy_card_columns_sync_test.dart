@@ -54,6 +54,7 @@ void main() {
       updatedAt: 1,
       cardId: 'diver-sam',
       isArchived: false,
+      showInPassport: true,
     );
     expect(db.Certification.fromJson(cert.toJson()).cardId, 'diver-sam');
 

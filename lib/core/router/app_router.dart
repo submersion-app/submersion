@@ -14,6 +14,7 @@ import 'package:submersion/features/buddies/presentation/pages/buddy_swap_page.d
 import 'package:submersion/features/buddies/presentation/pages/buddy_list_page.dart';
 import 'package:submersion/features/cylinder_passports/presentation/pages/foreign_passport_page.dart';
 import 'package:submersion/features/cylinder_passports/presentation/pages/passport_page.dart';
+import 'package:submersion/features/diver_passport/presentation/pages/diver_passport_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
@@ -2226,6 +2227,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) => const EmergencyTagPage(),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'passport',
+                    name: 'diverPassport',
+                    onExit: confirmLeaveRecordSitting,
+                    builder: (context, state) => const DiverPassportPage(),
                   ),
                   GoRoute(
                     path: 'medical',

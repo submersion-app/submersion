@@ -241,5 +241,11 @@ extension RungsFromV454 on AppDatabase {
     // Numbered 790: main holds 700, and open PRs claim 701 to 780.
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
+
+    // v810: certifications.show_in_passport, whether the diver passport shows
+    // a card. Not null, default true, re-asserted in beforeOpen; the floor
+    // does not move. Renumbered from 521 and then 740 as main passed them.
+    if (from < 810) await _assertCertificationPassportColumn();
+    if (from < 810) await reportProgress();
   }
 }

@@ -47,6 +47,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'photo_back_path': 'Back of cert card (deprecated, kept for migration)',
     'photo_front': 'Front of cert card (BLOB)',
     'photo_front_path': 'Front of cert card (deprecated, kept for migration)',
+    'show_in_passport': 'whether the diver\'s passport shows this card',
   },
   'chart_presets': {
     'sort_order': 'The preset\'s place in the diver\'s list, which is also the order rules are tried in',

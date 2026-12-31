@@ -125,6 +125,16 @@ void main() {
     }
   });
 
+  test('the passport panel is off in every preset', () {
+    for (final preset in HomeLayoutPreset.values) {
+      expect(
+        homeLayoutForPreset(preset).hidden,
+        contains(HomePanelType.passport),
+        reason: preset.name,
+      );
+    }
+  });
+
   group('recent outings (issue #4898)', () {
     const waiting = [
       HomePanelType.waitingForDownload,

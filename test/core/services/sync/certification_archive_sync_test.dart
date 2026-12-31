@@ -13,9 +13,11 @@ void main() {
       createdAt: 1,
       updatedAt: 1,
       isArchived: true,
+      showInPassport: false,
     );
     final json = cert.toJson();
     expect(json['isArchived'], isTrue);
     expect(db.Certification.fromJson(json).isArchived, isTrue);
+    expect(db.Certification.fromJson(json).showInPassport, isFalse);
   });
 }

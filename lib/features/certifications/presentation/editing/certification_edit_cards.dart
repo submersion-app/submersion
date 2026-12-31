@@ -31,6 +31,14 @@ final Map<CertificationCardId, EditCard<Certification>> certificationEditCards =
         editorBuilder: (context, session) =>
             CertificationDatesCardEditor(session: session),
       ),
+      CertificationCardId.passport: EditCard<Certification>(
+        id: CertificationCardId.passport.name,
+        title: (context) =>
+            CertificationCardId.passport.localizedDisplayName(context.l10n),
+        isEmpty: (_) => false,
+        editorBuilder: (context, session) =>
+            CertificationPassportCardEditor(session: session),
+      ),
       CertificationCardId.currency: EditCard<Certification>(
         id: CertificationCardId.currency.name,
         title: (context) =>

@@ -9,6 +9,7 @@ import 'package:submersion/features/dashboard/presentation/panels/key_numbers_pa
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_stats_row.dart';
 import 'package:submersion/features/insights/domain/career_totals.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -276,9 +277,7 @@ class HeroHeader extends ConsumerWidget {
   }
 }
 
-/// Subdued lifetime stats for the desktop hero: regular weight, reduced
-/// opacity and hairline dividers, so they are present but never louder than
-/// the greeting.
+/// The lifetime stats for the desktop hero, as [HeroStatsRow] draws them.
 class _QuietStats extends ConsumerWidget {
   const _QuietStats();
 
@@ -306,48 +305,7 @@ class _QuietStats extends ConsumerWidget {
         ('$countries', context.l10n.dashboard_hero_statCountries),
     ];
 
-    final theme = Theme.of(context);
-    // FittedBox: at mid desktop widths the five stat columns can exceed
-    // the space between greeting and banner edge; scale down rather than
-    // overflow the row.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 1,
-                height: 32,
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                color: Colors.white.withValues(alpha: 0.15),
-              ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  items[i].$1,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  items[i].$2.toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    letterSpacing: 1.2,
-                    fontSize: 10,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
+    return HeroStatsRow(items: items);
   }
 }
 

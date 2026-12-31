@@ -739,7 +739,12 @@ def test_sample_logbook(page, tmp_path):
     button(page, exact("Explore with sample data")).click()
     button(page, exact("Download")).click()
     # The dashboard's recent dives, newest first: the sample logbook is the
-    # open one.
+    # open one. Home builds only what is near the window, and they sit below
+    # it at this size, so scroll down to them.
+    page.wait_for_url(re.compile(r"#/dashboard"), timeout=SAMPLE_TIMEOUT_MS)
+    page.wait_for_timeout(3000)
+    page.mouse.move(640, 450)
+    page.mouse.wheel(0, 600)
     page.get_by_role(
         "button", name=re.compile(r"^Dive \d+ at %s\b" % re.escape(site))
     ).first.wait_for(timeout=SAMPLE_TIMEOUT_MS)

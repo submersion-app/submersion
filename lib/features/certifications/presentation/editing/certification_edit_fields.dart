@@ -14,6 +14,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 final String _details = CertificationCardId.details.name;
 final String _dates = CertificationCardId.dates.name;
 final String _instructor = CertificationCardId.instructor.name;
+final String _passport = CertificationCardId.passport.name;
 final String _cardPhotos = CertificationCardId.cardPhotos.name;
 final String _notes = CertificationCardId.notes.name;
 
@@ -41,6 +42,7 @@ Certification _with(
   Object? photoFront = _keep,
   Object? photoBack = _keep,
   String? notes,
+  bool? showInPassport,
 }) => Certification(
   id: c.id,
   diverId: c.diverId,
@@ -63,6 +65,7 @@ Certification _with(
   cardImagesLoaded: c.cardImagesLoaded,
   notes: notes ?? c.notes,
   isArchived: c.isArchived,
+  showInPassport: showInPassport ?? c.showInPassport,
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
 );
@@ -286,6 +289,14 @@ final certificationExpiryDateField = EditField<Certification, DateTime?>(
   cardId: _dates,
   read: (c) => c.expiryDate,
   write: (c, v) => _with(c, expiryDate: v),
+);
+
+/// Whether the diver passport shows the card.
+final certificationShowInPassportField = EditField<Certification, bool>(
+  id: 'showInPassport',
+  cardId: _passport,
+  read: (c) => c.showInPassport,
+  write: (c, v) => _with(c, showInPassport: v),
 );
 
 /// The instructor: the buddy picked, and the name and number written on the

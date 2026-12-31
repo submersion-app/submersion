@@ -297,6 +297,7 @@ const viewOnlyOpenRoutes = <String>{
   '/settings/trimix-mixer',
   '/settings/diver-profile',
   '/settings/diver-profile/insurance',
+  '/settings/diver-profile/passport',
   '/settings/diver-profile/emergency-card',
   '/settings/diver-profile/emergency-card/chambers',
 };

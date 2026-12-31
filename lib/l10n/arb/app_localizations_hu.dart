@@ -4413,6 +4413,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certifications_appBar_title => 'Képesítések';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'Útlevél';
+
+  @override
+  String get certifications_detail_toggle_showInPassport =>
+      'Megjelenjen az útlevélben';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49591,6 +49598,30 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboard_quickAction_emergency => 'Vészhelyzeti kártya';
+
+  @override
+  String get diverPassport_allHidden =>
+      'Az összes minősítésed rejtve van az útlevélben';
+
+  @override
+  String get diverPassport_title => 'Búvárútlevél';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'Szám: $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'Legmagasabb szint';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'Mind a(z) $count megjelenítése';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Adj hozzá egy búvárprofilt az útleveled megtekintéséhez.';
 
   @override
   String get incidents_title => 'Kvázibaleset-napló';

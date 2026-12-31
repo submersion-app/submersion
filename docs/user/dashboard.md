@@ -17,7 +17,7 @@ Home opens on the welcome banner: an animated ocean with a greeting for the time
 
 The **status lights** (see below) sit in a row under the banner: every light on a wider screen, the short form on a phone. The banner and the lights stay at the top while the panels scroll under them, so a safety warning is always in view. When no light has anything to show, the row is left out.
 
-The **Quick Actions** card at the top right of the panels holds **Log Dive** (log manually or download from a computer), **Dive Planner** (see [Planning](planning.md)), **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
+The **Quick Actions** card at the top right of the panels holds **Log Dive** (log manually or download from a computer), **Dive Planner** (see [Planning](planning.md)), **Swap with a buddy** (not in a web browser), **Insights**, **Tracks**, the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)) and the **Diver passport** (your experience and certifications on one page; see [Diver Profile](diver-profile.md#diver-passport)).
 
 ## Status lights
 
@@ -69,9 +69,10 @@ Tap any panel to open the full screen behind it.
 | **Recent sites** | A map of the sites you dived most recently. |
 | **On this day** | A dive you made on today's date in an earlier year. |
 | **Checklists**, **Courses in progress**, **Waiting for download** | Your pre-dive and trip checklists, courses under way, and logged dives waiting for your dive computer. |
-| **Quick Actions** | Large buttons for **Log Dive**, **Dive Planner**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card**. On in every layout, at the top right; hide or move it under **Panels**. |
+| **Quick Actions** | Large buttons for **Log Dive**, **Dive Planner**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks**, the **Emergency card** and the **Diver passport**. On in every layout, at the top right; hide or move it under **Panels**. |
+| **Diver passport** | The certifications and specialties in your [diver passport](diver-profile.md#diver-passport), each with its agency's logo, card numbers and issue date, and its expiry date once it has passed or is within 90 days. Tap one to open it, or the title to open the passport. It grows to show every card. Off until you turn it on under **Panels**. |
 
-**Next trip**, **Species seen lately**, **Recent media**, **Recent sites**, **On this day**, **Checklists**, **Courses in progress** and **Waiting for download** appear only when they have something to show, so a layout never has empty boxes.
+**Next trip**, **Species seen lately**, **Recent media**, **Recent sites**, **On this day**, **Diver passport**, **Checklists**, **Courses in progress** and **Waiting for download** appear only when they have something to show, so a layout never has empty boxes.
 
 <!-- screenshot: images/dashboard/empty-state.png: first-run empty dashboard -->
 

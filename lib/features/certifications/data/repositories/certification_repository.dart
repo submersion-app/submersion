@@ -24,7 +24,7 @@ const _metadataColumns =
     'id, diver_id, buddy_id, name, agency, level, additional_credentials, '
     'credential_card_numbers, card_number, issue_date, expiry_date, instructor_name, '
     'instructor_number, instructor_id, course_id, card_id, notes, '
-    'is_archived, created_at, updated_at';
+    'is_archived, show_in_passport, created_at, updated_at';
 
 class CertificationRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -242,6 +242,7 @@ class CertificationRepository {
               instructorId: Value(cert.instructorId),
               notes: Value(cert.notes),
               isArchived: Value(cert.isArchived),
+              showInPassport: Value(cert.showInPassport),
               createdAt: Value(now.millisecondsSinceEpoch),
               updatedAt: Value(now.millisecondsSinceEpoch),
             ),
@@ -349,6 +350,7 @@ class CertificationRepository {
           instructorId: Value(cert.instructorId),
           cardId: Value(cert.cardId),
           notes: Value(cert.notes),
+          showInPassport: Value(cert.showInPassport),
           updatedAt: Value(now),
         ),
       );
@@ -586,6 +588,9 @@ class CertificationRepository {
       cardId: row.data['card_id'] as String?,
       notes: (row.data['notes'] as String?) ?? '',
       isArchived: _readBool(row.data['is_archived']),
+      showInPassport:
+          row.data['show_in_passport'] == null ||
+          _readBool(row.data['show_in_passport']),
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,
       ),
@@ -687,6 +692,7 @@ class CertificationRepository {
       cardId: row.cardId,
       notes: row.notes,
       isArchived: row.isArchived,
+      showInPassport: row.showInPassport,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );

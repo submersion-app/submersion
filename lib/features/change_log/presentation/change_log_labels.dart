@@ -7,6 +7,7 @@ import 'package:submersion/features/buddies/presentation/editing/buddy_card_ids.
 import 'package:submersion/features/certifications/presentation/editing/certification_card_ids.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
+import 'package:submersion/features/diver_passport/presentation/editing/passport_card_ids.dart';
 import 'package:submersion/features/documents/presentation/editing/document_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/equipment_set_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
@@ -120,6 +121,7 @@ final _navTrackCardsByName = NavTrackCardId.values.asNameMap();
 final _tripCardsByName = TripCardId.values.asNameMap();
 final _gearItemCardsByName = GearItemCardId.values.asNameMap();
 final _equipmentSetCardsByName = EquipmentSetCardId.values.asNameMap();
+final _passportCardsByName = PassportCardId.values.asNameMap();
 
 /// The title of the card [id] of a sitting on a record of [table], or [id]
 /// as written when this version of the app has no title for it.
@@ -148,6 +150,8 @@ String _recordCardName(
   'equipment' => _gearItemCardsByName[id]?.localizedDisplayName(l) ?? id,
   'equipment_sets' =>
     _equipmentSetCardsByName[id]?.localizedDisplayName(l) ?? id,
+  // A diver's own page that edits in place is the passport.
+  'divers' => _passportCardsByName[id]?.localizedDisplayName(l) ?? id,
   _ => id,
 };
 

@@ -148,6 +148,9 @@ void main() {
     final notifier = await _pump(tester);
     final toggle = find.byKey(const Key('homeChipToggle_noFly'));
     await tester.scrollUntilVisible(toggle, 200);
+    // Built is not yet on screen: the row may stop just under the edge.
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(notifier.state.hiddenHomeChips, contains('noFly'));

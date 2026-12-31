@@ -4177,6 +4177,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_appBar_title => '证书';
 
   @override
+  String get certifications_detail_sectionTitle_passport => '护照';
+
+  @override
+  String get certifications_detail_toggle_showInPassport => '在护照中显示';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -46881,6 +46887,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_quickAction_emergency => '紧急卡片';
+
+  @override
+  String get diverPassport_allHidden => '您的所有认证均已从护照中隐藏';
+
+  @override
+  String get diverPassport_title => '潜水员护照';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return '编号 $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => '最高等级';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return '显示全部 $count 项';
+  }
+
+  @override
+  String get diverPassport_noDiver => '添加潜水员资料以查看您的护照。';
 
   @override
   String get incidents_title => '未遂事件日志';
