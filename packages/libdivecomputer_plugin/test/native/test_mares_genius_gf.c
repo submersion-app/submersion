@@ -1,29 +1,30 @@
 /* Issue #5294: the Mares Genius never reported its gradient factors, so a
    downloaded dive came in with no GF at all, whatever the diver had set.
 
-   The Genius dive header (object type 1, version 1.x, log format 0) holds
-   three gradient factor pairs, each a 16-bit little-endian word with GF low
-   in bits 0-6 and GF high in bits 7-13, the 7-bit packing the header also
-   uses for its gas mixes:
-   - 0x14: the Main GF the diver chose (R0 85/85 to R3 50/60, T0 30/85 to
-     T3 25/40, or custom values);
+   The Genius dive header (object type 1, log format 0) holds several
+   gradient factor pairs, each a 16-bit little-endian word with GF low in
+   bits 0-6 and GF high in bits 7-13:
+   - 0x14: the Main GF the diver chose, before any adjustment;
    - 0x18: the Alternate GF for an emergency, 85/85 by default;
-   - 0x1C: the GF the deco calculation ran on, the Main GF less the personal
-     adjustments (Physio 10, Dive 3 and Me Today 5 per step, Repetitive 8,
-     Multiday 2 per day).
+   - 0x1C: the GF as the dive ended, repeated in the dive end record. After
+     surfacing the Genius lowers the GF for a repetitive dive, so this is
+     not what the dive ran on;
+   - 0xC0: the GF as the dive began, repeated in the dive start record. This
+     is the Main GF with the diver's adjustments and what is left of the
+     repetitive one. Only headers from version 1.0 are long enough for it.
 
-   The parser reports the 0x1C pair: it is what set the computer's no-stop
-   times and stops on that dive. The layout was decoded from the reporter's
-   37 dives: Main 85/85 with an effective 82/82 or 80/80, and custom Main
-   60/80 and 70/80 with an effective 52/72 and 62/72, steps that match the
-   adjustments in the Genius manual.
+   The parser reports the 0xC0 pair. On the reporter's dives it is the one
+   that reproduces the no-stop times the computer logged: a Buhlmann
+   ZH-L16C run from the tissue record of each of 28 dives lands 1.9 minutes
+   from them on average, against 6.2 for 0x14 and 10.5 for 0x1C.
 
-   GENIUS_DIVE is the first 552 bytes of the reporter's dive 27 (Main 60/80,
-   effective 52/72), copied byte for byte: the 200-byte header, the profile
-   header, then the DSTR, TISS, four DPRS and one AIRS record, each with its
-   own checksum. Only the Genius is decoded; the other models that share the
-   header (Sirius, Quad Ci, Puck 4 and the rest) keep reporting no GF until
-   a dive from one confirms the same offsets.
+   GENIUS_DIVE is the first 552 bytes of the reporter's dive 27, copied byte
+   for byte: the 200-byte header, the profile header, then the DSTR, TISS,
+   four DPRS and one AIRS record, each with its own checksum. Its pairs all
+   differ: Main 60/80, 58/78 at the start, 52/72 at the end. Only the Genius
+   is decoded; the other models that share the header (Sirius, Quad Ci,
+   Puck 4 and the rest) keep reporting no GF until a dive from one confirms
+   the same offsets.
 
    Everything goes through the app's wrapper (libdc_parse_raw_dive), the
    path download and re-parse share. */
@@ -45,7 +46,13 @@
 
 #define OFFSET_MAIN_GF      0x14
 #define OFFSET_ALTERNATE_GF 0x18
-#define OFFSET_EFFECTIVE_GF 0x1C
+#define OFFSET_END_GF       0x1C
+#define OFFSET_START_GF     0xC0
+
+/* A version 1.x header ends with 16 bytes that version 0.x does not have. */
+#define OFFSET_VERSION_MAJOR 0x03
+#define SIZE_HEADER_V0       0xB8
+#define SIZE_HEADER_V1       0xC8
 
 static const unsigned char GENIUS_DIVE[] = {
     0x01, 0x00, 0x01, 0x01, 0x1b, 0x00, 0x00, 0x00, 0xcd, 0x65, 0xa9, 0x7e,
@@ -132,8 +139,9 @@ static unsigned char *copy_dive(void) {
     return data;
 }
 
-/* The reporter's dive reports the GF its deco ran on, not the Main GF. */
-static void test_reports_effective_gf(void) {
+/* The reporter's dive reports the GF it ran on, not the Main GF or the GF
+   lowered after surfacing. */
+static void test_reports_gf_at_dive_start(void) {
     libdc_parsed_dive_t dive;
     parse(GENIUS_PRODUCT, GENIUS_MODEL, GENIUS_DIVE, sizeof(GENIUS_DIVE),
           &dive);
@@ -143,21 +151,24 @@ static void test_reports_effective_gf(void) {
            dive.sample_count);
     assert(dive.deco_model_type == DC_DECOMODEL_BUHLMANN);
     assert(dive.deco_conservatism == 0);
-    assert(dive.gf_low == 52);
-    assert(dive.gf_high == 72);
+    assert(dive.gf_low == 58);
+    assert(dive.gf_high == 78);
     assert(dive.sample_count == 4);
 
     release(&dive);
-    printf("PASS: test_reports_effective_gf\n");
+    printf("PASS: test_reports_gf_at_dive_start\n");
 }
 
-/* The pair comes from 0x1C alone: changing the Main and Alternate pairs
-   leaves the reported GF as it was, and changing 0x1C changes it. */
-static void test_reads_only_the_effective_pair(void) {
+/* The pair comes from 0xC0 alone, whatever the other pairs hold. The top two
+   bits of the word are flags the dives set in every combination, so they must
+   not leak into the GF. */
+static void test_reads_only_the_start_pair(void) {
     unsigned char *data = copy_dive();
     put_gf(data, OFFSET_MAIN_GF, 30, 85);
     put_gf(data, OFFSET_ALTERNATE_GF, 40, 90);
-    put_gf(data, OFFSET_EFFECTIVE_GF, 25, 77);
+    put_gf(data, OFFSET_END_GF, 35, 70);
+    put_gf(data, OFFSET_START_GF, 25, 77);
+    data[OFFSET_START_GF + 1] |= 0xC0;
 
     libdc_parsed_dive_t dive;
     parse(GENIUS_PRODUCT, GENIUS_MODEL, data, sizeof(GENIUS_DIVE), &dive);
@@ -169,7 +180,7 @@ static void test_reads_only_the_effective_pair(void) {
 
     release(&dive);
     free(data);
-    printf("PASS: test_reads_only_the_effective_pair\n");
+    printf("PASS: test_reads_only_the_start_pair\n");
 }
 
 /* A pair the Genius could never have run on is no reading: a zero, a value
@@ -181,7 +192,7 @@ static void test_rejects_an_impossible_pair(void) {
     };
     for (unsigned int i = 0; i < sizeof(pairs) / sizeof(pairs[0]); i++) {
         unsigned char *data = copy_dive();
-        put_gf(data, OFFSET_EFFECTIVE_GF, pairs[i][0], pairs[i][1]);
+        put_gf(data, OFFSET_START_GF, pairs[i][0], pairs[i][1]);
 
         libdc_parsed_dive_t dive;
         parse(GENIUS_PRODUCT, GENIUS_MODEL, data, sizeof(GENIUS_DIVE), &dive);
@@ -197,6 +208,33 @@ static void test_rejects_an_impossible_pair(void) {
         free(data);
     }
     printf("PASS: test_rejects_an_impossible_pair\n");
+}
+
+/* A version 0.x header stops before 0xC0, where the profile already begins,
+   so there is no GF to read. */
+static void test_older_header_reports_no_gf(void) {
+    const unsigned int size =
+        sizeof(GENIUS_DIVE) - (SIZE_HEADER_V1 - SIZE_HEADER_V0);
+    unsigned char *data = (unsigned char *)malloc(size);
+    assert(data != NULL);
+    memcpy(data, GENIUS_DIVE, SIZE_HEADER_V0);
+    memcpy(data + SIZE_HEADER_V0, GENIUS_DIVE + SIZE_HEADER_V1,
+           sizeof(GENIUS_DIVE) - SIZE_HEADER_V1);
+    data[OFFSET_VERSION_MAJOR] = 0;
+
+    libdc_parsed_dive_t dive;
+    parse(GENIUS_PRODUCT, GENIUS_MODEL, data, size, &dive);
+
+    printf("  version 0.x header: model %u, GF %u/%u\n",
+           dive.deco_model_type, dive.gf_low, dive.gf_high);
+    assert(dive.deco_model_type == DC_DECOMODEL_NONE);
+    assert(dive.gf_low == 0);
+    assert(dive.gf_high == 0);
+    assert(dive.sample_count == 4);
+
+    release(&dive);
+    free(data);
+    printf("PASS: test_older_header_reports_no_gf\n");
 }
 
 /* The other models that share the Genius header are not decoded yet. */
@@ -217,9 +255,10 @@ static void test_other_models_report_no_gf(void) {
 
 int main(void) {
     printf("=== Mares Genius gradient factor tests ===\n");
-    test_reports_effective_gf();
-    test_reads_only_the_effective_pair();
+    test_reports_gf_at_dive_start();
+    test_reads_only_the_start_pair();
     test_rejects_an_impossible_pair();
+    test_older_header_reports_no_gf();
     test_other_models_report_no_gf();
     printf("All Mares Genius gradient factor tests passed.\n");
     return 0;

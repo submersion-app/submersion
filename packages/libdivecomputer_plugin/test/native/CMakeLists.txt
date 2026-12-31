@@ -610,8 +610,8 @@ if(WIN32)
     target_link_libraries(test_mares_iconhd_ack_wait PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
-# Issue #5294: the Mares Genius reports the gradient factors its deco ran on,
-# the effective pair at header offset 0x1C (fork patch 0019). Uses the first
+# Issue #5294: the Mares Genius reports the gradient factors the dive ran on,
+# the pair at header offset 0xC0 (fork patch 0019). Uses the first
 # records of a reporter's dive; goes through the wrapper, as download and
 # re-parse do.
 add_executable(test_mares_genius_gf
