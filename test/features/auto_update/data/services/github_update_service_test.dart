@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/auto_update/data/services/github_update_service.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 
@@ -49,6 +52,18 @@ void main() {
   }
 
   group('GithubUpdateService', () {
+    late List<LogEntry> logs;
+    late StreamSubscription<LogEntry> logSubscription;
+
+    setUp(() {
+      logs = [];
+      logSubscription = LoggerService.logStream.listen(logs.add);
+    });
+
+    tearDown(() async {
+      await logSubscription.cancel();
+    });
+
     test('returns UpToDate when latest version equals current', () async {
       final client = MockClient((request) async {
         return http.Response(jsonEncode(makeRelease(tagName: 'v1.0.0')), 200);
@@ -64,6 +79,17 @@ void main() {
 
       final status = await service.checkForUpdate();
       expect(status, isA<UpToDate>());
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        logs,
+        contains(
+          isA<LogEntry>().having(
+            (entry) => entry.message,
+            'message',
+            'Update check completed: application is up to date',
+          ),
+        ),
+      );
     });
 
     test('returns UpdateAvailable when newer version exists', () async {
@@ -223,6 +249,19 @@ void main() {
 
       final status = await service.checkForUpdate();
       expect(status, isA<UpdateError>());
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        logs,
+        contains(
+          isA<LogEntry>()
+              .having((entry) => entry.level, 'level', LogLevel.error)
+              .having(
+                (entry) => entry.message,
+                'message',
+                allOf(contains('Update check failed'), contains('No internet')),
+              ),
+        ),
+      );
     });
 
     test('returns UpdateError on non-200 response', () async {
@@ -240,6 +279,17 @@ void main() {
 
       final status = await service.checkForUpdate();
       expect(status, isA<UpdateError>());
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        logs,
+        contains(
+          isA<LogEntry>().having(
+            (entry) => entry.message,
+            'message',
+            'Update check failed: GitHub API returned 404',
+          ),
+        ),
+      );
     });
 
     test('returns UpdateError when no matching asset for platform', () async {
