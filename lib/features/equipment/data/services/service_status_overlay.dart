@@ -11,24 +11,6 @@ import 'package:submersion/features/equipment/query/equipment_query_entity.dart'
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
-/// The tables [serviceStatusOverlay] evaluates its verdicts from, by SQL
-/// name, for a reader that must run its query again when one is written. The
-/// sensor summaries are left out: a sweep rebuilds them dive by dive from the
-/// dives themselves, whose own writes are followed.
-const serviceStatusOverlayTables = {
-  'equipment',
-  'equipment_shares',
-  'equipment_attributes',
-  'service_kinds',
-  'service_schedules',
-  'service_records',
-  'diver_settings',
-  'dives',
-  'dive_equipment',
-  'dive_tanks',
-  'transmitters',
-};
-
 /// The verdicts `serviceDue`, `nextServiceDue` and `serviceDueInDays` read,
 /// for any diver.
 ///

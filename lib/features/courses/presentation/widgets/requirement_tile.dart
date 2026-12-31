@@ -14,6 +14,7 @@ import 'package:submersion/features/courses/domain/entities/course_requirement.d
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
 /// One requirement row: a checkbox for checklist items, a progress count
 /// plus expandable credited-dive list for dive requirements. Unsatisfied
@@ -39,7 +40,8 @@ class RequirementTile extends StatelessWidget {
   /// Null where the tile offers no edit; a credited dive still opens.
   final RequirementActions? actions;
 
-  /// The course owner's profile, which may differ from the active profile.
+  /// The diver the course belongs to. The dive list shows the active diver's
+  /// logbook, so a logbook count links to it only on that diver's courses.
   final String? diverId;
 
   @override
@@ -157,7 +159,13 @@ class _DerivedRequirementTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final actions = this.actions;
     final filter = diveFilterForCourseRequirement(requirement);
-    final canOpen = filter != null && progress.derivedAmount > 0;
+    // Another diver's course can be reached through a shared dive. Its count
+    // stays plain text: the list would show the wrong logbook.
+    final canOpen =
+        filter != null &&
+        progress.derivedAmount > 0 &&
+        diverId != null &&
+        diverId == ref.watch(currentDiverIdProvider);
     return ListTile(
       leading: progress.isSatisfied
           ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
@@ -169,9 +177,7 @@ class _DerivedRequirementTile extends ConsumerWidget {
       subtitle: Semantics(
         button: canOpen,
         child: InkWell(
-          onTap: canOpen
-              ? () => openDiveList(context, ref, filter, diverId: diverId)
-              : null,
+          onTap: canOpen ? () => openDiveList(context, ref, filter) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(

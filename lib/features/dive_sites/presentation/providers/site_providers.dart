@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
-
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -248,19 +246,6 @@ final sitesProvider = FutureProvider<List<domain.DiveSite>>((ref) async {
   ref.invalidateSelfWhen(repository.watchSitesChanges());
   return repository.getAllSites(diverId: validatedDiverId);
 });
-
-final _sitesOfDiverProvider = FutureProvider.autoDispose
-    .family<List<domain.DiveSite>, String>((ref, diverId) {
-      final repository = ref.watch(siteRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchSitesChanges());
-      return repository.getAllSites(diverId: diverId);
-    });
-
-/// The sites a picker lists: those of [ownerId], or the active diver's when
-/// null.
-ProviderListenable<AsyncValue<List<domain.DiveSite>>> sitePickerSites(
-  String? ownerId,
-) => ownerId == null ? sitesProvider : _sitesOfDiverProvider(ownerId);
 
 /// Distinct country labels across all of the diver's sites, for the sites
 /// filter's country dropdown (issue #1373).

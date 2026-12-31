@@ -253,8 +253,8 @@ class _DiveSearchHeaderState extends ConsumerState<DiveSearchHeader> {
         : ref.read(queryUnitPrefsProvider),
     names:
         (watch
-                ? ref.watch(queryNamesOf(ref.watch(otherDiveListOwnerProvider)))
-                : ref.read(queryNamesOf(ref.read(otherDiveListOwnerProvider))))
+                ? ref.watch(queryNameIndexProvider)
+                : ref.read(queryNameIndexProvider))
             .value ??
         NameIndex.empty,
     labels: AppQueryLabels(context),
@@ -347,8 +347,7 @@ class _DiveSearchHeaderState extends ConsumerState<DiveSearchHeader> {
     node,
     diveQueryEntity,
     appQueryRegistry,
-    ref.read(queryNamesOf(ref.read(otherDiveListOwnerProvider))).value ??
-        NameIndex.empty,
+    ref.read(queryNameIndexProvider).value ?? NameIndex.empty,
   );
 
   /// A typed recent applies as typing would; an asked one replays.

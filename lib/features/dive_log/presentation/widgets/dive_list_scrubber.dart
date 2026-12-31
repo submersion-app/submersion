@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/helpers/dive_scrubber_
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber.dart';
@@ -235,7 +236,7 @@ class _DiveListScrubberState extends ConsumerState<DiveListScrubber> {
     final entries =
         index != null &&
             index.builtFor(
-              diverId: ref.watch(diveListDiverIdProvider),
+              diverId: ref.watch(currentDiverIdProvider),
               filter: ref.watch(diveFilterProvider),
               sort: sort,
             )

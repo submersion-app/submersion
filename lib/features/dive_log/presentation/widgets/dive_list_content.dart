@@ -1145,18 +1145,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       Uint8List? diverPhoto;
       if (format == _BulkExportFormat.pdf) {
         try {
-          // Whose dives these are: a pushed list can show another profile's.
-          final owner = ref.read(otherDiveListOwnerProvider);
           if (pdfOptions?.includeCertificationCards == true) {
-            certifications = owner == null
-                ? await ref.read(allCertificationsProvider.future)
-                : await ref.read(diverCertificationsLoaderProvider)(owner);
+            certifications = await ref.read(allCertificationsProvider.future);
           }
-          diver = await ref.read(
-            owner == null
-                ? currentDiverProvider.future
-                : diverByIdProvider(owner).future,
-          );
+          diver = await ref.read(currentDiverProvider.future);
           // The portrait travels with the diver: passing one without the
           // other leaves the Detailed front matter on its placeholder frame.
           diverPhoto = await diverPortrait(
@@ -1819,8 +1811,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   available: ref.read(speciesBatchAvailableProvider),
                 ),
               ],
-              // These work on the active diver's whole logbook.
-              canChange: ref.read(otherDiveListOwnerProvider) == null,
               changing: const {
                 'numbering',
                 'match_sites',
@@ -2061,8 +2051,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                         iconSize: 20,
                       ),
                     ],
-                    // These work on the active diver's whole logbook.
-                    canChange: ref.read(otherDiveListOwnerProvider) == null,
                     changing: const {
                       'numbering',
                       'match_sites',
@@ -2089,9 +2077,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
   ///
   /// [loadAll] returns every dive the list shows; see [_buildSelectionBar].
   List<BulkAction> _bulkActions(Future<List<DiveSummary>?> Function() loadAll) {
-    // Both work with the active diver's trips, tags and courses, which must
-    // not end up on another diver's dives.
-    final ownDives = ref.watch(otherDiveListOwnerProvider) == null;
     return [
       BulkAction(
         id: 'combine',
@@ -2119,7 +2104,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         id: 'bulk_edit',
         icon: Icons.edit,
         label: context.l10n.diveLog_selection_tooltip_edit,
-        isEnabled: (_) => ownDives,
         onInvoke: _openBulkEdit,
       ),
       BulkAction(
@@ -2142,7 +2126,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         id: 'new_trip',
         icon: Icons.card_travel,
         label: context.l10n.diveLog_selection_tooltip_newTrip,
-        isEnabled: (_) => ownDives,
         onInvoke: _newTripFromSelection,
       ),
       // Re-parse the checked dives from their stored raw data (#224). The

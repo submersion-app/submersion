@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/fuzzy_match.dart'
     show foldForSearch, normalize;
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_display.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
@@ -35,15 +36,10 @@ class RefinePeopleGroup extends ConsumerStatefulWidget {
     super.key,
     required this.draft,
     required this.onChanged,
-    this.ownerId,
   });
 
   final DiveFilterState draft;
   final ValueChanged<DiveFilterState> onChanged;
-
-  /// Whose records the group offers, or null for the active diver's; see
-  /// [RefineChoices].
-  final String? ownerId;
 
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {
@@ -160,7 +156,7 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
     final d = widget.draft;
     final buddyNames =
         ref
-            .watch(refineBuddies(widget.ownerId))
+            .watch(allBuddiesProvider)
             .valueOrNull
             ?.map((b) => b.name)
             .toSet()
@@ -172,7 +168,7 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
     // `value`, not `valueOrNull`: a diver change reloads the list, and the
     // role chips stay until the new one lands.
     final allRoles =
-        ref.watch(refineDiveRoles(widget.ownerId)).value ?? const <DiveRole>[];
+        ref.watch(allDiveRolesProvider).value ?? const <DiveRole>[];
     final knownRoleIds = {for (final r in allRoles) r.id};
     // A picked role the list no longer holds keeps a chip, so it can be
     // turned off. A role that describes someone else (Other Diver, #5361)

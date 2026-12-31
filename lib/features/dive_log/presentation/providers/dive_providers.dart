@@ -35,7 +35,6 @@ import 'package:submersion/features/dive_log/domain/entities/source_profile.dart
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_list_owner_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_readers.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
@@ -52,46 +51,6 @@ export 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 // Re-export diveRepositoryProvider (declared in its own dependency-only module
 // to avoid import cycles) so existing consumers can keep importing it from here.
 export 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
-// Whose dives the list shows, in a dependency-only module for the same reason.
-export 'package:submersion/features/dive_log/presentation/providers/dive_list_owner_providers.dart';
-
-/// Keep the ordinary logbook's live cache writers. A pushed course can
-/// belong to a different diver, whose service verdicts are query-local.
-///
-/// For that diver a provider ([hold] true) also re-runs when a table their
-/// verdicts derive from is written; a notifier follows
-/// [_otherOwnerVerdictTables] on its own tick.
-Future<DiveRepository> prepareDiveListQuery(
-  Ref ref,
-  DiveRepository repository,
-  String? diverId,
-  Set<String> tables, {
-  bool hold = true,
-}) async {
-  final verdictTables = _otherOwnerVerdictTables(ref, diverId, tables);
-  if (diverId != null && verdictTables.isNotEmpty) {
-    // Before the wait below, so a write during it is not missed.
-    if (hold) ref.invalidateSelfWhen(repository.watchTables(verdictTables));
-    final overlay = await prepareQueryCachesFor(ref, diverId, tables);
-    return overlay == null ? repository : repository.withQueryOverlay(overlay);
-  }
-  await awaitQueryCachesIfRead(ref, tables, hold: hold);
-  return repository;
-}
-
-/// The tables behind the verdicts a query reading [tables] needs for
-/// [diverId], or none when that is the active diver, whose verdicts are
-/// mirrored into cache tables the query already follows.
-Set<String> _otherOwnerVerdictTables(
-  Ref ref,
-  String? diverId,
-  Set<String> tables,
-) =>
-    diverId == null ||
-        !tables.any(queryCacheTables.contains) ||
-        diverId == ref.read(currentDiverIdProvider)
-    ? const {}
-    : otherProfileVerdictTables(tables);
 
 /// Dive filter state provider
 final diveFilterProvider = StateProvider<DiveFilterState>(
@@ -137,19 +96,14 @@ final diveSortProvider = Provider<SortState<DiveSortField>>(
 final queryFilteredDiveIdsProvider = FutureProvider.autoDispose
     .family<Set<String>?, DiveFilterState>((ref, filter) async {
       if (!filter.hasActiveFilters) return null;
-      final diverId = ref.watch(diveListDiverIdProvider);
+      final diverId = ref.watch(currentDiverIdProvider);
       final repository = ref.watch(diveRepositoryProvider);
       // Compiled once: the same object names the tables to follow and is
       // the query the repository runs.
       final compiled = compileDiveFilter(filter, rootAlias: 'd');
-      final prepared = await prepareDiveListQuery(
-        ref,
-        repository,
-        diverId,
-        compiled.tablesTouched,
-      );
+      await awaitQueryCachesIfRead(ref, compiled.tablesTouched);
       ref.invalidateSelfWhen(repository.watchTables(compiled.tablesTouched));
-      return prepared.getDiveIdsForQuery(compiled, diverId: diverId);
+      return repository.getDiveIdsForQuery(compiled, diverId: diverId);
     });
 
 /// Filtered dives provider: the hydrated list narrowed to the ids the
@@ -189,7 +143,7 @@ typedef DiveNeighbors = ({String? previousId, String? nextId});
 final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
   ref,
 ) async {
-  final diverId = ref.watch(diveListDiverIdProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
   final filter = ref.watch(diveFilterProvider);
   final sort = ref.watch(diveSortProvider);
   final repository = ref.watch(diveRepositoryProvider);
@@ -198,19 +152,14 @@ final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
   // tables under an attribute condition (#1805). One stream, not two, so a
   // junction write followed by the dive write recomputes the ids once.
   final touched = diveFilterTablesTouched(filter);
-  final prepared = await prepareDiveListQuery(
-    ref,
-    repository,
-    diverId,
-    touched,
-  );
+  await awaitQueryCachesIfRead(ref, touched);
   final extra = touched.difference({'dives'});
   ref.invalidateSelfWhen(
     extra.isEmpty
         ? repository.watchDivesChanges()
         : repository.watchTables({'dives', ...extra}),
   );
-  return prepared.getOrderedDiveIds(
+  return repository.getOrderedDiveIds(
     diverId: diverId,
     filter: filter,
     sort: sort,
@@ -558,7 +507,7 @@ final diveListGroupingPausedBySortProvider = Provider<bool>((ref) {
 /// trip's real size, not its size under the current view filter (#1193).
 final tripDiveCountsProvider = FutureProvider<Map<String, int>>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
-  final diverId = ref.watch(diveListDiverIdProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
   ref.invalidateSelfWhen(repository.watchDivesChanges());
   return repository.getTripDiveCounts(diverId: diverId);
 });
@@ -659,8 +608,8 @@ class DiveListNotifier extends StateNotifier<AsyncValue<List<domain.Dive>>> {
     _list = DiveListLoader(_repository);
     _ref.onDispose(_list.cancel);
     // Watch for changes to current diver
-    _currentDiverId = _ref.read(diveListDiverIdProvider);
-    _ref.listen<String?>(diveListDiverIdProvider, (previous, next) {
+    _currentDiverId = _ref.read(currentDiverIdProvider);
+    _ref.listen<String?>(currentDiverIdProvider, (previous, next) {
       if (previous != next) {
         _currentDiverId = next;
         _loadDives();
@@ -757,7 +706,7 @@ class DiveListNotifier extends StateNotifier<AsyncValue<List<domain.Dive>>> {
     // Read the diver once, at the call: a switch while the check below
     // awaits must not hand the dive to a diver nobody validated, or one the
     // caller never prepared it for (a site it may see, #2392).
-    final diverId = _ref.read(currentDiverIdProvider);
+    final diverId = _currentDiverId;
     var diveWithDiver = dive;
     if (dive.diverId == null && diverId != null) {
       // Verify the diver exists before assigning to avoid FK constraint errors
@@ -890,10 +839,6 @@ class PaginatedDiveListNotifier
   /// Counts active-diver switches, so an operation spanning an await can tell
   /// the loaded rows changed owner under it, even across a switch back.
   int _diverSwitches = 0;
-
-  /// [_diverSwitches] when the rows on screen were asked for: a quiet reload
-  /// keeps those rows, which it may not do once they are another diver's.
-  int _rowsDiverSwitches = 0;
   int _currentOffset = 0;
   int _revision = 0;
   static const _pageSize = 50;
@@ -913,20 +858,18 @@ class PaginatedDiveListNotifier
   /// a time means each reads a snapshot that is still current when it writes.
   Future<void> _pagingQueue = Future<void>.value();
 
-  /// Counts filter and diver changes, so only the newest queued first-page
-  /// load for them runs; each reads both when it runs, so the others repeat
-  /// it.
-  int _scopeLoads = 0;
+  /// Counts filter changes, so only the newest queued first-page load for
+  /// them runs; each reads the filter when it runs, so the others repeat it.
+  int _filterLoads = 0;
 
   PaginatedDiveListNotifier(this._repository, this._ref)
     : super(const AsyncValue.loading()) {
-    _currentDiverId = _ref.read(diveListDiverIdProvider);
-    _ref.listen<String?>(diveListDiverIdProvider, (previous, next) {
+    _currentDiverId = _ref.read(currentDiverIdProvider);
+    _ref.listen<String?>(currentDiverIdProvider, (previous, next) {
       if (previous != next) {
         _currentDiverId = next;
         _diverSwitches++;
-        _followFilterTicks(_ref.read(diveFilterProvider));
-        _enqueueScopeLoad();
+        loadFirstPage();
       }
     });
     _ref.listen<DiveFilterState>(diveFilterProvider, (previous, next) {
@@ -942,7 +885,13 @@ class PaginatedDiveListNotifier
                   axesSuspended: next.axesSuspended,
                 ) ==
                 next;
-        _enqueueScopeLoad(quiet: searchOnly);
+        final load = ++_filterLoads;
+        _enqueuePaging(() async {
+          // A later change is queued too: it runs the same latest filter,
+          // so this one would only repeat the query.
+          if (load != _filterLoads) return;
+          await _loadFirstPage(quiet: searchOnly);
+        });
       }
     });
     _followFilterTicks(_ref.read(diveFilterProvider));
@@ -986,15 +935,12 @@ class PaginatedDiveListNotifier
   /// (#1915), the gear tables under an attribute condition (#1805),
   /// `dive_weights` under `weights:none`, and so on. Without such a filter
   /// only the plain list tick is watched, so an unfiltered list never
-  /// reloads for those writes. Another diver's list also follows what their
-  /// service and deco verdicts derive from.
+  /// reloads for those writes.
   void _followFilterTicks(DiveFilterState filter) {
-    final touched = diveFilterTablesTouched(filter);
     _listTick.follow(
-      {
-        ...touched,
-        ..._otherOwnerVerdictTables(_ref, _currentDiverId, touched),
-      }.difference(DiveRepository.diveListTickTables),
+      diveFilterTablesTouched(
+        filter,
+      ).difference(DiveRepository.diveListTickTables),
     );
   }
 
@@ -1015,23 +961,6 @@ class PaginatedDiveListNotifier
 
   Future<void> loadFirstPage() => _enqueuePaging(_loadFirstPage);
 
-  /// Queues the first page again for a changed filter or diver.
-  void _enqueueScopeLoad({bool quiet = false}) {
-    final load = ++_scopeLoads;
-    _enqueuePaging(() async {
-      if (!mounted) return;
-      // A pushed list sets its owner and its filter together, but the owner
-      // reaches this notifier through a derived provider, which refreshes
-      // only later. Reading it here delivers that change now, so this load
-      // gives way to the one it queues rather than run for the last diver.
-      _ref.read(diveListDiverIdProvider);
-      // A later change is queued too: it runs the same latest filter and
-      // diver, so this one would only repeat the query.
-      if (load != _scopeLoads) return;
-      await _loadFirstPage(quiet: quiet);
-    });
-  }
-
   /// Whether the loaded rows came from a filtered query. An add or an edit
   /// can then move a dive into or out of the filter, which only the query can
   /// tell, so those reload the loaded pages rather than patch them (#2669).
@@ -1046,44 +975,38 @@ class PaginatedDiveListNotifier
   /// deco reads the computed deco verdicts: each load waits for those it
   /// reads to mirror their engine, so no page shows an empty cache or the
   /// previous diver's verdicts (#2365, #4461).
-  Future<DiveRepository> _prepareQuery(DiveFilterState filter, String? owner) =>
-      prepareDiveListQuery(
+  Future<void> _awaitQueryCaches(DiveFilterState filter) =>
+      awaitQueryCachesIfRead(
         _ref,
-        _repository,
-        owner,
         diveFilterTablesTouched(filter),
         hold: false,
       );
 
   /// A [quiet] load keeps the current rows until the new first page lands,
-  /// instead of showing a spinner, unless they are another diver's.
+  /// instead of showing a spinner.
   Future<void> _loadFirstPage({bool quiet = false}) async {
     // Queued work can reach its turn after the notifier is gone: this provider
     // is invalidated from half a dozen places (imports, merges, renumbering),
     // and writing state on a disposed StateNotifier throws.
     if (!mounted) return;
-    final sameDiver = _rowsDiverSwitches == _diverSwitches;
-    if (!quiet || !state.hasValue || !sameDiver) {
-      state = const AsyncValue.loading();
-    }
-    _rowsDiverSwitches = _diverSwitches;
+    if (!quiet || !state.hasValue) state = const AsyncValue.loading();
     _currentOffset = 0;
     try {
       final filter = _ref.read(diveFilterProvider);
       final sort = _ref.read(diveSortProvider);
-      final owner = _currentDiverId;
-      final prepared = await _prepareQuery(filter, owner);
+      await _awaitQueryCaches(filter);
       if (!mounted) return;
       final results = await Future.wait([
-        prepared.getDiveSummaries(
-          diverId: owner,
+        _repository.getDiveSummaries(
+          diverId: _currentDiverId,
           filter: filter,
           sort: sort,
           limit: _pageSize,
           disabledSafetyRules: _ref.read(safetyReviewDisabledRulesProvider),
         ),
-        prepared.getDiveCount(diverId: owner, filter: filter),
-        if (filter.hasActiveFilters) _repository.getDiveCount(diverId: owner),
+        _repository.getDiveCount(diverId: _currentDiverId, filter: filter),
+        if (filter.hasActiveFilters)
+          _repository.getDiveCount(diverId: _currentDiverId),
       ]);
       final dives = results[0] as List<DiveSummary>;
       final totalCount = results[1] as int;
@@ -1168,11 +1091,11 @@ class PaginatedDiveListNotifier
       // A change of query meanwhile queues its own reload behind this; the
       // rows read so far no longer answer it, so stop rather than page the
       // new query from the old one's cursor.
-      final scopeLoads = _scopeLoads;
+      final filterLoads = _filterLoads;
       final diverSwitches = _diverSwitches;
       final sort = _ref.read(diveSortProvider);
       bool queryChanged() =>
-          scopeLoads != _scopeLoads ||
+          filterLoads != _filterLoads ||
           diverSwitches != _diverSwitches ||
           sort != _ref.read(diveSortProvider);
       var limit = _pageSize;
@@ -1209,11 +1132,11 @@ class PaginatedDiveListNotifier
   /// diver changed before or while it runs queues its own reload; reading on
   /// would page the new query from the old one's cursor, so it stops.
   Future<void> loadRest() {
-    final scopeLoads = _scopeLoads;
+    final filterLoads = _filterLoads;
     final diverSwitches = _diverSwitches;
     final sort = _ref.read(diveSortProvider);
     bool queryChanged() =>
-        scopeLoads != _scopeLoads ||
+        filterLoads != _filterLoads ||
         diverSwitches != _diverSwitches ||
         sort != _ref.read(diveSortProvider);
     return _enqueuePaging(() => _loadRest(queryChanged));
@@ -1245,11 +1168,8 @@ class PaginatedDiveListNotifier
     try {
       final filter = _ref.read(diveFilterProvider);
       final sort = _ref.read(diveSortProvider);
-      final owner = _currentDiverId;
-      final prepared = await _prepareQuery(filter, owner);
-      if (!mounted || owner != _currentDiverId) return;
-      final newDives = await prepared.getDiveSummaries(
-        diverId: owner,
+      final newDives = await _repository.getDiveSummaries(
+        diverId: _currentDiverId,
         filter: filter,
         sort: sort,
         cursor: _isDateSort ? current.nextCursor : null,
@@ -1356,19 +1276,19 @@ class PaginatedDiveListNotifier
     try {
       final filter = _ref.read(diveFilterProvider);
       final sort = _ref.read(diveSortProvider);
-      final owner = _currentDiverId;
-      final prepared = await _prepareQuery(filter, owner);
+      await _awaitQueryCaches(filter);
       if (!mounted) return;
       final results = await Future.wait([
-        prepared.getDiveSummaries(
-          diverId: owner,
+        _repository.getDiveSummaries(
+          diverId: _currentDiverId,
           filter: filter,
           sort: sort,
           limit: limit + 1,
           disabledSafetyRules: _ref.read(safetyReviewDisabledRulesProvider),
         ),
-        prepared.getDiveCount(diverId: owner, filter: filter),
-        if (filter.hasActiveFilters) _repository.getDiveCount(diverId: owner),
+        _repository.getDiveCount(diverId: _currentDiverId, filter: filter),
+        if (filter.hasActiveFilters)
+          _repository.getDiveCount(diverId: _currentDiverId),
       ]);
       final fetched = results[0] as List<DiveSummary>;
       final totalCount = results[1] as int;
@@ -1458,7 +1378,7 @@ class PaginatedDiveListNotifier
 
   Future<domain.Dive> addDive(domain.Dive dive) async {
     // Read the diver once, at the call: see DiveListNotifier.addDive.
-    final diverId = _ref.read(currentDiverIdProvider);
+    final diverId = _currentDiverId;
     final diverSwitches = _diverSwitches;
     var diveWithDiver = dive;
     if (dive.diverId == null && diverId != null) {
@@ -1480,11 +1400,7 @@ class PaginatedDiveListNotifier
     // After a switch the loaded rows are another diver's (or the same
     // diver's, reloaded, after a switch back): reload rather than prepend a
     // dive that does not belong or is already in.
-    await _showCreated(
-      newDive,
-      reload:
-          _diverSwitches != diverSwitches || newDive.diverId != _currentDiverId,
-    );
+    await _showCreated(newDive, reload: _diverSwitches != diverSwitches);
     return newDive;
   }
 

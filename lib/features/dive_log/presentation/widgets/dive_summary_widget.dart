@@ -36,9 +36,6 @@ class DiveSummaryWidget extends ConsumerWidget {
     // list shows every dive and the summary must not read as filtered.
     final isFiltered = ref.watch(diveFilterProvider).effective.hasActiveFilters;
     final units = ref.watch(unitFormatterProvider);
-    // A list pushed from another profile's course: the pane beside it is
-    // about that diver even with nothing filtered.
-    final isOtherDiver = ref.watch(otherDiveListOwnerProvider) != null;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -55,11 +52,11 @@ class DiveSummaryWidget extends ConsumerWidget {
             if (isFiltered)
               _buildFilteredStats(context, ref, units)
             else
-              _buildCareerStats(context, ref, units, otherDiver: isOtherDiver),
+              _buildCareerStats(context, ref, units),
             const SizedBox(height: 24),
             ref
                 .watch(
-                  isFiltered || isOtherDiver
+                  isFiltered
                       ? diveListScopedRecordsProvider
                       : diveRecordsProvider,
                 )
@@ -84,18 +81,13 @@ class DiveSummaryWidget extends ConsumerWidget {
   Widget _buildCareerStats(
     BuildContext context,
     WidgetRef ref,
-    UnitFormatter units, {
-    required bool otherDiver,
-  }) {
-    final statsAsync = ref.watch(
-      otherDiver ? diveListScopedStatisticsProvider : diveStatisticsProvider,
-    );
+    UnitFormatter units,
+  ) {
+    final statsAsync = ref.watch(diveStatisticsProvider);
     return ref
-        .watch(
-          otherDiver ? otherDiverCareerTotalsProvider : careerTotalsProvider,
-        )
+        .watch(careerTotalsProvider)
         .when(
-          // The career totals await the statistics watched here, so stats
+          // careerTotalsProvider awaits diveStatisticsProvider, so stats
           // are resolved by the time career totals are; the null branch is
           // only reachable while a refresh is in flight.
           data: (career) {

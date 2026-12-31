@@ -27,10 +27,7 @@ class DiveSummaryFilterBanner extends ConsumerWidget {
     // and `.value` keeps the previous counts until the new query lands, the
     // way the cards below do, instead of blanking on every keystroke.
     final shown = ref.watch(diveListScopedStatisticsProvider).value;
-    // Out of the listed diver's dives, when a pushed list shows another's.
-    final total = ref.watch(otherDiveListOwnerProvider) == null
-        ? ref.watch(diveStatisticsProvider).value
-        : ref.watch(otherDiverStatisticsProvider).value;
+    final total = ref.watch(diveStatisticsProvider).value;
 
     return FilteredSummaryBanner(
       message: shown == null || total == null

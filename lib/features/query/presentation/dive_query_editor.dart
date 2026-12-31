@@ -16,7 +16,6 @@ class DiveQueryEditor extends StatelessWidget {
     this.canSave,
     this.initialTab = 0,
     this.onValidityChanged,
-    this.namesDiverId,
   });
 
   final QueryNode? value;
@@ -30,9 +29,6 @@ class DiveQueryEditor extends StatelessWidget {
   /// See [QueryEditor.onValidityChanged].
   final ValueChanged<bool>? onValidityChanged;
 
-  /// See [EntityQueryEditor.namesDiverId].
-  final String? namesDiverId;
-
   @override
   Widget build(BuildContext context) => EntityQueryEditor(
     root: diveQueryEntity,
@@ -42,6 +38,5 @@ class DiveQueryEditor extends StatelessWidget {
     canSave: canSave,
     initialTab: initialTab,
     onValidityChanged: onValidityChanged,
-    namesDiverId: namesDiverId,
   );
 }

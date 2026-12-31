@@ -56,7 +56,6 @@ void main() {
     ],
     void Function(String)? onDiveTap,
     Dive? row,
-    String? owner,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 800);
@@ -64,12 +63,6 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
-          if (owner != null) ...[
-            otherDiveListOwnerProvider.overrideWithValue(owner),
-            queryNameIndexForDiverProvider(
-              owner,
-            ).overrideWith((ref) async => NameIndex.empty),
-          ],
           settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
           diveSurfaceIntervalsProvider.overrideWith((ref) async => const {}),
           tableViewConfigProvider.overrideWith(
@@ -178,19 +171,6 @@ void main() {
     await rightClick(tester, find.text('Humidity'));
     expect(find.text('Add filter'), findsNothing);
     expect(find.text('Hide column'), findsOneWidget);
-  });
-
-  testWidgets('another logbook can open the column rule builder', (
-    tester,
-  ) async {
-    await pumpDiveTable(tester, owner: 'other');
-    await rightClick(tester, find.text('Max Depth'));
-    await tester.tap(find.text('Add filter'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<TabBar>(find.byType(TabBar).first).controller!.index,
-      1,
-    );
   });
 
   testWidgets('Add filter on Max Depth opens Refine with a depth rule', (

@@ -99,8 +99,6 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/core/query/compiler/query_compiler.dart';
-import 'package:submersion/features/query/data/query_id_set_runner.dart'
-    show QueryCte;
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
@@ -246,18 +244,7 @@ class DiveRepository {
   DiveRepository._(
     this._mediaRepository,
     this._mediaDeletionCoordinator,
-    this._importedFileReclaimer, [
-    this._overlay,
-  ]);
-
-  // Statement-local, so simultaneous logbooks never overwrite one another's
-  // service verdicts. No overlay is stored on the shared repository.
-  final QueryCte? _overlay;
-  DiveRepository withQueryOverlay(QueryCte overlay) => DiveRepository._(
-    _mediaRepository,
-    _mediaDeletionCoordinator,
-    _importedFileReclaimer,
-    overlay,
+    this._importedFileReclaimer,
   );
 
   final MediaRepository _mediaRepository;
@@ -4257,12 +4244,7 @@ class DiveRepository {
     List<Variable<Object>> args,
   ) {
     if (compiled.isEmpty) return;
-    if (_overlay case final overlay?) {
-      clauses.add('d.id IN (${overlay.sql} ${compiled.idSubquery()})');
-      args.addAll(overlay.params.map((p) => Variable<Object>(p)));
-    } else {
-      clauses.add(compiled.where);
-    }
+    clauses.add(compiled.where);
     args.addAll(compiled.params.map((p) => Variable<Object>(p as Object)));
   }
 
@@ -4287,9 +4269,14 @@ class DiveRepository {
   }) async {
     try {
       return await PerfTimer.measure('getDiveIdsMatching', () async {
-        final clauses = <String>[if (diverId != null) 'd.diver_id = ?'];
-        final args = <Variable<Object>>[if (diverId != null) Variable(diverId)];
-        _buildFilterWhereClauses(compiled, clauses, args);
+        final clauses = <String>[
+          if (diverId != null) 'd.diver_id = ?',
+          if (!compiled.isEmpty) compiled.where,
+        ];
+        final args = <Variable<Object>>[
+          if (diverId != null) Variable(diverId),
+          ...compiled.params.map((p) => Variable<Object>(p as Object)),
+        ];
         final where = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')}';
         final rows = await _db
             .customSelect(
@@ -5023,7 +5010,7 @@ class DiveRepository {
         if (diverId != null) Variable<String>(diverId),
       ];
 
-      final df = buildFilteredDiveIdSubquery(filter, overlay: _overlay);
+      final df = buildFilteredDiveIdSubquery(filter);
       // params are always non-null so `p!` is safe.
       final filterVars = df.params.map((p) => Variable<Object>(p!)).toList();
       // Clause fragments per table alias used below. The statistics scope is
@@ -5231,7 +5218,7 @@ class DiveRepository {
       final List<Variable<Object>> vars = [
         if (diverId != null) Variable<String>(diverId),
       ];
-      final df = buildFilteredDiveIdSubquery(filter, overlay: _overlay);
+      final df = buildFilteredDiveIdSubquery(filter);
       // params are always non-null so `p!` is safe.
       vars.addAll(df.params.map((p) => Variable<Object>(p!)));
 

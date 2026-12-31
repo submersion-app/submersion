@@ -15,9 +15,10 @@ import 'package:submersion/features/courses/presentation/providers/course_requir
 import 'package:submersion/features/courses/presentation/widgets/credit_dive_picker_sheet.dart';
 import 'package:submersion/features/courses/presentation/widgets/requirement_tile.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
-import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -41,6 +42,11 @@ class _RecordingActions extends Fake implements RequirementActions {
     if (dive != null) linked.add((requirement.id, dive.diveId));
   }
 }
+
+/// Makes [id] the diver whose logbook the app shows.
+Override activeDiver(String id) => currentDiverIdProvider.overrideWith(
+  (ref) => MockCurrentDiverIdNotifier()..setCurrentDiver(id),
+);
 
 void main() {
   const name = 'Deep adventure dive';
@@ -273,51 +279,61 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('a positive derived count opens the matching dive list', (
-      tester,
-    ) async {
-      final query = ConditionNode(
-        FieldPath(['depth']),
-        QueryOp.gt,
-        const NumberValue(30, null),
-      );
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => Scaffold(
-              body: RequirementTile(
-                progress: derived(
-                  RequirementKind.diveQuery,
-                  targetCount: 1,
-                  derivedAmount: 1,
-                  queryJson: jsonEncode(queryNodeToJson(query)),
+    for (final own in [true, false]) {
+      testWidgets(
+        own
+            ? 'a count on the active diver\'s course opens the dive list'
+            : 'a count on another diver\'s course is plain text',
+        (tester) async {
+          final query = ConditionNode(
+            FieldPath(['depth']),
+            QueryOp.gt,
+            const NumberValue(30, null),
+          );
+          final router = GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => Scaffold(
+                  body: RequirementTile(
+                    progress: derived(
+                      RequirementKind.diveQuery,
+                      targetCount: 1,
+                      derivedAmount: 1,
+                      queryJson: jsonEncode(queryNodeToJson(query)),
+                    ),
+                    suggestions: const [],
+                    diverId: 'course-owner',
+                  ),
                 ),
-                suggestions: const [],
-                diverId: 'course-owner',
               ),
+              GoRoute(
+                path: '/dives',
+                builder: (_, _) => const Scaffold(body: Text('Dive list')),
+              ),
+            ],
+          );
+          addTearDown(router.dispose);
+
+          await tester.pumpWidget(
+            testAppRouter(
+              router: router,
+              overrides: [activeDiver(own ? 'course-owner' : 'someone-else')],
+              locale: const Locale('en'),
             ),
-          ),
-          GoRoute(
-            path: '/dives',
-            builder: (context, state) {
-              final returnTo = state.extra as DiveListReturn?;
-              return Scaffold(body: Text(returnTo?.diverId ?? 'no owner'));
-            },
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byIcon(Icons.chevron_right),
+            own ? findsOneWidget : findsNothing,
+          );
+          await tester.tap(find.text('1 of 1 matching dives'));
+          await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        testAppRouter(router: router, locale: const Locale('en')),
+          expect(find.text('Dive list'), own ? findsOneWidget : findsNothing);
+        },
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('1 of 1 matching dives'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('course-owner'), findsOneWidget);
-    });
+    }
 
     for (final hours in [false, true]) {
       testWidgets(
@@ -393,7 +409,11 @@ void main() {
               GoRoute(
                 path: '/',
                 builder: (_, _) => Scaffold(
-                  body: RequirementTile(progress: item, suggestions: const []),
+                  body: RequirementTile(
+                    progress: item,
+                    suggestions: const [],
+                    diverId: 'd',
+                  ),
                 ),
               ),
               GoRoute(
@@ -404,7 +424,11 @@ void main() {
           );
           addTearDown(router.dispose);
           await tester.pumpWidget(
-            testAppRouter(router: router, locale: const Locale('en')),
+            testAppRouter(
+              router: router,
+              overrides: [activeDiver('d')],
+              locale: const Locale('en'),
+            ),
           );
           await tester.pumpAndSettle();
           await tester.tap(

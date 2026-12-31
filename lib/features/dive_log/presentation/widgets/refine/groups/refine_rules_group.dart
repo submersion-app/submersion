@@ -17,15 +17,10 @@ class RefineRulesGroup extends ConsumerWidget {
     required this.onChanged,
     required this.saveNode,
     this.startOnBuilder = false,
-    this.ownerId,
   });
 
   final DiveFilterState draft;
   final ValueChanged<DiveFilterState> onChanged;
-
-  /// Whose records the group offers, or null for the active diver's; see
-  /// [RefineChoices].
-  final String? ownerId;
 
   /// What Save stores: every group's axes lowered with the rules ANDed in,
   /// as Show would apply them (spec 5.4). Null while the panel narrows
@@ -47,7 +42,6 @@ class RefineRulesGroup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return DiveQueryEditor(
       value: draft.query,
-      namesDiverId: ownerId,
       onChanged: (node) =>
           onChanged(draft.copyWith(query: node, clearQuery: node == null)),
       canSave: saveNode != null,

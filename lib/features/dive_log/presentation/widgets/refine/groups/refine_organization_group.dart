@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
+import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/all_filter_chip.dart';
@@ -19,15 +19,10 @@ class RefineOrganizationGroup extends ConsumerWidget {
     super.key,
     required this.draft,
     required this.onChanged,
-    this.ownerId,
   });
 
   final DiveFilterState draft;
   final ValueChanged<DiveFilterState> onChanged;
-
-  /// Whose records the group offers, or null for the active diver's; see
-  /// [RefineChoices].
-  final String? ownerId;
 
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {
@@ -61,7 +56,7 @@ class RefineOrganizationGroup extends ConsumerWidget {
       children: [
         RefineSubLabel(l10n.diveLog_filter_sectionTags),
         ref
-            .watch(refineTags(ownerId))
+            .watch(tagListNotifierProvider)
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => Text(l10n.diveLog_filter_errorLoadingTags),

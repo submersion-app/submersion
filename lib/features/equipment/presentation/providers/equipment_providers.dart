@@ -209,14 +209,12 @@ List<EquipmentType> _typesPresentIn(Iterable<EquipmentItem> items) {
 /// The gear categories a diver can filter dives by: [ownedEquipmentTypesProvider]
 /// less any type held only by wishlist gear (#2025), which is never on a dive.
 final diveGearTypesProvider = Provider<List<EquipmentType>>(
-  (ref) => diveGearTypesIn(
-    ref.watch(allEquipmentProvider).value ?? const <EquipmentItem>[],
+  (ref) => _typesPresentIn(
+    (ref.watch(allEquipmentProvider).value ?? const <EquipmentItem>[]).where(
+      (e) => !e.isWanted,
+    ),
   ),
 );
-
-/// The categories [diveGearTypesProvider] offers for gear list [items].
-List<EquipmentType> diveGearTypesIn(Iterable<EquipmentItem> items) =>
-    _typesPresentIn(items.where((e) => !e.isWanted));
 
 /// The Add Equipment picker's own filter (#1576).
 ///

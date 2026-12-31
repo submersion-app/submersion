@@ -373,8 +373,6 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                     ),
                   ),
                 ],
-                // These work on the active diver's whole logbook.
-                canChange: ref.read(otherDiveListOwnerProvider) == null,
                 changing: const {
                   'numbering',
                   'match_sites',

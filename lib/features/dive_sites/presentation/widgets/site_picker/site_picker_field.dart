@@ -19,21 +19,16 @@ class SitePickerField extends ConsumerWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.ownerId,
   });
 
   final String? value;
   final ValueChanged<String?> onChanged;
-
-  /// Whose sites to offer, or null for the active diver's.
-  final String? ownerId;
 
   Future<void> _open(BuildContext context) async {
     final result = await showSitePicker(
       context,
       selectedSiteId: value,
       allowClear: true,
-      ownerId: ownerId,
       // Opening a filter never prompts for location permission.
       useDeviceLocation: false,
     );
@@ -51,7 +46,7 @@ class SitePickerField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final sites = ref.watch(sitePickerSites(ownerId)).value ?? const [];
+    final sites = ref.watch(sitesProvider).value ?? const [];
     final site = sites.where((s) => s.id == value).firstOrNull;
     final location = site?.locationString ?? '';
 
