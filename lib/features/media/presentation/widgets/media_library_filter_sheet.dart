@@ -59,6 +59,7 @@ class _MediaLibraryFilterSheetState
   String? _siteId;
   String? _tripId;
   String? _speciesId;
+  bool _noSpecies = false;
   DateTime? _fromDate;
   DateTime? _toDate;
   bool _missingOnly = false;
@@ -76,6 +77,7 @@ class _MediaLibraryFilterSheetState
     _siteId = filter.siteId;
     _tripId = filter.tripId;
     _speciesId = filter.speciesId;
+    _noSpecies = filter.noSpecies;
     _fromDate = filter.fromDate;
     _toDate = filter.toDate;
     _missingOnly = filter.health == MediaHealthFilter.missing;
@@ -92,6 +94,7 @@ class _MediaLibraryFilterSheetState
       _siteId = null;
       _tripId = null;
       _speciesId = null;
+      _noSpecies = false;
       _fromDate = null;
       _toDate = null;
       _missingOnly = false;
@@ -113,6 +116,7 @@ class _MediaLibraryFilterSheetState
       siteId: _siteId,
       tripId: _tripId,
       speciesId: _speciesId,
+      noSpecies: _noSpecies,
       fromDate: _fromDate,
       toDate: _toDate,
       health: _missingOnly ? MediaHealthFilter.missing : null,
@@ -131,6 +135,8 @@ class _MediaLibraryFilterSheetState
     required List<(String id, String label)> options,
     required void Function(String? id) onPicked,
     required String anyLabel,
+    String? noneLabel,
+    VoidCallback? onPickedNone,
   }) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -145,6 +151,14 @@ class _MediaLibraryFilterSheetState
                 onPicked(null);
               },
             ),
+            if (noneLabel != null)
+              ListTile(
+                title: Text(noneLabel),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onPickedNone?.call();
+                },
+              ),
             for (final (id, label) in options)
               ListTile(
                 title: Text(label),
@@ -296,6 +310,7 @@ class _MediaLibraryFilterSheetState
                     _siteId = album.filter.siteId;
                     _tripId = album.filter.tripId;
                     _speciesId = album.filter.speciesId;
+                    _noSpecies = album.filter.noSpecies;
                     _fromDate = album.filter.fromDate;
                     _toDate = album.filter.toDate;
                     _missingOnly =
@@ -334,9 +349,12 @@ class _MediaLibraryFilterSheetState
     final colorScheme = Theme.of(context).colorScheme;
     final sites = ref.watch(sitesProvider).value ?? const [];
     final trips = ref.watch(allTripsProvider).value ?? const [];
+    final availableSpeciesIds =
+        ref.watch(mediaLibrarySpeciesOptionsProvider).value ?? const <String>[];
     final speciesOptions = [
       for (final s in ref.watch(allSpeciesProvider).value ?? const <Species>[])
-        (s.id, s.localizedCommonName(l10n)),
+        if (availableSpeciesIds.contains(s.id) || s.id == _speciesId)
+          (s.id, s.localizedCommonName(l10n)),
     ]..sort((a, b) => compareTextForSort(a.$2, b.$2));
     final albums = ref.watch(mediaSmartAlbumsProvider).value ?? const [];
     final missingCount = ref.watch(missingCountProvider).value ?? 0;
@@ -357,7 +375,9 @@ class _MediaLibraryFilterSheetState
         if (sourceCounts.containsKey(type) || type == _sourceType)
           (type.name, mediaSourceLabel(context, type)),
     ];
-    final speciesName = _speciesId == null
+    final speciesName = _noSpecies
+        ? l10n.media_library_filter_noneSpecies
+        : _speciesId == null
         ? null
         : speciesOptions.where((s) => s.$1 == _speciesId).firstOrNull?.$2;
     // "Any", not "All": these read as "Site: Any", and reusing the type
@@ -486,8 +506,16 @@ class _MediaLibraryFilterSheetState
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => _pickFromList(
                           options: speciesOptions,
-                          onPicked: (id) => setState(() => _speciesId = id),
+                          onPicked: (id) => setState(() {
+                            _speciesId = id;
+                            _noSpecies = false;
+                          }),
                           anyLabel: anyLabel,
+                          noneLabel: l10n.media_library_filter_noneSpecies,
+                          onPickedNone: () => setState(() {
+                            _speciesId = null;
+                            _noSpecies = true;
+                          }),
                         ),
                       ),
                       _buildPeopleRow(),

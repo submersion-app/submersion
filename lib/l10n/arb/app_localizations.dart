@@ -34627,6 +34627,12 @@ abstract class AppLocalizations {
   /// **'Any'**
   String get media_library_filter_any;
 
+  /// Media library species filter option for media with no species tag
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get media_library_filter_noneSpecies;
+
   /// Title of the media library filter sheet, and the filter button's tooltip
   ///
   /// In en, this message translates to:

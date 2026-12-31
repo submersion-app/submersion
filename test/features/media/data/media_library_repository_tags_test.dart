@@ -27,10 +27,18 @@ void main() {
       'INSERT INTO tags (id, name, created_at, updated_at, applies_to_media) '
       "VALUES ('wreck', 'Wreck', 0, 0, 1), ('fish', 'Fish', 0, 0, 1)",
     );
+    await db.customStatement(
+      'INSERT INTO species (id, common_name, category) '
+      "VALUES ('sp1', 'Species 1', 'fish')",
+    );
     final links = TagLinkRepository(TagScope.media);
     await links.replaceTags('wreck-photo', ['wreck']);
     await links.replaceTags('fish-video', ['fish']);
     await links.replaceTags('both-photo', ['wreck', 'fish']);
+    await db.customStatement(
+      "INSERT INTO media_species (id, media_id, species_id, created_at) "
+      "VALUES ('species-link', 'wreck-photo', 'sp1', 1)",
+    );
   });
   tearDown(tearDownTestDatabase);
 
@@ -72,6 +80,18 @@ void main() {
 
   test('no tags selected leaves the library unfiltered', () async {
     expect(await ids(MediaLibraryFilter.none), hasLength(4));
+  });
+
+  test('no species selects only media without a species tag', () async {
+    expect(await ids(const MediaLibraryFilter(noSpecies: true)), [
+      'fish-video',
+      'both-photo',
+      'plain-photo',
+    ]);
+  });
+
+  test('species options come from species tagged on gallery media', () async {
+    expect(await repo.speciesIdsInScope(diverId: null), ['sp1']);
   });
 
   test('a tag that no longer exists is ignored, not matched', () async {

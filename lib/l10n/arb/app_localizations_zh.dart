@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -20838,6 +20839,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_filter_any => '任意';
+
+  @override
+  String get media_library_filter_noneSpecies => 'None';
 
   @override
   String get media_library_filter_title => '筛选媒体';

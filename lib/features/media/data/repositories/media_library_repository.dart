@@ -52,10 +52,9 @@ class MediaLibraryRepository {
   /// total. NOCASE so "IMG_1.jpg" and "img_2.jpg" sort together (#2038); the
   /// cursor comparisons in [_afterCursor] use this same expression, so page
   /// boundaries agree with the ORDER BY.
-  Expression<String> get _nameKey => coalesce<String>([
-    _db.media.originalFilename,
-    _db.media.filePath,
-  ]).collate(Collate.noCase);
+  Expression<String> get _nameKey =>
+      coalesce<String>([_db.media.originalFilename, _db.media.filePath])
+          .collate(Collate.noCase);
 
   /// Size key. content_size_bytes is written only once the media store has
   /// hashed a row, so unhashed rows coalesce to -1 and sort as smallest.
@@ -220,6 +219,9 @@ class MediaLibraryRepository {
                 ms.mediaId.equalsExp(m.id) & ms.speciesId.equals(speciesId),
               ),
           );
+    }
+    if (filter.noSpecies) {
+      where = where & LibraryTileMarkers.hasSpecies.not();
     }
     final tagIds = filter.tagIds;
     if (tagIds.isNotEmpty) {
@@ -675,6 +677,28 @@ class MediaLibraryRepository {
           ..where(_baseWhere(diverId, filter) & _mappable);
     final row = await query.getSingle();
     return row.read(count) ?? 0;
+  }
+
+  /// Species attached to gallery rows in the current scope. The caller
+  /// removes the species facet from [filter], so changing the current species
+  /// does not make the picker lose its selected option.
+  Future<List<String>> speciesIdsInScope({
+    required String? diverId,
+    MediaLibraryFilter filter = MediaLibraryFilter.none,
+  }) async {
+    final ms = _db.mediaSpecies;
+    final m = _db.media;
+    final d = _db.dives;
+    final query =
+        _db.selectOnly(ms, distinct: true).join([
+            innerJoin(m, m.id.equalsExp(ms.mediaId)),
+            leftOuterJoin(d, d.id.equalsExp(m.diveId), useColumns: false),
+          ])
+          ..addColumns([ms.speciesId])
+          ..where(_baseWhere(diverId, filter))
+          ..orderBy([OrderingTerm.asc(ms.speciesId)]);
+    final rows = await query.get();
+    return [for (final row in rows) row.read(ms.speciesId)!];
   }
 
   /// Emits whenever anything that can move a map point, or change which

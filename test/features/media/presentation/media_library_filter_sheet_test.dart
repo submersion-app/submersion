@@ -41,6 +41,7 @@ void main() {
         sitesProvider.overrideWith((ref) async => [site]),
         allTripsProvider.overrideWith((ref) async => [trip]),
         allSpeciesProvider.overrideWith((ref) async => [species]),
+        mediaLibrarySpeciesOptionsProvider.overrideWith((ref) async => ['sp1']),
         missingCountProvider.overrideWith((ref) async => 3),
         sourceCountsProvider.overrideWith(
           (ref) async => {
@@ -192,6 +193,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(mediaLibraryFilterProvider).speciesId, 'sp1');
+  });
+
+  testWidgets('species picker offers Any and None', (tester) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('Species'));
+    await tester.pumpAndSettle();
+    expect(find.text('Any'), findsWidgets);
+    expect(find.text('None'), findsOneWidget);
+    expect(find.text('Blue Grouper'), findsOneWidget);
+
+    await tester.tap(find.text('None'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    final filter = container.read(mediaLibraryFilterProvider);
+    expect(filter.noSpecies, isTrue);
+    expect(filter.speciesId, isNull);
   });
 
   testWidgets('Apply keeps a source set from the Sources tab', (tester) async {

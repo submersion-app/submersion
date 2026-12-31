@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5179,8 +5180,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Supprimer les $count éléments de cette check-list ? Les modèles ne sont pas affectés.',
-      one:
-          'Supprimer le seul élément de cette check-list ? Les modèles ne sont pas affectés.',
+      one: 'Supprimer le seul élément de cette check-list ? Les modèles ne sont pas affectés.',
     );
     return '$_temp0';
   }
@@ -20654,8 +20654,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count d\'entre eux possèdent une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.',
-      one:
-          'L\'un d\'eux possède une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.',
+      one: 'L\'un d\'eux possède une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.',
     );
     return '$_temp0';
   }
@@ -21985,6 +21984,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_library_filter_any => 'Indifférent';
+
+  @override
+  String get media_library_filter_noneSpecies => 'None';
 
   @override
   String get media_library_filter_title => 'Filtrer les médias';
@@ -25265,8 +25267,7 @@ class AppLocalizationsFr extends AppLocalizations {
           '$peerCount autres appareils devront l\'adopter ; d\'ici là, leurs modifications ne sont pas fusionnées.',
       one:
           '$peerCount autre appareil devra l\'adopter ; d\'ici là, ses modifications ne sont pas fusionnées.',
-      zero:
-          'Aucun autre appareil ne se synchronise encore, il n\'y a donc rien à adopter.',
+      zero: 'Aucun autre appareil ne se synchronise encore, il n\'y a donc rien à adopter.',
     );
     return '$_temp0';
   }
@@ -37887,8 +37888,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Correspond à $count brouillons. Choisissez celui qu\'elle complète.',
-      one:
-          'Une autre plongée correspond aussi à ce brouillon. Choisissez le brouillon qu\'elle complète.',
+      one: 'Une autre plongée correspond aussi à ce brouillon. Choisissez le brouillon qu\'elle complète.',
     );
     return '$_temp0';
   }
@@ -40717,8 +40717,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count sources de données reliées à leurs ordinateurs de plongée',
       one: '$count source de données reliée à son ordinateur de plongée',
-      zero:
-          'Aucune source de données non liée ne correspond à un ordinateur de plongée',
+      zero: 'Aucune source de données non liée ne correspond à un ordinateur de plongée',
     );
     return '$_temp0';
   }
@@ -45409,8 +45408,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Le capteur de pression a enregistré des valeurs erronées $count fois (pertes ou pics)',
-      one:
-          'Le capteur de pression a enregistré une valeur erronée une fois (perte ou pic)',
+      one: 'Le capteur de pression a enregistré une valeur erronée une fois (perte ou pic)',
     );
     return '$_temp0';
   }
@@ -52975,8 +52973,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Impossible de vérifier les $count éléments. Leurs sources sont actuellement inaccessibles.',
-      one:
-          'Impossible de vérifier cet élément. Sa source est actuellement inaccessible.',
+      one: 'Impossible de vérifier cet élément. Sa source est actuellement inaccessible.',
     );
     return '$_temp0';
   }
@@ -63244,8 +63241,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Vos $count plongées ont été mises de côté et la bibliothèque téléchargée. Submersion va se recharger.',
-      one:
-          'Votre plongée a été mise de côté et la bibliothèque téléchargée. Submersion va se recharger.',
+      one: 'Votre plongée a été mise de côté et la bibliothèque téléchargée. Submersion va se recharger.',
     );
     return '$_temp0';
   }

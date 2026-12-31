@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2160,8 +2161,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           '$count צלילות אינן תואמות את מיקומי המכלים, ולכן תפקידי המכלים שלהן נשארים כפי שהם.',
-      one:
-          'צלילה אחת אינה תואמת את מיקומי המכלים, ולכן תפקידי המכלים שלה נשארים כפי שהם.',
+      one: 'צלילה אחת אינה תואמת את מיקומי המכלים, ולכן תפקידי המכלים שלה נשארים כפי שהם.',
     );
     return '$_temp0';
   }
@@ -20144,8 +20144,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'ל-$count מהם יש כיתוב או סימון מועדף השמורים ב-Submersion, והפרטים האלה יאבדו.',
-      one:
-          'לאחד מהם יש כיתוב או סימון מועדף השמורים ב-Submersion, והפרטים האלה יאבדו.',
+      one: 'לאחד מהם יש כיתוב או סימון מועדף השמורים ב-Submersion, והפרטים האלה יאבדו.',
     );
     return '$_temp0';
   }
@@ -21440,6 +21439,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_library_filter_any => 'הכול';
+
+  @override
+  String get media_library_filter_noneSpecies => 'None';
 
   @override
   String get media_library_filter_title => 'סינון מדיה';
@@ -31605,8 +31607,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           '$count צלילות לא נכללו: מיכל סטייג׳, דקו, פוני או חירום איבד גז בלי החלפת גז אליו',
-      one:
-          'צלילה אחת לא נכללה: מיכל סטייג׳, דקו, פוני או חירום איבד גז בלי החלפת גז אליו',
+      one: 'צלילה אחת לא נכללה: מיכל סטייג׳, דקו, פוני או חירום איבד גז בלי החלפת גז אליו',
     );
     return '$_temp0';
   }
@@ -33927,8 +33928,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'התגית הזו מופיעה ב-$count צלילות. כיבוי \"שימוש לצלילות\" יסיר אותה מצלילות אלה.',
-      one:
-          'התגית הזו מופיעה בצלילה אחת. כיבוי \"שימוש לצלילות\" יסיר אותה מצלילה זו.',
+      one: 'התגית הזו מופיעה בצלילה אחת. כיבוי \"שימוש לצלילות\" יסיר אותה מצלילה זו.',
     );
     return '$_temp0';
   }
@@ -33940,8 +33940,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'התגית הזו מופיעה ב-$count פריטי ציוד. כיבוי \"שימוש לציוד\" יסיר אותה מפריטים אלה.',
-      one:
-          'התגית הזו מופיעה בפריט ציוד אחד. כיבוי \"שימוש לציוד\" יסיר אותה מפריט זה.',
+      one: 'התגית הזו מופיעה בפריט ציוד אחד. כיבוי \"שימוש לציוד\" יסיר אותה מפריט זה.',
     );
     return '$_temp0';
   }
@@ -33953,8 +33952,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'התגית הזו מופיעה ב-$count אתרים. כיבוי \"שימוש לאתרים\" יסיר אותה מאתרים אלה.',
-      one:
-          'התגית הזו מופיעה באתר אחד. כיבוי \"שימוש לאתרים\" יסיר אותה מאתר זה.',
+      one: 'התגית הזו מופיעה באתר אחד. כיבוי \"שימוש לאתרים\" יסיר אותה מאתר זה.',
     );
     return '$_temp0';
   }
@@ -36595,8 +36593,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           '$count ערכים לא הומרו ונשארו ריקים. אם שדה נראה שגוי, יש לבדוק את מיפוי העמודות ולייבא שוב.',
-      one:
-          'ערך אחד לא הומר ונשאר ריק. אם שדה נראה שגוי, יש לבדוק את מיפוי העמודות ולייבא שוב.',
+      one: 'ערך אחד לא הומר ונשאר ריק. אם שדה נראה שגוי, יש לבדוק את מיפוי העמודות ולייבא שוב.',
     );
     return '$_temp0';
   }
@@ -36627,8 +36624,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'לא ניתן היה לייבא $count תמונות השמורות בקובץ היומן (תמונות ציוד, מפות אתרים וכדומה). שמרו את הקובץ המקורי כדי לא לאבד אותן.',
-      one:
-          'לא ניתן היה לייבא תמונה אחת השמורה בקובץ היומן (תמונת ציוד, מפת אתר וכדומה). שמרו את הקובץ המקורי כדי לא לאבד אותה.',
+      one: 'לא ניתן היה לייבא תמונה אחת השמורה בקובץ היומן (תמונת ציוד, מפת אתר וכדומה). שמרו את הקובץ המקורי כדי לא לאבד אותה.',
     );
     return '$_temp0';
   }
@@ -52783,8 +52779,7 @@ class AppLocalizationsHe extends AppLocalizations {
           '$count מכשירים שהוסרו נשמרים בזיכרון כדי שלא יוכלו להחזיר נתונים שנמחקו.',
       many:
           '$count מכשירים שהוסרו נשמרים בזיכרון כדי שלא יוכלו להחזיר נתונים שנמחקו.',
-      two:
-          'שני מכשירים שהוסרו נשמרים בזיכרון כדי שלא יוכלו להחזיר נתונים שנמחקו.',
+      two: 'שני מכשירים שהוסרו נשמרים בזיכרון כדי שלא יוכלו להחזיר נתונים שנמחקו.',
       one: 'מכשיר אחד שהוסר נשמר בזיכרון כדי שלא יוכל להחזיר נתונים שנמחקו.',
     );
     return '$_temp0';
@@ -61200,8 +61195,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           '$count תמונות שמורות רק בעותקים הנוכחיים ולא ייפתחו במכשיר הזה אחרי השינוי.',
-      one:
-          'תמונה אחת שמורה רק בעותקים הנוכחיים ולא תיפתח במכשיר הזה אחרי השינוי.',
+      one: 'תמונה אחת שמורה רק בעותקים הנוכחיים ולא תיפתח במכשיר הזה אחרי השינוי.',
     );
     return '$_temp0';
   }
@@ -61261,8 +61255,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'התגית הזו מופיעה ב-$count פריטי מדיה. כיבוי \"שימוש למדיה\" יסיר אותה מפריטים אלה.',
-      one:
-          'התגית הזו מופיעה בפריט מדיה אחד. כיבוי \"שימוש למדיה\" יסיר אותה מפריט זה.',
+      one: 'התגית הזו מופיעה בפריט מדיה אחד. כיבוי \"שימוש למדיה\" יסיר אותה מפריט זה.',
     );
     return '$_temp0';
   }
@@ -61274,8 +61267,7 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other:
           'התגית הזו מופיעה ב-$count מסמכים. כיבוי \"שימוש למסמכים\" יסיר אותה ממסמכים אלה.',
-      one:
-          'התגית הזו מופיעה במסמך אחד. כיבוי \"שימוש למסמכים\" יסיר אותה ממסמך זה.',
+      one: 'התגית הזו מופיעה במסמך אחד. כיבוי \"שימוש למסמכים\" יסיר אותה ממסמך זה.',
     );
     return '$_temp0';
   }
