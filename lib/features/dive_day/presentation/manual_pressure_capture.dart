@@ -31,7 +31,9 @@ Future<void> showManualPressureCapture(
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: Spacing.s8),
-          const Text('The original measurement time is saved with this reading.'),
+          const Text(
+            'The original measurement time is saved with this reading.',
+          ),
           const SizedBox(height: Spacing.s16),
           TextField(
             controller: controller,
