@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
@@ -42,7 +43,8 @@ class _AttributeListCodec extends ObjectListCodec {
       );
 
   /// The list as a save stores it, so a plan compares like with like: a
-  /// large cylinder volume is stamped in litres (issue #4534).
+  /// large cylinder volume is stamped in litres (issue #4534), and a day
+  /// written as its midnight in UTC is held as the app holds it.
   @override
   Object parseValue(Object raw) => jsonEncode(
     _ordered([
@@ -52,6 +54,10 @@ class _AttributeListCodec extends ObjectListCodec {
         else
           {
             ...item,
+            'value_num': _localDay(
+              item['key']! as String,
+              item['value_num'] as num?,
+            ),
             'value_unit': stampedCylinderVolumeUnit(
               item['key']! as String,
               (item['value_num'] as num?)?.toDouble(),
@@ -60,6 +66,28 @@ class _AttributeListCodec extends ObjectListCodec {
           },
     ]),
   );
+}
+
+/// The furthest a [DateTime] reaches from 1970, in milliseconds.
+const _maxDateMs = 8640000000000000;
+
+/// [value] as the date attribute [key] stores it. Agents write a day as its
+/// midnight in UTC, while most date attributes hold the device's local
+/// midnight, so west of Greenwich UTC's would read as the day before. Only an
+/// exact UTC midnight is moved: a local one, as a read lists it, is never
+/// one unless the two are the same. Any other attribute's number is as given.
+num? _localDay(String key, num? value) {
+  final def = EquipmentAttributeCatalog.defFor(key);
+  if (value == null ||
+      def == null ||
+      def.kind != AttributeKind.date ||
+      def.isCalendarDay ||
+      value % Duration.millisecondsPerDay != 0 ||
+      value.abs() > _maxDateMs) {
+    return value;
+  }
+  final day = DateTime.fromMillisecondsSinceEpoch(value.round(), isUtc: true);
+  return def.numberOfDate(DateTime(day.year, day.month, day.day));
 }
 
 List<Map<String, Object?>> _ordered(List<Map<String, Object?>> items) => [
@@ -256,11 +284,50 @@ PlanBlock? statusProblem({required String? stored, required String? next}) =>
       )
     : null;
 
+/// Why [values] cannot write a sale (issue #6254) over gear stored with the
+/// status [stored] and the sale price [storedPrice], or null: only Sold gear
+/// has one, and a currency means nothing without a price. The save would drop
+/// either, so a plan naming it would show what is not stored.
+PlanBlock? saleProblem({
+  required String? stored,
+  required double? storedPrice,
+  required Map<String, Object?> values,
+}) {
+  final price = values.containsKey('sale_price')
+      ? values['sale_price']
+      : storedPrice;
+  final written = [
+    for (final key in const ['sale_price', 'sale_currency'])
+      if (values[key] != null) key,
+    if (values['attributes'] case final Object attributes)
+      if (ObjectListCodec.items(attributes).any(
+        (a) => a['is_custom'] != true && a['key'] == EquipmentAttrKeys.buyer,
+      ))
+        'attributes: ${EquipmentAttrKeys.buyer}',
+  ];
+  if (written.isEmpty) return null;
+  if ((values['status'] ?? stored) != EquipmentStatus.sold.name) {
+    return PlanBlock(
+      BlockReason.invalidValue,
+      '${written.join(', ')}: only gear whose status is sold has a sale; '
+      'write status sold with it.',
+    );
+  }
+  if (values['sale_currency'] != null && price == null) {
+    return const PlanBlock(
+      BlockReason.invalidValue,
+      'sale_currency: the item has no sale_price; write one with it.',
+    );
+  }
+  return null;
+}
+
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
 /// purchase date as Mark purchased does, as does gear not owned becoming the
 /// diver's (#3326), and a type change drops the built-in attributes and the
-/// fitting the new type has no place for.
+/// fitting the new type has no place for. Gear that is not Sold keeps no
+/// sale (issue #6254).
 ///
 /// [parent] is the item the result is fitted to, read by the caller; a part
 /// keeps it only while its type can hold the part and it is in the kit, as
@@ -324,7 +391,7 @@ EquipmentItem nextItem(
     'custom_reminder_enabled',
     current.customReminderEnabled,
   );
-  return EquipmentItem(
+  final next = EquipmentItem(
     id: current.id,
     diverId: current.diverId,
     name: values['name'] as String? ?? current.name,
@@ -382,8 +449,13 @@ EquipmentItem nextItem(
     // changed retailer clears them in the repository (issue #5140).
     sellerBuddyId: current.sellerBuddyId,
     sellerDiveCenterId: current.sellerDiveCenterId,
+    buyerBuddyId: current.buyerBuddyId,
+    buyerDiveCenterId: current.buyerDiveCenterId,
+    salePrice: kept('sale_price', current.salePrice),
+    saleCurrency: kept('sale_currency', current.saleCurrency),
     createdAt: current.createdAt,
   );
+  return withSaleRules(next);
 }
 
 /// The document values a save of [next] changes that [values] did not name.
@@ -398,6 +470,15 @@ Map<String, Object?> derivedFields(
   if (!values.containsKey('purchase_date') &&
       next.purchaseDate != current.purchaseDate)
     'purchase_date': calendarDate(next.purchaseDate),
+  if (!values.containsKey('sale_price') && next.salePrice != current.salePrice)
+    'sale_price': next.salePrice,
+  if (!values.containsKey('sale_currency') &&
+      next.saleCurrency != current.saleCurrency)
+    'sale_currency': next.saleCurrency,
+  if (next.buyerBuddyId != current.buyerBuddyId)
+    'buyer_buddy_id': next.buyerBuddyId,
+  if (next.buyerDiveCenterId != current.buyerDiveCenterId)
+    'buyer_dive_center_id': next.buyerDiveCenterId,
   if (!values.containsKey('attributes') &&
       jsonEncode(attributeDocuments(next)) !=
           jsonEncode(attributeDocuments(current)))

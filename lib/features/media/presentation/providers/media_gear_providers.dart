@@ -87,5 +87,11 @@ final equipmentDiveIdsProvider = FutureProvider.family<List<String>, String>((
 const _diveGearTables = {'dives', 'dive_equipment', 'dive_tanks'};
 
 /// What `gearUsageForDives` reads: [_diveGearTables] plus `transmitters`,
-/// which resolves a tank's transmitter serial to its item.
-const _gearUsageTables = {..._diveGearTables, 'transmitters'};
+/// which resolves a tank's transmitter serial to its item, and the
+/// configurations, which decide between two that share one.
+const _gearUsageTables = {
+  ..._diveGearTables,
+  'transmitters',
+  'cylinder_configs',
+  'cylinder_config_items',
+};

@@ -213,7 +213,7 @@ class _NfcWriteSheetState extends ConsumerState<NfcWriteSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final result = _result;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,

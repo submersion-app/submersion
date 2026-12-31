@@ -26,14 +26,42 @@ class RunnerTests: XCTestCase {
     XCTAssertTrue(systemBarIsOnTheLeft(leading: false, direction: .rightToLeft))
   }
 
-  func testOnlyAFullScreenWindowCountsAsTheOuterDisplay() {
-    let screen = CGSize(width: 466, height: 678)
-    XCTAssertTrue(windowFillsScreen(screen, screen: screen))
-    XCTAssertTrue(windowFillsScreen(CGSize(width: 678, height: 466), screen: screen))
-    // Split View panes on the unfolded inner display, in both orientations.
-    let inner = CGSize(width: 951, height: 669)
-    XCTAssertFalse(windowFillsScreen(CGSize(width: 470, height: 669), screen: inner))
-    XCTAssertFalse(windowFillsScreen(CGSize(width: 669, height: 470), screen: inner))
+  /// The folded iPhone Duo has its camera at the top of the bar column in
+  /// portrait and one landscape direction, and at the bottom in the other
+  /// (#6253). A camera at the bottom ends the rail instead of starting it.
+  func testAnObstructionReservesTheEndOfTheColumnItIsNearest() {
+    let above = CGRect(x: 600, y: 29, width: 37, height: 37)
+    let below = CGRect(x: 600, y: 400, width: 37, height: 37)
+
+    let none = systemBarColumnInsets(height: 466, top: 20, obstructions: [])
+    XCTAssertEqual(none.top, 20)
+    XCTAssertEqual(none.bottom, 0)
+
+    let camera = systemBarColumnInsets(height: 466, top: 20, obstructions: [above])
+    XCTAssertEqual(camera.top, 66)
+    XCTAssertEqual(camera.bottom, 0)
+
+    let flipped = systemBarColumnInsets(height: 466, top: 20, obstructions: [below])
+    XCTAssertEqual(flipped.top, 20)
+    XCTAssertEqual(flipped.bottom, 66)
+
+    let both = systemBarColumnInsets(height: 466, top: 0, obstructions: [above, below])
+    XCTAssertEqual(both.top, 66)
+    XCTAssertEqual(both.bottom, 66)
+  }
+
+  /// Every phone follows rotation, the folded iPhone Duo included (#6253).
+  /// Run this on a folded Duo to cover it: only its outer display was locked.
+  func testThePhoneWindowAllowsLandscape() throws {
+    let scene = try XCTUnwrap(
+      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+    let window = try XCTUnwrap(scene.windows.first)
+    // UIKit asks the delegate first, and reads Info.plist only without one.
+    let app = UIApplication.shared
+    let allowed =
+      app.delegate?.application?(app, supportedInterfaceOrientationsFor: window)
+      ?? app.supportedInterfaceOrientations(for: window)
+    XCTAssertTrue(allowed.contains([.portrait, .landscapeLeft, .landscapeRight]))
   }
 }
 

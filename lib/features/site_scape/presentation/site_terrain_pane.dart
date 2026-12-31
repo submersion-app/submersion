@@ -248,8 +248,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
           player: _player,
           onNoPath: () => _player?.stop(),
           homeRequests: _home,
-          chips: (hasLinkedRoute) =>
-              _overlayChips(widget.playbackContext, hasLinkedRoute),
+          chips: (hasLinkedRoute) => _overlayChips(
+            widget.playbackContext,
+            hasLinkedRoute,
+            // The one path of a dive or route played back is always drawn
+            // here; the seascape's own switch does hide it.
+            hasPaths: !_isolatePaths,
+          ),
         ),
         ownActions: true,
         lakeRenderer: true,
@@ -748,10 +753,12 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
 
   Widget _overlayChips(
     SeascapePlaybackContext? playbackContext,
-    bool hasLinkedRoute,
-  ) => SiteTerrainOverlayChips(
+    bool hasLinkedRoute, {
+    bool hasPaths = true,
+  }) => SiteTerrainOverlayChips(
     playbackContext: playbackContext,
     hasLinkedRoute: hasLinkedRoute,
+    hasPaths: hasPaths,
     insideScrollingPage: widget.insideScrollingPage,
   );
 }

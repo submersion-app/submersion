@@ -147,7 +147,8 @@ site's address (its origin, such as `https://dive.example.com`). The app's
 **Check connection** step tells you when the store refuses browser
 requests and shows the exact rule to add, with this site's address filled
 in and a **Copy rule** button. The user guide lists the rule for AWS S3,
-Cloudflare R2, Backblaze B2, MinIO, Nextcloud and plain WebDAV servers.
+Cloudflare R2, Backblaze B2, MinIO, Gitea and Forgejo, Nextcloud and plain
+WebDAV servers.
 Dropbox needs nothing. Google Drive needs a web client id from your own
 Google Cloud project, created once (the guide walks through it), and on
 your site sees only a Drive library your site starts: Google keeps each
