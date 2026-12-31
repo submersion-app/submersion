@@ -453,6 +453,7 @@ class _DiveCenterEditPageState extends ConsumerState<DiveCenterEditPage> {
           TextFormField(
             controller: _streetController,
             focusNode: _streetFocusNode,
+            key: const ValueKey('dive-center-edit-street'),
             decoration: InputDecoration(
               labelText: context.l10n.diveCenters_field_street,
               hintText: context.l10n.diveCenters_hint_street,
@@ -517,6 +518,12 @@ class _DiveCenterEditPageState extends ConsumerState<DiveCenterEditPage> {
               ),
             ],
           ),
+
+          const SizedBox(height: 24),
+
+          // Coordinates are derived from the address, so keep this section
+          // next to the address fields in the creation flow.
+          _buildGpsSection(context),
 
           const SizedBox(height: 24),
 
@@ -634,11 +641,6 @@ class _DiveCenterEditPageState extends ConsumerState<DiveCenterEditPage> {
               _hasChanges = true;
             }),
           ),
-
-          const SizedBox(height: 24),
-
-          // Coordinates Section
-          _buildGpsSection(context),
 
           const SizedBox(height: 24),
 
@@ -793,6 +795,7 @@ class _DiveCenterEditPageState extends ConsumerState<DiveCenterEditPage> {
 
   Widget _buildGpsSection(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final hasAddress = _buildFullAddress().isNotEmpty;
 
     return Card(
       child: Padding(
@@ -846,7 +849,10 @@ class _DiveCenterEditPageState extends ConsumerState<DiveCenterEditPage> {
                   label: Text(context.l10n.diveCenters_action_pickFromMap),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _isGeocoding ? null : _geocodeFromAddress,
+                  key: const ValueKey('dive-center-edit-lookup-address'),
+                  onPressed: hasAddress && !_isGeocoding
+                      ? _geocodeFromAddress
+                      : null,
                   icon: _isGeocoding
                       ? SizedBox(
                           width: 16,
