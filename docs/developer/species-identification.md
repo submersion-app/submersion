@@ -210,56 +210,34 @@ run ffigen_ort.dart`; a package of its own because ffigen needs a newer
 
 The builder lives in its own repository,
 [submersion-app/species-pack](https://github.com/submersion-app/species-pack)
-(issue #4769). Clone it beside this one, as `species-pack`: every pack
-command in this guide runs in that clone, and finds the app through
-`SUBMERSION_APP` or, without it, the `submersion` clone beside it. Its work
-folders go in its own `build/`. It needs Python 3.14 and about 3 GB for its
-tools and models:
+(issue #4769), and so do its runbooks. Start at its
+[docs index](https://github.com/submersion-app/species-pack/blob/main/docs/README.md), which says what a given change needs run
+again, then:
 
-```bash
-cd ../species-pack && python3.14 -m venv .venv-species-pack
-```
+- [Building a pack](https://github.com/submersion-app/species-pack/blob/main/docs/build.md)
+- [Measuring a pack](https://github.com/submersion-app/species-pack/blob/main/docs/measure.md), and the gate its ONNX engine passes
+- [Training the naming rows](https://github.com/submersion-app/species-pack/blob/main/docs/train-naming.md)
+- [The diver detector](https://github.com/submersion-app/species-pack/blob/main/docs/divers.md)
+- [Publishing](https://github.com/submersion-app/species-pack/blob/main/docs/publish.md), with the release checklist
+- [Long runs](https://github.com/submersion-app/species-pack/blob/main/docs/runs.md): work folders, the run log, pausing and resuming
 
-```bash
-.venv-species-pack/bin/pip install -r requirements.txt
-```
+This page keeps the app's side: the manifest the app accepts, and what a
+device does with each part of a pack.
 
-```bash
-.venv-species-pack/bin/python build_pack.py --out build/species_pack
-```
+Clone the pack repository beside this one, as `species-pack`. Its pipeline
+finds the app through `SUBMERSION_APP` or, without it, the `submersion`
+clone beside it, and builds this repository's own `VisionPipeline.swift`
+into its vision tool, so a pack is measured through the code that ships.
 
-It downloads the models from pinned sources and checks their hashes,
-converts them to Core ML, builds the candidate list from the catalogue and
-GBIF (the species most photographed there, then the species divers record
-most in shallow surveys, which BioCLIP 2 names from their names alone, so
-they need no photos), embeds every candidate's name, and maps where each
-species has been recorded from GBIF's density maps. GBIF responses and
-converted models are kept in `build/species_pack_work`, so a second run is
-quick.
+That ties some changes here to work there:
 
-Useful options:
-
-- `--max-candidates N` (default 10000) caps the candidate list. A small
-  number makes a quick pack for development. Photographed species fill it
-  first, so a small pack leaves out the species that come only from
-  surveys.
-- `--min-images N` (default 50) is how many photographed observations a
-  species needs on GBIF to be a candidate.
-- `--min-survey-records N` (default 50) is the other way in: how many
-  human observations at 0 to 40 m a species needs, photographed or not.
-  Only sightings count (monitoring programmes also publish a row for every
-  species not seen), and records without a depth do not.
-- `--detectors cfd|megalodon|both` (default `cfd`) chooses the detectors
-  the pack carries: the Community Fish Detector, FathomNet's Megalodon, or
-  both, whose boxes the app merges (issue #4691). Megalodon must be
-  converted first with `megalodon.py convert` (see "Measuring accuracy");
-  `--megalodon-work` names the work folder it was converted in. The pack
-  credits only the detectors it carries, and fits crops as they were
-  measured: centre crop with the fish detector or both, pad-to-square with
-  Megalodon alone.
-- `--skip-models` reuses the converted models in the work folder.
-- `--version` names the pack; it defaults to the UTC date and time, so two
-  builds on one day are two versions.
+| Change in the app | What the pack repository needs |
+| --- | --- |
+| `VisionPipeline.swift` or the ONNX pipeline (resizing, cropping, merging) | The pack measured again: its bars were measured through that code |
+| `species_namer.dart` | `naming.py` changed to match, and `naming_vectors.json` regenerated there and copied here |
+| `region_grid.dart` | `region_grid.py` and `region_vectors.json`, likewise |
+| The manifest reader | `manifest.py`, and a higher format when an older app could not read the pack |
+| ONNX Runtime's version | The ONNX engine gate run again |
 
 ### The manifest
 
@@ -334,8 +312,10 @@ real divers (95% interval 88.0% to 92.5%) and 85.3% of divers are found
 clean (92.9% real) but only 68.2% of divers were found; the maintainer kept
 0.35. A 576 px
 input found no more divers. Ropes and bags need no filter of their own: 3
-of the 652 marks at the bar were on gear. The measurement, its labels and how
-to rerun it are in the pack repository's `testdata/people/`.
+of the 652 marks at the bar were on gear. The measurement and its labels
+are in the pack repository's `testdata/people/`; how to rerun it, and how
+the detector reaches a new pack version, are in its
+[divers.md](https://github.com/submersion-app/species-pack/blob/main/docs/divers.md).
 
 **Divers on photos (slice 3, spec
 `docs/design/specs/2026-12-19-divers-in-media-photos-design.md`).**
@@ -402,12 +382,6 @@ against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 changes, and the pack repository's CI runs it against this repository's
 main branch.
 
-The pure parts have tests that the pack repository's CI runs. In the clone:
-
-```bash
-for test in *_test.py; do python3.14 -I "$test"; done
-```
-
 The region grid is written twice, in Python and in
 `lib/features/species_id/domain/services/region_grid.dart`. Both are
 checked against `region_vectors.json`: the pack repository writes it, and
@@ -424,115 +398,44 @@ The app reads the latest release of
 [submersion-app/species-pack](https://github.com/submersion-app/species-pack):
 `releases/latest/download/manifest.json` first, then every file it lists,
 resolved next to the manifest. Each pack is a release of its own, tagged
-with its version. Pack `2026.11.18.0356` (both detectors) is published there.
-It moved from this repository's `species-pack` pre-release, deleted on
-2026-11-19; only development builds from before #4770 read it (#4769).
+with its version. It moved from this repository's `species-pack`
+pre-release, deleted on 2026-11-19; only development builds from before
+#4770 read it (#4769).
 
-- **Draft first.** Create the release with `--draft`, upload every file
-  and the manifest, check the sizes and digests, then publish it, which
-  makes it the latest release. A diver never sees a manifest whose files
-  are still uploading.
-- **Trying a pack before divers get it:** publish it as a pre-release,
-  which never becomes the latest, and point a development build at it
-  with
-  `--dart-define=SPECIES_PACK_MANIFEST_URL=https://github.com/submersion-app/species-pack/releases/download/<version>/manifest.json`.
-- **Measured bars only.** Check the manifest says `"provisional": false`
-  before it goes up. To change only credits or other manifest fields,
-  regenerate the manifest over the measured files with
-  `manifest.build_manifest` rather than rebuilding, which fetches GBIF
-  again and can change the naming files by a byte.
-- **Rolling back** means marking an older pack release latest:
-  `gh release edit <version> --repo submersion-app/species-pack --latest`.
+Only the maintainer publishes a pack. The steps, the release checklist,
+rolling back and republishing under the same version (naming levels,
+names, the diver detector, credits) are in the pack repository's
+[publish.md](https://github.com/submersion-app/species-pack/blob/main/docs/publish.md).
+
+To try a pack before divers get it, publish it as a pre-release, which
+never becomes the latest, and point a development build at it with
+`--dart-define=SPECIES_PACK_MANIFEST_URL=https://github.com/submersion-app/species-pack/releases/download/<version>/manifest.json`.
 
 ## Measuring accuracy
 
 The naming bars in a pack come from a measurement, described in
 [the measured accuracy design](../design/specs/2026-11-17-marine-life-identification-measured-accuracy-design.md)
-and reported in `docs/design/findings/`. The test set is a list of openly
-licensed iNaturalist and Wikimedia Commons photos, the pack repository's
-`testdata/accuracy_set.csv`; the photos themselves are never committed. Everything below runs on a Mac, in the pack builder's venv
-with `ultralytics` added for Megalodon:
+and reported in `docs/design/findings/`. How to run it (the test set, the
+scorer, writing the bars into the manifest, and the gate the ONNX engine
+passes before a pack is published) is in the pack repository's
+[measure.md](https://github.com/submersion-app/species-pack/blob/main/docs/measure.md).
 
-```bash
-.venv-species-pack/bin/pip install ultralytics
-```
+What this repository gives the measurement:
 
-To measure again on the same photos (after a candidate list change, say),
-fetch what the committed list names into the work folder
-(`build/species_accuracy_work` by default, `--work` to change it), convert
-Megalodon, checking it against PyTorch on any photo with an animal in it,
-and score the pack:
-
-```bash
-.venv-species-pack/bin/python -I fetch_testset.py photos-from-csv
-```
-
-```bash
-.venv-species-pack/bin/python -I megalodon.py convert megalodon-2024 --check-image PHOTO
-```
-
-```bash
-.venv-species-pack/bin/python -I score.py --pack build/species_pack
-```
-
-Drawing a new test set is longer, and replaces the list the findings were
-measured on. Each stage caches in the work folder and resumes if stopped:
-
-```bash
-for stage in pool labels photos underwater review-sheets commons; do .venv-species-pack/bin/python -I fetch_testset.py $stage; done
-```
-
-The junk contact sheets run both detectors, each alone; Megalodon comes from
-the pack when it carries it, otherwise convert it first (as above):
-
-```bash
-.venv-species-pack/bin/python -I fetch_testset.py junk-sheets --pack build/species_pack
-```
-
-Look over the review sheets and mark each out-of-water photo in
-`underwater_overrides.json` in the work folder (`{"<observation id>":
-false}`), and label each junk box in `junk_labels.json` as `person`,
-`scenery`, `animal` or `unclear`, keyed `detector:photo:box`. Then write the
-CSV, which needs `--force` because it replaces the committed one:
-
-```bash
-.venv-species-pack/bin/python -I fetch_testset.py write --force
-```
-
-The scorer runs the app's own Swift pipeline through a small command-line
-tool (the pack repository's `vision_cli/`), once per detector set (the fish
-detector, Megalodon, both) and crop fitting. The pack must carry the fish
-detector; Megalodon comes from the pack, or from its converted model when
-the pack has none. The pair runs through the pipeline's own merge, and the
-run stops unless every photo's merged boxes equal `boxes.py`'s merge of that
-run's per-detector boxes. The scorer names every crop with `naming.py`,
-chooses bars on the tune half and checks them on the held-out half, and
-writes `report.md` and `results.json` to the work folder. It recommends a
-detector set only if the set returns a box in at least 70% of held-out
-photos in every animal group. `results.json` holds a `measured` entry for
-each set at its chosen fitting: copy the ones for packs you will build into
-`NAMING_MEASURED` in the pack repository's `manifest.py`. Each names its
-detector ids in order, classifier, fitting and `contents` (the SHA-256 of
-the pack's `candidates.json`, `text_embeddings.f16` and `regions.bin`); a
-pack is written with those bars only when it is that exact pack.
-
-The tool compiles a model package once and deletes it, so the scorer and
-the junk sheets hand it a copy of Megalodon's converted package
-(`<work>/models/megalodon-2024-tool/`), and the package itself stays for
-building a pack.
-
-The pure parts have tests that the pack repository's CI runs, beside the
-others above:
-`naming_test.py`, `bars_test.py`, `metrics_test.py`, `testset_test.py`,
-`boxes_test.py`, `levels_test.py`, `report_test.py` (the report's "Naming
-levels" section) and `score_test.py` (the measured entries for
-`NAMING_MEASURED`). `naming.py` copies
-`lib/features/species_id/domain/services/species_namer.dart`; both are
-checked against `naming_vectors.json`, which
-`python3.14 naming.py --write-vectors testdata/naming_vectors.json`
-regenerates in the pack repository. Copy it to
-`test/features/species_id/domain/fixtures/` here too: the pack
-repository's `contract_test.py` fails while the two copies differ.
+- **The code under test.** The scorer builds `VisionPipeline.swift` into a
+  command-line tool for Core ML, and runs the ONNX engine through the
+  scoring runner described under [The ONNX engine](#the-onnx-engine).
+- **The namer.** The pack repository's `naming.py` copies
+  `lib/features/species_id/domain/services/species_namer.dart`; both are
+  checked against `naming_vectors.json`. After a change, regenerate it
+  there and copy it to `test/features/species_id/domain/fixtures/` here:
+  the pack repository's `contract_test.py` fails while the two copies
+  differ.
+- **The findings.** Each measured entry in the pack repository's
+  `manifest.py` names a findings file in `docs/design/findings/` here, and
+  its `manifest_test.py` checks the file exists on this repository's main.
+  The findings land here before the pull request adding the entry there
+  can pass.
 
 ## Naming levels
 
@@ -573,56 +476,27 @@ A level moves only the two suggest bars. The open-score floor, the
 minimum box size and the confident bars are the pack's at every level, so
 hands, divers and open water stay unnamed.
 
-**Measuring.** `score.py` measures the levels with `levels.measure`, which
-chooses each level's bars on the tune half after the pack's own
-(`bars.level_bars`): among the bars meeting the target by the same
-one-sided Wilson test, the ones naming the most animals right, ties to the
-higher (as for the pack's own bars: a lower bar naming no more right adds
-only wrong names), never above the level above them, and held to the
-same 2% junk cap: while a level names too much junk, each bar that names
-some (with a location or without) is raised 0.01 until it passes. A level
-that ends at the bars above it, whose held-out interval lies wholly below
-its target (`bars.level_gate`), that has no shown figure in (0, 1]
-(nothing named, or nothing right, on the side that decides it), or that
-shows a higher figure than the level above it is left out, so a pack can
-carry one level or none. The
-figure shown for a level, and for Surer, is the lower of its held-out
-precisions with and without a location (`levels.shown_precision`), so the
-settings line never overstates for photos named without a location, where
-a level's lower no-location bar can make it less often right
-([design](../design/specs/2026-11-19-marine-life-level-accuracy-without-location-design.md)).
-The figures are measured on held-out still photos only, so the settings
-line says "on photos" (issue #5121): video frames (motion blur,
-compression, backscatter, small and partly hidden animals) name more
-animals wrongly at the same bars, and no video figure has been measured.
-For the same reason no screen shows a suggestion's classifier score: it
-is a softmax score, not how often a name is right, and divers read "78%"
-as a hit rate.
-The report's "Naming levels" table gives Surer's and each level's
-held-out precision and coverage both ways, the shown figure and junk
-named, and warns when a shown figure is set by a side naming fewer than
-30 held-out crops (`report.SMALL_SIDE`). `results.json`'s `measured`
-entries carry the shown figures as `naming.precision` and
-`naming.levels` for `NAMING_MEASURED`. `manifest.level_problems` checks
-them.
+**Measuring and publishing.** How a level's bars are chosen and gated is
+in the pack repository's [measure.md](https://github.com/submersion-app/species-pack/blob/main/docs/measure.md#the-naming-levels),
+and how measured levels are added to a published pack without a new
+version in its [publish.md](https://github.com/submersion-app/species-pack/blob/main/docs/publish.md#the-naming-levels). What the
+app relies on:
 
-**Publishing.** The levels are optional manifest fields, so they need no
-format change and an older app names at Surer. To add them to a published
-pack without a new version, download its manifest from that pack's
-release into a folder of its own and write the new one beside you:
-
-```bash
-gh release download <version> --repo submersion-app/species-pack -p manifest.json -D published
-```
-
-```bash
-python3.14 relevel_manifest.py --in published/manifest.json --out manifest.json
-```
-
-It refuses a pack with no measured entry, or any change but
-`naming.precision` and `naming.levels`. Upload only that manifest, to the
-same pack's release, with
-`gh release upload <version> --repo submersion-app/species-pack manifest.json --clobber`.
+- The figure shown for a level, and for Surer, is the lower of its
+  held-out precisions with and without a location, so the settings line
+  never overstates for photos named without a location
+  ([design](../design/specs/2026-11-19-marine-life-level-accuracy-without-location-design.md)).
+- The figures are measured on held-out still photos only, so the settings
+  line says "on photos" (issue #5121): video frames (motion blur,
+  compression, backscatter, small and partly hidden animals) name more
+  animals wrongly at the same bars, and no video figure has been measured.
+  For the same reason no screen shows a suggestion's classifier score: it
+  is a softmax score, not how often a name is right, and divers read "78%"
+  as a hit rate.
+- A pack can carry one level or none: a level that does not stand held
+  out is left out.
+- The levels are optional manifest fields, so they need no format change
+  and an older app names at Surer.
 
 **In the app.** A device that has the pack takes a republished manifest of
 the same version in place, with nothing downloaded, when its files are
@@ -653,14 +527,8 @@ picking one name per language: iNaturalist's preferred name when GBIF
 lists it too, else the name the most GBIF datasets list (ties to WoRMS,
 then the Catalogue of Life). It is not one of the naming files, so it
 never changes the measured bars, and every pack build writes it.
-`add_names.py` adds it to a published pack under the same version:
-
-```bash
-python3.14 add_names.py --manifest published/manifest.json \
-    --candidates published/candidates.json --work build/names --out out/
-```
-
-Upload `out/names.json` and `out/manifest.json` to that pack's release.
+`add_names.py` adds it to a published pack under the same version
+(the pack repository's [publish.md](https://github.com/submersion-app/species-pack/blob/main/docs/publish.md#names-in-other-languages)).
 
 **In the app.** A republished manifest whose only file change is the
 names file is still adoptable: the controller downloads `names.json`
@@ -692,116 +560,18 @@ from BioCLIP 2's species names (issue #4724,
 [findings](../design/findings/2026-11-20-marine-life-naming-layer.md)).
 The trained pack is the base pack with one file changed:
 `text_embeddings.f16` holds one trained row per candidate, so the app names
-with it unchanged. Every step below runs in the pack repository, with
-`$DATA` a work folder outside the repository and `$BASE` the base pack's
-folder (its release files, downloaded). The fetch resumes where it
-stopped; training reruns from the start in minutes, and the scorer reuses
-its cached vision runs. The
+with it unchanged.
+
+The procedure, its ship gate and what follows a pass are in the pack
+repository's [train-naming.md](https://github.com/submersion-app/species-pack/blob/main/docs/train-naming.md). The
 [runbook](../design/plans/2026-11-18-marine-life-naming-layer-runbook.md)
-says what a good result of each step looks like.
-
-Fetch, select and embed the training photos. The first run took about a
-day: 7 hours of lists (one request per candidate, within iNaturalist's
-limits), then 17 hours for about 225 GB of photos from its AWS Open Data
-bucket, paced by the connection (about 6 MB/s). Each photo is deleted
-once its embedding is taken, so the disk holds one batch at a time:
-
-```bash
-caffeinate -i .venv-species-pack/bin/python -I fetch_training.py all --wait --pack $BASE --set testdata/accuracy_set.csv --work $DATA/training
-```
-
-Train the shipped layer. It chooses the pull, epochs, blend and sharpness
-on the validation photos and writes the trained pack, with provisional
-bars:
-
-```bash
-.venv-species-pack/bin/python -I train_naming.py --base $BASE --training $DATA/training --out $DATA/pack-trained
-```
-
-Train the rare-species check layer, at the shipped layer's settings
-without the test set's held-back species. It is never shipped:
-
-```bash
-.venv-species-pack/bin/python -I train_naming.py --base $BASE --training $DATA/training --out $DATA/pack-check --exclude-held-back testdata/accuracy_set.csv --settings-from $DATA/pack-trained
-```
-
-Score the base pack and the trained pack on the test photos, as in
-"Measuring accuracy". Fetch the photos into the baseline's work folder
-once, and link that folder's `photos` into the others rather than copy
-them:
-
-```bash
-.venv-species-pack/bin/python -I fetch_testset.py photos-from-csv --work $DATA/score-baseline
-```
-
-```bash
-for w in score-trained score-check; do mkdir -p $DATA/$w && ln -sfn $DATA/score-baseline/photos $DATA/$w/photos; done
-```
-
-```bash
-.venv-species-pack/bin/python -I score.py --pack $BASE --work $DATA/score-baseline
-```
-
-```bash
-.venv-species-pack/bin/python -I score.py --pack $DATA/pack-trained --work $DATA/score-trained
-```
-
-Then score the check pack at the trained pack's measured bars.
-`--naming-from` reads a pack folder's `manifest.json`, so write the trained
-pack's manifest into `$DATA/score-trained/bars-pack` with its `naming`
-block replaced by the `naming` of the pair's `measured` entry. The entry's
-`cropFit` must be `centreCrop`, the fitting the packs use; otherwise its
-bars are not the ones the gate or the app would read:
-
-```bash
-python3.14 - <<'EOF'
-import json, os
-d = os.environ["DATA"]
-r = json.load(open(f"{d}/score-trained/results.json"))
-both = [m for m in r["measured"] if len(m["detectorIds"]) == 2][0]
-assert both["cropFit"] == "centreCrop", both["cropFit"]
-m = json.load(open(f"{d}/pack-trained/manifest.json"))
-m["naming"] = both["naming"]
-os.makedirs(f"{d}/score-trained/bars-pack", exist_ok=True)
-json.dump(m, open(f"{d}/score-trained/bars-pack/manifest.json", "w"), indent=1)
-EOF
-```
-
-```bash
-.venv-species-pack/bin/python -I score.py --pack $DATA/pack-check --work $DATA/score-check --naming-from $DATA/score-trained/bars-pack
-```
-
-The gate first checks that each scoring was made on its pack and that the
-three cover the same photos:
-
-```bash
-.venv-species-pack/bin/python -I gate.py --baseline $DATA/score-baseline --trained $DATA/score-trained --check $DATA/score-check --baseline-pack $BASE --trained-pack $DATA/pack-trained --check-pack $DATA/pack-check --set testdata/accuracy_set.csv
-```
-
-It exits 0 when the trained pack may ship:
-
-- significantly more held-out natural photos named right than the base
-  pack (paired test, p < 0.05);
-- a confident bar with a location, chosen on the tune half as proven 95%
-  right, that survives the held-out gate;
-- no animal group named right significantly less often;
-- junk named on at most 2% of the tune half's junk crops;
-- at most 2% of the held-back species' photos named confidently wrong.
-
-Then add the pair's `measured` entry to `NAMING_MEASURED` in
-`manifest.py`, with `findings` naming the findings file in this
-repository's `docs/design/findings/`, and rewrite the trained pack's
-manifest with `manifest.derive_manifest`, which gives it the measured
-bars. The pack repository's `manifest_test.py` checks that the findings
-file exists on this repository's main, so the findings land here before
-the pull request adding the entry there can pass.
+says what a good result of each step looked like on the first run. A new
+way of training (another image tower, a fine-tune) gets its own page
+there, beside its scripts, not a section here.
 
 The trained file is credited CC BY-NC 4.0, since most of its photos carry
-that licence; `build_pack.py` still builds the untrained pack, the open
-alternative. Publishing a trained pack also uploads `training_photos.csv`
-(each training photo's observation, licence and attribution) to the pack's
-release. The manifest does not list it, but the trained credit links it.
-Only the maintainer publishes a pack.
+that licence; the untrained pack is the open alternative. Only the
+maintainer publishes a pack.
 
 ## Trying a pack locally
 
