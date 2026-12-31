@@ -199,6 +199,24 @@ void main() {
     expect(find.text('None in this view'), findsOneWidget);
   });
 
+  testWidgets('sized by gas fills with no center to draw, the legend still '
+      'says which fills it left out', (tester) async {
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(const [], fillsNoCentre: 3, passport: true),
+    );
+    // Sized by dives, the fills are not this view's business.
+    expect(find.text('None in this view'), findsOneWidget);
+
+    container.read(mapCentreSizeByProvider.notifier).state =
+        MapCentreSizeBy.fills;
+    await settleMap(tester);
+    expect(find.text('None in this view'), findsNothing);
+    expect(find.text('3 gas fills name no dive center'), findsOneWidget);
+    expect(find.textContaining("cylinder's own history"), findsOneWidget);
+  });
+
   testWidgets('a merged mark shows how many centres it holds', (tester) async {
     await pumpMapLayer(
       tester,

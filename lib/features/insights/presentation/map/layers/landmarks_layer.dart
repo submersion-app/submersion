@@ -109,6 +109,26 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
   /// What the legend was last told.
   bool? _reported;
 
+  /// Which landmarks share a position, worked out once per load.
+  List<MapLandmark>? _slotsOf;
+  Map<String, ({int slot, int of})> _slots = const {};
+
+  /// Where a landmark's marker sits relative to its position: on it, or,
+  /// when others are marked on the same spot, in its place on a ring
+  /// around it wide enough that the marks touch and none covers another.
+  /// Two sit left and right.
+  Alignment _placeOf(MapLandmark landmark) {
+    final place = _slots[landmark.id];
+    if (place == null) return Alignment.center;
+    final radius = (_markerSize / 2) / math.sin(math.pi / place.of);
+    final angle = math.pi + 2 * math.pi * place.slot / place.of;
+    // flutter_map moves a marker by half its size times its alignment.
+    return Alignment(
+      radius * math.cos(angle) / (_markerSize / 2),
+      radius * math.sin(angle) / (_markerSize / 2),
+    );
+  }
+
   /// Tells the legend whether landmarks are being drawn, after this frame:
   /// a provider cannot be written while the tree is building. Zooming out
   /// past the line takes every landmark off the map, so it also closes a
@@ -156,6 +176,10 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
+    if (!identical(landmarks, _slotsOf)) {
+      _slotsOf = landmarks;
+      _slots = landmarkSlots(landmarks);
+    }
     // Only what the view holds: a library can carry thousands of features,
     // and at this zoom the view holds one site's.
     return MarkerLayer(
@@ -167,6 +191,7 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
               point: landmark.position,
               width: _markerSize,
               height: _markerSize,
+              alignment: _placeOf(landmark),
               child: _LandmarkMark(
                 key: ValueKey('landmark_mark_${landmark.id}'),
                 landmark: landmark,

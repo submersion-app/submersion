@@ -277,6 +277,80 @@ void main() {
     expect(container.read(selectedMapItemProvider), isNull);
   });
 
+  testWidgets('landmarks at one position sit side by side, so each can be '
+      'opened', (tester) async {
+    const entry = MapLandmark(
+      id: 'entry',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'entry',
+      position: hooker,
+    );
+    const moored = MapLandmark(
+      id: 'moored',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'mooring',
+      position: hooker,
+    );
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([entry, moored]),
+      center: hooker,
+      zoom: 17,
+    );
+    // Neither covers the other's centre.
+    final a = tester.getRect(markOf('entry'));
+    final b = tester.getRect(markOf('moored'));
+    expect(a.contains(b.center), isFalse);
+    expect(b.contains(a.center), isFalse);
+
+    for (final id in ['entry', 'moored']) {
+      await tester.tap(markOf(id));
+      await settleMap(tester);
+      expect(
+        container.read(selectedMapItemProvider),
+        InsightsMapSelection(kLandmarksLayerId, id),
+        reason: id,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('landmarks a few steps apart keep their own positions', (
+    tester,
+  ) async {
+    // About 55 m north: zooming in tells them apart.
+    const north = LatLng(12.1045, -68.287);
+    const one = MapLandmark(
+      id: 'one',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'wreck',
+      position: hooker,
+    );
+    const two = MapLandmark(
+      id: 'two',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'hazard',
+      position: north,
+    );
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([one, two]),
+      center: hooker,
+      zoom: 17,
+    );
+    // Straight above one another, as they are on the ground.
+    expect(
+      tester.getCenter(markOf('one')).dx,
+      closeTo(tester.getCenter(markOf('two')).dx, 0.5),
+    );
+  });
+
   testWidgets('with no landmark the legend says None in this view', (
     tester,
   ) async {

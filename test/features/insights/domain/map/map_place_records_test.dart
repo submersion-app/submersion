@@ -71,4 +71,52 @@ void main() {
       (MapFillMix.unknown, 1),
     ]);
   });
+
+  group('landmarkSlots', () {
+    MapLandmark at(String id, double lat, double lon) => MapLandmark(
+      id: id,
+      siteId: 's',
+      siteName: 'Site',
+      typeName: 'wreck',
+      position: LatLng(lat, lon),
+    );
+
+    test('landmarks at one position share it, each with its own slot', () {
+      final slots = landmarkSlots([
+        at('b', 12.1, -68.2),
+        at('a', 12.1, -68.2),
+        at('c', 12.1, -68.2),
+      ]);
+      // In id order, whatever order they were read in.
+      expect(slots, {
+        'a': (slot: 0, of: 3),
+        'b': (slot: 1, of: 3),
+        'c': (slot: 2, of: 3),
+      });
+    });
+
+    test('a few metres apart counts as one position; a few steps apart '
+        'does not', () {
+      // 0.00003 degrees of latitude is about 3 m, 0.0005 about 55 m.
+      final slots = landmarkSlots([
+        at('a', 12.1, -68.2),
+        at('near', 12.10003, -68.2),
+        at('far', 12.1005, -68.2),
+      ]);
+      expect(slots.keys, unorderedEquals(['a', 'near']));
+    });
+
+    test('a landmark alone, or no landmark, has no slot', () {
+      expect(landmarkSlots(const []), isEmpty);
+      expect(landmarkSlots([at('a', 12.1, -68.2)]), isEmpty);
+    });
+
+    test('either side of the date line is still one position', () {
+      final slots = landmarkSlots([
+        at('east', -17.0, 179.99999),
+        at('west', -17.0, -179.99999),
+      ]);
+      expect(slots, hasLength(2));
+    });
+  });
 }

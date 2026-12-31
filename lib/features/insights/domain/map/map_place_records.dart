@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -238,3 +240,65 @@ class MapLandmark {
 /// The zoom from which landmarks are drawn. Below it the features of one
 /// site sit on top of each other and of the site's bubble.
 const double kLandmarkMinZoom = 14;
+
+/// How close two landmarks are before the map cannot tell their marks
+/// apart at its closest zoom, in metres. An entry and a mooring marked on
+/// the same spot are one position.
+const double kLandmarkTogetherMeters = 10;
+
+const double _metersPerDegree = 111320;
+
+/// For each landmark that shares its position with others (closer than
+/// [kLandmarkTogetherMeters] to the first of its group), its place among
+/// them: `slot` of `of`, in id order. A landmark on its own is not in the
+/// map.
+///
+/// Marks at one position cover each other, and the one on top takes every
+/// tap, so the layer sets them side by side. Sorted by latitude and
+/// compared within a narrow band, so a library of thousands costs little.
+Map<String, ({int slot, int of})> landmarkSlots(List<MapLandmark> landmarks) {
+  final sorted = [...landmarks]
+    ..sort((a, b) {
+      final byLatitude = a.position.latitude.compareTo(b.position.latitude);
+      return byLatitude != 0 ? byLatitude : a.id.compareTo(b.id);
+    });
+  const band = kLandmarkTogetherMeters / _metersPerDegree;
+  final groups = <List<MapLandmark>>[];
+  var oldest = 0;
+  for (final landmark in sorted) {
+    final here = landmark.position;
+    // Groups whose first member lies further south than the band are done.
+    while (oldest < groups.length &&
+        here.latitude - groups[oldest].first.position.latitude > band) {
+      oldest++;
+    }
+    List<MapLandmark>? home;
+    for (var g = oldest; g < groups.length; g++) {
+      final there = groups[g].first.position;
+      // The short way round, so the date line does not part two neighbours.
+      final east = ((here.longitude - there.longitude + 540) % 360) - 180;
+      final dx =
+          east * _metersPerDegree * math.cos(here.latitude * math.pi / 180);
+      final dy = (here.latitude - there.latitude) * _metersPerDegree;
+      if (dx * dx + dy * dy <=
+          kLandmarkTogetherMeters * kLandmarkTogetherMeters) {
+        home = groups[g];
+        break;
+      }
+    }
+    if (home == null) {
+      groups.add([landmark]);
+    } else {
+      home.add(landmark);
+    }
+  }
+  final slots = <String, ({int slot, int of})>{};
+  for (final group in groups) {
+    if (group.length < 2) continue;
+    final ids = [for (final l in group) l.id]..sort();
+    for (final (slot, id) in ids.indexed) {
+      slots[id] = (slot: slot, of: ids.length);
+    }
+  }
+  return slots;
+}

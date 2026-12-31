@@ -370,11 +370,48 @@ void main() {
       final t = wished.trips.single;
       expect(t.tripId, trip);
       expect(t.name, 'Red Sea');
-      expect(t.start, day(1));
-      expect(t.end, day(8));
+      // A trip's days are stored as the device's own midnights, and read
+      // back that way, as the trip page reads them.
+      expect(t.start, day(1).toLocal());
+      expect(t.end, day(8).toLocal());
       expect(t.planned, isFalse);
       expect(wishes.noPosition, 0);
     });
+
+    test(
+      'a trip\'s days read as the trip page shows them, whatever the '
+      'time zone, and a trip with only one of them reads as undated',
+      () async {
+        final me = await seed.diver();
+        final site = await seed.site(diverId: me);
+        final other = await seed.site(diverId: me, lat: 13);
+        // Saved as the editor saves them: midnight on this device.
+        final dated = await seed.trip(
+          diverId: me,
+          start: DateTime(2027, 1, 15),
+          end: DateTime(2027, 1, 20),
+        );
+        // One day only: no build writes this, and the trip page shows no
+        // dates for it.
+        final half = await seed.trip(diverId: me, start: DateTime(2027, 2, 1));
+        await seed.wish(dated, site);
+        await seed.wish(half, other);
+
+        final wishes = await repository.getMapWishes(diverId: me);
+        final onDated = wishes.sites
+            .firstWhere((s) => s.siteId == site)
+            .trips
+            .single;
+        expect(onDated.start, DateTime(2027, 1, 15));
+        expect(onDated.end, DateTime(2027, 1, 20));
+        final onHalf = wishes.sites
+            .firstWhere((s) => s.siteId == other)
+            .trips
+            .single;
+        expect(onHalf.start, isNull);
+        expect(onHalf.end, isNull);
+      },
+    );
 
     test('ticked off, or dived on the trip or one of its side trips, it is '
         'not', () async {

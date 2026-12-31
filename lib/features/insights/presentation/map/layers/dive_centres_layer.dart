@@ -285,7 +285,13 @@ class _DiveCentresLegend extends ConsumerWidget {
     return MapLegendBlock.async<MapDiveCentres>(
       title: title,
       value: ref.watch(mapDiveCentresProvider),
-      isEmpty: (data) => data.centres.isEmpty && data.noPosition == 0,
+      // Sized by gas fills, fills the layer could not place are something
+      // to say even with no centre to draw: "None" would hide them.
+      isEmpty: (data) =>
+          data.centres.isEmpty &&
+          data.noPosition == 0 &&
+          !(by == MapCentreSizeBy.fills &&
+              (data.fillsNoCentre > 0 || data.hasPassportFills)),
       onRetry: () => ref.invalidate(mapDiveCentresProvider),
       data: (data) => MapLegendBlock(
         title: title,

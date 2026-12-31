@@ -581,3 +581,16 @@ right.
   set the rows are tested against, and a lookup that must stay per row
   filters on the diver without indexing by it (`+wd.diver_id`). A scale
   test holds each read under a second on a 15,000-dive logbook.
+- **A trip's days are read as the trip page reads them.** They are stored
+  as the device's own midnights (`storedTripDay`), not wall clock as UTC
+  like a dive's time. Read as UTC, a trip starting 15 January showed the
+  14th east of Greenwich. The Wish list now reads them the trip page's
+  way, and so does step 2's Trips layer, which had the same reading.
+- **Sized by gas fills, the legend keeps its fill notes with no centre to
+  draw.** Fills that name no centre, and fills in a cylinder's own
+  history, are said even when the layer draws nothing; "None in this
+  view" hid them.
+- **Landmarks marked on one spot sit side by side.** Marks within 10 m of
+  each other cannot be told apart at the closest zoom, and the one on top
+  took every tap. They are set around the position, touching, so each
+  opens its own card; landmarks further apart keep their true places.

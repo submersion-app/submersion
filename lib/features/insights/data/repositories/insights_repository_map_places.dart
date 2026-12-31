@@ -376,18 +376,17 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
           continue;
         }
         places[siteId] = (r.read<String>('site_name'), position);
+        // A trip's days are the device's own midnights, not wall clock as
+        // UTC like a dive's time: read them as the trip page does, or a
+        // trip east of Greenwich shows a day early.
+        final startMs = r.read<int?>('start_date');
+        final endMs = r.read<int?>('end_date');
         (trips[siteId] ??= []).add(
           MapWishTrip(
             tripId: r.read<String>('trip_id'),
             name: r.read<String>('trip_name'),
-            start: switch (r.read<int?>('start_date')) {
-              final ms? => _utc(ms),
-              null => null,
-            },
-            end: switch (r.read<int?>('end_date')) {
-              final ms? => _utc(ms),
-              null => null,
-            },
+            start: storedTripDay(startMs, endMs),
+            end: storedTripDay(endMs, startMs),
             planned: r.read<int>('planned') == 1,
           ),
         );

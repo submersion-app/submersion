@@ -88,6 +88,8 @@ import 'package:submersion/features/insights/domain/water_temp_bands.dart';
 import 'package:submersion/features/marine_life/data/species_group_sql.dart';
 import 'package:submersion/features/media/data/services/gps_fix.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart'
+    show storedTripDay;
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 export 'package:submersion/features/insights/domain/trend_aggregation.dart'
