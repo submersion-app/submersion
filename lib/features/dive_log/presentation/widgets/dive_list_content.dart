@@ -68,6 +68,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_move_dialog.dart';
 import 'package:submersion/features/dive_computer/presentation/helpers/reparse_selected_dives.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
@@ -1285,6 +1286,37 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     return BulkActionOutcome.completed;
   }
 
+  Future<BulkActionOutcome> _moveSelectedToDiver() async {
+    final ids = _selectedIds.toList(growable: false);
+    if (ids.isEmpty) return BulkActionOutcome.cancelled;
+    final dives = [
+      for (final id in ids) await ref.read(diveProvider(id).future),
+    ];
+    final owners = dives.map((d) => d?.diverId).whereType<String>().toSet();
+    if (owners.length != 1 || dives.any((d) => d == null)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Select dives from one diver profile.')),
+        );
+      }
+      return BulkActionOutcome.cancelled;
+    }
+    if (!mounted) return BulkActionOutcome.cancelled;
+    final moved = await showMoveDivesToDiver(
+      context,
+      ref,
+      diveIds: ids,
+      fromDiverId: owners.single,
+    );
+    if (!moved) return BulkActionOutcome.cancelled;
+    ref.invalidate(paginatedDiveListProvider);
+    ref.invalidate(diveListNotifierProvider);
+    ref.invalidate(diveStatisticsProvider);
+    ref.invalidate(diveNumberingInfoProvider);
+    _selection.exit();
+    return BulkActionOutcome.completed;
+  }
+
   /// Open the 3D comparison view for the selected dives.
   ///
   /// Opening the comparison IS the action, so it completes as soon as the
@@ -1978,6 +2010,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         icon: Icons.edit,
         label: context.l10n.diveLog_selection_tooltip_edit,
         onInvoke: _openBulkEdit,
+      ),
+      BulkAction(
+        id: 'move_to_diver',
+        icon: Icons.person_add_alt_1_outlined,
+        label: context.l10n.equipment_transfer_action,
+        onInvoke: _moveSelectedToDiver,
       ),
       BulkAction(
         id: 'date_range',

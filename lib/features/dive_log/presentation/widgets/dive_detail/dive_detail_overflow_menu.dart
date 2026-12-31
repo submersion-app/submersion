@@ -167,6 +167,12 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
             Icons.people_outline,
             l10n.diveLog_detail_menu_logForBuddy,
           );
+          final moveToDiver = item(
+            'moveToDiver',
+            Icons.person_add_alt_1_outlined,
+            context.l10n.equipment_transfer_action,
+            operation: true,
+          );
           final preDive = _preDiveLinkMenuItem(
             context,
             linkedPreDive,
@@ -219,6 +225,7 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
             export,
             nearMiss,
             if (canLogForBuddy) forBuddy,
+            if (dive.diverId != null) moveToDiver,
             if (dive.profile.isNotEmpty) whatIf,
             if (linkedPlanId != null) viewInPlanner,
             if (canPlanRepetitive) planRepetitive,
