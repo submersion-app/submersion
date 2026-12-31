@@ -44,6 +44,7 @@ final _account = ConnectedAccount(
 ConnectorRelink _relink(
   int n, {
   String? itemId,
+  String? assetId,
   String? name,
   CaptureMatch match = CaptureMatch.same,
   bool several = false,
@@ -64,7 +65,7 @@ ConnectorRelink _relink(
       updatedAt: _taken,
     ),
     asset: ConnectorAsset(
-      id: 'a$n',
+      id: assetId ?? 'a$n',
       fileName: fileName,
       isVideo: false,
       takenAt: takenAt.add(apart),
@@ -189,6 +190,30 @@ void main() {
     await tester.tap(find.text('IMG_2.JPG'));
     await tester.pump();
     expect(ticked(tester, 'IMG_2.JPG'), isFalse);
+  });
+
+  testWidgets('ticking a pair leaves the unrelated ticks alone', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _relink(1),
+      _relink(2, assetId: 'shared'),
+      _relink(3, assetId: 'shared', match: CaptureMatch.possible),
+    ]);
+
+    await tester.tap(find.text('IMG_3.JPG'));
+    await tester.pump();
+
+    expect(ticked(tester, 'IMG_1.JPG'), isTrue);
+    // The same server photo cannot stand for two.
+    expect(ticked(tester, 'IMG_2.JPG'), isFalse);
+    expect(ticked(tester, 'IMG_3.JPG'), isTrue);
+
+    await tester.tap(find.text('Relink 2'));
+    await tester.pumpAndSettle();
+    expect(service.applied, [
+      [('m1', 'a1'), ('m3', 'shared')],
+    ]);
   });
 
   testWidgets('a match by time alone says so', (tester) async {

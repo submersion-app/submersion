@@ -154,6 +154,27 @@ void main() {
     expect(logged.oldValue, '/dives/m1.JPG');
   });
 
+  test('a row with only the older file path logs that as its source', () async {
+    final item = await media.createMedia(
+      MediaItem(
+        id: 'm1',
+        diveId: 'd1',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        filePath: '/dives/old/m1.JPG',
+        originalFilename: 'm1.JPG',
+        takenAt: taken,
+        createdAt: taken,
+        updatedAt: taken,
+      ),
+    );
+
+    expect(await service().apply([relink(item, 'a1')], account: account), 1);
+
+    final logged = (await MediaRepairLogRepository().recent()).single;
+    expect(logged.oldValue, '/dives/old/m1.JPG');
+  });
+
   test('syncs, and has the thumbnail backed up, as a scanned photo', () async {
     final item = await gallery('m1');
     await db.delete(db.syncRecords).go();
