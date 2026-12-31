@@ -97,6 +97,14 @@ public struct PhoneState: Equatable, Sendable {
         return mine != theirs
     }
 
+    /// Whether [catalog] is the site list this state tells the watch to
+    /// hold. Any other is one still on its way from before, or the last
+    /// diver's: lists and states travel apart and can arrive in any order.
+    public func names(_ catalog: SiteCatalog?) -> Bool {
+        guard enabled, let catalog else { return false }
+        return catalog.hash == sitesHash
+    }
+
     /// An instant sent as whole seconds since 1970.
     private static func instant(_ value: Any?) -> Date? {
         guard let seconds = (value as? NSNumber)?.doubleValue, seconds.isFinite else { return nil }

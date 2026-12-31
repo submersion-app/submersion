@@ -93,4 +93,32 @@ final class BearingsTests: XCTestCase {
         let point = GeoPoint(lat: 47.6, lon: -122.3)
         XCTAssertEqual(Bearings.initialBearing(from: point, to: point), 0)
     }
+
+    func testACrownTurnMovesTheBearingByTheSizeOfTheTurn() {
+        // Where the crown stands is not used, only how far it moved: it
+        // was left at 200 and the bearing is 090.
+        XCTAssertEqual(Bearings.afterCrownTurn(from: 200, to: 201, running: 90), 91)
+        XCTAssertEqual(Bearings.afterCrownTurn(from: 200, to: 199, running: 90), 89)
+    }
+
+    func testACrownTurnKeepsTheFractionWhileTheCrownIsMoving() {
+        // The crown reports fractions of a degree as it turns and a whole
+        // number once it rests. Rounded at each step, a turn made of small
+        // moves would never add up to a degree.
+        var running = 90.0
+        for (old, value) in [(200.0, 200.3), (200.3, 200.6), (200.6, 200.9), (200.9, 201.0)] {
+            running = Bearings.afterCrownTurn(from: old, to: value, running: running)
+        }
+        XCTAssertEqual(running, 91, accuracy: 0.000_001)
+        XCTAssertEqual(Bearings.wholeDegrees(running), 91)
+    }
+
+    func testACrownTurnCrossesNorthOnTheCrownAndOnTheCompass() {
+        // The crown wraps from just under 360 to 0, which is a small turn
+        // and not one of nearly a full circle.
+        XCTAssertEqual(Bearings.afterCrownTurn(from: 359.5, to: 0.5, running: 90), 91)
+        XCTAssertEqual(Bearings.afterCrownTurn(from: 0.5, to: 359.5, running: 90), 89)
+        XCTAssertEqual(Bearings.afterCrownTurn(from: 10, to: 11, running: 359.5), 0.5)
+        XCTAssertEqual(Bearings.afterCrownTurn(from: 11, to: 10, running: 0.5), 359.5)
+    }
 }

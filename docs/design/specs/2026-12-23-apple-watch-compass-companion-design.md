@@ -117,6 +117,11 @@ The first screen.
   page. A deadline is shown whether or not there is a surfacing to count an
   interval from: "Ready to dive" never hides a restriction.
 - One large button: **Entered water**, or **Surfaced** while a dive is open.
+  A dive opened on the phone counts: the screen shows it as in the water,
+  so the button reads Surfaced. The watch has no entry of its own to close
+  then, so the tap first takes the dive as the watch's: an entry at the
+  phone's entry time, with no position, which the phone joins to its open
+  dive (2b), followed by the Surfaced that closes it.
 - Both timers tick on the watch from stored instants; the phone is not asked
   each second.
 - **Honest about age.** The phone's values carry the time they were computed.
@@ -148,6 +153,12 @@ The first screen.
   Surfaced mark for the same entry and the same moment. The phone closes the
   dive from the first and fills its empty exit position from the second, as
   it does for any Surfaced that arrives for a dive already closed.
+- A file that is there and cannot be read is not an empty one. The system can
+  start either app before its device is first unlocked after a restart, when
+  its files are closed. The watch's queue and the phone's inbox then hold
+  only what arrives, save nothing, and put what arrived after the stored
+  marks once the file opens: an empty queue saved over the file would lose
+  marks the other side already counts as delivered.
 - Marks are sent to the phone in order and are never lost: they are queued on
   the watch until the phone confirms each one. Each mark has an id, so a mark
   delivered twice makes one draft.
@@ -195,7 +206,12 @@ The first screen.
   arrive), the watch forgets the marks the phone already has, as well as the
   site list: they were the last diver's, and the next diver is not shown
   that diver's surface interval. The entry of a dive still open is kept, and
-  so is anything unsent.
+  so is anything unsent. A mark made before a hand-over can reach the phone
+  after it, so the same forgetting runs again each time a mark is confirmed,
+  and until then another diver's surfacing is left out of the screen and
+  another diver's entry out of the targets. A state about one diver says
+  nothing about a dive another diver began: it does not close that dive on
+  the watch, which stays open there to be closed with its own button.
 - A mark is filed under the diver who made it, not under whoever the watch
   belongs to when it arrives. Each mark names the diver the watch belonged
   to when its dive began (a surfacing names its entry's), and the phone
@@ -221,7 +237,15 @@ The first screen.
   Crown, by tapping "Use current heading", or by choosing a target (2d). With
   a bearing set the screen shows how many degrees left or right the diver is
   of it, and the **return heading** (the bearing plus 180°) is always
-  visible, so nothing needs pressing underwater.
+  visible, so nothing needs pressing underwater. A turn of the crown moves
+  the bearing by its own size, one degree a click, from the bearing set or,
+  with none, from the heading the diver points along now. Where the crown
+  itself stands is never used, and the app never moves it: seen in the
+  simulator, the crown reports fractions of a degree while it turns and a
+  whole number at rest, and the system writes its own value over one the app
+  sets during a turn. Its range is 0 through 360: a range that wraps joins
+  its two ends (turning down from 0 gives 359.9), so one ending at 359 was a
+  circle of 359 clicks, a degree short in every full turn.
 - Headings and bearings are magnetic everywhere on the watch, so they match a
   console compass. A bearing worked out from GPS positions is true and is
   converted with the declination the watch reports for its position. While
@@ -291,8 +315,11 @@ only when the watch has a position.
   aid and says so on first launch, in the wording the no-fly page uses.
 - **Watches not rated for diving** (my call). The surface features work on
   every watch the app installs on. Only Apple Watch Ultra models are rated
-  for scuba; on any other watch, the first Entered water shows a one-time
-  notice that Apple rates this watch for shallow water only. The mark and the
+  for scuba; on any other watch, a one-time notice says that Apple rates this
+  watch for shallow water only. It is shown at the first Entered water, or
+  when underwater mode is turned on if that comes first: at Entered water
+  Water Lock is then on and the notice would cover the dive's one screen.
+  The mark and the
   session still work, since a snorkeller or a diver with the watch in a
   housing has a use for them.
 
@@ -318,7 +345,8 @@ only when the watch has a position.
   table can hold one honestly: nav tracks and profile samples would need
   invented positions or depths, and filling a draft deletes its profile data.
   The right home is a new synced table, and that belongs to part 4, with the
-  code that reads it. An hour is about a megabyte; the watch keeps every
+  code that reads it. An hour is about two megabytes (60 bytes, ten times a
+  second); the watch keeps every
   recording until part 4 collects it and never deletes one on its own.
 - After Surfaced the watch shows a short summary of the recording (length,
   longest gap, share of seconds with a trusted heading). This is also how the
@@ -341,13 +369,16 @@ only when the watch has a position.
     both read as the no-fly time reads a dive's end: on the clock of the
     place the dive took place, not only the phone's own now;
   - the no-fly deadline and category, or none; the no-fly preset;
-  - depth unit, distance unit and time format;
+  - distance unit and time format (no depth is shown on the watch, so no
+    depth unit is sent);
   - the time the values were computed;
   - the sites and map points of 2d, sent separately and only when they change.
     A list is counted as sent when it is queued, so one whose transfer then
     fails is marked as asked for and goes again with the next push, and the
     watch itself asks again when a list it was told of has not come after
-    ten minutes.
+    ten minutes. The watch keeps a list only when it is the one the state
+    names by its hash: lists and states travel apart, so one that arrives
+    late (the last diver's, after a hand-over) is dropped.
   Stored dive times are wall clock digits flagged UTC, not instants; they are
   converted with `fromWallClockUtc` before sending, and instants from the
   watch are converted back with `asWallClockUtc` on a local time. Conversion

@@ -2,7 +2,10 @@ import Foundation
 
 /// Where the queue keeps itself between launches.
 public protocol MarkStorage {
-    func load() -> Data?
+    /// What was saved, or nil when nothing has been. Throws when something
+    /// is stored and cannot be read now: on a watch not unlocked since it
+    /// restarted, the file is there and closed.
+    func load() throws -> Data?
     func save(_ data: Data)
 }
 
@@ -19,25 +22,64 @@ public final class MarkQueue {
     }
 
     private let storage: MarkStorage
-    private var stored: Stored
+    private var stored = Stored(unsent: [], history: [])
+
+    /// False while the stored queue is there and could not be read yet.
+    private var loaded = false
 
     public init(storage: MarkStorage) {
         self.storage = storage
-        // Anything unreadable starts an empty queue.
-        let loaded = storage.load().flatMap { try? JSONDecoder().decode(Stored.self, from: $0) }
-        stored = loaded ?? Stored(unsent: [], history: [])
+        loadIfNeeded()
+    }
+
+    /// Reads the stored queue once it can be read; every use of the queue
+    /// tries again until it has been. Until then the queue holds only what
+    /// it is given and saves nothing: taken for empty and saved, it would
+    /// write over the marks in the file. They are put back in front of the
+    /// newer ones when the file opens.
+    private func loadIfNeeded() {
+        guard !loaded else { return }
+        let data: Data?
+        do { data = try storage.load() } catch { return }
+        loaded = true
+        // Anything that is not a queue starts an empty one.
+        let kept = data.flatMap { try? JSONDecoder().decode(Stored.self, from: $0) }
+        let made = stored
+        if let kept {
+            stored = Stored(unsent: kept.unsent + made.unsent, history: kept.history + made.history)
+        }
+        if !made.unsent.isEmpty || !made.history.isEmpty { save() }
     }
 
     /// The marks still to reach the phone, oldest first.
-    public var unsent: [Mark] { stored.unsent }
+    public var unsent: [Mark] {
+        loadIfNeeded()
+        return stored.unsent
+    }
 
     /// The newest marks the phone has confirmed, oldest first.
-    public var history: [Mark] { stored.history }
+    public var history: [Mark] {
+        loadIfNeeded()
+        return stored.history
+    }
 
-    private var all: [Mark] { stored.history + stored.unsent }
+    private var all: [Mark] {
+        loadIfNeeded()
+        return stored.history + stored.unsent
+    }
 
     public var lastEntered: Mark? { all.last { $0.action == .entered } }
     public var lastSurfaced: Mark? { all.last { $0.action == .surfaced } }
+
+    /// Where the last dive began, when the watch had a position then: the
+    /// entry point the compass can point back to. Not another diver's:
+    /// [diverId] is the diver the watch belongs to now.
+    public func entryPoint(for diverId: String?) -> GeoPoint? {
+        guard let entered = lastEntered, !entered.isOfAnotherDiver(than: diverId) else {
+            return nil
+        }
+        return entered.fix?.point
+    }
 
     /// The entry no surfacing has closed.
     public var openEntered: Mark? {
@@ -80,6 +122,7 @@ public final class MarkQueue {
     /// held back for GPS, which needs a while after being underwater. Nil
     /// when [mark] is not a surfacing or already has a position.
     public func addExitFix(_ fix: Fix, to mark: Mark) -> Mark? {
+        loadIfNeeded()
         guard mark.action == .surfaced, mark.fix == nil, let enteredId = mark.enteredId else {
             return nil
         }
@@ -109,19 +152,27 @@ public final class MarkQueue {
         return true
     }
 
-    /// Forgets the marks the phone has, when the watch stops being one
-    /// diver's: the link was switched off, or it now names another diver.
-    /// Their dives are not the next diver's to see. The entry of a dive
-    /// still open stays, so it can be closed from here, and nothing unsent
-    /// is dropped.
-    public func forgetDelivered() {
+    /// Forgets the marks the phone has that are not [diverId]'s, the diver
+    /// the watch belongs to now: with no diver (the link was switched off),
+    /// all of them. Another diver's dives are not this one's to see. Called
+    /// when the phone's state arrives and again whenever a mark is
+    /// confirmed, since a mark made before a hand-over can reach the phone
+    /// after it. The entry of a dive still open stays, so it can be closed
+    /// from here, and nothing unsent is dropped.
+    public func forgetDelivered(keepingMarksOf diverId: String? = nil) {
         let open = openEntered
-        stored.history.removeAll { $0.id != open?.id }
-        save()
+        let before = stored.history.count
+        stored.history.removeAll { mark in
+            if mark.id == open?.id { return false }
+            guard let diverId else { return true }
+            return mark.isOfAnotherDiver(than: diverId)
+        }
+        if stored.history.count != before { save() }
     }
 
     /// The phone has the mark [id].
     public func confirmSent(id: String) {
+        loadIfNeeded()
         guard let index = stored.unsent.firstIndex(where: { $0.id == id }) else { return }
         stored.history.append(stored.unsent.remove(at: index))
         if stored.history.count > Self.keptSent {
@@ -130,7 +181,9 @@ public final class MarkQueue {
         save()
     }
 
+    /// Nothing is written before the stored queue has been read.
     private func save() {
+        guard loaded else { return }
         if let data = try? JSONEncoder().encode(stored) { storage.save(data) }
     }
 }

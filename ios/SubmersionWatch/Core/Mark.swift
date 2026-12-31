@@ -60,6 +60,14 @@ public struct Mark: Codable, Equatable, Sendable, Identifiable {
         self.diverId = diverId
     }
 
+    /// Whether the mark is some other diver's than [diverId]: both name a
+    /// diver, and not the same one. A mark or a state that names none
+    /// cannot be told apart, so the mark is then taken as that diver's.
+    public func isOfAnotherDiver(than diverId: String?) -> Bool {
+        guard let mine = self.diverId, let diverId else { return false }
+        return mine != diverId
+    }
+
     /// The mark as the phone reads it (wire format 1): instants as whole
     /// milliseconds since 1970, a position only when there is a fix, and
     /// the zone of the tap and the dive's diver when they are known.

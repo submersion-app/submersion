@@ -95,6 +95,56 @@ class WatchInboxStoreTests: XCTestCase {
     XCTAssertEqual(taken, 200)
   }
 
+  /// Makes the inbox file one that is there and cannot be read, as every
+  /// file of the app is before the phone's first unlock after a restart.
+  private func closeFile() throws {
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o000], ofItemAtPath: fileURL.path)
+  }
+
+  private func openFile() throws {
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+  }
+
+  func testAnInboxThatCannotBeReadYetIsNotWrittenOver() throws {
+    // Two marks wait on disk, and the app is started before the phone is
+    // unlocked. Taken for an empty inbox, the next save would write over
+    // them, and the watch already counts them as delivered.
+    let earlier = WatchInboxStore(fileURL: fileURL)
+    earlier.append(markJSON: "{\"a\":1}", id: "e1")
+    earlier.append(markJSON: "{\"a\":2}", id: "s1")
+    try closeFile()
+
+    let store = WatchInboxStore(fileURL: fileURL)
+    XCTAssertTrue(store.pending().isEmpty)
+    store.append(markJSON: "{\"a\":3}", id: "e2")
+    store.sitesRequested = true
+    // What arrived meanwhile is still handed over.
+    XCTAssertEqual(store.pending().map(\.id), ["e2"])
+
+    try openFile()
+
+    XCTAssertEqual(store.pending().map(\.id), ["e1", "s1", "e2"])
+    XCTAssertTrue(store.sitesRequested)
+    // And all of it is on disk for the next launch.
+    let relaunched = WatchInboxStore(fileURL: fileURL)
+    XCTAssertEqual(relaunched.pending().map(\.id), ["e1", "s1", "e2"])
+    XCTAssertTrue(relaunched.sitesRequested)
+  }
+
+  func testAMarkAcknowledgedBeforeTheFileOpenedDoesNotComeBack() throws {
+    WatchInboxStore(fileURL: fileURL).append(markJSON: "{}", id: "e1")
+    try closeFile()
+
+    let store = WatchInboxStore(fileURL: fileURL)
+    store.append(markJSON: "{}", id: "e2")
+    store.remove(ids: ["e2"])
+    try openFile()
+
+    XCTAssertEqual(store.pending().map(\.id), ["e1"])
+  }
+
   func testACorruptFileReadsAsEmptyAndIsReplaced() throws {
     try Data("not json".utf8).write(to: fileURL)
 

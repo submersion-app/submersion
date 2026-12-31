@@ -23,16 +23,18 @@ struct SurfaceView: View {
                         .font(.footnote)
                 }
             } else {
-                Button(model.openDive == nil ? L.enteredWater : L.surfaced) {
-                    if model.openDive == nil {
-                        model.enterWater()
-                    } else {
+                // Surfaced for any dive the screen shows as open, one
+                // opened on the phone included.
+                Button(model.diveIsOpen ? L.surfaced : L.enteredWater) {
+                    if model.diveIsOpen {
                         model.surface()
+                    } else {
+                        model.enterWater()
                     }
                 }
                 .buttonStyle(ActionButtonStyle())
                 // A dive already open can always be closed, link or not.
-                .disabled(!model.isLinked && model.openDive == nil)
+                .disabled(!model.isLinked && !model.diveIsOpen)
             }
         }
         .padding(.horizontal, 4)

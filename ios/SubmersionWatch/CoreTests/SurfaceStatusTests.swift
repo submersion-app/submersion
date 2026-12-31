@@ -8,21 +8,25 @@ final class SurfaceStatusTests: XCTestCase {
 
     private func state(
         enabled: Bool = true, computed: Double, inWater: Double? = nil, surfaced: Double? = nil,
-        noFlyUntil: Double? = nil, preset: NoFlyPreset = .standard
+        noFlyUntil: Double? = nil, preset: NoFlyPreset = .standard, diver: String? = nil
     ) -> PhoneState {
         PhoneState(
             enabled: enabled, diverName: "Alex", computedAt: at(computed),
             inWaterSince: inWater.map(at), lastSurfacedAt: surfaced.map(at),
             noFlyUntil: noFlyUntil.map(at), noFlyCategory: nil, noFlyPreset: preset,
-            distanceUnit: .kilometers, timeFormat: .h24, sitesHash: "")
+            distanceUnit: .kilometers, timeFormat: .h24, sitesHash: "", diverId: diver)
     }
 
-    private func entered(_ minutes: Double) -> Mark {
-        Mark(id: "e\(minutes)", action: .entered, at: at(minutes), enteredId: nil, fix: nil)
+    private func entered(_ minutes: Double, diver: String? = nil) -> Mark {
+        Mark(
+            id: "e\(minutes)", action: .entered, at: at(minutes), enteredId: nil, fix: nil,
+            diverId: diver)
     }
 
-    private func surfaced(_ minutes: Double) -> Mark {
-        Mark(id: "s\(minutes)", action: .surfaced, at: at(minutes), enteredId: "e", fix: nil)
+    private func surfaced(_ minutes: Double, diver: String? = nil) -> Mark {
+        Mark(
+            id: "s\(minutes)", action: .surfaced, at: at(minutes), enteredId: "e", fix: nil,
+            diverId: diver)
     }
 
     private func resolve(
@@ -222,5 +226,54 @@ final class SurfaceStatusTests: XCTestCase {
         XCTAssertEqual(
             resolve(state(computed: -200), entered: entered(-10), surfaced: surfaced(-60), now: 0),
             .inWater(since: at(-10)))
+    }
+
+    func testAStateAboutAnotherDiverCannotCloseTheDive() {
+        // The watch went from A to B while A's dive was open. B's last
+        // dive ended after A went in, and that is not A's dive ending.
+        let open = entered(0, diver: "a")
+        XCTAssertNil(
+            SurfaceStatus.closedOnPhoneAt(
+                state: state(computed: 60, surfaced: 30, diver: "b"), open: open))
+        XCTAssertEqual(
+            SurfaceStatus.closedOnPhoneAt(
+                state: state(computed: 60, surfaced: 30, diver: "a"), open: open),
+            at(30))
+    }
+
+    func testAnotherDiversOpenDiveStaysInTheWater() {
+        // Kept on screen, so it can still be closed from the watch.
+        XCTAssertEqual(
+            resolve(
+                state(computed: 60, surfaced: 30, diver: "b"), entered: entered(0, diver: "a"),
+                now: 61),
+            .inWater(since: at(0)))
+    }
+
+    func testAnotherDiversSurfacingIsNotShown() {
+        // A's Surfaced had not reached the phone when the watch went to B.
+        // B is shown the phone's answer for B, not A's surface interval.
+        let lastDivers = (entered(0, diver: "a"), surfaced(40, diver: "a"))
+        XCTAssertEqual(
+            resolve(
+                state(computed: 60, diver: "b"), entered: lastDivers.0, surfaced: lastDivers.1,
+                now: 61),
+            .idle)
+        XCTAssertEqual(
+            resolve(
+                state(computed: 60, surfaced: -600, noFlyUntil: 600, diver: "b"),
+                entered: lastDivers.0, surfaced: lastDivers.1, now: 61),
+            .surface(since: at(-600), noFly: NoFlyLine(until: at(600), estimated: false)))
+    }
+
+    func testADiveOpenOnThePhoneAloneIsTheOneTheButtonCloses() {
+        // Entered water was tapped on the phone. The watch has no entry of
+        // its own, and its button still has to close that dive.
+        XCTAssertEqual(
+            SurfaceStatus.phonesOpenDive(status: .inWater(since: at(0)), ownOpen: nil), at(0))
+        // The watch's own dive is closed as it always was.
+        XCTAssertNil(
+            SurfaceStatus.phonesOpenDive(status: .inWater(since: at(0)), ownOpen: entered(0)))
+        XCTAssertNil(SurfaceStatus.phonesOpenDive(status: .idle, ownOpen: nil))
     }
 }

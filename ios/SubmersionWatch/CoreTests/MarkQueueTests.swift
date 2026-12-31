@@ -5,7 +5,16 @@ import XCTest
 private final class MemoryStorage: MarkStorage {
     var data: Data?
     var saves = 0
-    func load() -> Data? { data }
+
+    /// A queue that is stored and cannot be read: the watch has not been
+    /// unlocked since it restarted.
+    var unreadable = false
+
+    func load() throws -> Data? {
+        if unreadable { throw CocoaError(.fileReadNoPermission) }
+        return data
+    }
+
     func save(_ data: Data) {
         self.data = data
         saves += 1
@@ -306,5 +315,92 @@ final class MarkQueueTests: XCTestCase {
         XCTAssertNil(json["lon"])
         XCTAssertNil(json["enteredId"])
         XCTAssertEqual(json.count, 4)
+    }
+
+    func testAMarkKnowsWhenItIsAnotherDivers() {
+        let queue = MarkQueue(storage: MemoryStorage())
+        let mark = queue.enter(at: t0, fix: nil, diverId: "a")
+
+        XCTAssertTrue(mark.isOfAnotherDiver(than: "b"))
+        XCTAssertFalse(mark.isOfAnotherDiver(than: "a"))
+        // With no diver named on either side there is nothing to tell
+        // apart, so the mark is taken as this diver's.
+        XCTAssertFalse(mark.isOfAnotherDiver(than: nil))
+        let unnamed = Mark(id: "m", action: .entered, at: t0, enteredId: nil, fix: nil)
+        XCTAssertFalse(unnamed.isOfAnotherDiver(than: "b"))
+    }
+
+    func testForgettingKeepsTheMarksOfTheDiverTheWatchBelongsTo() throws {
+        // A's Surfaced was still on its way when the watch went to B, so it
+        // is confirmed after the hand-over. It is not kept for B to see.
+        let queue = MarkQueue(storage: MemoryStorage())
+        let first = queue.enter(at: t0, fix: nil, diverId: "a")
+        let firstEnd = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(2400), fix: nil))
+        let second = queue.enter(at: t0.addingTimeInterval(7200), fix: nil, diverId: "b")
+        let secondEnd = try XCTUnwrap(queue.surface(at: t0.addingTimeInterval(9600), fix: nil))
+        for mark in [first, firstEnd, second, secondEnd] { queue.confirmSent(id: mark.id) }
+
+        queue.forgetDelivered(keepingMarksOf: "b")
+
+        XCTAssertEqual(queue.history, [second, secondEnd])
+        XCTAssertEqual(queue.lastSurfaced, secondEnd)
+    }
+
+    func testAMarkThatNamesNoDiverIsKeptForWhoeverHasTheWatch() throws {
+        let queue = MarkQueue(storage: MemoryStorage())
+        let entered = queue.enter(at: t0, fix: nil)
+        queue.confirmSent(id: entered.id)
+
+        queue.forgetDelivered(keepingMarksOf: "b")
+
+        XCTAssertEqual(queue.history, [entered])
+    }
+
+    func testAnotherDiversEntryIsNotOfferedAsTheEntryPoint() throws {
+        let queue = MarkQueue(storage: MemoryStorage())
+        _ = queue.enter(at: t0, fix: fix, diverId: "a")
+
+        XCTAssertEqual(queue.entryPoint(for: "a"), fix.point)
+        XCTAssertNil(queue.entryPoint(for: "b"))
+        // A state that names no diver cannot rule the entry out.
+        XCTAssertEqual(queue.entryPoint(for: nil), fix.point)
+    }
+
+    func testAQueueThatCannotBeReadYetIsNotWrittenOver() throws {
+        // The watch restarted with a mark still to send, and the app is
+        // started before the watch is unlocked: the file is there and
+        // cannot be read. Taken for an empty queue, the next save would
+        // write over the mark.
+        let storage = MemoryStorage()
+        let waiting = MarkQueue(storage: storage).enter(at: t0, fix: nil)
+        let saved = storage.saves
+        storage.unreadable = true
+
+        let queue = MarkQueue(storage: storage)
+        XCTAssertTrue(queue.unsent.isEmpty)
+        queue.forgetDelivered()
+        queue.confirmSent(id: "unknown")
+        XCTAssertEqual(storage.saves, saved)
+
+        // Once it can be read, the marks are all there again.
+        storage.unreadable = false
+        XCTAssertEqual(queue.unsent, [waiting])
+        XCTAssertEqual(queue.openEntered, waiting)
+    }
+
+    func testMarksMadeBeforeTheQueueCouldBeReadFollowTheStoredOnes() throws {
+        let storage = MemoryStorage()
+        let first = MarkQueue(storage: storage)
+        let earlier = first.enter(at: t0, fix: nil)
+        let earlierEnd = try XCTUnwrap(first.surface(at: t0.addingTimeInterval(2400), fix: nil))
+        storage.unreadable = true
+
+        let queue = MarkQueue(storage: storage)
+        let later = queue.enter(at: t0.addingTimeInterval(7200), fix: nil)
+        storage.unreadable = false
+
+        XCTAssertEqual(queue.unsent, [earlier, earlierEnd, later])
+        // And they are stored together, for the next launch.
+        XCTAssertEqual(MarkQueue(storage: storage).unsent, [earlier, earlierEnd, later])
     }
 }

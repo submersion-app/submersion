@@ -6,7 +6,17 @@ import WatchKit
 private struct FileMarkStorage: MarkStorage {
     let url: URL
 
-    func load() -> Data? { try? Data(contentsOf: url) }
+    func load() throws -> Data? {
+        do {
+            return try Data(contentsOf: url)
+        } catch {
+            // No file is an empty queue. A file that is there and cannot be
+            // read (the watch has not been unlocked since it restarted) is
+            // not: the queue waits for it rather than writing over it.
+            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+            throw error
+        }
+    }
 
     func save(_ data: Data) {
         try? data.write(to: url, options: .atomic)
@@ -115,7 +125,7 @@ final class AppModel: ObservableObject {
     func start() {
         link.onState = { [weak self] json in self?.received(stateJSON: json) }
         link.onSites = { [weak self] data in self?.received(sites: data) }
-        link.onMarkDelivered = { [weak self] id in self?.marks.confirmSent(id: id) }
+        link.onMarkDelivered = { [weak self] id in self?.delivered(markId: id) }
         link.activate()
         session.onInterrupted = { [weak self] in self?.sessionInterrupted() }
         location.start()
@@ -141,34 +151,53 @@ final class AppModel: ObservableObject {
         if !state.enabled || handedOver {
             // The link is off, or it now names another diver (the phone
             // keeps only its latest state, so "off" in between may never
-            // arrive). The sites and the dives marked so far were the last
-            // diver's: the list is asked for again, even if it turns out to
-            // be the same one, and the delivered marks are forgotten so the
-            // next diver is not shown that diver's surface interval.
+            // arrive). The sites were the last diver's: the list is asked
+            // for again, even if it turns out to be the same one.
             catalog = nil
             try? FileManager.default.removeItem(at: Self.sitesURL)
             link.forgetSitesRequest()
-            marks.forgetDelivered()
-            openDive = marks.openEntered
         }
+        forgetOtherDiversMarks()
         askForSitesIfMissing()
         refresh()
         sendMarks()
+    }
+
+    /// The phone has the mark [markId].
+    private func delivered(markId: String) {
+        marks.confirmSent(id: markId)
+        // A mark the last diver made before a hand-over can reach the phone
+        // after it. It is not kept for the next diver to be shown.
+        forgetOtherDiversMarks()
+        refresh()
+    }
+
+    /// Forgets the delivered marks that are not this diver's, so the next
+    /// diver is not shown the last one's surface interval: every one while
+    /// the link is off, and those that name another diver while it is on.
+    private func forgetOtherDiversMarks() {
+        guard let state = phoneState else { return }
+        if !state.enabled {
+            marks.forgetDelivered()
+        } else if let diverId = state.diverId {
+            marks.forgetDelivered(keepingMarksOf: diverId)
+        }
     }
 
     /// Asks the phone for the site list while the watch does not hold the
     /// one the state names. The link asks once per list, and again after a
     /// while if none came.
     private func askForSitesIfMissing() {
-        guard let state = phoneState, state.enabled,
-            state.sitesHash != (catalog?.hash ?? "")
-        else { return }
+        guard let state = phoneState, state.enabled, !state.names(catalog) else { return }
         link.requestSites(hash: state.sitesHash)
     }
 
     private func received(sites data: Data) {
-        // A list still on its way when the link was switched off.
-        guard phoneState?.enabled != false, let decoded = SiteCatalog.decode(data) else {
+        // Only the list the phone's state names is kept. Any other was
+        // still on its way when the link was switched off or moved to
+        // another diver, or is older than the state; the right one is
+        // asked for when it is missing.
+        guard let decoded = SiteCatalog.decode(data), phoneState?.names(decoded) == true else {
             return
         }
         try? data.write(to: Self.sitesURL, options: .atomic)
@@ -179,8 +208,14 @@ final class AppModel: ObservableObject {
 
     var isLinked: Bool { phoneState?.enabled == true }
 
+    /// Whether a dive is open for the button to close: the watch's own, or
+    /// one opened on the phone that the first screen shows as in the water.
+    var diveIsOpen: Bool {
+        openDive != nil || SurfaceStatus.phonesOpenDive(status: status, ownOpen: openDive) != nil
+    }
+
     func enterWater() {
-        guard isLinked, openDive == nil else { return }
+        guard isLinked, !diveIsOpen else { return }
         let now = Date()
         // The mark is this diver's from here on, whoever the watch is
         // handed to before it reaches the phone.
@@ -204,7 +239,17 @@ final class AppModel: ObservableObject {
     }
 
     func surface() {
-        guard openDive != nil, !waitingForFix else { return }
+        guard !waitingForFix else { return }
+        if let since = SurfaceStatus.phonesOpenDive(status: status, ownOpen: openDive) {
+            // Entered water was tapped on the phone, so the watch has no
+            // entry to close. It takes the dive as its own first: an entry
+            // at the phone's time and with no position, which the phone
+            // joins to its open dive. The Surfaced below then closes that
+            // dive and no other.
+            _ = marks.enter(at: since, fix: nil, diverId: phoneState?.diverId)
+            openDive = marks.openEntered
+        }
+        guard openDive != nil else { return }
         let tapped = Date()
         // The mark is written and sent at the tap, with no position: the
         // session ends here, so the app can be suspended at any moment
@@ -270,6 +315,10 @@ final class AppModel: ObservableObject {
 
     func refresh() {
         closeDiveThePhoneClosed()
+        // The queue may only now have been read (the watch was unlocked
+        // after the app started), or have forgotten another diver's marks.
+        let open = marks.openEntered
+        if openDive != open { openDive = open }
         status = SurfaceStatus.resolve(
             state: phoneState, lastEntered: marks.lastEntered, lastSurfaced: marks.lastSurfaced,
             now: Date())
@@ -288,8 +337,8 @@ final class AppModel: ObservableObject {
         openDive = nil
     }
 
-    /// Where the watch's open or last dive began, as a target.
-    var entryPoint: GeoPoint? { marks.lastEntered?.fix?.point }
+    /// Where this diver's open or last dive began, as a target.
+    var entryPoint: GeoPoint? { marks.entryPoint(for: phoneState?.diverId) }
 
     func targets(from here: GeoPoint) -> [Target] {
         Targets.nearest(catalog: catalog, entryPoint: entryPoint, from: here, limit: 30)
@@ -309,10 +358,15 @@ final class AppModel: ObservableObject {
         /// `-demoState <name>` launch argument.
         func seedForDemo(_ name: String) {
             let now = Date()
+            // "phoneDive": a dive opened on the phone, with no entry here.
+            let dive =
+                name == "phoneDive"
+                ? "\"inWaterSince\":\(Int(now.timeIntervalSince1970) - 1122),"
+                : "\"lastSurfacedAt\":\(Int(now.timeIntervalSince1970) - 4325),"
             let json = """
                 {"v":1,"enabled":\(name == "notLinked" ? "false" : "true"),"diverName":"Alex",\
                 "computedAt":\(Int(now.timeIntervalSince1970)),\
-                "lastSurfacedAt":\(Int(now.timeIntervalSince1970) - 4325),\
+                \(dive)\
                 "noFlyUntil":\(Int(now.timeIntervalSince1970) + 82_000),"noFlyCategory":"deco",\
                 "noFlyPreset":"standard","distanceUnit":"kilometers","timeFormat":"h24",\
                 "sitesHash":"demo"}

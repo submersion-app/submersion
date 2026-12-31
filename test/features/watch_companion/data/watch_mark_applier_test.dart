@@ -262,6 +262,33 @@ void main() {
     expect((await draftsOf('a')).single.exitTime, wall(10, 40));
   });
 
+  test("the watch closing a dive the phone opened sends an entry at the "
+      "phone's own time with no position, then the surfacing", () async {
+    final phone = await drafts.createDraft(diverId: 'a', entryTime: wall(10));
+
+    expect(
+      await applier.apply(
+        entered('e1', instant(10), position: null),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.joinedDraft,
+    );
+    expect(
+      await applier.apply(
+        surfaced('s1', instant(10, 40), enteredId: 'e1'),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.closedDraft,
+    );
+
+    final closed = (await draftsOf('a')).single;
+    expect(closed.id, phone.id);
+    expect(closed.exitTime, wall(10, 40));
+    // The watch was not there when the dive began: no entry position.
+    expect(closed.entryLocation, isNull);
+    expect(closed.exitLocation, fixOut);
+  });
+
   test('a watch tap a moment before the phone tap is the same dive', () async {
     // The phone's draft starts five minutes after the watch's entry.
     final phone = await drafts.createDraft(

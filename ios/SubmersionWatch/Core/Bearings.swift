@@ -31,6 +31,21 @@ public enum Bearings {
         normalize(degrees.rounded())
     }
 
+    /// The bearing after the Digital Crown moved from [old] to [value]:
+    /// [running] plus the size of that move, the short way round.
+    ///
+    /// Only how far the crown moved is used, never where it stands. The
+    /// crown reports fractions of a degree while it turns and a whole
+    /// number once it rests, and the system writes its own value over one
+    /// the app sets during a turn, so the app cannot place the crown where
+    /// the bearing is. The fraction is kept in [running]; the bearing shown
+    /// is its whole degree.
+    public static func afterCrownTurn(
+        from old: Double, to value: Double, running: Double
+    ) -> Double {
+        normalize(running + offCourse(heading: value, bearing: old))
+    }
+
     /// The way back along [degrees].
     public static func reciprocal(_ degrees: Double) -> Double {
         normalize(degrees + 180)

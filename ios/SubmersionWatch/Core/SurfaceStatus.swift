@@ -52,7 +52,9 @@ public enum SurfaceStatus: Equatable, Sendable {
             if closedOnPhoneAt(state: state, open: open) == nil {
                 return .inWater(since: open.at)
             }
-        } else if let own = lastSurfaced {
+        } else if let own = lastSurfaced, !own.isOfAnotherDiver(than: state.diverId) {
+            // Another diver's surfacing, still on its way to the phone when
+            // the watch changed hands, is not this diver's interval.
             let divingAgain = state.inWaterSince.map { $0 >= own.at } ?? false
             // With no dive open, the last entry is the one this surfacing
             // closed.
@@ -90,11 +92,22 @@ public enum SurfaceStatus: Equatable, Sendable {
     }
 
     /// Whether [state] can say anything about the dive [entry] began: only
-    /// if the phone worked it out after that entry. An older state can still
-    /// name a later surfacing, of an earlier dive whose computer's clock
-    /// runs ahead of the real time, and that one is not this dive's.
+    /// if the phone worked it out after that entry, and for the same diver.
+    /// An older state can still name a later surfacing, of an earlier dive
+    /// whose computer's clock runs ahead of the real time, and that one is
+    /// not this dive's. Nor is any surfacing of another diver, whom the
+    /// watch was handed to with this dive still open.
     private static func knows(_ state: PhoneState, of entry: Mark) -> Bool {
-        state.computedAt >= entry.at
+        state.computedAt >= entry.at && !entry.isOfAnotherDiver(than: state.diverId)
+    }
+
+    /// The entry time of a dive that is open on the phone alone: the screen
+    /// is in the water and the watch has no open entry of its own
+    /// ([ownOpen]), because Entered water was tapped on the phone. The
+    /// watch's button closes that dive too.
+    public static func phonesOpenDive(status: SurfaceStatus, ownOpen: Mark?) -> Date? {
+        guard ownOpen == nil, case .inWater(let since) = status else { return nil }
+        return since
     }
 
     /// Whether the phone's state covers the dive the watch's [own]

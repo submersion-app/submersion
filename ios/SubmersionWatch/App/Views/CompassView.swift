@@ -6,7 +6,10 @@ struct CompassView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var location: LocationProvider
     @State private var crown = 0.0
-    @State private var syncing = false
+
+    /// The bearing as the crown is turning it, fractions of a degree
+    /// included. Nil when the bearing shown was not set by the crown.
+    @State private var turning: Double?
 
     var body: some View {
         let reading = location.heading
@@ -57,43 +60,39 @@ struct CompassView: View {
         }
         .padding(.horizontal, 4)
         .focusable()
+        // 0 through 360: a range that wraps joins its two ends, so this is
+        // a circle of 360 one-degree clicks. One that stopped at 359 was a
+        // circle of 359, a degree short in every full turn.
         .digitalCrownRotation(
-            $crown, from: 0, through: 359, by: 1, sensitivity: .low, isContinuous: true,
+            $crown, from: 0, through: 360, by: 1, sensitivity: .low, isContinuous: true,
             isHapticFeedbackEnabled: true
         )
-        .onChange(of: crown) { _, value in
-            // Only a turn of the crown sets the bearing, not the app moving
-            // the crown's value to where the bearing already is.
-            if syncing {
-                syncing = false
-                return
-            }
-            model.setBearing = Bearings.wholeDegrees(value)
+        .onChange(of: crown) { old, value in
+            // A turn moves the bearing by its own size, from the bearing
+            // set or, with none, from the heading the diver points along
+            // now. Where the crown itself stands is never used: it was left
+            // wherever the last turn ended.
+            let start =
+                turning ?? model.setBearing
+                ?? reading.map { Bearings.wholeDegrees($0.magnetic) } ?? 0
+            let next = Bearings.afterCrownTurn(from: old, to: value, running: start)
+            turning = next
+            // The crown moves many times in one degree: nothing is
+            // published until the bearing itself changes.
+            let whole = Bearings.wholeDegrees(next)
+            if model.setBearing != whole { model.setBearing = whole }
         }
-        .onAppear { sync(model.setBearing ?? reading?.magnetic ?? 0) }
-        // A bearing set elsewhere (a target's) moves the crown to it, so
-        // the next click turns from there.
+        // A bearing set elsewhere (a target's, the current heading) or
+        // cleared is where the next turn starts from.
         .onChange(of: model.setBearing) { _, bearing in
-            if let bearing { sync(bearing) }
+            guard let turning else { return }
+            if bearing != Bearings.wholeDegrees(turning) { self.turning = nil }
         }
-    }
-
-    /// Moves the crown to [degrees] without that counting as a turn. The
-    /// value is held to the crown's own range, 0 to 359: a heading of 359.7
-    /// rounds to 360, which the crown would be pulled back from, and that
-    /// correction would arrive as a turn nobody made.
-    private func sync(_ degrees: Double) {
-        let value = Bearings.wholeDegrees(degrees)
-        guard crown != value else { return }
-        syncing = true
-        crown = value
     }
 
     private func setBearing(_ heading: Double?) {
         guard let heading else { return }
-        let whole = Bearings.wholeDegrees(heading)
-        sync(whole)
-        model.setBearing = whole
+        model.setBearing = Bearings.wholeDegrees(heading)
     }
 }
 

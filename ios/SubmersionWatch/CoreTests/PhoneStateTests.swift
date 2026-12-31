@@ -95,4 +95,18 @@ final class PhoneStateTests: XCTestCase {
             NoFlyEstimate.draftDeadline(surfacedAt: surfaced, preset: .strict),
             surfaced.addingTimeInterval(48 * 3600))
     }
+
+    func testAStateNamesTheSiteListToHold() throws {
+        let state = try XCTUnwrap(PhoneState.decode(Self.full))
+
+        XCTAssertTrue(state.names(SiteCatalog(hash: "abc", sites: [])))
+        // A list on its way from before, or another diver's.
+        XCTAssertFalse(state.names(SiteCatalog(hash: "old", sites: [])))
+        XCTAssertFalse(state.names(nil))
+        // With the link off there is no list to hold.
+        let off = try XCTUnwrap(
+            PhoneState.decode(
+                Self.full.replacingOccurrences(of: #""enabled":true"#, with: #""enabled":false"#)))
+        XCTAssertFalse(off.names(SiteCatalog(hash: "abc", sites: [])))
+    }
 }

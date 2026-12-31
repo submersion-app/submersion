@@ -36,7 +36,9 @@ The first screen shows:
 - **No-fly**, counting down to when it is fine to fly, then **OK to fly**.
   This is the same guideline the phone shows, not a dive computer's
   calculation.
-- One button: **Entered water**, or **Surfaced** during a dive.
+- One button: **Entered water**, or **Surfaced** during a dive. A dive you
+  started from your iPhone counts too: the watch shows it and its button
+  closes it.
 
 The watch keeps counting with your iPhone out of reach. After a dive you
 marked on the watch, the no-fly time is marked **Estimated** until your
@@ -73,7 +75,8 @@ the watch points, in magnetic degrees, so it matches the compass on your
 console.
 
 - **Set a bearing** by turning the Digital Crown, or tap **Use current
-  heading**. The screen then shows how many degrees left or right of the
+  heading**. The first turn starts from the way you are pointing, one degree
+  a click. The screen then shows how many degrees left or right of the
   bearing you are, and the **Return** heading for the way back.
 - **Compass unreliable** means the watch cannot trust its reading. A torch, a
   scooter motor or a dive computer on the same arm can cause it. Move the
@@ -114,5 +117,5 @@ on the watch starts a workout during the dive, Submersion's session ends and
 the dive stays open.
 
 Only Apple Watch Ultra is rated for scuba diving. Other models are rated for
-shallow water; the watch says so the first time you tap **Entered water** on
-one.
+shallow water; the watch says so once, the first time you tap **Entered
+water** on one or when you turn underwater mode on.
