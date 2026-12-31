@@ -326,10 +326,12 @@ class DiveMoveService {
                 conflict.id,
                 assessment.diveIds,
               );
+              final hlc = await _sync.issueRowClock();
               await _db.customStatement(
-                'UPDATE dive_tanks SET equipment_id=NULL, regulator_equipment_id=NULL '
+                'UPDATE dive_tanks SET equipment_id=NULL, '
+                'regulator_equipment_id=NULL, hlc=? '
                 'WHERE equipment_id=? AND dive_id IN ($marks)',
-                [conflict.id, ...assessment.diveIds],
+                [hlc, conflict.id, ...assessment.diveIds],
               );
             }
         }

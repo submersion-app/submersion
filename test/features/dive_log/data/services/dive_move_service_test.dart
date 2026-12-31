@@ -424,6 +424,7 @@ void main() {
         db.diveTanks,
       )..where((t) => t.id.equals('tank-remove'))).getSingle();
       expect(tank.equipmentId, isNull);
+      expect(tank.hlc, isNotNull);
     },
   );
 }

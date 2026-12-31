@@ -2139,12 +2139,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         onInvoke: _openBulkEdit,
       ),
       BulkAction(
-        id: 'move_to_diver',
-        icon: Icons.person_add_alt_1_outlined,
-        label: context.l10n.equipment_transfer_action,
-        onInvoke: _moveSelectedToDiver,
-      ),
-      BulkAction(
         id: 'date_range',
         changesData: false,
         // Builds the selection instead of acting on it, so it is the one
@@ -2156,6 +2150,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         // useful with nothing checked.
         alwaysEnabled: true,
         onInvoke: () => _selectByDateRange(loadAll),
+      ),
+      BulkAction(
+        id: 'move_to_diver',
+        icon: Icons.person_add_alt_1_outlined,
+        label: context.l10n.equipment_transfer_action,
+        onInvoke: _moveSelectedToDiver,
       ),
       // A new trip made from the checked dives (issue #3658). After the
       // inline icons, so it sits in the overflow menu with its label and the

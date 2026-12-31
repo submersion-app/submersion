@@ -1588,8 +1588,13 @@ void main() {
       await tester.pumpAndSettle();
 
       final move = find.byKey(const ValueKey('selection_action_move_to_diver'));
-      expect(move, findsOneWidget);
-      expect(tester.widget<IconButton>(move).onPressed, isNotNull);
+      expect(move, findsNothing);
+      await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('selection_menu_move_to_diver')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('satisfies the shared selection contract', (tester) async {
