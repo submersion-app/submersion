@@ -17,12 +17,17 @@ class _LaunchSharePlugin extends ReceiveSharingIntent {
   final List<SharedMediaFile> _initial;
   final bool resetFails;
   int resets = 0;
+  final events = StreamController<List<SharedMediaFile>>.broadcast(sync: true);
+  Completer<void>? launchGate;
 
   @override
-  Future<List<SharedMediaFile>> getInitialMedia() async => _initial;
+  Future<List<SharedMediaFile>> getInitialMedia() async {
+    await launchGate?.future;
+    return _initial;
+  }
 
   @override
-  Stream<List<SharedMediaFile>> getMediaStream() => const Stream.empty();
+  Stream<List<SharedMediaFile>> getMediaStream() => events.stream;
 
   @override
   Future<dynamic> reset() async {
@@ -63,6 +68,65 @@ void main() {
     handler.initialize();
     return received.future.timeout(const Duration(seconds: 5));
   }
+
+  test(
+    'iOS launch echo is coalesced, a new share at the same path still opens',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final file = File(p.join(dir.path, 'trip.subplan'))
+        ..writeAsStringSync('{}');
+      SharedMediaFile event() =>
+          SharedMediaFile(path: file.path, type: SharedMediaType.file);
+      final plugin = _LaunchSharePlugin([event()])
+        ..launchGate = Completer<void>();
+      ReceiveSharingIntent.instance = plugin;
+      final delivered = <String>[];
+      final first = Completer<void>();
+      final second = Completer<void>();
+      final handler = FileShareHandler(
+        onFileReceived: (bytes, name) async {
+          delivered.add(name);
+          (delivered.length == 1 ? first : second).complete();
+        },
+      );
+      addTearDown(handler.dispose);
+      handler.initialize();
+      plugin.events.add([event()]);
+      await first.future.timeout(const Duration(seconds: 5));
+      plugin.launchGate!.complete();
+      await Future<void>.delayed(Duration.zero);
+      expect(plugin.resets, 1);
+      plugin.events.add([event()]);
+      await second.future.timeout(const Duration(seconds: 5));
+      await plugin.events.close();
+      expect(delivered, ['trip.subplan', 'trip.subplan']);
+    },
+  );
+
+  test(
+    'a share stream error is reported without losing the next document',
+    () async {
+      final plugin = _LaunchSharePlugin([]);
+      ReceiveSharingIntent.instance = plugin;
+      final errors = <Object>[];
+      final received = Completer<String>();
+      final handler = FileShareHandler(
+        onError: errors.add,
+        onFileReceived: (bytes, name) async => received.complete(name),
+      );
+      addTearDown(handler.dispose);
+      handler.initialize();
+      final error = StateError('stream interrupted');
+      plugin.events.addError(error);
+      plugin.events.add([launchShare]);
+      expect(
+        await received.future.timeout(const Duration(seconds: 5)),
+        'dive.uddf',
+      );
+      expect(errors, [error]);
+      await plugin.events.close();
+    },
+  );
 
   test('takes the launch share once, so a later app root is not handed it '
       'again', () async {

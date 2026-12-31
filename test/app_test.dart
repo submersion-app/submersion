@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:submersion/core/services/database_service.dart';
+import 'helpers/test_database.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -1078,6 +1080,124 @@ void main() {
 
       expect(review, findsOneWidget);
     }, variant: _shareSheetPlatform);
+
+    testWidgets(
+      'iOS document launch saves the CCR plan and opens the new plan id',
+      (tester) async {
+        final db = await setUpTestDatabase();
+        addTearDown(() => DatabaseService.instance.resetForTesting());
+        final router = GoRouter(
+          navigatorKey: rootNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+            ),
+            GoRoute(
+              path: '/planning/dive-planner/:id',
+              builder: (_, state) =>
+                  Scaffold(body: Text("Opened ${state.pathParameters['id']}")),
+            ),
+          ],
+        );
+        shareOnLaunch({
+          'trip.subplan': File(
+            'test/features/planner/multilevel_ccr.subplan',
+          ).readAsBytesSync(),
+        });
+        await pumpApp(
+          tester,
+          _DrivableSyncNotifier(const SyncState()),
+          extraOverrides: withDiver(),
+          router: router,
+        );
+        await settleShare(tester, until: find.textContaining('Opened '));
+        final saved = await db.select(db.divePlans).getSingle();
+        expect(saved.name, 'Multilevel CCR');
+        expect(find.text('Opened ${saved.id}'), findsOneWidget);
+        expect(wizard, findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'iOS Files coalesces a pending URL then accepts the same document again',
+      (tester) async {
+        final db = await setUpTestDatabase();
+        addTearDown(() => DatabaseService.instance.resetForTesting());
+        final router = GoRouter(
+          navigatorKey: rootNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+            ),
+            GoRoute(
+              path: '/planning/dive-planner/:id',
+              builder: (_, state) =>
+                  Scaffold(body: Text("Opened ${state.pathParameters['id']}")),
+            ),
+          ],
+        );
+        final links = _PushableLinks();
+        addTearDown(links.controller.close);
+        final file = File(
+          'test/features/planner/multilevel_ccr.subplan',
+        ).absolute;
+        final link = file.uri.toString();
+        shareOnLaunch({});
+        await pumpApp(
+          tester,
+          _DrivableSyncNotifier(const SyncState()),
+          extraOverrides: withDiver(),
+          router: router,
+          links: links,
+        );
+        links.controller
+          ..add('file:///tmp/other.json')
+          ..add(link)
+          ..add(link);
+        await settleShare(tester, until: find.textContaining('Opened '));
+        final saved = await db.select(db.divePlans).getSingle();
+        expect(saved.name, 'Multilevel CCR');
+        expect(find.text('Opened ${saved.id}'), findsOneWidget);
+        expect(wizard, findsNothing);
+        links.controller.add(link);
+        await settleShare(tester);
+        final plans = await db.select(db.divePlans).get();
+        expect(plans, hasLength(2));
+        final other = plans.singleWhere((p) => p.id != saved.id);
+        expect(find.text('Opened ${other.id}'), findsOneWidget);
+        await tester.pumpAndSettle();
+        links.controller.add('$link.missing.subplan');
+        await settleShare(tester, until: find.byType(SnackBar));
+        expect(find.byType(SnackBar), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'a shared subplan waits for the navigator then uses planner errors',
+      (tester) async {
+        final gate = Completer<void>();
+        final router = coldStartRouter(gate);
+        shareOnLaunch({'broken.subplan': 'not a plan'.codeUnits});
+        await pumpApp(
+          tester,
+          _DrivableSyncNotifier(const SyncState()),
+          extraOverrides: withDiver(),
+          router: router,
+        );
+        final error = find.textContaining("Couldn't import plan");
+        await settleShare(tester);
+        expect(error, findsNothing);
+        gate.complete();
+        await settleShare(tester, until: error);
+        expect(error, findsOneWidget);
+        expect(wizard, findsNothing);
+      },
+      variant: _shareSheetPlatform,
+    );
 
     testWidgets('a soft restart does not open the launch share again', (
       tester,

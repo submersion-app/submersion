@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -94,12 +93,7 @@ import 'package:submersion/features/settings/presentation/providers/nearby_provi
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/adopt_replaced_library_dialog.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
-import 'package:submersion/features/planner/data/services/plan_file_importer.dart';
-import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
-    show planEngineConfigProvider;
-
-import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
-import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
+import 'package:submersion/features/planner/presentation/plan_import_action.dart';
 import 'package:submersion/shared/services/file_share_handler.dart';
 import 'package:submersion/shared/services/incoming_file_handler.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
@@ -184,6 +178,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final FileShareHandler _fileShareHandler;
   late final PassportLinkDispatcher _passportLinks;
   late final SharedIncomingLinks _incomingLinks;
+  StreamSubscription<String>? _planDocuments;
   late final BuddyCardLinkDispatcher _buddyCardLinks;
   late final LastDiveLinkDispatcher _lastDiveLinks;
 
@@ -199,7 +194,6 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final GoRouter _linkRouter;
   bool _hasDivers = false;
   bool _navigationReadyRetryScheduled = false;
-  final _handledIncomingPlanFiles = <String>{};
 
   /// This root's hold on the share gate, which outlives it (see
   /// [incomingShareGateProvider]).
@@ -264,6 +258,32 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // subscription, made once every dispatcher listens, so none misses the
     // launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
+    // Files opens a file URL through the iOS scene delegate. The share
+    // extension plugin listens to its own custom URL scheme instead.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      final opening = <String>{};
+      _planDocuments = _incomingLinks.links.listen((link) async {
+        final uri = Uri.tryParse(link);
+        if (uri == null ||
+            !uri.isScheme('file') ||
+            uri.host.isNotEmpty ||
+            !uri.hasAbsolutePath ||
+            uri.hasQuery ||
+            uri.hasFragment ||
+            !isSubplanFileName(uri.path) ||
+            !opening.add(uri.path)) {
+          return;
+        }
+        try {
+          final bytes = await File.fromUri(uri).readAsBytes();
+          await shareGate.run(SharedFile(bytes, uri.pathSegments.last));
+        } catch (error) {
+          if (mounted) _reportShareError(error);
+        } finally {
+          opening.remove(uri.path);
+        }
+      }, onError: _reportShareError);
+    }
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
       open: _openBuddyCardLink,
@@ -442,6 +462,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     unawaited(_noFlyLinks.dispose());
     _surfaceStatus?.dispose();
     unawaited(_diveCables.dispose());
+    unawaited(_planDocuments?.cancel());
     unawaited(_incomingLinks.dispose());
     _fileShareHandler.dispose();
     _lifecycleListener.dispose();
@@ -906,39 +927,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
 
     switch (outcome) {
       case IncomingFileOutcome.navigateToPlanImport:
-        final key = sha256.convert(bytes).toString();
-        if (_handledIncomingPlanFiles.contains(key)) return true;
-        _handledIncomingPlanFiles.add(key);
-        try {
-          final planId = await importSubplanBytes(
-            config: ref.read(planEngineConfigProvider),
-            bytes: bytes,
-            diverId: ref.read(currentDiverIdProvider),
-            plans: ref.read(divePlanRepositoryProvider),
-            series: ref.read(divePlanSeriesRepositoryProvider),
-          );
-          router.push('/planning/dive-planner/$planId');
-        } on FormatException catch (e) {
-          _handledIncomingPlanFiles.remove(key);
-          _scaffoldMessengerKey.currentState?.showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n?.plannerCanvas_share_importFailed(e.message) ??
-                    'Could not import plan: ${e.message}',
-              ),
-            ),
-          );
-        } catch (e) {
-          _handledIncomingPlanFiles.remove(key);
-          _scaffoldMessengerKey.currentState?.showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n?.plannerCanvas_share_importFailed(e.toString()) ??
-                    'Could not import plan: $e',
-              ),
-            ),
-          );
-        }
+        final navContext = rootNavigatorKey.currentContext;
+        if (navContext == null || !navContext.mounted) return false;
+        await pickAndImportSubplan(navContext, ref, bytes: bytes);
       case IncomingFileOutcome.navigateToWizard:
         // PUSH (not go): the wizard is a sub-page, so system back returns
         // to wherever the drop happened instead of closing the app (#647).
