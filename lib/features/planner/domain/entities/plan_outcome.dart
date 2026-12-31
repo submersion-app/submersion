@@ -79,6 +79,13 @@ enum PlanIssueType {
   noUsableGas,
   diluentModExceeded,
 
+  /// Advisory only: a gas transition breaks the shared rule-of-fifths check.
+  icdRuleOfFifths,
+
+  /// Advisory only: inspired nitrogen rises above the configured planning
+  /// heuristic at a gas transition.
+  icdNitrogenRise,
+
   /// A CCR ascent setpoint stage the loop cannot hold where it is breathed
   /// (#5923): above the most the loop reaches there (pure O2 at that depth,
   /// less water vapour), or below what the diluent alone gives. A warning
