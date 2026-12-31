@@ -294,6 +294,29 @@ void main() {
     expect(await count('deletion_log', "record_id = 'file'"), 0);
   });
 
+  test("Undo restores a dive on a line of another diver's trip whole "
+      '(issue #5959)', () async {
+    for (final sql in [
+      "INSERT INTO divers (id, name, created_at, updated_at) "
+          "VALUES ('owner', 'Owner', 0, 0)",
+      "INSERT INTO trips (id, name, start_date, end_date, diver_id, "
+          "is_shared, created_at, updated_at) "
+          "VALUES ('trip', 'Bonaire', 0, 0, 'owner', 1, 0, 0)",
+      "INSERT INTO trip_costs (id, trip_id, diver_id, kind, unit_amount, "
+          "status, dives_each, created_at, updated_at) VALUES ('line', "
+          "'trip', '$diverId', 'divePackage', 400, 'paid', 10, 0, 0)",
+      "INSERT INTO trip_cost_dives (id, trip_cost_id, dive_id, created_at) "
+          "VALUES ('link', 'line', '$diveId', 0)",
+    ]) {
+      await db.customStatement(sql);
+    }
+
+    expect(await deleteAndUndo([diveId]), isTrue);
+
+    expect(await count('trip_cost_dives', "dive_id = '$diveId'"), 1);
+    expect(await count('dive_data_sources'), 2);
+  });
+
   test('Undo relinks what the delete unlinked', () async {
     await db.customStatement(
       'INSERT INTO dive_plans (id, name, linked_dive_id, created_at, '
@@ -328,7 +351,8 @@ void main() {
 
     await deleteAndUndo([diveId]);
 
-    expect(await count('media', "dive_id = '$diveId'"), 2);
+    // Back on the dive (issue #5272: a dive is a link).
+    expect(await count('media_owner_links', "dive_id = '$diveId'"), 2);
     expect(await count('deletion_log', "entity_type = 'media'"), 0);
   });
 
@@ -383,7 +407,13 @@ void main() {
 
     await deleteAndUndo([diveId]);
 
-    expect(await count('documents', "id = 'doc' AND dive_id = '$diveId'"), 1);
+    expect(
+      await count(
+        'document_owner_links',
+        "document_id = 'doc' AND dive_id = '$diveId'",
+      ),
+      1,
+    );
   });
 
   test('a delete the log did not record returns the dive and says it is '
@@ -513,5 +543,6 @@ class _FailingRevert extends ChangeLogRevertService {
   Future<ChangeLogRevertPlan> planOperation(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) => Future.error(StateError('the log is unreadable'));
 }

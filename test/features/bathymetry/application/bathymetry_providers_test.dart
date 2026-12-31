@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
@@ -10,6 +14,18 @@ import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+
+import '../../lake_map/presentation/lake_map_fixtures.dart';
+
+/// Coverage that arrives when the test says so, with no request.
+class _ArrivingCoverage extends FixedLakeCoverage {
+  _ArrivingCoverage() : super(null);
+
+  void arrive(LakeLocator locator) => state = AsyncData(locator);
+}
 
 void main() {
   tearDown(() => LocalCacheDatabaseService.instance.resetForTesting());
@@ -20,18 +36,70 @@ void main() {
     expect(container.read(bathymetryRepositoryProvider), isNull);
   });
 
-  test('repository provider builds once the cache DB exists', () {
+  test('repository provider builds once the cache DB exists', () async {
     final db = LocalCacheDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
     addTearDown(db.close);
     LocalCacheDatabaseService.instance.setTestDatabase(db);
-    final container = ProviderContainer();
+    var requests = 0;
+    final container = ProviderContainer(
+      overrides: [
+        // Building the repository starts a due fetch of the lake pack
+        // (issue #1511); here the host has nothing published.
+        lakePackClientProvider.overrideWithValue(
+          LakePackClient(
+            client: MockClient((req) async {
+              requests++;
+              return http.Response('', 404);
+            }),
+            url: Uri.parse('https://example.org/manifest.json'),
+          ),
+        ),
+        lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+      ],
+    );
     addTearDown(container.dispose);
     expect(
       container.read(bathymetryRepositoryProvider),
       isA<BathymetryRepository>(),
     );
+    await container.read(lakeLocatorProvider.notifier).refresh();
+    expect(requests, 1);
+  });
+
+  test('new lake coverage reloads a missing grid, unlike a retry', () async {
+    final db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    LocalCacheDatabaseService.instance.setTestDatabase(db);
+    var reads = 0;
+    final container = ProviderContainer(
+      overrides: [
+        lakeLocatorProvider.overrideWith(_ArrivingCoverage.new),
+        bathymetryGridProvider.overrideWith(
+          (ref, key) =>
+              reads++ == 0 ? null : Completer<BathymetryGrid?>().future,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(bathymetryRepositoryProvider);
+    await container.read(lakeLocatorProvider.future);
+    final cell = BathymetryRepository.quantize(const GeoPoint(47.05, 9.05));
+    final grid = container.listen(bathymetryGridProvider(cell), (_, _) {});
+    addTearDown(grid.close);
+    await container.read(bathymetryGridProvider(cell).future);
+
+    final coverage =
+        container.read(lakeLocatorProvider.notifier) as _ArrivingCoverage;
+    coverage.arrive(lakeLocator(lakeManifest()));
+    await pumpEventQueue();
+    // The sites map tells the two apart by this flag: it opens 3D for a
+    // reload and keeps it closed for a retry.
+    expect(reads, 2);
+    expect(grid.read().isReloading, isTrue);
   });
 
   test(

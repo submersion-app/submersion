@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_sitting_start.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
@@ -80,7 +80,7 @@ void main() {
     final session = await loaded();
     siteTypesList.set(session, [type('reef')]);
 
-    expect(session.changedCardIds, {siteHeaderCardId});
+    expect(session.changedCardIds, {SiteDetailSectionId.location.name});
   });
 
   test('writing notes the library field', () async {

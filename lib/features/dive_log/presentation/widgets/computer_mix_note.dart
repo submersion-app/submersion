@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_recorded_tank.dart';
@@ -66,7 +67,9 @@ class ComputerMixNote extends ConsumerWidget {
             child: Text(
               matches
                   ? l10n.diveLog_tank_computerMix_matches
-                  : l10n.diveLog_tank_computerMix_differs(recorded.name),
+                  : l10n.diveLog_tank_computerMix_differs(
+                      recorded.localizedName(l10n),
+                    ),
               style: style,
             ),
           ),

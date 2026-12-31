@@ -79,12 +79,19 @@ object BleCharacteristicSelector {
     val UBLOX_DATA_UUID: UUID = UUID.fromString("2456e1b9-26e2-8f83-e744-f34f01e9d703")
     val UBLOX_CREDITS_UUID: UUID = UUID.fromString("2456e1b9-26e2-8f83-e744-f34f01e9d704")
 
+    // Divesoft (Freedom, Liberty): 0xFCEF is the 16-bit UUID the Bluetooth SIG
+    // assigned to Divesoft s.r.o., and Subsurface's qt-ble.cpp pins it the
+    // same way. Without the bias a pair in another service that scores higher
+    // on raw properties takes the link (issue #5394).
+    val DIVESOFT_SERVICE_UUID: UUID = UUID.fromString("0000fcef-0000-1000-8000-00805f9b34fb")
+
     private val PREFERRED_SERVICE_UUIDS = setOf(
         UUID.fromString("cb3c4555-d670-4670-bc20-b61dbc851e9a"),
         // Biased so the serial bridge always beats the Stollmann vendor
         // service the same devices also advertise, which can tie on raw score.
         TIO_SERVICE_UUID,
-        UBLOX_SERVICE_UUID
+        UBLOX_SERVICE_UUID,
+        DIVESOFT_SERVICE_UUID
     ) + BleCharacteristicRead.CRESSI_SERVICE_UUIDS
     private val PREFERRED_WRITE_UUIDS = setOf(
         UUID.fromString("6606ab42-89d5-4a00-a8ce-4eb5e1414ee0"),

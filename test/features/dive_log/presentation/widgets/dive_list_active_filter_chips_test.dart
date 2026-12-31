@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/active_filter_chip_labels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -22,7 +23,7 @@ void main() {
       decoOnly: true,
       minRating: 3,
       minBottomTimeMinutes: 30,
-      minO2Percent: 32,
+      gasClass: DiveGasClass.nitrox,
       customFieldKey: 'k',
       excludedFromStatsOnly: true,
     );
@@ -43,6 +44,7 @@ void main() {
         '2 species',
         '2 sites',
         'Perdix',
+        'Nitrox',
       ]),
     );
     expect(labels.length, 13);
@@ -82,27 +84,19 @@ void main() {
       maxVisibility: 30,
       minBottomTimeMinutes: 20,
       maxBottomTimeMinutes: 60,
-      minO2Percent: 21,
-      maxO2Percent: 32,
     );
     expect(labels(f).map((c) => c.label), [
       'Water 10 to 25°C',
       'Visibility 5 to 30 m',
       'Bottom time 20 to 60 min',
-      'Oxygen 21 to 32%',
     ]);
   });
 
   test('upper-bound-only axes read as an at-most', () {
-    const f = DiveFilterState(
-      maxWaterTemp: 25,
-      maxBottomTimeMinutes: 60,
-      maxO2Percent: 32,
-    );
+    const f = DiveFilterState(maxWaterTemp: 25, maxBottomTimeMinutes: 60);
     expect(labels(f).map((c) => c.label), [
       'Water under 25°C',
       'Bottom time at most 60 min',
-      'Oxygen at most 32%',
     ]);
   });
 

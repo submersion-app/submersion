@@ -32,7 +32,12 @@ import 'package:submersion/core/database/table_columns.dart';
 /// Only `dives.computer_id` is stamped, not `dive_data_sources.computer_id`:
 /// a dive can carry several sources, and no snapshot on the source row is
 /// reliable enough to say which of them this device produced.
-Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
+///
+/// Returns how many computers it registered and how many dives it attributed.
+Future<({int registered, int dives})> backfillImportedDiveComputers(
+  DatabaseConnectionUser db,
+) async {
+  const nothing = (registered: 0, dives: 0);
   // PRAGMA-guarded like every other self-heal helper: beforeOpen runs for
   // every open, including minimal old-schema fixtures and databases caught
   // mid-upgrade. PRAGMA table_info returns empty for a missing table, so
@@ -46,7 +51,7 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
     'dive_computer_serial',
     'diver_id',
   })) {
-    return;
+    return nothing;
   }
   final computerCols = await columnsOf('dive_computers');
   if (!computerCols.containsAll({
@@ -62,7 +67,7 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
     'created_at',
     'updated_at',
   })) {
-    return;
+    return nothing;
   }
   // v175 gear twins: absent on an older fixture, in which case the mint
   // below is skipped and the ladder seeds the twins instead.
@@ -88,7 +93,7 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
       });
 
   final sourceCols = await columnsOf('dive_data_sources');
-  if (!sourceCols.containsAll({'dive_id', 'source_format'})) return;
+  if (!sourceCols.containsAll({'dive_id', 'source_format'})) return nothing;
 
   // Downloaded dives carry the same model/serial snapshots, written by
   // importProfile. Excluding them is what stops a deleted device from coming
@@ -106,7 +111,7 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
       AND TRIM(COALESCE(dive_computer_model, '')) <> ''
       AND $notADownload
   ''').get();
-  if (identities.isEmpty) return;
+  if (identities.isEmpty) return nothing;
 
   // A file-imported computer the user deleted keeps its snapshots too, and
   // its row was registered at the deterministic id, so re-minting would
@@ -119,6 +124,8 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
   // which SQLite cannot express.
   var candidates = await _candidates(db);
 
+  var registered = 0;
+  var dives = 0;
   for (final identity in identities) {
     final model = identity.read<String>('dive_computer_model');
     final serial = identity.read<String?>('dive_computer_serial');
@@ -143,54 +150,52 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
       final trimmedModel = model.trim();
       final trimmedSerial = serial?.trim();
       final now = DateTime.now().millisecondsSinceEpoch;
-      await db.customStatement(
+      final inserted = await db.customUpdate(
         'INSERT OR IGNORE INTO dive_computers '
         '(id, diver_id, name, model, serial_number, dive_count, '
         'is_favorite, notes, created_at, updated_at) '
         "VALUES (?, ?, ?, ?, ?, 0, 0, '', ?, ?)",
-        [
-          computerId,
-          diverId,
-          trimmedModel,
-          trimmedModel,
-          (trimmedSerial?.isEmpty ?? true) ? null : trimmedSerial,
-          now,
-          now,
+        variables: [
+          Variable<String>(computerId),
+          Variable<String>(diverId),
+          Variable<String>(trimmedModel),
+          Variable<String>(trimmedModel),
+          Variable<String>(
+            (trimmedSerial?.isEmpty ?? true) ? null : trimmedSerial,
+          ),
+          Variable<int>(now),
+          Variable<int>(now),
         ],
       );
+      registered += inserted;
 
       // Seed the gear twin, but ONLY when that insert actually inserted. If
       // INSERT OR IGNORE no-opped because the computer already exists, the
       // user may have deleted its gear item deliberately, and re-minting here
       // would resurrect it on every app open. Same rule that keeps
       // _backfillLegacyServiceSchedules out of beforeOpen.
-      if (hasGearColumn) {
-        final inserted = await db
-            .customSelect('SELECT changes() AS changed')
-            .getSingle();
-        if (inserted.read<int>('changed') > 0) {
-          final twinId = diveComputerGearId(computerId);
-          await db.customStatement(
-            'INSERT OR IGNORE INTO equipment '
-            '(id, diver_id, name, type, brand, model, serial_number, status, '
-            'purchase_currency, notes, is_active, created_at, updated_at) '
-            "VALUES (?, ?, ?, 'computer', NULL, ?, ?, 'active', 'USD', '', 1, "
-            '?, ?)',
-            [
-              twinId,
-              diverId,
-              trimmedModel,
-              trimmedModel,
-              (trimmedSerial?.isEmpty ?? true) ? null : trimmedSerial,
-              now,
-              now,
-            ],
-          );
-          await db.customStatement(
-            'UPDATE dive_computers SET equipment_id = ? WHERE id = ?',
-            [twinId, computerId],
-          );
-        }
+      if (hasGearColumn && inserted > 0) {
+        final twinId = diveComputerGearId(computerId);
+        await db.customStatement(
+          'INSERT OR IGNORE INTO equipment '
+          '(id, diver_id, name, type, brand, model, serial_number, status, '
+          'purchase_currency, notes, is_active, created_at, updated_at) '
+          "VALUES (?, ?, ?, 'computer', NULL, ?, ?, 'active', 'USD', '', 1, "
+          '?, ?)',
+          [
+            twinId,
+            diverId,
+            trimmedModel,
+            trimmedModel,
+            (trimmedSerial?.isEmpty ?? true) ? null : trimmedSerial,
+            now,
+            now,
+          ],
+        );
+        await db.customStatement(
+          'UPDATE dive_computers SET equipment_id = ? WHERE id = ?',
+          [twinId, computerId],
+        );
       }
 
       // Re-read so a later identity that normalizes onto this same device
@@ -201,14 +206,20 @@ Future<void> backfillImportedDiveComputers(DatabaseConnectionUser db) async {
     // `IS` rather than `=` so the NULL diver/serial groups match too. The
     // download exclusion is repeated here: without it this would claim the
     // downloaded dives that share the identity but were filtered out above.
-    await db.customStatement(
+    dives += await db.customUpdate(
       'UPDATE dives SET computer_id = ? '
       'WHERE computer_id IS NULL AND diver_id IS ? '
       'AND dive_computer_model IS ? AND dive_computer_serial IS ? '
       'AND $notADownload',
-      [computerId, diverId, model, serial],
+      variables: [
+        Variable<String>(computerId),
+        Variable<String>(diverId),
+        Variable<String>(model),
+        Variable<String>(serial),
+      ],
     );
   }
+  return (registered: registered, dives: dives);
 }
 
 /// Ids of dive computers this library has deleted.

@@ -231,4 +231,41 @@ void main() {
   test('gzip output is byte-identical to GZipCodec(level: 6) on the VM', () {
     expect(PlatformZlib.gzip(sample), GZipCodec(level: 6).encode(sample));
   });
+
+  test('a small pure body does not hold on to a work buffer', () {
+    // archive hands back a view of its 32 KiB buffer, so a list of thousands
+    // of small dive logs would hold a multiple of their size (issue #4165).
+    final body = pureInflate(pureDeflate(Uint8List(100)));
+
+    expect(body, hasLength(100));
+    expect(body.buffer.lengthInBytes, 100);
+  });
+
+  test('raw framing inflates a bare deflate body, bounded, on both paths', () {
+    final raw = ZLibCodec(raw: true).encode(sample);
+    expect(
+      PlatformZlib.inflateBounded(
+        raw,
+        maxBytes: sample.length,
+        framing: ZlibFraming.raw,
+      ),
+      sample,
+    );
+    expect(
+      pureInflateBounded(
+        raw,
+        maxBytes: sample.length,
+        framing: ZlibFraming.raw,
+      ),
+      sample,
+    );
+
+    final zeros = ZLibCodec(raw: true).encode(Uint8List(2 * 1024 * 1024));
+    for (final inflate in [PlatformZlib.inflateBounded, pureInflateBounded]) {
+      expect(
+        () => inflate(zeros, maxBytes: 1024 * 1024, framing: ZlibFraming.raw),
+        throwsA(isA<ZlibBoundExceeded>()),
+      );
+    }
+  });
 }

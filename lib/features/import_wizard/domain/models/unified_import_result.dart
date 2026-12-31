@@ -37,11 +37,33 @@ class UnifiedImportResult {
   /// IDs of the dives that were imported, for post-import filtering.
   final List<String> importedDiveIds;
 
+  /// The newest dive of a dive computer download, by when it ended, when
+  /// this import wrote it as new. Null when that dive was merged into a
+  /// logged one or left out, when a download that sends its oldest dives
+  /// first was cut off before it, when a downloaded dive came without its
+  /// time, and for every other source. The phone's position during the
+  /// download stands for this dive only (issue #5967).
+  final String? newestDownloadedDiveId;
+
+  /// Whether the dives were read from the dive computer itself: a download,
+  /// or a Garmin watch connected by cable. Only then are they linked to the
+  /// nearest own site without asking; files are imported at a desk, away from
+  /// the site, and keep the review (issue #5967).
+  final bool fromDeviceDownload;
+
   /// Dives already in the log that this import wrote into: a download
   /// consolidated onto them, replaced their source, or corrected their times.
-  /// Only the GPS track sweep reads these (issue #3704); "View Dives", tags,
-  /// rules and site matching keep to [importedDiveIds].
+  /// Only the GPS track sweep reads these (issue #3704); "View Dives", rules
+  /// and site matching keep to [importedDiveIds], and tags read
+  /// [mergedOrReplacedDiveIds].
   final List<String> updatedExistingDiveIds;
+
+  /// Dives already in the log that now hold this import's data: a download
+  /// was merged into them, or replaced their source. The import's tags go on
+  /// these as well as on [importedDiveIds] (issue #5731). Unlike
+  /// [updatedExistingDiveIds] it holds no dive whose times were only
+  /// corrected, since the import added nothing to those.
+  final List<String> mergedOrReplacedDiveIds;
 
   /// IDs of the sites the import created (universal imports only; other
   /// sources create none), for the logbook rules pass (#3513).
@@ -77,7 +99,10 @@ class UnifiedImportResult {
     this.fillOutcomes = const [],
     required this.skippedCount,
     this.importedDiveIds = const [],
+    this.newestDownloadedDiveId,
+    this.fromDeviceDownload = false,
     this.updatedExistingDiveIds = const [],
+    this.mergedOrReplacedDiveIds = const [],
     this.importedSiteIds = const [],
     this.errorMessage,
     this.fileOutcomes = const [],

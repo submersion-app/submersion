@@ -68,7 +68,7 @@ Future<EquipmentItem?> scanOwnedItem(
               SnackBar(
                 content: Text(
                   l10n.passport_fill_addedFromTag(
-                    fillSummary(added.gasMix, added.pressureBar, units),
+                    fillSummary(l10n, added.gasMix, added.pressureBar, units),
                   ),
                 ),
               ),
@@ -119,6 +119,7 @@ String? _outOfKitMessage(AppLocalizations l10n, EquipmentItem item) {
   if (item.isFitted) return null;
   return switch (departedStatusOf(item)) {
     EquipmentStatus.wanted => l10n.gearPassport_scan_wishlist(item.name),
+    EquipmentStatus.rental => l10n.gearPassport_scan_notOwned(item.name),
     EquipmentStatus.sold => l10n.gearPassport_scan_sold(item.name),
     EquipmentStatus.lost => l10n.gearPassport_scan_lost(item.name),
     _ => l10n.gearPassport_scan_retired(item.name),

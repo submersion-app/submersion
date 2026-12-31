@@ -32,6 +32,7 @@ import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:path/path.dart' as p;
@@ -322,10 +323,11 @@ void main() {
           await tester.tap(fitAllSitesButton.first);
           await _settle(tester);
         } else {
-          // Try finding by icon as fallback
-          final myLocationIcon = find.byIcon(Icons.my_location);
-          if (myLocationIcon.evaluate().isNotEmpty) {
-            await tester.tap(myLocationIcon.first);
+          // Try finding by icon as fallback. The crosshair is Show my
+          // location now (#4808); Fit all wears kFitAllIcon.
+          final fitAllIcon = find.byIcon(kFitAllIcon);
+          if (fitAllIcon.evaluate().isNotEmpty) {
+            await tester.tap(fitAllIcon.first);
             await _settle(tester);
           }
         }

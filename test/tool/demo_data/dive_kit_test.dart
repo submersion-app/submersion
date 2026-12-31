@@ -173,4 +173,10 @@ void main() {
     expect(timeline.boughtOn('sidemount-harness'), isNull);
     expect(timeline.inUseOn('sidemount-harness', plan.anchor), isFalse);
   });
+
+  test('a rented item is never bought and never the diver\'s own', () {
+    expect(byKey['drysuit-rental']!.status, EquipmentStatus.rental);
+    expect(timeline.boughtOn('drysuit-rental'), isNull);
+    expect(timeline.inUseOn('drysuit-rental', plan.anchor), isFalse);
+  });
 }

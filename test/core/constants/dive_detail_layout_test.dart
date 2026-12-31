@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/dashboard_grid.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 void main() {
@@ -23,18 +25,20 @@ void main() {
   });
 
   group('spacing', () {
-    test('detailed keeps the spacing the page shipped with', () {
-      expect(DiveDetailLayout.detailed.sectionGap, 24);
-      expect(DiveDetailLayout.detailed.pagePadding, 16);
-      expect(DiveDetailLayout.detailed.headerGap, 24);
+    // The dashboard's card gap, in either layout (issue #5539).
+    test('both layouts space their cards by the shared card gap', () {
+      for (final layout in DiveDetailLayout.values) {
+        expect(layout.sectionGap, CardSpacing.gap);
+      }
+      expect(DashboardGrid.gap, CardSpacing.gap);
     });
 
-    test('the list layout is tighter than detailed', () {
-      const order = [DiveDetailLayout.detailed, DiveDetailLayout.list];
-      for (var i = 1; i < order.length; i++) {
-        expect(order[i].sectionGap, lessThan(order[i - 1].sectionGap));
-        expect(order[i].pagePadding, lessThan(order[i - 1].pagePadding));
-      }
+    test('the list layout pads the page tighter than detailed', () {
+      expect(DiveDetailLayout.detailed.pagePadding, 16);
+      expect(
+        DiveDetailLayout.list.pagePadding,
+        lessThan(DiveDetailLayout.detailed.pagePadding),
+      );
     });
   });
 

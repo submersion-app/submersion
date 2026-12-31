@@ -1,5 +1,6 @@
-import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
+import 'package:submersion/features/rules/domain/rule_field_value.dart'
+    show kRuleSettableDiveFields;
 import 'package:submersion/features/rules/domain/site_rule_field.dart';
 
 /// The stored shape of a rule's action list (#3513). Bump when an action's
@@ -95,7 +96,7 @@ RuleAction _fromJson(Map<String, Object?> j) {
   try {
     return switch (j['kind']) {
       'setDiveField' => SetDiveFieldAction(
-        _enum(BulkField.values, j['field']),
+        _enum(kRuleSettableDiveFields, j['field']),
         (j['values']! as Map).cast<String, Object?>(),
       ),
       'diveMembership' => DiveMembershipAction(
@@ -131,7 +132,8 @@ RuleAction _fromJson(Map<String, Object?> j) {
 }
 
 /// A name this version's enum lacks: a field, collection or mode a newer
-/// version added.
+/// version added. A dive field no rule can set counts too (#5888): a rule's
+/// values never carry it, so running the action would write NULL.
 class _NewerValue implements Exception {
   const _NewerValue();
 }

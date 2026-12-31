@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_day_map.dart';
@@ -138,6 +140,38 @@ void main() {
 
     expect(find.byType(LockedMapScrollPassthrough), findsOneWidget);
     expect(find.byType(TrackpadZoomMap), findsNothing);
+  });
+
+  testWidgets('a story-card map, with no layers menu, draws the basemap only', (
+    tester,
+  ) async {
+    await _pump(tester, points: [_reefA], interactive: false);
+
+    expect(find.byType(MapLayersButton), findsNothing);
+    expect(
+      tester
+          .widget<SubmersionMapLayers>(find.byType(SubmersionMapLayers))
+          .overlays,
+      MapOverlayScope.none,
+    );
+    expect(
+      tester.widget<MapAttribution>(find.byType(MapAttribution)).overlays,
+      MapOverlayScope.none,
+    );
+  });
+
+  testWidgets('an interactive day map draws the overlays its menu offers', (
+    tester,
+  ) async {
+    await _pump(tester, points: [_reefA]);
+
+    expect(find.byType(MapLayersButton), findsOneWidget);
+    expect(
+      tester
+          .widget<SubmersionMapLayers>(find.byType(SubmersionMapLayers))
+          .overlays,
+      MapOverlayScope.all,
+    );
   });
 
   testWidgets('an interactive day map keeps trackpad zoom', (tester) async {
@@ -312,7 +346,7 @@ void main() {
         interactive: false,
         onExpand: () {},
       );
-      expect(find.byType(MapStyleButton), findsNothing);
+      expect(find.byType(MapLayersButton), findsNothing);
       expect(find.byTooltip('View fullscreen map'), findsOneWidget);
     },
   );
@@ -321,7 +355,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, points: [_dive1]);
-    expect(find.byType(MapStyleButton), findsOneWidget);
+    expect(find.byType(MapLayersButton), findsOneWidget);
   });
 
   testWidgets('new points re-fit the camera', (tester) async {

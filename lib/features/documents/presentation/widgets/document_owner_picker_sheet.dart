@@ -15,9 +15,15 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Asks what a document is filed under: a kind, then one of the active
 /// diver's records of that kind. Personal returns at once. Null when the
 /// sheet is dismissed.
+///
+/// [kinds] limits the kinds offered (all, Personal included, when null);
+/// [exclude] leaves out records already chosen, when a photo or document
+/// takes one more (issue #5272).
 Future<DocumentOwner?> showDocumentOwnerPicker(
   BuildContext context, {
   required DocumentOwner current,
+  Set<DocumentOwnerKind>? kinds,
+  Set<DocumentOwner> exclude = const {},
 }) => showModalBottomSheet<DocumentOwner>(
   context: context,
   isScrollControlled: true,
@@ -26,18 +32,26 @@ Future<DocumentOwner?> showDocumentOwnerPicker(
     expand: false,
     initialChildSize: 0.7,
     maxChildSize: 0.95,
-    builder: (context, scroll) =>
-        _OwnerPickerSheet(current: current, scrollController: scroll),
+    builder: (context, scroll) => _OwnerPickerSheet(
+      current: current,
+      scrollController: scroll,
+      kinds: kinds,
+      exclude: exclude,
+    ),
   ),
 );
 
 class _OwnerPickerSheet extends ConsumerStatefulWidget {
   final DocumentOwner current;
   final ScrollController scrollController;
+  final Set<DocumentOwnerKind>? kinds;
+  final Set<DocumentOwner> exclude;
 
   const _OwnerPickerSheet({
     required this.current,
     required this.scrollController,
+    this.kinds,
+    this.exclude = const {},
   });
 
   @override
@@ -96,13 +110,14 @@ class _OwnerPickerSheetState extends ConsumerState<_OwnerPickerSheet> {
             runSpacing: 4,
             children: [
               for (final k in DocumentOwnerKind.values)
-                ChoiceChip(
-                  key: ValueKey('owner-kind-${k.name}'),
-                  avatar: Icon(documentOwnerKindIcon(k), size: 18),
-                  label: Text(documentOwnerKindLabel(l10n, k)),
-                  selected: k == current,
-                  onSelected: (_) => _choose(k),
-                ),
+                if (widget.kinds?.contains(k) ?? true)
+                  ChoiceChip(
+                    key: ValueKey('owner-kind-${k.name}'),
+                    avatar: Icon(documentOwnerKindIcon(k), size: 18),
+                    label: Text(documentOwnerKindLabel(l10n, k)),
+                    selected: k == current,
+                    onSelected: (_) => _choose(k),
+                  ),
             ],
           ),
         ),
@@ -148,7 +163,11 @@ class _OwnerPickerSheetState extends ConsumerState<_OwnerPickerSheet> {
               ),
               null => o.label,
             };
-            final named = [for (final o in options) (o, nameOf(o))];
+            final named = [
+              for (final o in options)
+                if (!widget.exclude.contains(DocumentOwner(kind, o.id)))
+                  (o, nameOf(o)),
+            ];
             // The query sorts by stored name, which is empty for a derived
             // certification title, so certifications sort by title here.
             if (kind == DocumentOwnerKind.certification) {

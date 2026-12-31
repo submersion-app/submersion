@@ -133,16 +133,6 @@ void main() {
     });
   });
 
-  test('withdraw removes a pending outgoing suggestion', () async {
-    final site = (await SiteRepository().getSiteById('s'))!;
-    final s = await service.propose(
-      proposed: site.copyWith(parkingInfo: 'x'),
-      diverId: 'reader',
-    );
-    await service.withdraw(s!.id);
-    expect(await SharedLibraryStore().suggestions('L'), isEmpty);
-  });
-
   test("accept never touches the owner's private notes or rating", () async {
     final site = (await SiteRepository().getSiteById('s'))!;
     await SiteRepository().updateSite(

@@ -54,6 +54,10 @@ void main() {
       DemoSealedFeature.fileImport,
     );
     expect(demoSealedFeatureFor('/settings/backup'), DemoSealedFeature.backup);
+    expect(
+      demoSealedFeatureFor('/settings/repair-database'),
+      DemoSealedFeature.databaseFile,
+    );
     // The page the Photos & videos row opens, which the old
     // /settings/media-storage route now redirects to.
     expect(
@@ -63,6 +67,11 @@ void main() {
     expect(
       demoSealedFeatureFor('/dive-computers/abc/download'),
       DemoSealedFeature.diveComputerDownload,
+    );
+    // Adds shared albums, whose photos are linked to the open logbook.
+    expect(
+      demoSealedFeatureFor('/settings/media-sources/synology'),
+      DemoSealedFeature.mediaImport,
     );
   });
 
@@ -92,6 +101,10 @@ void main() {
     // A shortcut to an unsealed page, and an id the catalog does not know.
     expect(demoSealedFeatureFor('/shortcut/records'), isNull);
     expect(demoSealedFeatureFor('/shortcut/no-such-page'), isNull);
+    // The site catalogue browser reads a bundled file, and the old Import
+    // page's address leads to it.
+    expect(demoSealedFeatureFor('/sites/catalogue?q=reef'), isNull);
+    expect(demoSealedFeatureFor('/sites/import?q=reef'), isNull);
 
     DemoModeGate.instance.debugActive = true;
     expect(

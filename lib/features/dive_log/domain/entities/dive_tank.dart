@@ -82,6 +82,15 @@ class DiveTank extends Equatable {
   /// it when the dive moves.
   final String? tripCylinderId;
 
+  /// The prepaid fill card this cylinder was filled from (v690, issue
+  /// #6093), a gear item. User-authored like [tripCylinderId]: downloads
+  /// never touch it.
+  final String? fillCardId;
+
+  /// How many fills the cylinder took from [fillCardId]: one, or two for a
+  /// twin set, unless the diver says otherwise. Null without a card.
+  final int? fillCardFills;
+
   /// The passport id of the tagged cylinder this tank was filled from (v287,
   /// issue #2650): set by a scan or a pick of a cylinder that has one,
   /// cleared by a preset or a trip slot. An identity, not a link, so a
@@ -136,6 +145,23 @@ class DiveTank extends Equatable {
   /// tanks.
   final bool isTravelGas;
 
+  /// Whether this diluent cylinder is also the open-circuit bailout (issue
+  /// #5499): a shared diluent/bailout cylinder on a sidemount rebreather, or
+  /// a bailout stage plugged in as offboard diluent. Read only while [role]
+  /// is [TankRole.diluent]; the role stays Diluent, and the bailout solver
+  /// counts the cylinder as a bailout cylinder too, net of the loop gas taken
+  /// from it before the failure. Planning only; unused for logged-dive tanks.
+  final bool diluentAlsoBailout;
+
+  /// The values of this cylinder the diver set by hand (issue #5057), as
+  /// `dive_tanks.hand_set_fields` stores them: a JSON list of
+  /// `CylinderHandSetField` keys, or null for none. Read so a backup can
+  /// carry them and a restore put them back; the dive page's Save marks a
+  /// row itself, so edit flows never write this. Not part of equality: it
+  /// says who set the values, not what they are, and an edit flow that
+  /// rebuilds the tank without it has changed nothing.
+  final String? handSetFields;
+
   const DiveTank({
     required this.id,
     this.name,
@@ -157,6 +183,8 @@ class DiveTank extends Equatable {
     this.regulatorEquipmentId,
     this.extraRegulatorIds = const [],
     this.tripCylinderId,
+    this.fillCardId,
+    this.fillCardFills,
     this.passportId,
     this.twinPassportId,
     this.equipmentId,
@@ -165,7 +193,13 @@ class DiveTank extends Equatable {
     this.hasPressureSeries = false,
     this.decoSwitchDepth,
     this.isTravelGas = false,
+    this.diluentAlsoBailout = false,
+    this.handSetFields,
   });
+
+  /// Whether the bailout solver counts this cylinder as bailout gas while it
+  /// is the loop's diluent (issue #5499).
+  bool get isBailoutDiluent => role == TankRole.diluent && diluentAlsoBailout;
 
   /// Every regulator on this cylinder: the first, then the extras.
   List<String> get regulatorIds => [
@@ -235,6 +269,9 @@ class DiveTank extends Equatable {
     bool clearMaterial = false,
     String? tripCylinderId,
     bool clearTripCylinderId = false,
+    String? fillCardId,
+    int? fillCardFills,
+    bool clearFillCard = false,
     String? passportId,
     bool clearPassportId = false,
     String? twinPassportId,
@@ -242,6 +279,8 @@ class DiveTank extends Equatable {
     double? decoSwitchDepth,
     bool clearDecoSwitchDepth = false,
     bool? isTravelGas,
+    bool? diluentAlsoBailout,
+    String? handSetFields,
   }) {
     return DiveTank(
       id: id ?? this.id,
@@ -274,6 +313,10 @@ class DiveTank extends Equatable {
       tripCylinderId: clearTripCylinderId
           ? null
           : (tripCylinderId ?? this.tripCylinderId),
+      fillCardId: clearFillCard ? null : (fillCardId ?? this.fillCardId),
+      fillCardFills: clearFillCard
+          ? null
+          : (fillCardFills ?? this.fillCardFills),
       passportId: clearPassportId ? null : (passportId ?? this.passportId),
       twinPassportId: clearTwinPassportId
           ? null
@@ -290,6 +333,8 @@ class DiveTank extends Equatable {
           ? null
           : (decoSwitchDepth ?? this.decoSwitchDepth),
       isTravelGas: isTravelGas ?? this.isTravelGas,
+      diluentAlsoBailout: diluentAlsoBailout ?? this.diluentAlsoBailout,
+      handSetFields: handSetFields ?? this.handSetFields,
     );
   }
 
@@ -316,6 +361,8 @@ class DiveTank extends Equatable {
     extraRegulatorIds,
     equipmentId,
     tripCylinderId,
+    fillCardId,
+    fillCardFills,
     passportId,
     twinPassportId,
     usageDuration,
@@ -323,6 +370,7 @@ class DiveTank extends Equatable {
     hasPressureSeries,
     decoSwitchDepth,
     isTravelGas,
+    diluentAlsoBailout,
   ];
 }
 

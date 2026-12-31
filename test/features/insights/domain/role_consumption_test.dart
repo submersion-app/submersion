@@ -176,8 +176,8 @@ void main() {
     });
 
     test('a rate at an unknown depth gives no figure', () {
-      // No profile and no stored average depth: the service divides a
-      // pressure series at a stand-in 10 m, which says nothing of the dive.
+      // No profile and no stored average depth: the cylinder has no rate,
+      // as the dive itself has none (#5308), and no figure either.
       final dive = Dive(
         id: 'dive',
         diveNumber: 1,
@@ -197,7 +197,7 @@ void main() {
         },
       );
 
-      expect(run.rows.single.sacRate, isNotNull);
+      expect(run.rows.single.sacRate, isNull);
       expect(run.result.rmv, isEmpty);
       expect(run.result.sac, isEmpty);
     });
@@ -208,7 +208,7 @@ void main() {
         profile: const [],
       );
 
-      expect(run.rows.single.sacRate, isNotNull);
+      expect(run.rows.single.sacRate, isNull);
       expect(run.result.rmv, isEmpty);
     });
 

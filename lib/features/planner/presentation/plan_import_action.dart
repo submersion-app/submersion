@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -13,39 +14,41 @@ import 'package:submersion/features/planner/presentation/providers/plan_reposito
 import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
+    show planEngineConfigProvider;
+
 /// Picks and imports a native `.subplan` document from any Saved plans
 /// surface. The codec parses the whole document before writing it.
 Future<void> pickAndImportSubplan(
   BuildContext context,
   WidgetRef ref, {
   bool closeCurrent = false,
+  Uint8List? bytes,
 }) async {
   if (!demoSealGuard(context, DemoSealedFeature.fileImport)) return;
 
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final result = await FilePicker.pickFile(type: FileType.any);
-  final path = result?.path;
-  if (path == null) return;
-
+  final router = GoRouter.of(context);
+  final navigator = Navigator.of(context);
   try {
-    String? diverId;
-    try {
-      diverId = ref.read(currentDiverIdProvider);
-    } catch (_) {
-      // Lightweight widget harnesses may not install SharedPreferences; a
-      // plan import remains valid without the optional series owner.
+    if (bytes == null) {
+      final result = await FilePicker.pickFile(type: FileType.any);
+      final path = result?.path;
+      if (path == null) return;
+      bytes = await File(path).readAsBytes();
     }
-    final planId = await importSubplanSource(
-      source: await File(path).readAsString(),
-      diverId: diverId,
+    if (!context.mounted) return;
+    final planId = await importSubplanBytes(
+      bytes: bytes,
+      config: ref.read(planEngineConfigProvider),
+      diverId: ref.read(currentDiverIdProvider),
       plans: ref.read(divePlanRepositoryProvider),
       series: ref.read(divePlanSeriesRepositoryProvider),
     );
-    if (closeCurrent && context.mounted) Navigator.of(context).pop();
-    if (context.mounted) {
-      GoRouter.of(context).push('/planning/dive-planner/$planId');
-    }
+    if (!context.mounted) return;
+    if (closeCurrent) navigator.pop();
+    router.push('/planning/dive-planner/$planId');
   } on FormatException catch (e) {
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.plannerCanvas_share_importFailed(e.message))),

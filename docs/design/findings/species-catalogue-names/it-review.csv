@@ -1,0 +1,240 @@
+id,scientificName,currentName,sourceName,wikiTitle,wikiUrl,secondSource,secondName,secondUrl,fishbase,newName,decision,evidence
+sp_achilles_tang,Acanthurus achilles,Pesce chirurgo di Achille,Pesce chirurgo rosso fuoco,,https://it.wikipedia.org/wiki/Acanthurus_achilles,,,,,,no_evidence,- (wiki via it_direct)
+sp_alligator_gar,Atractosteus spatula,Luccio alligatore,Pesce alligatore,luccio alligatore,https://it.wikipedia.org/wiki/Atractosteus_spatula,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_amazon_river_dolphin,Inia geoffrensis,Inia,Bonto,inia,https://it.wikipedia.org/wiki/Inia_geoffrensis,Observation.org,Delfino delle Amazzoni,https://observation.org/species/80610/,,,keep,wiki!=second (wiki via it_direct)
+sp_anemone_shrimp,Ancylomenes magnificus,Gambero degli anemoni magnifico,Gamberetto magnifico,,,,,,,,no_evidence,-
+sp_anthias_lyretail,Pseudanthias squamipinnis,Anthias dalla coda a lira,Anthias coda a lira,,https://it.wikipedia.org/wiki/Pseudanthias_squamipinnis,,,,,,no_evidence,- (wiki via it_direct)
+sp_arabian_angelfish,Pomacanthus asfur,Pesce angelo arabo,Pesce angelo semilunare,,,,,,,,no_evidence,-
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Pesce falco dall'arco oculare,Pesce falco linea bianca,,,,,,,,no_evidence,-
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Torpedine atlantica,Torpedine neozelandese,torpedine nera | torpedine atlantica,https://it.wikipedia.org/wiki/Torpedo_nobiliana,,,,Sgranfo (Italy); Torpedine nera (Italy); Torpedine nera (Malta); Tremolo grando (Italy); Tremula 'mpiriale (Italy); Tremula nira (Italy),,keep,wiki_lead (wiki via it_direct)
+sp_bamboo_shark,Chiloscyllium punctatum,Squalo bambù dalle bande brune,Squalo bambù fasciato,squalo bambù bande marroni,https://it.wikipedia.org/wiki/Chiloscyllium_punctatum,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_banded_butterflyfish,Chaetodon striatus,Pesce farfalla fasciato,Pesce farfalla a bande,,,,,,,,no_evidence,-
+sp_banded_coral_shrimp,Stenopus hispidus,Gambero pulitore fasciato,Gambero meccanico a bande,gambero pulitore a bande,https://it.wikipedia.org/wiki/Stenopus_hispidus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_banded_sea_krait,Laticauda colubrina,Serpente marino fasciato,Serpente di mare bocca gialla,serpente di mare bocca gialla,https://it.wikipedia.org/wiki/Laticauda_colubrina,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_barrel_sponge,Xestospongia muta,Spugna a barile gigante,Spugna barile dei Caraibi,spugna barile gigante dei Caraibi,https://it.wikipedia.org/wiki/Xestospongia_muta,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_bat_ray,Myliobatis californica,Razza pipistrello,Aquila di mare californiana,,,,,,,,no_evidence,-
+sp_bat_star,Patiria miniata,Stella pipistrello,Stella palmata,,,,,,,,no_evidence,-
+sp_batfish_orbicular,Platax orbicularis,Pesce pipistrello orbicolare,Pesce pipistrello bruno,,,,,,,,no_evidence,-
+sp_batfish_pinnatus,Platax pinnatus,Pesce pipistrello pinnato,Pesce pipistrello nero e oro,,,,,,,,no_evidence,-
+sp_batfish_teira,Platax teira,Pesce pipistrello pinna lunga,Pesce pipistrello a coda lunga,,,,,,,,no_evidence,-
+sp_beaded_sea_anemone,Heteractis aurora,Anemone perlato,Anemone aurora,,https://it.wikipedia.org/wiki/Heteractis_aurora,,,,,,no_evidence,- (wiki via it_direct)
+sp_bigeye_trevally,Caranx sexfasciatus,Carangide occhi grandi,Carangide occhi grossi,,,,,,Carangidi (Italy); Leccia stella (Italy),,no_evidence,-
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Calamaro di barriera dalle grandi pinne,Calamaro del reef di Lesson,calamaro di Lesson,https://it.wikipedia.org/wiki/Sepioteuthis_lessoniana,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_bird_wrasse,Gomphosus varius,Labride uccello,Labro uccello del Pacifico,,https://it.wikipedia.org/wiki/Gomphosus_varius,,,,,,no_evidence,- (wiki via it_direct)
+sp_black_feather_star,Himerometra robustipinna,Giglio di mare nero,Crinoide piumoso robusto,,,,,,,,no_evidence,-
+sp_black_sea_cucumber,Holothuria atra,Oloturia nera,Oloturia a macchie nere indo-pacifica,,,,,,,,no_evidence,-
+sp_blacktip_shark,Carcharhinus limbatus,Squalo pinna nera,Squalo orlato,squalo orlato | squalo pinna nera minore,https://it.wikipedia.org/wiki/Carcharhinus_limbatus,Observation.org,Squalo pinne nere,https://observation.org/species/240840/,Squalo orlato (Italy); Squalo pinne nere (Italy),,conflict,wiki!=second (wiki via it_direct)
+sp_blood_star,Henricia leviuscula,Stella di sangue,Stella sanguigna del Pacifico,,,,,,,,no_evidence,-
+sp_blue_groper,Achoerodus viridis,Labride blu australiano,Tordo blu orientale,,https://it.wikipedia.org/wiki/Achoerodus_viridis,,,,,,no_evidence,- (wiki via it_direct)
+sp_blue_linckia_starfish,Linckia laevigata,Stella marina blu,Stella blu indo-pacifica,stella marina blu,https://it.wikipedia.org/wiki/Linckia_laevigata,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Polpo dagli anelli blu,Polpo dagli anelli blu maggiore,polpo dagli anelli blu settentrionale,https://it.wikipedia.org/wiki/Hapalochlaena_lunulata,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_blue_sea_star,Linckia multifora,Stella marina azzurra,Stella cometa indo-pacifica,,,,,,,,no_evidence,-
+sp_blue_spotted_stingray,Neotrygon kuhlii,Pastinaca maculata di blu,Trigone mascherato di Kuhl,pastinaca mascherata | trigone mascherato,https://it.wikipedia.org/wiki/Neotrygon_kuhlii,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_blue_tang,Acanthurus coeruleus,Pesce chirurgo blu dei Caraibi,Pesce chirurgo blu,,https://it.wikipedia.org/wiki/Acanthurus_coeruleus,,,,,,no_evidence,- (wiki via it_direct)
+sp_bluefin_trevally,Caranx melampygus,Carangide pinna blu,Carangide pinne blu,carango,https://it.wikipedia.org/wiki/Caranx_melampygus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_bluehead_wrasse,Thalassoma bifasciatum,Labride testablu,Labro testa blu dei Caraibi,,https://it.wikipedia.org/wiki/Thalassoma_bifasciatum,,,,,,no_evidence,- (wiki via it_direct)
+sp_bluestripe_snapper,Lutjanus kasmira,Lutiano dalle strisce blu,Azzannatore striato,,https://it.wikipedia.org/wiki/Lutjanus_kasmira,,,,,,no_evidence,- (wiki via it_direct)
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Bavosa dalle strisce blu,Blennide a strisce blu,,https://it.wikipedia.org/wiki/Plagiotremus_rhinorhynchos,Observation.org,Bavosa,https://observation.org/species/80297/,Bavosa (Maldives),,single_source,second only (wiki via it_direct)
+sp_bobtail_squid,Euprymna berryi,Seppiola,Seppiola di Berry,,https://it.wikipedia.org/wiki/Euprymna_berryi,,,,,,no_evidence,- (wiki via it_direct)
+sp_boring_clam,Tridacna crocea,Tridacna perforante,Tridacna zafferano,,,,,,,,no_evidence,-
+sp_box_jellyfish,Chironex fleckeri,Cubomedusa,Vespa di mare,vespa di mare,https://it.wikipedia.org/wiki/Chironex_fleckeri,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_broadclub_cuttlefish,Sepia latimanus,Seppia dalle braccia larghe,Seppia gigante del reef,seppia gigante del reef,https://it.wikipedia.org/wiki/Ascarosepion_latimanus,,,,,,single_source,wiki_lead (wiki via it_redirect)
+sp_bubble_tip_anemone,Entacmaea quadricolor,Anemone dalla punta a bolla,Anemone a bulbi,anemone a bulbi,https://it.wikipedia.org/wiki/Entacmaea_quadricolor,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_bull_kelp,Nereocystis luetkeana,Kelp toro,Kelp coda di bue,,,,,,,,no_evidence,-
+sp_bumphead_parrotfish,Bolbometopon muricatum,Pesce pappagallo dalla fronte bombata,Pesce pappagallo bisonte,pesce pappagallo bisonte,https://it.wikipedia.org/wiki/Bolbometopon_muricatum,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_by_the_wind_sailor,Velella velella,Velella,Barchetta di San Pietro,barchetta di San Pietro,https://it.wikipedia.org/wiki/Velella_velella,Observation.org,Barchetta di San Pietro,https://observation.org/species/27080/,,Barchetta di San Pietro,take_suggestion,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_california_sea_lion,Zalophus californianus,Leone marino della California,Otaria della California,otaria della California,https://it.wikipedia.org/wiki/Zalophus_californianus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_cardinal_tetra,Paracheirodon axelrodi,Tetra cardinale,Cardinale,neon cardinale,https://it.wikipedia.org/wiki/Paracheirodon_axelrodi,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Calamaro di barriera caraibico,Calamaro del reef dei Caraibi,,https://it.wikipedia.org/wiki/Sepioteuthis_sepioidea,,,,,,no_evidence,- (wiki via it_direct)
+sp_caulerpa,Caulerpa racemosa,Alga a grappolo verde,Caulerpa a grappoli,,https://it.wikipedia.org/wiki/Caulerpa_racemosa,,,,,,no_evidence,- (wiki via it_direct)
+sp_chambered_nautilus,Nautilus pompilius,Nautilus,Nautilo pompilio,nautilus | nautilo,https://it.wikipedia.org/wiki/Nautilus_pompilius,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_checkerboard_wrasse,Halichoeres hortulanus,Labride scacchiera,Tordo scacchiera,,,,,,,,no_evidence,-
+sp_chocolate_chip_starfish,Protoreaster nodosus,Stella marina gocce di cioccolato,Stella dai corni scuri,stella marina cornuta,https://it.wikipedia.org/wiki/Protoreaster_nodosus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_christmas_tree_worm,Spirobranchus giganteus,Verme albero di Natale,Verme albero di Natale dei Caraibi,verme albero di Natale,https://it.wikipedia.org/wiki/Spirobranchus_giganteus,Observation.org,Verme albero di Natale,https://observation.org/species/79890/,,,keep,wiki_lead+Observation.org (wiki via it_direct)
+sp_chromis_viridis,Chromis viridis,Castagnola verde-azzurra,Castagnola blu verde,damigella verde,https://it.wikipedia.org/wiki/Chromis_viridis,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_chromodoris_annae,Chromodoris annae,Chromodoris di Anna,Cromodoride di Anna,cromodoride di Anna,https://it.wikipedia.org/wiki/Chromodoris_annae,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_chromodoris_lochi,Chromodoris lochi,Chromodoris di Loch,Cromodoride di Loch,,https://it.wikipedia.org/wiki/Chromodoris_lochi,,,,,,no_evidence,- (wiki via it_direct)
+sp_cleaner_shrimp,Lysmata amboinensis,Gambero pulitore scarlatto,Gamberetto pulitore giallorosso Indo-Pacifico,gamberetto pulitore giallorosso,https://it.wikipedia.org/wiki/Lysmata_amboinensis,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_clown_filefish,Oxymonacanthus longirostris,Pesce lima a macchie arancioni,Pesce lima dal rostro,pesce lima,https://it.wikipedia.org/wiki/Oxymonacanthus_longirostris,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_coleman_shrimp,Periclimenes colemani,Gambero di Coleman,Gamberetto commensale di Coleman,gamberetto di Coleman,https://it.wikipedia.org/wiki/Periclimenes_colemani,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_common_eagle_ray,Myliobatis aquila,Aquila di mare comune,Aquila di mare,aquila di mare comune,https://it.wikipedia.org/wiki/Myliobatis_aquila,Observation.org,Zaraurchie,https://observation.org/species/186028/,Acula (Italy); Aquila di mare (Italy); Aquila di Mare (Malta); Calumbe (Italy); Cappuccinu (Italy); Ciuvette (Italy); Colombo (Italy); Diavuluni (Italy); Feraja (Italy); Ferassa (Italy); Ferraccia (Italy); Ferri in coa (Italy); Matan (Italy); Mucchio caputo (Italy); Mugghiu (Italy); Muniacedde (Italy); Nottola (Italy); Orinegliu (Italy); Pesce vacca (Italy); Protene (Italy); Protinu (Italy); Taddarita (Italy); Teraurchje (Italy); Tistutu (Italy); Vaccarella (Italy); Zaraurchie (Italy),,keep,wiki!=second (wiki via it_direct)
+sp_common_lionfish,Pterois volitans,Pesce leone,Pesce leone orientale,pesce leone orientale,https://it.wikipedia.org/wiki/Pterois_volitans,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_common_minnow,Phoxinus phoxinus,Sanguinerola europea,Sanguinerola,sanguinerola conosciuta anche come sanguinerola europea,https://it.wikipedia.org/wiki/Phoxinus_phoxinus,Observation.org,Sanguinerola,https://observation.org/species/2160/,Sanguinerola (Italy); Sanguinerola (Switzerland),,conflict,wiki!=second (wiki via it_direct)
+sp_common_seahorse,Hippocampus kuda,Cavalluccio marino comune,Cavalluccio d'estuario,,,,,,,,no_evidence,-
+sp_compass_jellyfish,Chrysaora hysoscella,Medusa bussola,Medusa bruna,medusa bruna,https://it.wikipedia.org/wiki/Chrysaora_hysoscella,Observation.org,Medusa bruna,https://observation.org/species/10115/,,Medusa bruna,take_suggestion,wiki_lead+Observation.org (wiki via it_direct)
+sp_convict_tang,Acanthurus triostegus,Pesce chirurgo forzato,Pesce chirurgo zebra,,https://it.wikipedia.org/wiki/Acanthurus_triostegus,,,,,,no_evidence,- (wiki via it_direct)
+sp_cookiecutter_shark,Isistius brasiliensis,Squalo tagliabiscotti,Squalo tagliatore,squalo tagliatore,https://it.wikipedia.org/wiki/Isistius_brasiliensis,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_copperband_butterflyfish,Chelmon rostratus,Pesce farfalla dalle bande ramate,Pesce farfalla dal rostro,,https://it.wikipedia.org/wiki/Chelmon_rostratus,,,,,,no_evidence,- (wiki via it_direct)
+sp_coral_crab,Trapezia tigrina,Granchio guardiano del corallo,Granchio guardiano a punti rossi,,,,,,,,no_evidence,-
+sp_coral_grouper,Cephalopholis miniata,Cernia corallina,Cernia dei coralli,cernia indopacifica,https://it.wikipedia.org/wiki/Cephalopholis_miniata,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_coral_trout,Plectropomus leopardus,Cernia trota corallina,Cernia dei coralli leopardo,,,,,,,,no_evidence,-
+sp_cowfish,Lactoria cornuta,Pesce mucca dalle lunghe corna,Pesce scatola cornuto comune,,https://it.wikipedia.org/wiki/Lactoria_cornuta,,,,,,no_evidence,- (wiki via it_direct)
+sp_cowtail_stingray,Pastinachus ater,Trigone dalla coda a bandiera,Pastinaca coda di vacca orientale,,,,,,,,no_evidence,-
+sp_crocodilefish,Cymbacephalus beauforti,Pesce coccodrillo,Pesce coccodrillo di Beaufort,,,,,,,,no_evidence,-
+sp_crown_of_thorns_starfish,Acanthaster planci,Stella corona di spine,Stella corona di spine viola,stella corona di spine viola,https://it.wikipedia.org/wiki/Acanthaster_planci,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_cushion_star,Culcita novaeguineae,Stella cuscino,Stella cuscino orientale,stella cuscino orientale,https://it.wikipedia.org/wiki/Culcita_novaeguineae,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_day_octopus,Octopus cyanea,Polpo diurno,Polpo del reef indopacifico,polpo indopacifico,https://it.wikipedia.org/wiki/Octopus_cyanea,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_devil_scorpionfish,Scorpaenopsis diabolus,Scorfano diavolo,Pesce pietra falso,,,Observation.org,Scorfano,https://observation.org/species/80258/,Scorfano (Maldives),,single_source,second only
+sp_divided_flatworm,Pseudoceros dimidiatus,Verme piatto diviso,Platelminta tigre,,,,,,,,no_evidence,-
+sp_doctorfish,Acanthurus chirurgus,Pesce dottore,Pesce chirurgo comune,,https://it.wikipedia.org/wiki/Acanthurus_chirurgus,,,,,,no_evidence,- (wiki via it_direct)
+sp_dogtooth_tuna,Gymnosarda unicolor,Tonno dai denti di cane,Tonno denti di cane,,https://it.wikipedia.org/wiki/Gymnosarda_unicolor,,,,,,no_evidence,- (wiki via it_direct)
+sp_dragon_moray,Enchelycore pardalis,Murena drago,Murena dragone,,,,,,,,no_evidence,-
+sp_eelgrass,Zostera marina,Zostera,Zostera maggiore,,https://it.wikipedia.org/wiki/Zostera_marina,,,,,,no_evidence,- (wiki via it_direct)
+sp_epaulette_shark,Hemiscyllium ocellatum,Squalo epaulette,Squalo spallina,,https://it.wikipedia.org/wiki/Hemiscyllium_ocellatum,,,,,,no_evidence,- (wiki via it_direct)
+sp_feather_duster_worm,Sabellastarte spectabilis,Verme piumino,Spirografo indiano,,,,,,,,no_evidence,-
+sp_feather_star,Oxycomanthus bennetti,Giglio di mare,Crinoide di Bennett,comatula di Bennett,https://it.wikipedia.org/wiki/Anneissia_bennetti,,,,,,single_source,wiki_lead (wiki via en_langlink)
+sp_filefish_scrawled,Aluterus scriptus,Pesce lima scarabocchiato,Pesce lima scrittura,,,Observation.org,Pesce lima,https://observation.org/species/79568/,Pesce lima (Maldives),,single_source,second only
+sp_finger_kelp,Laminaria digitata,Laminaria digitata,Kelp coda di cavallo,Kombu,https://it.wikipedia.org/wiki/Kombu,,,,,,single_source,wiki (wiki via search)
+sp_fire_coral,Millepora dichotoma,Corallo di fuoco,Corallo di fuoco ramificato,corallo di fuoco,https://it.wikipedia.org/wiki/Millepora_dichotoma,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_fire_goby,Nemateleotris magnifica,Ghiozzo di fuoco,Ghiozzo di fuoco magnifico,,https://it.wikipedia.org/wiki/Nemateleotris_magnifica,,,,,,no_evidence,- (wiki via it_direct)
+sp_fire_urchin,Asthenosoma varium,Riccio di fuoco,Riccio puntaspilli del Pacifico,riccio di fuoco,https://it.wikipedia.org/wiki/Asthenosoma_varium,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_fire_worm,Hermodice carunculata,Verme di fuoco barbuto,Vermocane,vermocane,https://it.wikipedia.org/wiki/Hermodice_carunculata,Observation.org,Vermocane,https://observation.org/species/194830/,,Vermocane,take_suggestion,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Seppia fiammeggiante,Seppia fiammeggiante di Pfeffer,seppia fiammeggiante di Pfeffer,https://it.wikipedia.org/wiki/Ascarosepion_pfefferi,,,,,,single_source,wiki_lead (wiki via it_redirect)
+sp_flatback_sea_turtle,Natator depressus,Tartaruga dal dorso piatto,Tartaruga a dorso piatto,tartaruga a dorso piatto,https://it.wikipedia.org/wiki/Natator_depressus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_french_angelfish,Pomacanthus paru,Pesce angelo francese,Pesce angelo dei Caraibi,pesce angelo francese,https://it.wikipedia.org/wiki/Pomacanthus_paru,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Medusa uovo fritto,Cassiopea mediterranea,,https://it.wikipedia.org/wiki/Cotylorhiza_tuberculata,Observation.org,Cassiopea mediterranea,https://observation.org/species/264741/,,,single_source,second only (wiki via it_direct)
+sp_fromia_starfish,Fromia monilis,Stella marina elegante,Stella piastrellata,,https://it.wikipedia.org/wiki/Fromia_monilis,,,,,,no_evidence,- (wiki via it_direct)
+sp_fusilier_bluestreak,Pterocaesio tile,Fuciliere dalla striscia blu,Fuciliere fascia blu,,,,,,,,no_evidence,-
+sp_fusilier_yellowback,Caesio xanthonota,Fuciliere dal dorso giallo,Fuciliere dorso giallo,,,,,,,,no_evidence,-
+sp_galapagos_shark,Carcharhinus galapagensis,Squalo delle Galapagos,Squalo grigio delle Galapagos,squalo delle Galapagos,https://it.wikipedia.org/wiki/Carcharhinus_galapagensis,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_garibaldi,Hypsypops rubicundus,Garibaldi,Pesce Garibaldi,pesce Garibaldi,https://it.wikipedia.org/wiki/Hypsypops_rubicundus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_giant_cuttlefish,Sepia apama,Seppia gigante,Seppia gigante australiana,seppia gigante australiana,https://it.wikipedia.org/wiki/Sepia_apama,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_giant_frogfish,Antennarius commerson,Pesce rana gigante,Pesce rana di Commerson,,,,,,,,no_evidence,-
+sp_giant_guitarfish,Rhynchobatus djiddensis,Pesce chitarra gigante,Pesce chitarra gigante africano,,,,,,,,no_evidence,-
+sp_giant_oceanic_manta_ray,Mobula birostris,Manta gigante,Manta gigante indo-pacifica,Manta birostris,https://it.wikipedia.org/wiki/Manta_birostris,,,,Diavolo di mare (Italy); Manta (Italy),,single_source,wiki (wiki via en_langlink)
+sp_giant_sea_bass,Stereolepis gigas,Cernia gigante della California,Cernia gigante,,,Observation.org,Cernia gigante,https://observation.org/species/719020/,Cernia gigante (Italy),,single_source,second only
+sp_giant_trevally,Caranx ignobilis,Carangide gigante,Carango gigante indopacifico,,https://it.wikipedia.org/wiki/Caranx_ignobilis,,,,,,no_evidence,- (wiki via it_direct)
+sp_goliath_grouper,Epinephelus itajara,Cernia golia,Cernia golia atlantica,cernia gigante atlantica,https://it.wikipedia.org/wiki/Epinephelus_itajara,Observation.org,Sciarrano,https://observation.org/species/187356/,Cernia gigante (Italy); Sciarrano (Italy),,conflict,wiki!=second (wiki via it_direct)
+sp_gray_angelfish,Pomacanthus arcuatus,Pesce angelo grigio,Pesce angelo fantasma,,,,,,,,no_evidence,-
+sp_great_barracuda,Sphyraena barracuda,Barracuda gigante,Grande barracuda,grande barracuda,https://it.wikipedia.org/wiki/Sphyraena_barracuda,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_green_sawfish,Pristis zijsron,Pesce sega verde,Pesce sega lungopettine,pesce sega lungopettine | pesce sega verde,https://it.wikipedia.org/wiki/Pristis_zijsron,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_greenland_shark,Somniosus microcephalus,Squalo della Groenlandia,Squalo di Groenlandia lemargo,squalo della Groenlandia,https://it.wikipedia.org/wiki/Somniosus_microcephalus,Observation.org,Squalo di Groenlandia lemargo,https://observation.org/species/2207/,Squalo di Groenlandia lemargo (Italy),,keep,wiki!=second (wiki via it_direct)
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Squalo grigio del reef,Squalo grigio di barriera,squalo grigio del reef,https://it.wikipedia.org/wiki/Carcharhinus_amblyrhynchos,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_hairy_frogfish,Antennarius striatus,Pesce rana peloso,Pesce rana striato,,https://it.wikipedia.org/wiki/Antennarius_striatus,,,,,,no_evidence,- (wiki via it_direct)
+sp_halimeda,Halimeda tuna,Halimeda,Fico d'India marino,ficodindia di mare,https://it.wikipedia.org/wiki/Halimeda_tuna,Observation.org,Ficodindia di mare,https://observation.org/species/720207/,,Ficodindia di mare,other,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Pesce labbra dolci arlecchino,Grugnitore arlecchino,,,,,,,,no_evidence,-
+sp_horn_shark,Heterodontus francisci,Squalo cornuto,Squalo cornuto del Pacifico,squalo cornuto del Pacifico,https://it.wikipedia.org/wiki/Heterodontus_francisci,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_horseshoe_crab,Limulus polyphemus,Limulo,Limulo atlantico,limulo | limulo atlantico,https://it.wikipedia.org/wiki/Limulus_polyphemus,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_humphead_snapper,Macolor macularis,Lutiano di mezzanotte,Azzannatore bianconero,,,,,,,,no_evidence,-
+sp_kelp_forest_ecklonia,Ecklonia radiata,Kelp Ecklonia,Kelp spinoso,Arsenozucchero solfonato,https://it.wikipedia.org/wiki/Arsenozucchero_solfonato,,,,,,single_source,wiki (wiki via search)
+sp_king_angelfish,Holacanthus passer,Pesce angelo re,Pesce angelo reale,,,,,,,,no_evidence,-
+sp_lace_coral,Stylaster roseus,Corallo merletto,Idrocorallo rosa,,,,,,,,no_evidence,-
+sp_lake_trout,Salvelinus namaycush,Trota di lago,Trota di lago americana,,https://it.wikipedia.org/wiki/Salvelinus_namaycush,Observation.org,Trota di lago americana,https://observation.org/species/598294/,Trota di lago americana (Italy),,single_source,second only (wiki via it_direct)
+sp_leafy_seadragon,Phycodurus eques,Dragone di mare foglioso,Dragone di mare foglia,dragone foglia,https://it.wikipedia.org/wiki/Phycodurus_eques,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_lesser_devil_ray,Mobula munkiana,Mobula pigmea,Mobula di Munk,,,,,,,,no_evidence,-
+sp_long_spined_sea_urchin,Diadema antillarum,Riccio dalle lunghe spine,Riccio diadema atlantico,riccio diadema dei Caraibi,https://it.wikipedia.org/wiki/Diadema_antillarum,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_longfin_bannerfish,Heniochus acuminatus,Pesce bandiera pinna lunga,Pesce farfalla stendardo,pesce farfalla pennato,https://it.wikipedia.org/wiki/Heniochus_acuminatus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_longnose_butterflyfish,Forcipiger flavissimus,Pesce farfalla dal muso lungo,Pesce pinzetta comune,Forcipiger longirostris,https://it.wikipedia.org/wiki/Forcipiger_longirostris,,,,,,single_source,wiki (wiki via search)
+sp_longnose_gar,Lepisosteus osseus,Lepisosteo dal muso lungo,Luccio alligatore,luccio dal naso lungo,https://it.wikipedia.org/wiki/Lepisosteus_osseus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_lyretail_grouper,Variola louti,Cernia dalla coda a lira,Cernia dalla coda lunata,,https://it.wikipedia.org/wiki/Variola_louti,,,,,,no_evidence,- (wiki via it_direct)
+sp_magnificent_sea_anemone,Heteractis magnifica,Anemone di mare magnifico,Anemone magnifica,anemone magnifica,https://it.wikipedia.org/wiki/Radianthus_magnifica,,,,,,single_source,wiki_lead (wiki via it_redirect)
+sp_manatee_grass,Syringodium filiforme,Erba dei lamantini,Cimodocea dei lamantini,,,,,,,,no_evidence,-
+sp_mandarin_dragonet,Synchiropus splendidus,Pesce mandarino,Pesce mandarino splendido,,https://it.wikipedia.org/wiki/Synchiropus_splendidus,,,,,,no_evidence,- (wiki via it_direct)
+sp_mangrove_snapper,Lutjanus griseus,Lutiano delle mangrovie,Lutianido,,,Observation.org,Lutianido,https://observation.org/species/210809/,Lutianido (Italy),,single_source,second only
+sp_mantis_shrimp_lysiosquilla,Lysiosquillina maculata,Canocchia arpionatrice,Canocchia maculata,,,,,,,,no_evidence,-
+sp_marble_ray,Taeniurops meyeni,Trigone marmorizzato,Pastinaca a macchie nere,Taeniura meyeni,https://it.wikipedia.org/wiki/Taeniura_meyeni,,,,,,single_source,wiki (wiki via en_langlink)
+sp_marble_shrimp,Saron marmoratus,Gambero marmorizzato,Gamberetto marmorizzato,,,,,,,,no_evidence,-
+sp_marine_iguana,Amblyrhynchus cristatus,Iguana marina,Iguana marina delle Galápagos,iguana marina,https://it.wikipedia.org/wiki/Amblyrhynchus_cristatus,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_maxima_clam,Tridacna maxima,Tridacna maxima,Tridacna allungata,Arsenozucchero solfato,https://it.wikipedia.org/wiki/Arsenozucchero_solfato,,,,,,single_source,wiki (wiki via search)
+sp_mediterranean_parrotfish,Sparisoma cretense,Pesce pappagallo mediterraneo,Pesce pappagallo,pesce pappagallo,https://it.wikipedia.org/wiki/Sparisoma_cretense,WoRMS,pesce pappagallo,https://www.marinespecies.org/aphia.php?p=taxdetails&id=231441,Cucca (Italy); Marzapani (Italy); Papagaddu (Italy); Pesce pappagallo (Italy); Pisci pappajaddu (Italy); Scaro (Italy); Scaro di Creta (Italy); Scaru (Italy); Scauru (Italy); Tuddu (Italy),,excluded,wiki_lead+WoRMS (wiki via it_direct)
+sp_mimic_octopus,Thaumoctopus mimicus,Polpo mimetico,Polpo mimo,polpo mimo,https://it.wikipedia.org/wiki/Thaumoctopus_mimicus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_minke_whale,Balaenoptera acutorostrata,Balenottera minore,Balenottera minore settentrionale,balenottera minore | balenottera rostrata,https://it.wikipedia.org/wiki/Balaenoptera_acutorostrata,WoRMS,balenottera minore  ,https://www.marinespecies.org/aphia.php?p=taxdetails&id=137087,,,keep,wiki_lead+WoRMS (wiki via it_direct)
+sp_moon_jellyfish,Aurelia aurita,Medusa luna,Medusa quadrifoglio,medusa quadrifoglio,https://it.wikipedia.org/wiki/Aurelia_aurita,WoRMS,medusa quadrifoglio,https://www.marinespecies.org/aphia.php?p=taxdetails&id=135306,,Medusa quadrifoglio,take_suggestion,wiki_lead+WoRMS (wiki via it_direct)
+sp_mushroom_coral,Fungia fungites,Corallo fungo,Corallo fungo comune,,,,,,,,no_evidence,-
+sp_nembrotha_kubaryana,Nembrotha kubaryana,Lumaca neon variabile,Nembrota di Kubary,,https://it.wikipedia.org/wiki/Nembrotha_kubaryana,,,,,,no_evidence,- (wiki via it_direct)
+sp_neptune_grass,Posidonia oceanica,Posidonia,Posidonia mediterranea,,https://it.wikipedia.org/wiki/Posidonia_oceanica,,,,,,no_evidence,- (wiki via it_direct)
+sp_northern_pike,Esox lucius,Luccio nordico,Luccio,luccio,https://it.wikipedia.org/wiki/Esox_lucius,Observation.org,Luccio,https://observation.org/species/2135/,Luccio (Italy),Luccio,take_suggestion,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_nudibranch_berghia,Berghia coerulescens,Nudibranco Berghia,Bergia azzurra,bergia azzurra,https://it.wikipedia.org/wiki/Berghia_coerulescens,Observation.org,Bergia azzurra,https://observation.org/species/187377/,,Bergia azzurra,take_suggestion,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_nurse_shark,Ginglymostoma cirratum,Squalo nutrice,Squalo nutrice atlantico,squalo nutrice,https://it.wikipedia.org/wiki/Ginglymostoma_cirratum,Observation.org,Squalo nutrice,https://observation.org/species/157234/,Squalo nutrice (Italy),,keep,wiki_lead+Observation.org (wiki via it_direct)
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Squalo longimano,Squalo longimanus,squalo pinna bianca oceanico,https://it.wikipedia.org/wiki/Carcharhinus_longimanus,Observation.org,Squalo alalunga,https://observation.org/species/790880/,Squalo alalunga (Italy),,conflict,wiki!=second (wiki via it_direct)
+sp_ocellaris_clownfish,Amphiprion ocellaris,Pesce pagliaccio ocellaris,Pesce pagliaccio occidentale,pesce pagliaccio occidentale | pesce pagliaccio ocellato,https://it.wikipedia.org/wiki/Amphiprion_ocellaris,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_ocellate_river_stingray,Potamotrygon motoro,Pastinaca fluviale ocellata,Trigone fluviale ocellato,trigone fluviale ocellato,https://it.wikipedia.org/wiki/Potamotrygon_motoro,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_olive_ridley_sea_turtle,Lepidochelys olivacea,Tartaruga olivacea,Tartaruga bastarda olivacea,tartaruga marina olivacea,https://it.wikipedia.org/wiki/Lepidochelys_olivacea,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_olive_sea_snake,Aipysurus laevis,Serpente marino olivastro,Serpente di mare bruno oliva,,,,,,,,no_evidence,-
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Pesce chirurgo dalla banda arancione,Pesce chirurgo ferito,,https://it.wikipedia.org/wiki/Acanthurus_olivaceus,,,,,,no_evidence,- (wiki via it_direct)
+sp_orangutan_crab,Achaeus japonicus,Granchio orango,Granchio orangutan,,,,,,,,no_evidence,-
+sp_organ_pipe_coral,Tubipora musica,Corallo canna d'organo,Tubipora a canna d'organo,,,,,,,,no_evidence,-
+sp_oriental_sweetlips,Plectorhinchus vittatus,Pesce labbra dolci orientale,Grugnitore orientale,,,,,,,,no_evidence,-
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Pesce ago fantasma ornato,Ago fantasma arlecchino,,,,,,,,no_evidence,-
+sp_painted_spiny_lobster,Panulirus versicolor,Aragosta dipinta,Aragosta blu indo-pacifica,,,,,,,,no_evidence,-
+sp_phyllidia_ocellata,Phyllidia ocellata,Phyllidia ocellata,Fillidia ocellata,,https://it.wikipedia.org/wiki/Phyllidia_ocellata,,,,,,no_evidence,- (wiki via it_direct)
+sp_phyllidia_varicosa,Phyllidia varicosa,Phyllidia varicosa,Fillidia varicosa,fillidia varicosa,https://it.wikipedia.org/wiki/Phyllidia_varicosa,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_porcelain_crab,Neopetrolisthes maculatus,Granchio porcellana degli anemoni,Granchio porcellana maculato,granchio porcellana,https://it.wikipedia.org/wiki/Neopetrolisthes_maculatus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_porcupinefish,Diodon hystrix,Pesce istrice,Pesce istrice puntinato,pesce istrice,https://it.wikipedia.org/wiki/Diodon_hystrix,Observation.org,Pisci rizzu,https://observation.org/species/85957/,Pesce istrice (Italy); Pisci rizzu (Italy),,keep,wiki!=second (wiki via it_direct)
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Pesce chirurgo azzurro polvere,Pesce chirurgo gola bianca,pesce chirurgo dalla gola bianca,https://it.wikipedia.org/wiki/Acanthurus_leucosternon,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_purple_firefish,Nemateleotris decora,Ghiozzo di fuoco viola,Ghiozzo di fuoco elegante,,https://it.wikipedia.org/wiki/Nemateleotris_decora,,,,Ghiozzo (Maldives),,no_evidence,- (wiki via it_direct)
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Riccio di mare viola,Riccio viola del Pacifico,,,,,,,,no_evidence,-
+sp_queen_conch,Aliger gigas,Strombo gigante,Strombo gigante atlantico,,,,,,,,no_evidence,-
+sp_queen_triggerfish,Balistes vetula,Pesce balestra regina,Pesce balestra variegato,pesce balestra variegato | pesce balestra regina,https://it.wikipedia.org/wiki/Balistes_vetula,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_raccoon_butterflyfish,Chaetodon lunula,Pesce farfalla procione,Pesce farfalla procione indo-pacifico,pesce farfalla procione,https://it.wikipedia.org/wiki/Chaetodon_lunula,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_redlip_blenny,Ophioblennius macclurei,Bavosa dalle labbra rosse,Bavosa labbra rosse,,,,,,,,no_evidence,-
+sp_reef_manta_ray,Mobula alfredi,Manta di barriera,Manta del reef,Manta alfredi,https://it.wikipedia.org/wiki/Manta_alfredi,,,,,,single_source,wiki (wiki via en_langlink)
+sp_reef_squid,Sepioteuthis australis,Calamaro di barriera,Calamaro del reef meridionale,,,,,,,,no_evidence,-
+sp_regal_angelfish,Pygoplites diacanthus,Pesce angelo regale,Pesce angelo reale,pesce angelo reale,https://it.wikipedia.org/wiki/Pygoplites_diacanthus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_regal_blue_tang,Paracanthurus hepatus,Pesce chirurgo blu,Pesce chirurgo tavolozza,pesce chirurgo blu,https://it.wikipedia.org/wiki/Paracanthurus_hepatus,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_remora,Echeneis naucrates,Remora,Remora degli squali,remora,https://it.wikipedia.org/wiki/Echeneis_naucrates,Observation.org,Zicca,https://observation.org/species/79517/,Remora (Italy); Sangazzuga (Italy); Zicca (Italy),,keep,wiki!=second (wiki via it_direct)
+sp_ribbon_eel,Rhinomuraena quaesita,Murena nastro,Murena a nastro,,https://it.wikipedia.org/wiki/Rhinomuraena_quaesita,,,,,,no_evidence,- (wiki via it_direct)
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Pesce ago anellato,Pesce ago ad anelli,,,,,,,,no_evidence,-
+sp_risbecia_tryoni,Risbecia tryoni,Risbecia di Tryon,Ipselodoride di Tryon,,https://it.wikipedia.org/wiki/Hypselodoris_tryoni,,,,,,no_evidence,- (wiki via it_redirect)
+sp_round_stingray,Urobatis halleri,Trigone rotondo,Trigone di Haller,pastinaca di Haller,https://it.wikipedia.org/wiki/Urobatis_halleri,,,,Pastinaca (Italy); Trigono (Italy),,single_source,wiki_lead (wiki via it_direct)
+sp_rudd,Scardinius erythrophthalmus,Scardola Europea,Scardola,scardola,https://it.wikipedia.org/wiki/Scardinius_erythrophthalmus,Observation.org,Scardola,https://observation.org/species/2176/,Scardola (Italy); Scardola (Switzerland),Scardola,take_suggestion,wiki_lead+Observation.org (wiki via it_direct)
+sp_sand_anemone,Heteractis malu,Anemone di sabbia,Anemone malu,,https://it.wikipedia.org/wiki/Radianthus_malu,,,,,,no_evidence,- (wiki via en_langlink)
+sp_scroll_coral,Turbinaria reniformis,Corallo a voluta,Corallo rotolo giallo,,,,,,,,no_evidence,-
+sp_sea_hare,Aplysia dactylomela,Lepre di mare maculata,Lepre di mare ocellata,,,,,,,,no_evidence,-
+sp_sea_otter,Enhydra lutris,Lontra marina,Lontra di mare,lontra marina,https://it.wikipedia.org/wiki/Enhydra_lutris,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_sea_spider,Nymphon gracile,Ragno di mare,Ragno di mare gracile,,,,,,,,no_evidence,-
+sp_sergeant_major,Abudefduf saxatilis,Sergente maggiore,Pesce sergente maggiore dei Caraibi,sergente maggiore,https://it.wikipedia.org/wiki/Abudefduf_saxatilis,Observation.org,Pesce damigella,https://observation.org/species/161225/,Pesce damigella (Italy),,keep,wiki!=second (wiki via it_direct)
+sp_sevengill_shark,Notorynchus cepedianus,Squalo manzo,Squalo manzo nasolargo,squalo manzo nasolargo,https://it.wikipedia.org/wiki/Notorynchus_cepedianus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_sexy_shrimp,Thor amboinensis,Gambero sexy,Gamberetto gobbo degli anemoni,,https://it.wikipedia.org/wiki/Thor_amboinensis,,,,,,no_evidence,- (wiki via it_direct)
+sp_shaving_brush_algae,Penicillus capitatus,Alga pennello da barba,Pennello di Nettuno,,,,,,,,no_evidence,-
+sp_shoal_grass,Halodule wrightii,Erba di secca,Cimodocea di Wright,,,,,,,,no_evidence,-
+sp_short_tail_stingray,Bathytoshia brevicaudata,Trigone dalla coda corta,Pastinaca coda corta,Dasyatis brevicaudata,https://it.wikipedia.org/wiki/Dasyatis_brevicaudata,,,,Pastinaca (Italy); Trigono (Italy),,single_source,wiki (wiki via en_langlink)
+sp_shovelnose_guitarfish,Pseudobatos productus,Pesce chitarra dal muso a pala,Pesce chitarra muso a spatola,Rhinobatos productus,https://it.wikipedia.org/wiki/Rhinobatos_productus,,,,,,single_source,wiki (wiki via en_langlink)
+sp_silvertip_shark,Carcharhinus albimarginatus,Squalo pinna d'argento,Squalo pinne grigie,squalo dalle punte argentee,https://it.wikipedia.org/wiki/Carcharhinus_albimarginatus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_slate_pencil_urchin,Eucidaris tribuloides,Riccio matita d'ardesia,Riccio matita ardesia,,,,,,,,no_evidence,-
+sp_sling_jaw_wrasse,Epibulus insidiator,Labride dalla mascella a fionda,Labro boccalunga,,https://it.wikipedia.org/wiki/Epibulus_insidiator,,,,,,no_evidence,- (wiki via it_direct)
+sp_smalltooth_sawfish,Pristis pectinata,Pesce sega dai denti piccoli,Pesce sega,pesce sega denti piccoli,https://it.wikipedia.org/wiki/Pristis_pectinata,Observation.org,Pesce sega denti piccoli,https://observation.org/species/790180/,Pesce sega (Italy); Pesce sega denti piccoli (Italy),Pesce sega denti piccoli,other,wiki_lead+Observation.org (wiki via it_direct)
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Squalo martello liscio,Pesce martello,squalo martello,https://it.wikipedia.org/wiki/Sphyrna_zygaena,Observation.org,Stampella,https://observation.org/species/187636/,Capa a martiello (Italy); Magniusa (Italy); Magnosa (Italy); Magnose (Italy); Magnusa (Italy); Martello (Italy); Pei judiu (Italy); Pesca martello (Italy); Pesce carabiniere (Italy); Pesce martello (Italy); Pesce martello (Malta); Pesce martiello (Italy); Pescio scrossua (Italy); Pisci carabbineri (Italy); Pisci crozza (Italy); Pisci marteddu (Italy); Pisci matteddu (Italy); Ribello (Italy); Squalo martello (Italy); Stampella (Italy),,conflict,wiki!=second (wiki via it_direct)
+sp_snowflake_moray,Echidna nebulosa,Murena fiocco di neve,Murena stellata,murena stellata,https://it.wikipedia.org/wiki/Echidna_nebulosa,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_sohal_surgeonfish,Acanthurus sohal,Pesce chirurgo sohal,Pesce chirurgo zebrato,pesce chirurgo zebrato,https://it.wikipedia.org/wiki/Acanthurus_sohal,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_soldierfish,Myripristis berndti,Pesce soldato dalle grandi squame,Pesce soldato di Berndt,,,,,,,,no_evidence,-
+sp_southern_stingray,Hypanus americanus,Trigone americano,Pastinaca americana,Dasyatis americana,https://it.wikipedia.org/wiki/Dasyatis_americana,,,,Pastinaca (Italy); Trigono (Italy),,single_source,wiki (wiki via en_langlink)
+sp_spiny_dogfish,Squalus acanthias,Spinarolo,Spinarolo imperiale,spinarolo,https://it.wikipedia.org/wiki/Squalus_acanthias,WoRMS,spinarolo,https://www.marinespecies.org/aphia.php?p=taxdetails&id=105923,Agoggiau (Italy); Aguggiao rosso (Italy); Agugliau (Italy); Agusèo (Italy); Archilao (Italy); Arculate (Italy); Arquilato (Italy); Asià a muso a schizzo (Italy); Caddutu (Italy); Cagnoleto (Italy); Cagnolo (Italy); Can bianco (Italy); Can spinoso (Italy); Cendroene (Italy); Centrune (Italy); Cintroni (Italy); Cintrune (Italy); Ferraro (Italy); Ghialoru 'mperiali (Italy); Ogghialuni (Italy); Smoca (Italy); Spinarolo (Italy); Spinarolo bruno (Italy); Spinarolo imperiale (Malta); Spineddu (Italy); Spinoelo (Italy); Stiracciole (Italy); Ugghiarule (Italy); Ugghiatu (Italy); Ujato (Italy); Ujatu (Italy),,keep,wiki_lead+WoRMS (wiki via it_direct)
+sp_spiny_lobster,Panulirus argus,Aragosta caraibica,Aragosta dei Caraibi,,,,,,,,no_evidence,-
+sp_spiny_sea_star,Marthasterias glacialis,Stella marina spinosa,Martasteria,martasteria | stella marina spinosa,https://it.wikipedia.org/wiki/Marthasterias_glacialis,Observation.org,Stella marina spinosa,https://observation.org/species/187301/,,,keep,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_sponge_crab,Dromia personata,Granchio spugna,Granchio facchino,granchio facchino,https://it.wikipedia.org/wiki/Dromia_personata,Observation.org,Granchio facchino,https://observation.org/species/208280/,,Granchio facchino,take_suggestion,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Pesce farfalla dalla pinna macchiata,Pesce farfalla ocellato,,,,,,,,no_evidence,-
+sp_spotted_eagle_ray,Aetobatus narinari,Aquila di mare maculata,Aquila di mare maculata atlantica,aquila di mare maculata,https://it.wikipedia.org/wiki/Aetobatus_narinari,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_spotted_garden_eel,Heteroconger hassi,Anguilla giardiniera maculata,Anguilla giardino macchiata,,https://it.wikipedia.org/wiki/Heteroconger_hassi,Observation.org,Carongo,https://observation.org/species/791874/,Carongo (Maldives),,single_source,second only (wiki via it_direct)
+sp_spotted_jellyfish,Mastigias papua,Medusa maculata,Medusa dorata maculata,,,,,,,,no_evidence,-
+sp_spotted_wobbegong,Orectolobus maculatus,Wobbegong maculato,Squalo tappeto maculato,,https://it.wikipedia.org/wiki/Orectolobus_maculatus,,,,,,no_evidence,- (wiki via it_direct)
+sp_squat_lobster,Lauriea siagiani,Galatea,Galatea pelosa,,https://it.wikipedia.org/wiki/Lauriea_siagiani,,,,,,no_evidence,- (wiki via it_direct)
+sp_stonefish,Synanceia verrucosa,Pesce pietra,Pesce pietra del reef,pesce pietra,https://it.wikipedia.org/wiki/Synanceia_verrucosa,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_stoplight_parrotfish,Sparisoma viride,Pesce pappagallo semaforo,Pesce pappagallo ocello giallo,,https://it.wikipedia.org/wiki/Sparisoma_viride,,,,,,no_evidence,- (wiki via it_direct)
+sp_striped_catfish,Plotosus lineatus,Pesce gatto striato,Pesce Gatto Dei Coralli,pesce gatto dei coralli,https://it.wikipedia.org/wiki/Plotosus_lineatus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_swell_shark,Cephaloscyllium ventriosum,Gattuccio gonfiatore,Gattuccio elegante,,https://it.wikipedia.org/wiki/Cephaloscyllium_ventriosum,,,,,,no_evidence,- (wiki via it_direct)
+sp_table_coral,Acropora hyacinthus,Corallo a tavolo,Acropora spazzola,,,,,,,,no_evidence,-
+sp_tarpon,Megalops atlanticus,Tarpone atlantico,Tarpone,tarpone,https://it.wikipedia.org/wiki/Megalops_atlanticus,Observation.org,Tarpone,https://observation.org/species/210663/,Tarpone (Italy),Tarpone,take_suggestion,wiki_lead+Observation.org (wiki via it_direct)
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Wobbegong frangiato,Squalo tappeto tassellato,squalo tappeto tassellato,https://it.wikipedia.org/wiki/Eucrossorhinus_dasypogon,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_thorny_oyster,Spondylus varians,Ostrica spinosa,Spondilo vario,,,,,,,,no_evidence,-
+sp_thresher_shark,Alopias vulpinus,Squalo volpe,Squalo volpe comune,squalo volpe,https://it.wikipedia.org/wiki/Alopias_vulpinus,Observation.org,Volpe di mare,https://observation.org/species/2099/,Pei ratu (Italy); Pesce bandiera (Italy); Pesce pavone (Italy); Pesce spada (Italy); Pesce volpe (Italy); Pesce volpe (Malta); Pesce volpe comune (Italy); Pesciu rattu (Italy); Pisce bandiera (Italy); Pisci bannera (Italy); Pisci cuda longa (Italy); Pisci cudutu (Italy); Pisci sciabula turca (Italy); Pisci surci (Italy); Ratto (Italy); Sorcio (Italy); Squalo volpe (Italy); Surci 'mperiali (Italy); Topo (Italy); Volpe (Italy); Volpe de mar (Italy); Volpe di mare (Italy),,keep,wiki!=second (wiki via it_direct)
+sp_tiger_cowrie,Cypraea tigris,Ciprea tigre,Ciprea tigrata,,,,,,,,no_evidence,-
+sp_tiger_shrimp,Penaeus monodon,Gambero tigre,Mazzancolla tigrata,gambero gigante indopacifico,https://it.wikipedia.org/wiki/Penaeus_monodon,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_toxic_sea_urchin,Toxopneustes pileolus,Riccio fiore,Riccio fiore indo-pacifico,riccio fiore,https://it.wikipedia.org/wiki/Toxopneustes_pileolus,,,,,,keep,wiki_lead (wiki via it_direct)
+sp_tree_coral,Dendronephthya hemprichi,Corallo albero,Corallo molle di Hemprich,,,,,,,,no_evidence,-
+sp_tritons_trumpet,Charonia tritonis,Tromba di Tritone,Tritone gigante,tritone lucido,https://it.wikipedia.org/wiki/Charonia_tritonis,Observation.org,Tritone lucido,https://observation.org/species/534690/,,Tritone lucido,other,wiki_lead+Observation.org+WoRMS (wiki via it_direct)
+sp_trumpetfish,Aulostomus maculatus,Pesce trombetta,Pesce trombetta atlantico occidentale,pesce trombetta dei Caraibi,https://it.wikipedia.org/wiki/Aulostomus_maculatus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_tube_anemone,Cerianthus membranaceus,Cerianto,Cerianto membranoso,cerianto membranoso,https://it.wikipedia.org/wiki/Cerianthus_membranaceus,Observation.org,Flore di mare,https://observation.org/species/187466/,,,conflict,wiki!=second (wiki via it_direct)
+sp_turtle_grass,Thalassia testudinum,Erba tartaruga,Talassia dei Caraibi,,,,,,,,no_evidence,-
+sp_twinspot_snapper,Lutjanus bohar,Lutiano bimaculato,Azzannatore rosso,,,,,,,,no_evidence,-
+sp_unicornfish,Naso unicornis,Pesce unicorno dalla spina blu,Pesce unicorno spine blu,,,,,,,,no_evidence,-
+sp_warty_sea_slug,Phyllidia coelestis,Lumaca di mare verrucosa,Fillidia celeste,,,,,,,,no_evidence,-
+sp_whitemouth_moray,Gymnothorax meleagris,Murena dalla bocca bianca,Murena gola bianca,murena bocca bianca | murena gola bianca,https://it.wikipedia.org/wiki/Gymnothorax_meleagris,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_wonderpus_octopus,Wunderpus photogenicus,Polpo wonderpus,Polpo wunderpus,polpo wunderpus,https://it.wikipedia.org/wiki/Wunderpus_photogenicus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Serpente marino dal ventre giallo,Serpente di mare dal ventre giallo,,,,,,,,no_evidence,-
+sp_yellowbar_angelfish,Pomacanthus maculosus,Pesce angelo dalla barra gialla,Pesce angelo persiano,,https://it.wikipedia.org/wiki/Pomacanthus_maculosus,,,,,,no_evidence,- (wiki via it_direct)
+sp_yellowfin_tuna,Thunnus albacares,Tonno pinna gialla,Tonno albacora,tonno a pinne gialle,https://it.wikipedia.org/wiki/Thunnus_albacares,Observation.org,Tonno albacora,https://observation.org/species/79560/,Tonno albacora (Italy); Tonno monaco (Italy); Tunnu monicu (Italy),,conflict,wiki!=second (wiki via it_direct)
+sp_yellowhead_jawfish,Opistognathus aurifrons,Pesce mandibola dalla testa gialla,Pesce minatore,pesce minatore,https://it.wikipedia.org/wiki/Opistognathus_aurifrons,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Pesce balestra dal margine giallo,Pesce balestra pinne gialle,pesce balestra nebulosa,https://it.wikipedia.org/wiki/Pseudobalistes_flavimarginatus,,,,,,single_source,wiki_lead (wiki via it_direct)
+sp_yellowtail_coris,Coris gaimard,Coris dalla coda gialla,Labro pagliaccio di Gaimard,,https://it.wikipedia.org/wiki/Coris_gaimard,,,,,,no_evidence,- (wiki via it_direct)
+sp_yellowtail_damselfish,Microspathodon chrysurus,Castagnola dalla coda gialla,Damigella coda gialla dei Caraibi,,,,,,,,no_evidence,-

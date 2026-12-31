@@ -57,7 +57,15 @@ class Certification extends Equatable {
   /// [credentials] is the full list, in the stable display order the UI uses.
   final List<CertificationCredential> additionalCredentials;
 
+  /// The card number of the primary credential ([agency]/[level]).
   final String? cardNumber;
+
+  /// The card numbers of [additionalCredentials], keyed by agency id (issue
+  /// #5734): one course can issue two brevets with their own numbers, such
+  /// as a VDST card and its CMAS brevet. A key for an agency the card no
+  /// longer lists is ignored on display. Read a number through
+  /// [cardNumberFor].
+  final Map<String, String> credentialCardNumbers;
   final DateTime? issueDate;
   final DateTime? expiryDate;
   final String? instructorName;
@@ -79,6 +87,10 @@ class Certification extends Equatable {
   /// card as it is. Anything that draws or edits a card reads it in full.
   final bool cardImagesLoaded;
   final String notes;
+
+  /// Set by the diver when the card no longer plays an active role (issue
+  /// #5601): it is kept as a record, never warns and never counts.
+  final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -91,6 +103,7 @@ class Certification extends Equatable {
     this.level,
     this.additionalCredentials = const [],
     this.cardNumber,
+    this.credentialCardNumbers = const {},
     this.issueDate,
     this.expiryDate,
     this.instructorName,
@@ -102,6 +115,7 @@ class Certification extends Equatable {
     this.photoBack,
     this.cardImagesLoaded = true,
     this.notes = '',
+    this.isArchived = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -115,6 +129,29 @@ class Certification extends Equatable {
     CertificationCredential(agency: agency, level: level),
     ...additionalCredentials,
   ];
+
+  /// The card number for the credential of [agencyId]: [cardNumber] for the
+  /// primary agency, otherwise the entry in [credentialCardNumbers]. Null
+  /// when the card holds no number for it, or does not list the agency.
+  String? cardNumberFor(String agencyId) {
+    if (agencyId == agency) return cardNumber;
+    if (!additionalCredentials.any((c) => c.agency == agencyId)) return null;
+    return credentialCardNumbers[agencyId];
+  }
+
+  /// The numbers of the extra credentials, as (agency id, number), in
+  /// credential order: one entry per agency the card lists beyond its
+  /// primary one that has a number. Numbers for agencies the card no longer
+  /// lists are left out.
+  List<({String agency, String number})> get additionalCardNumbers {
+    final seen = <String>{agency};
+    return [
+      for (final c in additionalCredentials)
+        if (seen.add(c.agency) &&
+            (credentialCardNumbers[c.agency]?.trim().isNotEmpty ?? false))
+          (agency: c.agency, number: credentialCardNumbers[c.agency]!.trim()),
+    ];
+  }
 
   /// Whether the card grants more than one agency's credential.
   bool get hasMultipleCredentials => additionalCredentials.isNotEmpty;
@@ -162,6 +199,7 @@ class Certification extends Equatable {
     String? level,
     List<CertificationCredential>? additionalCredentials,
     String? cardNumber,
+    Map<String, String>? credentialCardNumbers,
     DateTime? issueDate,
     DateTime? expiryDate,
     String? instructorName,
@@ -173,6 +211,7 @@ class Certification extends Equatable {
     Uint8List? photoBack,
     bool? cardImagesLoaded,
     String? notes,
+    bool? isArchived,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -186,6 +225,8 @@ class Certification extends Equatable {
       additionalCredentials:
           additionalCredentials ?? this.additionalCredentials,
       cardNumber: cardNumber ?? this.cardNumber,
+      credentialCardNumbers:
+          credentialCardNumbers ?? this.credentialCardNumbers,
       issueDate: issueDate ?? this.issueDate,
       expiryDate: expiryDate ?? this.expiryDate,
       instructorName: instructorName ?? this.instructorName,
@@ -197,6 +238,7 @@ class Certification extends Equatable {
       photoBack: photoBack ?? this.photoBack,
       cardImagesLoaded: cardImagesLoaded ?? this.cardImagesLoaded,
       notes: notes ?? this.notes,
+      isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -213,6 +255,7 @@ class Certification extends Equatable {
       level: level,
       additionalCredentials: additionalCredentials,
       cardNumber: cardNumber,
+      credentialCardNumbers: credentialCardNumbers,
       issueDate: issueDate,
       expiryDate: expiryDate,
       instructorName: instructorName,
@@ -224,6 +267,7 @@ class Certification extends Equatable {
       photoBack: clearBack ? null : photoBack,
       cardImagesLoaded: cardImagesLoaded,
       notes: notes,
+      isArchived: isArchived,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -251,6 +295,7 @@ class Certification extends Equatable {
     level,
     additionalCredentials,
     cardNumber,
+    credentialCardNumbers,
     issueDate,
     expiryDate,
     instructorName,
@@ -262,6 +307,7 @@ class Certification extends Equatable {
     photoBack,
     cardImagesLoaded,
     notes,
+    isArchived,
     createdAt,
     updatedAt,
   ];

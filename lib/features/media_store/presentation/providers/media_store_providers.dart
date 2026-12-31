@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_display_name.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -29,6 +29,8 @@ import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/resolvers/media_bytes_memory.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/connector_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_cache_purge.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -51,6 +53,7 @@ import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -83,6 +86,12 @@ class MediaStoreRuntime {
 /// resolver, for the life of the page.
 final mediaBytesMemoryProvider = Provider<MediaBytesMemory>(
   (ref) => MediaBytesMemory(),
+);
+
+/// What the transfer gate asks about the connection; a provider so tests
+/// swap in a fake.
+final networkStatusServiceProvider = Provider<NetworkStatusService>(
+  (ref) => NetworkStatusService(),
 );
 
 final mediaStoreCredentialsStoreProvider = Provider<MediaStoreCredentialsStore>(
@@ -154,7 +163,8 @@ MediaCacheStore mediaCacheStoreAt(
 );
 
 /// Empties the thumbnail disk cache, and the decoded images in memory with
-/// it: the "Empty cache" button in Photos & Media settings.
+/// it: the "Empty cache" button in Photos & Media settings. Says what the
+/// clear freed and whether every file went ([MediaCacheStore.clear]).
 ///
 /// Memory too because a diver who empties the cache to be rid of a wrong
 /// thumbnail would otherwise go on seeing it until it happened to leave
@@ -163,11 +173,14 @@ MediaCacheStore mediaCacheStoreAt(
 // coverage:ignore-start
 // Reaches the process-wide cache database and image cache; each half is
 // tested where it lives (MediaCacheStore.clear, the settings notifier).
-Future<void> emptyThumbnailCache(SharedPreferences? prefs) async {
-  await (await openMediaCacheStore(prefs)).clear(MediaCacheKind.thumb);
+Future<PoolClearResult> emptyThumbnailCache(SharedPreferences? prefs) async {
+  final result = await (await openMediaCacheStore(
+    prefs,
+  )).clear(MediaCacheKind.thumb);
   PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();
+  return result;
 }
 // coverage:ignore-end
 
@@ -228,6 +241,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       await purgeMediaCaches(
         items,
         thumbnails: ref.read(localThumbnailCacheProvider),
+        galleryThumbnails: ref.read(galleryDiskThumbnailsProvider),
         memo: ref.read(mediaTileImageMemoProvider),
         store: undoable
             ? null
@@ -239,7 +253,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       // delete can still be undone (issue #4668). An analysis of one of
       // them finishes first, so it cannot write after the purge.
       final ids = [for (final item in items) item.id];
-      if (!undoable && marineLifeIdEnabled) {
+      if (!undoable && marineLifeLabelsShown) {
         await ref.read(mediaIdentificationServiceProvider).settle(ids);
       }
       await ref
@@ -545,6 +559,7 @@ final FutureProvider<MediaStoreResolver?> mediaStoreProbeResolverProvider =
           : MediaStoreResolver(
               store: store,
               cache: await openMediaCacheStore(mediaCachePrefsOrNull(ref)),
+              kept: keptCopyStoreIfAny(ref),
             );
       ref.onDispose(resolver.dispose);
       return resolver;
@@ -602,7 +617,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       }
 
       final cache = await openMediaCacheStore(mediaCachePrefsOrNull(ref));
-      final resolver = MediaStoreResolver(store: store, cache: cache);
+      final resolver = MediaStoreResolver(
+        store: store,
+        cache: cache,
+        kept: keptCopyStoreIfAny(ref),
+      );
       // Same reason as worker.dispose below: a superseded runtime must not
       // leave its resolver's budget timers armed behind the one that
       // replaced it.
@@ -633,11 +652,15 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
 
       final mediaRepository = ref.watch(mediaRepositoryProvider);
       final policies = ref.watch(mediaStorePoliciesProvider);
-      final network = NetworkStatusService();
+      final network = ref.watch(networkStatusServiceProvider);
       final stores = ref.watch(mediaStoresRepositoryProvider);
+      // Before the registry, whose connector resolver is built from them:
+      // the launch resume can be the first to ask for either.
+      final accountsLoaded = await connectorAccountsLoaded(ref);
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
+      final connectedAccounts = ref.watch(connectedAccountsRepositoryProvider);
       final pipeline = MediaUploadPipeline(
         mediaRepository: mediaRepository,
         queue: MediaTransferQueueRepository(),
@@ -648,6 +671,10 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         videoTranscoder: PlatformVideoTranscoder(),
         storeId: attachedId,
         takesOver: takesOver,
+        lightroomAccountIds: () async => {
+          for (final account in await connectedAccounts.getAll())
+            if (account.kind == AccountKind.adobeLightroom) account.id,
+        },
       );
       final deleteProcessor = MediaDeleteProcessor(
         queue: MediaTransferQueueRepository(),
@@ -662,7 +689,12 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         store: store,
         attachedStoreId: attachedId,
       );
+      // One question for every connector row of a drain: it can take its whole
+      // limit, and the rows, other photos and deletes behind them included,
+      // are taken one at a time.
+      Future<bool>? accountsAsked;
       final worker = MediaStoreWorker(
+        onDrainStart: () => accountsAsked = null,
         queue: MediaTransferQueueRepository(),
         pipeline: pipeline,
         deleteProcessor: deleteProcessor,
@@ -679,8 +711,20 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
           // cellular media policies, gated only by being online
           // (orphan-prevention spec 5.6).
           if (entry.direction == 'delete') return WorkerGate.proceed;
-          if (kind == NetworkKind.cellular) {
+          if (!accountsLoaded || kind == NetworkKind.cellular) {
             final item = await mediaRepository.getMediaById(entry.mediaId);
+            // Whether this device can send it is not known yet, and the
+            // pipeline would take that for a no and finish the row. Asked
+            // again, since accounts that load later need not rebuild this
+            // runtime; one that is rebuilt disposes this worker, which
+            // hands the row over instead of deferring it.
+            if (!accountsLoaded &&
+                item?.sourceType == MediaSourceType.serviceConnector) {
+              final loadedNow = accountsAsked ??= connectorAccountsLoaded(ref);
+              if (await loadedNow && ref.mounted) ref.invalidateSelf();
+              return WorkerGate.deferEntry;
+            }
+            if (kind != NetworkKind.cellular) return WorkerGate.proceed;
             final isVideo = item?.mediaType == MediaType.video;
             final allowed = isVideo
                 ? await policies.videosOnCellular()
@@ -724,10 +768,16 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         if (kind != NetworkKind.offline) unawaited(worker.drain());
       });
       ref.onDispose(connectivitySub.cancel);
-      // Cancels only the retry wakeup, not an in-flight drain: a rebuild
-      // has never cancelled one, and a superseded worker's timer must not
-      // keep re-draining behind the runtime that replaced it.
-      ref.onDispose(worker.dispose);
+      // Lets the transfer in flight finish and stops there: the rows after
+      // it are for the runtime that replaces this one. With nothing
+      // listening (the launch resume only reads this provider) Riverpod
+      // builds none until someone asks, so the queue is resumed here.
+      final container = ref.container;
+      ref.onDispose(() {
+        worker.dispose();
+        // No provider may be read inside a life-cycle.
+        scheduleMicrotask(() => _resumeAfterDispose(container));
+      });
       unawaited(worker.drain());
 
       return MediaStoreRuntime(
@@ -738,6 +788,20 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         worker: worker,
       );
     });
+
+/// Resumes the queue a disposed runtime left behind. Does nothing once the
+/// device has detached or the queue is empty, and costs one local read when
+/// a listener has the runtime rebuilt already.
+void _resumeAfterDispose(ProviderContainer container) {
+  final Future<void> Function() resume;
+  try {
+    resume = container.read(mediaTransferResumeProvider);
+  } on StateError {
+    // The whole container is gone, and the queue waits for the next one.
+    return;
+  }
+  unawaited(resume());
+}
 
 /// Whether the worker's last preflight suspended the transfer queue (issue
 /// #1356). False without a runtime, and it follows the live worker from then
@@ -826,13 +890,25 @@ final mediaStoreReuploadProvider =
       };
     });
 
+/// Asks this platform's engine whether it can transcode video; a provider so
+/// tests swap in a fake.
+final videoTranscodeProbeProvider = Provider<Future<bool> Function()>(
+  (ref) => PlatformVideoTranscoder().isAvailable,
+);
+
 /// Whether this device can transcode video right now (spec section 12).
 /// Drives the Linux settings hint; false on platforms without an engine.
 ///
 /// autoDispose so it re-checks each time Settings is re-entered: a plain
 /// FutureProvider would cache a `false` (ffmpeg not yet installed) for the
 /// container's lifetime, leaving the "install ffmpeg" hint stale after the
-/// user installs ffmpeg and comes back.
-final videoTranscodeAvailableProvider = FutureProvider.autoDispose<bool>(
-  (ref) => PlatformVideoTranscoder().isAvailable(),
-);
+/// user installs ffmpeg and comes back. On Linux it also re-checks when the
+/// app comes back to the front, so an ffmpeg installed from a terminal counts
+/// on a page that stayed open.
+final videoTranscodeAvailableProvider = FutureProvider.autoDispose<bool>((ref) {
+  if (ref.watch(isLinuxPlatformProvider)) {
+    final backInFront = AppLifecycleListener(onResume: ref.invalidateSelf);
+    ref.onDispose(backInFront.dispose);
+  }
+  return ref.watch(videoTranscodeProbeProvider)();
+});

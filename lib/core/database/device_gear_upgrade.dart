@@ -7,7 +7,7 @@ import 'package:submersion/core/database/table_columns.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The ladder-only steps of the v316 upgrade (issue #3676), beside
-/// [ensureDeviceGearLinks], which also runs on every open and after sync.
+/// [ensureDeviceGearLinks], which also runs on a full pass and after sync.
 ///
 /// Ladder-only because each acts on history once: rerunning the name and
 /// notes pass would keep appending notes, and rerunning the serial pass would
@@ -162,16 +162,30 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
         '${r.read<String?>('diver_id') ?? ''}|$s',
   };
   // Newest dive first, so the role recorded is the latest one the computer
-  // reported for that transmitter.
+  // reported for that transmitter; a logged dive before a plan, which can be
+  // dated months ahead (issue #5166).
   final seen = await db
       .customSelect(
         'SELECT d.diver_id AS diver_id, dt.transmitter_serial AS serial, '
         'dt.tank_role AS role FROM dive_tanks dt '
         'JOIN dives d ON d.id = dt.dive_id '
         'WHERE dt.transmitter_serial IS NOT NULL '
-        'ORDER BY d.dive_date_time DESC, d.id',
+        'ORDER BY d.is_planned, d.dive_date_time DESC, d.id',
       )
       .get();
+  // Every row id a peer may have given each serial: one on a version before
+  // issue #3367 derived it from the serial as a tank stores it, zeros kept.
+  final peerRowIds = <String, Set<String>>{};
+  for (final r in seen) {
+    final stored = r.read<String?>('serial');
+    final serial = normalizeTransmitterSerial(stored);
+    if (serial == null) continue;
+    final diverId = r.read<String?>('diver_id');
+    peerRowIds.putIfAbsent('${diverId ?? ''}|$serial', () => {}).addAll([
+      autoTransmitterRowId(diverId, serial),
+      autoTransmitterRowId(diverId, stored!.trim()),
+    ]);
+  }
   var created = 0;
   final now = DateTime.now().millisecondsSinceEpoch;
   final hasLog = (await tableColumnNames(db, 'deletion_log')).isNotEmpty;
@@ -179,15 +193,24 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
     final serial = normalizeTransmitterSerial(r.read<String?>('serial'));
     if (serial == null) continue;
     final diverId = r.read<String?>('diver_id');
-    if (!known.add('${diverId ?? ''}|$serial')) continue;
+    final key = '${diverId ?? ''}|$serial';
+    if (!known.add(key)) continue;
     // A peer that upgraded first registered it and the diver deleted it
     // there: re-creating it here would publish it back to every device.
+    if (hasLog && await _anyTombstoned(db, 'transmitters', peerRowIds[key]!)) {
+      continue;
+    }
     final rowId = autoTransmitterRowId(diverId, serial);
-    if (hasLog && await _isTombstoned(db, 'transmitters', rowId)) continue;
 
     final name = 'Transmitter $serial';
+    final match = await matchTransmitterItem(
+      db,
+      serial: serial,
+      diverId: diverId,
+    );
+    if (match != null) await fillBlankItemSerial(db, match, serial);
     final itemId =
-        await matchTransmitterItem(db, serial: serial, diverId: diverId) ??
+        match ??
         await liveGearId(
           db,
           transmitterGearSeedId(diverId, serial),
@@ -223,15 +246,22 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
 }
 
 /// Puts every transmitter item on the gear of each dive whose tanks carry
-/// one of its rows' serials, as v175 did for computers.
+/// one of its rows' serials, as v175 did for computers. Of two rows with one
+/// serial (issue #3367), the one `Transmitter.byPreference` picks, by the
+/// columns this rung has: configurations and rentals came later.
 Future<void> linkTransmitterGearToDives(DatabaseConnectionUser db) async {
   final junction = await tableColumnNames(db, 'dive_equipment');
   final txCols = await tableColumnNames(db, 'transmitters');
   if (!junction.containsAll({'dive_id', 'equipment_id'}) ||
       !txCols.containsAll({
+        'id',
         'diver_id',
         'transmitter_serial',
         'transmitter_equipment_id',
+        'is_configured',
+        'equipment_id',
+        'volume_l',
+        'updated_at',
       }) ||
       !(await tableColumnNames(
         db,
@@ -245,7 +275,10 @@ Future<void> linkTransmitterGearToDives(DatabaseConnectionUser db) async {
       in await db
           .customSelect(
             'SELECT diver_id, transmitter_serial, transmitter_equipment_id '
-            'FROM transmitters WHERE transmitter_equipment_id IS NOT NULL',
+            'FROM transmitters WHERE transmitter_equipment_id IS NOT NULL '
+            // Ascending, so the last write below wins.
+            'ORDER BY is_configured, is_configured AND (equipment_id '
+            'IS NOT NULL OR COALESCE(volume_l, 0) > 0), updated_at, id',
           )
           .get()) {
     final serial = normalizeTransmitterSerial(
@@ -278,16 +311,19 @@ Future<void> linkTransmitterGearToDives(DatabaseConnectionUser db) async {
   }
 }
 
-Future<bool> _isTombstoned(
+Future<bool> _anyTombstoned(
   DatabaseConnectionUser db,
   String entityType,
-  String id,
+  Set<String> ids,
 ) async =>
     await db
         .customSelect(
-          'SELECT 1 FROM deletion_log WHERE entity_type = ? '
-          'AND record_id = ? LIMIT 1',
-          variables: [Variable<String>(entityType), Variable<String>(id)],
+          'SELECT 1 FROM deletion_log WHERE entity_type = ? AND record_id IN '
+          '(${List.filled(ids.length, '?').join(', ')}) LIMIT 1',
+          variables: [
+            Variable<String>(entityType),
+            for (final id in ids) Variable<String>(id),
+          ],
         )
         .getSingleOrNull() !=
     null;

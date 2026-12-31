@@ -5,6 +5,7 @@
 #include <gdk/gdkx.h>
 #endif
 
+#include <dlfcn.h>
 #include <gio/gio.h>
 #include <unistd.h>
 
@@ -14,6 +15,35 @@
 #include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
+
+#include <desktop_multi_window/desktop_multi_window_plugin.h>
+#include <screen_retriever_linux/screen_retriever_linux_plugin.h>
+#include <window_manager/window_manager_plugin.h>
+
+// Flutter GPU for the 3D lake map (flutter_scene). Impeller is already the
+// Linux default; this only exposes the GPU API to Dart. The project setting
+// arrived in Flutter 3.47.3, so it is looked up at run time: the runner then
+// builds and runs with an older engine too, where the lake map says the device
+// cannot draw it.
+static void EnableFlutterGpu(FlDartProject* project) {
+  using SetEnableFlutterGpu = void (*)(FlDartProject*, gboolean);
+  auto set_enable = reinterpret_cast<SetEnableFlutterGpu>(
+      dlsym(RTLD_DEFAULT, "fl_dart_project_set_enable_flutter_gpu"));
+  if (set_enable != nullptr) set_enable(project, TRUE);
+}
+
+// Appends an engine switch to FLUTTER_ENGINE_SWITCHES, keeping any already
+// set. Only debug engines read these.
+static void AddEngineSwitch(const gchar* engine_switch) {
+  const gchar* count_text = g_getenv("FLUTTER_ENGINE_SWITCHES");
+  const gint64 count =
+      count_text == nullptr ? 0 : g_ascii_strtoll(count_text, nullptr, 10);
+  g_autofree gchar* name =
+      g_strdup_printf("FLUTTER_ENGINE_SWITCH_%" G_GINT64_FORMAT, count + 1);
+  g_autofree gchar* next = g_strdup_printf("%" G_GINT64_FORMAT, count + 1);
+  g_setenv(name, engine_switch, TRUE);
+  g_setenv("FLUTTER_ENGINE_SWITCHES", next, TRUE);
+}
 
 // Returns PNG bytes for a video poster using ffmpegthumbnailer, or empty on
 // failure / when the tool is not installed. No hard dependency: absence just
@@ -214,7 +244,12 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1280, 720);
 
+  // Flutter GPU for the 3D lake map (flutter_scene): see EnableFlutterGpu.
+  // A debug engine also takes it as an engine switch, as `flutter run
+  // --enable-flutter-gpu` passes it.
+  AddEngineSwitch("enable-flutter-gpu=true");
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  EnableFlutterGpu(project);
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
@@ -234,6 +269,22 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  // Pop-out windows (issue #5078) get only the plugins they use. Registering
+  // every plugin again would let some take process-wide hooks away from the
+  // main window.
+  desktop_multi_window_plugin_set_window_created_callback(
+      [](FlPluginRegistry* registry) {
+        g_autoptr(FlPluginRegistrar) window_manager_registrar =
+            fl_plugin_registry_get_registrar_for_plugin(registry,
+                                                        "WindowManagerPlugin");
+        window_manager_plugin_register_with_registrar(window_manager_registrar);
+        g_autoptr(FlPluginRegistrar) screen_retriever_registrar =
+            fl_plugin_registry_get_registrar_for_plugin(
+                registry, "ScreenRetrieverLinuxPlugin");
+        screen_retriever_linux_plugin_register_with_registrar(
+            screen_retriever_registrar);
+      });
 
   // Local media channel: OS-generated video poster thumbnails. Kept alive for
   // the app lifetime by tying it to the view's object lifetime.

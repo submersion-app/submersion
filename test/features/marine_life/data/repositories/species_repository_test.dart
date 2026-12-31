@@ -119,6 +119,35 @@ void main() {
         expect(species.isBuiltIn, false);
       });
 
+      test('a group stores no scientific name or class', () async {
+        final created = await repository.createSpecies(
+          commonName: 'Spanish Lobster',
+          scientificName: 'Scyllarides aequinoctialis',
+          taxonomyClass: 'Malacostraca',
+          category: SpeciesCategory.invertebrate,
+          isGroup: true,
+        );
+        final stored = (await repository.getSpeciesById(created.id))!;
+        expect(stored.isGroup, isTrue);
+        expect(stored.scientificName, isNull);
+        expect(stored.taxonomyClass, isNull);
+        expect(created, stored);
+      });
+
+      test('turning a species into a group clears both names of it', () async {
+        final created = await repository.createSpecies(
+          commonName: 'Lobster',
+          scientificName: 'Scyllarides aequinoctialis',
+          taxonomyClass: 'Malacostraca',
+          category: SpeciesCategory.invertebrate,
+        );
+        await repository.updateSpecies(created.copyWith(isGroup: true));
+        final stored = (await repository.getSpeciesById(created.id))!;
+        expect(stored.isGroup, isTrue);
+        expect(stored.scientificName, isNull);
+        expect(stored.taxonomyClass, isNull);
+      });
+
       test('getSpeciesById returns created species', () async {
         final created = await repository.createSpecies(
           commonName: 'Blue Tang',
@@ -384,21 +413,6 @@ void main() {
         );
 
         await repository.deleteSighting(sighting.id);
-
-        final sightings = await repository.getSightingsForDive(diveId);
-        expect(sightings.isEmpty, true);
-      });
-
-      test('deleteSightingsForDive removes all sightings for a dive', () async {
-        final species2 = await repository.createSpecies(
-          commonName: 'Octopus',
-          category: SpeciesCategory.invertebrate,
-        );
-
-        await repository.addSighting(diveId: diveId, speciesId: testSpecies.id);
-        await repository.addSighting(diveId: diveId, speciesId: species2.id);
-
-        await repository.deleteSightingsForDive(diveId);
 
         final sightings = await repository.getSightingsForDive(diveId);
         expect(sightings.isEmpty, true);

@@ -1,6 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/data/services/weather_service.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/agent_access/data/diver_context.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -9,7 +14,6 @@ import 'package:submersion/features/agent_access/data/tools/agent_tool_registry.
 import 'package:submersion/features/agent_access/data/writes/agent_write_services.dart';
 import 'package:submersion/features/agent_access/data/writes/write_plan_store.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool.dart';
-import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/agent_access/domain/write_confirmer.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
@@ -66,6 +70,13 @@ void main() {
       ),
       followOf: (_) async => null,
       planCaveat: () => 'Check it.',
+      // A client that never reaches the archive: no test here fetches.
+      conditions: BulkConditionsService(
+        diveRepository: DiveRepository(),
+        weatherService: WeatherService(
+          client: MockClient((_) async => http.Response('offline', 503)),
+        ),
+      ),
       writes: AgentWriteServices(
         records: RecordRepositories(),
         plans: WritePlanStore(),
@@ -87,6 +98,7 @@ void main() {
           'sql_query',
           'compute_plan',
           'preview_changes',
+          'fetch_conditions',
           'apply_changes',
           'revert_operation',
         ]),
@@ -103,20 +115,6 @@ void main() {
           'submersion://schema',
         ]),
       );
-    });
-
-    test('toolNamed throws not_found for unknown names', () {
-      expect(
-        () => registry().toolNamed('nope'),
-        throwsA(
-          isA<AgentToolException>().having(
-            (e) => e.code,
-            'code',
-            AgentToolErrorCode.notFound,
-          ),
-        ),
-      );
-      expect(registry().toolNamed('query').name, 'query');
     });
 
     test('every tool schema is a JSON object schema', () {

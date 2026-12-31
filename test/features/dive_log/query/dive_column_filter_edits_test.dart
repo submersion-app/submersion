@@ -96,6 +96,14 @@ void main() {
       expect(depth.siteId, 's1');
     });
 
+    test('the Altitude column reads and clears its Refine axis (#5783)', () {
+      const f = DiveFilterState(minAltitude: 800, maxAltitude: 2000);
+      expect(isDiveColumnFiltered(f, DiveField.altitude), isTrue);
+      expect(isDiveColumnFiltered(f, DiveField.maxDepth), isFalse);
+      final next = resetDiveColumnFilter(f, DiveField.altitude);
+      expect((next.minAltitude, next.maxAltitude), (null, null));
+    });
+
     test(
       'a suspended axis does not mark the column, Reset still clears it',
       () {

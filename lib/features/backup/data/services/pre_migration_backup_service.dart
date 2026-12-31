@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/live_database_copier.dart';
@@ -18,7 +19,7 @@ class PreMigrationBackupService {
   /// How many unpinned pre-migration copies survive a prune. Each one is a
   /// full database, so this stays small; see [_pruneExcess] for which of
   /// them are kept.
-  static const int _retainN = 3;
+  static const int retainCount = 3;
   final AsyncPathResolver _livePathProvider;
   final AsyncPathResolver _backupsDirProvider;
   final AsyncPathResolver? _fallbackBackupsDirProvider;
@@ -29,7 +30,10 @@ class PreMigrationBackupService {
   final String? Function()? _databaseKeyHexProvider;
   final DateTime Function() _clock;
   final String Function() _idGenerator;
-  final _log = LoggerService.forClass(PreMigrationBackupService);
+  final _log = LoggerService.forClass(
+    PreMigrationBackupService,
+    category: LogCategory.backup,
+  );
 
   PreMigrationBackupService({
     required AsyncPathResolver livePathProvider,
@@ -145,7 +149,7 @@ class PreMigrationBackupService {
     }
   }
 
-  /// Keeps [_retainN] pre-migration copies: the recovery floor, plus the
+  /// Keeps [retainCount] pre-migration copies: the recovery floor, plus the
   /// newest of the rest.
   ///
   /// Retention here is not "the last few backups". These copies exist for one
@@ -167,13 +171,13 @@ class PreMigrationBackupService {
             .where((r) => r.type == BackupType.preMigration && !r.pinned)
             .toList()
           ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    if (candidates.length <= _retainN) return;
+    if (candidates.length <= retainCount) return;
 
     final keep = <String>{};
     final floor = _recoveryFloor(candidates);
     if (floor != null) keep.add(floor.id);
     for (final record in candidates) {
-      if (keep.length >= _retainN) break;
+      if (keep.length >= retainCount) break;
       keep.add(record.id);
     }
 

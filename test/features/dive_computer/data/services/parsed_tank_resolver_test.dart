@@ -193,31 +193,31 @@ void main() {
       },
     );
 
-    test(
-      'uses the most-breathed gas when a transmitter spans a gas switch',
-      () {
-        // Tank 0 sampled mostly on gas 1 (32%), briefly on gas 0 (99%): the
-        // tank's gas is the dominant one.
-        final parsed = makeParsedDive(
-          gasMixes: [
-            pigeon.GasMix(index: 0, o2Percent: 99.0, hePercent: 0.0),
-            pigeon.GasMix(index: 1, o2Percent: 32.0, hePercent: 0.0),
-          ],
-          tanks: [pigeon.TankInfo(index: 0, gasMixIndex: unknownGasMixIndex)],
-          samples: [
-            sample(2, 0, 1),
-            sample(100, 0, 1),
-            sample(200, 0, 1),
-            sample(300, 0, 0),
-          ],
-        );
+    test('a transmitter spanning a gas switch with flat pressure takes the gas '
+        'it first reported on', () {
+      // Tank 0 reports on gas 1 (32%), then on gas 0 (99%) after a switch,
+      // and its pressure never falls: the first gas it reported on is its
+      // own (#5057; the pressure-drop rule lives in
+      // parsed_tank_resolver_pressure_drop_test.dart).
+      final parsed = makeParsedDive(
+        gasMixes: [
+          pigeon.GasMix(index: 0, o2Percent: 99.0, hePercent: 0.0),
+          pigeon.GasMix(index: 1, o2Percent: 32.0, hePercent: 0.0),
+        ],
+        tanks: [pigeon.TankInfo(index: 0, gasMixIndex: unknownGasMixIndex)],
+        samples: [
+          sample(2, 0, 1),
+          sample(100, 0, 1),
+          sample(200, 0, 1),
+          sample(300, 0, 0),
+        ],
+      );
 
-        final backGas = resolveParsedTanks(
-          parsed,
-        ).firstWhere((t) => t.index == 0);
-        expect(backGas.o2Percent, 32.0);
-      },
-    );
+      final backGas = resolveParsedTanks(
+        parsed,
+      ).firstWhere((t) => t.index == 0);
+      expect(backGas.o2Percent, 32.0);
+    });
 
     test('labels each transmitter with the gas breathed on its own tank', () {
       // Two transmitters (e.g. sidemount/twinset): tank 0 on gas 0 (32%),
@@ -254,24 +254,6 @@ void main() {
       expect(tanks.firstWhere((t) => t.index == 1).o2Percent, 50.0);
     });
 
-    test('breaks a sample-count tie toward the first-breathed gas', () {
-      // Equal samples on gas 1 then gas 0 for the same tank: the earliest gas
-      // (gas 1, breathed first) wins.
-      final parsed = makeParsedDive(
-        gasMixes: [
-          pigeon.GasMix(index: 0, o2Percent: 99.0, hePercent: 0.0),
-          pigeon.GasMix(index: 1, o2Percent: 32.0, hePercent: 0.0),
-        ],
-        tanks: [pigeon.TankInfo(index: 0, gasMixIndex: unknownGasMixIndex)],
-        samples: [sample(2, 0, 1), sample(100, 0, 0)],
-      );
-
-      final backGas = resolveParsedTanks(
-        parsed,
-      ).firstWhere((t) => t.index == 0);
-      expect(backGas.o2Percent, 32.0);
-    });
-
     test('honors a valid tank gasMixIndex when the computer sets it', () {
       final parsed = makeParsedDive(
         gasMixes: [
@@ -286,28 +268,6 @@ void main() {
       final tanks = resolveParsedTanks(parsed);
       final t0 = tanks.firstWhere((t) => t.index == 0);
       expect(t0.o2Percent, 50.0);
-    });
-
-    test('picks the most-breathed gas when a later gas overtakes the first', () {
-      // Tank 0 is breathed briefly on gas 0 (air) then mostly on gas 1 (32%).
-      // The dominant-gas tally must advance past the first-seen gas, so the tank
-      // is labeled 32%, not 21%.
-      final parsed = makeParsedDive(
-        gasMixes: [
-          pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0),
-          pigeon.GasMix(index: 1, o2Percent: 32.0, hePercent: 0.0),
-        ],
-        tanks: [pigeon.TankInfo(index: 0, gasMixIndex: unknownGasMixIndex)],
-        samples: [
-          sample(2, 0, 0),
-          sample(100, 0, 1),
-          sample(200, 0, 1),
-          sample(300, 0, 1),
-        ],
-      );
-
-      final t0 = resolveParsedTanks(parsed).firstWhere((t) => t.index == 0);
-      expect(t0.o2Percent, 32.0);
     });
 
     test(
@@ -574,77 +534,37 @@ void main() {
         expect(tanks.firstWhere((t) => t.o2Percent == 21.0).role, 'backGas');
       });
 
-      test(
-        'sensorless CCR: bailout gases with no reported usage are ranked '
-        'against each other (lowest O2 -> bailout, >=41% -> deco, rest -> stage)',
-        () {
-          final parsed = makeParsedDive(
-            diveMode: 'ccr',
-            gasMixes: [
-              pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-              pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
-              pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
-            ],
-          );
-          final tanks = resolveParsedTanks(parsed);
-          expect(tanks.firstWhere((t) => t.o2Percent == 18.0).role, 'bailout');
-          expect(tanks.firstWhere((t) => t.o2Percent == 50.0).role, 'deco');
-          expect(tanks.firstWhere((t) => t.o2Percent == 32.0).role, 'stage');
-        },
+      // The bailout rule needs a known diluent (issue #1801); a tagged 21/0
+      // diluent keeps it on without taking part in it.
+      pigeon.GasMix diluent(int index) => pigeon.GasMix(
+        index: index,
+        o2Percent: 21.0,
+        hePercent: 0.0,
+        usage: 2,
       );
 
-      test('sensorless CCR bailout tie: same lowest O2, higher helium wins '
-          'bailout; the loser falls through to deco/stage instead', () {
+      test('sensorless CCR: every gas with no reported usage is a bailout, '
+          'whatever its O2 (issue #5801)', () {
         final parsed = makeParsedDive(
           diveMode: 'ccr',
           gasMixes: [
             pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-            pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 50.0),
+            pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
             pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
+            pigeon.GasMix(index: 3, o2Percent: 18.0, hePercent: 50.0),
+            diluent(4),
           ],
         );
         final tanks = resolveParsedTanks(parsed);
-        expect(tanks.firstWhere((t) => t.hePercent == 45.0).role, 'stage');
-        expect(tanks.firstWhere((t) => t.hePercent == 50.0).role, 'bailout');
-        expect(tanks.firstWhere((t) => t.o2Percent == 32.0).role, 'stage');
-      });
-
-      test('sensorless CCR bailout tie: same lowest O2 and helium -> both '
-          'gases get the bailout role', () {
-        final parsed = makeParsedDive(
-          diveMode: 'ccr',
-          gasMixes: [
-            pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-            pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 45.0),
-          ],
+        expect(
+          tanks.where((t) => t.role != 'diluent').map((t) => t.role),
+          everyElement('bailout'),
         );
-        final tanks = resolveParsedTanks(parsed);
-        expect(tanks.every((t) => t.role == 'bailout'), isTrue);
-      });
-
-      test('sensorless CCR bailout tie: floating-point noise from the native '
-          'fraction * 100.0 conversion does not defeat the tie detection', () {
-        // Each platform converter computes o2/he percent independently from
-        // the native fraction, so two mixes the diver set to the same
-        // nominal percentage can differ by a few ULPs rather than being
-        // bit-identical.
-        final parsed = makeParsedDive(
-          diveMode: 'ccr',
-          gasMixes: [
-            pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-            pigeon.GasMix(
-              index: 1,
-              o2Percent: 18.0 + 4e-14,
-              hePercent: 45.0 - 4e-14,
-            ),
-          ],
-        );
-        final tanks = resolveParsedTanks(parsed);
-        expect(tanks.every((t) => t.role == 'bailout'), isTrue);
+        expect(tanks.where((t) => t.role == 'bailout'), hasLength(4));
       });
 
       test('sensorless SCR keeps the original single-threshold heuristic, '
-          'unaffected by the CCR bailout ranking', () {
+          'unaffected by the CCR bailout rule', () {
         final parsed = makeParsedDive(
           diveMode: 'scr',
           gasMixes: [

@@ -1,8 +1,10 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/surfacing_pressure.dart'
     show lastTimeBelowSurfaceThreshold;
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/profile/tank_pressure_mixing.dart';
 import 'package:submersion/core/utils/time_weighted_mean.dart';
+import 'package:submersion/features/data_quality/domain/detectors/crossed_pressure_series.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
@@ -25,14 +27,23 @@ class PressureAnomalyDetector extends QualityDetector {
   // reading" value) is a glitch too (#4335).
   // v7: an Avelo Hydrotank's pump-ins and purges are no rise, swap or
   // implausible consumption (#4657).
+  // v8: two cylinders whose series sit on each other are reported as that
+  // pair, in place of their start and end mismatches (#5500).
+  // v9: rises from a shut valve, after surfacing or from a stale first
+  // reading are no anomaly, and dropouts are info (#5609).
   @override
-  int get version => 7;
+  int get version => 9;
   @override
   QualityCategory get category => QualityCategory.pressure;
 
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
     final out = <QualityFinding>[];
+    // Held back until every cylinder is read: a crossed pair (#5500) is
+    // reported as that, and its start and end mismatches would only offer
+    // to copy the wrong cylinder's readings onto each record.
+    final cylinderEnds = <CylinderEnds>[];
+    final endpointFindings = <String, List<QualityFinding>>{};
     final surfacingTime = lastTimeBelowSurfaceThreshold(
       ctx.primarySamples.map((s) => (t: s.t, depth: s.depth)),
     );
@@ -45,7 +56,7 @@ class PressureAnomalyDetector extends QualityDetector {
       // falls as it is pushed out (#4657): that is its use, not a fault, so
       // the rise, swap and consumption checks leave it alone. The source,
       // glitch and endpoint checks still read it.
-      final waterDriven = tank.role.isUnmeasuredBreathingGas;
+      final waterDriven = tank.role == TankRole.hydrotank;
 
       // Two recordings interleaved into one series (#2440) are reported as
       // that and nothing else: every alternation would read as a rise, the
@@ -92,7 +103,9 @@ class PressureAnomalyDetector extends QualityDetector {
             ctx,
             discriminator: 'dropout:${tank.id}',
             computerId: tank.computerId,
-            severity: QualitySeverity.warning,
+            // The series recovers from every one, and every other check
+            // reads it without them: worth noting, not a warning (#5609).
+            severity: QualitySeverity.info,
             params: {
               'dropoutCount': glitches.episodeCount,
               'tankId': tank.id,
@@ -159,12 +172,20 @@ class PressureAnomalyDetector extends QualityDetector {
       }
 
       if (!hasSeries) continue;
+      cylinderEnds.add((
+        tankId: tank.id,
+        recordStart: sp,
+        recordEnd: ep,
+        seriesStart: startReferenceBar,
+        seriesEnd: endReferenceBar,
+      ));
+      final endpoints = endpointFindings[tank.id] = [];
 
       if (sp != null &&
           startReferenceBar != null &&
           (sp - startReferenceBar).abs() >
               QualityThresholds.pressureEndpointMismatchBar) {
-        out.add(
+        endpoints.add(
           make(
             ctx,
             discriminator: 'startmismatch:${tank.id}',
@@ -184,7 +205,7 @@ class PressureAnomalyDetector extends QualityDetector {
           endReferenceBar != null &&
           (ep - endReferenceBar).abs() >
               QualityThresholds.pressureEndpointMismatchBar) {
-        out.add(
+        endpoints.add(
           make(
             ctx,
             discriminator: 'endmismatch:${tank.id}',
@@ -204,6 +225,7 @@ class PressureAnomalyDetector extends QualityDetector {
       // Mid-dive rising runs away from any gas switch.
       var rise = 0.0;
       int? riseStart;
+      var riseFromBar = 0.0;
       // The steepest single step of the run, so a sudden jump is not
       // averaged away by a slow creep before or after it.
       var steepestBar = 0.0;
@@ -212,6 +234,13 @@ class PressureAnomalyDetector extends QualityDetector {
         final start = riseStart;
         if (start != null &&
             !waterDriven &&
+            !_isBenignRise(
+              start: start,
+              endT: endT,
+              fromBar: riseFromBar,
+              series: series,
+              surfacingTime: surfacingTime,
+            ) &&
             _isAnomalousRise(
               rise,
               endT - start,
@@ -244,7 +273,10 @@ class PressureAnomalyDetector extends QualityDetector {
       for (var i = 1; i < series.length; i++) {
         final d = series[i].bar - series[i - 1].bar;
         if (d > 0) {
-          riseStart ??= series[i - 1].t;
+          if (riseStart == null) {
+            riseStart = series[i - 1].t;
+            riseFromBar = series[i - 1].bar;
+          }
           rise += d;
           if (d > steepestBar) {
             steepestBar = d;
@@ -291,6 +323,34 @@ class PressureAnomalyDetector extends QualityDetector {
           }
         }
       }
+    }
+
+    final crossed = crossedPressureSeriesPairs(cylinderEnds);
+    final crossedIds = {
+      for (final (a, b) in crossed) ...[a, b],
+    };
+    for (final MapEntry(key: tankId, value: findings)
+        in endpointFindings.entries) {
+      if (!crossedIds.contains(tankId)) out.addAll(findings);
+    }
+    for (final (a, b) in crossed) {
+      final positionA = ctx.tanks.indexWhere((t) => t.id == a);
+      final tankA = ctx.tanks[positionA];
+      out.add(
+        make(
+          ctx,
+          discriminator: 'crossed:$a:$b',
+          computerId: tankA.computerId,
+          severity: QualitySeverity.warning,
+          params: {
+            'tankId': a,
+            'crossedTankIdB': b,
+            'tankPositionA': positionA,
+            'tankPositionB': ctx.tanks.indexWhere((t) => t.id == b),
+            'tankOrder': tankA.order,
+          },
+        ),
+      );
     }
     return out;
   }
@@ -383,6 +443,30 @@ class PressureAnomalyDetector extends QualityDetector {
     if (_fasterThanRiseGate(riseBar, durationSeconds)) return true;
     return steepestBar > QualityThresholds.pressureRiseBar &&
         _fasterThanRiseGate(steepestBar, steepestSeconds);
+  }
+
+  /// Whether a rising run from [start] to [endT] is something other than a
+  /// fault of the series (issue #5609):
+  ///
+  /// - it rises from a reading no cylinder in use holds
+  ///   ([QualityThresholds.pressureClosedValveBar]): a valve opened after it
+  ///   was shut, or a cylinder bled after the dive and read again;
+  /// - it starts once the diver has surfaced, where the readings describe
+  ///   handling at the surface, not breathing;
+  /// - it runs from the series' first reading and settles within
+  ///   [QualityThresholds.pressureStaleFirstReadingSeconds]: a transmitter's
+  ///   first value is often stale.
+  bool _isBenignRise({
+    required int start,
+    required int endT,
+    required double fromBar,
+    required List<QualityPressureSample> series,
+    required int? surfacingTime,
+  }) {
+    if (fromBar < QualityThresholds.pressureClosedValveBar) return true;
+    if (surfacingTime != null && start >= surfacingTime) return true;
+    return start == series.first.t &&
+        endT - start <= QualityThresholds.pressureStaleFirstReadingSeconds;
   }
 
   bool _fasterThanRiseGate(double bar, int seconds) {

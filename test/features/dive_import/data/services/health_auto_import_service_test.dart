@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/features/dive_import/data/services/apple_watch_computer.dart';
 import 'package:submersion/features/dive_import/data/services/health_auto_import_service.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
@@ -137,6 +138,28 @@ void main() {
     expect(dive.maxDepth, 18);
     expect(dive.diveNumber, 1);
     expect(await dives.getComputerIdForDive(id), isNotNull);
+  });
+
+  test('a new watch dive gets its data source in the same run', () async {
+    health.workouts = [
+      ImportedDive(
+        sourceId: 'w1',
+        source: ImportSource.appleWatch,
+        startTime: ten,
+        endTime: ten.add(const Duration(minutes: 45)),
+        maxDepth: 18,
+        profile: const [
+          ImportedProfileSample(timeSeconds: 0, depth: 0),
+          ImportedProfileSample(timeSeconds: 60, depth: 18),
+        ],
+      ),
+    ];
+
+    final result = await service().run(now: now);
+
+    final sources = await db.select(db.diveDataSources).get();
+    expect(sources.map((s) => s.diveId), result.newDiveIds);
+    expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
   });
 
   test('a workout already imported is not imported again', () async {

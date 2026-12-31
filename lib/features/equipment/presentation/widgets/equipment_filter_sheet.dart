@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -17,6 +18,9 @@ import 'package:submersion/features/query/presentation/widgets/query_sheet_secti
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_filter_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_due_within_picker.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -56,6 +60,7 @@ String _severityKey(ServiceDueFilter severity) => switch (severity) {
   ServiceDueFilter.any => 'serviceDue',
   ServiceDueFilter.overdue => 'serviceOverdue',
   ServiceDueFilter.dueSoon => 'serviceDueSoon',
+  ServiceDueFilter.withinDays => 'serviceDueWithin',
 };
 
 class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
@@ -63,6 +68,11 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
   EquipmentStatus? _status;
   bool _allStatuses = false;
   ServiceDueFilter? _serviceDue;
+
+  /// The "Due within" window (#1713): the last valid one, kept while another
+  /// choice is lit so re-picking the chip restores it. Written only with
+  /// [ServiceDueFilter.withinDays].
+  int _withinDays = kDefaultServiceDueWithinDays;
   EquipmentType? _type;
   List<EquipmentAttrCondition> _attrConditions = const [];
   Set<String> _tagIds = const {};
@@ -80,6 +90,7 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
     _status = filter.status;
     _allStatuses = filter.allStatuses;
     _serviceDue = filter.serviceDue;
+    _withinDays = filter.serviceDueWithinDays ?? kDefaultServiceDueWithinDays;
     _type = filter.type;
     _attrConditions = filter.attrConditions;
     _tagIds = filter.tagIds;
@@ -305,6 +316,15 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
               ),
           ],
         ),
+        // The window of the "Due within" choice (#1713), only while it is
+        // the choice.
+        if (_serviceDue == ServiceDueFilter.withinDays) ...[
+          const SizedBox(height: Spacing.s16),
+          ServiceDueWithinPicker(
+            days: _withinDays,
+            onChanged: (days) => setState(() => _withinDays = days),
+          ),
+        ],
       ],
     );
   }
@@ -366,7 +386,8 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
     final tags = (ref.watch(tagsProvider).value ?? const <Tag>[])
         .where((t) => t.appliesTo(TagScope.equipment) || _tagIds.contains(t.id))
         .toList();
-    if (tags.isEmpty) return const SizedBox.shrink();
+    // A held tag that has since gone still needs the row, so All can clear it.
+    if (tags.isEmpty && _tagIds.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.only(top: 24),
@@ -382,6 +403,11 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('equipment_filter_tag_all'),
+                selected: _tagIds.isEmpty,
+                onClear: () => setState(() => _tagIds = {}),
+              ),
               for (final tag in tags)
                 FilterChip(
                   key: ValueKey('equipment_filter_tag_${tag.id}'),
@@ -436,6 +462,9 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
     status: _status,
     allStatuses: _allStatuses,
     serviceDue: _serviceDue,
+    serviceDueWithinDays: _serviceDue == ServiceDueFilter.withinDays
+        ? _withinDays
+        : null,
     type: _type,
     attrConditions: _attrConditions,
     tagIds: _tagIds,

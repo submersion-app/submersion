@@ -1,6 +1,8 @@
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 
 /// Static inputs for the current CNS/OTU readout, captured from the diver's
 /// most recent dive and the OTU totals around it.
@@ -27,15 +29,15 @@ class CnsOtuSnapshot {
   /// unknown, and the readout warns instead of implying "no load".
   final O2Exposure? exposure;
 
-  /// OTU accrued on the calendar day of [computedAt], across every dive that
-  /// reached into it (a dive crossing midnight counts only its part).
-  final double dailyOtu;
+  /// OTU over the run of consecutive diving days the last dive belongs to,
+  /// or null when a whole day without a dive has passed since (#5215).
+  final OtuRun? otuRun;
 
-  /// Rolling 7-day OTU total ending on the calendar day of [computedAt]
-  /// (REPEX guideline).
-  final double weeklyOtu;
+  /// The run's last day with a dive, wall-clock-as-UTC midnight; the run
+  /// itself is counted up to [computedAt]'s day. Null with no run.
+  final DateTime? otuRunLastDay;
 
-  /// When [dailyOtu] and [weeklyOtu] were computed, wall-clock-as-UTC.
+  /// When the run was computed, wall-clock-as-UTC.
   final DateTime computedAt;
 
   /// The last dive's end-of-dive tissue compartments, for projecting live
@@ -57,15 +59,20 @@ class CnsOtuSnapshot {
   /// residual loading. Assumes the diver is still at that surface.
   final DiveEnvironment surfaceEnvironment;
 
+  /// The ESOT status at the end of the last dive (#5254), projected to now by
+  /// `CnsOtuLiveService.currentEsot`. Null when it could not be read.
+  final EsotStatus? esot;
+
   const CnsOtuSnapshot({
     required this.lastDiveId,
     required this.lastDiveEnd,
     required this.exposure,
-    required this.dailyOtu,
-    required this.weeklyOtu,
+    required this.otuRun,
+    required this.otuRunLastDay,
     required this.computedAt,
     this.endOfDiveCompartments,
     this.surfaceEnvironment = DiveEnvironment.standard,
+    this.esot,
   });
 
   /// Whether the last dive's own CNS% and OTU are known.
@@ -73,28 +80,33 @@ class CnsOtuSnapshot {
 
   double? get cnsAtDiveEnd => exposure?.cnsEnd;
 
-  /// [clearExposure] sets [exposure] to null, which a null argument cannot.
+  /// [clearExposure], [clearOtuRun] and [clearEsot] set [exposure], the run
+  /// and [esot] to null, which a null argument cannot.
   CnsOtuSnapshot copyWith({
     String? lastDiveId,
     DateTime? lastDiveEnd,
     O2Exposure? exposure,
     bool clearExposure = false,
-    double? dailyOtu,
-    double? weeklyOtu,
+    OtuRun? otuRun,
+    DateTime? otuRunLastDay,
+    bool clearOtuRun = false,
     DateTime? computedAt,
     List<TissueCompartment>? endOfDiveCompartments,
     DiveEnvironment? surfaceEnvironment,
+    EsotStatus? esot,
+    bool clearEsot = false,
   }) {
     return CnsOtuSnapshot(
       lastDiveId: lastDiveId ?? this.lastDiveId,
       lastDiveEnd: lastDiveEnd ?? this.lastDiveEnd,
       exposure: clearExposure ? null : exposure ?? this.exposure,
-      dailyOtu: dailyOtu ?? this.dailyOtu,
-      weeklyOtu: weeklyOtu ?? this.weeklyOtu,
+      otuRun: clearOtuRun ? null : otuRun ?? this.otuRun,
+      otuRunLastDay: clearOtuRun ? null : otuRunLastDay ?? this.otuRunLastDay,
       computedAt: computedAt ?? this.computedAt,
       endOfDiveCompartments:
           endOfDiveCompartments ?? this.endOfDiveCompartments,
       surfaceEnvironment: surfaceEnvironment ?? this.surfaceEnvironment,
+      esot: clearEsot ? null : esot ?? this.esot,
     );
   }
 }

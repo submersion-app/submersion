@@ -55,6 +55,21 @@ void main() {
     expect(result.segments.first.gasMix, back.gasMix);
   });
 
+  test('strips a hose row and moves its segments (#5753)', () {
+    // A surface supply hose has no volume for the engine to plan on.
+    const hose = DiveTank(
+      id: 'hose',
+      gasMix: GasMix(o2: 21),
+      role: TankRole.surfaceSupply,
+    );
+    final result = withoutSuitInflationCylinders(
+      plan(const [hose, back], [segment('s1', 'hose'), segment('s2', 'back')]),
+    );
+
+    expect(result.tanks, const [back]);
+    expect(result.segments.map((s) => s.tankId), ['back', 'back']);
+  });
+
   test('a plan with only a bottle gets a new plan\'s cylinder instead', () {
     const smallSuit = DiveTank(
       id: 'suit',

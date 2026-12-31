@@ -46,6 +46,13 @@ class _LimitRecordingRepository extends InsightsRepository {
   }) => _record('regions', limit);
 
   @override
+  Future<List<RankingItem>> getBodiesOfWater({
+    String? diverId,
+    int? limit = 10,
+    DiveFilterState filter = const DiveFilterState(),
+  }) => _record('waters', limit);
+
+  @override
   Future<List<RankingItem>> getDivesPerTrip({
     String? diverId,
     int? limit = 10,
@@ -87,6 +94,7 @@ void main() {
     await container.read(topDiveCentersProvider.future);
     await container.read(countriesVisitedProvider.future);
     await container.read(regionsExploredProvider.future);
+    await container.read(bodiesOfWaterProvider.future);
     await container.read(divesPerTripProvider.future);
     await container.read(mostCommonSightingsProvider.future);
     await container.read(bestSitesForMarineLifeProvider.future);
@@ -96,6 +104,7 @@ void main() {
       'centers': null,
       'countries': null,
       'regions': null,
+      'waters': null,
       'trips': null,
       'sightings': null,
       'sites': null,

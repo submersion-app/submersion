@@ -34,7 +34,12 @@ final diveListScopedRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
   final currentDiverId = ref.watch(currentDiverIdProvider);
   final filter = ref.watch(diveFilterProvider);
-  await _refreshOnFilterTables(ref, repository, filter);
+  await _refreshOnFilterTables(
+    ref,
+    repository,
+    filter,
+    queryTables: DiveRepository.recordsTickTables,
+  );
   return repository.getRecords(diverId: currentDiverId, filter: filter);
 });
 
@@ -42,18 +47,15 @@ final diveListScopedRecordsProvider = FutureProvider<DiveRecords>((ref) async {
 /// `dive_sites` name join) plus every table [filter] joins (#2365), so a site
 /// rename, or an attribute-only or junction-only write (a buddy link under a
 /// buddy filter, a gear attribute under an attribute condition), refreshes
-/// the summary once, never twice, and never leaves it stale.
+/// the summary once, never twice, and never leaves it stale. [queryTables]
+/// are the tables the query itself reads.
 Future<void> _refreshOnFilterTables(
   Ref ref,
   DiveRepository repository,
-  DiveFilterState filter,
-) async {
+  DiveFilterState filter, {
+  Set<String> queryTables = DiveRepository.statisticsTickTables,
+}) async {
   final touched = diveFilterTablesTouched(filter);
   await awaitQueryCachesIfRead(ref, touched);
-  ref.invalidateSelfWhen(
-    repository.watchTables({
-      ...DiveRepository.statisticsTickTables,
-      ...touched,
-    }),
-  );
+  ref.invalidateSelfWhen(repository.watchTables({...queryTables, ...touched}));
 }

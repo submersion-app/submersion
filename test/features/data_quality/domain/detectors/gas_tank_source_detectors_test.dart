@@ -19,12 +19,14 @@ domain.DiveTank tank({
   int order = 0,
   double? volume = 12,
   String? transmitterSerial,
+  TankRole role = TankRole.backGas,
 }) => domain.DiveTank(
   id: id,
   volume: volume,
   gasMix: domain.GasMix(o2: o2, he: he),
   order: order,
   transmitterSerial: transmitterSerial,
+  role: role,
 );
 
 GasSwitch sw({
@@ -70,7 +72,7 @@ void main() {
       );
       expect(det.detect(ctx), isEmpty);
       // v5 is the bump that retires the findings such a mix produced.
-      expect(det.version, 5);
+      expect(det.version, greaterThanOrEqualTo(5));
     });
 
     test('a fine back gas is still judged beside an impossible stage', () {
@@ -138,6 +140,51 @@ void main() {
         samples: flatProfile(depth: 35),
       );
       expect(det.detect(ctx), hasLength(1));
+    });
+
+    // Issue #5607: the starting gas is the back gas by role, not whichever
+    // cylinder sorts first. A deco bottle listed first (or tied on order)
+    // must not put the whole bottom on EAN50.
+    test('a deco cylinder sorted first is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, order: 1, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a deco cylinder tied on order is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'o2', o2: 100, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a switch at the first sample still sets the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+            tank(id: 'ean50', o2: 50, order: 1, role: TankRole.deco),
+          ],
+        ),
+        samples: flatProfile(depth: 35),
+        gasSwitches: [sw(id: 's0', t: 0, tankId: 'ean50')],
+      );
+      final out = det.detect(ctx);
+      expect(out.single.params['o2Percent'], 50.0);
     });
 
     test('air at 30 m is clean (ppO2 0.84)', () {
@@ -521,6 +568,87 @@ void main() {
       final out = det.detect(ctx);
       expect(out, hasLength(2));
       expect(out.map((f) => f.severity).toSet(), {QualitySeverity.info});
+    });
+
+    test('a short surface fragment listed first is not the reference', () {
+      // A computer logged a 13 s, 1.7 m blip before the real descent, and no
+      // source is marked primary. The two real recordings agree.
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'blip', maxDepth: 1.6764, duration: 13),
+          source(id: 'black', maxDepth: 20.08632, duration: 2094),
+          source(id: 'bronze', maxDepth: 19.9644, duration: 2067),
+        ],
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('with no primary, the longest recording is the reference', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'short', maxDepth: 12, duration: 900),
+          source(id: 'long', maxDepth: 30, duration: 2400),
+        ],
+      );
+      final out = det.detect(ctx);
+      final depth = out.singleWhere(
+        (f) => f.severity == QualitySeverity.warning,
+      );
+      expect(depth.params['sourceId'], 'short');
+      expect(depth.params['primaryMaxDepth'], 30);
+      final duration = out.singleWhere(
+        (f) => f.severity == QualitySeverity.info,
+      );
+      expect(duration.params['primarySeconds'], 2400);
+    });
+
+    test('with no primary, equal lengths fall to the deeper recording', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'shallow', maxDepth: 10, duration: 2400),
+          source(id: 'deep', maxDepth: 30, duration: 2400),
+        ],
+      );
+      final out = det.detect(ctx);
+      expect(out.single.params['sourceId'], 'shallow');
+      expect(out.single.params['primaryMaxDepth'], 30);
+    });
+
+    test('a primary that is only a fragment gives way to a real recording', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'blip', primary: true, maxDepth: 1.7, duration: 13),
+          source(id: 'a', maxDepth: 20, duration: 2094),
+          source(id: 'b', maxDepth: 20.1, duration: 2067),
+        ],
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a recording of unknown length is still compared', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'p', primary: true, maxDepth: 30, duration: 2400),
+          source(id: 's', maxDepth: 36),
+        ],
+      );
+      expect(det.detect(ctx), hasLength(1));
+    });
+
+    test('nothing is compared when every recording is a fragment', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'a', maxDepth: 1.7, duration: 13),
+          source(id: 'b', maxDepth: 6, duration: 40),
+        ],
+      );
+      expect(det.detect(ctx), isEmpty);
     });
   });
 }

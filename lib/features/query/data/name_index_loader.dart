@@ -32,6 +32,8 @@ class NameIndexLoader {
     QuerySubject.computers,
     QuerySubject.courses,
     QuerySubject.buddies,
+    // A buddy's groups (#5814), named by `buddies.groups`.
+    QuerySubject.buddyGroups,
     QuerySubject.tags,
     QuerySubject.diveTypes,
     // The diver's own roles (#4409), named by `dives.myRole`.
@@ -45,11 +47,12 @@ class NameIndexLoader {
     QuerySubject.certifications,
   ];
 
-  /// The columns read beside the name, for alternates, places and the
-  /// built-in flag that decides a translated name.
+  /// The columns read beside the name, for alternates, places, the built-in
+  /// flag that decides a translated name, and whether a species entry is a
+  /// group of animals (issue #5692).
   static const _extra = {
     QuerySubject.sites: ['country', 'region', 'island', 'city'],
-    QuerySubject.species: ['scientific_name', 'is_built_in'],
+    QuerySubject.species: ['scientific_name', 'is_built_in', 'is_group'],
     QuerySubject.equipment: ['brand', 'model'],
     QuerySubject.diveTypes: ['is_built_in'],
     QuerySubject.diveRoles: ['is_built_in'],
@@ -308,16 +311,15 @@ class NameIndexLoader {
   /// still keeps its alternates, so an item saved without a name is found by
   /// its brand and model.
   ///
-  /// Ranks, for sentences: a row's own name is 0, except a species'. Built-in
-  /// species rank ahead of custom ones, as Explore ranked them: a built-in's
-  /// localized name is its rank-0 label (an alternate, the stored name then
-  /// ranking 1), and where the two agree (English) the stored name itself is
-  /// rank 0.
+  /// Ranks, for sentences: a row's own name is 0, except a custom species'.
+  /// Built-in species rank ahead of custom ones, as Explore ranked them.
   ///
-  /// A built-in dive or site type is the other way round (#4338): its
-  /// translated name is the primary, so pickers, rule summaries and printed
-  /// queries read it in the diver's language, and the stored English name is
-  /// a rank-1 alternate that typed English still resolves through.
+  /// A built-in dive or site type (#4338) and an unedited built-in species
+  /// (#656) are named in the diver's language: the translation is the rank-0
+  /// primary, so pickers, rule summaries and printed queries read it, and the
+  /// stored English name is a rank-1 alternate that typed English still
+  /// resolves through. Where the two agree (English) the stored name is the
+  /// rank-0 primary.
   static Iterable<NameEntry> _rowEntries(
     QuerySubject subject,
     QueryRow row,
@@ -347,6 +349,7 @@ class NameIndexLoader {
     }
     final species = subject == QuerySubject.species;
     final builtIn = species && (row.read<int?>('is_built_in') ?? 0) == 1;
+    final isGroup = species && (row.read<int?>('is_group') ?? 0) == 1;
     // A renamed built-in resolves to its own label (#3669), so the catalog
     // name is not offered and the diver's name keeps rank 0.
     final localized = !builtIn
@@ -355,6 +358,16 @@ class NameIndexLoader {
         ? builtInSpeciesName(l10n, id)
         : localizedSpeciesName(l10n, id, label);
     final distinctLocalized = localized != null && localized != label;
+    if (distinctLocalized) {
+      yield NameEntry(
+        subject: subject,
+        label: localized,
+        ids: [id],
+        target: NameTarget.speciesId,
+        primary: true,
+        isGroup: isGroup,
+      );
+    }
     if (label.isNotEmpty) {
       yield NameEntry(
         subject: subject,
@@ -362,19 +375,12 @@ class NameIndexLoader {
         ids: [id],
         target: rowTargetFor(subject),
         rank: !species || (builtIn && !distinctLocalized) ? 0 : 1,
-        primary: true,
+        primary: !distinctLocalized,
+        isGroup: isGroup,
       );
     }
     switch (subject) {
       case QuerySubject.species:
-        if (distinctLocalized) {
-          yield NameEntry(
-            subject: subject,
-            label: localized,
-            ids: [id],
-            target: NameTarget.speciesId,
-          );
-        }
         final sci = row.read<String?>('scientific_name');
         if (sci != null && sci.isNotEmpty) {
           yield NameEntry(

@@ -213,10 +213,13 @@ void main() {
     const tickedThrough = {
       'dive_profile_series_history': 'dive_profile_series',
     };
+    // Table-valued functions read the row's own columns, not a table, so
+    // they need no declaration (json_each over weather_conditions, #5578).
+    const tableFunctions = {'json_each'};
     for (final e in appQueryRegistry.entities) {
       Set<String> read(String sql) => {
         for (final m in fromOrJoin.allMatches(sql))
-          tickedThrough[m[1]!] ?? m[1]!,
+          if (!tableFunctions.contains(m[1])) tickedThrough[m[1]!] ?? m[1]!,
       };
       for (final f in e.fields) {
         final declared = {e.table, ...f.tables};
@@ -225,6 +228,7 @@ void main() {
           ...read(f.emptySql),
           if (f.boolSql != null) ...read(f.boolSql!.whenTrue),
           if (f.boolSql != null) ...read(f.boolSql!.whenFalse),
+          if (f.setMemberSql != null) ...read(f.setMemberSql!),
         };
         expect(
           used.difference(declared),

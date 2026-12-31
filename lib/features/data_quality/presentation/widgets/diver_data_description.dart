@@ -1,5 +1,6 @@
 import 'package:submersion/features/data_quality/domain/entities/diver_data_summary.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/dive_identity_label.dart';
+import 'package:submersion/features/marine_life/presentation/species_tally_label.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// What [summary] holds, as one line a diver can read: counts for the things
@@ -21,10 +22,14 @@ String? describeDiverData(DiverDataSummary? summary, AppLocalizations l10n) {
     if (summary.weights > 0) l10n.dataQuality_carries_weights(summary.weights),
     if (summary.buddies > 0) l10n.dataQuality_carries_buddies(summary.buddies),
     if (summary.tags > 0) l10n.dataQuality_carries_tags(summary.tags),
-    // The dive editor already says "N species" in its own summary line; the
-    // dialog says it the same way rather than in a second vocabulary.
-    if (summary.sightings > 0)
-      l10n.diveLog_edit_summary_species(summary.sightings),
+    // As the dive's Marine life heading says it, rather than in a second
+    // vocabulary.
+    if (summary.sightings > 0 || summary.groups > 0)
+      speciesTallyLabel(
+        l10n,
+        species: summary.sightings,
+        groups: summary.groups,
+      ),
     if (summary.photosAndVideos > 0)
       l10n.dataQuality_carries_media(summary.photosAndVideos),
     if (summary.attachments > 0)

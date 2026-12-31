@@ -180,4 +180,14 @@ void main() {
     );
     expect(inList.params.first, 'me');
   });
+
+  // Issue #5214: a band can reach less far below than above.
+  test('a lower grain narrows only the band below the value', () {
+    const edge = NumberValue(2, null, grain: 1, belowGrain: 0.1);
+    final eq = c(QueryOp.eq, edge);
+    expect(eq.where, '((r0.max_depth >= ? AND r0.max_depth < ?))');
+    expectParams(eq.params, [1.95, 2.5]);
+    expectParams(c(QueryOp.lt, edge).params, [1.95]);
+    expectParams(c(QueryOp.gt, edge).params, [2.5]);
+  });
 }

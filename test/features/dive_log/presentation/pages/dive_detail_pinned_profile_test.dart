@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/presentation/pages/dive_detail_page
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/list_profile_cursor_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_profile_overlay.dart';
@@ -179,6 +180,24 @@ void main() {
     expect(find.byType(PinnedProfileStrip), findsOneWidget);
   });
 
+  // The list's mini profile shows the cursor through the page, which must
+  // keep bridging after the chart has scrolled away behind the strip.
+  testWidgets('a scrub shows on the list with the card scrolled away '
+      '(#5223)', (tester) async {
+    await pumpPage(tester);
+    await scrollPastProfile(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveDetailPage)),
+    );
+
+    container.read(profileTrackingIndexProvider(diveA.id).notifier).state = 30;
+    await tester.pump();
+    expect(container.read(listProfileCursorProvider), (
+      diveId: diveA.id,
+      seconds: 300,
+    ));
+  });
+
   bool overlayEnabled(WidgetTester tester) => tester
       .widget<PinnedProfileOverlay>(find.byType(PinnedProfileOverlay))
       .enabled;
@@ -193,14 +212,58 @@ void main() {
     expect(find.byType(PinnedProfileStrip), findsNothing);
   });
 
-  testWidgets('no strip in the list layout', (tester) async {
-    await pumpPage(
-      tester,
-      settings: const AppSettings(diveDetailLayout: DiveDetailLayout.list),
-    );
-    expect(overlayEnabled(tester), isFalse);
+  // The list layout folds every section to a row. A folded Profile row has
+  // no card to pin, so nothing pins; an open one pins as the detailed
+  // layout's card does (issue #5866).
+  AppSettings listLayout({required bool profileOpen}) => AppSettings(
+    diveDetailLayout: DiveDetailLayout.list,
+    diveDetailSections: [
+      for (final s in DiveDetailSectionConfig.defaultSections)
+        // Every row open, so the page is tall enough to scroll the
+        // profile away; only the Profile row's fold is under test.
+        s.copyWith(
+          expanded: s.id != DiveDetailSectionId.profile || profileOpen,
+        ),
+    ],
+  );
+
+  testWidgets('no strip in the list layout with the Profile row folded', (
+    tester,
+  ) async {
+    await pumpPage(tester, settings: listLayout(profileOpen: false));
+    expect(find.byType(DiveDetailProfileSection), findsNothing);
     await scrollPastProfile(tester);
     expect(find.byType(PinnedProfileStrip), findsNothing);
+  });
+
+  testWidgets('the strip pins in the list layout with the Profile row open '
+      '(#5866)', (tester) async {
+    await pumpPage(tester, settings: listLayout(profileOpen: true));
+    expect(overlayEnabled(tester), isTrue);
+    expect(find.byType(PinnedProfileStrip), findsNothing);
+    await scrollPastProfile(tester);
+    expect(find.byType(PinnedProfileStrip), findsOneWidget);
+  });
+
+  testWidgets('the open Profile row squashes as it pins in the list layout', (
+    tester,
+  ) async {
+    await pumpPage(tester, settings: listLayout(profileOpen: true));
+    final cardTop = tester.getTopLeft(find.byType(DiveDetailProfileSection)).dy;
+    final viewportTop = tester.getTopLeft(find.byType(Scrollable).first).dy;
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(cardTop - viewportTop + 40);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump();
+    }
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is DiveDetailProfileSection && w.fillHeight,
+      ),
+      findsOneWidget,
+    );
   });
 
   // The page keeps its place when the strip is turned on or off: the scroll

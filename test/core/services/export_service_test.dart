@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -84,6 +85,80 @@ void main() {
         expect(csvOutput, isNot(contains('**')));
       },
     );
+
+    test(
+      'a custom trip scale with a missing threshold exports custom',
+      () async {
+        final now = DateTime.now();
+        final csvOutput = await readCsvFromPath(
+          await exportService.exportTripsToCsv([
+            Trip(
+              id: 'half',
+              name: 'Half',
+              startDate: DateTime(2024, 1, 1),
+              endDate: DateTime(2024, 1, 2),
+              visibilityScalePreset: VisibilityScalePreset.custom,
+              visibilityExcellentM: 8,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          ]),
+        );
+        expect(
+          csvOutput.trim().split(RegExp(r'\r?\n'))[1],
+          endsWith(',custom'),
+        );
+      },
+    );
+
+    test('a custom trip scale typed in feet exports two decimals', () async {
+      final now = DateTime.now();
+      final csvOutput = await readCsvFromPath(
+        await exportService.exportTripsToCsv([
+          Trip(
+            id: 'ft',
+            name: 'Lake',
+            startDate: DateTime(2024, 1, 1),
+            endDate: DateTime(2024, 1, 2),
+            visibilityScalePreset: VisibilityScalePreset.custom,
+            visibilityExcellentM: 7.62,
+            visibilityGoodM: 3.6576,
+            visibilityModerateM: 1.2192,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]),
+      );
+      expect(csvOutput, contains('custom 7.62/3.66/1.22 m'));
+    });
+
+    test('exportTripsToCsv writes the trip visibility scale (#5543)', () async {
+      final now = DateTime.now();
+      Trip trip(String id, VisibilityScalePreset? preset) => Trip(
+        id: id,
+        name: id,
+        startDate: DateTime(2024, 1, 1),
+        endDate: DateTime(2024, 1, 7),
+        visibilityScalePreset: preset,
+        visibilityExcellentM: 8,
+        visibilityGoodM: 4,
+        visibilityModerateM: 1.5,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final csvOutput = await readCsvFromPath(
+        await exportService.exportTripsToCsv([
+          trip('Red Sea', VisibilityScalePreset.tropical),
+          trip('Puget', VisibilityScalePreset.custom),
+          trip('Home', null),
+        ]),
+      );
+      final lines = csvOutput.trim().split(RegExp(r'\r?\n'));
+      expect(lines.first, endsWith('Visibility Scale'));
+      expect(lines[1], endsWith(',tropical'));
+      expect(lines[2], endsWith(',custom 8/4/1.5 m'));
+      expect(lines[3], endsWith(','));
+    });
 
     test('exportTripsToCsv sanitizes formula injection in trip name', () async {
       // Create a trip with a malicious name starting with '='

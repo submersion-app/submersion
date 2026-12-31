@@ -136,6 +136,28 @@ void main() {
     expect(sites.map((o) => o.label), ['Salt Pier']);
   });
 
+  // Issue #5272: the chips of a photo's records read only those records.
+  test('among ids: only those, the diver\'s and ones with no diver', () async {
+    final trips = await repo.optionsFor(
+      DocumentOwnerKind.trip,
+      diverId: 'd1',
+      ids: ['t2', 't3'],
+    );
+    expect(trips.map((o) => o.id), ['t2']);
+    expect(
+      (await repo.optionsFor(
+        DocumentOwnerKind.dive,
+        diverId: 'd1',
+        ids: ['v1'],
+      )).map((o) => o.id),
+      ['v1'],
+    );
+    expect(
+      await repo.optionsFor(DocumentOwnerKind.site, diverId: 'd1', ids: []),
+      isEmpty,
+    );
+  });
+
   test('personal has no options', () async {
     expect(
       await repo.optionsFor(DocumentOwnerKind.personal, diverId: 'd1'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_health_metrics_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_log_link
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/section_properties_menu.dart';
 
@@ -121,7 +123,9 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
           // One sitting per dive (issue #4527): the full page could be
           // unlocked too while the pane holds a sitting, so it waits until
           // the pane is locked again, Save or Cancel.
-          final paneUnlocked = operations != RecordOperationBlock.locked;
+          final paneUnlocked =
+              operations == RecordOperationBlock.none ||
+              operations == RecordOperationBlock.unsaved;
           final open = PopupMenuItem<String>(
             value: 'open',
             enabled: !paneUnlocked,
@@ -212,13 +216,13 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
           final canMarkComplete = dive.isDraft && dive.exitTime != null;
           final canPlanRepetitive = !dive.isPlanned;
           final reason = recordOperationReason(l10n, operations, plural: true);
-          return [
+          return logbookMenuEntries([
             if (!historyInBar) history,
             if (embedded) open,
             displayOptionsMenuItem(context, 'displayOptions'),
             export,
-            nearMiss,
-            if (canLogForBuddy) forBuddy,
+            if (offersLogbookChanges) nearMiss,
+            if (canLogForBuddy && offersLogbookChanges) forBuddy,
             if (dive.profile.isNotEmpty) whatIf,
             if (linkedPlanId != null) viewInPlanner,
             if (canPlanRepetitive) planRepetitive,
@@ -240,7 +244,7 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
             if (canReparse) reparse,
             if (hasImportedFile) resync,
             delete,
-          ];
+          ]);
         },
       ),
     );

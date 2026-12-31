@@ -201,7 +201,7 @@ List<Widget> activeDiveFilterChips(
         .value
         ?.where((b) => b.id == filter.buddyId)
         .firstOrNull
-        ?.name;
+        ?.labelWithSuffix;
     chips.add(
       axisChip(name ?? context.l10n.diveLog_filter_sectionBuddy, () {
         ref.read(filterProvider.notifier).state = filter.copyWith(

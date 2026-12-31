@@ -23,6 +23,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../support/fake_keychain_storage.dart';
 
@@ -113,6 +114,13 @@ void main() {
       'Fetch',
       'Divers',
       'Photos',
+    ]);
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(adapter.acquisitionSteps.map((s) => s.labelFor(de)).toList(), [
+      de.importWizard_step_signIn,
+      de.importWizard_step_fetch,
+      de.universalImport_step_divers,
+      de.universalImport_step_photos,
     ]);
     expect(adapter.sourceType, ImportSourceType.divelogs);
     expect(adapter.displayName, 'divelogs.de');

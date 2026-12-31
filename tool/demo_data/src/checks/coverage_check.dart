@@ -13,11 +13,13 @@ const demoCoverageExclusions = <String, String>{
   'sync_records': 'sync bookkeeping; demo mode never syncs',
   'local_publish_states': 'sync bookkeeping; demo mode never syncs',
   'nearby_peers': 'devices paired with this one; nearby sync is sealed',
+  'held_media': 'media held back from older devices; demo mode never syncs',
   // Club shared site libraries: sealed in demo mode.
   'shared_libraries': 'shared site libraries are sealed in demo mode',
   'shared_library_backups': 'shared site libraries are sealed in demo mode',
   'shared_library_members': 'shared site libraries are sealed in demo mode',
   'shared_library_memberships': 'shared site libraries are sealed in demo mode',
+  'shared_document_states': 'shared site libraries are sealed in demo mode',
   'shared_site_states': 'shared site libraries are sealed in demo mode',
   'shared_site_suggestions': 'shared site libraries are sealed in demo mode',
   'library_site_notes': 'shared site libraries are sealed in demo mode',
@@ -33,6 +35,10 @@ const demoCoverageExclusions = <String, String>{
   'gps_track_points_local': 'device-local recording buffer',
   'media_fetch_diagnostics': 'device diagnostics',
   'media_repair_log': 'device repair history',
+  'open_check': 'what launch remembers about the last full check',
+  'chart_presets':
+      'a diver\'s own chart setups; the demo ships Default alone, as a '
+      'new logbook does',
   'imported_files': 'import history; imports are sealed in demo mode',
   'csv_presets': 'import presets; imports are sealed in demo mode',
   'pending_photo_suggestions':
@@ -41,11 +47,18 @@ const demoCoverageExclusions = <String, String>{
   'equipment_service_status': 'a local cache the app rebuilds from the gear',
   'dive_deco_status': 'a local cache the app rebuilds from dive analysis',
   'media_identification_runs':
-      'made on this device by the marine life model, never synced',
+      'made by the marine life model on a device that analysed the media',
   'media_identifications':
-      'made on this device by the marine life model, never synced',
+      'made by the marine life model on a device that analysed the media',
+  'media_identification_crops':
+      'crops the marine life model cut from the media it analysed',
+  'media_diver_dismissals':
+      'divers the people model found on a device that analysed the media; '
+      'the demo photos show marine life, not divers',
   'dive_safety_reviews': 'computed by the app when a dive is opened',
   'dive_safety_findings': 'computed by the app when a dive is opened',
+  'species_covers': 'a diver choosing a cover crop on a species page',
+  'species_practice': 'written as a diver answers ID practice rounds',
 };
 
 class CoverageCheck {

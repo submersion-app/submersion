@@ -51,6 +51,12 @@ void main() {
       // deleteBuddy - rethrows
       await expectLater(repository.deleteBuddy('b1'), throwsA(anything));
 
+      // setFavorites - rethrows
+      await expectLater(
+        repository.setFavorites(['b1'], true),
+        throwsA(anything),
+      );
+
       // getAllBuddiesWithDiveCount - rethrows
       await expectLater(
         repository.getAllBuddiesWithDiveCount(),

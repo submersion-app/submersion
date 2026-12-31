@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+
+/// Holds one dive left open.
+class _Drafts implements DiveDraftRepository {
+  _Drafts(this.open);
+
+  final Dive open;
+
+  @override
+  Future<Dive?> openDraftFor(String? diverId) async => open;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// A draft left open six hours (issue #637): the app asks whether the diver
 /// surfaced, and when, since it never invents an exit time.
@@ -89,6 +108,47 @@ void main() {
 
     expect(surfacedAt, entry.add(const Duration(hours: 1)));
   });
+
+  for (final viewOnly in [false, true]) {
+    testWidgets(
+      viewOnly
+          ? 'a view-only browser, which could not keep the time, does not ask '
+                '(#4165)'
+          : 'a launch asks about the dive left open',
+      (tester) async {
+        ViewOnlyMode.instance.debugActive = viewOnly;
+        addTearDown(applyGlobalTestDefaults);
+        await tester.pumpWidget(
+          testApp(
+            locale: const Locale('en'),
+            overrides: [
+              ...await getBaseOverrides(),
+              diveDraftRepositoryProvider.overrideWithValue(_Drafts(open)),
+            ],
+            child: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () async {
+                  await ref
+                      .read(currentDiverIdProvider.notifier)
+                      .setCurrentDiver('me');
+                  if (!context.mounted) return;
+                  await StaleOpenDraftPrompter().check(ref, context);
+                },
+                child: const Text('launch'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('launch'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Did you surface?'),
+          viewOnly ? findsNothing : findsOneWidget,
+        );
+      },
+    );
+  }
 
   testWidgets('Still in the water leaves the draft open', (tester) async {
     var called = false;

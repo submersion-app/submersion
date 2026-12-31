@@ -69,6 +69,21 @@ void main() {
       expect(selectNewestFingerprint(dives), equals('aabb01'));
     });
 
+    test('skips dives whose fingerprint is empty (#5820)', () {
+      // A backend that hands over no fingerprint yields "", which must not
+      // become the saved marker.
+      final dives = [
+        DownloadedDive(
+          startTime: DateTime(2026, 12, 16),
+          durationSeconds: 3000,
+          maxDepth: 20.0,
+          profile: const [],
+          fingerprint: '',
+        ),
+      ];
+      expect(selectNewestFingerprint(dives), isNull);
+    });
+
     test('handles single dive with fingerprint', () {
       final dives = [
         DownloadedDive(

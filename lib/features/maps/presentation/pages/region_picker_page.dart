@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_credits_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_download_dialog.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_selection.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_selector.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Page for selecting a rectangular region on a map and opening the
 /// [RegionDownloadDialog] for that region.
@@ -43,10 +45,6 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
   final RegionSelection _selection = RegionSelection();
 
   bool _selecting = false;
-
-  /// Width kept clear for the style button in the top-right corner (the
-  /// button itself plus the gap to the card).
-  static const double _styleButtonSlot = 44 + 12;
 
   @override
   void dispose() {
@@ -123,9 +121,63 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
     );
   }
 
+  /// Chooses between moving the map and drawing on it.
+  Widget _modeSwitch(BuildContext context) {
+    final l10n = context.l10n;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: false,
+              icon: const Icon(Icons.open_with),
+              label: Text(l10n.maps_regionSelector_modeMove),
+            ),
+            ButtonSegment(
+              value: true,
+              icon: const Icon(Icons.crop_free),
+              label: Text(l10n.maps_regionSelector_modeSelect),
+            ),
+          ],
+          selected: {_selecting},
+          onSelectionChanged: (value) =>
+              setState(() => _selecting = value.first),
+        ),
+      ),
+    );
+  }
+
+  Widget _zoomButtons(BuildContext context, Axis direction) {
+    final l10n = context.l10n;
+    return Flex(
+      direction: direction,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Spacing.s8,
+      children: [
+        FloatingActionButton.small(
+          heroTag: null,
+          tooltip: l10n.maps_regionSelector_zoomIn,
+          onPressed: () => _zoomBy(1),
+          child: const Icon(Icons.add),
+        ),
+        FloatingActionButton.small(
+          heroTag: null,
+          tooltip: l10n.maps_regionSelector_zoomOut,
+          onPressed: () => _zoomBy(-1),
+          child: const Icon(Icons.remove),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final maxZoom = ref.watch(mapTileMaxZoomProvider);
     // Select mode keeps only the gestures that cannot clash with drawing;
     // Move mode gives the map every gesture except rotation.
     final flags = _selecting
@@ -152,114 +204,121 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
           const CharacterActivator('='): () => _zoomBy(1),
           const CharacterActivator('-'): () => _zoomBy(-1),
         },
-        child: Stack(
-          children: [
-            TrackpadZoomMap(
-              controller: _mapController,
-              child: FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: const LatLng(20.0, 0.0),
-                  initialZoom: 2.0,
-                  minZoom: _minZoom,
-                  maxZoom: ref.watch(mapTileMaxZoomProvider),
-                  interactionOptions: InteractionOptions(flags: flags),
-                  // Stops at the poles like the app's other world maps, so
-                  // the map cannot be dragged to show the grey area above or
-                  // below the world.
-                  cameraConstraint: worldMapCameraConstraint,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // By the map's own height: the app's bottom bar takes its share
+            // of the window first.
+            final low = constraints.maxHeight < kLowMapHeight;
+            final top = low ? Spacing.s8 : Spacing.s16;
+            final actionsBottom = low ? Spacing.s8 : Spacing.s24;
+            // The corner controls are one button wide, or both side by side.
+            final cornerSlot =
+                MapCornerControls.extent(low ? 2 : 1) + Spacing.s12;
+            return Stack(
+              children: [
+                TrackpadZoomMap(
+                  controller: _mapController,
+                  child: FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: const LatLng(20.0, 0.0),
+                      initialZoom: 2.0,
+                      minZoom: _minZoom,
+                      maxZoom: maxZoom,
+                      interactionOptions: northUpMapInteraction(flags: flags),
+                      // Stops at the poles like the app's other world maps, so
+                      // the map cannot be dragged to show the grey area above
+                      // or below the world.
+                      cameraConstraint: worldMapCameraConstraint,
+                    ),
+                    children: [
+                      const SubmersionMapLayers(overlays: MapOverlayScope.all),
+                      // The chosen rectangle, drawn with the camera of the
+                      // same frame.
+                      ...regionSelectionLayers(_selection),
+                    ],
+                  ),
                 ),
-                children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
+                RegionSelector(
+                  mapController: _mapController,
+                  selection: _selection,
+                  onRegionSelected: _onRegionSelected,
+                  selecting: _selecting,
+                  actionsBottom: actionsBottom,
+                ),
+                // The standard corner controls (the map style button; no
+                // compass, since this map does not rotate), anchored to the
+                // top-right corner. The style is app-wide, so the tiles here
+                // and the tiles a download fetches are the same style. The
+                // credits are here because the buttons below and the drawing
+                // layer cover the whole map.
+                Positioned(
+                  top: top,
+                  right: Spacing.s16,
+                  child: MapCornerControls(
+                    direction: low ? Axis.horizontal : Axis.vertical,
+                    moreButton: const MapCreditsButton(),
+                  ),
+                ),
+                // Instruction card, then the mode switch under it, in a
+                // column, so a long translation grows the card without
+                // overlapping the controls. Both take the width left of the
+                // corner controls.
+                if (!low)
+                  Positioned(
+                    top: top,
+                    left: Spacing.s16,
+                    right: Spacing.s16 + cornerSlot,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Spacing.s8,
+                      children: [
+                        _instructionCard(context),
+                        _modeSwitch(context),
+                      ],
+                    ),
+                  )
+                // On a low map the zoom buttons share the switch's row, which
+                // reaches under the corner controls, and the card scrolls when
+                // its text needs more than the height left.
+                else
+                  Positioned(
+                    top: top,
+                    left: Spacing.s16,
+                    right: Spacing.s16,
+                    bottom: actionsBottom + kMinInteractiveDimension,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Spacing.s8,
+                      children: [
+                        Flexible(
+                          child: Padding(
+                            padding: EdgeInsets.only(right: cornerSlot),
+                            child: SingleChildScrollView(
+                              child: _instructionCard(context),
+                            ),
+                          ),
+                        ),
+                        Row(
+                          spacing: Spacing.s8,
+                          children: [
+                            Expanded(child: _modeSwitch(context)),
+                            _zoomButtons(context, Axis.horizontal),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  // The chosen rectangle, drawn with the camera of the same
-                  // frame.
-                  ...regionSelectionLayers(_selection),
-                  const MapAttribution(),
-                ],
-              ),
-            ),
-            RegionSelector(
-              mapController: _mapController,
-              selection: _selection,
-              onRegionSelected: _onRegionSelected,
-              selecting: _selecting,
-            ),
-            // The standard corner controls (the map style button; no compass,
-            // since this map does not rotate), anchored to the top-right
-            // corner. The style is app-wide, so the tiles here and the tiles
-            // a download fetches are the same style.
-            const Positioned(top: 16, right: 16, child: MapCornerControls()),
-            // Instruction card, then the mode toggle under it. They take the
-            // width left of the style button, in a column, so a long
-            // translation grows the card without overlapping the controls.
-            Positioned(
-              top: 16,
-              left: 16,
-              right: 16 + _styleButtonSlot,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _instructionCard(context),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: SegmentedButton<bool>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: false,
-                            icon: const Icon(Icons.open_with),
-                            label: Text(l10n.maps_regionSelector_modeMove),
-                          ),
-                          ButtonSegment(
-                            value: true,
-                            icon: const Icon(Icons.crop_free),
-                            label: Text(l10n.maps_regionSelector_modeSelect),
-                          ),
-                        ],
-                        selected: {_selecting},
-                        onSelectionChanged: (value) =>
-                            setState(() => _selecting = value.first),
-                      ),
-                    ),
+                // Zoom buttons, above the action buttons.
+                if (!low)
+                  Positioned(
+                    right: Spacing.s16,
+                    bottom: 96,
+                    child: _zoomButtons(context, Axis.vertical),
                   ),
-                ],
-              ),
-            ),
-            // Zoom buttons, above the action buttons.
-            Positioned(
-              right: 16,
-              bottom: 96,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FloatingActionButton.small(
-                    heroTag: null,
-                    tooltip: l10n.maps_regionSelector_zoomIn,
-                    onPressed: () => _zoomBy(1),
-                    child: const Icon(Icons.add),
-                  ),
-                  const SizedBox(height: 8),
-                  FloatingActionButton.small(
-                    heroTag: null,
-                    tooltip: l10n.maps_regionSelector_zoomOut,
-                    onPressed: () => _zoomBy(-1),
-                    child: const Icon(Icons.remove),
-                  ),
-                ],
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

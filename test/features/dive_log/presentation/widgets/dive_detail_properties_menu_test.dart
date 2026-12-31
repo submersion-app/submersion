@@ -23,6 +23,14 @@ class _FakeSettingsNotifier extends StateNotifier<AppSettings>
   ) async => state = state.copyWith(diveDetailSections: sections);
 
   @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
+
+  @override
   Future<void> setDiveDetailLayout(DiveDetailLayout layout) async =>
       state = state.copyWith(diveDetailLayout: layout);
 
@@ -177,9 +185,11 @@ void main() {
       expect(
         sections
             .where((s) => s.id != DiveDetailSectionId.notes)
-            .every((s) => s.visible),
+            .every((s) => s.visible == s.id.visibleByDefault),
         isTrue,
       );
+      // A toggle is not a drag: the page keeps following the default order.
+      expect(notifier.state.diveDetailOrderCustomised, isFalse);
     });
 
     testWidgets('the menu stays open while sections are toggled', (
@@ -192,14 +202,20 @@ void main() {
       await tester.pumpWidget(_harness(notifier));
       await _openMenu(tester);
 
-      await _tapMenuItem(tester, 'Notes');
+      // In list order: the helper only scrolls down.
       await _tapMenuItem(tester, 'Tags');
+      await _tapMenuItem(tester, 'Notes');
 
       final hidden = notifier.state.diveDetailSections
           .where((s) => !s.visible)
           .map((s) => s.id)
           .toSet();
-      expect(hidden, {DiveDetailSectionId.notes, DiveDetailSectionId.tags});
+      expect(hidden, {
+        DiveDetailSectionId.notes,
+        DiveDetailSectionId.tags,
+        // Off from the start.
+        DiveDetailSectionId.incidents,
+      });
     });
 
     testWidgets('"show all sections" restores visibility, keeping the order', (
@@ -315,6 +331,22 @@ void main() {
         expect(after[0], before[1]);
         expect(after[1], before[0]);
         expect(after.sublist(2), before.sublist(2));
+      });
+
+      testWidgets('a drop marks the order as the diver\'s own', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(600, 1600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final notifier = _FakeSettingsNotifier(const AppSettings());
+        await tester.pumpWidget(_harness(notifier));
+        await _openMenu(tester);
+
+        tester
+            .widget<ReorderableListView>(find.byType(ReorderableListView))
+            .onReorderItem!(0, 1);
+        await tester.pumpAndSettle();
+
+        expect(notifier.state.diveDetailOrderCustomised, isTrue);
       });
 
       // On a gauge dive the list is a subset of the saved order, so a drop

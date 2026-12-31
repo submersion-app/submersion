@@ -74,17 +74,23 @@ Future<Map<String, String>> resolveTankSources(
 /// its tanks before its source row, and a dive that is about to gain
 /// another source (consolidation's target) is attributed while its own
 /// tanks can still be told apart.
+///
+/// With [only], just those tanks are considered: a re-parse or resync
+/// attributes the cylinders it wrote, never one the diver added that it
+/// left alone, whose fresh clock would beat an unsynced edit to it made on
+/// another device (issue #5529).
 Future<int> attributeTankSources(
   AppDatabase db,
   SyncRepository syncRepository,
   String diveId, {
   required int now,
+  Set<String>? only,
 }) async {
   final unattributed = {
     for (final t in await (db.select(
       db.diveTanks,
     )..where((t) => t.diveId.equals(diveId) & t.sourceId.isNull())).get())
-      t.id,
+      if (only == null || only.contains(t.id)) t.id,
   };
   if (unattributed.isEmpty) return 0;
   final resolved = await resolveTankSources(db, diveId);

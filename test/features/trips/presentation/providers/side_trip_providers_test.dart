@@ -49,6 +49,26 @@ void main() {
     expect(await container.read(parentTripProvider('P').future), isNull);
   });
 
+  test('parentTripIdProvider follows only a link that holds, seen or '
+      'not', () async {
+    Future<String?> parentOf(String id) =>
+        container.read(parentTripIdProvider(id).future);
+    // Two devices merged: D sits under S, itself a side trip.
+    await trip('D', parent: 'S');
+    await db.customStatement(
+      "INSERT INTO divers (id, name, is_default, created_at, updated_at) "
+      "VALUES ('me', 'Me', 1, 0, 0)",
+    );
+    await db.customStatement(
+      "INSERT INTO trip_hides (id, trip_id, diver_id, created_at) "
+      "VALUES ('h', 'P', 'me', 0)",
+    );
+    expect(await container.read(parentTripProvider('S').future), isNull);
+    expect(await parentOf('S'), 'P');
+    expect(await parentOf('D'), isNull);
+    expect(await parentOf('P'), isNull);
+  });
+
   test("a side trip's dive editor offers the larger trip's slots", () async {
     final at = DateTime.utc(2026, 3, 9);
     final repo = TripCylinderRepository();

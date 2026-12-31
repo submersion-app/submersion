@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
@@ -183,14 +185,14 @@ class DiveMergeBuilder {
     return mean.span > 0 ? (mean.area, mean.span.toInt()) : null;
   }
 
+  /// The parts' bottom times summed. A part with neither a stored nor a
+  /// profile bottom time adds nothing: its runtime counts the ascent and
+  /// stops, so it is never a bottom time (issue #5184).
   Duration? _mergedBottomTime(List<Dive> sorted) {
     var total = Duration.zero;
     var any = false;
     for (final d in sorted) {
-      final bt =
-          d.bottomTime ??
-          d.calculateBottomTimeFromProfile() ??
-          d.effectiveRuntime;
+      final bt = d.bottomTime ?? d.calculateBottomTimeFromProfile();
       if (bt != null && bt > Duration.zero) {
         total += bt;
         any = true;
@@ -334,11 +336,15 @@ class DiveMergeBuilder {
 
     // Sightings: union; same species merged (amounts combined, notes
     // joined). Two exact counts add up; Seen gives way; otherwise the larger
-    // REEF group wins (issue #4337).
+    // REEF group wins (issue #4337). A time moves onto the merged timeline
+    // with its dive's profile, and the earlier of two is kept (#5092).
     final bySpecies = <String, MarineSighting>{};
     for (final d in sorted) {
       for (final s in sightingsByDive[d.id] ?? const <MarineSighting>[]) {
         final existing = bySpecies[s.speciesId];
+        final seenAt = s.seenAtSeconds == null
+            ? null
+            : s.seenAtSeconds! + offsets[d.id]!;
         if (existing == null) {
           bySpecies[s.speciesId] = MarineSighting(
             id: idGen(),
@@ -347,6 +353,7 @@ class DiveMergeBuilder {
             abundance: s.abundance,
             count: s.count,
             notes: s.notes,
+            seenAtSeconds: seenAt,
           );
         } else {
           final notes = [
@@ -354,6 +361,7 @@ class DiveMergeBuilder {
             s.notes,
           ].where((n) => n.trim().isNotEmpty).join('; ');
           final amount = SightingAbundance.combine(existing.amount, s.amount);
+          final kept = existing.seenAtSeconds;
           bySpecies[s.speciesId] = MarineSighting(
             id: existing.id,
             speciesId: existing.speciesId,
@@ -361,6 +369,9 @@ class DiveMergeBuilder {
             abundance: amount.abundance,
             count: amount.count,
             notes: notes,
+            seenAtSeconds: kept == null || seenAt == null
+                ? kept ?? seenAt
+                : math.min(kept, seenAt),
           );
         }
       }
@@ -373,6 +384,11 @@ class DiveMergeBuilder {
         sorted.where((d) => d.visibilityMeters != null).firstOrNull ??
         sorted.where((d) => d.visibilityRange != null).firstOrNull ??
         sorted.where((d) => d.visibility != null).firstOrNull;
+    // Swell likewise (issue #5197): a height, else a range, from one source.
+    final swellSource =
+        sorted.where((d) => d.swellHeight != null).firstOrNull ??
+        sorted.where((d) => d.swellRange != null).firstOrNull;
+    final costSource = sorted.where((d) => d.cost != null).firstOrNull;
     final mergedDive = Dive(
       id: mergedId,
       diverId: first.diverId,
@@ -425,10 +441,13 @@ class DiveMergeBuilder {
       airTemp: _firstNonNull(sorted, (d) => d.airTemp),
       currentDirection: _firstNonNull(sorted, (d) => d.currentDirection),
       currentStrength: _firstNonNull(sorted, (d) => d.currentStrength),
-      swellHeight: _firstNonNull(sorted, (d) => d.swellHeight),
+      swellHeight: swellSource?.swellHeight,
+      swellMinMeters: swellSource?.swellMinMeters,
+      swellMaxMeters: swellSource?.swellMaxMeters,
       entryMethod: _firstNonNull(sorted, (d) => d.entryMethod),
       exitMethod: _firstNonNull(sorted, (d) => d.exitMethod),
       waterType: _firstNonNull(sorted, (d) => d.waterType),
+      exposureProtection: _firstNonNull(sorted, (d) => d.exposureProtection),
       altitude: _firstNonNull(sorted, (d) => d.altitude),
       surfacePressure: _firstNonNull(sorted, (d) => d.surfacePressure),
       gradientFactorLow: _firstNonNull(sorted, (d) => d.gradientFactorLow),
@@ -471,11 +490,19 @@ class DiveMergeBuilder {
       windDirection: _firstNonNull(sorted, (d) => d.windDirection),
       cloudCover: _firstNonNull(sorted, (d) => d.cloudCover),
       precipitation: _firstNonNull(sorted, (d) => d.precipitation),
+      // Every condition any of the merged dives recorded (issue #5578).
+      weatherConditions: {for (final d in sorted) ...d.weatherConditions},
       humidity: _firstNonNull(sorted, (d) => d.humidity),
       weatherDescription: _firstNonNull(sorted, (d) => d.weatherDescription),
       diveOperator: _firstNonNull(sorted, (d) => d.diveOperator),
       boatName: _firstNonNull(sorted, (d) => d.boatName),
       boatCaptain: _firstNonNull(sorted, (d) => d.boatCaptain),
+      // A cost and its currency are one value (issue #5286): both come from
+      // the first dive with a cost, never one from each of two dives.
+      cost: costSource?.cost,
+      costCurrency: costSource == null
+          ? _firstNonNull(sorted, (d) => d.costCurrency)
+          : costSource.costCurrency,
       surfaceConditions: _firstNonNull(sorted, (d) => d.surfaceConditions),
       weatherSource: _firstNonNull(sorted, (d) => d.weatherSource),
       weatherFetchedAt: _firstNonNull(sorted, (d) => d.weatherFetchedAt),

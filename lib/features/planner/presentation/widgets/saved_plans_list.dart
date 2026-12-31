@@ -10,12 +10,18 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/utils/plan_mode_grouping.dart';
 import 'package:submersion/features/planner/domain/utils/plan_summary_sort.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/plan_import_action.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_series_dive_lines.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/selection/selectable_list_scope.dart';
+import 'package:submersion/shared/selection/selection_controller.dart';
+import 'package:submersion/shared/selection/selection_leading.dart';
+import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
 
@@ -29,14 +35,54 @@ import 'package:submersion/features/settings/presentation/providers/list_arrange
 /// no detail pane to show this content in; both surfaces are this same
 /// widget, so they behave identically and share one sort state rather than
 /// drifting apart.
+///
+/// With a [selection] its rows can be selected like the app's other lists
+/// (issue #5874): a tap toggles a row while selecting, and on desktop a
+/// Ctrl/Cmd-click starts a selection and a Shift-click extends it. The host
+/// owns the controller, since it also renders the selection bar. A row's id
+/// is its plan's, or its series' first dive's (see [savedPlanRowIds]).
 class SavedPlansList extends ConsumerWidget {
-  const SavedPlansList({super.key});
+  const SavedPlansList({super.key, this.selection});
+
+  final SelectionController? selection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Watched here, not in [_build]: that also runs from the selection's
+    // ValueListenableBuilder, where this widget's ref may not watch.
     final plansAsync = ref.watch(divePlanSummariesProvider);
     final units = ref.watch(unitFormatterProvider);
+    final sort = ref.watch(divePlanSortProvider);
+    Widget list(SelectionState state) =>
+        _build(context, ref, state, plansAsync, units, sort);
 
+    final selection = this.selection;
+    if (selection == null) return list(SelectionState.inactive);
+    // After the frame: pruning changes the controller, which rebuilds the
+    // host's bar, and that must not happen during this build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The host disposes the controller with itself, which can happen in
+      // the same frame.
+      if (!context.mounted) return;
+      selection.pruneToSettled(
+        plansAsync,
+        (plans) => collapseSeries(plans).map((row) => row.plan.id),
+      );
+    });
+    return ValueListenableBuilder<SelectionState>(
+      valueListenable: selection,
+      builder: (context, state, _) => list(state),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    WidgetRef ref,
+    SelectionState state,
+    AsyncValue<List<DivePlanSummary>> plansAsync,
+    UnitFormatter units,
+    SortState<DivePlanSortField> sort,
+  ) {
     // "No saved plans yet" is a claim about the data, so it may only be made
     // once the query has actually answered; retained values win over a
     // reload, so a refresh keeps showing the plans instead of flickering
@@ -65,25 +111,25 @@ class SavedPlansList extends ConsumerWidget {
               leading: const Icon(Icons.route),
               title: Text(context.l10n.planning_summary_noPlans),
               subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
-              onTap: () => context.push('/planning/dive-planner'),
+              onTap: () => openNewDivePlan(context),
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: TextButton.icon(
-                  icon: const Icon(Icons.file_open),
-                  label: Text(context.l10n.plannerCanvas_share_import),
-                  onPressed: () => pickAndImportSubplan(context, ref),
+            if (offersLogbookChanges)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.file_open),
+                    label: Text(context.l10n.plannerCanvas_share_import),
+                    onPressed: () => pickAndImportSubplan(context, ref),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       );
     }
 
-    final sort = ref.watch(divePlanSortProvider);
     final rows = {
       for (final row in collapseSeries(sortPlanSummaries(plans, sort)))
         row.plan.id: row,
@@ -91,21 +137,53 @@ class SavedPlansList extends ConsumerWidget {
     final groups = groupPlansByMode([for (final row in rows.values) row.plan]);
 
     void open(String id) => context.push('/planning/dive-planner/$id');
+    final orderedIds = [
+      for (final group in groups)
+        for (final plan in group.plans) plan.id,
+    ];
+
+    /// A selection gesture on the row [id]; false when the tap was none.
+    bool select(String id) {
+      final selection = this.selection;
+      if (selection == null) return false;
+      if (SelectableListScope.isShiftPressed()) {
+        selection.extendTo(id, orderedIds);
+      } else if (SelectableListScope.isModifierPressed()) {
+        selection.enterImplicit(id);
+      } else if (state.isActive) {
+        selection.toggle(id);
+      } else {
+        return false;
+      }
+      return true;
+    }
+
+    // Every tap target of a row selects that row before doing its own thing:
+    // a series' dive line opens its dive, a link badge its logged dive.
+    void tap(String id, {String? openId}) {
+      if (!select(id)) open(openId ?? id);
+    }
+
+    // Pushed, so Back returns to the saved plans.
+    void openInLog(String id, String diveId) {
+      if (!select(id)) context.push('/dives/$diveId');
+    }
 
     return Card(
       child: Column(
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-              child: TextButton.icon(
-                icon: const Icon(Icons.file_open),
-                label: Text(context.l10n.plannerCanvas_share_import),
-                onPressed: () => pickAndImportSubplan(context, ref),
+          if (offersLogbookChanges)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                child: TextButton.icon(
+                  icon: const Icon(Icons.file_open),
+                  label: Text(context.l10n.plannerCanvas_share_import),
+                  onPressed: () => pickAndImportSubplan(context, ref),
+                ),
               ),
             ),
-          ),
           for (final group in groups) ...[
             _ModeHeader(group.mode),
             for (final plan in group.plans) ...[
@@ -113,17 +191,19 @@ class SavedPlansList extends ConsumerWidget {
                 plan: plan,
                 dives: rows[plan.id]!.dives,
                 units: units,
-                onTap: () => open(plan.id),
-                // Pushed, so Back returns to the saved plans.
-                onOpenInLog: (id) => context.push('/dives/$id'),
+                onTap: () => tap(plan.id),
+                onOpenInLog: (diveId) => openInLog(plan.id, diveId),
+                isSelectionMode: state.isActive,
+                isChecked: state.checkedIds.contains(plan.id),
+                onCheckChanged: (_) => selection?.toggle(plan.id),
               ),
               if (rows[plan.id]!.showsDives)
                 SavedSeriesDiveLines(
                   row: rows[plan.id]!,
                   units: units,
-                  onOpen: open,
-                  // Pushed, so Back returns to the saved plans.
-                  onOpenInLog: (id) => context.push('/dives/$id'),
+                  // A dive line stands for its series' row when selecting.
+                  onOpen: (diveId) => tap(plan.id, openId: diveId),
+                  onOpenInLog: (diveId) => openInLog(plan.id, diveId),
                 ),
             ],
           ],
@@ -132,6 +212,19 @@ class SavedPlansList extends ConsumerWidget {
     );
   }
 }
+
+/// The ids of the saved plans list's rows, in the order it shows them: a
+/// plan's id, or for a series its first dive's. What select-all and the
+/// selection bar of [SavedPlansList]'s host act on.
+List<String> savedPlanRowIds(
+  List<DivePlanSummary> plans,
+  SortState<DivePlanSortField> sort,
+) => [
+  for (final group in groupPlansByMode([
+    for (final row in collapseSeries(sortPlanSummaries(plans, sort))) row.plan,
+  ]))
+    for (final plan in group.plans) plan.id,
+];
 
 /// Opens the sort sheet [SavedPlansList] reads, from either of its callers'
 /// own sort buttons (the desktop pane's label row and the phone page's app
@@ -193,6 +286,9 @@ class SavedPlanTile extends StatelessWidget {
     required this.onTap,
     this.dives,
     this.onOpenInLog,
+    this.isSelectionMode = false,
+    this.isChecked = false,
+    this.onCheckChanged,
   });
 
   final DivePlanSummary plan;
@@ -202,6 +298,11 @@ class SavedPlanTile extends StatelessWidget {
   final UnitFormatter units;
   final VoidCallback onTap;
   final ValueChanged<String>? onOpenInLog;
+
+  /// While selecting, the row carries a checkbox ahead of its icon.
+  final bool isSelectionMode;
+  final bool isChecked;
+  final ValueChanged<bool>? onCheckChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -213,9 +314,16 @@ class SavedPlanTile extends StatelessWidget {
         : planLinkBadge(context.l10n, plan, units);
     final open = onOpenInLog;
     final linkedDiveId = plan.linkedDiveId;
+    final leading = SelectionLeading(
+      isSelectionMode: isSelectionMode,
+      isChecked: isChecked,
+      onChanged: onCheckChanged,
+      child: const Icon(Icons.route),
+    );
     if (badge == null || open == null || linkedDiveId == null) {
       return ListTile(
-        leading: const Icon(Icons.route),
+        leading: leading,
+        selected: isSelectionMode && isChecked,
         title: Text(plan.name),
         subtitle: Text(
           [summary, ?badge].where((part) => part.isNotEmpty).join(' · '),
@@ -224,7 +332,8 @@ class SavedPlanTile extends StatelessWidget {
       );
     }
     return ListTile(
-      leading: const Icon(Icons.route),
+      leading: leading,
+      selected: isSelectionMode && isChecked,
       title: Text(plan.name),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

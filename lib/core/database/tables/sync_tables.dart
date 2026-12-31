@@ -60,11 +60,10 @@ class SyncRecords extends Table {
   TextColumn get recordId => text()(); // Primary key of the synced record
   IntColumn get localUpdatedAt => integer()(); // Local modification timestamp
   IntColumn get syncedAt => integer().nullable()(); // When last synced to cloud
-  TextColumn get syncStatus => text().withDefault(
-    const Constant('synced'),
-  )(); // synced, pending, conflict
+  TextColumn get syncStatus =>
+      text().withDefault(const Constant('synced'))(); // one of SyncMarkStatus
   TextColumn get conflictData =>
-      text().nullable()(); // JSON of conflicting remote data
+      text().nullable()(); // JSON of conflicting remote data, or a row's key
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

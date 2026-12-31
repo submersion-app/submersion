@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/insights/presentation/widgets/horizontal_category_bar_chart.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -110,6 +111,41 @@ void main() {
       tester.getTopRight(fill).dx,
       moreOrLessEquals(tester.getTopRight(track).dx),
     );
+  });
+
+  // Issue #5785: a two-word category such as Sidemount rebreather wraps
+  // onto a second line where a chart allows it, rather than being cut off.
+  group('label lines', () {
+    const label = 'Sidemount CCR rig';
+    RenderParagraph paragraph(WidgetTester tester) =>
+        tester.renderObject<RenderParagraph>(find.text(label));
+
+    testWidgets('a long label is cut to one line by default', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const HorizontalCategoryBarChart(data: [(label: label, count: 3)]),
+        ),
+      );
+      expect(paragraph(tester).didExceedMaxLines, isTrue);
+    });
+
+    testWidgets('labelMaxLines 2 shows the whole label', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const HorizontalCategoryBarChart(
+            data: [(label: label, count: 3)],
+            labelMaxLines: 2,
+          ),
+        ),
+      );
+      expect(paragraph(tester).didExceedMaxLines, isFalse);
+      expect(
+        paragraph(tester).size.height,
+        greaterThan(
+          tester.renderObject<RenderParagraph>(find.text('3')).size.height,
+        ),
+      );
+    });
   });
 
   testWidgets('empty data shows the shared empty state', (tester) async {

@@ -49,6 +49,11 @@ final Map<String, ConflictField> mediaLibraryFields = {
     (l) => l.settings_conflict_field_compressedSizeBytes,
     FieldKind.number,
   ),
+  // A chart preset's switches, axis and rule (issue #5504).
+  'config': ConflictField(
+    (l) => l.settings_conflict_field_configJson,
+    FieldKind.opaque,
+  ),
   'configJson': ConflictField(
     (l) => l.settings_conflict_field_configJson,
     FieldKind.opaque,
@@ -269,6 +274,12 @@ final Map<String, ConflictField> mediaLibraryOverrides = {
   'connectedAccounts.nickname': ConflictField(
     (l) => l.settings_conflict_field_connectedAccounts_nickname,
     FieldKind.shortText,
+  ),
+  // The provider's own id for the account (a Dropbox account_id, v457): an
+  // opaque token, shown as changed under the roster's own "Account" word.
+  'connectedAccounts.providerAccountId': ConflictField(
+    (l) => l.settings_conflict_field_accountIdentifier,
+    FieldKind.opaque,
   ),
   // A roster row id: shown as changed under the roster's own "Account" word.
   'mediaStores.accountId': ConflictField(

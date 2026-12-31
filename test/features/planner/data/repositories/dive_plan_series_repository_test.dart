@@ -248,13 +248,16 @@ void main() {
       expect((await repo.getSeries('s1'))!.diverId, 'first');
     });
 
-    test('is set by a later save when the first had none', () async {
+    // A series saved with no diver is shared by every profile, so a later
+    // save must not claim it and hide it from the others (issue #4074).
+    test('stays unset on a later save when the first had none', () async {
       await addDiver('second');
       final stored = await repo.saveSeries(twoDives());
 
       final again = await repo.saveSeries(stored.copyWith(diverId: 'second'));
 
-      expect(again.diverId, 'second');
+      expect(again.diverId, isNull);
+      expect((await repo.getSeries('s1'))!.diverId, isNull);
     });
   });
 

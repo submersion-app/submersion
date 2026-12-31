@@ -1,16 +1,19 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/peer_device_name_store.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart'
-    show syncLastProviderPrefsKey;
+    show syncFreshIdentityPendingPrefsKey, syncLastProviderPrefsKey;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -75,6 +78,11 @@ class SyncInitializer {
   /// changes. Optional so the headless isolate and unit tests need none.
   final PeerDeviceNameStore? _peerNames;
 
+  /// The ring update in flight, so updates run one after another. Each reads
+  /// the ring fresh before it rewrites it; overlapping, a later reload could
+  /// put back a ring fetched before the earlier write and drop its nonce.
+  Future<void> _ringUpdate = Future<void>.value();
+
   /// Resolves localizations for the [SyncCheckResult] messages. Injected by
   /// `syncInitializerProvider`; defaults to English so an un-wired caller (a
   /// unit test, the headless isolate) stays deterministic.
@@ -89,10 +97,24 @@ class SyncInitializer {
     required SharedPreferences prefs,
     AppLocalizations Function()? localizations,
     PeerDeviceNameStore? peerNames,
+    Future<bool> Function()? isDefaultLibraryOpen,
   }) : _syncRepository = syncRepository,
        _prefs = prefs,
+       _isDefaultLibraryOpen =
+           isDefaultLibraryOpen ?? (() => _defaultLibraryIsOpen(prefs)),
        _peerNames = peerNames,
        _localizations = localizations ?? _englishLocalizations;
+
+  /// Whether the open library is the one at the default path, where a copy
+  /// of another install's library is put.
+  final Future<bool> Function() _isDefaultLibraryOpen;
+
+  static Future<bool> _defaultLibraryIsOpen(SharedPreferences prefs) async {
+    final open = DatabaseService.instance.currentPath;
+    if (open == null) return false;
+    final location = DatabaseLocationService(prefs);
+    return p.equals(open, await location.getDefaultDatabasePath());
+  }
 
   /// Get the last used cloud provider type
   CloudProviderType? getLastProvider() => lastCloudProviderFromPrefs(_prefs);
@@ -134,6 +156,10 @@ class SyncInitializer {
   ///   preserve through the re-baseline.
   ///
   /// Outcomes:
+  /// - The library was copied from another install
+  ///   ([syncFreshIdentityPendingPrefsKey]): reset sync and mint an identity,
+  ///   so the two never upload as one device ([DeviceIdentityStatus.copied]).
+  ///   Another library open instead keeps its own, and the copy waits.
   /// - No anchors yet: establish them ([DeviceIdentityStatus.seeded]). A restore
   ///   predating the anchors cannot be detected and needs a one-time manual
   ///   Reset Sync State to recover.
@@ -149,6 +175,17 @@ class SyncInitializer {
     // describe; comparing them would read as a restore (issue #3708).
     if (DemoModeGate.instance.isActive) return DeviceIdentityStatus.demoMode;
     try {
+      if ((_prefs.getBool(syncFreshIdentityPendingPrefsKey) ?? false) &&
+          await _isDefaultLibraryOpen()) {
+        // As the user-facing Reset Sync State does: tombstones are data
+        // history and stay, the other install's transport position goes.
+        await _syncRepository.resetSyncState(clearDeletionLog: false);
+        await adoptFreshIdentity();
+        // Last, so a failure above tries again on the next launch.
+        await _prefs.remove(syncFreshIdentityPendingPrefsKey);
+        return DeviceIdentityStatus.copied;
+      }
+
       final deviceId = await _syncRepository.getDeviceId();
       final dbToken = await _syncRepository.getInstanceToken();
       final mirroredToken = _prefs.getString(_dbInstanceTokenKey);
@@ -246,16 +283,48 @@ class SyncInitializer {
     return newId;
   }
 
-  List<String> _recordedUploadNonces(String providerId) =>
-      _prefs.getStringList(_uploadNoncesKey(providerId)) ?? const [];
+  /// The nonce ring as the platform holds it now. `SharedPreferences` serves
+  /// reads from a cache loaded once per isolate, and a second app instance on
+  /// the same phone (Android once started one for a share sent while the app
+  /// ran, #4843) records its nonces in the same store. Read from the cache,
+  /// this install's own other instance would look like a twin, and a rewrite
+  /// would drop the nonces it recorded. A failed reload falls back to the
+  /// cached ring rather than failing the sync.
+  Future<List<String>> _recordedUploadNonces(String providerId) async {
+    try {
+      await _prefs.reload();
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not reload preferences; reading the cached nonce ring',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    return _prefs.getStringList(_uploadNoncesKey(providerId)) ?? const [];
+  }
 
   /// Record a nonce this install's own manifest on [providerId] carries, or is
   /// about to. A nonce already held moves up rather than taking a second slot,
   /// so a resumed publish retrying its manifest costs the ring nothing.
-  Future<void> recordUploadNonce(String nonce, String providerId) async {
+  ///
+  /// Updates through this initializer are serialized. Two isolates writing in
+  /// the same instant could still lose a nonce, and the next twin check would
+  /// then misread that upload; since #4843 only one engine runs sync, and
+  /// the background isolate records no nonces.
+  Future<void> recordUploadNonce(String nonce, String providerId) {
+    final update = _ringUpdate.then(
+      (_) => _writeUploadNonce(nonce, providerId),
+    );
+    // A failed update must not block the ones queued behind it; the caller
+    // still sees its own failure through [update].
+    _ringUpdate = update.then<void>((_) {}, onError: (Object _) {});
+    return update;
+  }
+
+  Future<void> _writeUploadNonce(String nonce, String providerId) async {
     final nonces = [
       nonce,
-      ..._recordedUploadNonces(providerId).where((n) => n != nonce),
+      ...(await _recordedUploadNonces(providerId)).where((n) => n != nonce),
     ];
     await _prefs.setStringList(
       _uploadNoncesKey(providerId),
@@ -277,9 +346,9 @@ class SyncInitializer {
   /// genuine whole-container clone carries the cloned, non-empty ring, so
   /// twin detection still fires for it: whichever twin uploads first puts a
   /// nonce in the manifest that the other's cloned ring does not contain.
-  bool isForeignUploadNonce(String? nonce, String providerId) {
+  Future<bool> isForeignUploadNonce(String? nonce, String providerId) async {
     if (nonce == null) return false;
-    final recorded = _recordedUploadNonces(providerId);
+    final recorded = await _recordedUploadNonces(providerId);
     if (recorded.isEmpty) return false;
     return !recorded.contains(nonce);
   }
@@ -600,6 +669,10 @@ enum DeviceIdentityStatus {
   /// re-baselined and the live identity restored.
   rebaselined,
 
+  /// The library is a copy of another install's. Sync was reset and a fresh
+  /// identity adopted, so the copy syncs as a device of its own.
+  copied,
+
   /// Demo mode is on, so the open database is the sample logbook and nothing
   /// was compared, seeded or rotated (issue #3708).
   demoMode,
@@ -662,18 +735,6 @@ class SyncCheckResult {
     this.remoteModified,
     this.pendingChanges = 0,
   });
-
-  /// Whether sync should be recommended to the user
-  bool get shouldRecommendSync =>
-      status == SyncCheckStatus.updatesAvailable ||
-      status == SyncCheckStatus.localChanges ||
-      status == SyncCheckStatus.noRemoteData;
-
-  /// Whether there's an issue that needs user attention
-  bool get needsUserAttention =>
-      status == SyncCheckStatus.notAuthenticated ||
-      status == SyncCheckStatus.remoteFileDeleted ||
-      status == SyncCheckStatus.error;
 
   @override
   String toString() => 'SyncCheckResult($status: $message)';

@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/reassign_tank_picker.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
@@ -16,10 +17,15 @@ import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 /// change is an exchange of the rows' computer bundles, so it survives
 /// re-parse. [onExchange] holds it in the open Tanks card's sitting until
 /// Save (issue #4527).
+///
+/// [listed] is every cylinder the opener shows, in its order, and [dive]
+/// holds those a series may move between: a cylinder is called what it is
+/// among all of [listed], so its number is the one on its row (issue #5806).
 Future<void> showTankSeriesReassignSheet(
   BuildContext context,
   WidgetRef ref, {
   required Dive dive,
+  required List<DiveTank> listed,
   required Map<String, List<TankPressurePoint>> tankPressures,
   required Future<void> Function(String tankIdA, String tankIdB) onExchange,
 }) {
@@ -29,6 +35,7 @@ Future<void> showTankSeriesReassignSheet(
     useSafeArea: true,
     builder: (sheetContext) => _ReassignSheet(
       dive: dive,
+      listed: listed,
       tankPressures: tankPressures,
       onExchange: onExchange,
     ),
@@ -38,11 +45,13 @@ Future<void> showTankSeriesReassignSheet(
 class _ReassignSheet extends ConsumerWidget {
   const _ReassignSheet({
     required this.dive,
+    required this.listed,
     required this.tankPressures,
     required this.onExchange,
   });
 
   final Dive dive;
+  final List<DiveTank> listed;
   final Map<String, List<TankPressurePoint>> tankPressures;
   final Future<void> Function(String tankIdA, String tankIdB) onExchange;
 
@@ -51,7 +60,10 @@ class _ReassignSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final tanks = [...dive.tanks]..sort((a, b) => a.order.compareTo(b.order));
+    // In the order given: the cylinder editor hands its rows over as it
+    // lists them, and the namer numbers them the same (issue #5806).
+    final namer = CylinderNamer.watch(context, ref, listed, asListed: true);
+    final tanks = dive.tanks;
     final withSeries = tanks
         .where((t) => (tankPressures[t.id] ?? const []).isNotEmpty)
         .toList();
@@ -69,8 +81,8 @@ class _ReassignSheet extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          for (final (index, tank) in tanks.indexed)
-            _row(context, ref, l10n, units, index, tank, twoOnly),
+          for (final tank in tanks)
+            _row(context, ref, l10n, units, namer, tank, twoOnly),
           if (twoOnly) ...[
             const SizedBox(height: 8),
             Align(
@@ -95,15 +107,14 @@ class _ReassignSheet extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
     UnitFormatter units,
-    int index,
+    CylinderNamer namer,
     DiveTank tank,
     bool twoOnly,
   ) {
     final points = tankPressures[tank.id] ?? const <TankPressurePoint>[];
     final serial = normalizeTransmitterSerial(tank.transmitterSerial);
-    final title = tank.name != null && tank.name!.isNotEmpty
-        ? tank.name!
-        : l10n.diveLog_tank_title(index + 1);
+    // No gas chip here, so the gas tells two of one size apart.
+    final title = namer.titleWithGas(tank);
     final subtitle = points.isEmpty
         ? l10n.diveLog_reassignSheet_noSeries
         : '${units.formatPressure(points.first.pressure)} → '
@@ -134,6 +145,7 @@ class _ReassignSheet extends ConsumerWidget {
                       diveId: dive.id,
                       excludeTankId: tank.id,
                       tanks: dive.tanks,
+                      listed: listed,
                     );
                     if (target == null || !context.mounted) return;
                     Navigator.of(context).pop();

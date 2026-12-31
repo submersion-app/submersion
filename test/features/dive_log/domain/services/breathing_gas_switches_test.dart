@@ -91,6 +91,26 @@ void main() {
       expect(result.single.tankId, 'stageAir');
     });
 
+    test('prefers a surface supply hose to a bailout listed first (#5753)', () {
+      const bailAir = DiveTank(
+        id: 'bailAir',
+        gasMix: GasMix(o2: 21),
+        role: TankRole.bailout,
+      );
+      const hose = DiveTank(
+        id: 'hose',
+        order: 1,
+        gasMix: GasMix(o2: 21),
+        role: TankRole.surfaceSupply,
+      );
+      final result = breathingRawGasSwitches(
+        [raw('1', 'suit', 60)],
+        const [bailAir, hose, suitAir],
+      );
+
+      expect(result.single.tankId, 'hose');
+    });
+
     test('drops a suit switch when no breathing cylinder holds its mix', () {
       const suitArgon = DiveTank(
         id: 'suit',

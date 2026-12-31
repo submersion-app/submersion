@@ -14,6 +14,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Exposure thresholds for service clocks, edited in the diver's units and
 /// stored metric, the sensor summary rebuild (phase 2) and the condition
@@ -68,6 +69,7 @@ class _EquipmentConditionSettingsPageState
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const ViewOnlySettingsNote(),
           InfoTitleRow(
             title: Text(
               l10n.equipmentConditionSettings_thresholdsHeader,
@@ -89,38 +91,45 @@ class _EquipmentConditionSettingsPageState
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
-          _ThresholdField(
-            key: const Key('threshold-cold'),
-            label: l10n.equipmentConditionSettings_coldLabel,
-            suffix: units.temperatureSymbol,
-            // Re-seed when the stored value or the unit changes.
-            seedKey:
-                '${settings.coldWaterThresholdC}-${units.settings.temperatureUnit}',
-            displayValue: units.convertTemperature(
-              settings.coldWaterThresholdC,
+          ViewOnlyLock(
+            child: _ThresholdField(
+              key: const Key('threshold-cold'),
+              label: l10n.equipmentConditionSettings_coldLabel,
+              suffix: units.temperatureSymbol,
+              // Re-seed when the stored value or the unit changes.
+              seedKey:
+                  '${settings.coldWaterThresholdC}-${units.settings.temperatureUnit}',
+              displayValue: units.convertTemperature(
+                settings.coldWaterThresholdC,
+              ),
+              onSubmit: (v) => notifier.setColdWaterThresholdC(
+                units.temperatureToCelsius(v),
+              ),
             ),
-            onSubmit: (v) =>
-                notifier.setColdWaterThresholdC(units.temperatureToCelsius(v)),
           ),
           const SizedBox(height: 12),
-          _ThresholdField(
-            key: const Key('threshold-deep'),
-            label: l10n.equipmentConditionSettings_deepLabel,
-            suffix: units.depthSymbol,
-            seedKey:
-                '${settings.deepDiveThresholdM}-${units.settings.depthUnit}',
-            displayValue: units.convertDepth(settings.deepDiveThresholdM),
-            onSubmit: (v) =>
-                notifier.setDeepDiveThresholdM(units.depthToMeters(v)),
+          ViewOnlyLock(
+            child: _ThresholdField(
+              key: const Key('threshold-deep'),
+              label: l10n.equipmentConditionSettings_deepLabel,
+              suffix: units.depthSymbol,
+              seedKey:
+                  '${settings.deepDiveThresholdM}-${units.settings.depthUnit}',
+              displayValue: units.convertDepth(settings.deepDiveThresholdM),
+              onSubmit: (v) =>
+                  notifier.setDeepDiveThresholdM(units.depthToMeters(v)),
+            ),
           ),
           const SizedBox(height: 12),
-          _ThresholdField(
-            key: const Key('threshold-o2'),
-            label: l10n.equipmentConditionSettings_o2Label,
-            suffix: '%',
-            seedKey: '${settings.highO2ThresholdPercent}',
-            displayValue: settings.highO2ThresholdPercent,
-            onSubmit: notifier.setHighO2ThresholdPercent,
+          ViewOnlyLock(
+            child: _ThresholdField(
+              key: const Key('threshold-o2'),
+              label: l10n.equipmentConditionSettings_o2Label,
+              suffix: '%',
+              seedKey: '${settings.highO2ThresholdPercent}',
+              displayValue: settings.highO2ThresholdPercent,
+              onSubmit: notifier.setHighO2ThresholdPercent,
+            ),
           ),
           const SizedBox(height: 24),
           InfoTitleRow(
@@ -143,48 +152,52 @@ class _EquipmentConditionSettingsPageState
             l10n.equipmentConditionSettings_sensorHelp,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          ListTile(
-            key: const Key('rebuild-sensor-summaries'),
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.sensors),
-            title: Text(l10n.equipmentConditionSettings_rebuild),
-            subtitle: _rebuilding
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.equipmentConditionSettings_rebuild_progress(
-                          _rebuildDone,
-                          _rebuildTotal,
+          ViewOnlyLock(
+            child: ListTile(
+              key: const Key('rebuild-sensor-summaries'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.sensors),
+              title: Text(l10n.equipmentConditionSettings_rebuild),
+              subtitle: _rebuilding
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.equipmentConditionSettings_rebuild_progress(
+                            _rebuildDone,
+                            _rebuildTotal,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      LinearProgressIndicator(
-                        value: _rebuildTotal == 0
-                            ? null
-                            : _rebuildDone / _rebuildTotal,
-                      ),
-                    ],
-                  )
-                : Text(l10n.equipmentConditionSettings_rebuild_subtitle),
-            enabled: !_rebuilding,
-            onTap: _rebuilding ? null : _rebuildSummaries,
+                        const SizedBox(height: 4),
+                        LinearProgressIndicator(
+                          value: _rebuildTotal == 0
+                              ? null
+                              : _rebuildDone / _rebuildTotal,
+                        ),
+                      ],
+                    )
+                  : Text(l10n.equipmentConditionSettings_rebuild_subtitle),
+              enabled: !_rebuilding,
+              onTap: _rebuilding ? null : _rebuildSummaries,
+            ),
           ),
           const SizedBox(height: 24),
-          SwitchListTile(
-            key: const Key('condition-master'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.equipmentConditionSettings_masterToggle),
-            subtitle: Text(
-              l10n.equipmentConditionSettings_masterToggle_subtitle,
+          ViewOnlyLock(
+            child: SwitchListTile(
+              key: const Key('condition-master'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.equipmentConditionSettings_masterToggle),
+              subtitle: Text(
+                l10n.equipmentConditionSettings_masterToggle_subtitle,
+              ),
+              value: engineOn,
+              // Locked during a rebuild: the sweep's findings pass reads the
+              // toggle once at its start and would otherwise disagree with
+              // what the progress bar is counting.
+              onChanged: _rebuilding
+                  ? null
+                  : (value) => notifier.setConditionEngineEnabled(value),
             ),
-            value: engineOn,
-            // Locked during a rebuild: the sweep's findings pass reads the
-            // toggle once at its start and would otherwise disagree with
-            // what the progress bar is counting.
-            onChanged: _rebuilding
-                ? null
-                : (value) => notifier.setConditionEngineEnabled(value),
           ),
           const Divider(height: 1),
           Padding(
@@ -206,14 +219,16 @@ class _EquipmentConditionSettingsPageState
             ),
           ),
           for (final rule in ConditionRuleId.values)
-            SwitchListTile(
-              key: Key('condition-rule-${rule.dbValue}'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(_ruleLabel(l10n, rule)),
-              value: !settings.conditionDisabledRules.contains(rule.dbValue),
-              onChanged: engineOn && !_rebuilding
-                  ? (value) => notifier.setConditionRuleEnabled(rule, value)
-                  : null,
+            ViewOnlyLock(
+              child: SwitchListTile(
+                key: Key('condition-rule-${rule.dbValue}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(_ruleLabel(l10n, rule)),
+                value: !settings.conditionDisabledRules.contains(rule.dbValue),
+                onChanged: engineOn && !_rebuilding
+                    ? (value) => notifier.setConditionRuleEnabled(rule, value)
+                    : null,
+              ),
             ),
         ],
       ),

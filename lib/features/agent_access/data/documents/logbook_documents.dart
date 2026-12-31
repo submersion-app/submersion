@@ -153,6 +153,9 @@ Map<String, Object?> diveComputerDocument(DiveComputer c) => {
   'dive_count': c.diveCount,
   'is_favorite': c.isFavorite,
   'auto_download_disabled': c.autoDownloadDisabled,
+  'sidemount_stand_in': c.sidemountStandIn,
+  'stand_in_real_slot': c.standInRealSlot,
+  'stand_in_left_slot': c.standInLeftSlot,
   'notes': c.notes,
   'equipment_id': c.equipmentId,
 };
@@ -209,5 +212,8 @@ Map<String, Object?> preDiveSessionItemDocument(PreDiveSessionItem i) => {
   'value_text': i.valueText,
   'note': i.note,
   'completed_at': instant(i.completedAt),
+  // Read-only: what the diver answered at a pause re-check (issue #6075).
+  'reconfirmed_at': instant(i.validReconfirmedAt),
+  'recheck_failed_at': instant(i.recheckFailedAt),
   'equipment_id': i.equipmentId,
 };

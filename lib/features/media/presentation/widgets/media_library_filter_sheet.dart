@@ -10,6 +10,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
+import 'package:submersion/features/media/domain/entities/media_smart_album.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/media_source_labels.dart';
 import 'package:submersion/features/media/presentation/providers/media_library_providers.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 
 /// Opens the library filter sheet. Returns when it closes; the sheet writes
@@ -189,7 +191,8 @@ class _MediaLibraryFilterSheetState
     final tags = (ref.watch(tagsProvider).value ?? const <Tag>[])
         .where((t) => t.appliesTo(TagScope.media) || _tagIds.contains(t.id))
         .toList();
-    if (tags.isEmpty) return const SizedBox.shrink();
+    // A held tag that has since gone still needs the row, so All can clear it.
+    if (tags.isEmpty && _tagIds.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -205,6 +208,11 @@ class _MediaLibraryFilterSheetState
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('media_filter_tag_all'),
+                selected: _tagIds.isEmpty,
+                onClear: () => setState(() => _tagIds = {}),
+              ),
               for (final tag in tags)
                 FilterChip(
                   key: ValueKey('media_filter_tag_${tag.id}'),
@@ -285,7 +293,9 @@ class _MediaLibraryFilterSheetState
                   icon: const Icon(Icons.delete_outline, size: 18),
                   tooltip: context.l10n.media_smartAlbum_delete,
                   onPressed: () async {
-                    Navigator.of(sheetContext).pop();
+                    // Asked over the list, so Cancel leaves the diver in it.
+                    if (!await _confirmDeleteAlbum(album)) return;
+                    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                     await _deleteAlbum(album.id);
                   },
                 ),
@@ -312,6 +322,34 @@ class _MediaLibraryFilterSheetState
         ),
       ),
     );
+  }
+
+  /// Asks before an album is deleted, naming it (issue #4527): a saved
+  /// filter is configuration, but a delete has no Undo.
+  Future<bool> _confirmDeleteAlbum(MediaSmartAlbum album) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey('smart_album_delete_confirm'),
+        title: Text(l10n.media_smartAlbum_deleteConfirmTitle(album.name)),
+        content: Text(l10n.media_smartAlbum_deleteConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.common_action_cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(dialogContext).colorScheme.error,
+            ),
+            child: Text(l10n.common_action_delete),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && mounted;
   }
 
   /// Awaited rather than fired and forgotten: an unawaited repository call

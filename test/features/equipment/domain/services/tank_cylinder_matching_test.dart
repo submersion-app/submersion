@@ -53,9 +53,11 @@ DiveTank _tank(
   int order = 0,
   String? name,
   String? equipmentId,
+  String? serial,
 }) => DiveTank(
   id: id,
   name: name,
+  transmitterSerial: serial,
   volume: volume,
   workingPressure: pressure,
   material: material,
@@ -128,6 +130,14 @@ void main() {
       expect(cylinderMatchesTank(_cylinder('x'), _tank('t')), isFalse);
     });
 
+    test('a hose row matches no cylinder (#5753)', () {
+      // Even with a stale size, a surface supply hose is no cylinder.
+      expect(
+        cylinderMatchesTank(al80, _tank('h', role: TankRole.surfaceSupply)),
+        isFalse,
+      );
+    });
+
     test('suit inflation matches only suit inflation', () {
       final argon = _cylinder('argon', volume: 0.85, suit: true);
       final small = _cylinder('small', volume: 0.85);
@@ -184,6 +194,53 @@ void main() {
           TankRef(diveId: 'd2', tank: _tank('owned')),
         ],
         owned: [al80],
+        ownedPairs: const [],
+      );
+      expect(proposals, isEmpty);
+    });
+
+    // Issue #5838: a tank on a transmitter the diver moves between rented
+    // cylinders is rented, so it is no cylinder to add to their gear.
+    test('leaves out a tank whose transmitter is on rental cylinders', () {
+      final tanks = [
+        TankRef(
+          diveId: 'd1',
+          tank: _tank('rented', serial: ' 4A21F '),
+        ),
+        TankRef(
+          diveId: 'd1',
+          tank: _tank('own', order: 1, serial: '7C0B19'),
+        ),
+      ];
+
+      final all = proposeCylinders(
+        tanks,
+        owned: const [],
+        ownedPairs: const [],
+      );
+      final withoutRentals = proposeCylinders(
+        tanks,
+        owned: const [],
+        ownedPairs: const [],
+        rentalSerials: const {'4A21F'},
+      );
+
+      expect([for (final p in all) ...p.allTanks], hasLength(2));
+      expect(
+        [for (final p in withoutRentals) ...p.allTanks].map((r) => r.tank.id),
+        ['own'],
+      );
+    });
+
+    test('a hose row suggests no gear cylinder (#5753)', () {
+      final proposals = proposeCylinders(
+        [
+          TankRef(
+            diveId: 'd1',
+            tank: _tank('h', role: TankRole.surfaceSupply),
+          ),
+        ],
+        owned: const [],
         ownedPairs: const [],
       );
       expect(proposals, isEmpty);

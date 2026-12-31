@@ -191,30 +191,6 @@ double calculateInspiredHe(double ambientPressure, double fHe) {
   return (ambientPressure - waterVaporPressure) * fHe;
 }
 
-/// Calculate ambient pressure at a given depth.
-///
-/// [depthMeters] is the depth in meters.
-/// [surfacePressure] is the surface pressure in bar (default 1.0).
-/// Returns ambient pressure in bar.
-double calculateAmbientPressure(
-  double depthMeters, {
-  double surfacePressure = 1.0,
-}) {
-  return surfacePressure + (depthMeters / 10.0);
-}
-
-/// Calculate depth from ambient pressure.
-///
-/// [ambientPressure] is the pressure in bar.
-/// [surfacePressure] is the surface pressure in bar (default 1.0).
-/// Returns depth in meters.
-double calculateDepthFromPressure(
-  double ambientPressure, {
-  double surfacePressure = 1.0,
-}) {
-  return (ambientPressure - surfacePressure) * 10.0;
-}
-
 /// Common gradient factor presets.
 class GradientFactorPresets {
   /// Conservative preset (30/70) - Good for recreational diving

@@ -259,7 +259,7 @@ void main() {
           volume: 11.1,
           startPressure: 207,
           gasMix: ean40,
-          decoSwitchDepth: 33,
+          decoSwitchDepth: 32,
         ),
       ],
     );
@@ -268,13 +268,14 @@ void main() {
       (r) => r.tankId == 'ean40' && r.gasSwitch,
     );
     final issue = outcome.issues.firstWhere(
-      (i) => i.type == PlanIssueType.ppO2Critical && i.atDepth == 33,
+      (i) => i.type == PlanIssueType.ppO2Critical && i.atDepth == 32,
     );
-    // 33 m has no stop of its own, so the diver switches partway up the leg
-    // folded into the first line on that gas, not when that line starts.
+    // 32 m is between the 33 m and 30 m stops, so the diver switches partway
+    // up the leg folded into the first line on that gas, not when that line
+    // starts.
     final onEan40 = switchRow.foldedTravel.last;
     expect(onEan40.tankId, 'ean40');
-    expect(onEan40.fromDepthMeters, 33);
+    expect(onEan40.fromDepthMeters, 32);
     expect(issue.atRuntime, switchRow.startRuntimeSeconds - onEan40.seconds);
   });
 

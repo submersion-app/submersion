@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/data/repositories/quality_findi
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/repairs/duplicate_cylinder_rules.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/repositories/duplicate_cylinder_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
@@ -77,12 +78,18 @@ class DuplicateRemovalResult {
     required this.skippedMixes,
     required this.failed,
     required this.operationId,
+    this.failedDives = 0,
     this.diveIds = const [],
   });
 
   final int merged;
   final int skippedMixes;
+
+  /// Cylinder groups whose merge failed: one dive can hold two.
   final int failed;
+
+  /// Dives with at least one group whose merge failed.
+  final int failedDives;
 
   /// The change log operation the whole run filed under; reverting it undoes
   /// every merge. Null with no database to log to.
@@ -151,7 +158,52 @@ class DuplicateCylinderService {
       (byDive[f.diveId] ??= []).add(f);
     }
     if (byDive.isEmpty) return const [];
-    final diveIds = byDive.keys.toList();
+    final (:tanksByDive, :primaryByDive) = await _load(byDive.keys.toList());
+    return [
+      for (final entry in byDive.entries)
+        ..._previewDive(
+          entry.key,
+          entry.value,
+          tanksByDive[entry.key] ?? const [],
+          primaryByDive[entry.key],
+        ),
+    ];
+  }
+
+  /// One merge per group of [diveIds]' cylinders that share a transmitter
+  /// serial and hold a row of [tankIds], answering no finding: the rows a
+  /// serial correction just made one transmitter's (issue #5782). A group
+  /// none of [tankIds] is in was the diver's before, and is left to its own
+  /// twin finding.
+  Future<List<CylinderMergePreview>> previewSerialGroups(
+    List<String> diveIds, {
+    required Set<String> tankIds,
+  }) async {
+    if (diveIds.isEmpty || tankIds.isEmpty) return const [];
+    final (:tanksByDive, :primaryByDive) = await _load(diveIds);
+    return [
+      for (final entry in tanksByDive.entries)
+        for (final group in serialGroups(entry.value))
+          if (group.any(tankIds.contains))
+            _preview(
+              entry.key,
+              entry.value,
+              group,
+              const [],
+              primaryByDive[entry.key],
+            ),
+    ];
+  }
+
+  /// Every dive's tanks, in card order, and its primary source, in two reads
+  /// however many dives.
+  Future<
+    ({
+      Map<String, List<DiveTank>> tanksByDive,
+      Map<String, DiveDataSourcesData> primaryByDive,
+    })
+  >
+  _load(List<String> diveIds) async {
     final tanksByDive = <String, List<DiveTank>>{};
     final primaryByDive = <String, DiveDataSourcesData>{};
     for (final chunk in seriesIdChunks(diveIds)) {
@@ -175,15 +227,7 @@ class DuplicateCylinderService {
         primaryByDive.putIfAbsent(s.diveId, () => s);
       }
     }
-    return [
-      for (final entry in byDive.entries)
-        ..._previewDive(
-          entry.key,
-          entry.value,
-          tanksByDive[entry.key] ?? const [],
-          primaryByDive[entry.key],
-        ),
-    ];
+    return (tanksByDive: tanksByDive, primaryByDive: primaryByDive);
   }
 
   List<CylinderMergePreview> _previewDive(
@@ -221,9 +265,8 @@ class DuplicateCylinderService {
       for (final t in tanks)
         if (ids.contains(t.id)) t,
     ];
-    // [tanks] holds the whole dive in card order, so a row's position is its
-    // number there.
-    final numberOf = {for (final (i, t) in tanks.indexed) t.id: i + 1};
+    // [tanks] holds the whole dive, so each row gets its number on the card.
+    final numberOf = cylinderNumbersOf(tanks);
     final survivorId = pickSurvivor(
       rows,
       primarySourceId: primary?.id,
@@ -245,7 +288,7 @@ class DuplicateCylinderService {
             o2: t.o2Percent,
             he: t.hePercent,
           ),
-      ],
+      ]..sort((a, b) => a.number.compareTo(b.number)),
       findingIds: findingIds,
     );
   }
@@ -273,6 +316,7 @@ class DuplicateCylinderService {
   }) async {
     var skippedMixes = 0;
     var failed = 0;
+    final failedDives = <String>{};
     String? operationId;
     final resolved = <String>[];
     final touched = <String>{};
@@ -308,6 +352,7 @@ class DuplicateCylinderService {
             touched.add(p.diveId);
           } catch (error, stackTrace) {
             failed++;
+            failedDives.add(p.diveId);
             _log.warning(
               'Could not merge duplicate cylinders on dive ${p.diveId}',
               error: error,
@@ -342,6 +387,7 @@ class DuplicateCylinderService {
       merged: touched.length,
       skippedMixes: skippedMixes,
       failed: failed,
+      failedDives: failedDives.length,
       operationId: operationId,
       diveIds: touched.toList(),
     );

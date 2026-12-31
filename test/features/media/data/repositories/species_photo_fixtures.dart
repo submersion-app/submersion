@@ -113,8 +113,8 @@ Future<void> insertTestMedia({
       .insert(
         MediaCompanion(
           id: Value(id),
-          diveId: Value(diveId),
-          siteId: Value(siteId),
+          legacyDiveId: Value(diveId),
+          legacySiteId: Value(siteId),
           filePath: Value('/tmp/$id.jpg'),
           fileType: Value(fileType),
           originalFilename: Value(originalFilename),

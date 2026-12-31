@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
@@ -24,13 +25,14 @@ import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_tile.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_set_tile.dart';
 import 'package:submersion/features/global_search/domain/global_search_models.dart';
 import 'package:submersion/features/global_search/presentation/providers/global_search_providers.dart';
 import 'package:submersion/features/global_search/presentation/providers/global_search_record_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_list_tile.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_catalog_tile.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_list_row.dart';
@@ -123,6 +125,12 @@ class GlobalSearchRows extends ConsumerWidget {
         (species) => species.id,
         (species, onTap) =>
             _SpeciesRow(species: species, idsKey: idsKey, onTap: onTap),
+        // Found in the order of the stored English names; read in the order
+        // of the names shown (issue #656).
+        reorder: (shown) => sortedByText(
+          shown,
+          (species) => species.localizedCommonName(context.l10n),
+        ),
       ),
       GlobalSearchKind.documents => _each(
         _alongside(ref.watch(globalSearchDocumentsProvider(idsKey)), [
@@ -209,18 +217,21 @@ class GlobalSearchRows extends ConsumerWidget {
   );
 
   /// [_rows], one record's tile at a time.
+  /// One [tile] per record. [reorder], when given, replaces the search's
+  /// order with the one the rows should read in.
   Widget _each<T>(
     AsyncValue<List<T>> records,
     String Function(T record) idOf,
-    Widget Function(T record, VoidCallback onTap) tile,
-  ) => _rows(
+    Widget Function(T record, VoidCallback onTap) tile, {
+    List<T> Function(List<T> shown)? reorder,
+  }) => _rows(
     records,
     idOf,
     (shown) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final record in shown)
+        for (final record in reorder?.call(shown) ?? shown)
           KeyedSubtree(
             key: globalSearchRowKey(kind, idOf(record)),
             child: tile(record, () => onOpen(idOf(record))),
@@ -321,6 +332,7 @@ class _DiveRows extends ConsumerWidget {
     final label = watchDiveTypeLabelResolver(ref, context.l10n);
     final shortLabel = watchDiveTypeShortLabelResolver(ref, context.l10n);
     final listed = watchDiveTypeListVisibilityPredicate(ref);
+    final typeOrder = watchDiveTypeIdOrder(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -334,6 +346,7 @@ class _DiveRows extends ConsumerWidget {
             diveTypeLabelResolver: label,
             diveTypeShortLabelResolver: shortLabel,
             diveTypeListVisibilityPredicate: listed,
+            diveTypeIdOrder: typeOrder,
             colorValue: getCardColorValue(dive, attribute),
             minValueInList: minValue,
             maxValueInList: maxValue,
@@ -347,7 +360,8 @@ class _DiveRows extends ConsumerWidget {
 }
 
 /// As the Equipment list: the rows are labelled as one list, so two identical
-/// items read differently from each other (#1549). Compact, so no tag chips.
+/// items read differently from each other (#1549). Compact, like the other
+/// kinds' rows, so no tag chips.
 class _EquipmentRows extends ConsumerWidget {
   const _EquipmentRows({required this.items, required this.onOpen});
 
@@ -362,7 +376,7 @@ class _EquipmentRows extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final item in items)
-          EquipmentListTile(
+          CompactEquipmentListTile(
             key: globalSearchRowKey(GlobalSearchKind.equipment, item.id),
             item: item,
             label: labels[item.id],
@@ -473,7 +487,16 @@ class _SpeciesRow extends ConsumerWidget {
         .watch(globalSearchSeenSpeciesProvider(idsKey))
         .value?[species.id];
     if (seen == null) {
-      return SpeciesCatalogTile(species: species, onTap: onTap);
+      // As wide as a logged species' thumbnail, so the names of both kinds
+      // of row start at the same place.
+      return SpeciesCatalogTile(
+        species: species,
+        onTap: onTap,
+        leading: SizedBox.square(
+          dimension: kSeenSpeciesThumbSize,
+          child: Center(child: SpeciesCatalogIcon(species.category)),
+        ),
+      );
     }
     return SeenSpeciesTile(
       entry: seen,

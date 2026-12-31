@@ -5,6 +5,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_geomet
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_scrub_readout.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_result_status.dart';
 
 /// The scrub readout and the bailout status along the top of the plan chart,
@@ -52,6 +53,7 @@ class PlanChartTopReadouts extends StatelessWidget {
                   depthMeters: series.depthAt(scrubTime),
                   units: units,
                   palette: palette,
+                  rmvBand: rmvBandAt(series.rmvBands, scrubTime),
                 ),
               ),
             ),

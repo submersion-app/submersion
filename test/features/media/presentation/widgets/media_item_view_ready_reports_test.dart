@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -37,9 +39,10 @@ class _PerItemResolver implements MediaSourceResolver {
   Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
 }
 
+/// An item whose id starts `video` is a video, any other a photo.
 MediaItem _item(String id) => MediaItem(
   id: id,
-  mediaType: MediaType.photo,
+  mediaType: id.startsWith('video') ? MediaType.video : MediaType.photo,
   sourceType: MediaSourceType.platformGallery,
   takenAt: DateTime(2024),
   createdAt: DateTime(2024),
@@ -183,6 +186,31 @@ void main() {
     expect(failures, 1);
   });
 
+  testWidgets('a web photo that does not load reports a failure', (
+    tester,
+  ) async {
+    var failures = 0;
+    final url = Uri.parse('https://example.invalid/photo.jpg');
+    await tester.pumpWidget(
+      app(
+        {'web': NetworkData(url: url)},
+        ValueNotifier('web'),
+        onFailed: () => failures++,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // No test reaches a server, so the failed load is told as the package
+    // tells it: by building its error tile.
+    final finder = find.byType(CachedNetworkImage);
+    final image = tester.widget<CachedNetworkImage>(finder);
+    image.errorWidget!(tester.element(finder), '$url', Exception('404'));
+    expect(failures, 0, reason: 'told after the frame');
+    await tester.pump();
+    expect(failures, 1);
+  });
+
   testWidgets('a photo still downloading is not a failure', (tester) async {
     var failures = 0;
     await tester.runAsync(() async {
@@ -239,5 +267,27 @@ void main() {
 
     expect(ready, hasLength(1));
     expect(failures, 0);
+  });
+
+  // A video with no poster frame here draws the movie placeholder, never an
+  // image: a card waiting on it must hear it failed and fall back, now that
+  // a video can be a cover (issue #5767).
+  testWidgets('a video with no poster frame reports a failure, once', (
+    tester,
+  ) async {
+    var failures = 0;
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        app(
+          {'video-raw': FileData(file: File('/clips/dive.mov'))},
+          ValueNotifier('video-raw'),
+          onFailed: () => failures++,
+        ),
+      );
+      await settle(tester);
+      await tester.pump();
+    });
+
+    expect(failures, 1);
   });
 }

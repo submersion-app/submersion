@@ -87,3 +87,22 @@ String dataRowStatusText(
       l10n.settings_connectedAccounts_loadError,
   };
 }
+
+/// The second line a Settings > Data row shows under its status, or null for
+/// none. A problem Sync row keeps when it last synced (#2064), because its
+/// sentence replaces "Synced 3d ago".
+String? dataRowDetailText(
+  AppLocalizations l10n,
+  DataRowStatus status,
+  DateTime now,
+) {
+  if (!status.showsLastSync) return null;
+  final when = status.when;
+  if (when == null) return l10n.dataHealth_sync_neverSynced;
+  // Mid-sentence, as in the row's own "Synced 3d ago".
+  return l10n.settings_data_sync_lastSynced(
+    now.difference(when).inMinutes < 1
+        ? l10n.settings_data_time_justNow
+        : relativeAgo(l10n, when, now),
+  );
+}

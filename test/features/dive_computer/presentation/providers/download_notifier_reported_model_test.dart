@@ -66,7 +66,9 @@ void main() {
     when(
       service.startDownload(any, fingerprint: anyNamed('fingerprint')),
     ).thenAnswer((_) async {});
-    when(repository.updateComputer(any)).thenAnswer((invocation) async {
+    when(
+      repository.updateComputer(any, downloadStart: anyNamed('downloadStart')),
+    ).thenAnswer((invocation) async {
       updates.add(invocation.positionalArguments.first as DiveComputer);
     });
     notifier = DownloadNotifier(service: service, repository: repository);
@@ -111,6 +113,29 @@ void main() {
       expect(saved?.name, 'Cressi Donatello');
       expect(notifier.state.reportedProduct, 'Donatello');
       expect(notifier.state.reportedModel, 4);
+    });
+
+    // The repository keeps what was written while the download ran by
+    // comparing against the computer the download began from (issue #5877).
+    test('saves against the computer the download began from', () async {
+      Object? start;
+      when(
+        repository.updateComputer(
+          any,
+          downloadStart: anyNamed('downloadStart'),
+        ),
+      ).thenAnswer((invocation) async {
+        start = invocation.namedArguments[#downloadStart];
+      });
+      final computer = _savedComputer();
+
+      await completeDownload(
+        computer: computer,
+        reportedProduct: 'Donatello',
+        reportedModel: 4,
+      );
+
+      expect(start, same(computer));
     });
 
     test('keeps a custom name while relabeling', () async {

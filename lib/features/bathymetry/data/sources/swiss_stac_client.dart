@@ -104,20 +104,6 @@ class SwissStacClient {
     this.baseUrl = 'https://data.geo.admin.ch/api/stac/v1',
   }) : _client = client ?? http.Client();
 
-  /// The best single asset for [bbox] — the first of [findAssetCandidates],
-  /// or null when none match. Most callers only need one candidate; see
-  /// [findAssetCandidates]'s doc for why some need every plausible one.
-  Future<SwissBathyAsset?> findAsset({
-    required String collectionId,
-    required List<double> bbox,
-  }) async {
-    final candidates = await findAssetCandidates(
-      collectionId: collectionId,
-      bbox: bbox,
-    );
-    return candidates.isEmpty ? null : candidates.first;
-  }
-
   /// Finds every plausible asset among the items intersecting [bbox]
   /// (WGS84: [minLon, minLat, maxLon, maxLat]) in [collectionId], in the
   /// order the server returned them.

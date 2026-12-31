@@ -1,6 +1,7 @@
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';
+import 'package:submersion/core/util/gps_fix.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_computer/data/services/libdc_dive_mode.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_dive_start_time.dart';
@@ -52,6 +53,8 @@ DownloadedDive parsedDiveToDownloaded(
   final diluent = resolveDiluentGas(tanks);
   final reportedStart = parsedDiveStartTime(parsed);
 
+  final entryFix = parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude);
+  final exitFix = parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude);
   return DownloadedDive(
     // A dive with no clock files at the moment it was downloaded, where the
     // diver can see it and correct it, rather than at the start of the
@@ -65,10 +68,10 @@ DownloadedDive parsedDiveToDownloaded(
     minTemperature: minTemp,
     maxTemperature: maxTemp,
     surfacePressure: plausibleSurfacePressureBar(parsed.surfacePressureBar),
-    entryLatitude: _validCoord(parsed.entryLatitude, parsed.entryLongitude),
-    entryLongitude: _validCoord(parsed.entryLongitude, parsed.entryLatitude),
-    exitLatitude: _validCoord(parsed.exitLatitude, parsed.exitLongitude),
-    exitLongitude: _validCoord(parsed.exitLongitude, parsed.exitLatitude),
+    entryLatitude: entryFix?.latitude,
+    entryLongitude: entryFix?.longitude,
+    exitLatitude: exitFix?.latitude,
+    exitLongitude: exitFix?.longitude,
     fingerprint: parsed.fingerprint,
     decoAlgorithm: parsed.decoAlgorithm,
     gfLow: parsed.gfLow,
@@ -111,6 +114,7 @@ DownloadedDive parsedDiveToDownloaded(
             aveloBuoyancy: s.aveloBuoyancy,
             aveloGasRemaining: s.aveloGasRemaining,
             computerRmv: s.computerRmv,
+            trim: s.trim,
           ),
         )
         .toList(),
@@ -131,13 +135,4 @@ DownloadedDive parsedDiveToDownloaded(
     rawData: parsed.rawData,
     rawFingerprint: parsed.rawFingerprint,
   );
-}
-
-/// Returns [value] unless it is null or part of a libdivecomputer sentinel
-/// invalid-fix pair: (0,0) or (-1,-1). [other] is the paired coordinate.
-double? _validCoord(double? value, double? other) {
-  if (value == null || other == null) return null;
-  if (value == 0.0 && other == 0.0) return null;
-  if (value == -1.0 && other == -1.0) return null;
-  return value;
 }

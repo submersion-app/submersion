@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/chart_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 
@@ -85,7 +88,12 @@ class GasTimelineStrip extends StatelessWidget {
                 child: Stack(
                   children: [
                     for (final segment in segments)
-                      _buildSegment(segment, usableWidth, labelStyle),
+                      _buildSegment(
+                        segment,
+                        segment.gasMix.localizedName(context.l10n),
+                        usableWidth,
+                        labelStyle,
+                      ),
                   ],
                 ),
               ),
@@ -96,8 +104,10 @@ class GasTimelineStrip extends StatelessWidget {
     );
   }
 
+  /// [label] is the segment's gas as the app language names it.
   Widget _buildSegment(
     GasUsageSegment segment,
+    String label,
     double usableWidth,
     TextStyle? labelStyle,
   ) {
@@ -126,8 +136,8 @@ class GasTimelineStrip extends StatelessWidget {
       top: 0,
       width: blockWidth,
       height: height,
-      child: Tooltip(
-        message: segment.label,
+      child: ChartTooltip(
+        message: label,
         waitDuration: const Duration(milliseconds: 400),
         child: Container(
           color: color,
@@ -136,7 +146,7 @@ class GasTimelineStrip extends StatelessWidget {
               ? Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    segment.label,
+                    label,
                     style: labelStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -67,9 +67,13 @@ class _PlanSeriesNavigatorState extends ConsumerState<PlanSeriesNavigator> {
       final series = ref.read(planSeriesNotifierProvider);
       final id =
           ref.read(viewedLoggedDiveProvider)?.id ?? series.selected.state.id;
-      final chip = _chipKeys[id]?.currentContext;
-      if (chip == null) return;
-      Scrollable.ensureVisible(
+      final chip = _chipKeys[id]?.currentContext?.findRenderObject();
+      if (chip == null || !_scrollController.hasClients) return;
+      // The strip's own position only: Scrollable.ensureVisible would also
+      // scroll every scroll view around the strip, and on a phone that pulled
+      // the whole planner back to the top each time the strip was built
+      // again, such as on coming back from the full-screen chart (#5966).
+      _scrollController.position.ensureVisible(
         chip,
         alignment: 0.5,
         duration: const Duration(milliseconds: 200),

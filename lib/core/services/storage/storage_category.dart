@@ -32,11 +32,20 @@ abstract final class StorageCategoryId {
   static const exports = 'exports';
   static const importedFiles = 'importedFiles';
 
+  /// Offline copies of photos and videos kept on this device (issue #5443).
+  static const offlineCopies = 'offlineCopies';
+
   /// The marine life model pack (issue #4668).
   static const identificationModel = 'identificationModel';
 
   /// The crops of identified animals (issue #4668).
   static const identificationCrops = 'identificationCrops';
+
+  /// Lake depth tiles fetched for the lake pack (issue #1511), a cache.
+  static const lakeTiles = 'lakeTiles';
+
+  /// Whole lakes downloaded for offline use (issue #1511).
+  static const offlineLakes = 'offlineLakes';
 }
 
 /// One place on disk where the app accumulates bytes.

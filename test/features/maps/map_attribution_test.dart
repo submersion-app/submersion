@@ -118,4 +118,104 @@ void main() {
       );
     });
   });
+
+  group('where the credits sit', () {
+    /// Pumps a phone-sized map and returns the rect of its credits button.
+    Future<Rect> creditsButton(
+      WidgetTester tester, {
+      required bool clearOfFab,
+      required bool hasFab,
+      Locale locale = const Locale('en'),
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 780);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: (await getBaseOverrides()).cast(),
+          child: MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              floatingActionButton: hasFab
+                  ? FloatingActionButton(onPressed: () {})
+                  : null,
+              body: FlutterMap(
+                options: const MapOptions(
+                  initialCenter: LatLng(0, 0),
+                  initialZoom: 2,
+                ),
+                children: [MapAttribution(clearOfFab: clearOfFab)],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getRect(find.byIcon(Icons.info_outlined));
+    }
+
+    testWidgets(
+      'in the bottom right corner on a page with no floating button',
+      (tester) async {
+        final plain = await creditsButton(
+          tester,
+          clearOfFab: false,
+          hasFab: false,
+        );
+        expect(plain.center.dx, greaterThan(300));
+        expect(plain.center.dy, greaterThan(740));
+
+        final page = await creditsButton(
+          tester,
+          clearOfFab: true,
+          hasFab: false,
+        );
+        expect(page, plain);
+      },
+    );
+
+    testWidgets('unmoved on a map that does not fill its page, such as a '
+        'thumbnail in a list', (tester) async {
+      final plain = await creditsButton(
+        tester,
+        clearOfFab: false,
+        hasFab: false,
+      );
+      final listed = await creditsButton(
+        tester,
+        clearOfFab: false,
+        hasFab: true,
+      );
+      expect(listed, plain);
+    });
+
+    for (final (locale, side, x) in [
+      (const Locale('en'), 'left', lessThan(60)),
+      (const Locale('ar'), 'right', greaterThan(300)),
+    ]) {
+      testWidgets('raised at the $side of a floating button '
+          '(${locale.languageCode})', (tester) async {
+        final plain = await creditsButton(
+          tester,
+          clearOfFab: false,
+          hasFab: false,
+          locale: locale,
+        );
+        final beside = await creditsButton(
+          tester,
+          clearOfFab: true,
+          hasFab: true,
+          locale: locale,
+        );
+        expect(beside.center.dx, x);
+        expect(beside.bottom, plain.bottom - 28);
+        expect(
+          beside.overlaps(tester.getRect(find.byType(FloatingActionButton))),
+          isFalse,
+        );
+      });
+    }
+  });
 }

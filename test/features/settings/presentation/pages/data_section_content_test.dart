@@ -333,12 +333,65 @@ void main() {
         tester,
         dataHealth: withSync(HealthReason.syncSignedOut),
         signInGroup: google,
+        lastSync: DateTime.now().subtract(const Duration(days: 3)),
         size: const Size(320, 3200),
         textScale: 2,
       );
 
       expect(tester.takeException(), isNull);
       expect(find.text('Sign in again'), findsOneWidget);
+      expect(find.text('Last synced 3d ago'), findsOneWidget);
+    });
+
+    // Issue #2064: the problem sentence replaces "Synced 3d ago", so the
+    // row keeps the last good sync on a second line.
+    testWidgets('a paused sync row says when it last synced', (tester) async {
+      await pumpData(
+        tester,
+        dataHealth: withSync(HealthReason.syncSignedOut),
+        signInGroup: google,
+        lastSync: DateTime.now().subtract(const Duration(days: 3)),
+      );
+
+      expect(find.text('Sync paused: sign in again'), findsOneWidget);
+      expect(
+        inRow('Sync between devices', find.text('Last synced 3d ago')),
+        findsOneWidget,
+      );
+      expect(
+        inRow('Sync between devices', find.text('Sign in again')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed sync row that never synced says so', (tester) async {
+      await pumpData(tester, dataHealth: withSync(HealthReason.syncFailed));
+
+      expect(
+        inRow('Sync between devices', find.text('Not synced yet')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an offline sync row keeps one line', (tester) async {
+      await pumpData(
+        tester,
+        dataHealth: [
+          health[0],
+          FeatureHealth(
+            feature: DataFeature.sync,
+            level: HealthLevel.attention,
+            reason: HealthReason.syncOffline,
+            when: DateTime.now().subtract(const Duration(days: 3)),
+          ),
+          health[2],
+          health[3],
+        ],
+        lastSync: DateTime.now().subtract(const Duration(days: 3)),
+      );
+
+      expect(find.text('Offline (last synced: 3d ago)'), findsOneWidget);
+      expect(find.textContaining('Last synced'), findsNothing);
     });
   });
 
@@ -350,6 +403,8 @@ void main() {
     );
 
     expect(find.text("In step with Eric's iPhone, 12m ago"), findsOneWidget);
+    // Issue #2064: the healthy sentence already names the time.
+    expect(find.textContaining('Last synced'), findsNothing);
   });
 
   testWidgets('sync row counts several peers', (tester) async {

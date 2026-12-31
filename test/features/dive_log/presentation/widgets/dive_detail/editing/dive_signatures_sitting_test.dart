@@ -71,6 +71,106 @@ void main() {
     role: DiveRole.buddyId,
   );
 
+  Signature fromDiver() => Signature(
+    id: 'held-3',
+    diveId: 'd1',
+    imageData: png,
+    signerName: 'Marco',
+    signedAt: epoch,
+    type: SignatureType.self,
+  );
+
+  group('the diver\'s own signature (issue #6303)', () {
+    Future<void> storeSelf(DateTime at) => service.saveSelfSignature(
+      diveId: 'd1',
+      imageBytes: png,
+      signerName: 'Marco',
+      signedAt: at,
+    );
+
+    test('is written as one at Save', () async {
+      final session = await started();
+      addCapturedSignature(session, fromDiver());
+      expect(session.changedCardIds, {'signatures'});
+      expect(await service.getAllSignaturesForDive('d1'), isEmpty);
+
+      await session.runHeldWrites();
+
+      final stored = (await service.getAllSignaturesForDive('d1')).single;
+      expect(stored.isSelfSignature, isTrue);
+      expect(stored.signerName, 'Marco');
+      expect(stored.signerId, isNull);
+      expect(stored.imageData, png);
+      expect(stored.signedAt, epoch);
+    });
+
+    test(
+      'signing again replaces every earlier one and no one else\'s',
+      () async {
+        await storeSelf(DateTime(2026, 5, 1));
+        await storeSelf(DateTime(2026, 5, 2));
+        final session = await started();
+        addCapturedSignature(session, instructor());
+        addCapturedSignature(session, fromAna());
+        addCapturedSignature(session, fromDiver());
+
+        await session.runHeldWrites();
+
+        final stored = await service.getAllSignaturesForDive('d1');
+        expect(stored.map((s) => s.signerName).toSet(), {
+          'Ines',
+          'Ana',
+          'Marco',
+        });
+        expect(stored, hasLength(3));
+        expect(
+          (await service.getSelfSignaturesForDive('d1')).single.signedAt,
+          epoch,
+        );
+      },
+    );
+
+    test('a buddy or an instructor signing leaves it', () async {
+      final session = await started();
+      addCapturedSignature(session, fromDiver());
+      addCapturedSignature(session, fromAna());
+      addCapturedSignature(session, instructor());
+
+      expect(
+        diveSignaturesList.current(session)!.where((s) => s.isSelfSignature),
+        hasLength(1),
+      );
+    });
+
+    test('removeSelfSignatures drops them all and no one else\'s', () async {
+      await storeSelf(DateTime(2026, 5, 1));
+      await storeSelf(DateTime(2026, 5, 2));
+      await service.saveSignature(
+        diveId: 'd1',
+        imageBytes: png,
+        signerName: 'Ines',
+      );
+      final session = await started();
+      removeSelfSignatures(session);
+      expect(session.isDirty, isTrue);
+
+      await session.runHeldWrites();
+
+      final stored = await service.getAllSignaturesForDive('d1');
+      expect(stored.single.signerName, 'Ines');
+    });
+
+    test('removing every buddy keeps it', () async {
+      final session = await started();
+      addCapturedSignature(session, fromDiver());
+      diveBuddiesList.set(session, const []);
+      dropSignaturesOfRemovedBuddies(session);
+
+      await session.runHeldWrites();
+      expect(await service.getSelfSignaturesForDive('d1'), hasLength(1));
+    });
+  });
+
   test('a captured signature is written at Save with its bytes; Cancel writes '
       'nothing', () async {
     final session = await started();
@@ -144,9 +244,12 @@ void main() {
     final session = await started();
     final stored = diveSignaturesList.current(session)!.single;
     removeSignature(session, stored.id);
-    await db.customStatement("UPDATE media SET dive_id = 'd2' WHERE id = ?", [
-      stored.id,
-    ]);
+    // Moved by sync: its dive link now names d2 (issue #5272).
+    await db.customStatement(
+      "UPDATE media_owner_links SET dive_id = 'd2', id = ? || ':dive:d2' "
+      'WHERE media_id = ? AND dive_id IS NOT NULL',
+      [stored.id, stored.id],
+    );
 
     await session.runHeldWrites();
     expect((await service.getAllSignaturesForDive('d2')).map((s) => s.id), [

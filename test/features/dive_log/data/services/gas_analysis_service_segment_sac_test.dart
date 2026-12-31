@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart'
@@ -519,12 +520,16 @@ void main() {
       expect(segments, isNotNull);
       expect(segments!, isNotEmpty);
 
-      // Segment SAC is in bar/min at surface (pressure-based)
-      // 150 bar used / 42 min / 3.0 atm = 1.19 bar/min (ideal)
-      // With Z-factor: slightly lower
-      final totalSac = segments.first.sacRate;
-      expect(totalSac, greaterThan(0.9));
-      expect(totalSac, lessThan(1.19));
+      // Segment SAC is the pressure lane, bar/min at the surface, which no
+      // gas model changes: 150 bar / 42 min / 3.0 bar ambient. The gas
+      // model reaches the litres (issue #5308).
+      final segment = segments.single;
+      final ambient = DiveEnvironment.standard.pressureAtDepth(20);
+      expect(segment.sacRate, closeTo(150 / 42 / ambient, 1e-9));
+      // Real gas: 150 bar of air in 11.1 L holds less than 150 * 11.1 L.
+      expect(segment.gasLiters, lessThan(150 * 11.1));
+      expect(segment.rmvRate, lessThan(segment.sacRate * 11.1));
+      expect(segment.rmvRate, closeTo(segment.gasLiters! / 42 / ambient, 1e-9));
     });
 
     test('uses proportional fallback when no time-series pressure', () {
@@ -782,18 +787,15 @@ void main() {
 
       expect(segments, isNotNull);
       expect(segments!, isNotEmpty);
-      const diveDurationSec = 2520;
+      // A phase counts every cylinder breathed in it (issue #5308): the
+      // pair's two drops, 120 and 110 bar, one to one as a matched pair.
+      // With no transmitter each phase takes its share by time and ambient
+      // pressure, so every phase reads the dive's own rate.
+      final total = segments.fold(0.0, (sum, s) => sum + s.gasConsumed);
+      expect(total, closeTo(230, 1e-6));
       for (final seg in segments) {
-        expect(seg.tankId, 't1');
-        expect(seg.sacRate, greaterThan(0));
-        // The 120 bar drop is spread across the whole dive, not the segment,
-        // so each segment's share is strictly proportional to its length.
-        final durationSec = seg.endTimestamp - seg.startTimestamp;
-        expect(
-          seg.gasConsumed,
-          closeTo(120 * durationSec / diveDurationSec, 0.01),
-          reason: 'segment must carry only its whole-dive share of the drop',
-        );
+        expect(seg.tankId, isNull);
+        expect(seg.sacRate, closeTo(segments.first.sacRate, 1e-9));
       }
     });
 

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -47,6 +48,8 @@ Future<Widget> _buildHarness(
           page('/planning', 'Planning page'),
           page('/planning/gas-calculators/blender', 'Blender page'),
           page('/shortcut/gas-blender', 'Blender alias'),
+          page('/shortcut/dive-planner', 'Planner alias'),
+          page('/saved-plan', 'Saved plan page'),
         ],
       ),
     ],
@@ -162,6 +165,57 @@ void main() {
 
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
       expect(rail.selectedIndex, 2); // Home, Planning, Blender
+    });
+
+    // A tap that returns to the planner alias still mounted under a pushed
+    // page keeps its State, so the page's own fresh start does not run
+    // again; the tap itself starts one (#5872).
+    group('the Dive Planner shortcut', () {
+      Future<ProviderContainer> openUnderPushedPage(WidgetTester tester) async {
+        _useSize(tester, const Size(400, 800));
+        final repo = FakeAppSettingsRepository()
+          ..navPrimaryIds = ['shortcut:dive-planner', 'dives', 'sites'];
+        await tester.pumpWidget(
+          await _buildHarness(repo, initialLocation: '/shortcut/dive-planner'),
+        );
+        await tester.pumpAndSettle();
+        GoRouter.of(
+          tester.element(find.text('Planner alias')),
+        ).push('/saved-plan');
+        await tester.pumpAndSettle();
+        expect(find.text('Saved plan page'), findsOneWidget);
+        return ProviderScope.containerOf(
+          tester.element(find.byType(MainScaffold)),
+        );
+      }
+
+      Future<void> tapShortcut(WidgetTester tester) async {
+        await tester.tap(
+          find.widgetWithText(NavigationDestination, 'Dive Planner'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Planner alias'), findsOneWidget);
+      }
+
+      testWidgets('starts a new plan when tapped again', (tester) async {
+        final c = await openUnderPushedPage(tester);
+        final before = c.read(divePlanNotifierProvider).id;
+
+        await tapShortcut(tester);
+
+        expect(c.read(divePlanNotifierProvider).id, isNot(before));
+      });
+
+      testWidgets('keeps a plan with unsaved changes', (tester) async {
+        final c = await openUnderPushedPage(tester);
+        c.read(divePlanNotifierProvider.notifier).updateName('Edited plan');
+        final before = c.read(divePlanNotifierProvider).id;
+
+        await tapShortcut(tester);
+
+        expect(c.read(divePlanNotifierProvider).id, before);
+        expect(c.read(divePlanNotifierProvider).name, 'Edited plan');
+      });
     });
 
     testWidgets('rail: Planning stays selected on its other pages', (

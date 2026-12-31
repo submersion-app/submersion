@@ -26,7 +26,7 @@ class SideTripRepository {
         sideTripIdsSql('?'),
         tripId,
         diverId,
-        orderBy: 'ORDER BY t.start_date ASC',
+        orderBy: 'ORDER BY t.start_date IS NULL, t.start_date ASC',
       );
       return rows.map(tripFromData).toList();
     } catch (e, stackTrace) {

@@ -1,0 +1,43 @@
+Flag and shape artwork (Training > Reference > Flags and shapes)
+
+Half the pictures come from Wikimedia Commons. Each was rendered from its SVG at
+960 pixels by Commons, scaled to 600 pixels on its long side and
+colour-quantised to reduce its size. Where marked, a thin grey edge was added
+so a flag with white at its border keeps its outline on a white plate.
+
+Public domain, from Wikimedia Commons:
+
+  alpha.png
+    "ICS Alpha.svg" by Denelson83, public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Alpha.svg
+  oscar.png (grey edge added)
+    "ICS Oscar.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Oscar.svg
+  victor.png (grey edge added)
+    "ICS Victor.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Victor.svg
+  whiskey.png
+    "ICS Whiskey.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Whiskey.svg
+  november_charlie.png (N stacked above C, grey edges added)
+    "ICS November.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_November.svg
+    "ICS Charlie.svg", public domain
+    https://commons.wikimedia.org/wiki/File:ICS_Charlie.svg
+  diver_down.png (grey edge added)
+    "Diver Down Flag.svg" by Giulio Alfieri, public domain
+    https://commons.wikimedia.org/wiki/File:Diver_Down_Flag.svg
+
+Drawn for Submersion, with no source image (Wikimedia Commons holds no plain
+beach flags or night lights, and its day shape does not follow the COLREGS
+proportions):
+
+  beach_red_yellow.png, beach_red.png, beach_double_red.png,
+  beach_yellow.png, beach_chequered.png, beach_purple.png, night_lights.png,
+  day_shape.png
+    By Submersion Contributors, CC BY-SA 4.0
+    Source: https://github.com/submersion-app/submersion (assets/flags/)
+    Plain colour fields, a thin grey edge where a white or yellow field meets
+    the plate, three discs in a line for the night lights, and for the day
+    shape a ball, a diamond twice as tall as wide, and a ball (COLREGS
+    Annex I, section 6), with the gaps shortened to fit a card.

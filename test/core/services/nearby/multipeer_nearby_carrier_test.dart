@@ -49,6 +49,11 @@ void main() {
     expect((await sighting).transportId, 'p1');
   });
 
+  test('other devices can always find this one', () async {
+    expect(carrier.isFindable, isTrue);
+    expect(await carrier.findableChanges.isEmpty, isTrue);
+  });
+
   test('scanning and advertising tell the native side', () async {
     await carrier.startAdvertising();
     await carrier.startScanning();

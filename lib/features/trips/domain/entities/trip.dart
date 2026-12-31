@@ -1,14 +1,19 @@
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 
 /// Dive trip entity - represents a group of dives at a destination
 class Trip extends Equatable {
   final String id;
   final String? diverId;
   final String name;
-  final DateTime startDate;
-  final DateTime endDate;
+
+  /// The trip's first and last day, both null for a trip not dated yet
+  /// (issue #5287): one planned before it is booked. Never only one of
+  /// them; read [hasDates] before either.
+  final DateTime? startDate;
+  final DateTime? endDate;
   final String? location;
   final String? resortName;
   final String? liveaboardName;
@@ -36,6 +41,23 @@ class Trip extends Equatable {
   /// name a trip that is gone or is itself a side trip, and that counts as
   /// no parent.
   final String? parentTripId;
+
+  /// The photo chosen to stand for this trip (issue #2023), or null. A soft
+  /// reference: `CoverPhotoRepository` decides whether it still qualifies.
+  /// Written only by the cover writer, never by a general save.
+  final String? coverMediaId;
+
+  /// The visibility scale every dive on this trip reads on (issue #5543),
+  /// or null for "Use my default", the diver's own per-water-type scales.
+  /// A side trip with none takes its valid parent's.
+  final VisibilityScalePreset? visibilityScalePreset;
+
+  /// The trip's own Custom thresholds in metres. Kept when the preset moves
+  /// off Custom, so switching back restores them; read only while
+  /// [visibilityScalePreset] is [VisibilityScalePreset.custom].
+  final double? visibilityExcellentM;
+  final double? visibilityGoodM;
+  final double? visibilityModerateM;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -43,8 +65,8 @@ class Trip extends Equatable {
     required this.id,
     this.diverId,
     required this.name,
-    required this.startDate,
-    required this.endDate,
+    this.startDate,
+    this.endDate,
     this.location,
     this.resortName,
     this.liveaboardName,
@@ -57,9 +79,21 @@ class Trip extends Equatable {
     this.diversSharingCylinders = 1,
     this.divesPerDayTarget,
     this.parentTripId,
+    this.coverMediaId,
+    this.visibilityScalePreset,
+    this.visibilityExcellentM,
+    this.visibilityGoodM,
+    this.visibilityModerateM,
     required this.createdAt,
     required this.updatedAt,
-  });
+  }) : assert(
+         (startDate == null) == (endDate == null),
+         'A trip has both dates or neither',
+       );
+
+  /// Whether the trip has dates. A trip without them is listed apart, holds
+  /// no dives, and every date-driven feature skips it (issue #5287).
+  bool get hasDates => startDate != null && endDate != null;
 
   /// Duration of the trip in days.
   ///
@@ -67,7 +101,10 @@ class Trip extends Equatable {
   /// spring-forward isn't undercounted: `Duration.inDays` floors elapsed hours,
   /// and a 23-hour calendar day would otherwise drop a day (e.g. Mar 7-10 is
   /// 71 local hours -> 3 instead of 4).
-  int get durationDays => calendarDaysBetween(startDate, endDate) + 1;
+  ///
+  /// Null for a trip with no dates.
+  int? get durationDays =>
+      hasDates ? calendarDaysBetween(startDate!, endDate!) + 1 : null;
 
   /// Check if this is a liveaboard trip
   bool get isLiveaboard => tripType == TripType.liveaboard;
@@ -82,8 +119,11 @@ class Trip extends Equatable {
     return location;
   }
 
-  /// Check if a date falls within this trip
+  /// Check if a date falls within this trip. Never for a trip with no
+  /// dates.
   bool containsDate(DateTime date) {
+    final startDate = this.startDate, endDate = this.endDate;
+    if (startDate == null || endDate == null) return false;
     final dateOnly = DateTime(date.year, date.month, date.day);
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
@@ -98,7 +138,11 @@ class Trip extends Equatable {
   /// against a single captured instant. [isInProgress] and [isUpcoming] each
   /// call `DateTime.now()` themselves, so combining them with a locally
   /// captured "now" mixes clock reads that can straddle midnight.
+  ///
+  /// False for a trip with no dates.
   bool startsAfter(DateTime date) {
+    final startDate = this.startDate;
+    if (startDate == null) return false;
     final dateOnly = DateTime(date.year, date.month, date.day);
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     return start.isAfter(dateOnly);
@@ -108,7 +152,12 @@ class Trip extends Equatable {
   /// normalization as [startsAfter]): the trip is over. Takes its
   /// reference date for the same reason, so "past" is one clock read
   /// rather than [isUpcoming] and [isInProgress] reading it twice.
+  ///
+  /// False for a trip with no dates: it is not over, and the trip list
+  /// sections it apart before asking.
   bool endsBefore(DateTime date) {
+    final endDate = this.endDate;
+    if (endDate == null) return false;
     final dateOnly = DateTime(date.year, date.month, date.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
     return end.isBefore(dateOnly);
@@ -116,15 +165,22 @@ class Trip extends Equatable {
 
   /// Whether this trip is upcoming or currently underway (date-only
   /// comparison, same normalization as [containsDate]).
+  ///
+  /// False for a trip with no dates.
   bool get isUpcoming {
+    final endDate = this.endDate;
+    if (endDate == null) return false;
     final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
     return !end.isBefore(today);
   }
 
-  /// Whether the trip has started but not yet ended (date-only).
+  /// Whether the trip has started but not yet ended (date-only). False for
+  /// a trip with no dates.
   bool get isInProgress {
+    final startDate = this.startDate, endDate = this.endDate;
+    if (startDate == null || endDate == null) return false;
     final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final start = DateTime(startDate.year, startDate.month, startDate.day);
@@ -137,17 +193,43 @@ class Trip extends Equatable {
   /// Counted in UTC date-only so a DST spring-forward between today and the
   /// start date can't shave a day off the countdown (a local 23-hour day would
   /// make `Duration.inDays` truncate 47 hours to 1 day instead of 2).
+  ///
+  /// 0 for a trip with no dates; callers show no countdown for one.
   int get daysUntilStart {
+    final startDate = this.startDate;
+    if (startDate == null) return 0;
     final diff = calendarDaysBetween(clock.now(), startDate);
     return diff < 0 ? 0 : diff;
+  }
+
+  /// The trip's own usable visibility scale (issue #5543), or null: none
+  /// set, or a Custom scale with a missing threshold or thresholds that do
+  /// not descend. Null lets the dive fall back (to the parent trip, then to
+  /// the diver), as a broken diver override falls back to salt.
+  VisibilityScale? get visibilityScale {
+    final preset = visibilityScalePreset;
+    if (preset == null) return null;
+    if (preset != VisibilityScalePreset.custom) {
+      return VisibilityScale.forPreset(preset);
+    }
+    final excellent = visibilityExcellentM;
+    final good = visibilityGoodM;
+    final moderate = visibilityModerateM;
+    if (excellent == null || good == null || moderate == null) return null;
+    final scale = VisibilityScale(
+      excellentAtOrAboveM: excellent,
+      goodAtOrAboveM: good,
+      moderateAtOrAboveM: moderate,
+    );
+    return scale.isValid ? scale : null;
   }
 
   Trip copyWith({
     String? id,
     String? diverId,
     String? name,
-    DateTime? startDate,
-    DateTime? endDate,
+    Object? startDate = _undefined,
+    Object? endDate = _undefined,
     Object? location = _undefined,
     Object? resortName = _undefined,
     Object? liveaboardName = _undefined,
@@ -160,6 +242,11 @@ class Trip extends Equatable {
     int? diversSharingCylinders,
     Object? divesPerDayTarget = _undefined,
     Object? parentTripId = _undefined,
+    Object? coverMediaId = _undefined,
+    Object? visibilityScalePreset = _undefined,
+    Object? visibilityExcellentM = _undefined,
+    Object? visibilityGoodM = _undefined,
+    Object? visibilityModerateM = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -167,8 +254,10 @@ class Trip extends Equatable {
       id: id ?? this.id,
       diverId: diverId ?? this.diverId,
       name: name ?? this.name,
-      startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
+      startDate: startDate == _undefined
+          ? this.startDate
+          : startDate as DateTime?,
+      endDate: endDate == _undefined ? this.endDate : endDate as DateTime?,
       location: location == _undefined ? this.location : location as String?,
       resortName: resortName == _undefined
           ? this.resortName
@@ -196,6 +285,21 @@ class Trip extends Equatable {
       parentTripId: parentTripId == _undefined
           ? this.parentTripId
           : parentTripId as String?,
+      coverMediaId: coverMediaId == _undefined
+          ? this.coverMediaId
+          : coverMediaId as String?,
+      visibilityScalePreset: visibilityScalePreset == _undefined
+          ? this.visibilityScalePreset
+          : visibilityScalePreset as VisibilityScalePreset?,
+      visibilityExcellentM: visibilityExcellentM == _undefined
+          ? this.visibilityExcellentM
+          : (visibilityExcellentM as num?)?.toDouble(),
+      visibilityGoodM: visibilityGoodM == _undefined
+          ? this.visibilityGoodM
+          : (visibilityGoodM as num?)?.toDouble(),
+      visibilityModerateM: visibilityModerateM == _undefined
+          ? this.visibilityModerateM
+          : (visibilityModerateM as num?)?.toDouble(),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -220,6 +324,11 @@ class Trip extends Equatable {
     diversSharingCylinders,
     divesPerDayTarget,
     parentTripId,
+    coverMediaId,
+    visibilityScalePreset,
+    visibilityExcellentM,
+    visibilityGoodM,
+    visibilityModerateM,
     createdAt,
     updatedAt,
   ];
@@ -232,8 +341,8 @@ const _undefined = Object();
 /// result is DST-immune (UTC has no daylight-saving transitions, so every day
 /// is exactly 24 hours). Negative when [to] is before [from].
 ///
-/// Public so screens that count days over a trip range (the edit page's
-/// duration label) share one implementation with [Trip.durationDays] rather
+/// Public so screens that count days over a trip range (the header
+/// editor's duration label) share one implementation with [Trip.durationDays] rather
 /// than reaching for `Duration.inDays`, which floors elapsed hours and so
 /// loses a day whenever the range spans a local spring-forward.
 int calendarDaysBetween(DateTime from, DateTime to) {

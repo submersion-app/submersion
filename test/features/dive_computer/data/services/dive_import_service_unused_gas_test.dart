@@ -76,6 +76,7 @@ void main() {
         descriptorModel: anyNamed('descriptorModel'),
         libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
         addMissingTanks: anyNamed('addMissingTanks'),
+        targetDiveId: anyNamed('targetDiveId'),
       ),
     ).thenAnswer((_) async => 'dive-id');
   });
@@ -109,6 +110,7 @@ void main() {
               descriptorModel: anyNamed('descriptorModel'),
               libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
               addMissingTanks: anyNamed('addMissingTanks'),
+              targetDiveId: anyNamed('targetDiveId'),
             ),
           ).captured.single
           as List<TankData>;

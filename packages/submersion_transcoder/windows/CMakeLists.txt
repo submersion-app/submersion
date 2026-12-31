@@ -12,6 +12,7 @@ list(APPEND PLUGIN_SOURCES
   "submersion_transcoder_plugin.h"
   "progress_dispatcher.h"
   "color_encoder.cpp"
+  "overlay_blend.cpp"
   "color_encoder.h"
 )
 
@@ -35,6 +36,8 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin)
 target_link_libraries(${PLUGIN_NAME} PRIVATE WindowsApp.lib)
 # Media Foundation, for the colour-corrected encode (issue #3521).
 target_link_libraries(${PLUGIN_NAME} PRIVATE mfplat.lib mfreadwrite.lib mfuuid.lib)
+# Decodes the overlay's PNG sprites (issue #5143).
+target_link_libraries(${PLUGIN_NAME} PRIVATE windowscodecs.lib)
 
 set(submersion_transcoder_bundled_libraries
   ""

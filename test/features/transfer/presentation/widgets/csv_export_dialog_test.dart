@@ -7,17 +7,19 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 Future<ValueGetter<Object?>> _open(
   WidgetTester tester, {
   CsvUnitMode initial = CsvUnitMode.myUnits,
-}) async {
   // The sheet lists five data types plus the unit choice; the default test
   // surface is too short to tap the lower rows.
-  await tester.binding.setSurfaceSize(const Size(800, 1500));
+  Size size = const Size(800, 1500),
+  // Pinned so the English finders hold on a contributor's non-English
+  // machine.
+  Locale locale = const Locale('en'),
+}) async {
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   Object? result = #pending;
   await tester.pumpWidget(
     MaterialApp(
-      // Pinned so the English finders hold on a contributor's non-English
-      // machine.
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -41,6 +43,26 @@ Future<ValueGetter<Object?>> _open(
 }
 
 void main() {
+  // #5811: the French title is the longest; on a phone it must shrink to fit
+  // beside its icon rather than overflow the sheet.
+  testWidgets('a long title fits a phone-width sheet', (tester) async {
+    await _open(
+      tester,
+      size: const Size(360, 1500),
+      locale: const Locale('fr'),
+    );
+
+    expect(tester.takeException(), isNull);
+    // The export button shares the title's French text; look in the title.
+    expect(
+      find.descendant(
+        of: find.byType(FittedBox),
+        matching: find.text('Exporter en CSV'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('returns the type and the starting unit mode', (tester) async {
     final result = await _open(tester);
     expect(find.text('My units'), findsOneWidget);

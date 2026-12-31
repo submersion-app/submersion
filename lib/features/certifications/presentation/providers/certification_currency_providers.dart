@@ -6,6 +6,7 @@ import 'package:submersion/features/certifications/data/repositories/dive_activi
 import 'package:submersion/features/certifications/domain/entities/credential_currency.dart';
 import 'package:submersion/features/certifications/domain/entities/dive_activity_index.dart';
 import 'package:submersion/features/certifications/domain/services/certification_currency_engine.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_pref.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
@@ -83,7 +84,9 @@ final credentialCurrencyProvider = FutureProvider<List<CredentialCurrency>>((
   final activity = ref.watch(diveActivityIndexProvider.future);
   try {
     return evaluateCurrency(
-      certifications: await certifications,
+      // An archived or superseded card no longer counts (issue #5601): its
+      // expiry and refreshers stay quiet.
+      certifications: activeCertifications(await certifications),
       rules: await rules,
       prefs: await prefs,
       events: await events,

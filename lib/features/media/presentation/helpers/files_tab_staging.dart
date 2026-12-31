@@ -24,6 +24,11 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 /// - Otherwise [DivePhotoMatcher] assigns each file to the dive whose window
 ///   holds its capture time.
 ///
+/// [folderPaths] names the paths a folder scan found, whose unmatched files a
+/// dive does not take on commit (see [FilesTabState.folderPaths]).
+/// [galleryAssetIds] names the photo library asset a path was picked from,
+/// which its row then links to (see [ExtractedFile.galleryAssetId]).
+///
 /// Takes the [ProviderContainer] rather than a widget's ref because the
 /// metadata reads outlive a frame: the picker that started them may close
 /// first, and the container outlives it. [isActive] reports whether that
@@ -35,6 +40,8 @@ Future<void> stageFilesForReview(
   List<String> paths, {
   MediaAttachTarget? target,
   bool Function()? isActive,
+  Set<String> folderPaths = const {},
+  Map<String, String> galleryAssetIds = const {},
 }) async {
   bool active() => isActive?.call() ?? true;
 
@@ -50,7 +57,12 @@ Future<void> stageFilesForReview(
     if (!active()) return;
     if (meta != null) {
       extracted.add(
-        ExtractedFile(sourcePath: paths[i], file: file, metadata: meta),
+        ExtractedFile(
+          sourcePath: paths[i],
+          file: file,
+          metadata: meta,
+          galleryAssetId: galleryAssetIds[paths[i]],
+        ),
       );
     }
     // Advance progress unconditionally so isExtracting flips false even when
@@ -61,7 +73,11 @@ Future<void> stageFilesForReview(
   if (target?.ownsEveryFile ?? false) {
     // The empty selection also keeps any dive grouping from an earlier
     // session on this (non-autoDispose) notifier out of the review pane.
-    notifier.setFiles(extracted, match: MatchedSelection.empty());
+    notifier.setFiles(
+      extracted,
+      match: MatchedSelection.empty(),
+      folderPaths: folderPaths,
+    );
     return;
   }
 
@@ -76,6 +92,7 @@ Future<void> stageFilesForReview(
         ),
         _ => MatchedSelection(matched: const {}, unmatched: extracted),
       },
+      folderPaths: folderPaths,
     );
     return;
   }
@@ -87,5 +104,5 @@ Future<void> stageFilesForReview(
     dives: bounds,
     offset: state.captureTimeOffset,
   );
-  notifier.setFiles(extracted, match: result);
+  notifier.setFiles(extracted, match: result, folderPaths: folderPaths);
 }

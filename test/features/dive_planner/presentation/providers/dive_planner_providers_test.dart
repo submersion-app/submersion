@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/equipment/domain/entities/gear_provenance.da
 import 'package:submersion/features/equipment/domain/services/gear_tree.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -220,7 +222,7 @@ void main() {
       );
     });
 
-    test('switching to CCR seeds the diver own CCR setpoints', () {
+    test('switching to CCR leaves the setpoints unset (#3793)', () {
       final container = ProviderContainer(
         overrides: [
           settingsProvider.overrideWith(
@@ -238,8 +240,10 @@ void main() {
           .updateMode(domain.PlanMode.ccr);
 
       final state = container.read(divePlanNotifierProvider);
-      expect(state.setpointLow, 0.6);
-      expect(state.setpointHigh, 1.2);
+      expect(state.setpointLow, isNull);
+      expect(state.setpointHigh, isNull);
+      expect(state.setpointSwitchDepth, isNull);
+      expect(state.setpointSwitchOff, isFalse);
     });
 
     group('CCR loop slots (#3220)', () {
@@ -596,6 +600,64 @@ void main() {
       },
     );
 
+    test('updateSetpoints sets and clears switchOff and keeps the stored '
+        'switch depth (#3793)', () {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      notifier.updateSetpoints(switchDepth: 18.0);
+      notifier.updateSetpoints(switchOff: true);
+      var state = container.read(divePlanNotifierProvider);
+      expect(state.setpointSwitchOff, isTrue);
+      expect(state.setpointSwitchDepth, 18.0);
+      expect(state.isDirty, isTrue);
+
+      // A call that does not mention switchOff leaves it alone.
+      notifier.updateSetpoints(low: 0.8);
+      expect(
+        container.read(divePlanNotifierProvider).setpointSwitchOff,
+        isTrue,
+      );
+
+      notifier.updateSetpoints(switchOff: false);
+      state = container.read(divePlanNotifierProvider);
+      expect(state.setpointSwitchOff, isFalse);
+      expect(state.setpointSwitchDepth, 18.0);
+    });
+
+    test('updateAscentSetpointStages sets, turns off and clears (#5923)', () {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      const stages = [
+        SetpointStage(depthMeters: 6, setpointBar: 1.5),
+        SetpointStage(depthMeters: 21, setpointBar: 1.4),
+      ];
+      notifier.updateAscentSetpointStages(stages);
+      var state = container.read(divePlanNotifierProvider);
+      // Kept in the diver's order; the engine sorts them.
+      expect(state.ascentSetpointStages, stages);
+      expect(state.isDirty, isTrue);
+
+      notifier.updateAscentSetpointStages(const []);
+      state = container.read(divePlanNotifierProvider);
+      expect(state.ascentSetpointStages, isEmpty);
+
+      notifier.updateAscentSetpointStages(null);
+      state = container.read(divePlanNotifierProvider);
+      expect(state.ascentSetpointStages, isNull);
+    });
+
     test('switching to CCR keeps setpoints the diver already set', () {
       final container = ProviderContainer(
         overrides: [
@@ -622,7 +684,7 @@ void main() {
       expect(state.setpointHigh, 1.4);
     });
 
-    test('switching to CCR seeds only the half the diver never set', () {
+    test('switching to CCR leaves the half the diver never set unset', () {
       final container = ProviderContainer(
         overrides: [
           settingsProvider.overrideWith(
@@ -644,12 +706,11 @@ void main() {
 
       final state = container.read(divePlanNotifierProvider);
       expect(state.setpointLow, 0.9);
-      expect(state.setpointHigh, 1.2);
+      expect(state.setpointHigh, isNull);
     });
 
-    test('a CCR plan ignores later CCR setpoint settings; switching mode '
-        'already dirtied it, so unlike GF/water there is nothing pristine '
-        'left to adopt into', () {
+    test('entering CCR leaves the setpoints and switch depth unset, so the '
+        'plan follows the Settings through the engine config (#3793)', () {
       final settingsNotifier = _TestSettingsNotifier(
         ccrSetpointLow: 0.6,
         ccrSetpointHigh: 1.2,
@@ -667,8 +728,8 @@ void main() {
       settingsNotifier.updateCcrSetpointsForTest(0.9, 1.5);
 
       final state = container.read(divePlanNotifierProvider);
-      expect(state.setpointLow, 0.6);
-      expect(state.setpointHigh, 1.2);
+      expect(state.setpointLow, isNull);
+      expect(state.setpointHigh, isNull);
     });
 
     test('an OC plan ignores CCR setpoint settings', () {
@@ -818,17 +879,52 @@ void main() {
       expect(remainingAt(3000), greaterThan(remainingAt(null)));
     });
 
-    test('the quick plan descends at the Settings rate when unset', () {
-      // An unset plan descent rate follows the diver's Settings (#3552),
-      // not the 18 m/min spec constant.
+    test('the quick plan is one leg whose time includes the descent '
+        '(#5183)', () {
       final notifier = DivePlanNotifier(
-        getEngineConfig: () => const PlanEngineConfig(descentRate: 10),
+        getEngineConfig: () => const PlanEngineConfig(),
       );
       addTearDown(notifier.dispose);
 
       notifier.addSimplePlan(maxDepth: 30.0, bottomTimeMinutes: 20);
-      // 30 m at 10 m/min.
-      expect(notifier.state.segments.first.durationSeconds, 180);
+
+      final segments = notifier.state.segments;
+      expect(segments, hasLength(1));
+      expect(segments.single.targetDepth, 30.0);
+      expect(segments.single.durationSeconds, 20 * 60);
+      expect(segments.single.splitAtConfiguredRate, isTrue);
+    });
+
+    test('the quick plan keeps a bottom when the time is shorter than the '
+        'descent (#5183)', () {
+      final notifier = DivePlanNotifier(
+        getEngineConfig: () => const PlanEngineConfig(descentRate: 18),
+      );
+      addTearDown(notifier.dispose);
+
+      // 40 m at 18 m/min takes 2:13: 3 min to be down, plus a full minute.
+      notifier.addSimplePlan(maxDepth: 40.0, bottomTimeMinutes: 2);
+
+      expect(notifier.state.segments.single.durationSeconds, 4 * 60);
+    });
+
+    test('the quick plan leaves the bottom at the bottom time, descending at '
+        'the Settings rate when unset (#5183, #3552)', () {
+      const config = PlanEngineConfig(descentRate: 10);
+      final notifier = DivePlanNotifier(getEngineConfig: () => config);
+      addTearDown(notifier.dispose);
+
+      notifier.addSimplePlan(maxDepth: 30.0, bottomTimeMinutes: 20);
+      final outcome = const PlanEngine(
+        config: config,
+      ).compute(divePlanFromState(notifier.state));
+
+      // The final ascent starts 20 min after leaving the surface, as the
+      // logbook measures bottom time.
+      expect(outcome.runtimeSeconds - outcome.ttsAtBottom, 20 * 60);
+      // 30 m at 10 m/min: at depth after 3 min.
+      final firstRow = outcome.schedule.first;
+      expect(firstRow.durationSeconds, 180);
     });
 
     test('plan results follow the plan water type', () {

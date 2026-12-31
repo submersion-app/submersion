@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_gas_record
 import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_cylinder_record_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/mock_providers.dart';
 
 void main() {
@@ -211,7 +213,7 @@ void main() {
     expect(
       find.descendant(
         of: r,
-        matching: find.textContaining('Truck 1 · Bottle 14'),
+        matching: find.textContaining('Truck 1 · Cylinder 14'),
       ),
       findsOneWidget,
     );
@@ -322,7 +324,7 @@ void main() {
             diveId: 'd7',
             entryTime: at,
             siteName: 'Klein Bonaire',
-            tankOrder: 1,
+            tankNumber: 2,
           ),
         ],
       ),
@@ -356,7 +358,7 @@ void main() {
           diveId: 'd7',
           entryTime: at,
           siteName: 'Klein Bonaire',
-          tankOrder: order,
+          tankNumber: order + 1,
           computerId: computerId,
         );
     await pump(
@@ -376,8 +378,87 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('record-gaps')));
     await tester.pumpAndSettle();
-    expect(find.text('Tank 1 · Teric'), findsOneWidget);
-    expect(find.text('Tank 2 · Perdix'), findsOneWidget);
+    expect(find.text('Cylinder 1 · Teric'), findsOneWidget);
+    expect(find.text('Cylinder 2 · Perdix'), findsOneWidget);
+  });
+
+  testWidgets('a gap two computers recorded names both, primary first '
+      '(#5804)', (tester) async {
+    DiveDataSource source(String id, String name, {required bool primary}) =>
+        DiveDataSource(
+          id: 'src-$id',
+          diveId: 'd7',
+          computerId: id,
+          isPrimary: primary,
+          computerName: name,
+          importedAt: at,
+          createdAt: at,
+        );
+    // The Perdix was imported first and owns the cylinder; the Petrel,
+    // which shares it, is the primary computer.
+    await pump(
+      tester,
+      recordOf(
+        unlinked: [
+          TripUnlinkedTank(
+            tankId: 'n1',
+            diveId: 'd7',
+            entryTime: at,
+            siteName: 'Klein Bonaire',
+            computerId: 'perdix',
+            sharedComputerIds: const ['petrel'],
+          ),
+        ],
+      ),
+      sourcesByDive: {
+        'd7': [
+          source('perdix', 'Perdix', primary: false),
+          source('petrel', 'Petrel', primary: true),
+        ],
+      },
+    );
+    await tester.tap(find.byKey(const Key('record-gaps')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cylinder 1 · Petrel · Perdix'), findsOneWidget);
+  });
+
+  testWidgets('a gap whose owner is gone still names its sharer (#5804)', (
+    tester,
+  ) async {
+    DiveDataSource source(String id, String name, {required bool primary}) =>
+        DiveDataSource(
+          id: 'src-$id',
+          diveId: 'd7',
+          computerId: id,
+          isPrimary: primary,
+          computerName: name,
+          importedAt: at,
+          createdAt: at,
+        );
+    await pump(
+      tester,
+      recordOf(
+        unlinked: [
+          TripUnlinkedTank(
+            tankId: 'n1',
+            diveId: 'd7',
+            entryTime: at,
+            siteName: 'Klein Bonaire',
+            computerId: 'gone',
+            sharedComputerIds: const ['petrel'],
+          ),
+        ],
+      ),
+      sourcesByDive: {
+        'd7': [
+          source('teric', 'Teric', primary: true),
+          source('petrel', 'Petrel', primary: false),
+        ],
+      },
+    );
+    await tester.tap(find.byKey(const Key('record-gaps')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cylinder 1 · Petrel'), findsOneWidget);
   });
 
   testWidgets('sources naming no computer are named by their file', (
@@ -410,7 +491,7 @@ void main() {
             diveId: 'd7',
             entryTime: at,
             siteName: 'Klein Bonaire',
-            tankOrder: 1,
+            tankNumber: 2,
             sourceId: 'src-b',
           ),
         ],
@@ -424,8 +505,8 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('record-gaps')));
     await tester.pumpAndSettle();
-    expect(find.text('Tank 1 · morning.csv'), findsOneWidget);
-    expect(find.text('Tank 2 · buddy.csv'), findsOneWidget);
+    expect(find.text('Cylinder 1 · morning.csv'), findsOneWidget);
+    expect(find.text('Cylinder 2 · buddy.csv'), findsOneWidget);
   });
 
   testWidgets('a single-computer dive\'s gap names no computer', (
@@ -459,7 +540,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('record-gaps')));
     await tester.pumpAndSettle();
-    expect(find.text('Tank 1'), findsOneWidget);
+    expect(find.text('Cylinder 1'), findsOneWidget);
   });
 
   testWidgets('the open gaps sheet follows the record', (tester) async {
@@ -472,7 +553,7 @@ void main() {
       diverId: 'x',
       diverName: diverName,
       siteName: 'Klein Bonaire',
-      tankOrder: 1,
+      tankNumber: 2,
     );
     var record = recordOf(unlinked: [gap('Ana')], multipleDivers: true);
     await pump(tester, record, current: () => record);
@@ -503,5 +584,31 @@ void main() {
     await pump(tester, recordOf(rows: const []));
     expect(find.byKey(const Key('record-gaps')), findsNothing);
     expect(find.byKey(const Key('record-empty')), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser lists the gaps and opens no editor (issue '
+      '#4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(
+      tester,
+      recordOf(
+        unlinked: [
+          TripUnlinkedTank(
+            tankId: 'n1',
+            diveId: 'd7',
+            entryTime: at,
+            siteName: 'Klein Bonaire',
+            tankNumber: 2,
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.byKey(const Key('record-gaps')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Klein Bonaire'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Klein Bonaire'), findsOneWidget);
+    expect(find.text('EDIT DIVE'), findsNothing);
   });
 }

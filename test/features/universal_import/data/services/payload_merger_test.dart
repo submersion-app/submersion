@@ -25,6 +25,68 @@ void main() {
   const merger = PayloadMerger();
 
   group('PayloadMerger', () {
+    test('never pairs one file\'s price with another\'s currency (#6235)', () {
+      Map<String, dynamic> regulator(Map<String, dynamic> price) => {
+        'uddfId': 'g1',
+        'name': 'Regulator',
+        'type': 'regulator',
+        ...price,
+      };
+      Map<String, dynamic> merge(
+        Map<String, dynamic> first,
+        Map<String, dynamic> second,
+      ) => merger
+          .merge([
+            for (final (i, price) in [first, second].indexed)
+              FilePayload(
+                fileId: 'f$i',
+                fileName: '$i.uddf',
+                payload: ImportPayload(
+                  entities: {
+                    ImportEntityType.equipment: [regulator(price)],
+                  },
+                ),
+              ),
+          ])
+          .entitiesOf(ImportEntityType.equipment)
+          .single;
+
+      const gbp = {'purchasePrice': 180.0, 'purchaseCurrency': 'GBP'};
+      final kept = merge({'purchasePrice': 200.0}, gbp);
+      expect(kept['purchasePrice'], 200.0);
+      expect(kept['purchaseCurrency'], isNull);
+
+      // The same amount is the same price, so its currency is known.
+      final agreed = merge({'purchasePrice': 180.0}, gbp);
+      expect(agreed['purchasePrice'], 180.0);
+      expect(agreed['purchaseCurrency'], 'GBP');
+
+      final unreadable = merge({
+        'purchasePrice': 180.0,
+        'purchaseCurrency': r'$',
+      }, gbp);
+      expect(unreadable['purchaseCurrency'], 'GBP');
+
+      final named = merge({
+        'purchasePrice': 180.0,
+        'purchaseCurrency': 'EUR',
+      }, gbp);
+      expect(named['purchaseCurrency'], 'EUR');
+
+      final filled = merge({}, gbp);
+      expect(filled['purchasePrice'], 180.0);
+      expect(filled['purchaseCurrency'], 'GBP');
+
+      const loneEur = {'purchaseCurrency': 'EUR'};
+      final open = merge(loneEur, {'purchasePrice': 200.0});
+      expect(open['purchasePrice'], 200.0);
+      expect(open['purchaseCurrency'], isNull);
+
+      final replaced = merge(loneEur, gbp);
+      expect(replaced['purchasePrice'], 180.0);
+      expect(replaced['purchaseCurrency'], 'GBP');
+    });
+
     test('namespaces colliding uddfIds across files', () {
       final a = payloadWith(
         sites: [
@@ -1029,6 +1091,80 @@ void main() {
       expect(media, hasLength(4));
       // First file's pictures keep their indices; second file's shift by 2.
       expect(media.map((m) => m['_diveIndex']), [0, 1, 2, 4]);
+    });
+
+    test('a site or gear picture keeps naming its owner (#5944)', () {
+      final merged = const PayloadMerger().merge([
+        const FilePayload(
+          fileId: 'f0',
+          fileName: 'DiveMate.ddb',
+          payload: ImportPayload(
+            entities: {
+              ImportEntityType.sites: [
+                {'uddfId': 'site-a', 'name': 'Reef'},
+              ],
+              ImportEntityType.equipment: [
+                {'uddfId': 'gear-a', 'name': 'Fins', 'type': 'fins'},
+              ],
+              ImportEntityType.media: [
+                {'filename': '/m/reef.jpg', '_siteRef': 'site-a'},
+                {'filename': '/m/fins.pdf', '_equipmentRef': 'gear-a'},
+              ],
+            },
+          ),
+        ),
+      ]);
+      final siteId = merged.entitiesOf(ImportEntityType.sites).single['uddfId'];
+      final gearId = merged
+          .entitiesOf(ImportEntityType.equipment)
+          .single['uddfId'];
+      final media = merged.entitiesOf(ImportEntityType.media);
+      expect(media[0]['_siteRef'], siteId);
+      expect(media[1]['_equipmentRef'], gearId);
+    });
+
+    test('a set inside a set keeps naming it (#5944)', () {
+      final merged = const PayloadMerger().merge([
+        const FilePayload(
+          fileId: 'f0',
+          fileName: 'DiveMate.ddb',
+          payload: ImportPayload(
+            entities: {
+              ImportEntityType.equipmentSets: [
+                {'uddfId': 'set-basic', 'name': 'Basic', 'equipmentRefs': []},
+                {
+                  'uddfId': 'set-full',
+                  'name': 'Full',
+                  'equipmentRefs': [],
+                  'includedSetRefs': ['set-basic'],
+                },
+              ],
+            },
+          ),
+        ),
+      ]);
+      final sets = merged.entitiesOf(ImportEntityType.equipmentSets);
+      final basic = sets.singleWhere((s) => s['name'] == 'Basic');
+      final full = sets.singleWhere((s) => s['name'] == 'Full');
+      expect(full['includedSetRefs'], [basic['uddfId']]);
+    });
+
+    test('the diver profile survives the merge (#5944)', () {
+      final merged = const PayloadMerger().merge([
+        const FilePayload(
+          fileId: 'f0',
+          fileName: 'DiveMate.ddb',
+          payload: ImportPayload(
+            entities: {},
+            metadata: {
+              ImportPayload.diverProfileKey: {'email': 'a@example.test'},
+            },
+          ),
+        ),
+      ]);
+      expect(merged.metadata[ImportPayload.diverProfileKey], {
+        'email': 'a@example.test',
+      });
     });
 
     test('never folds two pictures with the same filename', () {

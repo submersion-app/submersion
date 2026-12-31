@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
+import 'package:submersion/shared/widgets/sliver_card.dart';
 
 /// A consistent card container for statistics sections
 class StatSectionCard extends StatelessWidget {
@@ -152,10 +153,8 @@ class StatSectionHeader extends StatelessWidget {
 /// A [StatSectionCard] whose body is a sliver, for content that must be built
 /// lazily inside a [CustomScrollView], such as a list of thousands of dives.
 ///
-/// [DecoratedSliver] paints the card from the ambient [CardThemeData] with
-/// Material 3's [Card] defaults, so it matches the box cards around it.
-/// Ink from rows inside it only shows if each row brings its own transparent
-/// [Material]: the decoration is painted over the page's Material.
+/// Rows inside it need their own transparent [Material] for their ink (see
+/// [SliverCard]).
 class SliverStatSectionCard extends StatelessWidget {
   final String title;
   final Widget sliver;
@@ -167,57 +166,18 @@ class SliverStatSectionCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cardTheme = CardTheme.of(context);
-    final shadowColor = cardTheme.shadowColor ?? theme.colorScheme.shadow;
-    final elevation = cardTheme.elevation ?? 1;
-    return SliverPadding(
-      padding: cardTheme.margin ?? const EdgeInsets.all(4),
-      sliver: DecoratedSliver(
-        decoration: ShapeDecoration(
-          // Card's Material tints its colour by elevation when the theme sets
-          // a surface tint (Card's own default is transparent, so no tint).
-          color: ElevationOverlay.applySurfaceTint(
-            cardTheme.color ?? theme.colorScheme.surfaceContainerLow,
-            cardTheme.surfaceTintColor,
-            elevation,
-          ),
-          shape:
-              cardTheme.shape ??
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          shadows: _cardShadows(elevation, shadowColor),
-        ),
-        sliver: SliverPadding(
-          padding: const EdgeInsets.all(16),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              SliverToBoxAdapter(child: StatSectionHeader(title: title)),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              sliver,
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => SliverCard(
+    sliver: SliverPadding(
+      padding: const EdgeInsets.all(16),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(child: StatSectionHeader(title: title)),
+          const SliverToBoxAdapter(child: SizedBox(height: 12)),
+          sliver,
+        ],
       ),
-    );
-  }
-}
-
-/// The Material shadow for the highest standard elevation at or below
-/// [elevation], in [color] at each layer's own opacity.
-List<BoxShadow> _cardShadows(double elevation, Color color) {
-  final key = kElevationToShadow.keys
-      .where((k) => k <= elevation)
-      .fold<int>(0, (best, k) => k > best ? k : best);
-  return [
-    for (final shadow in kElevationToShadow[key]!)
-      BoxShadow(
-        color: color.withValues(alpha: shadow.color.a),
-        offset: shadow.offset,
-        blurRadius: shadow.blurRadius,
-        spreadRadius: shadow.spreadRadius,
-      ),
-  ];
+    ),
+  );
 }
 
 /// A compact stat card showing a single value with label

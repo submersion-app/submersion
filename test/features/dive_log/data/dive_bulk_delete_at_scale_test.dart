@@ -213,7 +213,9 @@ void main() {
       expect(await pendingIds(NavTrackRepository.entityType), [routeId]);
       expect(await countRows('media_enrichment'), 0);
       expect(await tombstoneIds('mediaEnrichment'), ['enrichment-1']);
-      expect(await pendingIds('media'), [kept.id]);
+      // The survivor's row is unchanged: only its dive link went, with the
+      // dive (issue #5272), so the row has nothing to sync.
+      expect(await pendingIds('media'), isEmpty);
       expect(await tombstoneIds('media'), [doomed.id]);
 
       final tombstones = await (db.select(

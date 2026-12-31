@@ -63,6 +63,8 @@ Uint8List pureInflateBounded(
         _readZlibHeader(input);
       case ZlibFraming.gzip:
         _readGzipHeader(input);
+      case ZlibFraming.raw:
+        break;
     }
   } on _TruncatedInput {
     throw ZlibFormatException('not a ${framing.name} stream: truncated header');
@@ -84,8 +86,11 @@ Uint8List pureInflateBounded(
   } on ArgumentError catch (e) {
     throw ZlibFormatException('corrupt deflate stream: ${e.message}');
   }
-  _verifyTrailer(framing, input, output.getBytes());
-  return output.getBytes();
+  final body = output.getBytes();
+  _verifyTrailer(framing, input, body);
+  // A view of the work buffer, which starts at 32 KiB and doubles: copied, so
+  // that a caller keeping many small bodies does not keep their buffers too.
+  return Uint8List.fromList(body);
 }
 
 void _readZlibHeader(_GuardedInput input) {
@@ -155,6 +160,9 @@ void _verifyTrailer(ZlibFraming framing, _GuardedInput input, Uint8List body) {
       if (crc != getCrc32(body) || size != (body.length & 0xffffffff)) {
         throw const ZlibFormatException('incorrect data check');
       }
+    case ZlibFraming.raw:
+      // No trailer: a ZIP keeps the member's CRC-32 in its own headers.
+      break;
   }
 }
 

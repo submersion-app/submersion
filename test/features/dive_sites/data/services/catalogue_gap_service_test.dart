@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/data/services/catalogue_gap_service.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pair.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
@@ -653,6 +654,86 @@ void main() {
     });
   });
 
+  group('updates (issue #5218)', () {
+    final may = DateTime.utc(2026, 5, 1);
+    final june = DateTime.utc(2026, 6, 1);
+
+    /// Linked to the Thistlegorm with [maxDepth], having seen the record
+    /// when it said 30 m; the record now says 32 m.
+    Future<void> linked(double maxDepth) async {
+      catalogue.generated = june;
+      await sites.createSite(
+        DiveSite(
+          id: 's1',
+          diverId: 'd1',
+          name: 'Thistlegorm',
+          location: _wreck,
+          maxDepth: maxDepth,
+          catalogueId: 'ukho_1',
+          catalogueAnswers: SiteCatalogueAnswers.empty.withSeen('ukho_1', may, {
+            'depth': [null, 30.0],
+          }),
+        ),
+      );
+    }
+
+    Future<Map<String, Object>?> seen() async => (await sites.getSiteById(
+      's1',
+    ))!.catalogueAnswers.seen['ukho_1']?.values;
+
+    test('a linked site with an update is found', () async {
+      await linked(30);
+      final pair = (await pairs()).single;
+      expect(pair.updates[CatalogueGapField.depth]!.startTicked, isTrue);
+    });
+
+    test('the list leaves an unticked update unsettled', () async {
+      await linked(28);
+      final pair = (await pairs()).single;
+      expect(pair.updates[CatalogueGapField.depth]!.startTicked, isFalse);
+      await service().apply([
+        CatalogueApplyRequest(
+          pair,
+          pair.fields,
+          updates: pair.tickedUpdates.keys.toSet(),
+        ),
+      ], diverId: 'd1');
+      expect((await sites.getSiteById('s1'))!.maxDepth, 28);
+      expect((await pairs()).single.updates, contains(CatalogueGapField.depth));
+    });
+
+    test('a ticked update from the comparison is taken', () async {
+      await linked(28);
+      final pair = (await pairs()).single;
+      await service().apply([
+        CatalogueApplyRequest(
+          pair,
+          pair.fields,
+          updates: {CatalogueGapField.depth},
+          settleUnticked: true,
+        ),
+      ], diverId: 'd1');
+      expect((await sites.getSiteById('s1'))!.maxDepth, 32);
+      expect((await seen())!['depth'], [null, 32.0]);
+    });
+
+    test('No thanks keeps the updates', () async {
+      await linked(28);
+      final pair = (await pairs()).single;
+      await service().declineAll(pair, diverId: 'd1');
+      expect((await sites.getSiteById('s1'))!.maxDepth, 28);
+      expect((await seen())!['depth'], [null, 32.0]);
+      expect(await pairs(), isEmpty);
+    });
+
+    test('Not this model forgets seen', () async {
+      await linked(28);
+      final pair = (await pairs()).single;
+      await service().answerNotSame(pair, diverId: 'd1');
+      expect(await seen(), isNull);
+    });
+  });
+
   group('answers', () {
     test('"not the same site" takes the pair off the list for good', () async {
       await mine('s1', 'Thistlegorm', at: _wreck40m);
@@ -695,6 +776,9 @@ class _ThrowsFor extends SiteCatalogueFillRepository {
     required CatalogueSite record,
     required Set<CatalogueGapField> fields,
     Set<CatalogueGapField> declined = const {},
+    Map<CatalogueGapField, SiteFieldUpdate> take = const {},
+    Set<CatalogueGapField> keep = const {},
+    DateTime? catalogueDate,
     String? bodyOfWater,
     String? actingDiverId,
     bool stampLibrary = true,
@@ -705,6 +789,9 @@ class _ThrowsFor extends SiteCatalogueFillRepository {
       record: record,
       fields: fields,
       declined: declined,
+      take: take,
+      keep: keep,
+      catalogueDate: catalogueDate,
       bodyOfWater: bodyOfWater,
       actingDiverId: actingDiverId,
       stampLibrary: stampLibrary,

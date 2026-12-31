@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/core/theme/record_pencil_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
@@ -13,6 +14,7 @@ class RecordCardFrameData {
     required this.isChanged,
     required this.onOpen,
     required this.onDone,
+    this.autofocus = false,
   });
 
   /// Whether the card's editor is showing in place of its read layout.
@@ -23,6 +25,10 @@ class RecordCardFrameData {
 
   final VoidCallback onOpen;
   final VoidCallback onDone;
+
+  /// Whether the card's editor may take the focus as it is built: it is
+  /// the card the diver opened (the controller's `focusCardId`).
+  final bool autofocus;
 }
 
 /// Set by a `RecordCardFrame` around its card. [data] is null while the
@@ -40,26 +46,37 @@ class RecordCardFrameScope extends InheritedWidget {
   static RecordCardFrameData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RecordCardFrameScope>()?.data;
 
+  /// Whether a card editor's first field takes the focus as it is built.
+  /// Inside an open card, only the card the diver opened does (issue
+  /// #5285); an editor shown on its own, outside any frame, does.
+  static bool autofocusOf(BuildContext context) =>
+      maybeOf(context)?.autofocus ?? true;
+
   @override
   bool updateShouldNotify(RecordCardFrameScope oldWidget) =>
       data?.isOpen != oldWidget.data?.isOpen ||
       data?.isChanged != oldWidget.data?.isChanged ||
+      data?.autofocus != oldWidget.data?.autofocus ||
       (data == null) != (oldWidget.data == null);
 }
 
-/// The dot that marks a card with changes not yet saved.
+/// The dot that marks a card with changes not yet saved, in the pencil's
+/// [RecordPencilColors] so the two read as one editing colour wherever a
+/// card is drawn.
 class RecordChangedDot extends StatelessWidget {
   const RecordChangedDot({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = RecordPencilColors.of(context);
     return Semantics(
       label: context.l10n.recordEdit_unsavedChanges,
       child: Container(
         width: 8,
         height: 8,
         decoration: BoxDecoration(
-          color: StatusColors.of(context).warn.accent,
+          color: colors.fill,
+          border: Border.all(color: colors.outline),
           shape: BoxShape.circle,
         ),
       ),
@@ -87,6 +104,10 @@ class RecordCardHeader extends StatelessWidget {
   final Widget? leading;
 
   /// What the card shows at the right while reading, such as a count.
+  ///
+  /// It is placed directly in the header's row in every state, so it may be
+  /// a [Flexible] to keep a long value within the row (the training
+  /// signature's course chips do).
   final Widget? trailing;
 
   @override
@@ -97,7 +118,7 @@ class RecordCardHeader extends StatelessWidget {
     final leading = this.leading;
     final trailing = this.trailing;
     final beforeTitle = <Widget>[
-      if (leading != null) ...[leading, const SizedBox(width: 8)],
+      if (leading != null) ...[leading, const SizedBox(width: Spacing.s8)],
     ];
 
     if (frame == null) {
@@ -122,7 +143,7 @@ class RecordCardHeader extends StatelessWidget {
         child: Row(
           children: [
             Flexible(child: titleText),
-            const SizedBox(width: 8),
+            const SizedBox(width: Spacing.s8),
             // The dot's place is kept while there is none, so that its
             // arrival on the first keystroke cannot wrap the title and
             // push the open editor down a line.
@@ -161,7 +182,7 @@ class RecordCardHeader extends StatelessWidget {
           children: [
             ...titleAndDot,
             ?trailing,
-            const SizedBox(width: 8),
+            const SizedBox(width: Spacing.s8),
             RecordPencilIcon(cardTitle: title),
           ],
         ),

@@ -49,6 +49,12 @@ void main() {
     );
   });
 
+  // Issue #5214.
+  test('visibility keeps a decimal under 2', () {
+    expect(units(FocusMetric.visibility, metric).format(0.5, l10n), '0.5m');
+    expect(units(FocusMetric.visibility, metric).format(12.0, l10n), '12m');
+  });
+
   test('surface interval formats as hours and minutes', () {
     expect(
       units(FocusMetric.surfaceInterval, metric).format(95, l10n),

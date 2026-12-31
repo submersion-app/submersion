@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/models/sort_state.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -20,7 +21,6 @@ import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.da
 import 'package:submersion/features/courses/presentation/widgets/course_list_content.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_summary_widget.dart';
 import 'package:submersion/features/courses/presentation/pages/course_detail_page.dart';
-import 'package:submersion/features/courses/presentation/pages/course_edit_page.dart';
 import 'package:submersion/features/courses/presentation/pages/course_edit_routes.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/courses/presentation/providers/course_query_providers.dart';
@@ -49,22 +49,24 @@ class _CourseListPageState extends ConsumerState<CourseListPage>
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(courseListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.go('$currentPath?mode=new');
-        } else {
-          context.push('/courses/new');
-        }
-      },
-      tooltip: context.l10n.courses_action_add,
-      icon: const Icon(Icons.add),
-      label: Text(context.l10n.courses_action_add),
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(courseListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.go('$currentPath?mode=new');
+              } else {
+                openNewCourse(context);
+              }
+            },
+            tooltip: context.l10n.courses_action_add,
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.courses_action_add),
+          );
 
     resetTableSelectionOffTable(courseListViewModeProvider);
 
@@ -102,7 +104,7 @@ class _CourseListPageState extends ConsumerState<CourseListPage>
             },
           ),
           summaryBuilder: (context) => const CourseSummaryWidget(),
-          // Behind phase 3's switch, the page opened unlocked (issue #4527).
+          // The page opened unlocked (issue #4527).
           editBuilder: (context, courseId, onSaved, onCancel) => courseEditPane(
             context,
             courseId,
@@ -110,11 +112,9 @@ class _CourseListPageState extends ConsumerState<CourseListPage>
             onCancel,
             onDeleted: () => context.go(GoRouterState.of(context).uri.path),
           ),
-          createBuilder: (context, onSaved, onCancel) => CourseEditPage(
-            embedded: true,
-            onSavedWithId: onSaved,
-            onCancel: onCancel,
-          ),
+          // The page on a new course (plan 11).
+          createBuilder: (context, onSaved, onCancel) =>
+              newCoursePane(context, onSaved, onCancel),
           selectedId: ref.watch(highlightedCourseIdProvider),
           onEntitySelected: (id) {
             ref.read(highlightedCourseIdProvider.notifier).state = id;
@@ -219,7 +219,7 @@ class _CourseListPageState extends ConsumerState<CourseListPage>
           },
         ),
         summaryBuilder: (context) => const CourseSummaryWidget(),
-        // Behind phase 3's switch, the page opened unlocked (issue #4527).
+        // The page opened unlocked (issue #4527).
         editBuilder: (context, courseId, onSaved, onCancel) => courseEditPane(
           context,
           courseId,
@@ -227,11 +227,9 @@ class _CourseListPageState extends ConsumerState<CourseListPage>
           onCancel,
           onDeleted: () => context.go(GoRouterState.of(context).uri.path),
         ),
-        createBuilder: (context, onSaved, onCancel) => CourseEditPage(
-          embedded: true,
-          onSavedWithId: onSaved,
-          onCancel: onCancel,
-        ),
+        // The page on a new course (plan 11).
+        createBuilder: (context, onSaved, onCancel) =>
+            newCoursePane(context, onSaved, onCancel),
         floatingActionButton: fab,
       );
     }

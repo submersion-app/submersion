@@ -28,6 +28,14 @@ abstract interface class DirectLinkStore {
   Future<DirectLink> directLink(String key, {bool fresh = false});
 }
 
+/// A store that can give a browser a link which saves an object under a name
+/// of the caller's choosing (issue #4169). Objects are stored by content
+/// hash, and a page cannot name a file that comes from another site.
+abstract interface class NamedLinkStore {
+  /// A new link to [key] that downloads as [fileName].
+  Future<Uri> namedLink(String key, {required String fileName});
+}
+
 /// A store that can read one byte range of an object. The object's total
 /// size comes from the store's `head`.
 abstract interface class RangeReadStore {
@@ -38,6 +46,28 @@ abstract interface class RangeReadStore {
     required int start,
     required int endInclusive,
   });
+}
+
+/// A store whose server may ignore `Range` and answer with the whole object
+/// every time, as some WebDAV servers do. Reading a large object there one
+/// range at a time would send it once per range, so a reader that wants all
+/// of it asks with [readHonouredRange] and turns to [readWhole].
+abstract interface class WholeReadStore implements RangeReadStore {
+  /// [readRange], but throws [RangeIgnored] as soon as the server starts to
+  /// send the whole object.
+  Future<Uint8List> readHonouredRange(
+    String key, {
+    required int start,
+    required int endInclusive,
+  });
+
+  /// All of [key], as it arrives.
+  Stream<List<int>> readWhole(String key);
+}
+
+/// A server answered a ranged GET with the whole object.
+class RangeIgnored implements Exception {
+  const RangeIgnored();
 }
 
 /// The bytes [start] to [endInclusive] of a ranged GET's answer. A `206`

@@ -32,12 +32,16 @@ final Map<MediaDocumentsTab, FocusNode> _stubFocus = {};
 
 /// A tab body with a long list, a text field and the header the host hands
 /// it, standing in for the real Media/Documents pages.
+/// The header the host last handed each stub tab.
+final Map<MediaDocumentsTab, SectionHeaderTitle> _headers = {};
+
 Widget _stubBody(
   BuildContext context,
   MediaDocumentsTab tab,
   SectionHeaderTitle header,
   Map<String, String> _,
 ) {
+  _headers[tab] = header;
   final desktop = ResponsiveBreakpoints.isMasterDetail(context);
   return Scaffold(
     floatingActionButton: FloatingActionButton(
@@ -157,6 +161,22 @@ TabController _controller(WidgetTester tester) => tester
     .controller!;
 
 void main() {
+  // Documents' one menu reserves the Media tab's one-row room: both whole
+  // tabs and its "more" menu. In the test font each glyph is one em wide, so
+  // the tabs take 7 * 14 + 9 * 14 + 4 * 16 = 288 px (and the label style's
+  // 0.1 px letter spacing), plus the 8 px gap and a 48 px button. At compact
+  // height Documents then drops to one row only where the Media tab can too
+  // (#5947).
+  testWidgets('every tab reserves the Media tab\'s one-row room (#5947)', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final context = tester.element(find.byType(MediaDocumentsPage));
+    final header = _headers[MediaDocumentsTab.media]!;
+    expect(header.appBarTrailingWidth!(context), closeTo(288 + 8 + 48, 2));
+  });
+
   testWidgets('opens on Photos/Videos and builds Documents only when shown', (
     tester,
   ) async {

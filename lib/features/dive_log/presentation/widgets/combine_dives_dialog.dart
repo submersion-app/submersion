@@ -5,14 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/presentation/widgets/dive_sparkline.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_merge_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_combine.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/consolidation_alignment_controls.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/source_bar.dart';
@@ -20,7 +19,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/consolidation_
 import 'package:submersion/features/dive_log/presentation/widgets/run_dive_consolidation.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 
 /// Dialog that classifies the current dive selection and either previews a
 /// sequential combine, previews a multi-computer consolidation (same dive
@@ -80,6 +78,24 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
   /// The consolidation classification and plan, kept between frames.
   late final _preview = ConsolidationPreviewCache(_dives!);
 
+  /// (primary id, alignment) -> whether the selection consolidates with that
+  /// dive as primary. A copy of a stretch of one dive is valid only with that
+  /// dive as primary, so the radio list offers only the primaries that work:
+  /// choosing another would replace the panel, radio list included, with an
+  /// error the diver could not get back from.
+  final _readyAsPrimary = <(String, ConsolidationAlignment), bool>{};
+
+  bool _canBePrimary(String diveId) => _readyAsPrimary.putIfAbsent(
+    (diveId, _alignment),
+    () =>
+        const DiveConsolidationBuilder().classify(
+              _dives!,
+              primaryDiveId: diveId,
+              alignment: _alignment,
+            )
+            is ConsolidationReady,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -118,10 +134,16 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
   /// against the primary currently chosen (the hint must not outlive a
   /// primary it was not checked against).
   ///
-  /// classify() rejects a repeated serial, so a serial on every dive is what
-  /// proves each record came from a different computer.
+  /// classify() rejects a repeated serial except on a copy of a stretch of
+  /// the primary (listed in duplicateIds), so a serial on every other dive is
+  /// what proves each record came from a different computer.
   bool _looksLikeSameDive() {
     if (!_dives!.every((d) => (d.diveComputerSerial ?? '').isNotEmpty)) {
+      return false;
+    }
+    final classification = _consolidationClassification();
+    if (classification is ConsolidationReady &&
+        classification.duplicateIds.isNotEmpty) {
       return false;
     }
     final alignments = _planFor().alignments;
@@ -150,18 +172,12 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       final outcome = await ref
           .read(diveMergeServiceProvider)
           .apply(widget.diveIds);
-      // Re-scan the combined dives after the merge (fire-and-forget).
-      scheduleQualityScan(widget.diveIds);
-      // The originals are gone and the merged dive is new: the condition
-      // engine reads its sensor summary, so build it now.
-      scheduleSensorSummaryRefresh([
-        ...widget.diveIds,
-        outcome.mergedDive.id,
-      ], force: true);
-      scheduleDerivedMetricsRefresh([
-        ...widget.diveIds,
-        outcome.mergedDive.id,
-      ], force: true);
+      // The originals are gone and the merged dive is new: its findings,
+      // sensor summary and metrics are built now (fire-and-forget).
+      refreshAfterCombine(
+        originalIds: widget.diveIds,
+        mergedId: outcome.mergedDive.id,
+      );
       if (mounted) Navigator.of(context).pop(outcome);
     } catch (_) {
       // The transaction rolled back -- nothing changed. Surface the failure
@@ -559,6 +575,15 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
                     const SizedBox(height: 16),
                     _modeSelector(),
                   ],
+                  if (ready.duplicateIds.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      context.l10n.diveLog_consolidate_duplicateHint,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   if (ready.realignedIds.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     ConsolidationAlignmentControls(
@@ -623,6 +648,7 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
                             contentPadding: EdgeInsets.zero,
                             dense: true,
                             value: sortedDives[i].id,
+                            enabled: _canBePrimary(sortedDives[i].id),
                             secondary: ExcludeSemantics(
                               child: Icon(
                                 Icons.circle,
@@ -657,7 +683,11 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
               ),
               FilledButton(
                 onPressed: () => _confirmConsolidation(ready),
-                child: Text(context.l10n.diveLog_consolidate_confirm),
+                child: Text(
+                  _onlyCopies(ready)
+                      ? context.l10n.diveLog_consolidate_confirmDuplicate
+                      : context.l10n.diveLog_consolidate_confirm,
+                ),
               ),
             ],
           ),
@@ -690,6 +720,7 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       targetDiveId: targetId,
       secondaryDiveIds: secondaryIds,
       alignment: alignment,
+      onlyCopies: _onlyCopies(ready),
       onConsolidated: () {
         // Captured via the container (rather than `ref`) so this still works
         // once this dialog's own State has been disposed.
@@ -710,6 +741,11 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       },
     );
   }
+
+  /// Whether every secondary is a same-computer copy of a stretch of the
+  /// primary, so no second computer joins the dive.
+  bool _onlyCopies(ConsolidationReady ready) =>
+      ready.duplicateIds.length == ready.secondaries.length;
 
   /// "`<model>` · `<entry time>`", or just the entry time when the dive has
   /// no recorded computer model.

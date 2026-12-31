@@ -82,6 +82,10 @@ class FakeCloudStorageProvider extends CloudStorageProvider
   /// Entries: `upload:<name>`, `delete:<name>`, `list`.
   final List<String> operationLog = [];
 
+  /// When true, [listFiles] reports no sizes, as a WebDAV server that omits
+  /// `getcontentlength` does.
+  bool omitListedSizes = false;
+
   /// Seed a file as though another device had uploaded it.
   void seedFile(String name, Uint8List data, {DateTime? modified}) {
     _files[name] = _FakeFile(data, modified ?? DateTime.now());
@@ -216,7 +220,7 @@ class FakeCloudStorageProvider extends CloudStorageProvider
             id: e.key,
             name: e.key,
             modifiedTime: e.value.modified,
-            sizeBytes: e.value.data.length,
+            sizeBytes: omitListedSizes ? null : e.value.data.length,
           ),
         )
         .toList();

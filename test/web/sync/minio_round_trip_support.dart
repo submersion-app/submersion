@@ -52,6 +52,23 @@ S3Config? minioNoCorsConfigFromEnvironment() => _noCorsEndpoint.isEmpty
         secretAccessKey: _secretKey,
       );
 
+const String _readAccessKey = String.fromEnvironment('MINIO_READ_ACCESS_KEY');
+const String _readSecretKey = String.fromEnvironment('MINIO_READ_SECRET_KEY');
+
+/// The skip reason of the test that needs a key without the right to write.
+const String minioReadOnlySkipReason = 'MINIO_READ_ACCESS_KEY not set';
+
+/// The same store through a key that can list and read and nothing else
+/// (issue #4165), or null when `MINIO_READ_ACCESS_KEY` was not given.
+S3Config? minioReadOnlyConfigFromEnvironment() => _readAccessKey.isEmpty
+    ? null
+    : S3Config(
+        endpoint: _endpoint,
+        bucket: _bucket,
+        accessKeyId: _readAccessKey,
+        secretAccessKey: _readSecretKey,
+      );
+
 /// A credentials store that answers one fixed configuration and never
 /// touches secure storage.
 class FixedS3CredentialsStore extends S3CredentialsStore {

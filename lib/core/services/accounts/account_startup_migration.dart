@@ -112,6 +112,7 @@ class AccountStartupMigration {
       case AccountKind.webdav:
       case AccountKind.git:
       case AccountKind.adobeLightroom:
+      case AccountKind.immich:
         break; // Session-managed or not a sync kind: nothing to re-key.
     }
 
@@ -220,5 +221,6 @@ class AccountStartupMigration {
     AccountKind.webdav => 'WebDAV',
     AccountKind.git => 'Git',
     AccountKind.adobeLightroom => 'Lightroom',
+    AccountKind.immich => 'Immich',
   };
 }

@@ -68,7 +68,14 @@ class MatchCandidateView {
 /// Where a proposal's point came from. Dive-computer fixes are measured
 /// entry/exit positions; photo fixes are the surface position of the photo
 /// nearest the dive's entry time, so the review page labels them.
-enum PointSource { diveComputer, photo }
+enum PointSource {
+  diveComputer,
+  photo,
+
+  /// The phone's position while a dive computer download ran, held for the
+  /// session only (issue #5967).
+  phone,
+}
 
 /// One dive's matching proposal (no write state — selection lives in the
 /// notifier).
@@ -151,6 +158,7 @@ class SiteMatchingService {
     required this.thresholds,
     TransactionRunner? runInTransaction,
     this.fetchElevation,
+    this.phonePoints = const {},
   }) : _siteRepository = siteRepository,
        _catalogue = catalogue,
        _adoption = adoption,
@@ -167,6 +175,10 @@ class SiteMatchingService {
   final MediaRepository _mediaRepository;
   final String? diverId;
   final MatchThresholds thresholds;
+
+  /// Phone positions from this session's downloads, by dive id (issue
+  /// #5967): the last resort after the dive's own GPS and its photos.
+  final Map<String, GeoPoint> phonePoints;
 
   /// Best-effort ground elevation for a point; null disables the altitude
   /// pass. Runs only after the apply transaction commits.
@@ -189,7 +201,8 @@ class SiteMatchingService {
   /// Candidate id for "give the dive's current site these coordinates".
   static String currentSiteCandidateId(String siteId) => 'current:$siteId';
 
-  /// Dive-computer fixes win; the photo fix is the fallback.
+  /// Dive-computer fixes win; the photo fix is the fallback, and the phone's
+  /// position during the download the last resort.
   _ResolvedPoint? _pointFor(Dive dive, Map<String, PhotoGpsPoint> photoFixes) {
     final measured = dive.entryLocation ?? dive.exitLocation;
     if (measured != null) {
@@ -198,6 +211,10 @@ class SiteMatchingService {
     final photo = photoFixes[dive.id];
     if (photo != null) {
       return (point: photo.location, source: PointSource.photo);
+    }
+    final phone = phonePoints[dive.id];
+    if (phone != null) {
+      return (point: phone, source: PointSource.phone);
     }
     return null;
   }

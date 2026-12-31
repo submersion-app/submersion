@@ -13,12 +13,14 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_copy_guard.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
+import 'package:submersion/features/backup/domain/entities/quarantined_database.dart';
 import 'package:submersion/features/backup/domain/entities/restore_mode.dart';
 import 'package:submersion/core/services/sync/crypto/sync_encryption_service.dart'
     show WrongPassphraseException;
 import 'package:submersion/features/backup/domain/exceptions/backup_encrypted_exception.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/post_restore_safety_review.dart';
+import 'package:submersion/features/backup/presentation/providers/quarantined_database_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_sweep.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -70,6 +72,9 @@ class _RecordingBackupService extends BackupService {
   /// When true, restore throws [BackupCopyInOtherAccountException].
   bool copyInOtherAccount = false;
 
+  /// The safety backup a restore records before the swap, when set.
+  BackupRecord? safetyBackup;
+
   /// When set, restore awaits this before returning, so a test can observe the
   /// in-flight (mid-restore) state.
   Completer<void>? restoreGate;
@@ -79,8 +84,11 @@ class _RecordingBackupService extends BackupService {
   /// post-swap reopen runs the migration ladder.
   (int, int)? migrationProgressToEmit;
 
+  final BackupPreferences _backupPrefs;
+
   _RecordingBackupService(BackupPreferences prefs)
-    : super(dbAdapter: _NoopAdapter(), preferences: prefs);
+    : _backupPrefs = prefs,
+      super(dbAdapter: _NoopAdapter(), preferences: prefs);
 
   void _gate(String? secret) {
     if (requireSecret && secret == null) {
@@ -114,6 +122,10 @@ class _RecordingBackupService extends BackupService {
     calls.add('restoreFromBackup');
     lastMode = mode;
     lastSecret = encryptionSecret;
+    if (safetyBackup case final safety?) {
+      await _backupPrefs.addRecord(safety);
+      await _backupPrefs.setLastBackupTime(safety.timestamp);
+    }
     _gate(encryptionSecret);
     final progress = migrationProgressToEmit;
     if (progress != null) onMigrationProgress?.call(progress.$1, progress.$2);
@@ -217,6 +229,7 @@ void main() {
 
   ProviderContainer makeContainer({
     bool overrideService = true,
+    Future<List<QuarantinedDatabase>> Function()? readSetAside,
     PostRestoreSafetyReview? sweep,
   }) {
     final container = ProviderContainer(
@@ -225,6 +238,8 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         cloudStorageProviderProvider.overrideWithValue(null),
         if (overrideService) backupServiceProvider.overrideWithValue(service),
+        if (readSetAside != null)
+          quarantinedDatabasesProvider.overrideWith((ref) => readSetAside()),
         // Default to a no-op sweep so the pre-existing restore tests never
         // build the real one (which would open a second provider container
         // against the test database).
@@ -528,6 +543,31 @@ void main() {
     );
   });
 
+  test('copyWith keeps the restored file only on a finished restore', () {
+    const done = BackupOperationState(
+      status: BackupOperationStatus.restoreComplete,
+      restoredFrom: RestoredBackup(fileName: 'b.db'),
+    );
+
+    // Still finished: an unrelated field change keeps the name.
+    expect(done.copyWith(message: 'x').restoredFrom?.fileName, 'b.db');
+    // Any other status drops it, so no later operation names this file.
+    expect(
+      done.copyWith(status: BackupOperationStatus.inProgress).restoredFrom,
+      isNull,
+    );
+    expect(
+      const BackupOperationState()
+          .copyWith(
+            status: BackupOperationStatus.restoreComplete,
+            restoredFrom: const RestoredBackup(fileName: 'c.db'),
+          )
+          .restoredFrom
+          ?.fileName,
+      'c.db',
+    );
+  });
+
   test('a restore runs the post-restore safety sweep', () async {
     final sweep = _FakePostRestoreSafetyReview();
     final container = makeContainer(sweep: sweep);
@@ -721,6 +761,118 @@ void main() {
     });
   });
 
+  // Issue #5347: the Restore Complete screen names the file that went in, so
+  // the finished state carries it from every restore entry point.
+  test('a failed restore reads the set-aside databases again for a page that '
+      'holds them', () async {
+    var reads = 0;
+    final container = makeContainer(
+      readSetAside: () async {
+        reads++;
+        return const [];
+      },
+    );
+    container.listen(quarantinedDatabasesProvider, (_, _) {});
+    await container.read(quarantinedDatabasesProvider.future);
+    expect(reads, 1);
+
+    service.sourceMissing = true;
+    await container
+        .read(backupOperationProvider.notifier)
+        .restoreFromFilePath('gone.db');
+    await container.read(quarantinedDatabasesProvider.future);
+
+    expect(
+      container.read(backupOperationProvider).status,
+      BackupOperationStatus.error,
+    );
+    expect(reads, 2);
+  });
+
+  group('the finished state names the restored file', () {
+    test('a history restore names the record and its time', () async {
+      final container = makeContainer();
+      final made = DateTime(2026, 12, 3, 9, 30);
+      final record = BackupRecord(
+        id: 'r-name',
+        filename: 'submersion_backup_2026-12-03.db',
+        timestamp: made,
+        sizeBytes: 1,
+        location: BackupLocation.local,
+      );
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromBackup(record);
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, 'submersion_backup_2026-12-03.db');
+      expect(restored?.madeAt, made);
+    });
+
+    test('a file restore names what the caller says it picked', () async {
+      final container = makeContainer();
+      final path = await tempBackupPath('named');
+      final modified = DateTime(2026, 11, 30, 18);
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(
+            path,
+            restoredFrom: RestoredBackup(
+              fileName: 'Picked backup.db',
+              madeAt: modified,
+            ),
+          );
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, 'Picked backup.db');
+      expect(restored?.madeAt, modified);
+    });
+
+    test('a file restore with no name given names the path', () async {
+      final container = makeContainer();
+      final path = await tempBackupPath('unnamed');
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(path);
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, p.basename(path));
+      expect(restored?.madeAt, isNull);
+    });
+
+    test('a set-aside copy restore names the copy', () async {
+      final container = makeContainer();
+      final copyPath = p.join(
+        Directory.systemTemp.path,
+        'submersion.db.replaced-1.db',
+      );
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromDatabaseCopy(copyPath);
+
+      expect(
+        container.read(backupOperationProvider).restoredFrom?.fileName,
+        'submersion.db.replaced-1.db',
+      );
+    });
+
+    test('a failed restore names nothing', () async {
+      final container = makeContainer();
+      service.sourceMissing = true;
+      final path = await tempBackupPath('failed');
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(path);
+
+      expect(container.read(backupOperationProvider).restoredFrom, isNull);
+    });
+  });
+
   test('backup encryption providers wire their real dependencies', () async {
     final container = makeContainer(overrideService: false);
     // Reading the real provider bodies constructs each service with its
@@ -728,5 +880,36 @@ void main() {
     expect(container.read(backupEncryptionKeyStoreProvider), isNotNull);
     expect(container.read(backupEncryptionServiceProvider), isNotNull);
     expect(container.read(backupServiceProvider), isNotNull);
+  });
+
+  test('a failed restore shows the safety backup it made to a page that '
+      'holds the history', () async {
+    final container = makeContainer();
+    container.listen(backupHistoryProvider, (_, _) {});
+    expect(await container.read(backupHistoryProvider.future), isEmpty);
+    expect(container.read(backupSettingsProvider).lastBackupTime, isNull);
+
+    final at = DateTime(2026, 1, 2);
+    BackupRecord record(String id) => BackupRecord(
+      id: id,
+      filename: '$id.db',
+      timestamp: at,
+      sizeBytes: 1,
+      location: BackupLocation.local,
+    );
+    service
+      ..safetyBackup = record('safety')
+      ..sourceMissing = true;
+    await container
+        .read(backupOperationProvider.notifier)
+        .restoreFromBackup(record('chosen'));
+
+    expect(
+      container.read(backupOperationProvider).status,
+      BackupOperationStatus.error,
+    );
+    final history = await container.read(backupHistoryProvider.future);
+    expect([for (final r in history) r.id], ['safety']);
+    expect(container.read(backupSettingsProvider).lastBackupTime, at);
   });
 }

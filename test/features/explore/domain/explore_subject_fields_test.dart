@@ -38,8 +38,11 @@ void main() {
           expect(f.enumValues, isNotEmpty, reason: f.name);
         case ExploreValueKind.flag:
           expect(type, FieldType.bool, reason: f.name);
-        case ExploreValueKind.date || ExploreValueKind.days:
+        case ExploreValueKind.date:
           expect(type, FieldType.date, reason: f.name);
+        // A count of days from now, worked out when the query runs (#1713).
+        case ExploreValueKind.days:
+          expect(type, FieldType.number, reason: f.name);
         case ExploreValueKind.typeName:
           fail('no subject field names a type: ${f.name}');
       }
@@ -54,6 +57,12 @@ void main() {
     final depth = exploreFieldFor(ParsedSubject.sites, 'depth')!;
     expect(depth.field.path, ['maxDepth']);
     expect(depth.field.dimension, FieldDimension.depth);
+
+    // A site's own altitude (#5783), not its dives'.
+    final altitude = exploreFieldFor(ParsedSubject.sites, 'altitude')!;
+    expect(altitude.viaDives, isFalse);
+    expect(altitude.field.path, ['altitude']);
+    expect(altitude.field.dimension, FieldDimension.altitude);
 
     final water = exploreFieldFor(ParsedSubject.sites, 'waterTemp')!;
     expect(water.viaDives, isTrue);

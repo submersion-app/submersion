@@ -18,13 +18,18 @@ class ManifestParseResult extends Equatable {
   /// to surface in UI.
   final List<String> warnings;
 
+  /// Whether the source itself says that it holds nothing, apart from
+  /// [entries] being empty: an empty list alone may be a feed that broke.
+  final bool confirmedEmpty;
+
   const ManifestParseResult({
     required this.format,
     required this.entries,
     this.title,
     this.warnings = const [],
+    this.confirmedEmpty = false,
   });
 
   @override
-  List<Object?> get props => [format, title, entries, warnings];
+  List<Object?> get props => [format, title, entries, warnings, confirmedEmpty];
 }

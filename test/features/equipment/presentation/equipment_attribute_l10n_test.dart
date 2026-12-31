@@ -59,16 +59,16 @@ void main() {
       expect(attributeHelperText(l10n, 'my_custom_field'), isNull);
     });
 
-    // The form shows a helper only on free-text inputs; the other kinds
-    // build their own decoration or picker. A helper given to any other
-    // kind would resolve here and never reach the diver.
-    test('only free-text attributes carry a helper', () {
+    // The form shows a helper on free-text and number inputs (numbers since
+    // issue #5145); the other kinds build their own picker. A helper given
+    // to any other kind would resolve here and never reach the diver.
+    test('only free-text and number attributes carry a helper', () {
       for (final type in EquipmentType.values) {
         for (final def in EquipmentAttributeCatalog.attributesFor(type)) {
           if (attributeHelperText(l10n, def.key) == null) continue;
           expect(
             def.kind,
-            AttributeKind.text,
+            anyOf(AttributeKind.text, AttributeKind.number),
             reason: '${def.key} has a helper the form would not show',
           );
         }

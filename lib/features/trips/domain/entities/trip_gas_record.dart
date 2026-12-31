@@ -81,9 +81,10 @@ class TripUnlinkedTank extends Equatable {
     this.diverId,
     this.diverName,
     this.siteName,
-    this.tankOrder = 0,
+    this.tankNumber = 1,
     this.computerId,
     this.sourceId,
+    this.sharedComputerIds,
   });
 
   final String tankId;
@@ -92,7 +93,9 @@ class TripUnlinkedTank extends Equatable {
   final String? diverId;
   final String? diverName;
   final String? siteName;
-  final int tankOrder;
+
+  /// The cylinder's number on its dive's page, from 1 (issue #5806).
+  final int tankNumber;
 
   /// The computer the tank row came from; null is the dive's primary
   /// source. On a dive from two computers it tells their rows apart.
@@ -102,6 +105,11 @@ class TripUnlinkedTank extends Equatable {
   /// primary source. Tells apart two sources that name no computer.
   final String? sourceId;
 
+  /// The other computers that recorded the same cylinder
+  /// (`dive_tanks.shared_computer_ids`), so the row names every computer and
+  /// not only the one whose download it was stored under (issue #5804).
+  final List<String>? sharedComputerIds;
+
   @override
   List<Object?> get props => [
     tankId,
@@ -110,9 +118,10 @@ class TripUnlinkedTank extends Equatable {
     diverId,
     diverName,
     siteName,
-    tankOrder,
+    tankNumber,
     computerId,
     sourceId,
+    sharedComputerIds,
   ];
 }
 

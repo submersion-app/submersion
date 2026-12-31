@@ -78,6 +78,8 @@ abstract final class MediaImportView {
     final byDive = <String, List<AssetInfo>>{};
     final bySite = <String, List<AssetInfo>>{};
     final byEquipment = <EquipmentAttachTarget, List<AssetInfo>>{};
+    final byCenter = <String, List<AssetInfo>>{};
+    final unplaced = <AssetInfo>[];
     for (final MapEntry(:key, :value) in targets.entries) {
       final asset = byId[key];
       if (asset == null) continue;
@@ -88,6 +90,14 @@ abstract final class MediaImportView {
           bySite.putIfAbsent(siteId, () => []).add(asset);
         case EquipmentAttachTarget():
           byEquipment.putIfAbsent(value, () => []).add(asset);
+        case DiveCenterAttachTarget(:final diveCenterId):
+          byCenter.putIfAbsent(diveCenterId, () => []).add(asset);
+        case UnplacedAttachTarget():
+          unplaced.add(asset);
+        // The library review never offers a trip: only a trip's own picker
+        // targets one (issue #1746), and that picker holds its rows.
+        case TripAttachTarget():
+          break;
       }
     }
 
@@ -152,6 +162,31 @@ abstract final class MediaImportView {
         failGroup(value, e);
       }
     }
+    for (final MapEntry(:key, :value) in byCenter.entries) {
+      try {
+        final result = await service.importPhotosForDiveCenter(
+          selectedAssets: value,
+          diveCenterId: key,
+        );
+        linked += result.imported.length;
+        importedIds.addAll(result.imported.map((m) => m.id));
+        failures.addAll(result.failures);
+      } catch (e) {
+        failGroup(value, e);
+      }
+    }
+    if (unplaced.isNotEmpty) {
+      try {
+        final result = await service.importPhotosUnplaced(
+          selectedAssets: unplaced,
+        );
+        linked += result.imported.length;
+        importedIds.addAll(result.imported.map((m) => m.id));
+        failures.addAll(result.failures);
+      } catch (e) {
+        failGroup(unplaced, e);
+      }
+    }
     return ImportReviewResult(
       linked: linked,
       linkedDiveIds: byDive.keys.toList(),
@@ -183,6 +218,7 @@ abstract final class MediaImportView {
       MaterialPageRoute<void>(
         builder: (_) => MediaImportReviewPage(
           candidates: candidates,
+          allowUnplaced: true,
           onConfirm: (targets) async {
             final result = await importResolved(
               service: ref.read(mediaImportServiceProvider),

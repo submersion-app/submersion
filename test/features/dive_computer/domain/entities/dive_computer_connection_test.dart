@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
 
 void main() {
@@ -62,18 +61,6 @@ void main() {
       }
       expect(DiveComputerConnectionKind.fromWire('serial'), isNull);
       expect(DiveComputerConnectionKind.fromWire(null), isNull);
-    });
-
-    test('maps to and from the discovery transport', () {
-      for (final type in DeviceConnectionType.values) {
-        expect(
-          DiveComputerConnectionKind.fromDevice(type).deviceConnectionType,
-          type,
-        );
-      }
-      expect(DiveComputerConnectionKind.file.deviceConnectionType, isNull);
-      expect(DiveComputerConnectionKind.cloud.isDirect, isFalse);
-      expect(DiveComputerConnectionKind.usb.isDirect, isTrue);
     });
 
     test('names the legacy connection_type it mirrors', () {

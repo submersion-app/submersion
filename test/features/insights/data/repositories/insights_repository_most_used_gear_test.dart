@@ -47,6 +47,15 @@ void main() {
         DiveEquipmentCompanion.insert(diveId: diveId, equipmentId: equipmentId),
       );
 
+  Future<void> linkVia(String diveId, String equipmentId, String via) => db
+      .into(db.diveEquipment)
+      .insert(
+        DiveEquipmentCompanion.insert(
+          diveId: diveId,
+          equipmentId: equipmentId,
+        ).copyWith(viaEquipmentId: Value(via)),
+      );
+
   Future<void> tank(String id, String diveId, String equipmentId) => db
       .into(db.diveTanks)
       .insert(
@@ -69,6 +78,42 @@ void main() {
 
     final ranking = await repository.getMostUsedGear();
     expect(ranking.map((r) => '${r.id}:${r.count}'), ['al80:2', 'reg:1']);
+  });
+
+  test('gear not owned is left out until it joins the kit (#3326)', () async {
+    Future<void> status(String id, String name, {bool isActive = true}) =>
+        (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
+          EquipmentCompanion(status: Value(name), isActive: Value(isActive)),
+        );
+    for (final id in ['bcd', 'rental', 'old', 'wish']) {
+      await equipment(id, 'bcd');
+    }
+    await status('rental', 'rental', isActive: false);
+    await status('old', 'retired');
+    await status('wish', 'wanted');
+    for (var day = 1; day <= 3; day++) {
+      await dive('d$day', day);
+      await link('d$day', 'rental');
+    }
+    for (final id in ['bcd', 'old', 'wish']) {
+      await link('d1', id);
+    }
+
+    // Retired and Wanted items keep counting, as before.
+    expect((await repository.getMostUsedGear()).map((r) => r.id), [
+      'bcd',
+      'old',
+      'wish',
+    ]);
+    // The left-out item takes no place in a limited list either.
+    expect((await repository.getMostUsedGear(limit: 1)).single.id, 'bcd');
+
+    // Kept with the diver's own gear, and then bought.
+    for (final name in ['rental', 'active']) {
+      await status('rental', name);
+      final first = (await repository.getMostUsedGear()).first;
+      expect('${first.id}:${first.count}', 'rental:3', reason: name);
+    }
   });
 
   test('reports hours in value, each dive once', () async {
@@ -176,4 +221,111 @@ void main() {
     final ranking = await repository.getMostUsedGear();
     expect(ranking.map((r) => '${r.id}:${r.count}'), ['r1:2', 'r2:1']);
   });
+
+  test(
+    'an assembly whose parts are on the dive leaves its row out (#5295)',
+    () async {
+      for (final id in ['buoy', 'spool', 'reel', 'smbSpool', 'smbReel']) {
+        await equipment(id, 'smb');
+      }
+      await dive('d1', 1);
+      await dive('d2', 2);
+      await link('d1', 'smbSpool');
+      await linkVia('d1', 'buoy', 'smbSpool');
+      await linkVia('d1', 'spool', 'smbSpool');
+      await link('d2', 'smbReel');
+      await linkVia('d2', 'buoy', 'smbReel');
+      await linkVia('d2', 'reel', 'smbReel');
+
+      final ranking = await repository.getMostUsedGear();
+      expect(ranking.map((r) => '${r.id}:${r.count}').toSet(), {
+        'buoy:2',
+        'spool:1',
+        'reel:1',
+      });
+    },
+  );
+
+  test('nested assemblies count only the leaf parts (#5295)', () async {
+    for (final id in ['rig', 'smb', 'buoy', 'spool']) {
+      await equipment(id, 'other');
+    }
+    await dive('d1', 1);
+    await link('d1', 'rig');
+    await linkVia('d1', 'smb', 'rig');
+    await linkVia('d1', 'buoy', 'smb');
+    await linkVia('d1', 'spool', 'smb');
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => r.id).toSet(), {'buoy', 'spool'});
+  });
+
+  test('an assembly dived without its parts still counts (#5295)', () async {
+    await equipment('smb', 'other');
+    await equipment('buoy', 'other');
+    await dive('d1', 1);
+    await dive('d2', 2);
+    // d1 predates the template: only the assembly row is on it.
+    await link('d1', 'smb');
+    await link('d2', 'smb');
+    await linkVia('d2', 'buoy', 'smb');
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => '${r.id}:${r.count}').toSet(), {
+      'smb:1',
+      'buoy:1',
+    });
+  });
+
+  test('items tied on dives order by name ignoring case', () async {
+    // Binary order would put C before b.
+    for (final id in ['C', 'A', 'b']) {
+      await equipment(id, 'other');
+    }
+    await dive('d1', 1);
+    for (final id in ['C', 'A', 'b']) {
+      await link('d1', id);
+    }
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => r.id), ['A', 'b', 'C']);
+  });
+
+  test('a corrupt provenance loop hides none of its members', () async {
+    for (final id in ['a', 'b', 'self', 'part']) {
+      await equipment(id, 'other');
+    }
+    await dive('d1', 1);
+    // A sync merge can leave a via loop; GearTree promotes a member to root.
+    await linkVia('d1', 'a', 'b');
+    await linkVia('d1', 'b', 'a');
+    await linkVia('d1', 'self', 'self');
+    await linkVia('d1', 'part', 'self');
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => r.id).toSet(), {'a', 'b', 'self', 'part'});
+  });
+
+  test(
+    'an orphaned part does not hide an assembly on the dive another way',
+    () async {
+      await equipment('reg', 'regulator');
+      await equipment('hose', 'other');
+      await dive('d1', 1);
+      // The regulator rides only the tank; its gear-list row is gone, so the
+      // hose is an orphan the dive's gear tree shows as top-level gear.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(
+              id: 'k1',
+              diveId: 'd1',
+            ).copyWith(regulatorEquipmentId: const Value('reg')),
+          );
+      await linkVia('d1', 'hose', 'reg');
+
+      final ranking = await repository.getMostUsedGear();
+      expect(ranking.map((r) => r.id).toSet(), {'reg', 'hose'});
+    },
+  );
 }

@@ -4,8 +4,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/text/join_sentences.dart';
+import 'package:submersion/core/theme/backdrop_color.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/tide/entities/tide_extremes.dart';
 import 'package:submersion/core/tide/entities/tide_prediction.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -234,26 +236,27 @@ class _TideChartState extends State<TideChart> {
     // Build a textual summary for screen readers
     final extremesSummary =
         widget.extremes != null && widget.extremes!.isNotEmpty
-        ? widget.extremes!
-              .map((e) {
-                final typeLabel = e.type == TideExtremeType.high
-                    ? context.l10n.tides_label_high
-                    : context.l10n.tides_label_low;
-                final displayHeight = DepthUnit.meters.convert(
-                  e.heightMeters,
-                  widget.depthUnit,
-                );
-                final timeStr = DateFormat(
-                  widget.timeFormat.pattern,
-                ).format(_display(e.time));
-                return context.l10n.tides_semantic_extremeItem(
-                  typeLabel,
-                  timeStr,
-                  formatFixedForDisplay(displayHeight, 1),
-                  widget.depthUnit.symbol,
-                );
-              })
-              .join('. ')
+        ? joinSentences(
+            widget.extremes!.map((e) {
+              final typeLabel = e.type == TideExtremeType.high
+                  ? context.l10n.tides_label_high
+                  : context.l10n.tides_label_low;
+              final displayHeight = DepthUnit.meters.convert(
+                e.heightMeters,
+                widget.depthUnit,
+              );
+              final timeStr = DateFormat(
+                widget.timeFormat.pattern,
+              ).format(_display(e.time));
+              return context.l10n.tides_semantic_extremeItem(
+                typeLabel,
+                timeStr,
+                formatFixedForDisplay(displayHeight, 1),
+                widget.depthUnit.symbol,
+              );
+            }).toList(),
+            context.l10n.localeName,
+          )
         : context.l10n.tides_noExtremesData;
 
     return Semantics(
@@ -508,7 +511,10 @@ class _TideChartState extends State<TideChart> {
                             fitInsideHorizontally: true,
                             fitInsideVertically: true,
                             getTooltipColor: (spot) =>
-                                colorScheme.inverseSurface,
+                                ChartTooltipColors.background,
+                            tooltipBorder: const BorderSide(
+                              color: ChartTooltipColors.outline,
+                            ),
                             getTooltipItems: (touchedSpots) {
                               return touchedSpots.map((spot) {
                                 if (spot.barIndex != 0) return null;
@@ -535,16 +541,17 @@ class _TideChartState extends State<TideChart> {
                                 return LineTooltipItem(
                                   '$timeStr\n',
                                   TextStyle(
-                                    color: colorScheme.onInverseSurface
-                                        .withValues(alpha: 0.7),
+                                    color: ChartTooltipColors.text.withValues(
+                                      alpha: 0.7,
+                                    ),
                                     fontSize: TideChart.axisFontSize,
                                   ),
                                   children: [
                                     TextSpan(
                                       text:
                                           '${formatFixedForDisplay(displayHeight, 2)}${widget.depthUnit.symbol}\n',
-                                      style: TextStyle(
-                                        color: colorScheme.onInverseSurface,
+                                      style: const TextStyle(
+                                        color: ChartTooltipColors.text,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
@@ -552,7 +559,7 @@ class _TideChartState extends State<TideChart> {
                                     TextSpan(
                                       text: dateStr,
                                       style: TextStyle(
-                                        color: colorScheme.onInverseSurface
+                                        color: ChartTooltipColors.text
                                             .withValues(alpha: 0.7),
                                         fontSize: TideChart.axisFontSize,
                                       ),

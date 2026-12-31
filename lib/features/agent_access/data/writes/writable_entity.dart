@@ -110,11 +110,19 @@ class RecordUpdate {
     this.values = const {},
     this.relations = const {},
     this.soFar = const SetSoFar(),
+    this.deletedInSet = const {},
     this.pass,
   });
 
   final Map<String, Object?> values;
   final Map<String, RelationDelta> relations;
+
+  /// Every record the set deletes, by entity, before or after this update,
+  /// as [WritableEntry.deleteReach] gets them in `alongside`: for a record
+  /// that goes only once everything holding it goes, so the update can list
+  /// it when it is the one change in the set a delete does not see. Empty
+  /// at apply.
+  final Map<String, Set<String>> deletedInSet;
 
   /// What the changes before this one in the set do, as the plan made it, so
   /// [WritableEntry.sideEffects] reads other records as the apply will find
@@ -447,6 +455,13 @@ abstract class WritableEntry {
   /// names it in [ChildOf.field] when it is created, and stays on it.
   ChildOf? get parent => null;
 
+  /// The parent of each of [ids] that is a record of this entity though it
+  /// has no row in [table] yet, by id: the instructor a course written by an
+  /// older version names in its own columns. Its first change stores it
+  /// under that id. An id with no such record is left out.
+  Future<Map<String, String>> unstoredParents(Set<String> ids) async =>
+      const {};
+
   /// What an agent needs to know about writing this entity beyond its
   /// fields, for the tool description. Null when nothing.
   String? get note => null;
@@ -469,6 +484,12 @@ abstract class WritableEntry {
   /// change may leave alone, such as the working pressure that says what a
   /// tank's size holds.
   Set<String> get displayContext => const {};
+
+  /// Reference fields that also take what the profile in use sees, on a
+  /// record another profile shares with it: the app offers that profile its
+  /// own photos as the cover of a shared site. Any other reference is judged
+  /// by what the record's owner sees.
+  Set<String> get viewerReferences => const {};
 
   /// Fields whose write does something even when it equals the row, so a
   /// plan cannot drop one as unchanged.

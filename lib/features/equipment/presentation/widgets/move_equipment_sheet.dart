@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/equipment_move_flow.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -81,22 +80,26 @@ Future<bool> _ask(
         ) ??
         false);
 
+/// Whether [item] can be moved to a place. A rental (issue #5838) cannot:
+/// gear that is not the diver's is not tracked by place.
+bool canMoveToLocation(EquipmentItem item) => !item.isRental;
+
 /// Moves [items]: the sheet, then the parts and status prompts, then a
-/// SnackBar. With [lendTo] the sheet opens on that buddy. Returns how many
-/// items moved, or null when cancelled or when the move failed (a SnackBar
-/// says so).
+/// SnackBar. Returns how many items moved, or null when cancelled or when
+/// the move failed (a SnackBar says so).
 Future<int?> showMoveEquipmentFlow(
   BuildContext context,
   WidgetRef ref, {
   required List<EquipmentItem> items,
-  Buddy? lendTo,
 }) async {
-  if (items.isEmpty) return null;
+  // A selection that holds rentals moves the rest, and the count says how
+  // many moved. The gear list offers the action only when all can move.
+  final movable = items.where(canMoveToLocation).toList();
+  if (movable.isEmpty) return null;
   final draft = await showMoveEquipmentSheet(
     context,
     ref,
-    itemCount: items.length,
-    initialPick: lendTo == null ? null : BuddyPick(lendTo),
+    itemCount: movable.length,
   );
   if (draft == null || !context.mounted) return null;
   final l10n = context.l10n;
@@ -114,7 +117,7 @@ Future<int?> showMoveEquipmentFlow(
   final int moved;
   try {
     moved = await flow.run(
-      items: items,
+      items: movable,
       target: switch (draft.pick) {
         PlacePick(:final location) => location,
         NoLocationPick() => null,
@@ -229,7 +232,7 @@ class _MoveEquipmentSheetState extends ConsumerState<_MoveEquipmentSheet> {
               subtitle: Text(switch (pick) {
                 PlacePick(:final location) => location.name,
                 NoLocationPick() => l10n.equipment_location_noLocation,
-                BuddyPick(:final buddy) => buddy.name,
+                BuddyPick(:final buddy) => buddy.labelWithSuffix,
                 null => l10n.equipment_location_move_choose,
               }),
               trailing: const Icon(Icons.chevron_right),

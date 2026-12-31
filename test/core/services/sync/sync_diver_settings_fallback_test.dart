@@ -682,4 +682,160 @@ void main() {
     expect(row.defaultShowAveloGasRemaining, isFalse);
     expect(row.defaultShowComputerRmv, isFalse);
   });
+
+  test('applies a pre-v415 diver_settings payload missing the map overlay '
+      'switches', () async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'ds-overlays',
+            diverId: 'diver-overlays',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final exported = await serializer.fetchRecord(
+      'diverSettings',
+      'ds-overlays',
+    );
+    expect(exported, isNotNull);
+
+    // A peer below v415 exports neither switch. Both columns are NOT NULL;
+    // the schema-defaults pass must fill them from their Drift defaults
+    // (#5356).
+    final legacy = Map<String, dynamic>.from(exported!)
+      ..remove('mapSeamarks')
+      ..remove('mapNoaaCharts');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-overlays'))).go();
+
+    await serializer.upsertRecord('diverSettings', legacy);
+
+    final row = await (db.select(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-overlays'))).getSingle();
+    expect(row.mapSeamarks, isFalse);
+    expect(row.mapNoaaCharts, isFalse);
+  });
+
+  test('applies a pre-v410 diver_settings payload missing the deco zone '
+      'default', () async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'ds-decozone',
+            diverId: 'diver-decozone',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final exported = await serializer.fetchRecord(
+      'diverSettings',
+      'ds-decozone',
+    );
+    expect(exported, isNotNull);
+
+    // A peer still on v409 exports neither. The visibility column is NOT
+    // NULL; the schema-defaults pass must fill it from its Drift default, or
+    // DiverSetting.fromJson would throw (#5275).
+    final legacy = Map<String, dynamic>.from(exported!)
+      ..remove('defaultShowDecoZone')
+      ..remove('profileColorDecoZone');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-decozone'))).go();
+
+    await serializer.upsertRecord('diverSettings', legacy);
+
+    final row = await (db.select(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-decozone'))).getSingle();
+    expect(row.defaultShowDecoZone, isFalse);
+    expect(row.profileColorDecoZone, isNull);
+  });
+
+  test('applies a pre-v406 diver_settings payload missing the trim line '
+      'default', () async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'ds-trim',
+            diverId: 'diver-trim',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final exported = await serializer.fetchRecord('diverSettings', 'ds-trim');
+    expect(exported, isNotNull);
+
+    // A peer still on v405 exports neither. The visibility column is NOT
+    // NULL; the schema-defaults pass must fill it from its Drift default, or
+    // DiverSetting.fromJson would throw (#5098).
+    final legacy = Map<String, dynamic>.from(exported!)
+      ..remove('defaultShowTrim')
+      ..remove('profileColorTrim');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-trim'))).go();
+
+    await serializer.upsertRecord('diverSettings', legacy);
+
+    final row = await (db.select(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-trim'))).getSingle();
+    expect(row.defaultShowTrim, isFalse);
+    expect(row.profileColorTrim, isNull);
+  });
+
+  test('applies a pre-v387 diver_settings payload missing the CCR setpoint '
+      'switch depth', () async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'ds-switch',
+            diverId: 'diver-switch',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final exported = await serializer.fetchRecord('diverSettings', 'ds-switch');
+    expect(exported, isNotNull);
+
+    // A peer still on v386 exports no switch depth. The column is NOT NULL;
+    // the serializer's schema-default fill supplies its 10 m default, so
+    // the import does not throw in DiverSetting.fromJson (#3793).
+    final legacy = Map<String, dynamic>.from(exported!)
+      ..remove('ccrSetpointSwitchDepth');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-switch'))).go();
+
+    await serializer.upsertRecord('diverSettings', legacy);
+
+    final row = await (db.select(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-switch'))).getSingle();
+    expect(row.ccrSetpointSwitchDepth, 10.0);
+  });
 }

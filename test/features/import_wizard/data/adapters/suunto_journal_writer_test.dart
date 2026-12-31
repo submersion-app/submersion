@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_dive_parser.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_journal.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
@@ -14,7 +15,6 @@ import 'package:submersion/features/dive_computer/domain/entities/downloaded_div
 import 'package:submersion/features/import_wizard/data/adapters/suunto_journal_writer.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
-import 'package:submersion/core/constants/enums.dart' show SpeciesCategory;
 
 import '../../../../helpers/test_database.dart';
 
@@ -80,8 +80,11 @@ void main() {
       (await db.customSelect('SELECT COUNT(*) AS n FROM $table').getSingle())
           .read<int>('n');
 
-  Future<void> attach({VisibilityScale scale = VisibilityScale.tropical}) =>
-      writer.attach('d1', parsed(), diverId, scale: scale);
+  Future<void> attach({
+    VisibilityScales scales = const VisibilityScales.uniform(
+      VisibilityScale.tropical,
+    ),
+  }) => writer.attach('d1', parsed(), diverId, scales: scales);
 
   test('fills an empty dive from the real workout', () async {
     await attach();
@@ -137,12 +140,86 @@ void main() {
   });
 
   test("uses the diver's visibility scale", () async {
-    await attach(scale: VisibilityScale.coldWater);
+    await attach(
+      scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
+    );
 
     final good = VisibilityScale.coldWater.rangeFor(VisibilityBand.good);
     final row = await dive();
     expect(row['visibility_min_meters'], good.minM);
     expect(row['visibility_max_meters'], good.maxM);
+  });
+
+  // Issue #5212: the band is read on the scale for the dive's water type.
+  // A new Suunto dive has none yet, so it reads on salt; a dive merged onto
+  // one at a fresh water site reads on the fresh scale.
+  group('a scale per water type', () {
+    const scales = VisibilityScales(
+      salt: VisibilityScale.tropical,
+      fresh: VisibilityScale.coldWater,
+      brackish: VisibilityScale.temperate,
+    );
+
+    test('a dive with no water type reads on the salt scale', () async {
+      await attach(scales: scales);
+      final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
+
+    test('a failed water type read still fills the band, on salt', () async {
+      final failing = SuuntoJournalWriter(
+        readWaterTypes: (_) async => throw StateError('read failed'),
+      );
+      await failing.attach('d1', parsed(), diverId, scales: scales);
+      final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
+
+    test('a dive at a fresh water site reads on the fresh scale', () async {
+      await db.customStatement(
+        "INSERT INTO dive_sites (id, name, water_type, created_at, "
+        "updated_at) VALUES ('lake', 'Lake', 'fresh', 1000, 1000)",
+      );
+      await db.customStatement(
+        "UPDATE dives SET site_id = 'lake' WHERE id = 'd1'",
+      );
+      await attach(scales: scales);
+      final good = VisibilityScale.coldWater.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
+
+    test('a failed trip scale read falls back to the water type', () async {
+      final failing = SuuntoJournalWriter(
+        readTripScales: (_) async => throw StateError('read failed'),
+      );
+      await failing.attach('d1', parsed(), diverId, scales: scales);
+      final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
+
+    test('a dive on a trip reads on the trip scale (#5543)', () async {
+      await db.customStatement(
+        'INSERT INTO trips (id, name, start_date, end_date, '
+        'visibility_scale, created_at, updated_at) '
+        "VALUES ('home', 'Home', 0, 0, 'temperate', 1000, 1000)",
+      );
+      await db.customStatement(
+        "UPDATE dives SET trip_id = 'home' WHERE id = 'd1'",
+      );
+      await attach(scales: scales);
+      final good = VisibilityScale.temperate.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
   });
 
   test('leaves what the diver already logged', () async {
@@ -208,6 +285,27 @@ void main() {
     );
   });
 
+  // Suunto gives a bare name, so nothing says it is a species (issue #5692).
+  test('an animal named like a group is logged as the group', () async {
+    await db.customStatement(
+      'INSERT INTO species (id, common_name, category, is_built_in, is_group) '
+      "VALUES ('g-eel', 'Aal', 'fish', 1, 1)",
+    );
+
+    await attach();
+
+    expect(
+      await rows("SELECT id FROM species WHERE lower(common_name) = 'aal'"),
+      [
+        {'id': 'g-eel'},
+      ],
+    );
+    expect(
+      await rows("SELECT dive_id FROM sightings WHERE species_id = 'g-eel'"),
+      hasLength(1),
+    );
+  });
+
   test('a second attach adds nothing', () async {
     await attach();
     final before = [
@@ -243,7 +341,7 @@ void main() {
       'd1',
       parsed(),
       diverId,
-      scale: VisibilityScale.tropical,
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
 
     final row = await dive();
@@ -262,7 +360,7 @@ void main() {
       'd1',
       parsed(),
       diverId,
-      scale: VisibilityScale.tropical,
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
 
     expect(
@@ -283,7 +381,7 @@ void main() {
       'd1',
       parsed(SuuntoJournal.empty),
       diverId,
-      scale: VisibilityScale.tropical,
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
 
     expect((await dive())['updated_at'], 1000);
@@ -304,16 +402,8 @@ class _FailingSpecies extends SpeciesRepository {
   final String failingName;
 
   @override
-  Future<Species> getOrCreateSpecies({
-    required String commonName,
-    String? scientificName,
-    required SpeciesCategory category,
-  }) async {
+  Future<List<Species>> findSpeciesByCommonName(String commonName) async {
     if (commonName == failingName) throw StateError('disk full');
-    return super.getOrCreateSpecies(
-      commonName: commonName,
-      scientificName: scientificName,
-      category: category,
-    );
+    return super.findSpeciesByCommonName(commonName);
   }
 }

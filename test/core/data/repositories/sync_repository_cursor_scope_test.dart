@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/changeset_log/peer_cursor_store.dart';
+import 'package:submersion/core/services/sync/changeset_log/publish_state_store.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -107,6 +109,27 @@ void main() {
       await repo.updateLastSyncTime(t1, providerId: 'icloud');
       await repo.retireCursor('s3');
       expect(await repo.getLastSyncTime(forProvider: 'icloud'), t1);
+    });
+
+    test('forgets where the old account\'s log stood, for that kind '
+        'alone', () async {
+      final db = DatabaseService.instance.database;
+      final published = PublishStateStore(db);
+      final peers = PeerCursorStore(db);
+      for (final kind in ['s3', 'icloud']) {
+        await published.markAdoptedPendingBase(kind, null);
+        await peers.upsert(
+          peerDeviceId: 'peer',
+          provider: kind,
+          baseSeqApplied: 1,
+          lastSeqApplied: 2,
+        );
+      }
+      await repo.retireCursor('s3');
+      expect(await published.get('s3'), isNull);
+      expect(await peers.get('peer', 's3'), isNull);
+      expect(await published.get('icloud'), isNotNull);
+      expect(await peers.get('peer', 'icloud'), isNotNull);
     });
   });
 

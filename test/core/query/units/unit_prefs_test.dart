@@ -120,4 +120,63 @@ void main() {
       QueryUnit.psiMin,
     );
   });
+  group('altitude dimension (#5783)', () {
+    const feetAltitude = UnitPrefs(
+      depth: DepthUnit.meters,
+      temperature: TemperatureUnit.celsius,
+      pressure: PressureUnit.bar,
+      weight: WeightUnit.kilograms,
+      volume: VolumeUnit.liters,
+      altitude: AltitudeUnit.feet,
+    );
+
+    test('follows the altitude setting, not the depth one', () {
+      expect(
+        unitForDimension(FieldDimension.altitude, kMetricPrefs),
+        QueryUnit.m,
+      );
+      expect(
+        unitForDimension(FieldDimension.altitude, feetAltitude),
+        QueryUnit.ft,
+      );
+      // Depth in feet, altitude left in metres.
+      expect(unitForDimension(FieldDimension.altitude, imperial), QueryUnit.m);
+    });
+
+    test('a bare number takes the altitude unit; a typed one wins', () {
+      expect(
+        groundToStorage(2625, null, FieldDimension.altitude, feetAltitude),
+        closeTo(800.1, 0.01),
+      );
+      expect(
+        groundToStorage(
+          800,
+          QueryUnit.m,
+          FieldDimension.altitude,
+          feetAltitude,
+        ),
+        800,
+      );
+    });
+
+    test('shows a stored altitude in the diver unit', () {
+      final (shown, unit) = storageToDisplay(
+        800,
+        null,
+        FieldDimension.altitude,
+        feetAltitude,
+      );
+      expect(shown, closeTo(2624.67, 0.01));
+      expect(unit, isNull);
+      expect(displaySuffix(FieldDimension.altitude, feetAltitude), 'ft');
+    });
+
+    test('takes length units only', () {
+      expect(unitFitsDimension(QueryUnit.ft, FieldDimension.altitude), isTrue);
+      expect(unitFitsDimension(QueryUnit.m, FieldDimension.altitude), isTrue);
+      expect(unitFitsDimension(QueryUnit.c, FieldDimension.altitude), isFalse);
+      expect(unitFitsDimension(QueryUnit.m, FieldDimension.depth), isTrue);
+      expect(unitFitsDimension(QueryUnit.m, FieldDimension.weight), isFalse);
+    });
+  });
 }

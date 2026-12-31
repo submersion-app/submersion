@@ -127,6 +127,23 @@ void main() {
     await expectApplied();
   });
 
+  // A size the set fills in is the diver's, as on the dive page, where the
+  // Save marks it; a cylinder the set adds is new and marks nothing (issue
+  // #5057).
+  test('a cylinder value the set fills in is marked as set by hand', () async {
+    await service.apply(useSet('warm'));
+
+    expect((await tanksOf('d2')).single.handSetFields, '["volume"]');
+    expect((await tanksOf('d1')).single.handSetFields, isNull);
+  });
+
+  test('undo takes the fill\'s mark back', () async {
+    final snapshot = await service.apply(useSet('warm'));
+    await service.undo(snapshot);
+
+    expect((await tanksOf('d2')).single.handSetFields, isNull);
+  });
+
   test('gear added through a set, as the bulk form sends it, does the '
       'same', () async {
     await service.apply(

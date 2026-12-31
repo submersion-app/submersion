@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
 /// A gallery asset as this device's photo library reports it: LOCAL capture
 /// time, this device's own local identifier.
@@ -49,6 +51,20 @@ class _FakeResolver {
     }
     return answers[item.id] ??
         const ResolutionResult(status: ResolutionStatus.unavailable);
+  }
+}
+
+/// A photo library holding [titles] by asset id.
+class _FakeTitles implements GalleryTitleLookup {
+  _FakeTitles(this.titles);
+
+  final Map<String, String> titles;
+  final asked = <String>[];
+
+  @override
+  Future<String?> titleOf(String assetId) async {
+    asked.add(assetId);
+    return titles[assetId];
   }
 }
 
@@ -276,6 +292,188 @@ void main() {
 
       // Nothing was learned about m1, so its same-second frame stays offered.
       expect(_ids(result), ['mac-1']);
+    });
+  });
+
+  // Issue #6293, the other way round: a photo moved to a photo server names
+  // no gallery asset, and is often still on the phone.
+  group('a row a connector holds', () {
+    MediaItem onServer({String? name = 'IMG_1.HEIC'}) => MediaItem(
+      id: 'm1',
+      diveId: 'dive-1',
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: 'immich1',
+      remoteAssetId: 'a1',
+      originalFilename: name,
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2026, 7, 18, 10, 0, 5, 400),
+      createdAt: DateTime.utc(2026, 7, 18),
+      updatedAt: DateTime.utc(2026, 7, 18),
+    );
+
+    AssetInfo named(String id, String? name, {int second = 5}) => AssetInfo(
+      id: id,
+      type: AssetType.image,
+      createDateTime: DateTime(2026, 7, 18, 10, 0, second),
+      width: 4032,
+      height: 3024,
+      filename: name,
+    );
+
+    test('keeps out its photo, by name and capture second', () async {
+      final resolver = _FakeResolver();
+      final result = await LinkedGalleryAssets(resolve: resolver.call)
+          .withoutLinked(
+            candidates: [
+              named('same', 'img_1.heic'),
+              named('other name', 'IMG_2.HEIC'),
+              named('other time', 'IMG_1.HEIC', second: 30),
+            ],
+            linked: [onServer()],
+          );
+
+      expect(_ids(result), ['other name', 'other time']);
+      // It has no place in the library to look for.
+      expect(resolver.calls, isEmpty);
+    });
+
+    test('keeps out no file the diver picked in a file dialog', () async {
+      final result = await const LinkedGalleryAssets().withoutLinked(
+        candidates: [
+          named('picked', 'IMG_1.HEIC').copyWith(filePath: '/dives/IMG_1.HEIC'),
+          named('gallery', 'IMG_1.HEIC'),
+        ],
+        linked: [onServer()],
+      );
+      expect(_ids(result), ['picked']);
+    });
+
+    test('keeps out nothing when either has no name', () async {
+      const dedupe = LinkedGalleryAssets();
+      expect(
+        _ids(
+          await dedupe.withoutLinked(
+            candidates: [named('a', 'IMG_1.HEIC')],
+            linked: [onServer(name: null)],
+          ),
+        ),
+        ['a'],
+      );
+      expect(
+        _ids(
+          await dedupe.withoutLinked(
+            candidates: [named('a', null)],
+            linked: [onServer()],
+          ),
+        ),
+        ['a'],
+      );
+    });
+
+    // photo_manager leaves an Apple photo's name out of a query.
+    group('when the library gave no name', () {
+      test('asks it for the name of a photo of the same second', () async {
+        final titles = _FakeTitles({'a': 'IMG_1.HEIC', 'b': 'IMG_2.HEIC'});
+        final result = await LinkedGalleryAssets(titles: titles).withoutLinked(
+          candidates: [
+            named('a', ''),
+            named('b', ''),
+            named('c', '', second: 30),
+          ],
+          linked: [onServer()],
+        );
+
+        expect(_ids(result), ['b', 'c']);
+        // Only where the name can decide.
+        expect(titles.asked, ['a', 'b']);
+      });
+
+      test('offers a photo whose name it does not give', () async {
+        final result = await LinkedGalleryAssets(
+          titles: _FakeTitles(const {}),
+        ).withoutLinked(candidates: [named('a', '')], linked: [onServer()]);
+
+        expect(_ids(result), ['a']);
+      });
+
+      test('does not ask for a row without a name', () async {
+        final titles = _FakeTitles({'a': 'IMG_1.HEIC'});
+        final result = await LinkedGalleryAssets(titles: titles).withoutLinked(
+          candidates: [named('a', '')],
+          linked: [onServer(name: null)],
+        );
+
+        expect(_ids(result), ['a']);
+        expect(titles.asked, isEmpty);
+      });
+    });
+
+    test('keeps out its photo when the device has changed time zone', () async {
+      final result = await const LinkedGalleryAssets().withoutLinked(
+        candidates: [
+          named(
+            'home',
+            'IMG_1.HEIC',
+          ).copyWith(createDateTime: DateTime(2026, 7, 18, 8, 0, 5)),
+          named(
+            'later',
+            'IMG_1.HEIC',
+          ).copyWith(createDateTime: DateTime(2026, 7, 18, 8, 7, 5)),
+        ],
+        linked: [onServer()],
+      );
+
+      expect(_ids(result), ['later']);
+    });
+
+    test('keeps out nothing once its account is removed', () async {
+      Future<List<String>> offered(Set<String> accounts) async => _ids(
+        await LinkedGalleryAssets(
+          accountIds: () async => accounts,
+        ).withoutLinked(
+          candidates: [named('a', 'IMG_1.HEIC')],
+          linked: [onServer()],
+        ),
+      );
+
+      expect(await offered({'immich1'}), isEmpty);
+      expect(await offered({'immich2'}), ['a']);
+    });
+
+    test('is not counted out of a burst: with fewer gallery rows than frames '
+        'the other frame may be new', () async {
+      // One frame is in the log twice, from the gallery of another phone
+      // (without a name) and from the server; the other is not in it.
+      final result = await LinkedGalleryAssets(resolve: _FakeResolver().call)
+          .withoutLinked(
+            candidates: [named('a', 'IMG_1.HEIC'), named('b', 'IMG_2.HEIC')],
+            linked: [_row('m2'), onServer()],
+          );
+
+      expect(_ids(result), ['b']);
+    });
+
+    test('and a burst whose frames are all linked stays out', () async {
+      final result = await LinkedGalleryAssets(resolve: _FakeResolver().call)
+          .withoutLinked(
+            candidates: [named('a', 'IMG_1.HEIC'), named('b', 'IMG_2.HEIC')],
+            linked: [_row('m2'), _row('m3'), onServer()],
+          );
+
+      expect(result, isEmpty);
+    });
+
+    test('spares the gallery rows a search once all photos are accounted '
+        'for', () async {
+      final resolver = _FakeResolver();
+      final result = await LinkedGalleryAssets(resolve: resolver.call)
+          .withoutLinked(
+            candidates: [named('a', 'IMG_1.HEIC')],
+            linked: [_row('m2', second: 50), onServer()],
+          );
+
+      expect(result, isEmpty);
+      expect(resolver.calls, isEmpty);
     });
   });
 

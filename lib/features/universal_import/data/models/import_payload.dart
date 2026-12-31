@@ -36,6 +36,11 @@ class ImportPayload extends Equatable {
   /// site maps reference them by id in `siteTypeRefs`.
   static const customSiteTypesKey = 'customSiteTypes';
 
+  /// Metadata key for the diver's site type to dive type mapping (issue
+  /// #2026): maps with `siteTypeId`, `diveTypeId` and `linked`. Restored
+  /// after the custom site and dive types whose file ids it uses.
+  static const siteTypeDiveTypesKey = 'siteTypeDiveTypes';
+
   /// Metadata key for custom service kind definitions (issue #2651): maps
   /// from `UddfServiceClockWriters.parseKinds`. Like site types they have
   /// no review step; clocks and service records reference them by id.
@@ -55,6 +60,14 @@ class ImportPayload extends Equatable {
   /// each species it lacks, matched by name, so a species no dive sighted is
   /// not lost.
   static const speciesKey = 'species';
+
+  /// Metadata key for what the source knows about the logbook's own diver
+  /// (issue #5944): a map of diver fields (`name`, `email`, `phone`,
+  /// `birthYear`, `bloodType`, `emergencyContactName`,
+  /// `emergencyContactPhone`, `notes`). No review step:
+  /// after the import the profile the dives went to takes each value it has
+  /// empty, and keeps every value it already has (`DiverProfileFill`).
+  static const diverProfileKey = 'diverProfile';
 
   /// The people the source attributes records to (issue #1893). Empty for
   /// every format that has no notion of several divers.

@@ -5,6 +5,9 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
+import 'package:submersion/features/courses/presentation/course_status_text.dart';
+import 'package:submersion/features/courses/presentation/editing/course_cost_row.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
@@ -12,9 +15,10 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The course page's card editors (issue #4527, phase 3). Each sets only
-/// its own card's values, with the edit form's widgets and rules.
+/// its own card's values, with the old edit form's widgets and rules.
 
 /// A text binding of [field], whose blank text is a value (none, for an
 /// optional one).
@@ -27,16 +31,18 @@ FieldTextBinding<Course, V> _bindText<V>(
 /// Status, the page's header block: the course's name, its state and
 /// duration (calculated, read only), and Mark completed while it is in
 /// progress.
-class CourseStatusCardEditor extends StatefulWidget {
+class CourseStatusCardEditor extends ConsumerStatefulWidget {
   const CourseStatusCardEditor({super.key, required this.session});
 
   final EditSession<Course> session;
 
   @override
-  State<CourseStatusCardEditor> createState() => _CourseStatusCardEditorState();
+  ConsumerState<CourseStatusCardEditor> createState() =>
+      _CourseStatusCardEditorState();
 }
 
-class _CourseStatusCardEditorState extends State<CourseStatusCardEditor> {
+class _CourseStatusCardEditorState
+    extends ConsumerState<CourseStatusCardEditor> {
   EditSession<Course> get _session => widget.session;
 
   late final _name = _bindText<String>(_session, courseNameField, (v) => v);
@@ -55,6 +61,11 @@ class _CourseStatusCardEditorState extends State<CourseStatusCardEditor> {
       listenable: _session,
       builder: (context, _) {
         final course = _session.working;
+        final text = CourseStatusText(
+          l10n,
+          course,
+          today: ref.watch(courseTodayProvider),
+        );
         final accent = courseStatusAccent(
           theme.colorScheme,
           completed: course.isCompleted,
@@ -88,26 +99,19 @@ class _CourseStatusCardEditorState extends State<CourseStatusCardEditor> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        course.isCompleted
-                            ? l10n.courses_status_completed
-                            : l10n.courses_status_inProgress,
+                        text.status,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: accent,
                         ),
                       ),
-                      Text(
-                        course.durationDays != null
-                            ? l10n.courses_status_durationDays(
-                                course.durationDays!,
-                              )
-                            : l10n.courses_status_daysSinceStart(
-                                course.daysSinceStart,
-                              ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      if (text.timing case final timing?)
+                        Text(
+                          timing,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -162,9 +166,15 @@ class _CourseDetailsCardEditorState
 
   Future<void> _pickDate({required bool isStart}) async {
     final course = _session.working;
+    // With no start yet, the start opens on the completion date or today,
+    // and the completion may be any day since 1950.
     final bounds = courseDatePickerBounds(
       isStart: isStart,
-      start: course.startDate,
+      start:
+          course.startDate ??
+          (isStart
+              ? course.completionDate ?? ref.read(courseTodayProvider)
+              : DateTime(1950)),
       completion: course.completionDate,
     );
     final picked = await showAppDatePicker(
@@ -208,9 +218,24 @@ class _CourseDetailsCardEditorState
               leading: const Icon(Icons.calendar_today),
               title: Text(l10n.courses_label_startDate),
               subtitle: Text(
-                formatter.formatDate(_session.valueOf(courseStartDateField)),
+                _session.valueOf(courseStartDateField) == null
+                    ? l10n.common_placeholder_notSet
+                    : formatter.formatDate(
+                        _session.valueOf(courseStartDateField)!,
+                      ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_session.valueOf(courseStartDateField) != null)
+                    IconButton(
+                      tooltip: l10n.equipment_edit_clearDate,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => _session.set(courseStartDateField, null),
+                    ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
               onTap: () => _pickDate(isStart: true),
             ),
             SwitchListTile(
@@ -220,6 +245,12 @@ class _CourseDetailsCardEditorState
               subtitle: Text(
                 completion != null
                     ? formatter.formatDate(completion)
+                    : _session.working.isUndated
+                    ? l10n.trips_list_undatedSection
+                    : _session.working.isUpcomingOn(
+                        ref.watch(courseTodayProvider),
+                      )
+                    ? l10n.courses_status_upcoming
                     : l10n.courses_label_courseInProgress,
               ),
               value: completion != null,
@@ -247,6 +278,8 @@ class _CourseDetailsCardEditorState
                 prefixIcon: const Icon(Icons.place),
               ),
             ),
+            const SizedBox(height: 16),
+            CourseCostRow(session: _session),
           ],
         );
       },
@@ -280,7 +313,7 @@ class _CourseNotesCardEditorState extends State<CourseNotesCardEditor> {
   @override
   Widget build(BuildContext context) => MarkdownNotesField(
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       labelText: context.l10n.courses_field_notes,
       prefixIcon: const Icon(Icons.notes),

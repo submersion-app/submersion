@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
@@ -170,28 +169,3 @@ class BasePartFileSink {
 
 /// File name a downloaded base is assembled under: `<name>.<uuid>.base`.
 String basePartTempName(String name, String id) => '$name.$id.base';
-
-/// Path a downloaded base is assembled into: `<temp dir>/<name>.<uuid>.base`.
-///
-/// Joins rather than interpolating a literal `/`. [dirPath] comes from
-/// `resolveSyncTempDir`, which on Windows is backslashed, so interpolation
-/// produced a mixed-separator path
-/// (`C:\Users\...\AppData\Local\Temp/ssv1_base_devA_7.<uuid>.base`). Win32
-/// accepts that for open and delete, which is all the two callers of
-/// [BasePartFileSink.assemble] do with it, so nothing was broken -- but it is
-/// character-for-character the shape that killed every Windows base publish in
-/// #1304, where a `split(Platform.pathSeparator)` split on `\` only and left
-/// the `Temp/` segment glued to the front of the "filename". Adding a basename,
-/// a split or a manifest key downstream would have been enough to reproduce it,
-/// so #1327 removes the shape rather than the one consumer.
-///
-/// [context] exists so the Windows style can be pinned in tests running on a
-/// POSIX host, where `Platform.pathSeparator` is `/` and the mixed form is
-/// indistinguishable from a correct one; production always wants the platform's
-/// own.
-String basePartTempPath(
-  String dirPath,
-  String name,
-  String id, {
-  p.Context? context,
-}) => (context ?? p.context).join(dirPath, basePartTempName(name, id));

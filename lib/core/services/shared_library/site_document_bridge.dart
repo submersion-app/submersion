@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/marine_life/data/services/imported_species_resolver.dart';
 import 'package:submersion/features/site_types/data/repositories/site_type_repository.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
@@ -67,6 +69,8 @@ class SiteDocumentBridge {
       speciesList.add({
         'name': species?.commonName ?? entry.speciesName,
         'scientificName': species?.scientificName,
+        // Only on a group (issue #5692), so a species reads as it always has.
+        if (species?.isGroup ?? false) 'isGroup': true,
       });
     }
     final features = await _features.getFeaturesForSite(siteId);
@@ -121,9 +125,15 @@ class SiteDocumentBridge {
         'accessNotes' => site.accessNotes,
         'mooringNumber' => site.mooringNumber,
         'parkingInfo' => site.parkingInfo,
+        'address' => site.address,
+        'phone' => site.phone,
+        'email' => site.email,
+        'website' => site.website,
+        'openingHours' => encodeOpeningHours(site.openingHours),
         'altitude' => site.altitude,
         'entryMethod' => encodeEntryMethods(site.entryMethods),
         'exitMethod' => encodeEntryMethods(site.exitMethods),
+        'diveTypeIds' => encodeSiteDiveTypeIds(site.diveTypeIds),
         _ => null,
       };
 
@@ -201,9 +211,24 @@ class SiteDocumentBridge {
         accessNotes: pick('accessNotes', strOrNull),
         mooringNumber: pick('mooringNumber', strOrNull),
         parkingInfo: pick('parkingInfo', strOrNull),
+        address: pick('address', strOrNull),
+        phone: pick('phone', strOrNull),
+        email: pick('email', strOrNull),
+        website: pick('website', strOrNull),
+        // Normalised through the codec, so a malformed value from another
+        // member is stored as none rather than as text nothing can read.
+        openingHours: pick(
+          'openingHours',
+          (raw) => encodeOpeningHours(decodeOpeningHours(strOrNull(raw))),
+        ),
         altitude: pick('altitude', dbl),
         entryMethod: pick('entryMethod', strOrNull),
         exitMethod: pick('exitMethod', strOrNull),
+        // Normalised like the hours: a malformed list is stored as none.
+        diveTypeIds: pick(
+          'diveTypeIds',
+          (raw) => encodeSiteDiveTypeIds(decodeSiteDiveTypeIds(strOrNull(raw))),
+        ),
       );
       if (exists == null) {
         await _db.into(_db.diveSites).insert(companion);
@@ -303,41 +328,22 @@ class SiteDocumentBridge {
   }
 
   Future<void> _applySpecies(String siteId, Object? raw) async {
-    final wanted = <({String name, String? scientificName})>[];
+    final resolver = ImportedSpeciesResolver(_species);
+    final targetIds = <String>{};
     if (raw is List) {
       for (final item in raw) {
         if (item is! Map) continue;
         final name = (item['name'] as String?)?.trim() ?? '';
         if (name.isEmpty) continue;
-        wanted.add((
-          name: name,
-          scientificName: (item['scientificName'] as String?)?.trim(),
-        ));
-      }
-    }
-    final all = await _species.getAllSpecies();
-    final byScientific = {
-      for (final s in all)
-        if (s.scientificName != null && s.scientificName!.trim().isNotEmpty)
-          _fold(s.scientificName!): s.id,
-    };
-    final byCommon = {for (final s in all) _fold(s.commonName): s.id};
-    final targetIds = <String>{};
-    for (final w in wanted) {
-      var id = w.scientificName == null || w.scientificName!.isEmpty
-          ? null
-          : byScientific[_fold(w.scientificName!)];
-      id ??= byCommon[_fold(w.name)];
-      if (id == null) {
-        final created = await _species.createSpecies(
-          commonName: w.name,
-          scientificName: w.scientificName,
-          category: SpeciesCategory.other,
+        // The document says so for a group and stays silent for a species. A
+        // silent one with no scientific name may still be a built-in group.
+        final species = await resolver.resolve(
+          commonName: name,
+          scientificName: item['scientificName'] as String?,
+          isGroup: item['isGroup'] == true ? true : null,
         );
-        id = created.id;
-        byCommon[_fold(w.name)] = id;
+        targetIds.add(species.id);
       }
-      targetIds.add(id);
     }
     final current = await _species.getExpectedSpeciesForSite(siteId);
     final currentIds = {for (final e in current) e.speciesId};

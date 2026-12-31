@@ -9,6 +9,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 enum BuddyCardId {
   header,
   contact,
+  groups,
+  tags,
   certifications,
   statistics,
   gear,
@@ -23,6 +25,8 @@ extension BuddyCardIdNames on BuddyCardId {
   String localizedDisplayName(AppLocalizations l) => switch (this) {
     BuddyCardId.header => l.settings_conflict_ref_buddy,
     BuddyCardId.contact => l.buddies_section_contact,
+    BuddyCardId.groups => l.buddies_section_groups,
+    BuddyCardId.tags => l.diveLog_detail_section_tags,
     BuddyCardId.certifications => l.buddies_section_certifications,
     BuddyCardId.statistics => l.buddies_section_diveStatistics,
     BuddyCardId.gear => l.buddies_editCard_gear,

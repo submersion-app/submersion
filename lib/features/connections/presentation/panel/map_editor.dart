@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/views/map_spec.dart';
 import 'package:submersion/features/connections/presentation/canvas/connection_kind_colors.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/connections/presentation/providers/saved_con
 import 'package:submersion/features/connections/presentation/widgets/connections_legend.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Kinds, links and the minimum for a custom whole map, and Save as map.
 class MapEditor extends ConsumerStatefulWidget {
@@ -84,7 +86,7 @@ class _MapEditorState extends ConsumerState<MapEditor> {
       childrenPadding: EdgeInsets.zero,
       initiallyExpanded: view.presetId == null && view.savedMapId == null,
       title: Text(
-        l10n.connections_editor_title,
+        l10n.connections_editor_buildTitle,
         style: theme.textTheme.labelLarge,
       ),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -134,21 +136,27 @@ class _MapEditorState extends ConsumerState<MapEditor> {
           divisions: MapSpec.maxMinimum - MapSpec.minMinimum,
           value: minimum,
           label: '${minimum.round()}',
-          onChanged: (v) => setState(() => _dragMinimum = v),
+          onChanged: AppHaptics.of(context).slider(
+            (v) => setState(() => _dragMinimum = v),
+            min: MapSpec.minMinimum.toDouble(),
+            max: MapSpec.maxMinimum.toDouble(),
+            stepped: true,
+          ),
           onChangeEnd: (v) {
             setState(() => _dragMinimum = null);
             _edit((s) => s.withMinimum(v.round()));
           },
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton.icon(
-            key: const ValueKey('save-as-map'),
-            icon: const Icon(Icons.bookmark_add_outlined),
-            label: Text(l10n.connections_editor_saveAsMap),
-            onPressed: _save,
+        if (offersLogbookChanges)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              key: const ValueKey('save-as-map'),
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: Text(l10n.connections_editor_saveAsMap),
+              onPressed: _save,
+            ),
           ),
-        ),
       ],
     );
   }

@@ -9,13 +9,20 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/helpers/site_link_launcher.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart' show Override;
+import '../../../media/presentation/support/media_widget_harness.dart';
 
 void main() {
   SiteTypeEntity builtIn(String id) => SiteTypeEntity(
@@ -38,12 +45,19 @@ void main() {
     Future<CatalogueWithdrawal?>? withdrawalFuture,
     Future<CatalogueSite?>? catalogueSiteFuture,
     List<String>? withdrawalsAsked,
+    List<Uri>? opened,
+    List<Override> extra = const [],
+    bool drawsCover = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           siteTypesForSiteProvider(site.id).overrideWith((_) async => types),
           showCountryFlagsProvider.overrideWithValue(flags),
+          siteLinkLauncherProvider.overrideWithValue((uri) async {
+            opened?.add(uri);
+            return true;
+          }),
           catalogueSiteProvider.overrideWith(
             (ref, id) => catalogueSiteFuture ?? Future.value(catalogueSite),
           ),
@@ -54,6 +68,8 @@ void main() {
             withdrawalsAsked?.add(id);
             return withdrawalFuture ?? Future.value(withdrawal);
           }),
+          mediaResolverOverride(),
+          ...extra,
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -61,10 +77,10 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: width == null
-                ? SiteDetailHeader(site: site)
+                ? SiteDetailHeader(site: site, drawsCover: drawsCover)
                 : SizedBox(
                     width: width,
-                    child: SiteDetailHeader(site: site),
+                    child: SiteDetailHeader(site: site, drawsCover: drawsCover),
                   ),
           ),
         ),
@@ -251,10 +267,10 @@ void main() {
       expect(find.text('Website'), findsNothing);
     });
 
-    testWidgets('links the website the catalogue holds', (tester) async {
+    testWidgets("links the site's own website", (tester) async {
       await pumpHeader(
         tester,
-        adopted,
+        adopted.copyWith(website: 'https://example.org/salt-pier'),
         catalogueSite: const CatalogueSite(
           id: 'osm_node_1',
           name: 'Salt Pier',
@@ -268,12 +284,56 @@ void main() {
       expect(find.text('Website'), findsOneWidget);
     });
 
-    testWidgets('does not link a website that is not a web address', (
+    // Issue #5300: clearing the website in Contact left the catalogue's
+    // link in the header, with no way to remove it.
+    testWidgets('links nothing once the diver cleared the website', (
       tester,
     ) async {
       await pumpHeader(
         tester,
         adopted,
+        catalogueSite: const CatalogueSite(
+          id: 'osm_node_1',
+          name: 'Salt Pier',
+          website: 'https://example.org/salt-pier',
+          source: 'osm',
+        ),
+        catalogueSource: osm,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('built-in site catalogue'), findsOneWidget);
+      expect(find.text('Website'), findsNothing);
+    });
+
+    testWidgets('opens the website the diver typed, not the catalogue\'s', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpHeader(
+        tester,
+        adopted.copyWith(website: 'saltpier.example.com'),
+        catalogueSite: const CatalogueSite(
+          id: 'osm_node_1',
+          name: 'Salt Pier',
+          website: 'https://example.org/salt-pier',
+          source: 'osm',
+        ),
+        catalogueSource: osm,
+        opened: opened,
+      );
+      await tester.tap(find.text('Website'));
+      await tester.pumpAndSettle();
+
+      expect(opened, [Uri.parse('https://saltpier.example.com')]);
+    });
+
+    testWidgets('does not link a website that is not a web address', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        adopted.copyWith(website: 'intent://scan/#Intent;scheme=zxing;end'),
         catalogueSite: const CatalogueSite(
           id: 'osm_node_1',
           name: 'Salt Pier',
@@ -458,6 +518,87 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('built-in site catalogue'), findsNothing);
+    });
+  });
+
+  group('cover photo (issue #2023)', () {
+    const site = DiveSite(id: 's1', name: 'Salt Pier', coverMediaId: 'm1');
+
+    Override cover(String? resolvesTo) =>
+        coverMediaProvider((
+          owner: CoverOwner.site,
+          ownerId: 's1',
+          mediaId: 'm1',
+        )).overrideWith(
+          (ref) async => resolvesTo == null
+              ? null
+              : testMediaItem(id: resolvesTo, siteId: 's1'),
+        );
+
+    testWidgets('no cover renders the header as before', (tester) async {
+      await pumpHeader(tester, const DiveSite(id: 's1', name: 'Salt Pier'));
+      expect(find.byType(CoverBand), findsNothing);
+      expect(find.text('Salt Pier'), findsOneWidget);
+    });
+
+    testWidgets('a cover shows the band with the name, once', (tester) async {
+      await pumpHeader(tester, site, extra: [cover('m1')]);
+      expect(find.byType(CoverBand), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CoverBand),
+          matching: find.text('Salt Pier'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Salt Pier'), findsOneWidget);
+      // The band stands for the site: no icon tile beside an empty name
+      // row under it (issue #5906).
+      expect(find.byIcon(Icons.scuba_diving), findsNothing);
+    });
+
+    testWidgets('a cover the page draws leaves no band, tile or name in the '
+        'header', (tester) async {
+      await pumpHeader(tester, site, extra: [cover('m1')], drawsCover: false);
+      expect(find.byType(CoverBand), findsNothing);
+      expect(find.text('Salt Pier'), findsNothing);
+      expect(find.byIcon(Icons.scuba_diving), findsNothing);
+    });
+
+    testWidgets('with a cover and nothing above them, the chips lead the '
+        'header', (tester) async {
+      await pumpHeader(
+        tester,
+        site,
+        types: [builtIn('Reef')],
+        extra: [cover('m1')],
+        drawsCover: false,
+      );
+      // The header's own padding and the small gap, not a 16 px gap under
+      // an empty row.
+      final gap =
+          tester.getTopLeft(find.byType(Chip)).dy -
+          tester.getTopLeft(find.byType(SiteDetailHeader)).dy;
+      expect(gap, lessThanOrEqualTo(12.5));
+    });
+
+    testWidgets('a cover the page draws still shows the rating', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        site.copyWith(rating: 4),
+        extra: [cover('m1')],
+        drawsCover: false,
+      );
+      expect(find.byIcon(Icons.star), findsNWidgets(4));
+    });
+
+    testWidgets('a cover that no longer qualifies shows the header as '
+        'before', (tester) async {
+      await pumpHeader(tester, site, extra: [cover(null)]);
+      expect(find.byType(CoverBand), findsNothing);
+      expect(find.text('Salt Pier'), findsOneWidget);
     });
   });
 }

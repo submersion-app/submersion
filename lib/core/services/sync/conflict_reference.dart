@@ -127,6 +127,10 @@ class ConflictReferenceResolver {
     'serviceKindId': 'serviceKinds',
     'locationId': 'equipmentLocations',
     'speciesId': 'species',
+    // What the diver decided or named on a marine life identification
+    // (issue #4876).
+    'decidedSpeciesId': 'species',
+    'claimedSpeciesId': 'species',
     'sightingId': 'sightings',
     'mediaId': 'media',
     // An item's cover photo (issue #3355).
@@ -139,13 +143,22 @@ class ConflictReferenceResolver {
     // The role junctions (#1221).
     'roleId': 'diveRoles',
     'regulatorEquipmentId': 'equipment',
+    'fillCardId': 'equipment',
     'viaEquipmentId': 'equipment',
     'viaSetId': 'equipmentSets',
     'parentEquipmentId': 'equipment',
+    // Who sold a gear item (issue #5140).
+    'sellerBuddyId': 'buddies',
+    'sellerDiveCenterId': 'diveCenters',
+    // Who bought it (issue #6254).
+    'buyerBuddyId': 'buddies',
+    'buyerDiveCenterId': 'diveCenters',
     'cylinderAId': 'equipment',
     'cylinderBId': 'equipment',
     'componentEquipmentId': 'equipment',
     'transmitterEquipmentId': 'equipment',
+    // The bag a trip's packed item rides in (issue #4945).
+    'bagEquipmentId': 'equipment',
     'diveComputerId': 'diveComputers',
     'linkedDiverId': 'divers',
     'sessionId': 'preDiveSessions',

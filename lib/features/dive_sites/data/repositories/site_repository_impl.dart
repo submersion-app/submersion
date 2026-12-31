@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
@@ -13,6 +14,8 @@ import 'package:submersion/core/performance/perf_timer.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/core/services/geocoding/sea_area_index.dart';
+import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
@@ -26,7 +29,9 @@ import 'package:submersion/features/dive_sites/data/repositories/site_catalogue_
 import 'package:submersion/features/dive_sites/data/repositories/site_children.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_links.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_sea_search.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_classification.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
@@ -36,7 +41,9 @@ import 'package:submersion/features/dive_sites/domain/services/site_location_mer
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_restore.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_dive_links.dart';
@@ -60,10 +67,18 @@ class SiteRepository {
   SiteRepository({
     MediaRepository? mediaRepository,
     MediaDeletionCoordinator? mediaDeletionCoordinator,
-  }) : this._(mediaRepository ?? MediaRepository(), mediaDeletionCoordinator);
+    Future<SeaAreaIndex?> Function()? seaAreas,
+  }) : this._(
+         mediaRepository ?? MediaRepository(),
+         mediaDeletionCoordinator,
+         seaAreas ?? SeaAreaService.load,
+       );
 
-  SiteRepository._(this._mediaRepository, MediaDeletionCoordinator? coordinator)
-    : _mediaDeletionCoordinator =
+  SiteRepository._(
+    this._mediaRepository,
+    MediaDeletionCoordinator? coordinator,
+    this._seaAreas,
+  ) : _mediaDeletionCoordinator =
           coordinator ??
           MediaDeletionCoordinator(
             mediaRepository: _mediaRepository,
@@ -75,6 +90,9 @@ class SiteRepository {
 
   final MediaRepository _mediaRepository;
   final MediaDeletionCoordinator _mediaDeletionCoordinator;
+
+  /// The sea table, for a search that names a sea (#4990).
+  final Future<SeaAreaIndex?> Function() _seaAreas;
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
   final LibraryEditStamper _libraryStamper = LibraryEditStamper();
@@ -214,13 +232,23 @@ class SiteRepository {
                 accessNotes: Value(site.accessNotes),
                 mooringNumber: Value(site.mooringNumber),
                 parkingInfo: Value(site.parkingInfo),
+                address: Value(_textOrNull(site.address)),
+                phone: Value(_textOrNull(site.phone)),
+                email: Value(_textOrNull(site.email)),
+                website: Value(_textOrNull(site.website)),
+                openingHours: Value(encodeOpeningHours(site.openingHours)),
                 altitude: Value(site.altitude),
                 entryMethod: Value(encodeEntryMethods(site.entryMethods)),
                 exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+                diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
                 isShared: Value(site.isShared),
                 sharedLibraryId: Value(site.sharedLibraryId),
                 catalogueId: Value(site.catalogueId),
-                catalogueAnswers: Value(site.catalogueAnswers.encode()),
+                catalogueAnswers: Value(
+                  site.catalogueAnswers
+                      .withSeenOnlyFor(site.catalogueId)
+                      .encode(),
+                ),
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -385,9 +413,15 @@ class SiteRepository {
         accessNotes: Value(site.accessNotes),
         mooringNumber: Value(site.mooringNumber),
         parkingInfo: Value(site.parkingInfo),
+        address: Value(_textOrNull(site.address)),
+        phone: Value(_textOrNull(site.phone)),
+        email: Value(_textOrNull(site.email)),
+        website: Value(_textOrNull(site.website)),
+        openingHours: Value(encodeOpeningHours(site.openingHours)),
         altitude: Value(site.altitude),
         entryMethod: Value(encodeEntryMethods(site.entryMethods)),
         exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+        diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
         isShared: Value(site.isShared),
         // catalogueId and catalogueAnswers are deliberately not written
         // here, like sharedLibraryId: the site edit page saves an entity
@@ -551,10 +585,17 @@ class SiteRepository {
   /// geocoded in another place name language are brought back into line.
   /// The rule itself lives in [mergeLocationDetails]. Returns true when a
   /// column was written; the row is marked pending for sync only then.
+  ///
+  /// With [onlyAt], nothing is written unless the row is still at those
+  /// coordinates, checked inside the write's transaction: [found] answers
+  /// for the point that was looked up, and a site moved meanwhile (a sync,
+  /// another edit) must not take place names from where it used to be
+  /// (issue #4992).
   Future<bool> applyLocationDetails(
     String siteId,
     PlaceLookup found, {
     required bool overwrite,
+    domain.GeoPoint? onlyAt,
   }) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -570,6 +611,11 @@ class SiteRepository {
           _db.diveSites,
         )..where((t) => t.id.equals(siteId))).getSingleOrNull();
         if (row == null) return false;
+        if (onlyAt != null &&
+            (row.latitude != onlyAt.latitude ||
+                row.longitude != onlyAt.longitude)) {
+          return false;
+        }
 
         final merged = mergeLocationDetails(
           current: SiteLocationDetails.ofSite(_mapRowToSite(row)),
@@ -768,7 +814,7 @@ class SiteRepository {
         : const MediaRowsSnapshot();
     final mediaSiteIds = undoable
         ? await readMediaSiteIds(_db, ids)
-        : const <String, String>{};
+        : const <String, Set<String>>{};
     final now = DateTime.now().millisecondsSinceEpoch;
     final links = await _db.transaction(() async {
       final cleared = await readLinksToSites(_db, ids, clearedAt: now);
@@ -830,7 +876,10 @@ class SiteRepository {
         );
       }
       if (split.unlinkIds.isNotEmpty) {
-        await _mediaRepository.unlinkMediaFromDeletedSites(split.unlinkIds);
+        await _mediaRepository.unlinkMediaFromDeletedSites(
+          split.unlinkIds,
+          ids,
+        );
       }
     } catch (e, stackTrace) {
       _log.error(
@@ -1117,10 +1166,20 @@ class SiteRepository {
         survivor: originalSurvivor,
         mergedAway: [for (final id in duplicateIds) ?deletedById[id]],
       );
+      // The cover photo (issue #2023) is not the merge page's either: the
+      // survivor keeps its own, else takes the first merged site's, whose
+      // photo moves to it with the merge, as gear's fold does.
+      final cover =
+          originalSurvivor.coverMediaId ??
+          [
+            for (final id in duplicateIds) deletedById[id]?.coverMediaId,
+          ].nonNulls.firstOrNull;
       final linkedSurvivor = guardedSurvivor.copyWith(
         catalogueId: claims.link,
         clearCatalogueId: claims.link == null,
         catalogueAnswers: claims.answers,
+        coverMediaId: cover,
+        clearCoverMediaId: cover == null,
       );
 
       final affectedDives = await (_db.select(
@@ -1131,13 +1190,12 @@ class SiteRepository {
           if (dive.siteId != null) dive.id: dive.siteId!,
       };
 
-      final affectedMedia = await (_db.select(
-        _db.media,
-      )..where((t) => t.siteId.isIn(duplicateIds))).get();
-      final mediaOriginalSiteIds = {
-        for (final media in affectedMedia)
-          if (media.siteId != null) media.id: media.siteId!,
-      };
+      // The merged-away sites each photo was on (issue #5272: maybe
+      // several), and which of them were on the survivor already.
+      final mediaOriginalSiteIds = await readMediaSiteIds(_db, duplicateIds);
+      final mediaOnSurvivor = (await readMediaSiteIds(_db, [
+        originalSurvivor.id,
+      ])).keys.toSet();
 
       final affectedFeatures = await (_db.select(
         _db.siteFeatures,
@@ -1282,6 +1340,7 @@ class SiteRepository {
         deletedSites: deletedSites,
         diveOriginalSiteIds: diveOriginalSiteIds,
         mediaOriginalSiteIds: mediaOriginalSiteIds,
+        mediaOnSurvivor: mediaOnSurvivor,
         featureOriginalSiteIds: featureOriginalSiteIds,
         planOriginalSiteIds: merged.plans,
         deletedSpeciesEntries: deletedSpecies,
@@ -1367,12 +1426,25 @@ class SiteRepository {
                   accessNotes: Value(site.accessNotes),
                   mooringNumber: Value(site.mooringNumber),
                   parkingInfo: Value(site.parkingInfo),
+                  address: Value(_textOrNull(site.address)),
+                  phone: Value(_textOrNull(site.phone)),
+                  email: Value(_textOrNull(site.email)),
+                  website: Value(_textOrNull(site.website)),
+                  openingHours: Value(encodeOpeningHours(site.openingHours)),
                   altitude: Value(site.altitude),
                   entryMethod: Value(encodeEntryMethods(site.entryMethods)),
                   exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+                  diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
                   isShared: Value(site.isShared),
                   catalogueId: Value(site.catalogueId),
-                  catalogueAnswers: Value(site.catalogueAnswers.encode()),
+                  catalogueAnswers: Value(
+                    site.catalogueAnswers
+                        .withSeenOnlyFor(site.catalogueId)
+                        .encode(),
+                  ),
+                  // The cover comes back with the site; its photo moves
+                  // back below (issue #2023).
+                  coverMediaId: Value(site.coverMediaId),
                   createdAt: Value(ts?.createdAt ?? now),
                   updatedAt: Value(ts?.updatedAt ?? now),
                 ),
@@ -1435,17 +1507,21 @@ class SiteRepository {
           );
         }
 
-        // 4. Re-point media back to their original sites
-        for (final entry in snapshot.mediaOriginalSiteIds.entries) {
-          await (_db.update(
-            _db.media,
-          )..where((t) => t.id.equals(entry.key))).write(
-            MediaCompanion(siteId: Value(entry.value), updatedAt: Value(now)),
-          );
-          await _syncRepository.markRecordPending(
-            entityType: 'media',
-            recordId: entry.key,
-            localUpdatedAt: now,
+        // 4. Re-link media to their original sites, and off the survivor
+        // where the merge put them there (issue #5272).
+        await relinkMediaToSites(
+          _db,
+          _syncRepository,
+          snapshot.mediaOriginalSiteIds,
+          now: now,
+        );
+        final links = MediaOwnerLinkRepository(syncRepository: _syncRepository);
+        for (final mediaId in snapshot.mediaOriginalSiteIds.keys) {
+          if (snapshot.mediaOnSurvivor.contains(mediaId)) continue;
+          await links.unlink(
+            mediaId,
+            MediaOwnerRef(MediaOwnerKind.site, snapshot.originalSurvivor.id),
+            notify: false,
           );
         }
 
@@ -1453,6 +1529,7 @@ class SiteRepository {
         await DocumentRepository().restoreOwners(
           DocumentOwnerKind.site,
           snapshot.documentOriginalSiteIds,
+          movedTo: snapshot.originalSurvivor.id,
         );
 
         // 4b. Re-point site features back to their original sites
@@ -1549,13 +1626,14 @@ class SiteRepository {
     }
   }
 
-  /// Search sites by name or location, ignoring case.
+  /// Search sites by name, location or contact details, ignoring case.
   ///
   /// Each column is folded by `unicode_lower` to meet the Dart-lowered
   /// needle: LIKE folds ASCII only, so "österreich" missed "Österreich"
   /// (#3377). A query naming a country in any language also matches the
   /// sites stored with that country's code, so "Thailand" finds a site whose
-  /// country reads "ประเทศไทย" (#4520).
+  /// country reads "ประเทศไทย" (#4520). One naming a sea, in any language,
+  /// matches the sites in it and in the seas inside it (#4990).
   Future<List<domain.DiveSite>> searchSites(
     String query, {
     String? diverId,
@@ -1567,6 +1645,7 @@ class SiteRepository {
         final uncodedCountries = countryCodes.isEmpty
             ? const <String>[]
             : await _uncodedCountriesNaming(countryCodes);
+        final seaTexts = await storedSeasNaming(_db, query, _seaAreas);
         final searchQuery = _db.select(_db.diveSites)
           ..where(
             (t) => [
@@ -1576,8 +1655,15 @@ class SiteRepository {
               t.city.searchFold().contains(needle),
               t.island.searchFold().contains(needle),
               t.bodyOfWater.searchFold().contains(needle),
+              // Contact details (issue #5073): a postcode, a number or a
+              // web address finds its site.
+              t.address.searchFold().contains(needle),
+              t.phone.searchFold().contains(needle),
+              t.email.searchFold().contains(needle),
+              t.website.searchFold().contains(needle),
               if (countryCodes.isNotEmpty) t.countryCode.isIn(countryCodes),
               if (uncodedCountries.isNotEmpty) t.country.isIn(uncodedCountries),
+              if (seaTexts.isNotEmpty) t.bodyOfWater.isIn(seaTexts),
             ].reduce((a, b) => a | b),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]);
@@ -1795,6 +1881,9 @@ class SiteRepository {
   Future<void> _updateSiteRow(domain.DiveSite site, int now) async {
     await (_db.update(_db.diveSites)..where((t) => t.id.equals(site.id))).write(
       DiveSitesCompanion(
+        // A merge and its undo: the survivor's cover as the merge chose it,
+        // or as it was before (issue #2023).
+        coverMediaId: Value(site.coverMediaId),
         name: Value(site.name),
         description: Value(site.description),
         latitude: Value(site.location?.latitude),
@@ -1815,13 +1904,21 @@ class SiteRepository {
         accessNotes: Value(site.accessNotes),
         mooringNumber: Value(site.mooringNumber),
         parkingInfo: Value(site.parkingInfo),
+        address: Value(_textOrNull(site.address)),
+        phone: Value(_textOrNull(site.phone)),
+        email: Value(_textOrNull(site.email)),
+        website: Value(_textOrNull(site.website)),
+        openingHours: Value(encodeOpeningHours(site.openingHours)),
         altitude: Value(site.altitude),
         entryMethod: Value(encodeEntryMethods(site.entryMethods)),
         exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+        diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
         isShared: Value(site.isShared),
         sharedLibraryId: Value(site.sharedLibraryId),
         catalogueId: Value(site.catalogueId),
-        catalogueAnswers: Value(site.catalogueAnswers.encode()),
+        catalogueAnswers: Value(
+          site.catalogueAnswers.withSeenOnlyFor(site.catalogueId).encode(),
+        ),
         updatedAt: Value(now),
       ),
     );
@@ -1954,25 +2051,26 @@ class SiteRepository {
     int now,
   ) async {
     if (duplicateIds.isEmpty) return;
-
-    final affectedMedia = await (_db.select(
-      _db.media,
-    )..where((t) => t.siteId.isIn(duplicateIds))).get();
-
-    if (affectedMedia.isEmpty) return;
-
-    await (_db.update(
-      _db.media,
-    )..where((t) => t.siteId.isIn(duplicateIds))).write(
-      MediaCompanion(siteId: Value(survivorId), updatedAt: Value(now)),
-    );
-
-    for (final media in affectedMedia) {
-      await _syncRepository.markRecordPending(
-        entityType: 'media',
-        recordId: media.id,
-        localUpdatedAt: now,
+    // Each photo on a merged-away site moves its link to the survivor; one
+    // on two of them, or already on the survivor, ends with one link there
+    // (issue #5272).
+    final links = MediaOwnerLinkRepository(syncRepository: _syncRepository);
+    for (final MapEntry(key: mediaId, value: sites) in (await readMediaSiteIds(
+      _db,
+      duplicateIds,
+    )).entries) {
+      await links.link(
+        mediaId,
+        MediaOwnerRef(MediaOwnerKind.site, survivorId),
+        notify: false,
       );
+      for (final siteId in sites) {
+        await links.unlink(
+          mediaId,
+          MediaOwnerRef(MediaOwnerKind.site, siteId),
+          notify: false,
+        );
+      }
     }
   }
 
@@ -2054,7 +2152,13 @@ class MergeSnapshot {
   final domain.DiveSite originalSurvivor;
   final List<domain.DiveSite> deletedSites;
   final Map<String, String> diveOriginalSiteIds;
-  final Map<String, String> mediaOriginalSiteIds;
+
+  /// The merged-away sites each photo was on (issue #5272).
+  final Map<String, Set<String>> mediaOriginalSiteIds;
+
+  /// The photos among [mediaOriginalSiteIds] already on the survivor before
+  /// the merge, which an undo leaves there.
+  final Set<String> mediaOnSurvivor;
 
   /// Site feature id -> the site it belonged to before the merge.
   final Map<String, String> featureOriginalSiteIds;
@@ -2093,6 +2197,7 @@ class MergeSnapshot {
     required this.deletedSites,
     required this.diveOriginalSiteIds,
     required this.mediaOriginalSiteIds,
+    this.mediaOnSurvivor = const {},
     this.featureOriginalSiteIds = const {},
     this.planOriginalSiteIds = const {},
     required this.deletedSpeciesEntries,
@@ -2127,4 +2232,11 @@ class SiteSpeciesSnapshot {
     required this.notes,
     required this.createdAt,
   });
+}
+
+/// A free-text contact value as stored: trimmed, and null when blank
+/// (issue #5073).
+String? _textOrNull(String? value) {
+  final trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }

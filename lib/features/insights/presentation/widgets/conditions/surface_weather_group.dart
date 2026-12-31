@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_stats.dart';
@@ -39,6 +40,7 @@ class SurfaceWeatherGroup extends ConsumerWidget {
               stats.airTemp.isEmpty,
               stats.cloudCover.isEmpty,
               stats.precipitation.isEmpty,
+              stats.weatherConditions.isEmpty,
               stats.windSpeed.isEmpty,
               stats.windDirection.isEmpty,
               stats.humidity.isEmpty,
@@ -121,6 +123,15 @@ class SurfaceWeatherGroup extends ConsumerWidget {
         labelOf: (v) => v.localizedName(l10n),
         kind: ConditionsChartKind.bar,
         barColor: Colors.indigo.shade300,
+      ),
+      ConditionsCategoryCard<WeatherCondition>(
+        title: l10n.insights_conditions_weatherConditions_title,
+        subtitle: l10n.insights_conditions_weatherConditions_subtitle,
+        stat: stats.weatherConditions,
+        totalDives: total,
+        labelOf: (v) => v.localizedName(l10n),
+        kind: ConditionsChartKind.bar,
+        barColor: AppColors.chartWeatherConditions,
       ),
       ConditionsBandCard(
         title: l10n.insights_conditions_windSpeed_title,

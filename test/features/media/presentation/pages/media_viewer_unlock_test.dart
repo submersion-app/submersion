@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/media/presentation/pages/photo_viewer_page.d
 import 'package:submersion/features/media/presentation/widgets/color_adjust/color_adjust_panel.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -32,9 +34,14 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/species_photo_fixtures.dart';
 import 'media_viewer_unlock_harness.dart';
+import '../../../../helpers/marine_life_id_off.dart';
 
 /// The photo viewer's own lock (issue #4527, plan 10).
 void main() {
+  // The species tag tests (Task 6) do not depend on it: the viewer's
+  // species tag control does not read the flag.
+  turnOffMarineLifeIdForEachTest();
+
   late AppDatabase db;
 
   setUp(() async {
@@ -83,7 +90,7 @@ void main() {
       tester.widget<PhotoViewGallery>(find.byType(PhotoViewGallery));
 
   group('locked', () {
-    testWidgets('no species, people or adjust colour; the lock is offered', (
+    testViewer('no species, people or adjust colour; the lock is offered', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -96,47 +103,42 @@ void main() {
     });
 
     for (final from in ['a dive', 'the library']) {
-      testWidgets(
-        'tapping every control writes nothing, opened as from $from',
-        (tester) async {
-          if (from == 'a dive') {
-            await pumpViewerApp(
-              tester,
-              const PhotoViewerPage(diveId: 'd1', initialMediaId: 'p2'),
-            );
-          } else {
-            await pumpViewer(tester, showGoToDive: true);
-          }
-          final mark = (await tester.runAsync(() => eventCount(db)))!;
+      testViewer('tapping every control writes nothing, opened as from $from', (
+        tester,
+      ) async {
+        if (from == 'a dive') {
+          await pumpViewerApp(
+            tester,
+            const PhotoViewerPage(diveId: 'd1', initialMediaId: 'p2'),
+          );
+        } else {
+          await pumpViewer(tester, showGoToDive: true);
+        }
+        final mark = await databaseCall(tester, () => eventCount(db));
 
-          // The time chip offers no Set time while locked.
-          for (final chip in [Icons.timer_outlined, Icons.timer_off_outlined]) {
-            if (find.byIcon(chip).evaluate().isNotEmpty) {
-              await tester.tap(find.byIcon(chip));
-              await settleViewer(tester);
-            }
+        // The time chip offers no Set time while locked.
+        for (final chip in [Icons.timer_outlined, Icons.timer_off_outlined]) {
+          if (find.byIcon(chip).evaluate().isNotEmpty) {
+            await tester.tap(find.byIcon(chip));
+            await settleViewer(tester);
           }
-          for (final tooltip in ['Previous media', 'Next media']) {
-            if (find.byTooltip(tooltip).evaluate().isNotEmpty) {
-              await tester.tap(find.byTooltip(tooltip));
-              await settleViewer(tester);
-            }
+        }
+        for (final tooltip in ['Previous media', 'Next media']) {
+          if (find.byTooltip(tooltip).evaluate().isNotEmpty) {
+            await tester.tap(find.byTooltip(tooltip));
+            await settleViewer(tester);
           }
+        }
 
-          expect(find.byType(Dialog), findsNothing);
-          expect((await tester.runAsync(() => eventCount(db)))!, mark);
-          for (final id in ['species', 'people', 'adjust_color']) {
-            expect(
-              find.byKey(ValueKey('viewer_$id')),
-              findsNothing,
-              reason: id,
-            );
-          }
-        },
-      );
+        expect(find.byType(Dialog), findsNothing);
+        expect(await databaseCall(tester, () => eventCount(db)), mark);
+        for (final id in ['species', 'people', 'adjust_color']) {
+          expect(find.byKey(ValueKey('viewer_$id')), findsNothing, reason: id);
+        }
+      });
     }
 
-    testWidgets('a photo with no stored row offers no unlock', (tester) async {
+    testViewer('a photo with no stored row offers no unlock', (tester) async {
       final held = MediaItem(
         id: 'not-stored',
         diveId: 'd1',
@@ -154,13 +156,13 @@ void main() {
       expect(find.byKey(const ValueKey('viewer_unlock')), findsNothing);
     });
 
-    testWidgets('a read-only device offers no unlock', (tester) async {
+    testViewer('a read-only device offers no unlock', (tester) async {
       await pumpViewer(tester, browser: true);
 
       expect(find.byKey(const ValueKey('viewer_unlock')), findsNothing);
     });
 
-    testWidgets('a viewer built with only its photos opens locked', (
+    testViewer('a viewer built with only its photos opens locked', (
       tester,
     ) async {
       final items = await tester.runAsync(
@@ -178,7 +180,7 @@ void main() {
   });
 
   group('unlocked', () {
-    testWidgets('the bar is Cancel, "Editing photo", the actions and Save; '
+    testViewer('the bar is Cancel, "Editing photo", the actions and Save; '
         'Save is off with nothing changed', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
@@ -197,7 +199,7 @@ void main() {
       );
     });
 
-    testWidgets('unlocking moves nothing: the photo keeps its place', (
+    testViewer('unlocking moves nothing: the photo keeps its place', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -208,7 +210,7 @@ void main() {
       expect(tester.getRect(find.byType(PhotoViewGallery)), before);
     });
 
-    testWidgets('Cancel with changes asks; Keep editing keeps them', (
+    testViewer('Cancel with changes asks; Keep editing keeps them', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -224,7 +226,7 @@ void main() {
       expect(photoController(tester).isDirty, isTrue);
     });
 
-    testWidgets('going back with changes asks; with none it locks and closes', (
+    testViewer('going back with changes asks; with none it locks and closes', (
       tester,
     ) async {
       await pumpPushed(tester);
@@ -246,7 +248,7 @@ void main() {
       expect(find.byType(MediaViewerPage), findsNothing);
     });
 
-    testWidgets('a swipe down with changes asks; with none it closes', (
+    testViewer('a swipe down with changes asks; with none it closes', (
       tester,
     ) async {
       await pumpPushed(tester);
@@ -267,7 +269,7 @@ void main() {
       expect(find.byType(MediaViewerPage), findsNothing);
     });
 
-    testWidgets('Escape is Cancel: with changes asks, then locks; the viewer '
+    testViewer('Escape is Cancel: with changes asks, then locks; the viewer '
         'stays', (tester) async {
       await pumpPushed(tester);
       await tapUnlock(tester);
@@ -283,7 +285,7 @@ void main() {
       expect(find.byType(RecordEditBar), findsNothing);
     });
 
-    testWidgets('Go to dive with changes asks; Discard locks and goes', (
+    testViewer('Go to dive with changes asks; Discard locks and goes', (
       tester,
     ) async {
       final items = await tester.runAsync(() => storedMedia(['p1', 'p2']));
@@ -350,7 +352,7 @@ void main() {
       expect(controller.isUnlocked, isFalse);
     });
 
-    testWidgets('next with changes asks; Discard steps and the next photo is '
+    testViewer('next with changes asks; Discard steps and the next photo is '
         'locked', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
@@ -367,7 +369,7 @@ void main() {
       expect(find.byKey(const ValueKey('viewer_unlock')), findsOneWidget);
     });
 
-    testWidgets('next with no changes locks and steps', (tester) async {
+    testViewer('next with no changes locks and steps', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
 
@@ -379,7 +381,7 @@ void main() {
       expect(find.byType(RecordEditBar), findsNothing);
     });
 
-    testWidgets('a swipe does not page while unlocked', (tester) async {
+    testViewer('a swipe does not page while unlocked', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
 
@@ -394,7 +396,7 @@ void main() {
       expect(find.byType(RecordEditBar), findsOneWidget);
     });
 
-    testWidgets('a tap on the photo keeps the bar and the mini profile up; '
+    testViewer('a tap on the photo keeps the bar and the mini profile up; '
         'no fullscreen offered', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
@@ -415,7 +417,24 @@ void main() {
   });
 
   group('the list changing under a sitting', () {
-    testWidgets('a photo removed before the current one: the sitting stays on '
+    /// Waits until the viewer's dive lists exactly [ids], in any order, then
+    /// lets the page take them in. The list hears of a write only once its
+    /// debounce has run, so a fixed wait may end before it does (issue #6079),
+    /// and a test that expects nothing to change would then pass without
+    /// testing it.
+    Future<void> diveLists(WidgetTester tester, Set<String> ids) async {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PhotoViewerPage)),
+      );
+      await settleViewerUntil(tester, () {
+        final listed = container.read(mediaForDiveProvider('d1'));
+        return !listed.isLoading &&
+            setEquals({for (final item in listed.value!) item.id}, ids);
+      }, reason: 'dive d1 lists $ids');
+      await settleViewer(tester);
+    }
+
+    testViewer('a photo removed before the current one: the sitting stays on '
         'its photo', (tester) async {
       await pumpViewerApp(
         tester,
@@ -424,8 +443,8 @@ void main() {
       await tapUnlock(tester);
       await change(tester);
 
-      await tester.runAsync(() => MediaRepository().deleteMedia('p1'));
-      await settleViewer(tester, rounds: 10);
+      await databaseCall(tester, () => MediaRepository().deleteMedia('p1'));
+      await diveLists(tester, {'p2', 'p3'});
 
       final controller = photoController(tester);
       expect(controller.isDirty, isTrue);
@@ -433,7 +452,7 @@ void main() {
       expect(gallery(tester).pageController!.page, 0);
     });
 
-    testWidgets('the sitting\'s photo leaves the list but still exists: the '
+    testViewer('the sitting\'s photo leaves the list but still exists: the '
         'sitting stays on it (Eric, 2026-11-16)', (tester) async {
       await pumpViewerApp(
         tester,
@@ -443,8 +462,11 @@ void main() {
       await change(tester);
 
       // A repository write, so the dive's list hears of it.
-      await tester.runAsync(() => MediaRepository().unlinkFromDive(['p2']));
-      await settleViewer(tester, rounds: 10);
+      await databaseCall(
+        tester,
+        () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
+      );
+      await diveLists(tester, {'p1', 'p3'});
 
       final controller = photoController(tester);
       expect(controller.isUnlocked, isTrue);
@@ -457,7 +479,7 @@ void main() {
       );
     });
 
-    testWidgets('Next from a photo kept only by its sitting: the photo that '
+    testViewer('Next from a photo kept only by its sitting: the photo that '
         'took its place, none skipped', (tester) async {
       await tester.runAsync(
         () => insertTestMedia(
@@ -471,8 +493,11 @@ void main() {
         const PhotoViewerPage(diveId: 'd1', initialMediaId: 'p2'),
       );
       await tapUnlock(tester);
-      await tester.runAsync(() => MediaRepository().unlinkFromDive(['p2']));
-      await settleViewer(tester, rounds: 10);
+      await databaseCall(
+        tester,
+        () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
+      );
+      await diveLists(tester, {'p1', 'p3', 'p4'});
 
       await tester.tap(find.byTooltip('Next media'));
       await settleViewer(tester, rounds: 10);
@@ -482,7 +507,7 @@ void main() {
       expect(gallery(tester).pageController!.page, 1);
     });
 
-    testWidgets('the sitting\'s photo removed: the sitting ends with the '
+    testViewer('the sitting\'s photo removed: the sitting ends with the '
         'message; nothing written', (tester) async {
       await pumpViewerApp(
         tester,
@@ -491,8 +516,8 @@ void main() {
       await tapUnlock(tester);
       await change(tester);
 
-      await tester.runAsync(() => MediaRepository().deleteMedia('p2'));
-      final mark = (await tester.runAsync(() => eventCount(db)))!;
+      await databaseCall(tester, () => MediaRepository().deleteMedia('p2'));
+      final mark = await databaseCall(tester, () => eventCount(db));
       await settleViewer(tester, rounds: 10);
 
       expect(
@@ -500,12 +525,12 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(RecordEditBar), findsNothing);
-      expect((await tester.runAsync(() => eventCount(db)))!, mark);
+      expect(await databaseCall(tester, () => eventCount(db)), mark);
     });
   });
 
   group('species (Task 6)', () {
-    testWidgets('tag, Save: the photo is tagged, the dive has the sighting, '
+    testViewer('tag, Save: the photo is tagged, the dive has the sighting, '
         'one History entry', (tester) async {
       await tester.runAsync(
         () =>
@@ -518,7 +543,8 @@ void main() {
       await settleViewer(tester);
       await tester.tap(find.widgetWithText(FilterChip, 'Turtle'));
       await settleViewer(tester);
-      final tags = await tester.runAsync(
+      final tags = await databaseCall(
+        tester,
         () => db.select(db.mediaSpecies).get(),
       );
       expect(tags, isEmpty, reason: 'held until Save');
@@ -528,23 +554,26 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleViewer(tester, rounds: 10);
 
-      final saved = (await tester.runAsync(
+      final saved = await databaseCall(
+        tester,
         () => db.select(db.mediaSpecies).get(),
-      ))!;
+      );
       expect(saved.single.mediaId, 'p2');
       expect(saved.single.speciesId, 'sp_turtle');
-      final sightings = (await tester.runAsync(
+      final sightings = await databaseCall(
+        tester,
         () => db.select(db.sightings).get(),
-      ))!;
+      );
       expect(sightings, hasLength(1));
-      await tester.runAsync(() => ChangeLogRepository().settleAll());
-      final ops = (await tester.runAsync(
+      await databaseCall(tester, () => ChangeLogRepository().settleAll());
+      final ops = await databaseCall(
+        tester,
         () => db
             .customSelect(
               'SELECT label FROM change_log_operations WHERE label IS NOT NULL',
             )
             .get(),
-      ))!;
+      );
       expect(ops.map((r) => r.read<String?>('label')), [
         'record_edit:media:species',
       ]);
@@ -561,7 +590,7 @@ void main() {
       await settleViewer(tester);
     }
 
-    testWidgets('a pin moves the chip and the depth at once; nothing written '
+    testViewer('a pin moves the chip and the depth at once; nothing written '
         'until Save', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
@@ -570,7 +599,8 @@ void main() {
 
       expect(find.text('+2:00'), findsOneWidget);
       expect(find.text('12.0m'), findsOneWidget);
-      final before = (await tester.runAsync(
+      final before = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(before.manualElapsedSeconds, isNull);
@@ -578,13 +608,14 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleViewer(tester, rounds: 10);
 
-      final after = (await tester.runAsync(
+      final after = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(after.manualElapsedSeconds, 120);
     });
 
-    testWidgets('the dialog reopened in the sitting starts at the held time', (
+    testViewer('the dialog reopened in the sitting starts at the held time', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -600,7 +631,7 @@ void main() {
       );
     });
 
-    testWidgets('the sitting ending closes the dialog; nothing is written', (
+    testViewer('the sitting ending closes the dialog; nothing is written', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -614,14 +645,15 @@ void main() {
 
       expect(find.byType(TextField), findsNothing);
 
-      final after = (await tester.runAsync(
+      final after = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(after.manualElapsedSeconds, isNull);
       expect(photoController(tester).isUnlocked, isFalse);
     });
 
-    testWidgets('locked: the info sheet offers no Set time', (tester) async {
+    testViewer('locked: the info sheet offers no Set time', (tester) async {
       await pumpViewer(tester);
 
       await tester.tap(find.byKey(const ValueKey('viewer_info')));
@@ -633,7 +665,7 @@ void main() {
       expect(find.byKey(const ValueKey('media_info_editTags')), findsNothing);
     });
 
-    testWidgets('unlocked: the info sheet offers Edit tags', (tester) async {
+    testViewer('unlocked: the info sheet offers Edit tags', (tester) async {
       await pumpViewer(tester);
       await tapUnlock(tester);
 
@@ -661,7 +693,7 @@ void main() {
       await settleViewer(tester);
     }
 
-    testWidgets('a colour is drawn from the sitting, written only at Save', (
+    testViewer('a colour is drawn from the sitting, written only at Save', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -670,7 +702,8 @@ void main() {
       await dragWarmth(tester);
 
       expect(drawn(tester).colorAdjustment!.warmth, greaterThan(0));
-      final before = (await tester.runAsync(
+      final before = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(before.colorAdjustment, isNull);
@@ -678,13 +711,14 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleViewer(tester, rounds: 10);
 
-      final after = (await tester.runAsync(
+      final after = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(after.colorAdjustment!.warmth, greaterThan(0));
     });
 
-    testWidgets('Cancel draws the stored colour again and closes the panel', (
+    testViewer('Cancel draws the stored colour again and closes the panel', (
       tester,
     ) async {
       await pumpViewer(tester);
@@ -701,7 +735,7 @@ void main() {
     });
   });
 
-  testWidgets('pushed over a record page in a sitting: Cancel here leaves that '
+  testViewer('pushed over a record page in a sitting: Cancel here leaves that '
       'sitting open', (tester) async {
     final notes = EditField<Dive, String?>(
       id: 'notes',

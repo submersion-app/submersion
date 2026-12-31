@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/domain/models/equipment_default_vi
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 const String kEquipmentDefaultViewRoute = '/settings/equipment-default-view';
 
@@ -24,44 +25,47 @@ class EquipmentDefaultViewPage extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.settings_equipmentDefaultView_title)),
       body: ListView(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              l10n.settings_equipmentDefaultView_intro,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+          const ViewOnlySettingsNote(),
+          ...viewOnlyLocked([
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                l10n.settings_equipmentDefaultView_intro,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          for (final status in EquipmentStatus.values)
-            CheckboxListTile(
-              key: ValueKey('equipment_default_view_${status.name}'),
-              title: Text(status.localizedName(l10n)),
-              value: selected.contains(status),
-              onChanged: selected.length == 1 && selected.contains(status)
-                  ? null
-                  : (ticked) => notifier.setEquipmentDefaultStatusIncluded(
-                      status,
-                      ticked == true,
-                    ),
-            ),
-          // The button's own 12px inset brings its label in line with the
-          // status names above.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                key: const ValueKey('equipment_default_view_reset'),
-                onPressed: isFactoryDefaultEquipmentStatuses(selected)
+            for (final status in EquipmentStatus.values)
+              CheckboxListTile(
+                key: ValueKey('equipment_default_view_${status.name}'),
+                title: Text(status.localizedName(l10n)),
+                value: selected.contains(status),
+                onChanged: selected.length == 1 && selected.contains(status)
                     ? null
-                    : () => notifier.setEquipmentDefaultStatuses(
-                        factoryDefaultEquipmentStatuses,
+                    : (ticked) => notifier.setEquipmentDefaultStatusIncluded(
+                        status,
+                        ticked == true,
                       ),
-                child: Text(l10n.equipment_arrange_reset),
+              ),
+            // The button's own 12px inset brings its label in line with the
+            // status names above.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const ValueKey('equipment_default_view_reset'),
+                  onPressed: isFactoryDefaultEquipmentStatuses(selected)
+                      ? null
+                      : () => notifier.setEquipmentDefaultStatuses(
+                          factoryDefaultEquipmentStatuses,
+                        ),
+                  child: Text(l10n.equipment_arrange_reset),
+                ),
               ),
             ),
-          ),
+          ]),
         ],
       ),
     );

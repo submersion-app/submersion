@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_bubble.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -132,12 +133,20 @@ class TissueHeatMapStrip extends StatefulWidget {
   /// The value is the compartment index (0-based).
   final ValueChanged<int?>? onCompartmentHoverChanged;
 
-  /// When true, the strip fills its parent's height instead of using [height].
-  final bool flexible;
-
   /// Index of the compartment to highlight with an outline (0-based).
   /// Typically driven by hover on the bar chart or this heat map itself.
   final int? hoveredCompartmentIndex;
+
+  /// Logical pixels each compartment row gets in the dive's tissue views.
+  ///
+  /// The views take their height from the rows they draw and from nothing
+  /// around them, so the heat map neither stretches to a taller card beside
+  /// it nor shrinks to a shorter one (issue #5792), and keeps its size
+  /// wherever it is placed, under or inside the profile chart included.
+  static const double rowHeight = 7;
+
+  /// The height of a tissue view drawing [compartmentCount] rows.
+  static double heightFor(int compartmentCount) => compartmentCount * rowHeight;
 
   const TissueHeatMapStrip({
     super.key,
@@ -147,7 +156,6 @@ class TissueHeatMapStrip extends StatefulWidget {
     required this.colorFn,
     this.onHoverIndexChanged,
     this.onCompartmentHoverChanged,
-    this.flexible = false,
     this.hoveredCompartmentIndex,
   });
 
@@ -229,28 +237,13 @@ class _TissueHeatMapStripState extends State<TissueHeatMapStrip> {
 
     final overlay = OverlayEntry(
       builder: (context) {
-        final theme = Theme.of(context);
         return UnconstrainedBox(
           child: CompositedTransformFollower(
             link: _layerLink,
             targetAnchor: Alignment.topLeft,
             followerAnchor: Alignment.bottomCenter,
             offset: Offset(cellCenterX, -4),
-            child: Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(6),
-              color: theme.colorScheme.inverseSurface,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onInverseSurface,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ),
+            child: TissueTooltipBubble(message: message),
           ),
         );
       },
@@ -286,7 +279,7 @@ class _TissueHeatMapStripState extends State<TissueHeatMapStrip> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: SizedBox(
-              height: widget.flexible ? null : widget.height,
+              height: widget.height,
               width: double.infinity,
               child: CustomPaint(
                 painter: _TissueHeatMapPainter(

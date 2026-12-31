@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
+import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/insights/domain/observations/observation_inputs.dart';
 
 /// Read-only SQL for the observation rules (#2381): one row per in-scope
@@ -78,17 +80,20 @@ class ObservationInputsQueries {
   /// Each in-scope dive's linked buddies, once per buddy even when one
   /// buddy is linked to a dive under two roles. A buddy excluded from the
   /// rankings is left out (issue #3624): the rule that reads this names the
-  /// diver's regular buddy.
+  /// diver's regular buddy. So is an Other Diver, who was not a buddy on the
+  /// dive (issue #5361).
   Future<Map<String, List<ObservationBuddy>>> _buddiesByDive(
     String diverFilter,
     List<Variable<Object>> variables,
   ) async {
     final rows = await _db
         .customSelect(
-          'SELECT DISTINCT db.dive_id AS dive_id, b.id AS id, b.name AS name '
+          'SELECT DISTINCT db.dive_id AS dive_id, b.id AS id, b.name AS name, '
+          'b.name_suffix AS name_suffix '
           'FROM dive_buddies db JOIN buddies b ON b.id = db.buddy_id '
           'JOIN dives d ON d.id = db.dive_id '
-          'WHERE b.excluded_from_rankings = 0 $diverFilter '
+          'WHERE b.excluded_from_rankings = 0 '
+          'AND ${buddyLinkCountsSql('db')} $diverFilter '
           '${DiveStatsScope.and(alias: 'd')} '
           'ORDER BY b.name, b.id',
           variables: variables,
@@ -102,7 +107,11 @@ class ObservationInputsQueries {
           .add(
             ObservationBuddy(
               id: r.read<String>('id'),
-              name: r.read<String>('name'),
+              // With the suffix, as the rankings name them (#5795).
+              name: buddyLabel(
+                r.read<String>('name'),
+                r.readNullable<String>('name_suffix'),
+              ),
             ),
           );
     }

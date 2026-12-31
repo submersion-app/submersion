@@ -407,6 +407,43 @@ void main() {
       expect(center['website'], 'https://x.test');
     });
 
+    test('folds same-name shops with no differing detail into one center '
+        '(#5943)', () {
+      // DiveMate writes a new Shop row each time a dive names a dive
+      // center, so one center can fill many rows.
+      final book = logbook(
+        shops: {
+          40: const DivingLogRawShop(id: 40, name: 'Dive Friends'),
+          41: const DivingLogRawShop(id: 41, name: ' dive friends'),
+          42: const DivingLogRawShop(id: 42, name: 'Buddy Dive'),
+        },
+      );
+      final centers = DivingLogReferenceMapper.diveCenters(book);
+      expect(centers.keys, hasLength(3));
+      expect(centers.values.toSet(), hasLength(2));
+      expect(centers['divinglog_shop_41']!['uddfId'], 'divinglog_shop_40');
+      expect(centers['divinglog_shop_41']!['name'], 'Dive Friends');
+    });
+
+    test('keeps same-name shops whose details differ apart', () {
+      final book = logbook(
+        shops: {
+          40: const DivingLogRawShop(
+            id: 40,
+            name: 'Dive Friends',
+            city: 'Kralendijk',
+          ),
+          41: const DivingLogRawShop(
+            id: 41,
+            name: 'Dive Friends',
+            city: 'Hamburg',
+          ),
+        },
+      );
+      final centers = DivingLogReferenceMapper.diveCenters(book);
+      expect(centers.values.toSet(), hasLength(2));
+    });
+
     test('maps dive types keyed by the shared slug', () {
       final book = logbook(
         diveTypes: {

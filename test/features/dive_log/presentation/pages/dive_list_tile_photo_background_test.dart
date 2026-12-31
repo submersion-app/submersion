@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
@@ -27,6 +28,7 @@ void main() {
     required bool photoOn,
     bool mapOn = false,
     CardPhoto? photo = _photo,
+    CardPhoto? cover,
   }) async => [
     ...await getBaseOverrides(),
     detailedCardConfigProvider.overrideWith(
@@ -35,6 +37,7 @@ void main() {
     showPhotoBackgroundOnDiveCardsProvider.overrideWithValue(photoOn),
     showMapBackgroundOnDiveCardsProvider.overrideWithValue(mapOn),
     cardPhotoForDiveProvider.overrideWith((ref, id) => photo),
+    coverCardPhotoProvider.overrideWith((ref, key) => cover),
     // No media row: the background stays on the card's own fill, so the
     // test never resolves an image.
     mediaByIdProvider.overrideWith((ref, id) async => null),
@@ -169,5 +172,51 @@ void main() {
     // Lighter at the top than at the bottom, never past fully opaque.
     expect(heavy.colors.first.a, lessThan(heavy.colors.last.a));
     expect(heavy.colors.last.a, lessThanOrEqualTo(1));
+  });
+
+  group('cover photo (issue #2023)', () {
+    const cover = CardPhoto(mediaId: 'c1');
+
+    String? drawn(WidgetTester tester) => tester
+        .widget<DiveCardPhotoBackground>(find.byType(DiveCardPhotoBackground))
+        .photo
+        .mediaId;
+
+    testWidgets('the cover shows with the photo setting off', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await overrides(photoOn: false, cover: cover),
+          child: tile(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(drawn(tester), 'c1');
+    });
+
+    testWidgets('the cover wins over the random photo when the setting is '
+        'on', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await overrides(photoOn: true, mapOn: true, cover: cover),
+          child: tile(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(drawn(tester), 'c1');
+    });
+
+    testWidgets('a highlighted card shows no cover', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: await overrides(photoOn: false, cover: cover),
+          child: tile(highlighted: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(DiveCardPhotoBackground), findsNothing);
+    });
   });
 }
