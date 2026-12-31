@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_import/presentation/providers/health_se
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/pages/settings_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/apple_health_settings_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -48,6 +49,7 @@ class _Health extends Fake implements HealthImportService {
 void main() {
   Future<_Health> pump(
     WidgetTester tester, {
+    bool dataSources = false,
     bool completes = true,
     FakeHealthExportService? export,
     List<String> earlierDives = const [],
@@ -120,11 +122,13 @@ void main() {
           ),
           allDiversProvider.overrideWith((ref) async => [diver]),
         ].cast(),
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: AppleHealthSettingsSection()),
+          home: dataSources
+              ? const SettingsSectionDetailPage(sectionId: 'dataSources')
+              : const Scaffold(body: AppleHealthSettingsSection()),
         ),
       ),
     );
@@ -135,6 +139,16 @@ void main() {
     await tester.pumpAndSettle();
     return health;
   }
+
+  testWidgets('Data Sources discloses the active energy workout data type', (
+    tester,
+  ) async {
+    await pump(tester, dataSources: true);
+    expect(
+      find.text('Active Energy - energy recorded with your dive workouts'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('shows nothing off iOS', (tester) async {
     await pump(tester);

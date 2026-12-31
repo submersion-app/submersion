@@ -155,6 +155,22 @@ void main() {
     HealthExportRecord record() =>
         c.read(healthExportRecordStoreProvider).recordFor('d')!;
 
+    test(
+      'a workout edit after revocation retains the energy cleanup obligation',
+      () async {
+        await weigh(70, 1);
+        expect((await runHealthAutoExport(c))?.saved, 1);
+        expect(record().mayHoldEnergy, isTrue);
+        service.energyAuthorized = false;
+        await db
+            .update(db.dives)
+            .write(const DivesCompanion(updatedAt: Value(1798690377347)));
+        expect((await runHealthAutoExport(c))?.saved, 1);
+        expect(record().energyOmitted, isTrue);
+        expect(record().mayHoldEnergy, isTrue);
+      },
+    );
+
     test('are left out without permission, and added once allowed', () async {
       await weigh(70, 1);
       service.energyAuthorized = false;

@@ -36,6 +36,20 @@ void main() {
     sourceName: 'Apple Watch',
   );
 
+  test('a newer import wins when both rows have the same provenance', () async {
+    await imported('a', 120);
+    await imported('b', 180);
+    final rows = await db.select(db.diveEnergyRecords).get();
+    final older = rows
+        .singleWhere((r) => r.diveId == 'a')
+        .copyWith(updatedAt: 1);
+    final newer = rows
+        .singleWhere((r) => r.diveId == 'b')
+        .copyWith(updatedAt: 2);
+    final ranked = [older, newer]..sort(DiveEnergyRepository.compareRows);
+    expect(ranked.first.activeKilocalories, 180);
+  });
+
   Future<void> estimated(String diveId, double kcal) => energy.upsertEstimate(
     diveId: diveId,
     activeKilocalories: kcal,
