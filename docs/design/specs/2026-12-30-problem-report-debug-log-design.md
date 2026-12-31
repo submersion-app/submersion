@@ -105,6 +105,9 @@ stay. The rules, in order:
 | The failing statement in a database error | table and column names stay; quoted text and everything from `parameters:` to the end of the entry become `[values]` |
 | Other lines that continue an entry, unless they are stack trace frames | one line: `[2 lines left out]` |
 | What older versions wrote about named records, searches and places | the known wording stays, the name or text becomes `[name]` or `[text]` |
+| Names of Bluetooth and USB devices that are not the dive computer looked for, and of Garmin watches | `[name]` |
+| What a Git host or a WebDAV server answers in its own words | `[answer]`; the usual reasons of Git, such as "non-fast-forward", stay |
+| Resource names of AWS, which hold the account number, user or bucket | `arn:[name]` |
 | Email addresses | `[email]` |
 | Coordinates: decimal pairs, and values named latitude, longitude, lat or lon; keys and tile numbers of depth maps | `[position]` |
 | Bluetooth and network hardware addresses, IP addresses | `[address]` |

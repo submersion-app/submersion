@@ -1,6 +1,7 @@
 import 'package:submersion/core/services/cloud_storage/git/git_config.dart';
 import 'package:submersion/features/problem_report/data/debug_log/masked_text.dart';
 import 'package:submersion/features/problem_report/data/debug_log/old_log_wordings.dart';
+import 'package:submersion/features/problem_report/data/debug_log/service_error_wordings.dart';
 
 /// Masks what can be told by its form: addresses, places, files and encoded
 /// data. Names need the logbook, see `NameMatcher`.
@@ -19,6 +20,11 @@ void applyFormRules(MaskedText text) {
 final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   // First, because the words may hold anything the other rules look for.
   (['Unmatched '], _strangersDevice, (_) => '[name]'),
+  (['HID 0x'], strangersUsbDevice, (_) => '[name]'),
+  (['Garmin MTP: '], garminWatch, (_) => '[name]'),
+  (['GitException('], gitAnswer, maskGitAnswer),
+  (['HTTP '], webDavAnswer, maskWebDavAnswer),
+  (['arn:'], awsResource, (_) => 'arn:[name]'),
   ([''], oldNameWording, (match) => '${match[1]}[name]'),
   ([''], oldPlaceWording, (match) => '${match[1]}[place]'),
   for (final wording in oldFileWordings) ([''], wording, _maskOldFile),
@@ -30,6 +36,9 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (['E['], oldTileRange, (_) => '[position]'),
   (_idHints, _idMadeFromName, (match) => '${match[1]}[name]'),
   // Whole, before a rule can take a part of the name.
+  (['S3'], s3Key, (match) => _maskChosen(match[0]!)),
+  ([' at ', ' first): '], libraryFolder, maskLibraryFolder),
+  (['No bytes or path '], unreadablePick, (match) => _maskChosen(match[0]!)),
   (
     ['\u201C', '\u201D', '\u201E', '\xAB', '\u2018', '\u300C'],
     _typographicQuotes,
@@ -54,7 +63,11 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (['Bucket "'], _namedBucket, (_) => '[name]'),
   (['branch ', 'file index on ', 'refs/heads/'], _namedBranch, _maskBranch),
   ([' on the WebDAV server'], _webDavFolder, (_) => '[folder]'),
-  ([' S3: ', 'UploadId for '], _s3Key, (match) => _maskChosen(match[0]!)),
+  (
+    ['HTTP ', 'PROPFIND ', 'MKCOL ', 'redirected to '],
+    webDavPath,
+    (match) => _maskPath(match[0]!),
+  ),
   (['.local'], _localHost, (_) => '[host]'),
   ([': open failed: '], _unopenedPath, (match) => _maskPath(match[0]!)),
   for (final path in _paths)
@@ -136,7 +149,8 @@ final _namedHost = RegExp(
   r'|(?<=SOCKS5 proxy )[^\s()]+(?=: | did not answer)'
   r'|(?<=Proxy(?:Fixed)?\((?:http|socks5) )[^\s,()]+'
   r'|(?<=certificate (?:for|of) )[^\s()]+(?= (?:is not trusted|changed since))'
-  r'|(?<=connection to )[^\s()]+(?= dropped)',
+  r'|(?<=connection to )[^\s()]+(?= dropped)'
+  r'|(?<=is public, and )[^\s()]+(?= would show your)',
 );
 const _hostHints = [
   'Failed host',
@@ -144,6 +158,7 @@ const _hostHints = [
   'Could not reach ',
   'certificate ',
   'connection to ',
+  'is public, and ',
   'SOCKS5 proxy ',
   'Proxy(',
   'ProxyFixed(',
@@ -161,11 +176,6 @@ final _namedBranch = RegExp(
 );
 final _webDavFolder = RegExp(
   r'(?<=Could not create the folder ")[^\n]{1,400}?(?=" on the WebDAV server)',
-);
-final _s3Key = RegExp(
-  r'(?<=S3 returned no UploadId for ")[^\n]{1,1024}?(?="(?!\w))'
-  r'|(?<=File not found in S3: )[^\n]{1,1024}?'
-  r'(?=\){0,9}(?:$| \(| \| |, ))',
 );
 
 final _localHost = RegExp(r'(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.local(?![\w-])');

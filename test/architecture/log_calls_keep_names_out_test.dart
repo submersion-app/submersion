@@ -31,7 +31,7 @@ void main() {
   final server = RegExp(r'(?:^|\.)_?(?:host|bucket)$');
   final file = RegExp(
     r'^p\.basename\(|(?:^|\.)(?:\w*[pP]ath|directory|backupsDir|root'
-    r'|targetFolder|file[nN]ame|sbeName)$|^(?:file|marker)\.name$|^ref$',
+    r'|targetFolder|_?prefix|file[nN]ame|sbeName)$|^(?:file|marker)\.name$|^ref$',
   );
 
   /// The number of a map tile and the key of a cached map tell a place too.
@@ -61,6 +61,8 @@ void main() {
     'lib/core/services/cloud_storage/icloud_storage_provider.dart': {
       'filename', 'folderName', //
     },
+    // The kind of connection between two devices nearby.
+    'lib/core/services/nearby/nearby_card_bridge.dart': {'prefix'},
     'lib/core/services/shared_library/backup/library_backup_service.dart': {
       'name',
     },

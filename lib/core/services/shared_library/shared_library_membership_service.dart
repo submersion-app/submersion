@@ -380,7 +380,7 @@ class SharedLibraryMembershipService with _MembershipOwnership {
     } catch (e) {
       // A card the storage refuses is not a failed join: the library is
       // readable, and the sync retries the card.
-      _log.warning('Could not write member card at $prefix: $e');
+      _log.warning('Could not write member card for $libraryId: $e');
     }
     // The account and prefix the member joined through now, even when the
     // library row already exists from an earlier account.

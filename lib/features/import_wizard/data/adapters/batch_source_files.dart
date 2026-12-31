@@ -25,7 +25,7 @@ Map<String, ImportSourceFile> batchSourceFiles(List<PickedImportFile> files) {
           if (bytes != null) return bytes;
           final path = file.path;
           if (path == null) {
-            throw StateError('No bytes or path for ${file.name}');
+            throw StateError('No bytes or path for "${file.name}"');
           }
           return File(path).readAsBytes();
         },
