@@ -22,30 +22,44 @@ class RmvCalculatorState extends Equatable {
   /// dive, a cylinder chip, a reset), so the fields start over with them.
   final int revision;
 
+  /// Whether a chosen dive is still being read. Until it is here, [inputs]
+  /// are not the ones the diver asked for.
+  final bool loading;
+
   const RmvCalculatorState({
     required this.inputs,
     this.diveLabel,
     this.revision = 0,
+    this.loading = false,
   });
 
   @override
-  List<Object?> get props => [inputs, diveLabel, revision];
+  List<Object?> get props => [inputs, diveLabel, revision, loading];
 }
 
 class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
   RmvCalculatorNotifier() : super(RmvCalculatorState(inputs: RmvInputs()));
 
-  void _replace(RmvInputs inputs, {String? diveLabel}) =>
+  void _replace(RmvInputs inputs, {String? diveLabel, bool loading = false}) =>
       state = RmvCalculatorState(
         inputs: inputs,
         diveLabel: diveLabel,
         revision: state.revision + 1,
+        loading: loading,
       );
 
   void _edit(RmvInputs inputs) => state = RmvCalculatorState(
     inputs: inputs,
     diveLabel: state.diveLabel,
     revision: state.revision,
+    loading: state.loading,
+  );
+
+  void _setLoading(bool loading) => state = RmvCalculatorState(
+    inputs: state.inputs,
+    diveLabel: state.diveLabel,
+    revision: state.revision,
+    loading: loading,
   );
 
   /// Counts what decides the dive: a choice or a reset. A dive still loading
@@ -68,15 +82,23 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
     required String label,
     required void Function() onFailed,
   }) async {
+    // The diver may have changed while the list of dives was open.
+    if (!mounted) return;
     final choice = ++_choice;
     bool tooLate() => !mounted || choice != _choice;
+    void failed() {
+      _setLoading(false);
+      onFailed();
+    }
+
+    _setLoading(true);
     try {
       final dive = await read();
       if (tooLate()) return;
-      if (dive == null) return onFailed();
+      if (dive == null) return failed();
       useDive(dive, label: label);
     } catch (_) {
-      if (!tooLate()) onFailed();
+      if (!tooLate()) failed();
       rethrow;
     }
   }
@@ -131,6 +153,7 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
       ),
     ),
     diveLabel: state.diveLabel,
+    loading: state.loading,
   );
 
   void _editCylinder(int index, RmvCylinder Function(RmvCylinder) change) =>

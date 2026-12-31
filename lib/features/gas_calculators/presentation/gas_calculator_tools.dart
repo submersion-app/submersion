@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -41,11 +43,21 @@ const List<String> kGasCalculatorIds = [
 /// Opens calculator [id] from another one: beside the list where the window
 /// shows the split view, which keeps the open calculator in `?calc=`, else as
 /// its own page.
-void openGasCalculator(BuildContext context, String id) => context.go(
-  ResponsiveBreakpoints.isMasterDetail(context)
-      ? '$kGasCalculatorsRoutePrefix?calc=$id'
-      : '$kGasCalculatorsRoutePrefix/$id',
-);
+///
+/// A calculator pushed over another page (the unit converter's link to the
+/// RMV) gets the next one pushed over it: `go` would drop the page under it
+/// with everything typed there.
+void openGasCalculator(BuildContext context, String id) {
+  final page = '$kGasCalculatorsRoutePrefix/$id';
+  final pane = '$kGasCalculatorsRoutePrefix?calc=$id';
+  final inPane =
+      GoRouterState.of(context).uri.path == kGasCalculatorsRoutePrefix;
+  if (isImperativelyPushed(context)) {
+    inPane ? context.goInPlace(pane) : context.pushOrReturnTo(page);
+    return;
+  }
+  context.go(ResponsiveBreakpoints.isMasterDetail(context) ? pane : page);
+}
 
 /// The gas calculators, in display order.
 ///

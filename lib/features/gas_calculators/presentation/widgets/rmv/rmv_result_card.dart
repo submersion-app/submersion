@@ -20,6 +20,14 @@ class RmvResultCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // The figures are still those of the dive before, so there is nothing to
+    // show or to hand on yet.
+    if (ref.watch(rmvCalculatorProvider.select((s) => s.loading))) {
+      return _Message(
+        icon: Icons.hourglass_empty,
+        text: l10n.common_label_loading,
+      );
+    }
     return switch (ref.watch(rmvOutcomeProvider)) {
       RmvBlocked(:final reason) => _Message(
         icon: Icons.info_outline,

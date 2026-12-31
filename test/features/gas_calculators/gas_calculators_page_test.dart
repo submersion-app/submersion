@@ -44,6 +44,10 @@ void main() {
           builder: (_, _) => const Scaffold(body: Text('planning hub')),
           routes: [
             GoRoute(
+              path: 'unit-converter',
+              builder: (_, _) => const Scaffold(body: TextField()),
+            ),
+            GoRoute(
               path: 'gas-calculators',
               builder: (_, _) => const GasCalculatorsPage(),
               routes: [
@@ -76,6 +80,70 @@ void main() {
 
     return router;
   }
+
+  /// Fills in a complete RMV and taps the hand-off to Consumption.
+  Future<void> planConsumption(WidgetTester tester) async {
+    ProviderScope.containerOf(
+        tester.element(find.byType(RmvCalculator)),
+      ).read(rmvCalculatorProvider.notifier)
+      ..setSize(0, volumeLiters: 12)
+      ..setStart(0, 200)
+      ..setEnd(0, 50)
+      ..setMinutes(45)
+      ..setAvgDepth(15);
+    await tester.pumpAndSettle();
+    final button = find.textContaining('Plan gas use with');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  // The unit converter opens the RMV calculator over its own page, whose
+  // typed rates live only as long as that page does.
+  for (final (name, size) in [
+    ('narrow', const Size(800, 1200)),
+    ('wide', const Size(1400, 1200)),
+  ]) {
+    testWidgets('Consumption keeps the converter under the RMV, $name', (
+      tester,
+    ) async {
+      final router = await pumpAt(tester, size);
+      router.go('/planning/unit-converter');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '17.5');
+      router.push('/planning/gas-calculators/rmv');
+      await tester.pumpAndSettle();
+
+      await planConsumption(tester);
+      expect(find.byType(GasConsumptionCalculator), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(RmvCalculator), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('17.5'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a pushed split view shows Consumption in its own pane', (
+    tester,
+  ) async {
+    final router = await pumpAt(tester, const Size(1400, 1200));
+    router.go('/planning/unit-converter');
+    await tester.pumpAndSettle();
+    router.push('/planning/gas-calculators?calc=rmv');
+    await tester.pumpAndSettle();
+
+    await planConsumption(tester);
+    expect(find.byType(GasConsumptionCalculator), findsOneWidget);
+    expect(find.byType(GasCalculatorsListContent), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(GasCalculatorsListContent), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+  });
 
   group('narrow window', () {
     const narrow = Size(800, 1200);
@@ -155,19 +223,7 @@ void main() {
       final router = await pumpAt(tester, wide);
       await tester.tap(find.text('RMV'));
       await tester.pumpAndSettle();
-      ProviderScope.containerOf(
-          tester.element(find.byType(RmvCalculator)),
-        ).read(rmvCalculatorProvider.notifier)
-        ..setSize(0, volumeLiters: 12)
-        ..setStart(0, 200)
-        ..setEnd(0, 50)
-        ..setMinutes(45)
-        ..setAvgDepth(15);
-      await tester.pumpAndSettle();
-      final button = find.textContaining('Plan gas use with');
-      await tester.ensureVisible(button);
-      await tester.tap(button);
-      await tester.pumpAndSettle();
+      await planConsumption(tester);
 
       expect(find.byType(GasConsumptionCalculator), findsOneWidget);
       expect(find.byType(GasCalculatorsListContent), findsOneWidget);

@@ -64,6 +64,8 @@ void main() {
   RmvCalculatorState state() => container.read(rmvCalculatorProvider);
   double? start() => state().inputs.cylinders.first.startBar;
 
+  final handOff = find.textContaining('Plan gas use');
+
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
@@ -93,6 +95,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// [choose] once a dive is shown.
+  Future<void> swap(WidgetTester tester, String name) async {
+    await tester.tap(find.byIcon(Icons.swap_horiz));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(name).last);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> finish(WidgetTester tester, String name, Dive? dive) async {
     repository.loads[name]!.complete(dive);
     await tester.pumpAndSettle();
@@ -105,6 +115,88 @@ void main() {
 
     expect(state().diveLabel, startsWith('Reef'));
     expect(start(), 210);
+  });
+
+  // The figures on screen are still those of the dive before.
+  testWidgets('hands nothing on while the next dive loads', (tester) async {
+    await pump(tester);
+    await choose(tester, 'Reef');
+    expect(find.text('Loading'), findsOneWidget);
+    await finish(tester, 'Reef', _dive(start: 200));
+    expect(find.text('Loading'), findsNothing);
+    expect(handOff, findsOneWidget);
+
+    await swap(tester, 'Wreck');
+    expect(find.text('Loading'), findsOneWidget);
+    expect(handOff, findsNothing);
+
+    // An edit or a cylinder chip meanwhile does not bring it back.
+    container.read(rmvCalculatorProvider.notifier)
+      ..setMinutes(50)
+      ..pickSize(0, volumeLiters: 10, workingBar: 200);
+    await tester.pumpAndSettle();
+    expect(handOff, findsNothing);
+
+    await finish(tester, 'Wreck', _dive(start: 180));
+    expect(find.text('Loading'), findsNothing);
+    expect(handOff, findsOneWidget);
+  });
+
+  testWidgets('waits for the latest of two dives', (tester) async {
+    await pump(tester);
+    await choose(tester, 'Reef');
+    await choose(tester, 'Wreck');
+    await finish(tester, 'Reef', _dive(start: 210));
+    expect(find.text('Loading'), findsOneWidget);
+
+    await finish(tester, 'Wreck', _dive(start: 180));
+    expect(find.text('Loading'), findsNothing);
+    expect(handOff, findsOneWidget);
+  });
+
+  testWidgets('a dive that cannot be loaded leaves the one before', (
+    tester,
+  ) async {
+    await pump(tester);
+    await choose(tester, 'Reef');
+    await finish(tester, 'Reef', _dive(start: 200));
+
+    await swap(tester, 'Wreck');
+    await finish(tester, 'Wreck', null);
+    expect(find.text('Loading'), findsNothing);
+    expect(handOff, findsOneWidget);
+
+    await swap(tester, 'Wreck');
+    repository.loads['Wreck']!.completeError(StateError('gone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Loading'), findsNothing);
+    expect(handOff, findsOneWidget);
+    expect(state().diveLabel, startsWith('Reef'));
+  });
+
+  testWidgets('a reset ends the loading', (tester) async {
+    await pump(tester);
+    await choose(tester, 'Reef');
+    container.read(rmvCalculatorProvider.notifier).reset();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Loading'), findsNothing);
+  });
+
+  testWidgets('a diver changed while choosing gets no dive', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Choose a dive'));
+    await tester.pumpAndSettle();
+    await container
+        .read(currentDiverIdProvider.notifier)
+        .setCurrentDiver('someone-else');
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Reef'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Loading'), findsNothing);
+    expect(state().diveLabel, isNull);
   });
 
   testWidgets('a slow dive does not replace the one chosen after it', (
