@@ -1,10 +1,6 @@
 /// Timestamped hand-entered cylinder pressure facts captured outside a dive.
 library;
 
-// Table classes are pure drift DSL; the generated table subclass overrides
-// these getters, so their bodies do not execute in the app or in tests.
-// coverage:ignore-file
-
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/tables/dive_tables.dart';

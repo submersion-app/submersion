@@ -4,7 +4,71 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
+// Use raw inserts so SQLite, rather than a repository or companion, supplies
+// the defaults and enforces the constraints on both installation paths.
+Future<void> verifyPressureStorage(AppDatabase db) async {
+  Future<void> insert(
+    String id, {
+    String? diveId,
+    double? pressure = 187.5,
+  }) => db.customStatement(
+    'INSERT INTO manual_pressure_observations '
+    '(id, diver_id, dive_id, pressure_bar, observed_at, created_at, updated_at) '
+    "VALUES (?, 'a', ?, ?, 123, 124, 125)",
+    [id, diveId, pressure],
+  );
+
+  final observations = db.select(db.manualPressureObservations);
+  await insert('quick');
+  final quick = await observations.getSingle();
+  expect(quick.pressureBar, 187.5);
+  expect(quick.observedAt, 123);
+  expect(quick.context, isEmpty);
+  expect(quick.assignmentConfirmed, isFalse);
+  expect(quick.diveId, isNull);
+  expect(quick.tankId, isNull);
+  expect(quick.boundary, isNull);
+  expect(quick.gasO2, isNull);
+  expect(quick.gasHe, isNull);
+
+  Matcher constraint(String kind) => throwsA(
+    isA<SqliteException>().having((e) => e.message, 'message', contains(kind)),
+  );
+  await expectLater(insert('quick'), constraint('UNIQUE'));
+  await expectLater(insert('missing', pressure: null), constraint('NOT NULL'));
+  await expectLater(insert('orphan', diveId: 'd'), constraint('FOREIGN KEY'));
+
+  await db.customStatement(
+    'INSERT INTO dives (id, diver_id, dive_date_time, created_at, updated_at) '
+    "VALUES ('d', 'a', 100, 100, 100)",
+  );
+  await insert('linked', diveId: 'd', pressure: 90);
+  final linked = db.select(db.manualPressureObservations)
+    ..where((row) => row.id.equals('linked'));
+  expect((await linked.getSingle()).diveId, 'd');
+  await db.customStatement("DELETE FROM dives WHERE id = 'd'");
+  final retained = await linked.getSingle();
+  expect(retained.diveId, isNull);
+  expect(retained.pressureBar, 90);
+  await db.customStatement("DELETE FROM divers WHERE id = 'a'");
+  expect(await observations.get(), isEmpty);
+}
+
 void main() {
+  test(
+    'new database preserves pressure facts until the diver is deleted',
+    () async {
+      final db = AppDatabase(
+        NativeDatabase.memory(setup: registerAppSqlFunctions),
+      );
+      addTearDown(db.close);
+      await db.customStatement(
+        "INSERT INTO divers (id,name,created_at,updated_at) VALUES ('a','Diver',1,1)",
+      );
+      await verifyPressureStorage(db);
+    },
+  );
+
   test(
     'upgrade from v790 installs pressure storage and indexed diver timeline',
     () async {
@@ -34,6 +98,7 @@ void main() {
             .map((r) => r.read<String>('name')),
         contains('idx_manual_pressure_observations_diver_time'),
       );
+      await verifyPressureStorage(db);
     },
   );
 }
