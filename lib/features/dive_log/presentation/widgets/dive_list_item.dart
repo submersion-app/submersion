@@ -35,6 +35,12 @@ class DiveListItem extends ConsumerStatefulWidget {
   /// compact stats it would only ever show empty (issue #6240).
   final bool loadsFullDives;
 
+  /// How many of the optional compact stats the list's rows show, as far as
+  /// the list knows. A new row starts from it, so that it asks for a surface
+  /// interval in its first frame: with no row asking, the whole-log query
+  /// behind the intervals is dropped and runs again.
+  final int optionalStatsShown;
+
   /// Display number for the leading badge (caller resolves any fallback).
   final int diveNumber;
 
@@ -98,6 +104,7 @@ class DiveListItem extends ConsumerStatefulWidget {
     required this.diveTypeIdOrder,
     this.fullDive,
     this.loadsFullDives = true,
+    this.optionalStatsShown = 0,
     this.colorValue,
     this.minValueInList,
     this.maxValueInList,
@@ -117,7 +124,7 @@ class DiveListItem extends ConsumerStatefulWidget {
 
 class _DiveListItemState extends ConsumerState<DiveListItem> {
   /// How many of the optional compact stats this row has room for.
-  int _optionalStatsShown = 0;
+  late int _optionalStatsShown = widget.optionalStatsShown;
 
   /// Keeps the count of [optional] stats on show. Only the surface interval
   /// lookup reads it, so the row rebuilds only when that one comes or goes.

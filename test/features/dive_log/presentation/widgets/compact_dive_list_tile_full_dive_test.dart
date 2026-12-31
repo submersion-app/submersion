@@ -301,4 +301,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Blue Marlin'), findsOneWidget);
   });
+
+  // A jump replaces every row at once. The new ones have to ask for the
+  // intervals right away: with nobody asking, the whole-log query is dropped
+  // and runs again (issue #6240).
+  testWidgets('a jump down the list keeps the computed surface intervals', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 800);
+    addTearDown(tester.view.reset);
+    var reads = 0;
+    final dives = [
+      for (var i = 0; i < 200; i++)
+        Dive(id: 'd$i', diveNumber: i, dateTime: DateTime(2026, 7, 1, 10)),
+    ];
+    final compact = CardViewConfig.defaultCompact();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...await getBaseOverrides(),
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.compact),
+          highlightedDiveIdProvider.overrideWith((ref) => null),
+          paginatedDiveListProvider.overrideWith(
+            (ref) => _PaginatedNotifier([
+              for (final dive in dives) DiveSummary.fromDive(dive),
+            ]),
+          ),
+          allDivesForTableProvider.overrideWithValue(AsyncValue.data(dives)),
+          diveSurfaceIntervalsProvider.overrideWith((ref) async {
+            reads++;
+            return {
+              for (final dive in dives)
+                dive.id: const Duration(hours: 20, minutes: 48),
+            };
+          }),
+          compactCardConfigProvider.overrideWith(
+            (ref) => _CompactConfigNotifier(
+              compact.copyWith(
+                slots: [
+                  ...compact.slots,
+                  const CardSlotConfig(
+                    slotId: CardViewConfig.stat3SlotId,
+                    field: DiveField.surfaceInterval,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        locale: const Locale('en'),
+        child: const DiveListContent(showAppBar: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('20h 48m'), findsWidgets);
+    expect(reads, 1);
+
+    final list = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(DiveListContent),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    list.position.jumpTo(5000);
+    await tester.pump();
+    expect(
+      find.textContaining('20h 48m'),
+      findsNWidgets(find.byType(CompactDiveListTile).evaluate().length),
+    );
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+  });
 }

@@ -2476,6 +2476,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
         diveTypeIdOrder: diveTypeIdOrder,
         fullDive: fullDiveLookup[dive.id],
+        optionalStatsShown: _optionalStatsShown,
         // The flat index, not a position within the section: the badge
         // numbers dives by their place in the whole list.
         diveNumber: dive.diveNumber ?? entry.flatIndex + 1,
