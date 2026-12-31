@@ -1,36 +1,42 @@
 import 'package:submersion/features/dive_day/domain/manual_pressure_observation.dart';
 
-class PressureMatchBoundary {
-  const PressureMatchBoundary({required this.diveId, required this.endpoint});
-  final String diveId;
-  final String endpoint; // start | end
-}
-
-/// Returns only unambiguous chronological candidates. It deliberately does
-/// not use nearest-neighbour matching or a narrow entry/exit time window.
+/// Propose the last surface reading before entry, or the first after exit.
+/// Neighbouring dives bound the surface interval, even for batch imports.
+/// Without an explicit boundary, a lone reading between dives is ambiguous.
 List<ManualPressureObservation> candidatesForBoundary({
   required List<ManualPressureObservation> observations,
   required DateTime entry,
   required DateTime exit,
   required String endpoint,
+  DateTime? previousExit,
+  DateTime? nextEntry,
 }) {
-  final eligible = observations.where(
-    (o) =>
-        !o.assignmentConfirmed &&
-        (o.boundary == null || o.boundary == endpoint) &&
-        o.observedAt.isBefore(endpoint == 'start' ? entry : exit),
-  );
-  final sorted = eligible.toList()
-    ..sort((a, b) => a.observedAt.compareTo(b.observedAt));
-  if (sorted.isEmpty) return const [];
-  // A single latest candidate is safe to propose only when it is not tied
-  // with another observation at the same measurement moment.
-  final last = sorted.last;
-  final tiedInSource = observations.any(
-    (o) => o.id != last.id && o.observedAt == last.observedAt,
-  );
-  if (tiedInSource) {
+  final start = endpoint == 'start';
+  final lower = start ? previousExit : exit;
+  final upper = start ? entry : nextEntry;
+  final surface =
+      observations
+          .where(
+            (o) =>
+                (lower == null || !o.observedAt.isBefore(lower)) &&
+                (upper == null || !o.observedAt.isAfter(upper)),
+          )
+          .toList()
+        ..sort((a, b) => a.observedAt.compareTo(b.observedAt));
+  if (surface.isEmpty) return const [];
+  final candidate = start ? surface.last : surface.first;
+  if (candidate.assignmentConfirmed ||
+      (candidate.boundary != null && candidate.boundary != endpoint) ||
+      (candidate.boundary == null &&
+          lower != null &&
+          upper != null &&
+          surface.length == 1) ||
+      surface.any(
+        (o) =>
+            o.id != candidate.id &&
+            o.observedAt.isAtSameMomentAs(candidate.observedAt),
+      )) {
     return const [];
   }
-  return [last];
+  return [candidate];
 }

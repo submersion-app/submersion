@@ -148,5 +148,6 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
     await _assertShowModeledBuoyancyColumn();
+    await _assertManualPressureObservationSchema();
   }
 }

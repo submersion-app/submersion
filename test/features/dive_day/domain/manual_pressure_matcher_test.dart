@@ -60,4 +60,56 @@ void main() {
 
     expect(result, isEmpty);
   });
+
+  test(
+    'adjacent dives use the first post-exit and last pre-entry facts even across a fill',
+    () {
+      final exit = base.add(const Duration(hours: 1));
+      final next = base.add(const Duration(hours: 2));
+      final rows = [
+        observation('refill', 91, 210),
+        observation('spent', 90, 55),
+        observation('first', -120, 200),
+      ];
+      expect(
+        candidatesForBoundary(
+          observations: rows,
+          entry: base,
+          exit: exit,
+          nextEntry: next,
+          endpoint: 'end',
+        ).single.id,
+        'spent',
+      );
+      expect(
+        candidatesForBoundary(
+          observations: rows,
+          entry: next,
+          exit: next.add(const Duration(hours: 1)),
+          previousExit: exit,
+          endpoint: 'start',
+        ).single.id,
+        'refill',
+      );
+      expect(
+        candidatesForBoundary(
+          observations: [rows.first],
+          entry: next,
+          exit: next.add(const Duration(hours: 1)),
+          previousExit: exit,
+          endpoint: 'start',
+        ),
+        isEmpty,
+      );
+      expect(
+        candidatesForBoundary(
+          observations: [rows.first, observation('other', 91, 210)],
+          entry: next,
+          exit: next.add(const Duration(hours: 1)),
+          endpoint: 'start',
+        ),
+        isEmpty,
+      );
+    },
+  );
 }

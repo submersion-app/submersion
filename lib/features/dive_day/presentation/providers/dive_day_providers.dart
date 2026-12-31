@@ -1,3 +1,4 @@
+import 'package:submersion/features/dive_day/domain/manual_pressure_observation.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
@@ -70,12 +71,11 @@ final diveDayDivesProvider = FutureProvider.autoDispose<List<Dive>>((
 final manualPressureObservationsForDayProvider = FutureProvider.autoDispose((
   ref,
 ) async {
+  final id = ref.watch(currentDiverIdProvider);
+  if (id == null) return <ManualPressureObservation>[];
   final repository = ManualPressureObservationRepository();
   ref.invalidateSelfWhen(repository.watchChanges());
-  return repository.getForDay(
-    ref.watch(diveDayTodayProvider),
-    diverId: ref.watch(currentDiverIdProvider),
-  );
+  return repository.getForDay(ref.watch(diveDayTodayProvider), diverId: id);
 });
 
 /// The dive whose debrief the page is showing, or null. Held in memory

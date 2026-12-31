@@ -7,6 +7,9 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_day/domain/manual_pressure_observation.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
+
 class ManualPressureObservationRepository {
   static const entityType = 'manualPressureObservations';
   final AppDatabase? _dbOverride;
@@ -15,7 +18,7 @@ class ManualPressureObservationRepository {
 
   ManualPressureObservationRepository({AppDatabase? db, SyncRepository? sync})
     : _dbOverride = db,
-      _sync = sync ?? SyncRepository();
+      _sync = sync ?? SyncRepository(database: db);
 
   AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
@@ -27,8 +30,8 @@ class ManualPressureObservationRepository {
     DateTime day, {
     String? diverId,
   }) async {
-    final start = DateTime.utc(day.year, day.month, day.day);
-    final end = start.add(const Duration(days: 1));
+    final start = DateTime(day.year, day.month, day.day);
+    final end = DateTime(day.year, day.month, day.day + 1);
     final query = _db.select(_db.manualPressureObservations)
       ..where(
         (t) => t.observedAt.isBetweenValues(
@@ -51,12 +54,20 @@ class ManualPressureObservationRepository {
     String? context,
     DateTime? now,
   }) async {
-    final stamp = now ?? DateTime.now().toUtc();
+    if (!pressureBar.isFinite || pressureBar < 0) {
+      throw ArgumentError.value(pressureBar, 'pressureBar');
+    }
+    // Keep the returned identity equal to a later SQLite/sync read.
+    DateTime stored(DateTime t) => DateTime.fromMillisecondsSinceEpoch(
+      t.millisecondsSinceEpoch,
+      isUtc: true,
+    );
+    final stamp = stored(now ?? DateTime.now());
     final item = ManualPressureObservation(
       id: _uuid.v4(),
       diverId: diverId,
       pressureBar: pressureBar,
-      observedAt: observedAt,
+      observedAt: stored(observedAt),
       boundary: boundary,
       cylinderLabel: cylinderLabel,
       cylinderRole: cylinderRole,
@@ -74,6 +85,86 @@ class ManualPressureObservationRepository {
     });
     SyncEventBus.notifyLocalChange();
     return item;
+  }
+
+  /// Recheck the displayed observation and cylinder in the write transaction.
+  /// A download, another device, or an edit can win while review is open.
+  Future<bool> confirm({
+    required ManualPressureObservation reading,
+    required String diverId,
+    required String diveId,
+    required String tankId,
+    required String endpoint,
+  }) async {
+    final start = endpoint == 'start';
+    final saved = await _db.transaction(() async {
+      final observations = _db.manualPressureObservations;
+      final row = await (_db.select(
+        observations,
+      )..where((o) => o.id.equals(reading.id))).getSingleOrNull();
+      if (row == null ||
+          row.diverId != diverId ||
+          row.assignmentConfirmed ||
+          _toDomain(row) != reading ||
+          (row.diveId != null && row.diveId != diveId) ||
+          (row.tankId != null && row.tankId != tankId) ||
+          (!start && endpoint != 'end')) {
+        return false;
+      }
+      final dive =
+          await (_db.select(_db.dives)
+                ..where((d) => d.id.equals(diveId) & d.diverId.equals(diverId)))
+              .getSingleOrNull();
+      if (dive == null) return false;
+      final tank =
+          await (_db.select(_db.diveTanks)
+                ..where((t) => t.id.equals(tankId) & t.diveId.equals(diveId)))
+              .getSingleOrNull();
+      if (tank == null ||
+          tank.tankRole == TankRole.surfaceSupply.name ||
+          (start ? tank.startPressure : tank.endPressure) != null ||
+          (start && (tank.endPressure ?? 0) > row.pressureBar) ||
+          (!start &&
+              (tank.startPressure ?? double.infinity) < row.pressureBar)) {
+        return false;
+      }
+      final series =
+          await (_db.select(_db.tankPressureSeries)
+                ..where((t) => t.tankId.equals(tankId))
+                ..limit(1))
+              .getSingleOrNull();
+      if (series != null) return false;
+      final changed = await DiveChildRowRepository(database: _db).updateTank(
+        tankId,
+        start
+            ? DiveTanksCompanion(startPressure: Value(row.pressureBar))
+            : DiveTanksCompanion(endPressure: Value(row.pressureBar)),
+        byDiver: true,
+      );
+      if (!changed) return false;
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      await (_db.update(observations)..where((o) => o.id.equals(row.id))).write(
+        ManualPressureObservationsCompanion(
+          diveId: Value(diveId),
+          tankId: Value(tankId),
+          boundary: Value(endpoint),
+          assignmentConfirmed: const Value(true),
+          updatedAt: Value(stamp),
+          cylinderLabel: Value(tank.tankName),
+          cylinderRole: Value(tank.tankRole),
+          gasO2: Value(tank.o2Percent),
+          gasHe: Value(tank.hePercent),
+        ),
+      );
+      await _sync.markRecordPending(
+        entityType: entityType,
+        recordId: row.id,
+        localUpdatedAt: stamp,
+      );
+      return true;
+    });
+    if (saved) SyncEventBus.notifyLocalChange();
+    return saved;
   }
 
   ManualPressureObservationsCompanion _toCompanion(

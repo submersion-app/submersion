@@ -419,6 +419,7 @@ class SyncData {
   final List<Map<String, dynamic>> diveSafetyFindings;
   final List<Map<String, dynamic>> emergencyChambers;
   final List<Map<String, dynamic>> incidents;
+  final List<Map<String, dynamic>> manualPressureObservations;
   final List<Map<String, dynamic>> equipmentObservations;
   final List<Map<String, dynamic>> equipmentFindings;
   final List<Map<String, dynamic>> gasSwitches;
@@ -598,6 +599,7 @@ class SyncData {
     this.diveSafetyFindings = const [],
     this.emergencyChambers = const [],
     this.incidents = const [],
+    this.manualPressureObservations = const [],
     this.equipmentObservations = const [],
     this.equipmentFindings = const [],
     this.gasSwitches = const [],
@@ -759,6 +761,7 @@ class SyncData {
     'diveSafetyFindings': diveSafetyFindings,
     'emergencyChambers': emergencyChambers,
     'incidents': incidents,
+    'manualPressureObservations': manualPressureObservations,
     'equipmentObservations': equipmentObservations,
     'equipmentFindings': equipmentFindings,
     'gasSwitches': gasSwitches,
@@ -939,6 +942,9 @@ class SyncData {
       diveSafetyFindings: _parseList(json['diveSafetyFindings']),
       emergencyChambers: _parseList(json['emergencyChambers']),
       incidents: _parseList(json['incidents']),
+      manualPressureObservations: _parseList(
+        json['manualPressureObservations'],
+      ),
       equipmentObservations: _parseList(json['equipmentObservations']),
       equipmentFindings: _parseList(json['equipmentFindings']),
       gasSwitches: _parseList(json['gasSwitches']),
@@ -1872,6 +1878,12 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'incidents', table: _db.incidents, blob: false, full: null),
+    (
+      key: 'manualPressureObservations',
+      table: _db.manualPressureObservations,
+      blob: false,
+      full: null,
+    ),
     (
       key: 'equipmentObservations',
       table: _db.equipmentObservations,
@@ -3668,6 +3680,10 @@ class SyncDataSerializer {
         'incidents',
         () => _exportIncidents(hlcSince),
       ),
+      manualPressureObservations: await _safeExport(
+        'manualPressureObservations',
+        () => _exportManualPressureObservations(hlcSince),
+      ),
       equipmentObservations: await _safeExport(
         'equipmentObservations',
         () => _exportEquipmentObservations(hlcSince),
@@ -5029,6 +5045,11 @@ class SyncDataSerializer {
           _db.incidents,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'manualPressureObservations':
+        final row = await (_db.select(
+          _db.manualPressureObservations,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'equipmentObservations':
         final row = await (_db.select(
           _db.equipmentObservations,
@@ -5741,6 +5762,11 @@ class SyncDataSerializer {
       case 'incidents':
         final rows = await (_db.select(
           _db.incidents,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'manualPressureObservations':
+        final rows = await (_db.select(
+          _db.manualPressureObservations,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'equipmentObservations':
@@ -7997,6 +8023,13 @@ class SyncDataSerializer {
             .into(_db.incidents)
             .insertOnConflictUpdate(Incident.fromJson(data));
         return;
+      case 'manualPressureObservations':
+        await _db
+            .into(_db.manualPressureObservations)
+            .insertOnConflictUpdate(
+              ManualPressureObservationRow.fromJson(data),
+            );
+        return;
       case 'equipmentObservations':
         await _db
             .into(_db.equipmentObservations)
@@ -9965,6 +9998,16 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'manualPressureObservations':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.manualPressureObservations,
+            records
+                .map((r) => ManualPressureObservationRow.fromJson(r))
+                .toList(),
+          ),
+        );
+        return;
       case 'equipmentObservations':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -10536,6 +10579,11 @@ class SyncDataSerializer {
         return plain(_db.emergencyChambers, _db.emergencyChambers.id);
       case 'incidents':
         return plain(_db.incidents, _db.incidents.id);
+      case 'manualPressureObservations':
+        return plain(
+          _db.manualPressureObservations,
+          _db.manualPressureObservations.id,
+        );
       case 'equipmentObservations':
         return plain(_db.equipmentObservations, _db.equipmentObservations.id);
       case 'equipmentFindings':
@@ -11127,6 +11175,8 @@ class SyncDataSerializer {
         return _db.emergencyChambers;
       case 'incidents':
         return _db.incidents;
+      case 'manualPressureObservations':
+        return _db.manualPressureObservations;
       case 'equipmentObservations':
         return _db.equipmentObservations;
       case 'equipmentFindings':
@@ -11972,6 +12022,11 @@ class SyncDataSerializer {
       case 'incidents':
         await (_db.delete(
           _db.incidents,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'manualPressureObservations':
+        await (_db.delete(
+          _db.manualPressureObservations,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'equipmentObservations':
@@ -14636,6 +14691,19 @@ class SyncDataSerializer {
       return rows.map((r) => r.toJson()).toList();
     }
     final rows = await _db.select(_db.equipmentFindings).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportManualPressureObservations(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final rows = await (_db.select(
+        _db.manualPressureObservations,
+      )..where((t) => t.hlc.isBiggerThanValue(hlcSince))).get();
+      return rows.map((r) => r.toJson()).toList();
+    }
+    final rows = await _db.select(_db.manualPressureObservations).get();
     return rows.map((r) => r.toJson()).toList();
   }
 

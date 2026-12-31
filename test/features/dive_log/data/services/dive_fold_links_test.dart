@@ -21,6 +21,7 @@ void main() {
   final base = DateTime.utc(2026, 3, 1, 10);
   const tables = [
     'dive_center_gear_notes',
+    'manual_pressure_observations',
     'equipment_observations',
     'incidents',
     'pre_dive_sessions',
@@ -82,6 +83,10 @@ void main() {
       'verdict, dive_id, noted_at, created_at, updated_at) '
       "VALUES ('$prefix-note', 'center', 'regulator', 'worked', '$diveId', "
       '0, 0, 0)',
+    );
+    await db.customStatement(
+      'INSERT INTO manual_pressure_observations (id,dive_id,pressure_bar,observed_at,created_at,updated_at) '
+      "VALUES ('$prefix-pressure','$diveId',180,0,0,0)",
     );
     await db.customStatement(
       'INSERT INTO equipment_observations (id, equipment_id, dive_id, '

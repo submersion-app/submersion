@@ -93,6 +93,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'equipment_components': ChangeLogClass.tracked,
   'equipment_location_moves': ChangeLogClass.tracked,
   'equipment_locations': ChangeLogClass.tracked,
+  'manual_pressure_observations': ChangeLogClass.tracked,
   'equipment_observations': ChangeLogClass.tracked,
   'equipment_ownership_events': ChangeLogClass.tracked,
   'equipment_set_cylinder_configs': ChangeLogClass.tracked,

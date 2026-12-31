@@ -4,6 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
+import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
+import 'package:submersion/features/dive_day/domain/manual_pressure_matcher.dart';
+import 'package:submersion/features/dive_day/data/manual_pressure_observation_repository.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -234,6 +240,146 @@ class DiveDayBetweenDivesControls {
 class ManualPressureDaySummary extends ConsumerWidget {
   const ManualPressureDaySummary({super.key});
 
+  Future<void> _review(
+    BuildContext context,
+    WidgetRef ref,
+    ManualPressureObservation reading,
+    List<ManualPressureObservation> readings,
+  ) async {
+    final diverId = ref.read(currentDiverIdProvider);
+    if (diverId == null || reading.diverId != diverId) return;
+    final units = ref.read(unitFormatterProvider);
+    final dives = ref.read(diveDayDivesProvider).value ?? const [];
+    final result =
+        await showModalBottomSheet<
+          ({String dive, String tank, String endpoint, String description})
+        >(
+          context: context,
+          useSafeArea: true,
+          isScrollControlled: true,
+          builder: (context) => ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text(units.formatPressure(reading.pressureBar)),
+                subtitle: Text(
+                  units.formatDateTime(reading.observedAt.toLocal()),
+                ),
+              ),
+              for (final (i, dive) in dives.indexed)
+                for (final (j, tank) in dive.tanks.indexed)
+                  if (tank.role != TankRole.surfaceSupply)
+                    for (final endpoint in ['start', 'end'])
+                      Builder(
+                        builder: (context) {
+                          final start = endpoint == 'start';
+                          final existing = start
+                              ? tank.startPressure
+                              : tank.endPressure;
+                          final exit = surfacedAt(dive);
+                          final before = i > 0
+                              ? surfacedAt(dives[i - 1])
+                              : null;
+                          final suggested =
+                              dive.tanks.length == 1 &&
+                              exit != null &&
+                              candidatesForBoundary(
+                                observations: readings,
+                                entry: fromWallClockUtc(
+                                  dive.effectiveEntryTime,
+                                ),
+                                exit: fromWallClockUtc(exit),
+                                endpoint: endpoint,
+                                previousExit: before == null
+                                    ? null
+                                    : fromWallClockUtc(before),
+                                nextEntry: i + 1 < dives.length
+                                    ? fromWallClockUtc(
+                                        dives[i + 1].effectiveEntryTime,
+                                      )
+                                    : null,
+                              ).contains(reading);
+                          final label = start
+                              ? context.l10n.diveLog_tank_label_startPressure
+                              : context.l10n.diveLog_tank_label_endPressure;
+                          final blocked =
+                              existing != null || tank.hasPressureSeries;
+                          final description =
+                              '${units.formatTime(dive.effectiveEntryTime)} · #${j + 1} ${tank.name ?? tank.role.name} · ${tank.gasMix.name}';
+                          return ListTile(
+                            title: Text(description),
+                            subtitle: Text(
+                              existing == null
+                                  ? label
+                                  : '$label · ${units.formatPressure(existing)}',
+                            ),
+                            enabled: !blocked,
+                            leading: Icon(
+                              blocked
+                                  ? Icons.lock
+                                  : suggested
+                                  ? Icons.recommend
+                                  : Icons.radio_button_unchecked,
+                            ),
+                            onTap: blocked
+                                ? null
+                                : () => Navigator.pop(context, (
+                                    description: '$description · $label',
+                                    dive: dive.id,
+                                    tank: tank.id,
+                                    endpoint: endpoint,
+                                  )),
+                          );
+                        },
+                      ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(context.l10n.common_action_cancel),
+              ),
+            ],
+          ),
+        );
+    if (result == null ||
+        !context.mounted ||
+        ref.read(currentDiverIdProvider) != diverId) {
+      return;
+    }
+    final accept = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(units.formatPressure(reading.pressureBar)),
+        content: Text(result.description),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.common_action_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.common_action_save),
+          ),
+        ],
+      ),
+    );
+    if (accept != true ||
+        !context.mounted ||
+        ref.read(currentDiverIdProvider) != diverId) {
+      return;
+    }
+    final saved = await ManualPressureObservationRepository().confirm(
+      reading: reading,
+      diverId: diverId,
+      diveId: result.dive,
+      tankId: result.tank,
+      endpoint: result.endpoint,
+    );
+    if (!saved && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.diveDay_saveFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final readings =
@@ -255,9 +401,24 @@ class ManualPressureDaySummary extends ConsumerWidget {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.speed),
+                leading: Icon(
+                  reading.assignmentConfirmed
+                      ? Icons.check_circle
+                      : Icons.speed,
+                ),
+                onTap:
+                    reading.assignmentConfirmed ||
+                        !(ref
+                                .watch(diveDayDivesProvider)
+                                .value
+                                ?.any((d) => d.tanks.isNotEmpty) ??
+                            false)
+                    ? null
+                    : () => _review(context, ref, reading, readings),
                 title: Text(formatter.formatPressure(reading.pressureBar)),
-                subtitle: Text(formatter.formatDateTime(reading.observedAt)),
+                subtitle: Text(
+                  formatter.formatDateTime(reading.observedAt.toLocal()),
+                ),
               ),
           ],
         ),
