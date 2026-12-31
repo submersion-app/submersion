@@ -277,7 +277,12 @@ class ManualPressureDaySummary extends ConsumerWidget {
         const [];
     final result =
         await showModalBottomSheet<
-          ({String dive, String tank, String endpoint, String description})
+          ({
+            String dive,
+            String tank,
+            String endpoint,
+            String confirmationLabel,
+          })
         >(
           context: context,
           useSafeArea: true,
@@ -357,7 +362,7 @@ class ManualPressureDaySummary extends ConsumerWidget {
                             onTap: blocked
                                 ? null
                                 : () => Navigator.pop(context, (
-                                    description: '$description · $label',
+                                    confirmationLabel: '$description · $label',
                                     dive: dive.id,
                                     tank: tank.id,
                                     endpoint: endpoint,
@@ -381,7 +386,7 @@ class ManualPressureDaySummary extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(units.formatPressure(reading.pressureBar)),
-        content: Text(result.description),
+        content: Text(result.confirmationLabel),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

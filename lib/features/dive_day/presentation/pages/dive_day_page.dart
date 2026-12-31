@@ -286,6 +286,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        persist: false,
         content: Text(
           boundary == 'start'
               ? context.l10n.diveLog_tank_label_startPressure

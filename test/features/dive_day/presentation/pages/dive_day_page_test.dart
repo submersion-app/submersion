@@ -191,6 +191,11 @@ void main() {
       expect(day.marks.calls, ['entered:a']);
       expect(day.recorder.log, isEmpty);
       expect(_button('Surfaced'), findsOneWidget);
+      expect(find.text('Start Pressure'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(_button('Surfaced'), findsOneWidget);
     });
 
     testWidgets('two quick taps mark once', (tester) async {

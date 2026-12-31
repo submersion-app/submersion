@@ -836,6 +836,37 @@ final Map<String, ConflictField> diveLogFields = {
 
 /// Columns whose meaning depends on the entity, keyed `entity.column`.
 final Map<String, ConflictField> diveLogOverrides = {
+  'manualPressureObservations.boundary': ConflictField(
+    (l) => '${l.pdf_pressureStart} / ${l.pdf_pressureEnd}',
+    FieldKind.enumValue,
+    enumLabel: (l, value) => switch (value) {
+      'start' => l.diveLog_tank_label_startPressure,
+      'end' => l.diveLog_tank_label_endPressure,
+      _ => null,
+    },
+  ),
+  'manualPressureObservations.cylinderLabel': ConflictField(
+    (l) => l.settings_conflict_field_tankName,
+    FieldKind.shortText,
+  ),
+  'manualPressureObservations.cylinderRole': ConflictField(
+    (l) => l.settings_conflict_field_tankRole,
+    FieldKind.enumValue,
+    enumLabel: tankRoleLabeler,
+  ),
+  'manualPressureObservations.context': ConflictField(
+    (l) => l.settings_conflict_field_eventType,
+    FieldKind.enumValue,
+    enumLabel: (l, value) => switch (value) {
+      'fill' => l.gasCalculators_blender_lineKindGas,
+      'swap' => l.diveLog_reassignSheet_swap,
+      _ => null,
+    },
+  ),
+  'manualPressureObservations.assignmentConfirmed': ConflictField(
+    (l) => l.settings_conflict_field_linked,
+    FieldKind.boolean,
+  ),
   'diveProfileEvents.severity': ConflictField(
     (l) => l.settings_conflict_field_diveProfileEvents_severity,
     FieldKind.enumValue,
