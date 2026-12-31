@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -32,8 +34,13 @@ class BuddySignaturesSection extends ConsumerWidget {
   final List<Signature>? signatures;
 
   /// Takes a signature just drawn: the open card's sitting holds it until
-  /// Save (issue #4527). Null asks no buddy to sign, as on a locked dive.
-  final void Function(BuddyWithRole bwr, List<List<Offset>> strokes, Size size)?
+  /// Save (issue #4527). The signature sheet waits for it. Null asks no
+  /// buddy to sign, as on a locked dive.
+  final FutureOr<void> Function(
+    BuddyWithRole bwr,
+    List<List<Offset>> strokes,
+    Size size,
+  )?
   onCaptured;
 
   /// The dive's `diverId`: whose row comes first. Null is the active diver.
@@ -49,7 +56,11 @@ class BuddySignaturesSection extends ConsumerWidget {
 
   /// Takes the diver's signature just drawn, as [onCaptured] takes a
   /// buddy's. Null offers no Sign.
-  final void Function(String signerName, List<List<Offset>> strokes, Size size)?
+  final FutureOr<void> Function(
+    String signerName,
+    List<List<Offset>> strokes,
+    Size size,
+  )?
   onSelfCaptured;
 
   /// Deletes the diver's signature, once they confirmed it. Null offers no
@@ -283,7 +294,7 @@ class BuddySignaturesSection extends ConsumerWidget {
     showBuddySignatureRequestSheet(
       context: context,
       buddyWithRole: bwr,
-      onSave: (strokes, canvasSize) async => captured(bwr, strokes, canvasSize),
+      onSave: (strokes, canvasSize) => captured(bwr, strokes, canvasSize),
     );
   }
 

@@ -966,7 +966,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       pw.Wrap(
         spacing: 8,
         runSpacing: 8,
-        children: signatures
+        children: PdfSharedComponents.printedSignatures(signatures)
             .map(
               (sig) => PdfSharedComponents.buildSignatureBlock(
                 sig,

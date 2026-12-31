@@ -417,7 +417,7 @@ class PdfCourseExportService {
                   child: pw.Wrap(
                     spacing: 8,
                     runSpacing: 4,
-                    children: signatures
+                    children: PdfSharedComponents.printedSignatures(signatures)
                         .map(
                           (sig) => PdfSharedComponents.buildSignatureBlock(
                             sig,

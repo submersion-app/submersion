@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/signatures/presentation/widgets/signature_pad.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_sheet_saving.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 
@@ -11,10 +12,7 @@ import 'package:submersion/features/dive_roles/presentation/dive_role_list_displ
 class BuddySignatureRequestSheet extends StatefulWidget {
   final BuddyWithRole buddyWithRole;
 
-  /// Receives the strokes together with the size of the canvas they were
-  /// drawn on. The strokes are in canvas-local coordinates, so rendering
-  /// them at any other size crops the signature.
-  final void Function(List<List<Offset>> strokes, Size canvasSize)? onSave;
+  final SignatureDrawn? onSave;
 
   const BuddySignatureRequestSheet({
     super.key,
@@ -84,7 +82,9 @@ class _BuddySignatureRequestSheetState
             ),
           ),
         ] else
-          SignHereStep(signerName: buddy.name, onSave: widget.onSave),
+          Flexible(
+            child: SignHereStep(signerName: buddy.name, onSave: widget.onSave),
+          ),
       ],
     );
   }
@@ -94,7 +94,7 @@ class _BuddySignatureRequestSheetState
 Future<void> showBuddySignatureRequestSheet({
   required BuildContext context,
   required BuddyWithRole buddyWithRole,
-  required void Function(List<List<Offset>> strokes, Size canvasSize) onSave,
+  required SignatureDrawn onSave,
 }) {
   return showSignatureSheet(
     context: context,

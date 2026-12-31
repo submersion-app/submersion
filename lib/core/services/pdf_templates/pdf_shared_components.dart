@@ -123,6 +123,17 @@ class PdfSharedComponents {
     );
   }
 
+  /// The signatures a dive prints, of all it holds, [newestFirst]: of the
+  /// diver's own only the newest, as the dive page shows it. One is the
+  /// rule, and a merge or a sync can leave more (issue #6303).
+  static List<Signature> printedSignatures(List<Signature> newestFirst) {
+    final self = newestFirst.where((s) => s.isSelfSignature).firstOrNull;
+    return [
+      for (final s in newestFirst)
+        if (!s.isSelfSignature || identical(s, self)) s,
+    ];
+  }
+
   /// Build a signature block for display in PDF.
   static pw.Widget buildSignatureBlock(
     Signature signature, {

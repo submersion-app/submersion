@@ -169,6 +169,19 @@ void main() {
       expect(text, isNot(contains('Signatures:')));
     });
 
+    test('hold only the newest of the diver\'s own', () async {
+      await store(self: true);
+      await SignatureStorageService().saveSelfSignature(
+        diveId: 'd1',
+        imageBytes: Uint8List.fromList(const [0]),
+        signerName: 'Older',
+        signedAt: DateTime(2020),
+      );
+      final text = await exportText([trainingDive(id: 'd1', number: 1)]);
+      expect(text, contains('Marco Diver'));
+      expect(text, isNot(contains('Older')));
+    });
+
     test('are headed Signatures with it', () async {
       await store(self: true);
       final text = await exportText([trainingDive(id: 'd1', number: 1)]);

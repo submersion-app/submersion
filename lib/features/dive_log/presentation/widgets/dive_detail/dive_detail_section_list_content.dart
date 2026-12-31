@@ -353,7 +353,9 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         }
         // Once neither half is open, Signatures' half would stay blank when
         // it went back to the Add strip, emptied in the sitting by its last
-        // signature or its last buddy, and when one of its reads failed.
+        // signature or its last buddy, and when one of its reads failed. Both
+        // are asked of the dive as edited, which is the one that half draws:
+        // a course added in the sitting brings its training signature.
         if (!open.contains(DiveDetailSectionId.buddies.name) &&
             !open.contains(DiveDetailSectionId.signatures.name) &&
             (!_onPage(
@@ -363,7 +365,7 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
                   stored,
                   edit,
                 ) ||
-                (dive.courseIds.isEmpty &&
+                (this.dive.courseIds.isEmpty &&
                     !DiveSignaturesSection.watchSignersShow(
                       ref,
                       this.dive,
@@ -373,7 +375,7 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         }
         return _PairCards(
           DiveBuddiesSection(dive: dive),
-          DiveSignaturesSection(dive: dive),
+          DiveSignaturesSection(dive: this.dive),
         );
 
       default:

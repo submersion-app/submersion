@@ -188,8 +188,13 @@ class DiveSignaturesSection extends ConsumerWidget {
 Widget _withoutPencil(bool without, Widget child) =>
     without ? RecordCardFrameScope(data: null, child: child) : child;
 
-/// Renders a buddy's or the diver's own drawn signature and holds it in
-/// [session] until Save.
+/// Renders a drawn signature and holds it in [session] until Save. The
+/// sheet it was drawn on waits for this, and shows when it fails; the
+/// sitting's own Save waits for it too.
+///
+/// The strokes are in the canvas's own coordinates, so the PNG is rendered
+/// at that exact [size]. A hardcoded size cropped every signature drawn on a
+/// canvas wider than it (issue #1358).
 Future<void> _hold(
   EditSession<Dive> session,
   List<List<Offset>> strokes,
@@ -198,28 +203,36 @@ Future<void> _hold(
   required String signerName,
   String? signerId,
   String? role,
-}) async {
-  final png = await SignatureStorageService.strokesToPng(
-    strokes: strokes,
-    width: size.width,
-    height: size.height,
-    strokeColor: const Color(0xFF000000),
-    strokeWidth: 3.0,
-  );
-  if (session.isDisposed || session.isFrozen) return;
-  addCapturedSignature(
-    session,
-    Signature(
-      id: _uuid.v4(),
-      diveId: session.stored.id,
-      imageData: png,
-      signerId: signerId,
-      signerName: signerName,
-      signedAt: DateTime.now(),
-      type: type,
-      role: role,
-    ),
-  );
+  Color? backgroundColor,
+}) {
+  Future<void> renderAndAdd() async {
+    final png = await SignatureStorageService.strokesToPng(
+      strokes: strokes,
+      width: size.width,
+      height: size.height,
+      strokeColor: const Color(0xFF000000),
+      strokeWidth: 3.0,
+      backgroundColor: backgroundColor,
+    );
+    if (session.isDisposed || session.isFrozen) return;
+    addCapturedSignature(
+      session,
+      Signature(
+        id: _uuid.v4(),
+        diveId: session.stored.id,
+        imageData: png,
+        signerId: signerId,
+        signerName: signerName,
+        signedAt: DateTime.now(),
+        type: type,
+        role: role,
+      ),
+    );
+  }
+
+  final work = renderAndAdd();
+  session.track(work);
+  return work;
 }
 
 /// The course instructor's signature on a training dive.
@@ -381,32 +394,15 @@ class _TrainingSignatureCard extends ConsumerWidget {
     showSignatureCaptureSheet(
       context: context,
       initialSignerName: instructorName,
-      onSave: (strokes, signerName, canvasSize) async {
-        // The strokes are in the capture canvas's own coordinates, so the
-        // PNG is rendered at that exact size. A hardcoded size cropped
-        // every signature drawn on a canvas wider than it (issue #1358).
-        final png = await SignatureStorageService.strokesToPng(
-          strokes: strokes,
-          width: canvasSize.width,
-          height: canvasSize.height,
-          strokeColor: const Color(0xFF000000),
-          strokeWidth: 3.0,
-          backgroundColor: Colors.white,
-        );
-        if (session.isDisposed || session.isFrozen) return;
-        addCapturedSignature(
-          session,
-          Signature(
-            id: _uuid.v4(),
-            diveId: session.stored.id,
-            imageData: png,
-            signerId: instructorId,
-            signerName: signerName,
-            signedAt: DateTime.now(),
-            type: SignatureType.instructor,
-          ),
-        );
-      },
+      onSave: (strokes, signerName, canvasSize) => _hold(
+        session,
+        strokes,
+        canvasSize,
+        type: SignatureType.instructor,
+        signerName: signerName,
+        signerId: instructorId,
+        backgroundColor: Colors.white,
+      ),
     );
   }
 }

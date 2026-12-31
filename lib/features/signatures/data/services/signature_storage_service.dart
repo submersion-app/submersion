@@ -11,6 +11,7 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 
@@ -53,6 +54,18 @@ class SignatureStorageService {
   /// gallery or local-file resolvers, so they carry the matching source type
   /// rather than the column's `platformGallery` default.
   static const String _signatureSourceType = 'signature';
+
+  /// How long writes must be quiet before [watchSignatureChanges] tells of
+  /// them: a sync applies its changes in many small transactions.
+  static const _changeDebounce = Duration(milliseconds: 300);
+
+  /// Emits when a table the reads here use changes, so that a signature a
+  /// sync brings or takes away reaches an open dive (issue #6303).
+  Stream<void> watchSignatureChanges() => _db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([_db.media, _db.mediaOwnerLinks]),
+      )
+      .debounce(_changeDebounce);
 
   /// Save a signature image and create media record
   ///

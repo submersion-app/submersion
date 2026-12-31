@@ -1,4 +1,5 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 
@@ -13,6 +14,7 @@ final signatureForDiveProvider = FutureProvider.family<Signature?, String>((
   diveId,
 ) async {
   final service = ref.watch(signatureStorageServiceProvider);
+  ref.invalidateSelfWhen(service.watchSignatureChanges());
   return service.getSignatureForDive(diveId);
 });
 
@@ -20,6 +22,7 @@ final signatureForDiveProvider = FutureProvider.family<Signature?, String>((
 final buddySignaturesForDiveProvider =
     FutureProvider.family<List<Signature>, String>((ref, diveId) async {
       final service = ref.watch(signatureStorageServiceProvider);
+      ref.invalidateSelfWhen(service.watchSignatureChanges());
       return service.getBuddySignaturesForDive(diveId);
     });
 
@@ -27,5 +30,6 @@ final buddySignaturesForDiveProvider =
 final selfSignaturesForDiveProvider =
     FutureProvider.family<List<Signature>, String>((ref, diveId) async {
       final service = ref.watch(signatureStorageServiceProvider);
+      ref.invalidateSelfWhen(service.watchSignatureChanges());
       return service.getSelfSignaturesForDive(diveId);
     });

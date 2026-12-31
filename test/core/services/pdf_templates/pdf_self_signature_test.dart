@@ -24,12 +24,12 @@ void main() {
     'hKmMIQAAAABJRU5ErkJggg==',
   );
 
-  Signature by(String name, SignatureType type) => Signature(
-    id: name,
+  Signature by(String name, SignatureType type, {int day = 1}) => Signature(
+    id: '$name$day',
     diveId: 'd1',
     imageData: png,
     signerName: name,
-    signedAt: DateTime(2026),
+    signedAt: DateTime(2026, 1, day),
     type: type,
   );
   final self = by('Marco', SignatureType.self);
@@ -37,9 +37,12 @@ void main() {
 
   Future<List<int>> render(
     PdfTemplateBuilder template,
-    List<Signature> signatures,
-  ) => template.buildPdf(
-    dives: [Dive(id: 'd1', diveNumber: 1, dateTime: DateTime(2026))],
+    List<Signature> signatures, {
+    String? buddy,
+  }) => template.buildPdf(
+    dives: [
+      Dive(id: 'd1', diveNumber: 1, dateTime: DateTime(2026), buddy: buddy),
+    ],
     pageSize: PdfPageSize.a4,
     dates: PdfDateFormatter(
       dateFormat: DateFormatPreference.yyyymmdd,
@@ -58,6 +61,20 @@ void main() {
       expect(text, contains('Ines Instructor'));
       expect(text, contains('SIGNATURES'));
       expect(text, isNot(contains('VERIFIED BY')));
+    });
+
+    // Signed on two devices before they synced, a dive has two.
+    test('only the newest of the diver\'s own prints', () async {
+      final text = pdfVisibleText(
+        await render(PdfTemplateDetailed(), [
+          by('Newest', SignatureType.self, day: 2),
+          instructor,
+          self,
+        ]),
+      );
+      expect(text, contains('Newest Diver'));
+      expect(text, contains('Ines Instructor'));
+      expect(text, isNot(contains('Marco')));
     });
 
     test('without one the section is still Verified By', () async {
@@ -95,4 +112,40 @@ void main() {
       });
     });
   }
+
+  // The Diver field narrows the other two, whose names ran on over the
+  // label beside them.
+  group('PADI buddy names beside the diver\'s signature', () {
+    /// The heights the words of [names] print at.
+    Set<double> heights(List<int> bytes, String names) {
+      final words = names.split(' ').toSet();
+      return {
+        for (final line in pdfTextBaselines(bytes))
+          if (words.contains(line.text)) line.y,
+      };
+    }
+
+    const three = 'Marco Fernandez, Ana Gonzalez, Bob Smithson';
+
+    test('take a second line where one is too narrow', () async {
+      final unsigned = await render(PdfTemplatePadi(), const [], buddy: three);
+      expect(heights(unsigned, three), hasLength(1));
+
+      final signed = await render(PdfTemplatePadi(), [self], buddy: three);
+      expect(heights(signed, three), hasLength(2));
+    });
+
+    test('are all there however many they are', () async {
+      final many = [
+        for (var i = 1; i <= 12; i++) 'Buddy$i Vandenberghe$i',
+      ].join(', ');
+      final text = pdfVisibleText(
+        await render(PdfTemplatePadi(), [self], buddy: many),
+      );
+      for (var i = 1; i <= 12; i++) {
+        expect(text, contains('Buddy$i'));
+        expect(text, contains('Vandenberghe$i'));
+      }
+    });
+  });
 }

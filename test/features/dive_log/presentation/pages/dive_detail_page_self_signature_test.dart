@@ -3,9 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/responsive_section_pair.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../../signatures/presentation/widgets/signature_png_fixture.dart';
@@ -18,6 +22,7 @@ void main() {
   const shown = {DiveDetailSectionId.buddies, DiveDetailSectionId.signatures};
   final signaturesId = DiveDetailSectionId.signatures.name;
   final chip = find.byKey(ValueKey('addStrip_$signaturesId'));
+  Finder canvas() => find.bySemanticsLabel('Draw signature');
 
   setUp(() async {
     await setUpTestDatabase();
@@ -34,15 +39,20 @@ void main() {
     }
   }
 
-  /// From the open card: taps Sign, draws, and taps the pad's Done.
-  Future<void> sign(WidgetTester tester) async {
+  EditSession<Dive> session(WidgetTester tester) => tester
+      .widget<RecordEditScope<Dive>>(find.byType(RecordEditScope<Dive>).first)
+      .notifier!
+      .session!;
+
+  /// From the open card: taps Sign, draws, and taps the pad's Done, with no
+  /// time for the drawing to become an image yet.
+  Future<void> drawAndTapDone(WidgetTester tester) async {
     final button = find.text('Sign');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await settleLong(tester);
-    final canvas = find.bySemanticsLabel('Draw signature');
     final gesture = await tester.startGesture(
-      tester.getCenter(canvas) - const Offset(60, 20),
+      tester.getCenter(canvas()) - const Offset(60, 20),
     );
     for (var i = 0; i < 3; i++) {
       await gesture.moveBy(const Offset(40, 10));
@@ -50,8 +60,13 @@ void main() {
     await gesture.up();
     await tester.pump();
     await tester.tap(find.text('Done').last);
+  }
+
+  /// [drawAndTapDone], and waits for the signature to show.
+  Future<void> sign(WidgetTester tester) async {
+    await drawAndTapDone(tester);
     await settleLong(tester);
-    expect(canvas, findsNothing);
+    expect(canvas(), findsNothing);
   }
 
   Future<List<Signature>> stored(WidgetTester tester, String id) async =>
@@ -84,6 +99,107 @@ void main() {
       expect(find.byTooltip('Delete signature'), findsNothing);
     });
   }
+
+  // The drawing becomes an image off the main thread. With the sheet closed
+  // meanwhile, a quick Save ended a sitting that held no change yet, and the
+  // finished signature had nowhere to go.
+  testWidgets('the pad stays until the sitting holds the signature', (
+    tester,
+  ) async {
+    await tester.runAsync(() => DiveRepository().createDive(dive));
+    await pumpPage(
+      tester,
+      stored: dive,
+      visible: shown,
+      size: const Size(600, 2400),
+    );
+    await settleLong(tester);
+    await unlock(tester);
+    await settleLong(tester);
+    await tapStripChip(tester, signaturesId);
+    await settleLong(tester);
+    final sitting = session(tester);
+    expect(sitting.isDirty, isFalse);
+
+    await drawAndTapDone(tester);
+    for (var frame = 0; frame < 20; frame++) {
+      final pad = canvas().evaluate().firstOrNull;
+      final padOpen = pad != null && ModalRoute.of(pad)!.isCurrent;
+      expect(padOpen || sitting.isDirty, isTrue, reason: 'frame $frame');
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    await settleLong(tester);
+    await tester.tap(find.text('Save').last);
+    await settleLong(tester);
+    expect(await stored(tester, dive.id), hasLength(1));
+  });
+
+  // Another device's signature arrives with a sync, which writes to the
+  // database and tells no page.
+  testWidgets('a signature written behind the page shows on it', (
+    tester,
+  ) async {
+    await tester.runAsync(() => DiveRepository().createDive(dive));
+    await pumpPage(
+      tester,
+      stored: dive,
+      visible: shown,
+      size: const Size(600, 2400),
+    );
+    await settleLong(tester);
+    expect(find.text('Signatures'), findsNothing);
+
+    await tester.runAsync(
+      () => SignatureStorageService().saveSelfSignature(
+        diveId: dive.id,
+        imageBytes: transparentSignaturePng,
+        signerName: 'Marco',
+      ),
+    );
+    await settleLong(tester);
+    expect(find.text('1/1'), findsOneWidget);
+  });
+
+  // The pair asked the dive as edited whether it stays, and drew the one
+  // stored: half the row was blank until Save.
+  testWidgets('a course added in the sitting brings its card beside Buddies '
+      'once the signature is gone', (tester) async {
+    await tester.runAsync(() async {
+      await DiveRepository().createDive(dive);
+      await SignatureStorageService().saveSelfSignature(
+        diveId: dive.id,
+        imageBytes: transparentSignaturePng,
+        signerName: 'Marco',
+      );
+    });
+    await pumpPage(
+      tester,
+      stored: dive,
+      visible: shown,
+      size: const Size(1000, 2400),
+    );
+    await settleLong(tester);
+    await unlock(tester);
+    await settleLong(tester);
+    session(tester).set(diveCourseIdsField, const ['c1']);
+    await settleLong(tester);
+    expect(find.text('Training Signature'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit Signatures'));
+    await settleLong(tester);
+    await tester.tap(find.byTooltip('Delete signature'));
+    await settleLong(tester);
+    await tester.tap(find.text('Delete').last);
+    await settleLong(tester);
+    await tester.tap(find.text('Done'));
+    await settleLong(tester);
+
+    expect(find.byType(ResponsiveSectionPair), findsOneWidget);
+    expect(find.text('Training Signature'), findsOneWidget);
+    // The diver can still sign the training dive.
+    expect(find.text('You'), findsOneWidget);
+  });
 
   group('deleting the only signature of a solo dive', () {
     Future<void> openAndDelete(WidgetTester tester) async {

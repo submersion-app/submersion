@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_sheet_saving.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Opens [builder]'s signature sheet.
@@ -66,16 +67,17 @@ class SignatureSheetShell extends StatelessWidget {
 }
 
 /// The step of a signature sheet where [signerName] draws: Done hands the
-/// strokes to [onSave] and closes the sheet, Cancel only closes it.
+/// drawing to [onSave] and closes the sheet once it is held, Cancel only
+/// closes it.
+///
+/// Give it a [Flexible] in [SignatureSheetShell]'s column: the pad gives up
+/// height on a phone held sideways, so that the buttons stay on the screen.
 class SignHereStep extends StatelessWidget {
   const SignHereStep({super.key, required this.signerName, this.onSave});
 
   final String signerName;
 
-  /// Receives the strokes together with the size of the canvas they were
-  /// drawn on. The strokes are in canvas-local coordinates, so rendering
-  /// them at any other size crops the signature.
-  final void Function(List<List<Offset>> strokes, Size canvasSize)? onSave;
+  final SignatureDrawn? onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -88,18 +90,14 @@ class SignHereStep extends StatelessWidget {
           child: Text(
             context.l10n.signatures_signHere(signerName),
             style: Theme.of(context).textTheme.titleLarge,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
 
         const Divider(height: 1),
 
-        _SignaturePad(
-          onSave: (strokes, canvasSize) {
-            onSave?.call(strokes, canvasSize);
-            Navigator.of(context).pop();
-          },
-          onCancel: () => Navigator.of(context).pop(),
-        ),
+        Flexible(child: _SignaturePad(onSave: onSave)),
 
         const SizedBox(height: Spacing.s16),
       ],
@@ -110,16 +108,17 @@ class SignHereStep extends StatelessWidget {
 /// The drawing pad with its Clear, Cancel and Done, for a signer already
 /// named (no name field needed).
 class _SignaturePad extends StatefulWidget {
-  final void Function(List<List<Offset>> strokes, Size canvasSize)? onSave;
-  final VoidCallback? onCancel;
+  final SignatureDrawn? onSave;
 
-  const _SignaturePad({this.onSave, this.onCancel});
+  const _SignaturePad({this.onSave});
 
   @override
   State<_SignaturePad> createState() => _SignaturePadState();
 }
 
-class _SignaturePadState extends State<_SignaturePad> {
+class _SignaturePadState extends State<_SignaturePad>
+    with SignatureSheetSaving {
+  /// Its height where the screen has the room.
   static const double _canvasHeight = 200;
 
   final List<List<Offset>> _strokes = [];
@@ -153,61 +152,75 @@ class _SignaturePadState extends State<_SignaturePad> {
       return;
     }
 
-    widget.onSave?.call(_strokes, _canvasSize);
+    saveThenClose(() => widget.onSave?.call(_strokes, _canvasSize));
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Signature canvas
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-          child: _buildCanvas(context, colorScheme),
-        ),
-
-        const SizedBox(height: Spacing.s8),
-
-        // Helper text
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-          child: Text(
-            context.l10n.signatures_drawSignatureHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+    return holdOpenWhileSaving(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Signature canvas
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+              child: _buildCanvas(context, colorScheme),
             ),
           ),
-        ),
 
-        const SizedBox(height: Spacing.s16),
+          const SizedBox(height: Spacing.s8),
 
-        // Action buttons
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-          child: Row(
-            children: [
-              OutlinedButton.icon(
-                onPressed: !_hasDrawing ? null : _clear,
-                icon: const Icon(Icons.clear),
-                label: Text(context.l10n.signatures_action_clear),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: widget.onCancel,
-                child: Text(context.l10n.common_action_cancel),
-              ),
-              const SizedBox(width: Spacing.s8),
-              FilledButton.icon(
-                onPressed: !_hasDrawing ? null : _handleSave,
-                icon: const Icon(Icons.check),
-                label: Text(context.l10n.signatures_action_done),
-              ),
-            ],
+          // Helper text
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+            child: saveHint(context, context.l10n.signatures_drawSignatureHint),
           ),
+
+          const SizedBox(height: Spacing.s16),
+
+          // Action buttons
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+            child: _buildActions(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Clear at the start and the others at the end; where one line is too
+  /// narrow for the language's words, on two lines at the end.
+  Widget _buildActions(BuildContext context) {
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      overflowAlignment: OverflowBarAlignment.end,
+      spacing: Spacing.s8,
+      overflowSpacing: Spacing.s8,
+      children: [
+        OutlinedButton.icon(
+          onPressed: isSaving || !_hasDrawing ? null : _clear,
+          icon: const Icon(Icons.clear),
+          label: Text(context.l10n.signatures_action_clear),
+        ),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
+          children: [
+            TextButton(
+              onPressed: isSaving ? null : () => Navigator.of(context).pop(),
+              child: Text(context.l10n.common_action_cancel),
+            ),
+            FilledButton.icon(
+              onPressed: isSaving || !_hasDrawing ? null : _handleSave,
+              icon: const Icon(Icons.check),
+              label: Text(context.l10n.signatures_action_done),
+            ),
+          ],
         ),
       ],
     );
@@ -231,7 +244,10 @@ class _SignaturePadState extends State<_SignaturePad> {
             // outer box would report a canvas 2px larger than the space the
             // strokes actually live in.
             _canvasSize = constraints.biggest;
-            return _buildGestureSurface(context);
+            return AbsorbPointer(
+              absorbing: isSaving,
+              child: _buildGestureSurface(context),
+            );
           },
         ),
       ),
