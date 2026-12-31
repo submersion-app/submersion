@@ -13,7 +13,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_search_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/active_filter_chips.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_summary_widget.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/show_refine_panel.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/explore/presentation/providers/explore_name_index_provider.dart';
@@ -288,6 +291,21 @@ void main() {
     expect(find.text('102'), findsOneWidget);
   });
 
+  testWidgets('own filtered summary counts only the active profile', (
+    tester,
+  ) async {
+    final c = await pumpPage(
+      tester,
+      owner: 'me',
+      page: const DiveSummaryWidget(),
+    );
+    c.read(diveFilterProvider.notifier).state = const DiveFilterState(
+      minDepth: 30,
+    );
+    await settle(tester);
+    expect(find.textContaining('Filtered: summarizing 0 of 1'), findsOneWidget);
+  });
+
   testWidgets('the filtered summary counts out of the listed diver\'s dives', (
     tester,
   ) async {
@@ -331,11 +349,39 @@ void main() {
     expect(repository.owners, ['other']);
   });
 
+  testWidgets('computer and buddy chips use the displayed logbook', (
+    tester,
+  ) async {
+    final c = await pumpPage(
+      tester,
+      owner: 'other',
+      page: Scaffold(
+        body: Consumer(
+          builder: (context, ref, _) => Wrap(
+            children: activeDiveFilterChips(context, ref, diveFilterProvider),
+          ),
+        ),
+      ),
+    );
+    c.read(diveFilterProvider.notifier).state = const DiveFilterState(
+      computerId: 'computer-other',
+      buddyId: 'buddy-other',
+    );
+    await settle(tester);
+    expect(find.textContaining('Their buddy'), findsOneWidget);
+    expect(find.textContaining('Their computer'), findsOneWidget);
+    expect(find.textContaining('Own computer'), findsNothing);
+  });
+
   testWidgets('Refine offers the listed diver\'s records', (tester) async {
     final c = await pumpPage(
       tester,
       owner: 'other',
       size: const Size(420, 900),
+      extra: [
+        diveTypeOrderProvider.overrideWithValue(['type-me', 'type-other']),
+        diveRoleOrderProvider.overrideWithValue(['role-me', 'role-other']),
+      ],
       page: Scaffold(
         body: Builder(
           builder: (context) => TextButton(

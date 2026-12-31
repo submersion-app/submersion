@@ -45,6 +45,8 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
+import 'package:submersion/features/equipment/query/equipment_query_entity.dart'
+    show serviceStatusTable;
 import 'package:submersion/features/query/presentation/providers/query_cache_awaits.dart';
 
 // Re-export DiveFilterState so existing imports continue to work
@@ -54,6 +56,20 @@ export 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 export 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 // Whose dives the list shows, in a dependency-only module for the same reason.
 export 'package:submersion/features/dive_log/presentation/providers/dive_list_owner_providers.dart';
+
+// A different diver's service verdicts are computed in a CTE, so writes
+// to their ledger can change the result without touching the active cache.
+const _serviceOverlayInputs = {
+  'service_schedules',
+  'service_records',
+  'service_kinds',
+  'diver_settings',
+  'equipment',
+  'equipment_shares',
+  'equipment_attributes',
+  'dive_equipment',
+  'dives',
+};
 
 /// Keep the ordinary logbook's live cache writers. A pushed course can
 /// belong to a different diver, whose service verdicts are query-local.
@@ -65,8 +81,11 @@ Future<DiveRepository> prepareDiveListQuery(
   bool hold = true,
 }) async {
   if (diverId != null &&
-      diverId != ref.read(currentDiverIdProvider) &&
-      tables.any(queryCacheTables.contains)) {
+      tables.any(queryCacheTables.contains) &&
+      diverId != ref.read(currentDiverIdProvider)) {
+    if (hold && tables.contains(serviceStatusTable)) {
+      ref.invalidateSelfWhen(repository.watchTables(_serviceOverlayInputs));
+    }
     final overlay = await prepareQueryCachesFor(ref, diverId, tables);
     return overlay == null ? repository : repository.withQueryOverlay(overlay);
   }
@@ -906,6 +925,7 @@ class PaginatedDiveListNotifier
       if (previous != next) {
         _currentDiverId = next;
         _diverSwitches++;
+        _followFilterTicks(_ref.read(diveFilterProvider));
         _enqueueScopeLoad();
       }
     });
@@ -968,10 +988,15 @@ class PaginatedDiveListNotifier
   /// only the plain list tick is watched, so an unfiltered list never
   /// reloads for those writes.
   void _followFilterTicks(DiveFilterState filter) {
+    final tables = diveFilterTablesTouched(filter);
     _listTick.follow(
-      diveFilterTablesTouched(
-        filter,
-      ).difference(DiveRepository.diveListTickTables),
+      {
+        ...tables,
+        if (tables.contains(serviceStatusTable) &&
+            _currentDiverId != null &&
+            _currentDiverId != _ref.read(currentDiverIdProvider))
+          ..._serviceOverlayInputs,
+      }.difference(DiveRepository.diveListTickTables),
     );
   }
 

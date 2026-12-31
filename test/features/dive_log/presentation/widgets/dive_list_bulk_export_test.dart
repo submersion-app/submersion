@@ -573,6 +573,33 @@ void main() {
       expect(exportService.pdfDiverPhoto, portrait);
     });
 
+    Future<void> shareWithCards(WidgetTester tester) async {
+      await tester.tap(find.text('PDF Logbook'));
+      await tester.pumpAndSettle();
+      final cards = find.text('Include Certification Cards');
+      await tester.ensureVisible(cards);
+      await tester.pumpAndSettle();
+      await tester.tap(cards);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Export PDF'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('own logbook shares its own empty certification list', (
+      tester,
+    ) async {
+      await pumpAndOpenExportSheet(
+        tester,
+        diver: diver,
+        photoLoader: (_) async => portrait,
+      );
+      await shareWithCards(tester);
+      expect(exportService.pdfDiver?.id, 'me');
+      expect(exportService.pdfCertifications, isEmpty);
+    });
+
     testWidgets('a list of another diver\'s dives exports as theirs', (
       tester,
     ) async {
@@ -597,17 +624,7 @@ void main() {
         photoLoader: (path) async =>
             path == '/portraits/grace.jpg' ? portrait : null,
       );
-      await tester.tap(find.text('PDF Logbook'));
-      await tester.pumpAndSettle();
-      final cards = find.text('Include Certification Cards');
-      await tester.ensureVisible(cards);
-      await tester.pumpAndSettle();
-      await tester.tap(cards);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Export PDF'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Share'));
-      await tester.pumpAndSettle();
+      await shareWithCards(tester);
 
       expect(exportService.pdfDiver?.id, 'other');
       expect(exportService.pdfDiverPhoto, portrait);

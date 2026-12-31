@@ -57,6 +57,7 @@ void main() {
     RecentTypedRecorder? typedRecorder,
     List<RecentQuery> recents = const [],
     NameIndex? names,
+    Future<NameIndex>? pendingNames,
     UnitPrefs? prefs,
     bool? askEnabled,
     DiveAskNotifier Function(Ref ref)? ask,
@@ -70,7 +71,7 @@ void main() {
           diveFilterProvider.overrideWith((ref) => filter),
           diveSearchBarOpenProvider.overrideWith((ref) => open),
           queryNameIndexProvider.overrideWith(
-            (ref) async => names ?? NameIndex.empty,
+            (ref) => pendingNames ?? Future.value(names ?? NameIndex.empty),
           ),
           diveJumpResultsProvider.overrideWith(
             (ref, q) => jumpFor != null ? jumpFor(q) : Future.value(jump),
@@ -640,6 +641,35 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(filterOf(), DiveFilterState(query: node));
     expect(find.textContaining('Old Reef'), findsWidgets);
+  });
+
+  testWidgets('a recent can be applied before the name index loads', (
+    tester,
+  ) async {
+    final pending = Completer<NameIndex>();
+    final node = TextNode(['wreck']);
+    await pumpHeader(
+      tester,
+      pendingNames: pending.future,
+      recents: [
+        RecentQuery(
+          sentence: 'wreck',
+          locale: 'en',
+          parsed: null,
+          kind: RecentQueryKind.typed,
+          node: node,
+          lastUsedAt: DateTime(2026),
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(kDiveSearchFieldKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'wreck'));
+    await tester.pumpAndSettle();
+    expect(filterOf().query, node);
+    pending.complete(NameIndex.empty);
+    await tester.pumpAndSettle();
+    expect(filterOf().query, node);
   });
 
   // Plan ruling 3: a typed recent applies as typing would.
