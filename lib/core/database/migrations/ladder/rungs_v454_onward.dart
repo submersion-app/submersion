@@ -234,5 +234,12 @@ extension RungsFromV454 on AppDatabase {
     // null. Numbered 780: main holds 700, and open PRs claim up to 760.
     if (from < 780) await _assertEquipmentSaleColumns();
     if (from < 780) await reportProgress();
+
+    // v790 (issue #6320): diver_settings.show_modeled_buoyancy, whether a
+    // dive's page shows the modeled buoyancy below its weights. Defaulted
+    // on, no backfill, re-asserted in beforeOpen. The floor does not move.
+    // Numbered 790: main holds 700, and open PRs claim 701 to 780.
+    if (from < 790) await _assertShowModeledBuoyancyColumn();
+    if (from < 790) await reportProgress();
   }
 }
