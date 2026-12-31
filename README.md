@@ -1,6 +1,7 @@
 <img src="assets/brand/readme-banner.png" alt="Submersion: Dive safe. Log everything." width="100%">
 
 [![Website](https://img.shields.io/badge/Website-submersion.app-0a7ea4?logo=safari&logoColor=white)](https://submersion.app)
+[![Discord](https://img.shields.io/badge/Discord-Dive%20in%20%F0%9F%A4%BF-5865F2?logo=discord&logoColor=white)](https://discord.gg/x3UjPXP7Bw)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/submersion-app/submersion/ci.yaml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/submersion-app/submersion/actions/workflows/ci.yaml)
 
@@ -701,6 +702,8 @@ See the [roadmap](docs/contributing/roadmap.md) for what is built, what is in pr
 ## Contributing
 
 Contributions are welcome! Submersion is built by divers, for divers.
+
+Looking for a buddy? Come say hi on [Discord](https://discord.gg/x3UjPXP7Bw) 🤿 Bugs, feature requests and decisions stay on GitHub.
 
 1. Fork the repository
 2. Clone and initialize submodules: `git clone --recurse-submodules <your-fork-url>`

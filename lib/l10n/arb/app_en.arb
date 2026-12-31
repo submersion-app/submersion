@@ -2172,6 +2172,9 @@
   "buddies_action_sort": "Sort",
   "buddies_action_sortTitle": "Sort Buddies",
   "buddies_action_viewAll": "View All ({count})",
+  "buddies_taggedPhotos_title": "Photos of {name}",
+  "@buddies_taggedPhotos_title": {"placeholders": {"name": {"type": "String"}}},
+  "buddies_taggedPhotos_unavailable": "This photo is not available on this device. Try another one.",
   "buddies_detail_error": "Error: {error}",
   "buddies_detail_noDivesTogether": "No dives together yet",
   "buddies_detail_notFound": "Buddy not found",
@@ -16577,6 +16580,11 @@
   "plannerCanvas_share_menu": "Export plan file",
   "plannerCanvas_share_saved": "Plan file saved",
   "plannerCanvas_slate_menu": "Export slate (PDF)",
+  "plannerCanvas_slate_formatTitle": "Choose slate format",
+  "plannerCanvas_slate_formatPrintable": "Printable",
+  "plannerCanvas_slate_formatPrintableSubtitle": "High-contrast compact layout for printing",
+  "plannerCanvas_slate_formatGraphic": "Graphic",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Visual layout styled like the planner",
   "plannerCanvas_slate_minGas": "Min gas",
   "plannerCanvas_slate_problemSolving": "Problem solving",
   "plannerCanvas_slate_saved": "Slate saved",
@@ -29323,6 +29331,52 @@
   "@equipment_seller_clear": {
     "description": "Tooltip of the button that removes the linked seller from a gear item"
   },
+  "attrLabel_buyer": "Buyer",
+  "@attrLabel_buyer": {
+    "description": "Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)"
+  },
+  "equipment_detail_groupSale": "Sale",
+  "@equipment_detail_groupSale": {
+    "description": "Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)"
+  },
+  "equipment_edit_salePriceLabel": "Sale Price",
+  "@equipment_edit_salePriceLabel": {
+    "description": "Label of the price a gear item was sold for (issue #6254)"
+  },
+  "equipment_buyer_clear": "Clear buyer",
+  "@equipment_buyer_clear": {
+    "description": "Tooltip on the chip naming a linked buyer; pressing it removes the buyer"
+  },
+  "equipment_soldTo_title": "Sold to {name}",
+  "@equipment_soldTo_title": {
+    "description": "Heading on a buddy page above the gear sold to that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_soldHere_title": "Sold here",
+  "@equipment_soldHere_title": {
+    "description": "Heading on a dive center page above the gear the diver sold to that center"
+  },
+  "equipment_rowLabel_sold": "Sold {date}",
+  "@equipment_rowLabel_sold": {
+    "description": "When a gear item was sold, on its row in a buddy's or dive center's Sold to list",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_conflict_ref_soldTo": "Sold to",
+  "@settings_conflict_ref_soldTo": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was sold to"
+  },
+  "settings_conflict_field_saleCurrency": "Sale currency",
+  "@settings_conflict_field_saleCurrency": {
+    "description": "Conflict dialog label for the currency of a gear item's sale price"
+  },
   "equipment_boughtFrom_title": "Bought from {name}",
   "@equipment_boughtFrom_title": {
     "description": "Heading on a buddy page above the gear bought from that buddy",
@@ -39117,6 +39171,7 @@
   "profilePhoto_source_files": "Choose from Files",
   "profilePhoto_source_file": "Choose File",
   "profilePhoto_source_contacts": "Choose from Contacts",
+  "profilePhoto_source_tagged": "Choose from Tagged Photos",
   "profilePhoto_action_remove": "Remove Photo",
   "profilePhoto_crop_title": "Adjust Photo",
   "profilePhoto_crop_hint": "Drag to reposition, pinch to zoom",
@@ -44289,6 +44344,10 @@
   "@settings_immich_scan_summary": {"description": "Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked", "placeholders": {"attached": {"type": "int"}, "suggested": {"type": "int"}, "skipped": {"type": "int"}}},
   "settings_immich_scan_failed": "The last scan failed",
   "@settings_immich_scan_failed": {"description": "Snackbar after an Immich scan that failed for a reason other than a server error"},
+  "settings_immich_scan_incomplete": "Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read",
+  "@settings_immich_scan_incomplete": {"description": "Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them", "placeholders": {"count": {"type": "int"}}},
+  "settings_immich_scan_incompleteList": "Scan incomplete: shared albums not read",
+  "@settings_immich_scan_incompleteList": {"description": "As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known"},
   "media_immich_scanTooltip": "Scan Immich for photos",
   "@media_immich_scanTooltip": {"description": "Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name"},
   "media_scanMenu_tooltip": "Scan for photos",

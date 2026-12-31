@@ -5,28 +5,38 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/widgets/contact_suggestions.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The purchase record's Seller (issue #5140): a text field that suggests
 /// the diver's buddies and dive centres as they type. Picking one links it
 /// and shows it as a chip; anything typed and not picked stays a typed
-/// name, so a stranger or a shop needs no contact.
+/// name, so a stranger or a shop needs no contact. With [role] buyer, who
+/// bought a Sold item instead (issue #6254).
 class EquipmentSellerField extends ConsumerStatefulWidget {
   final GearSeller value;
   final ValueChanged<GearSeller> onChanged;
+  final GearContactRole role;
 
   const EquipmentSellerField({
     super.key,
     required this.value,
     required this.onChanged,
+    this.role = GearContactRole.seller,
   });
 
   @override
   ConsumerState<EquipmentSellerField> createState() =>
       _EquipmentSellerFieldState();
 }
+
+String _label(AppLocalizations l10n, GearContactRole role) => switch (role) {
+  GearContactRole.seller => l10n.attrLabel_retailer,
+  GearContactRole.buyer => l10n.attrLabel_buyer,
+};
 
 bool _isLinked(GearSeller v) => v.buddyId != null || v.centerId != null;
 
@@ -100,12 +110,12 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
         onSelected: _pick,
         fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
             TextField(
-              key: const ValueKey('gear-edit-seller'),
+              key: ValueKey('gear-edit-${widget.role.name}'),
               controller: controller,
               focusNode: focusNode,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: context.l10n.attrLabel_retailer,
+                labelText: _label(context.l10n, widget.role),
               ),
               onChanged: (text) =>
                   widget.onChanged((buddyId: null, centerId: null, name: text)),
@@ -140,11 +150,11 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
               ?.labelWithSuffix
         : centers.where((c) => c.id == value.centerId).firstOrNull?.name;
     return InputDecorator(
-      decoration: InputDecoration(labelText: l10n.attrLabel_retailer),
+      decoration: InputDecoration(labelText: _label(l10n, widget.role)),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: InputChip(
-          key: const ValueKey('gear-edit-seller-chip'),
+          key: ValueKey('gear-edit-${widget.role.name}-chip'),
           avatar: Icon(
             contactIconFor(isBuddy ? ContactKind.buddy : ContactKind.center),
           ),
@@ -153,7 +163,10 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          deleteButtonTooltipMessage: l10n.equipment_seller_clear,
+          deleteButtonTooltipMessage: switch (widget.role) {
+            GearContactRole.seller => l10n.equipment_seller_clear,
+            GearContactRole.buyer => l10n.equipment_buyer_clear,
+          },
           onDeleted: () =>
               widget.onChanged((buddyId: null, centerId: null, name: '')),
         ),

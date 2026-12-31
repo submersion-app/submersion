@@ -22,10 +22,11 @@ extension _EquipmentDetailDetails on _EquipmentDetailContent {
     final installedIn = parentId == null
         ? null
         : ref.watch(equipmentItemProvider(parentId)).value;
-    // Built here, in the page's own build: the seller row watches the
-    // buddies and dive centres.
+    // Built here, in the page's own build: the seller and buyer rows watch
+    // the buddies and dive centres.
     final about = _aboutRows(context, equipment, units, installedIn);
     final purchase = _purchaseRows(context, ref, equipment, units);
+    final sale = _saleRows(context, ref, equipment, units);
 
     return Card(
       child: Padding(
@@ -78,6 +79,11 @@ extension _EquipmentDetailDetails on _EquipmentDetailContent {
                         title: l10n.equipment_detail_groupPurchase,
                         rows: purchase,
                       ),
+                    if (sale.isNotEmpty)
+                      DetailGroup(
+                        title: l10n.equipment_detail_groupSale,
+                        rows: sale,
+                      ),
                   ],
                 );
               },
@@ -109,8 +115,9 @@ extension _EquipmentDetailDetails on _EquipmentDetailContent {
       if (notOwned)
         if (equipment.borrowedFrom case final from?)
           _buildDetailRow(context, l10n.attrLabel_borrowed_from, from),
-      // When a retired, sold or lost item left (issue #5588).
-      if (equipment.hasEndedOwnership)
+      // When a retired or lost item left (issue #5588); the day one sold is
+      // with the rest of its sale.
+      if (equipment.hasEndedOwnership && !equipment.isSold)
         if (ownershipEndLabel(l10n, equipment.effectiveStatus)
             case final label?)
           if (equipment.ownershipEndDate case final end?)
@@ -236,12 +243,42 @@ extension _EquipmentDetailDetails on _EquipmentDetailContent {
         // Who sold it: a buddy or centre to open, or a typed name (issue
         // #5140).
         if (def.key == EquipmentAttrKeys.retailer)
-          ?_buildSellerRow(context, ref, equipment)
+          ?_buildContactRow(context, ref, equipment, GearContactRole.seller)
         else if (equipment.attributes.firstWhereOrNull(
               (a) => !a.isCustom && a.key == def.key,
             )
             case final attr? when attr.hasValue)
           _buildPurchaseAttributeRow(context, ref, def, attr, units),
+    ];
+  }
+
+  /// When a Sold item sold, for how much and to whom (issue #6254). A price
+  /// of zero is shown: the gear was given away.
+  List<Widget> _saleRows(
+    BuildContext context,
+    WidgetRef ref,
+    EquipmentItem equipment,
+    UnitFormatter units,
+  ) {
+    if (!equipment.isSold) return const [];
+    final l10n = context.l10n;
+    return [
+      if (equipment.ownershipEndDate case final end?)
+        _buildDetailRow(
+          context,
+          l10n.equipment_ownershipEnd_soldOnLabel,
+          units.formatDate(end),
+        ),
+      if (equipment.salePrice case final price?)
+        _buildDetailRow(
+          context,
+          l10n.equipment_edit_salePriceLabel,
+          formatMoney(
+            price,
+            equipment.saleCurrency ?? equipment.purchaseCurrency,
+          ),
+        ),
+      ?_buildContactRow(context, ref, equipment, GearContactRole.buyer),
     ];
   }
 }

@@ -3804,6 +3804,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotos de $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Esta foto no está disponible en este dispositivo. Prueba con otra.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Error: $error';
   }
@@ -25521,6 +25530,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Exportar pizarra (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Elegir formato de pizarra';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Imprimible';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Diseño compacto de alto contraste para imprimir';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Gráfico';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Diseño visual con el estilo del planificador';
 
   @override
   String get plannerCanvas_slate_minGas => 'Gas mínimo';
@@ -48256,6 +48282,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_seller_clear => 'Quitar vendedor';
 
   @override
+  String get attrLabel_buyer => 'Comprador';
+
+  @override
+  String get equipment_detail_groupSale => 'Venta';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Precio de venta';
+
+  @override
+  String get equipment_buyer_clear => 'Quitar comprador';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Vendido a $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Vendido aquí';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Vendido $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Vendido a';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Moneda de venta';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Comprado a $name';
   }
@@ -65848,6 +65905,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Elegir de Contactos';
 
   @override
+  String get profilePhoto_source_tagged => 'Elegir de las fotos etiquetadas';
+
+  @override
   String get profilePhoto_action_remove => 'Quitar foto';
 
   @override
@@ -76916,6 +76976,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => 'El último escaneo falló';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count álbumes',
+      one: '$count álbum',
+    );
+    return 'Escaneo incompleto: $_temp0 sin leer';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Escaneo incompleto: álbumes compartidos sin leer';
 
   @override
   String get media_immich_scanTooltip => 'Buscar fotos en Immich';

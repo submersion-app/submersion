@@ -3781,6 +3781,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Foto\'s van $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Deze foto is niet beschikbaar op dit apparaat. Probeer een andere.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Fout: $error';
   }
@@ -25385,6 +25394,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Slate exporteren (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Kies slate-indeling';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Afdrukbaar';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Compacte indeling met hoog contrast voor afdrukken';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Grafisch';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Visuele indeling in de stijl van de planner';
 
   @override
   String get plannerCanvas_slate_minGas => 'Minimum gas';
@@ -47920,6 +47946,37 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_seller_clear => 'Verkoper wissen';
 
   @override
+  String get attrLabel_buyer => 'Koper';
+
+  @override
+  String get equipment_detail_groupSale => 'Verkoop';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Verkoopprijs';
+
+  @override
+  String get equipment_buyer_clear => 'Koper wissen';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Verkocht aan $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Hier verkocht';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Verkocht $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Verkocht aan';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Verkoopvaluta';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Gekocht van $name';
   }
@@ -65394,6 +65451,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Kies uit contacten';
 
   @override
+  String get profilePhoto_source_tagged => 'Kies uit getagde foto\'s';
+
+  @override
   String get profilePhoto_action_remove => 'Foto verwijderen';
 
   @override
@@ -76430,6 +76490,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => 'De laatste scan is mislukt';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return 'Scan onvolledig: $_temp0 niet gelezen';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Scan onvolledig: gedeelde albums niet gelezen';
 
   @override
   String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';

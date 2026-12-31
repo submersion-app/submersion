@@ -362,13 +362,17 @@ class TerrainAppearanceSheet extends ConsumerWidget {
 /// #2141 follow-up), starting from whatever value the terrain is
 /// currently rendered with (automatic or already overridden).
 ///
+/// The readout follows the thumb, and the override is written once it is let
+/// go: each new value builds the terrain again, and a lake view starts over
+/// from its first camera position with it.
+///
 /// A separate stateful widget so it can remember the last READY exaggeration
-/// across the provider's own transient rebuilds: every drag writes the
-/// override, which [siteSeascapeProvider] watches, so it rebuilds on every
-/// tick. Reading `.valueOrNull` straight off that rebuild would drop to null
-/// while it is (re)computing and snap the slider to 1.0x and back (Copilot
-/// review) -- [_lastKnownAuto] bridges those gaps instead of depending on
-/// how long Riverpod happens to keep the previous AsyncValue around.
+/// across the provider's own transient rebuilds: [siteSeascapeProvider]
+/// watches the override, so each write rebuilds it. Reading `.valueOrNull`
+/// straight off that rebuild would drop to null while it is (re)computing
+/// and snap the slider to 1.0x and back (Copilot review) -- [_lastKnownAuto]
+/// bridges those gaps instead of depending on how long Riverpod happens to
+/// keep the previous AsyncValue around.
 class _ExaggerationSection extends ConsumerStatefulWidget {
   final String siteId;
 
@@ -394,6 +398,9 @@ class _ExaggerationSection extends ConsumerStatefulWidget {
 
 class _ExaggerationSectionState extends ConsumerState<_ExaggerationSection> {
   double? _lastKnownAuto;
+
+  /// Where the thumb is while it is held; null once it is let go.
+  double? _dragging;
 
   @override
   Widget build(BuildContext context) {
@@ -430,7 +437,7 @@ class _ExaggerationSectionState extends ConsumerState<_ExaggerationSection> {
     // move the thumb to the end of the track while both texts printed the
     // raw value (Copilot review).
     final effective = clampManualVerticalExaggeration(
-      override ?? _lastKnownAuto ?? minManualVerticalExaggeration,
+      _dragging ?? override ?? _lastKnownAuto ?? minManualVerticalExaggeration,
     );
     void setOverride(double? factor) => ref
         .read(settingsProvider.notifier)
@@ -450,10 +457,14 @@ class _ExaggerationSectionState extends ConsumerState<_ExaggerationSection> {
             value: effective,
             label: '${effective.toStringAsFixed(1)}×',
             onChanged: AppHaptics.of(context).slider(
-              setOverride,
+              (v) => setState(() => _dragging = v),
               min: minManualVerticalExaggeration,
               max: maxManualVerticalExaggeration,
             ),
+            onChangeEnd: (v) {
+              setState(() => _dragging = null);
+              setOverride(v);
+            },
           ),
           trailing: Text('${effective.toStringAsFixed(1)}×'),
         ),

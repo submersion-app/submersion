@@ -3587,6 +3587,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return '$name的照片';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable => '此照片在本设备上不可用。请换一张试试。';
+
+  @override
   String buddies_detail_error(Object error) {
     return '错误：$error';
   }
@@ -24207,6 +24215,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => '导出潜水板（PDF）';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => '选择潜水板格式';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => '可打印';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle => '适合打印的高对比度紧凑布局';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => '图形';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle => '采用规划器风格的可视化布局';
 
   @override
   String get plannerCanvas_slate_minGas => '最低气量';
@@ -45289,6 +45312,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_seller_clear => '清除卖家';
 
   @override
+  String get attrLabel_buyer => '买家';
+
+  @override
+  String get equipment_detail_groupSale => '出售';
+
+  @override
+  String get equipment_edit_salePriceLabel => '出售价格';
+
+  @override
+  String get equipment_buyer_clear => '清除买家';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return '出售给$name';
+  }
+
+  @override
+  String get equipment_soldHere_title => '在此出售';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return '出售于 $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => '买家';
+
+  @override
+  String get settings_conflict_field_saleCurrency => '出售货币';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return '从$name购买';
   }
@@ -61675,6 +61729,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePhoto_source_contacts => '从通讯录中选择';
 
   @override
+  String get profilePhoto_source_tagged => '从已标记的照片中选择';
+
+  @override
   String get profilePhoto_action_remove => '移除照片';
 
   @override
@@ -72034,6 +72091,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => '上次扫描失败';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    return '扫描不完整：$count 个相册未读取';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList => '扫描不完整：共享相册未读取';
 
   @override
   String get media_immich_scanTooltip => '在 Immich 中扫描照片';

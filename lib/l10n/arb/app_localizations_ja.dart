@@ -3652,6 +3652,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return '$nameの写真';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'この写真はこのデバイスでは利用できません。別の写真をお試しください。';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'エラー：$error';
   }
@@ -24549,6 +24558,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'スレートをエクスポート（PDF）';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'スレート形式を選択';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => '印刷用';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      '印刷向けの高コントラストなコンパクトレイアウト';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'グラフィック';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle => 'プランナー風のビジュアルレイアウト';
 
   @override
   String get plannerCanvas_slate_minGas => 'ミニマムガス';
@@ -46090,6 +46115,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_seller_clear => '販売者をクリア';
 
   @override
+  String get attrLabel_buyer => '購入者';
+
+  @override
+  String get equipment_detail_groupSale => '売却';
+
+  @override
+  String get equipment_edit_salePriceLabel => '売却価格';
+
+  @override
+  String get equipment_buyer_clear => '購入者をクリア';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return '$nameに売却';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'ここに売却';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return '売却日$date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => '購入者';
+
+  @override
+  String get settings_conflict_field_saleCurrency => '売却時の通貨';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return '$nameから購入';
   }
@@ -63014,6 +63070,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profilePhoto_source_contacts => '連絡先から選択';
 
   @override
+  String get profilePhoto_source_tagged => 'タグ付けした写真から選択';
+
+  @override
   String get profilePhoto_action_remove => '写真を削除';
 
   @override
@@ -73646,6 +73705,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => '前回のスキャンに失敗しました';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    return 'スキャンは完了していません。アルバム$count件を読み込めませんでした';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'スキャンは完了していません。共有アルバムを読み込めませんでした';
 
   @override
   String get media_immich_scanTooltip => 'Immichから写真をスキャン';

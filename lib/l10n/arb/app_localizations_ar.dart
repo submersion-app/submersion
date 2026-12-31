@@ -3904,6 +3904,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'صور $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'هذه الصورة غير متاحة على هذا الجهاز. جرّب صورة أخرى.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'خطأ: $error';
   }
@@ -26007,6 +26016,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'تصدير اللوح (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'اختر تنسيق اللوح';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'قابل للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'تخطيط مدمج عالي التباين للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'رسومي';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'تخطيط مرئي بأسلوب المخطط';
 
   @override
   String get plannerCanvas_slate_minGas => 'الحد الأدنى من الغاز';
@@ -49005,6 +49031,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_seller_clear => 'مسح البائع';
 
   @override
+  String get attrLabel_buyer => 'المشتري';
+
+  @override
+  String get equipment_detail_groupSale => 'البيع';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'سعر البيع';
+
+  @override
+  String get equipment_buyer_clear => 'مسح المشتري';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'تم البيع إلى $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'تم البيع هنا';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'تاريخ البيع $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'المشتري';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'عملة البيع';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'تم الشراء من $name';
   }
@@ -66852,6 +66909,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhoto_source_contacts => 'الاختيار من جهات الاتصال';
 
   @override
+  String get profilePhoto_source_tagged => 'الاختيار من الصور الموسومة';
+
+  @override
   String get profilePhoto_action_remove => 'إزالة الصورة';
 
   @override
@@ -78191,6 +78251,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => 'فشل الفحص الأخير';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    return 'الفحص غير مكتمل، عدد الألبومات غير المقروءة: $count';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'الفحص غير مكتمل: لم تُقرأ الألبومات المشتركة';
 
   @override
   String get media_immich_scanTooltip => 'فحص Immich بحثا عن الصور';

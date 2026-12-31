@@ -619,7 +619,7 @@ own time; and demo states for running every screen in the simulator.
 - Everything shown, on the phone and the watch, follows the bound diver's
   units and time format.
 - Schema: main is at v462 and open pull requests claim v463 to v469, so the
-  site column takes v760 (renumbered from v470 and then v480 as main passed them); renumber again if main moves first. The column is
+  site column takes v800 (renumbered from v470, v480 and then v760 as main passed them); renumber again if main moves first. The column is
   nullable, so the compatibility floor does not move. The rung goes in
   `lib/core/database/migrations/ladder/rungs_v454_onward.dart` with a helper
   under `migrations/helpers/`, and nothing new goes in `database.dart`

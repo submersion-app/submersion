@@ -456,13 +456,10 @@ class TericSerialRepairService {
           clashes++;
           continue;
         }
-        final holder = entries
-            .where(
-              (e) =>
-                  e.id != entry.id &&
-                  normalizeTransmitterSerial(e.transmitterSerial) == to,
-            )
-            .firstOrNull;
+        final holder = Transmitter.forSerial(
+          entries.where((e) => e.id != entry.id),
+          to,
+        );
         await _moveEntry(entry, holder, diverId, from, to);
         done++;
         plans.addAll(await _followPlans(diverId, from, to));
@@ -598,7 +595,9 @@ class TericSerialRepairService {
     return _db.select(tanks).join([
       innerJoin(dives, dives.id.equalsExp(tanks.diveId)),
     ])..where(
-      tanks.transmitterSerial.trim().equals(from) &
+      CustomExpression<String>(
+            canonicalTransmitterSerialSql('dive_tanks.transmitter_serial'),
+          ).equals(from) &
           (copies ? copied : copied.not()) &
           (diverId == null
               ? dives.diverId.isNull()

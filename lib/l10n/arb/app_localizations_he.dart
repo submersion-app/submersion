@@ -3730,6 +3730,15 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'תמונות של $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'תמונה זו אינה זמינה במכשיר זה. נסו תמונה אחרת.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'שגיאה: $error';
   }
@@ -24987,6 +24996,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'ייצוא לוח (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'בחירת פורמט לוח';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'להדפסה';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'פריסה קומפקטית עם ניגודיות גבוהה להדפסה';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'גרפי';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'פריסה חזותית בסגנון המתכנן';
 
   @override
   String get plannerCanvas_slate_minGas => 'גז מינימלי';
@@ -47074,6 +47100,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_seller_clear => 'ניקוי המוכר';
 
   @override
+  String get attrLabel_buyer => 'קונה';
+
+  @override
+  String get equipment_detail_groupSale => 'מכירה';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'מחיר מכירה';
+
+  @override
+  String get equipment_buyer_clear => 'ניקוי הקונה';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'נמכר ל-$name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'נמכר כאן';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'נמכר $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'נמכר ל';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'מטבע המכירה';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'נקנה מ-$name';
   }
@@ -64420,6 +64477,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get profilePhoto_source_contacts => 'בחירה מאנשי הקשר';
 
   @override
+  String get profilePhoto_source_tagged => 'בחירה מתמונות מתויגות';
+
+  @override
   String get profilePhoto_action_remove => 'הסרת התמונה';
 
   @override
@@ -75327,6 +75387,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => 'הסריקה האחרונה נכשלה';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אלבומים לא נקראו',
+      one: 'אלבום אחד לא נקרא',
+    );
+    return 'הסריקה לא הושלמה: $_temp0';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'הסריקה לא הושלמה: האלבומים המשותפים לא נקראו';
 
   @override
   String get media_immich_scanTooltip => 'סרוק את Immich לחיפוש תמונות';

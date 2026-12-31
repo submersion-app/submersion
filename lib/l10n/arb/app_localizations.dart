@@ -5801,6 +5801,18 @@ abstract class AppLocalizations {
   /// **'View All ({count})'**
   String buddies_action_viewAll(Object count);
 
+  /// No description provided for @buddies_taggedPhotos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String buddies_taggedPhotos_title(String name);
+
+  /// No description provided for @buddies_taggedPhotos_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is not available on this device. Try another one.'**
+  String get buddies_taggedPhotos_unavailable;
+
   /// No description provided for @buddies_detail_error.
   ///
   /// In en, this message translates to:
@@ -39816,6 +39828,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export slate (PDF)'**
   String get plannerCanvas_slate_menu;
+
+  /// No description provided for @plannerCanvas_slate_formatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose slate format'**
+  String get plannerCanvas_slate_formatTitle;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable'**
+  String get plannerCanvas_slate_formatPrintable;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast compact layout for printing'**
+  String get plannerCanvas_slate_formatPrintableSubtitle;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic'**
+  String get plannerCanvas_slate_formatGraphic;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual layout styled like the planner'**
+  String get plannerCanvas_slate_formatGraphicSubtitle;
 
   /// No description provided for @plannerCanvas_slate_minGas.
   ///
@@ -74780,6 +74822,60 @@ abstract class AppLocalizations {
   /// **'Clear seller'**
   String get equipment_seller_clear;
 
+  /// Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get attrLabel_buyer;
+
+  /// Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get equipment_detail_groupSale;
+
+  /// Label of the price a gear item was sold for (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Price'**
+  String get equipment_edit_salePriceLabel;
+
+  /// Tooltip on the chip naming a linked buyer; pressing it removes the buyer
+  ///
+  /// In en, this message translates to:
+  /// **'Clear buyer'**
+  String get equipment_buyer_clear;
+
+  /// Heading on a buddy page above the gear sold to that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to {name}'**
+  String equipment_soldTo_title(String name);
+
+  /// Heading on a dive center page above the gear the diver sold to that center
+  ///
+  /// In en, this message translates to:
+  /// **'Sold here'**
+  String get equipment_soldHere_title;
+
+  /// When a gear item was sold, on its row in a buddy's or dive center's Sold to list
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String equipment_rowLabel_sold(String date);
+
+  /// Conflict dialog label for the buddy or dive center a gear item was sold to
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to'**
+  String get settings_conflict_ref_soldTo;
+
+  /// Conflict dialog label for the currency of a gear item's sale price
+  ///
+  /// In en, this message translates to:
+  /// **'Sale currency'**
+  String get settings_conflict_field_saleCurrency;
+
   /// Heading on a buddy page above the gear bought from that buddy
   ///
   /// In en, this message translates to:
@@ -102414,6 +102510,12 @@ abstract class AppLocalizations {
   /// **'Choose from Contacts'**
   String get profilePhoto_source_contacts;
 
+  /// No description provided for @profilePhoto_source_tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Tagged Photos'**
+  String get profilePhoto_source_tagged;
+
   /// No description provided for @profilePhoto_action_remove.
   ///
   /// In en, this message translates to:
@@ -119164,6 +119266,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last scan failed'**
   String get settings_immich_scan_failed;
+
+  /// Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read'**
+  String settings_immich_scan_incomplete(int count);
+
+  /// As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: shared albums not read'**
+  String get settings_immich_scan_incompleteList;
 
   /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
   ///

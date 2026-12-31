@@ -62,6 +62,7 @@ void main() {
         EquipmentAttrKeys.productUrl,
         EquipmentAttrKeys.ownershipEndDate,
         EquipmentAttrKeys.borrowedFrom,
+        EquipmentAttrKeys.buyer,
       ]);
     });
 

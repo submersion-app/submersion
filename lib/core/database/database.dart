@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 760;
+  static const int currentSchemaVersion = 800;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -683,7 +683,14 @@ class AppDatabase extends _$AppDatabase {
   /// below 690 are held until they update. Their own payloads still arrive
   /// here and decode cleanly: a missing key keeps this device's link, or is
   /// none for a tank new here.
-  static const int minimumCompatibleSchemaVersion = 690;
+  ///
+  /// Raised 690 -> 780 by gear sales (#6254): v780 adds the synced columns
+  /// equipment.buyer_buddy_id, buyer_dive_center_id, sale_price and
+  /// sale_currency, where null is no sale recorded. A peer below 780 would
+  /// drop them and later erase them on every device, as with the fill cards
+  /// above, so it is held until it updates. Its own payloads still arrive
+  /// here and decode cleanly: a missing key keeps this device's sale.
+  static const int minimumCompatibleSchemaVersion = 780;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2362,12 +2369,17 @@ class AppDatabase extends _$AppDatabase {
     // and then 670 as main passed them; numbered 700: main holds 690, and
     // open #6048 claims it too.
     700,
-    // v760: dive_sites.shore_bearing_deg, a site's bearing to shore
+    // v780: equipment.buyer_buddy_id, buyer_dive_center_id, sale_price and
+    // sale_currency, what a gear item sold for and to whom (issue #6254).
+    // Synced columns, and the floor moves to it. Numbered 780: main holds
+    // 700, and open pull requests claim up to 760.
+    780,
+    // v800: dive_sites.shore_bearing_deg, a site's bearing to shore
     // (issue #5686). A nullable column an older peer omits, so the
-    // floor does not move. Renumbered from 470 and then 480 as main passed
-    // them: a database past a rung never runs it. Numbered 760: main holds
-    // 700, and open #6269 claims 740.
-    760,
+    // floor does not move. Renumbered from 470, 480 and then 760 as main
+    // passed them: a database past a rung never runs it. Numbered 800:
+    // main holds 780.
+    800,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

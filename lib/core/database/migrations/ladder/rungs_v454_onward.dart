@@ -227,12 +227,20 @@ extension RungsFromV454 on AppDatabase {
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
 
-    // v760 (issue #5686): dive_sites.shore_bearing_deg, the compass
+    // v780 (issue #6254): equipment.buyer_buddy_id, buyer_dive_center_id,
+    // sale_price and sale_currency, what a gear item sold for and to whom.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 780: an older reader would drop the sale and later publish it as
+    // null. Numbered 780: main holds 700, and open PRs claim up to 760.
+    if (from < 780) await _assertEquipmentSaleColumns();
+    if (from < 780) await reportProgress();
+
+    // v800 (issue #5686): dive_sites.shore_bearing_deg, the compass
     // bearing from the water back to shore. Nullable, no backfill,
     // re-asserted in beforeOpen. The floor does not move. Renumbered from
-    // 470 and then 480 as main passed them: a database past a rung never
-    // runs it.
-    if (from < 760) await _assertSiteShoreBearingColumn();
-    if (from < 760) await reportProgress();
+    // 470, 480 and then 760 as main passed them: a database past a rung
+    // never runs it.
+    if (from < 800) await _assertSiteShoreBearingColumn();
+    if (from < 800) await reportProgress();
   }
 }

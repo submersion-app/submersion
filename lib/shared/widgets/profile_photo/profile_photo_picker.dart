@@ -39,6 +39,12 @@ class ProfilePhotoResult {
 /// [contactPhotoLoader] is supplied by callers that can reach the address
 /// book, which keeps this shared widget free of a flutter_contacts dependency.
 ///
+/// [taggedPhotoLoader] lets the user choose among the photos the person is
+/// tagged in, and is likewise supplied by the caller, so this widget knows
+/// nothing of the media library. Given only when there are some: the choice
+/// is offered whenever it is. The crop opens on its `startFrame`, normalised
+/// 0 to 1 against the photo as it is seen.
+///
 /// [sheetTitle] replaces the source sheet's "Profile Photo" heading.
 ///
 /// [cropMask] is the outline the crop dialog draws: the shape the caller
@@ -55,6 +61,8 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
   required bool hasPhoto,
   required bool allowContacts,
   Future<Uint8List?> Function(BuildContext context)? contactPhotoLoader,
+  Future<({Uint8List bytes, Rect? startFrame})?> Function(BuildContext context)?
+  taggedPhotoLoader,
   String? sheetTitle,
   ProfilePhotoCropMask cropMask = ProfilePhotoCropMask.circle,
   ImageEncodeSpec encodeSpec = ImageEncodeSpec.avatar,
@@ -71,6 +79,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
     context: context,
     hasPhoto: hasPhoto,
     allowContacts: allowContacts && contactPhotoLoader != null,
+    allowTagged: taggedPhotoLoader != null,
     title: sheetTitle,
   );
   if (source == null || !context.mounted) return null;
@@ -81,8 +90,17 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
 
   Uint8List? raw;
   String? declaredName;
+  Rect? startFrame;
 
-  if (source == ProfilePhotoSource.contacts) {
+  if (source == ProfilePhotoSource.tagged) {
+    // Unreachable without a loader, since the option is gated above. No
+    // declaredName: a gallery photo may come back in another format than its
+    // file name says, so the codec probes the bytes.
+    final tagged = await taggedPhotoLoader!(context);
+    if (tagged == null) return null;
+    raw = tagged.bytes;
+    startFrame = tagged.startFrame;
+  } else if (source == ProfilePhotoSource.contacts) {
     // Unreachable without a loader, since the option is gated above.
     raw = await contactPhotoLoader!(context);
     // No declaredName: the address book gives no filename and a contact photo
@@ -165,6 +183,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
     declaredName: declaredName,
     mask: cropMask,
     spec: encodeSpec,
+    startFrame: startFrame,
   );
   if (encoded == null) return null;
   return ProfilePhotoResult(bytes: encoded);
