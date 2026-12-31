@@ -466,6 +466,15 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_reconfirmedAt,
     FieldKind.dateTime,
   ),
+  'bailoutResidualPressure': ConflictField(
+    (l) =>
+        '${l.enum_tankRole_bailout} · ${l.settings_conflict_field_reservePressure}',
+    FieldKind.pressure,
+  ),
+  'bailoutDemandMarginPercent': ConflictField(
+    (l) => '${l.plannerCanvas_bailoutInfo_title} (+%)',
+    FieldKind.percent,
+  ),
   'reservePressure': ConflictField(
     (l) => l.settings_conflict_field_reservePressure,
     FieldKind.pressure,

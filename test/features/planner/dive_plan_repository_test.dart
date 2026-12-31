@@ -10,6 +10,7 @@ import 'package:submersion/features/planner/data/repositories/dive_plan_reposito
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import '../../helpers/test_database.dart';
 
 domain.DivePlan _fullPlan() {
@@ -102,6 +103,34 @@ void main() {
   });
 
   group('DivePlanRepository', () {
+    test(
+      'bailout overrides survive editing and can return to inheritance',
+      () async {
+        final original = _fullPlan();
+        final plan = original.copyWith(
+          bailoutResidualPressure: 37,
+          bailoutDemandMarginPercent: 11,
+        );
+        expect(plan, isNot(original));
+        final state = stateFromDivePlan(plan);
+        expect(state, isNot(stateFromDivePlan(original)));
+        await repository.savePlan(divePlanFromState(state));
+        final saved = (await repository.getPlan(plan.id))!;
+        expect(saved.reservePressure, 55);
+        expect(saved.bailoutResidualPressure, 37);
+        expect(saved.bailoutDemandMarginPercent, 11);
+        final cleared = stateFromDivePlan(saved).copyWith(
+          clearBailoutResidualPressure: true,
+          clearBailoutDemandMarginPercent: true,
+        );
+        await repository.savePlan(divePlanFromState(cleared));
+        final restored = (await repository.getPlan(plan.id))!;
+        expect(restored.reservePressure, 55);
+        expect(restored.bailoutResidualPressure, isNull);
+        expect(restored.bailoutDemandMarginPercent, isNull);
+      },
+    );
+
     test('save then get round-trips every field', () async {
       final plan = _fullPlan();
       await repository.savePlan(plan);

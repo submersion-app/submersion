@@ -226,7 +226,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bottom RMV'), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
-    expect(find.text('50'), findsOneWidget);
+    final reserve = find.descendant(
+      of: find.bySemanticsLabel(RegExp('Reserve pressure')),
+      matching: find.byType(TextField),
+    );
+    expect(tester.widget<TextField>(reserve).decoration!.hintText, '50');
+    expect(_planFieldHint(tester, 'Bailout residual pressure'), '50');
+    expect(_planFieldHint(tester, 'Additional bailout demand margin'), '0');
     expect(find.textContaining('bar'), findsWidgets);
 
     final container = ProviderScope.containerOf(
@@ -235,6 +241,23 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '20');
     await tester.pumpAndSettle();
     expect(container.read(divePlanNotifierProvider).sacRate, 20);
+    final residual = _planField('Bailout residual pressure');
+    final margin = _planField('Additional bailout demand margin');
+    await tester.enterText(reserve, '60');
+    await tester.enterText(residual, '35');
+    await tester.enterText(margin, '12.5');
+    await tester.pumpAndSettle();
+    final plan = container.read(divePlanNotifierProvider);
+    expect(plan.reservePressure, 60);
+    expect(plan.bailoutResidualPressure, 35);
+    expect(plan.bailoutDemandMarginPercent, 12.5);
+    await tester.enterText(residual, '');
+    await tester.enterText(margin, '');
+    await tester.pumpAndSettle();
+    final cleared = container.read(divePlanNotifierProvider);
+    expect(cleared.reservePressure, 60);
+    expect(cleared.bailoutResidualPressure, isNull);
+    expect(cleared.bailoutDemandMarginPercent, isNull);
   });
 
   testWidgets('reserve validation: zero shows error, valid updates state', (

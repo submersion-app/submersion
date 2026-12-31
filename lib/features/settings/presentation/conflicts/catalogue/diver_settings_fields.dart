@@ -662,11 +662,12 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.pressure,
   ),
   'plannerBailoutResidualPressure': ConflictField(
-    (l) => l.divePlanner_label_reserve,
+    (l) =>
+        '${l.enum_tankRole_bailout} · ${l.settings_conflict_field_reservePressure}',
     FieldKind.pressure,
   ),
   'plannerBailoutDemandMarginPercent': ConflictField(
-    (l) => l.divePlanner_label_reserve,
+    (l) => '${l.plannerCanvas_bailoutInfo_title} (+%)',
     FieldKind.percent,
   ),
   'plannerSacBottom': ConflictField(
