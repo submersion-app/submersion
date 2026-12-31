@@ -4811,6 +4811,7 @@ class DiveRepository {
     String query = '',
     DiveSummaryCursor? cursor,
     int limit = kDivePickerPageSize,
+    bool loggedOnly = false,
   }) async {
     try {
       return await PerfTimer.measure(
@@ -4821,6 +4822,7 @@ class DiveRepository {
           query: query,
           cursor: cursor,
           limit: limit,
+          loggedOnly: loggedOnly,
         ),
       );
     } catch (e, stackTrace) {
