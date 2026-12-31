@@ -24,6 +24,19 @@ final Map<String, ProviderListenable<Future<void>>> queryCacheWriters = {
 /// reader whose own change tick does not follow them.
 Set<String> get queryCacheTables => queryCacheWriters.keys.toSet();
 
+/// The tables the verdicts a query reads derive from, for a query on another
+/// profile than the active one, given its `tablesTouched`.
+///
+/// The caches mirror the active diver's verdicts, so a write that moves one
+/// reaches that diver's queries as a tick of the cache. Another profile's are
+/// worked out when its query runs ([prepareQueryCachesFor]), and no cache
+/// ticks for them: a reader that stays on screen follows these instead.
+Set<String> otherProfileVerdictTables(Set<String> tablesTouched) => {
+  if (tablesTouched.contains(serviceStatusTable)) ...serviceStatusOverlayTables,
+  if (tablesTouched.contains(kDiveDecoStatusTable))
+    ...decoVerdictInputTableNames(),
+};
+
 Iterable<ProviderListenable<Future<void>>> _writersFor(
   Set<String> tablesTouched,
 ) => [

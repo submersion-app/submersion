@@ -60,6 +60,12 @@ Future<QueryCte?> _prepareCourseQueries(
   if (!tables.any(queryCacheTables.contains)) return null;
   final activeDiverId = await ref.watch(validatedCurrentDiverIdProvider.future);
   if (diverId != activeDiverId) {
+    // Before the wait below, so a write during it is not missed.
+    ref.invalidateSelfWhen(
+      ref
+          .watch(queryIdSetRunnerProvider)
+          .watchTables(otherProfileVerdictTables(tables)),
+    );
     return prepareQueryCachesFor(ref, diverId, tables);
   }
   await awaitQueryCachesIfRead(ref, tables);

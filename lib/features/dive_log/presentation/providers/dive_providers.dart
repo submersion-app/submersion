@@ -57,6 +57,10 @@ export 'package:submersion/features/dive_log/presentation/providers/dive_list_ow
 
 /// Keep the ordinary logbook's live cache writers. A pushed course can
 /// belong to a different diver, whose service verdicts are query-local.
+///
+/// For that diver a provider ([hold] true) also re-runs when a table their
+/// verdicts derive from is written; a notifier follows
+/// [_otherOwnerVerdictTables] on its own tick.
 Future<DiveRepository> prepareDiveListQuery(
   Ref ref,
   DiveRepository repository,
@@ -64,15 +68,27 @@ Future<DiveRepository> prepareDiveListQuery(
   Set<String> tables, {
   bool hold = true,
 }) async {
-  if (diverId != null &&
-      diverId != ref.read(currentDiverIdProvider) &&
-      tables.any(queryCacheTables.contains)) {
+  final verdictTables = _otherOwnerVerdictTables(ref, diverId, tables);
+  if (diverId != null && verdictTables.isNotEmpty) {
+    // Before the wait below, so a write during it is not missed.
+    if (hold) ref.invalidateSelfWhen(repository.watchTables(verdictTables));
     final overlay = await prepareQueryCachesFor(ref, diverId, tables);
     return overlay == null ? repository : repository.withQueryOverlay(overlay);
   }
   await awaitQueryCachesIfRead(ref, tables, hold: hold);
   return repository;
 }
+
+/// The tables behind the verdicts a query reading [tables] needs for
+/// [diverId], or none when that is the active diver, whose verdicts are
+/// mirrored into cache tables the query already follows.
+Set<String> _otherOwnerVerdictTables(
+  Ref ref,
+  String? diverId,
+  Set<String> tables,
+) => diverId == null || diverId == ref.read(currentDiverIdProvider)
+    ? const {}
+    : otherProfileVerdictTables(tables);
 
 /// Dive filter state provider
 final diveFilterProvider = StateProvider<DiveFilterState>(
@@ -906,6 +922,7 @@ class PaginatedDiveListNotifier
       if (previous != next) {
         _currentDiverId = next;
         _diverSwitches++;
+        _followFilterTicks(_ref.read(diveFilterProvider));
         _enqueueScopeLoad();
       }
     });
@@ -966,12 +983,15 @@ class PaginatedDiveListNotifier
   /// (#1915), the gear tables under an attribute condition (#1805),
   /// `dive_weights` under `weights:none`, and so on. Without such a filter
   /// only the plain list tick is watched, so an unfiltered list never
-  /// reloads for those writes.
+  /// reloads for those writes. Another diver's list also follows what their
+  /// service and deco verdicts derive from.
   void _followFilterTicks(DiveFilterState filter) {
+    final touched = diveFilterTablesTouched(filter);
     _listTick.follow(
-      diveFilterTablesTouched(
-        filter,
-      ).difference(DiveRepository.diveListTickTables),
+      {
+        ...touched,
+        ..._otherOwnerVerdictTables(_ref, _currentDiverId, touched),
+      }.difference(DiveRepository.diveListTickTables),
     );
   }
 

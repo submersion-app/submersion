@@ -266,13 +266,23 @@ final diveDecoStatusProgressProvider = StateProvider<DiveDecoAnalysisProgress?>(
 /// the gas switches, the primary computer), plus the stop events the
 /// recorded signal reads.
 List<TableUpdateQuery> _verdictInputTables(AppDatabase db) => [
-  for (final table in {
-    ...diveSourceStampTables(db),
-    ...diveAnalysisInputsStampTables(db),
-  })
-    TableUpdateQuery.onTable(table),
-  TableUpdateQuery.onTable(db.diveProfileEvents),
+  for (final table in _verdictInputs(db)) TableUpdateQuery.onTable(table),
 ];
+
+Set<ResultSetImplementation<dynamic, dynamic>> _verdictInputs(AppDatabase db) =>
+    {
+      ...diveSourceStampTables(db),
+      ...diveAnalysisInputsStampTables(db),
+      db.diveProfileEvents,
+    };
+
+/// What a profile's deco verdicts derive from, by SQL name: the tables of
+/// [_verdictInputTables] and the settings that judge them.
+Set<String> decoVerdictInputTableNames() => {
+  for (final table in _verdictInputs(DatabaseService.instance.database))
+    table.entityName,
+  'diver_settings',
+};
 
 TableUpdateQuery _divesQuery(AppDatabase db) =>
     TableUpdateQuery.onTable(db.dives);
