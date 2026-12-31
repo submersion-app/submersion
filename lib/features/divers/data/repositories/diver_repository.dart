@@ -681,6 +681,7 @@ class DiverRepository {
             keepAccess: false,
             moveRegistry: true,
             now: handoverAt,
+            movedBefore: movedTransmitters,
           );
           keptEquipment += moved.itemsMoved;
           movedTransmitters.addAll(moved.movedTransmitterIds);
