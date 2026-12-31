@@ -27,7 +27,11 @@ import '../../helpers/global_test_defaults.dart';
 const _macOS = TargetPlatformVariant({TargetPlatform.macOS});
 
 /// One call the drop target made to its media importer.
-typedef _MediaDrop = ({MediaDropDestination destination, List<String> paths});
+typedef _MediaDrop = ({
+  MediaDropDestination destination,
+  List<String> paths,
+  Set<String> folderPaths,
+});
 
 /// Build a test app that places [GlobalDropTarget] inside a GoRouter.
 ///
@@ -45,9 +49,20 @@ Widget _buildTestApp({
       ShellRoute(
         builder: (context, state, child) => Scaffold(
           body: GlobalDropTarget(
-            onMediaDrop: (context, ref, destination, paths) async {
-              mediaDrops?.add((destination: destination, paths: paths));
-            },
+            onMediaDrop:
+                (
+                  context,
+                  ref,
+                  destination,
+                  paths, {
+                  Set<String> folderPaths = const {},
+                }) async {
+                  mediaDrops?.add((
+                    destination: destination,
+                    paths: paths,
+                    folderPaths: folderPaths,
+                  ));
+                },
             child: child,
           ),
         ),
@@ -70,6 +85,11 @@ Widget _buildTestApp({
             path: '/dives/:diveId',
             name: 'diveDetail',
             builder: (context, state) => const Text('Dive Content'),
+          ),
+          GoRoute(
+            path: '/equipment',
+            name: 'equipment',
+            builder: (context, state) => const Text('Equipment List'),
           ),
           GoRoute(
             path: '/transfer/import-wizard',
@@ -597,6 +617,8 @@ void main() {
           const MediaDropDestination(target: DiveAttachTarget('dive-1')),
         );
         expect(drops.single.paths, [photo.path, video.path]);
+        // Files dropped one by one are a choice of these files for the dive.
+        expect(drops.single.folderPaths, isEmpty);
       },
     );
 
@@ -638,57 +660,76 @@ void main() {
         );
 
         expect(drops.single.paths, [photo.path]);
+        // Issue #5063: a dive takes the files of a folder only once the
+        // matcher or the user places them.
+        expect(drops.single.folderPaths, {photo.path});
         expect(find.text('Import Wizard'), findsNothing);
       },
     );
 
     testWidgets(
-      'a photo dropped where media cannot go says where to drop it',
+      'a drop of a folder and a loose file marks only the folder\'s files',
+      variant: _macOS,
+      (tester) async {
+        final drops = <_MediaDrop>[];
+        await tester.pumpWidget(
+          _buildTestApp(initialLocation: '/media', mediaDrops: drops),
+        );
+        await tester.pumpAndSettle();
+
+        final card = Directory(p.join(_tempDir.path, 'card'))..createSync();
+        final scanned = File(p.join(card.path, 'P4204060.jpg'))
+          ..writeAsBytesSync(_pngBytes);
+        final loose = _dropItemFromBytes(_pngBytes, 'GX010100.MP4');
+        await _triggerDrop(
+          tester,
+          drop([DropItemDirectory(card.path, []), loose]),
+        );
+
+        expect(drops.single.paths, unorderedEquals([scanned.path, loose.path]));
+        expect(drops.single.folderPaths, {scanned.path});
+      },
+    );
+
+    // Issue #5374: media is taken wherever a dive log is, not only on
+    // Media, a dive or a site.
+    testWidgets(
+      'a photo dropped on any other screen opens the library importer',
       variant: _macOS,
       (tester) async {
         final drops = <_MediaDrop>[];
         await tester.pumpWidget(_buildTestApp(mediaDrops: drops));
         await tester.pumpAndSettle();
 
-        await _triggerDrop(
-          tester,
-          drop([_dropItemFromBytes(_pngBytes, 'photo.png')]),
-        );
+        final photo = _dropItemFromBytes(_pngBytes, 'photo.png');
+        await _triggerDrop(tester, drop([photo]));
 
-        expect(drops, isEmpty);
-        expect(
-          find.text(
-            'To link photos and videos, drop them on Media, a dive or a '
-            'dive site',
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('Unsupported file type'), findsNothing);
+        expect(drops, hasLength(1));
+        expect(drops.single.destination, const MediaDropDestination());
+        expect(drops.single.paths, [photo.path]);
+        expect(find.byType(SnackBar), findsNothing);
       },
     );
 
     testWidgets(
-      'a folder of photos dropped where media cannot go says where to drop it',
+      'a folder of photos dropped on any other screen opens the library '
+      'importer',
       variant: _macOS,
       (tester) async {
         final drops = <_MediaDrop>[];
         await tester.pumpWidget(_buildTestApp(mediaDrops: drops));
         await tester.pumpAndSettle();
 
-        _dropItemFromBytes(_pngBytes, 'P4204060.jpg');
+        final photo = _dropItemFromBytes(_pngBytes, 'P4204060.jpg');
         await _triggerDrop(
           tester,
           drop([DropItemDirectory(_tempDir.path, [])]),
         );
 
-        expect(drops, isEmpty);
-        expect(
-          find.text(
-            'To link photos and videos, drop them on Media, a dive or a '
-            'dive site',
-          ),
-          findsOneWidget,
-        );
+        expect(drops.single.destination, const MediaDropDestination());
+        expect(drops.single.paths, [photo.path]);
+        expect(drops.single.folderPaths, {photo.path});
+        expect(find.byType(SnackBar), findsNothing);
       },
     );
 
@@ -741,7 +782,7 @@ void main() {
     );
 
     testWidgets(
-      'a dive table with its details pane off does not',
+      'a dive table with its details pane off opens the library importer',
       variant: _macOS,
       (tester) async {
         final drops = await dropOnDiveList(
@@ -751,15 +792,83 @@ void main() {
           tableDetailsPane: false,
         );
 
-        expect(drops, isEmpty);
+        expect(drops.single.destination, const MediaDropDestination());
       },
     );
 
-    testWidgets('a narrow dive list does not', variant: _macOS, (tester) async {
-      final drops = await dropOnDiveList(tester, width: 900);
+    testWidgets(
+      'a narrow dive list opens the library importer',
+      variant: _macOS,
+      (tester) async {
+        final drops = await dropOnDiveList(tester, width: 900);
 
-      expect(drops, isEmpty);
-    });
+        expect(drops.single.destination, const MediaDropDestination());
+      },
+    );
+
+    // Issue #5374: the equipment list asks its own layout, not the dive
+    // list's, whether its selected item is on screen.
+    Future<List<_MediaDrop>> dropOnEquipmentList(
+      WidgetTester tester, {
+      required ListViewMode mode,
+    }) async {
+      tester.view.physicalSize = const Size(1400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: [
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+          equipmentListViewModeProvider.overrideWith((ref) => mode),
+          tableDetailsPaneProvider.overrideWith((ref, _) => false),
+        ],
+      );
+      addTearDown(container.dispose);
+      final drops = <_MediaDrop>[];
+      await tester.pumpWidget(
+        _buildTestApp(
+          initialLocation: '/equipment?selected=g1',
+          mediaDrops: drops,
+          container: container,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _triggerDrop(
+        tester,
+        drop([_dropItemFromBytes(_pngBytes, 'P4204060.jpg')]),
+      );
+      return drops;
+    }
+
+    testWidgets(
+      'a wide equipment list attaches to its selected item',
+      variant: _macOS,
+      (tester) async {
+        final drops = await dropOnEquipmentList(
+          tester,
+          mode: ListViewMode.detailed,
+        );
+
+        expect(
+          drops.single.destination,
+          const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+        );
+      },
+    );
+
+    testWidgets(
+      'an equipment table with its details pane off opens the library '
+      'importer',
+      variant: _macOS,
+      (tester) async {
+        final drops = await dropOnEquipmentList(
+          tester,
+          mode: ListViewMode.table,
+        );
+
+        expect(drops.single.destination, const MediaDropDestination());
+      },
+    );
 
     testWidgets(
       'a drop while a photo picker is open is turned away',

@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-NativeDatabase _dbAt379() {
+NativeDatabase _dbAt802() {
   return NativeDatabase.memory(
     setup: (rawDb) {
-      rawDb.execute('PRAGMA user_version = 379');
+      rawDb.execute('PRAGMA user_version = 802');
       rawDb.execute('''
         CREATE TABLE dives (
           id TEXT NOT NULL PRIMARY KEY,
@@ -25,8 +25,8 @@ NativeDatabase _dbAt379() {
 }
 
 void main() {
-  test('v380 adds recording validity and defaults old rows to valid', () async {
-    final db = AppDatabase(_dbAt379());
+  test('v803 adds recording validity and defaults old rows to valid', () async {
+    final db = AppDatabase(_dbAt802());
     addTearDown(db.close);
 
     final row = await db
@@ -35,7 +35,7 @@ void main() {
         )
         .getSingle();
     expect(row.read<String>('recording_validity'), 'valid');
-    expect(AppDatabase.migrationVersions, contains(380));
+    expect(AppDatabase.migrationVersions, contains(803));
   });
 
   test('fresh databases also expose recording validity', () async {

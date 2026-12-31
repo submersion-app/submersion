@@ -57,6 +57,25 @@ extension PrecipitationDisplay on Precipitation {
   };
 }
 
+extension WeatherConditionDisplay on WeatherCondition {
+  String localizedName(AppLocalizations l10n) => switch (this) {
+    WeatherCondition.fog => l10n.enum_weatherCondition_fog,
+    WeatherCondition.haze => l10n.enum_weatherCondition_haze,
+    WeatherCondition.storm => l10n.enum_weatherCondition_storm,
+    WeatherCondition.thunderstorm => l10n.enum_weatherCondition_thunderstorm,
+  };
+}
+
+/// [conditions] in the diver's language, in declaration order, joined with
+/// ", "; empty for none.
+String localizedWeatherConditions(
+  AppLocalizations l10n,
+  Set<WeatherCondition> conditions,
+) => [
+  for (final c in WeatherCondition.values)
+    if (conditions.contains(c)) c.localizedName(l10n),
+].join(', ');
+
 extension EntryMethodDisplay on EntryMethod {
   String localizedName(AppLocalizations l10n) => switch (this) {
     EntryMethod.shore => l10n.enum_entryMethod_shore,

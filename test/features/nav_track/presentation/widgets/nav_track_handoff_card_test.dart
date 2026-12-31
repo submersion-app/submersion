@@ -36,7 +36,7 @@ void main() {
   ) async {
     await _pump(tester);
 
-    expect(find.text('Seacraft ENC navigation log recognised'), findsOneWidget);
+    expect(find.text('Navigation console log recognised'), findsOneWidget);
     expect(
       find.textContaining('This is an underwater track, not a dive log.'),
       findsOneWidget,

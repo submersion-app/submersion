@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/repositories/sync_mark_status.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 
 /// Sync status for individual records
 enum SyncStatus { synced, pending, conflict }
@@ -56,6 +58,10 @@ class SyncRepository {
     'liveaboardDetails': (table: 'liveaboard_detail_records', pk: 'id'),
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
+    'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'tripCourses': (table: 'trip_courses', pk: 'id'),
+    'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
+    'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
     'tripCylinderEvents': (table: 'trip_cylinder_events', pk: 'id'),
     'importedFiles': (table: 'imported_files', pk: 'id'),
@@ -103,6 +109,7 @@ class SyncRepository {
     'divePlanMissionMembers': (table: 'dive_plan_mission_members', pk: 'id'),
     'equipment': (table: 'equipment', pk: 'id'),
     'equipmentSets': (table: 'equipment_sets', pk: 'id'),
+    'buddyGroups': (table: 'buddy_groups', pk: 'id'),
     // The equipmentSetItems junction is deliberately absent: it has no hlc
     // column and rides the parent set's clock (see _exportEquipmentSetItems).
     // Geofences are first-class rows with their own id and hlc, so they carry
@@ -134,6 +141,7 @@ class SyncRepository {
     'transmitters': (table: 'transmitters', pk: 'id'),
     'cylinderFills': (table: 'cylinder_fills', pk: 'id'),
     'connectionMaps': (table: 'connection_maps', pk: 'id'),
+    'chartPresets': (table: 'chart_presets', pk: 'id'),
     'savedQueries': (table: 'saved_queries', pk: 'id'),
     'rules': (table: 'rules', pk: 'id'),
     'ruleRuns': (table: 'rule_runs', pk: 'id'),
@@ -142,8 +150,11 @@ class SyncRepository {
       table: 'insight_observation_dismissals',
       pk: 'id',
     ),
+    'speciesCovers': (table: 'species_covers', pk: 'id'),
+    'speciesPractice': (table: 'species_practice', pk: 'id'),
     'tags': (table: 'tags', pk: 'id'),
     'courses': (table: 'courses', pk: 'id'),
+    'courseInstructors': (table: 'course_instructors', pk: 'id'),
     // HLC merge-root only: the courseRequirementDives junction is clockless
     // and rides the parent requirement's hlc (equipment_set_items pattern).
     'courseRequirements': (table: 'course_requirements', pk: 'id'),
@@ -180,6 +191,14 @@ class SyncRepository {
     'mediaEnrichment': (table: 'media_enrichment', pk: 'id'),
     'mediaSpecies': (table: 'media_species', pk: 'id'),
     'mediaPeople': (table: 'media_people', pk: 'id'),
+    'mediaDiverDismissals': (table: 'media_diver_dismissals', pk: 'id'),
+    // Marine life results (v381, issue #4876). A run is one per media.
+    'mediaIdentificationRuns': (
+      table: 'media_identification_runs',
+      pk: 'media_id',
+    ),
+    'mediaIdentifications': (table: 'media_identifications', pk: 'id'),
+    'mediaIdentificationCrops': (table: 'media_identification_crops', pk: 'id'),
     'species': (table: 'species', pk: 'id'),
     'fieldPresets': (table: 'field_presets', pk: 'id'),
     'qualityFindings': (table: 'quality_findings', pk: 'id'),
@@ -203,6 +222,7 @@ class SyncRepository {
     'equipmentSetItems': (table: 'equipment_set_items', pk: 'set_id'),
     'diveBuddies': (table: 'dive_buddies', pk: 'id'),
     'courseRequirementDives': (table: 'course_requirement_dives', pk: 'id'),
+    'tripCostDives': (table: 'trip_cost_dives', pk: 'id'),
     'diveTags': (table: 'dive_tags', pk: 'id'),
     'diveDiveTypes': (table: 'dive_dive_types', pk: 'id'),
     'diveCourses': (table: 'dive_courses', pk: 'id'),
@@ -217,6 +237,7 @@ class SyncRepository {
       pk: 'id',
     ),
     'diveCenterGearNotes': (table: 'dive_center_gear_notes', pk: 'id'),
+    'diveCenterPrices': (table: 'dive_center_prices', pk: 'id'),
     'tideRecords': (table: 'tide_records', pk: 'id'),
     'diveHealthRecords': (table: 'dive_health_records', pk: 'id'),
     'sightings': (table: 'sightings', pk: 'id'),
@@ -229,7 +250,13 @@ class SyncRepository {
     'siteTags': (table: 'site_tags', pk: 'id'),
     'equipmentTags': (table: 'equipment_tags', pk: 'id'),
     'mediaTags': (table: 'media_tags', pk: 'id'),
+    'mediaEquipment': (table: 'media_equipment', pk: 'id'),
+    'mediaOwnerLinks': (table: 'media_owner_links', pk: 'id'),
+    'documentOwnerLinks': (table: 'document_owner_links', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
+    'diveCenterTags': (table: 'dive_center_tags', pk: 'id'),
+    'buddyGroupMembers': (table: 'buddy_group_members', pk: 'id'),
+    'buddyTags': (table: 'buddy_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
     'tripEquipment': (table: 'trip_equipment', pk: 'id'),
     'diveComputerConnections': (table: 'dive_computer_connections', pk: 'id'),
@@ -501,8 +528,16 @@ class SyncRepository {
   /// account of the same kind: its time still reads as the last sync, but
   /// `getLastSyncTime(forProvider: providerId)` reads null, so the new
   /// account's first sync is first contact (the Combine check runs, and no
-  /// cursor from the old account is reused).
+  /// cursor from the old account is reused). Where the old account's log
+  /// stood goes too: this device publishes its library in full to the new
+  /// one, even a library it took over and so never published as its own.
   Future<void> retireCursor(String providerId) async {
+    await (_db.delete(
+      _db.syncPeerCursors,
+    )..where((t) => t.provider.equals(providerId))).go();
+    await (_db.delete(
+      _db.localPublishStates,
+    )..where((t) => t.provider.equals(providerId))).go();
     final metadata = await getOrCreateMetadata();
     if (metadata.lastSyncTimestamp == null) return;
     final stamped = metadata.lastSyncProvider;
@@ -614,12 +649,6 @@ class SyncRepository {
     }
   }
 
-  /// Get the remote file ID
-  Future<String?> getRemoteFileId() async {
-    final metadata = await getOrCreateMetadata();
-    return metadata.remoteFileId;
-  }
-
   /// The library epoch this device last accepted, or null in the pre-epoch
   /// world. Dual-anchored with LibraryEpochStore's SharedPreferences mirror.
   Future<String?> getLastAcceptedEpochId() async {
@@ -699,6 +728,7 @@ class SyncRepository {
     String recordId,
     int localUpdatedAt,
   ) async {
+    if (ViewOnlyMode.instance.isActive) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final id = '${entityType}_$recordId';
     await _db
@@ -830,24 +860,27 @@ class SyncRepository {
     String clockColumn,
   ) async {
     final target = hlcTargets[entityType]!;
+    final viewOnly = ViewOnlyMode.instance.isActive;
     await _db.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
-      await _db.batch(
-        (b) => b.insertAllOnConflictUpdate(_db.syncRecords, [
-          for (final recordId in recordIds)
-            SyncRecordsCompanion(
-              id: Value('${entityType}_$recordId'),
-              entityType: Value(entityType),
-              recordId: Value(recordId),
-              localUpdatedAt: Value(localUpdatedAt),
-              syncStatus: const Value('pending'),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-        ]),
-      );
+      if (!viewOnly) {
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.syncRecords, [
+            for (final recordId in recordIds)
+              SyncRecordsCompanion(
+                id: Value('${entityType}_$recordId'),
+                entityType: Value(entityType),
+                recordId: Value(recordId),
+                localUpdatedAt: Value(localUpdatedAt),
+                syncStatus: const Value('pending'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+              ),
+          ]),
+        );
+      }
       await ensureSyncClockConfigured();
-      final hlc = SyncClock.instance.issue();
+      final hlc = _issueClock();
       if (hlc == null) return;
       // Chunked: one statement may bind only so many variables.
       for (var i = 0; i < recordIds.length; i += _clockChunk) {
@@ -857,7 +890,8 @@ class SyncRepository {
         );
         final marks = List.filled(chunk.length, '?').join(', ');
         await _db.customStatement(
-          'UPDATE "${target.table}" SET "$clockColumn" = ? '
+          'UPDATE "${target.table}" SET '
+          '"$clockColumn" = ${viewOnly ? 'COALESCE("$clockColumn", ?)' : '?'} '
           'WHERE "${target.pk}" IN ($marks)',
           [hlc, ...chunk],
         );
@@ -867,6 +901,21 @@ class SyncRepository {
 
   static const _clockChunk = 500;
 
+  /// The clock for a row written on this device.
+  ///
+  /// A view-only browser (issue #4165) saves only what it works out, and the
+  /// store's copy must win over it. It issues the oldest clock there is, and
+  /// the stamps here give it only to a row that has none: a row from the
+  /// store keeps the clock it came with, so the next copy of it still
+  /// arrives and an older one from another device still does not.
+  String? _issueClock() {
+    final current = SyncClock.instance.current;
+    if (!ViewOnlyMode.instance.isActive || current == null) {
+      return SyncClock.instance.issue();
+    }
+    return Hlc(0, 0, current.nodeId).toString();
+  }
+
   /// This device's node id as its clock writes it into every HLC it issues.
   /// A row whose clock ends in it was last written on this device. Null when
   /// the clock cannot be configured.
@@ -874,6 +923,24 @@ class SyncRepository {
     await ensureSyncClockConfigured();
     return SyncClock.instance.current?.nodeId;
   }
+
+  /// Backfill filters keeping only the rows of one entity type that this
+  /// device has marked pending in sync_records (v445, issue #5754).
+  static const _pendingDives =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'dives' AND sync_status = 'pending')";
+  static const _pendingDiveSites =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveSites' AND sync_status = 'pending')";
+  static const _pendingBuddies =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'buddies' AND sync_status = 'pending')";
+  static const _pendingTrips =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'trips' AND sync_status = 'pending')";
+  static const _pendingDiveCenters =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveCenters' AND sync_status = 'pending')";
 
   /// Tables that can still hold rows written while their entity type did not
   /// stamp an HLC.
@@ -905,6 +972,53 @@ class SyncRepository {
       timestamp: 'updated_at',
       filter: null,
     ),
+    // v429 clears the stamp of each saved search it rewrites from the old
+    // gas chips' O2 range to the dive's gas class (issue #5510), so the next
+    // sync publishes the rewrite.
+    (
+      entityType: 'savedQueries',
+      table: 'saved_queries',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
+    // v445 clears the stamp of each note it rewrites from a Diving Log
+    // comment's RTF source to its plain text (issue #5754), so the next sync
+    // publishes the rewrite. Equipment, the sixth table, is listed above.
+    // These tables also hold rows with no stamp since before the HLC
+    // rollout, which the merge orders by updated_at: stamping one would make
+    // it a fresh local edit that beats a peer's newer one. So only a row the
+    // rung marked pending is stamped here.
+    (
+      entityType: 'dives',
+      table: 'dives',
+      timestamp: 'updated_at',
+      filter: _pendingDives,
+    ),
+    (
+      entityType: 'diveSites',
+      table: 'dive_sites',
+      timestamp: 'updated_at',
+      // A library site is the library's to publish, not this diver's.
+      filter: 'shared_library_id IS NULL AND $_pendingDiveSites',
+    ),
+    (
+      entityType: 'buddies',
+      table: 'buddies',
+      timestamp: 'updated_at',
+      filter: _pendingBuddies,
+    ),
+    (
+      entityType: 'trips',
+      table: 'trips',
+      timestamp: 'updated_at',
+      filter: _pendingTrips,
+    ),
+    (
+      entityType: 'diveCenters',
+      table: 'dive_centers',
+      timestamp: 'updated_at',
+      filter: _pendingDiveCenters,
+    ),
     (
       entityType: 'transmitters',
       table: 'transmitters',
@@ -914,6 +1028,21 @@ class SyncRepository {
     (
       entityType: 'mediaEnrichment',
       table: 'media_enrichment',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    // The v433 fold, and the same fold after an older peer's payload,
+    // writes owner links with a NULL hlc so the next sync publishes them
+    // (issue #5272).
+    (
+      entityType: 'mediaOwnerLinks',
+      table: 'media_owner_links',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    (
+      entityType: 'documentOwnerLinks',
+      table: 'document_owner_links',
       timestamp: 'created_at',
       filter: null,
     ),
@@ -959,6 +1088,22 @@ class SyncRepository {
     (
       entityType: 'mediaSpecies',
       table: 'media_species',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    // Marine life results, which gained the column in v381 (issue #4876):
+    // every run and identification from before then publishes here. A run
+    // is first stamped with this device as its maker (_stampRunMakers).
+    // Crops have no timestamp; each is written, and marked, after v381.
+    (
+      entityType: 'mediaIdentificationRuns',
+      table: 'media_identification_runs',
+      timestamp: 'analysed_at',
+      filter: null,
+    ),
+    (
+      entityType: 'mediaIdentifications',
+      table: 'media_identifications',
       timestamp: 'created_at',
       filter: null,
     ),
@@ -1093,10 +1238,14 @@ class SyncRepository {
     target,
   ) async {
     final filter = target.filter == null ? '' : ' AND ${target.filter}';
+    // The record id is the table's key: `id` for most, `media_id` for a
+    // marine life run (issue #4876).
+    final pk = hlcTargets[target.entityType]?.pk ?? 'id';
+    if (target.table == 'media_identification_runs') await _stampRunMakers();
     final rows = await _db
         .customSelect(
-          'SELECT id, "${target.timestamp}" AS ts FROM "${target.table}" '
-          'WHERE hlc IS NULL$filter',
+          'SELECT "$pk" AS record_id, "${target.timestamp}" AS ts '
+          'FROM "${target.table}" WHERE hlc IS NULL$filter',
         )
         .get();
     if (rows.isEmpty) return;
@@ -1108,11 +1257,25 @@ class SyncRepository {
       for (final row in rows) {
         await markRecordPending(
           entityType: target.entityType,
-          recordId: row.read<String>('id'),
+          recordId: row.read<String>('record_id'),
           localUpdatedAt: row.read<int>('ts'),
         );
       }
     });
+  }
+
+  /// A marine life run from before v381 was made on the device that holds
+  /// it, since nothing synced then. It is given this device's id before it
+  /// first publishes, so no device ever receives a run without its maker
+  /// and mistakes another device's work for its own (issue #4876).
+  Future<void> _stampRunMakers() async {
+    await _db.customUpdate(
+      'UPDATE media_identification_runs SET analysed_by = ? '
+      'WHERE analysed_by IS NULL',
+      variables: [Variable.withString(await getDeviceId())],
+      updates: {_db.mediaIdentificationRuns},
+      updateKind: UpdateKind.update,
+    );
   }
 
   /// Stamp a fresh Hybrid Logical Clock onto the just-written entity row, if
@@ -1138,7 +1301,7 @@ class SyncRepository {
     final target = hlcTargets[entityType];
     if (target == null || columns.isEmpty) return;
     await ensureSyncClockConfigured();
-    final hlc = SyncClock.instance.issue();
+    final hlc = _issueClock();
     if (hlc == null) return;
     // Every fact group starts life with a clock, whichever path inserted the
     // row (createMedia, the network fetch pipeline, a signature insert).
@@ -1162,7 +1325,11 @@ class SyncRepository {
                 g.clockColumn,
           ];
     final set = [
-      ...columns.map((c) => '"$c" = ?'),
+      ...columns.map(
+        (c) => ViewOnlyMode.instance.isActive
+            ? '"$c" = COALESCE("$c", ?)'
+            : '"$c" = ?',
+      ),
       ...factColumns.map((c) => '"$c" = COALESCE("$c", ?)'),
     ].join(', ');
     final values = [
@@ -1277,6 +1444,12 @@ class SyncRepository {
     if (table == 'dive_sites') return ' WHERE shared_library_id IS NULL';
     if (_librarySiteChildTables.contains(table)) {
       return ' WHERE site_id NOT IN (SELECT id FROM dive_sites '
+          'WHERE shared_library_id IS NOT NULL)';
+    }
+    // Library documents and their children (issue #4713).
+    if (table == 'documents') return ' WHERE shared_library_id IS NULL';
+    if (table == 'document_pages' || table == 'document_tags') {
+      return ' WHERE document_id NOT IN (SELECT id FROM documents '
           'WHERE shared_library_id IS NOT NULL)';
     }
     return '';
@@ -1580,7 +1753,11 @@ class SyncRepository {
   ///
   /// A null [providerId] means no cloud provider is configured, so nothing has
   /// ever been published and every tombstone counts.
+  ///
+  /// Nothing waits in a view-only browser (issue #4165): the deletions it has
+  /// on record came from the store.
   Future<int> getUnsyncedChangeCount({required String? providerId}) async {
+    if (ViewOnlyMode.instance.isActive) return 0;
     final pending = await getPendingCount();
     if (providerId == null) {
       return pending + await getUnpublishedDeletionCount(upToHlc: null);
@@ -1605,8 +1782,9 @@ class SyncRepository {
     return pending + await getUnpublishedDeletionCount(upToHlc: watermark);
   }
 
-  /// Clear pending sync records; with [markedBefore], only those marked
-  /// before it.
+  /// Clear pending sync records, and the marks to send a row once more
+  /// ([SyncMarkStatus.doneWhenPublished]); with [markedBefore], only those
+  /// marked before it.
   ///
   /// A publish passes the time its export snapshot was read. Pending marks
   /// are an export source for clockless children (they travel on their own,
@@ -1616,7 +1794,7 @@ class SyncRepository {
     try {
       await (_db.delete(_db.syncRecords)..where(
             (t) =>
-                t.syncStatus.equals('pending') &
+                t.syncStatus.isIn(SyncMarkStatus.doneWhenPublished) &
                 (markedBefore == null
                     ? const Constant(true)
                     : t.updatedAt.isSmallerThanValue(markedBefore)),
@@ -1669,12 +1847,26 @@ class SyncRepository {
 
   /// Clear all sync records (useful after full sync); with [markedBefore],
   /// only those marked before it (see [clearPendingRecords]).
-  Future<void> clearAllSyncRecords({int? markedBefore}) async {
+  ///
+  /// [keepConflicts] spares unresolved conflicts, whatever their age: they
+  /// are rows here until the diver resolves them, and the clear after a
+  /// sync that found none of its own used to take them with it.
+  Future<void> clearAllSyncRecords({
+    int? markedBefore,
+    bool keepConflicts = false,
+  }) async {
     try {
       final delete = _db.delete(_db.syncRecords);
-      if (markedBefore != null) {
-        delete.where((t) => t.updatedAt.isSmallerThanValue(markedBefore));
-      }
+      delete.where((t) {
+        Expression<bool> keep = const Constant(true);
+        if (markedBefore != null) {
+          keep = keep & t.updatedAt.isSmallerThanValue(markedBefore);
+        }
+        if (keepConflicts) {
+          keep = keep & t.syncStatus.equals('conflict').not();
+        }
+        return keep;
+      });
       await delete.go();
       _log.info('Cleared all sync records');
     } catch (e, stackTrace) {
@@ -1718,6 +1910,9 @@ class SyncRepository {
     bool relayed = false,
     String? originHlc,
   }) async {
+    // A view-only browser deletes only results it worked out, which the
+    // store may still hold and hand back (issue #4165).
+    if (!relayed && ViewOnlyMode.instance.isActive) return;
     try {
       final id = _uuid.v4();
       final now = deletedAt ?? DateTime.now().millisecondsSinceEpoch;
@@ -1779,7 +1974,7 @@ class SyncRepository {
     required Iterable<String> recordIds,
   }) async {
     final ids = recordIds.toSet().toList();
-    if (ids.isEmpty) return;
+    if (ids.isEmpty || ViewOnlyMode.instance.isActive) return;
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await ensureSyncClockConfigured();
@@ -1820,7 +2015,7 @@ class SyncRepository {
     await ensureSyncClockConfigured();
     // Configured just above, and issue() is null only on an unconfigured
     // clock.
-    return SyncClock.instance.issue()!;
+    return _issueClock()!;
   }
 
   /// One tombstone for a whole set of events (see [EventScopeTombstone]),
@@ -1830,12 +2025,26 @@ class SyncRepository {
     recordId: scope.encode(),
   );
 
-  /// Stores a peer's scope tombstone for relay. Unlike
-  /// [logDeletionIfMissing], a stored copy is replaced when the incoming
-  /// delete is newer: a later delete of the same scope covers every row the
-  /// earlier one did and more, so keeping the first copy would relay the
-  /// narrower one.
+  /// Stores a peer's scope tombstone for relay, the newest copy of it
+  /// ([relayNewestDeletion]): a later delete of the same scope covers every
+  /// row the earlier one did and more, so keeping the first copy would relay
+  /// the narrower one.
   Future<void> relayScopedDeletion({
+    required String recordId,
+    required int deletedAt,
+    String? originHlc,
+  }) => relayNewestDeletion(
+    entityType: EventScopeTombstone.entityType,
+    recordId: recordId,
+    deletedAt: deletedAt,
+    originHlc: originHlc,
+  );
+
+  /// Stores a peer's tombstone for relay. Unlike [logDeletionIfMissing], a
+  /// stored copy is replaced when the incoming delete is newer, for an id
+  /// that can be deleted more than once.
+  Future<void> relayNewestDeletion({
+    required String entityType,
     required String recordId,
     required int deletedAt,
     String? originHlc,
@@ -1843,8 +2052,7 @@ class SyncRepository {
     final existing =
         await (_db.select(_db.deletionLog)..where(
               (t) =>
-                  t.entityType.equals(EventScopeTombstone.entityType) &
-                  t.recordId.equals(recordId),
+                  t.entityType.equals(entityType) & t.recordId.equals(recordId),
             ))
             .get();
     if (existing.isNotEmpty) {
@@ -1854,7 +2062,7 @@ class SyncRepository {
       if (stored != null && incoming.compareTo(stored) <= 0) return;
     }
     await logDeletion(
-      entityType: EventScopeTombstone.entityType,
+      entityType: entityType,
       recordId: recordId,
       deletedAt: deletedAt,
       relayed: true,
@@ -1894,6 +2102,21 @@ class SyncRepository {
       );
       rethrow;
     }
+  }
+
+  /// The tombstones of [entityTypes] this device logged after [since], or all
+  /// of them, whenever the rows were deleted.
+  Future<List<DeletionLogData>> deletionsLoggedSince(
+    DateTime? since, {
+    required Iterable<String> entityTypes,
+  }) {
+    final query = _db.select(_db.deletionLog)
+      ..where((t) => t.entityType.isIn(entityTypes));
+    if (since != null) {
+      final from = Hlc(since.millisecondsSinceEpoch, 0, '').toString();
+      query.where((t) => t.hlc.isBiggerThanValue(from));
+    }
+    return query.get();
   }
 
   /// Get all deletions
@@ -2010,12 +2233,6 @@ class SyncRepository {
   // ============================================================================
   // Utility Methods
   // ============================================================================
-
-  /// Check if sync is enabled (has a provider set)
-  Future<bool> isSyncEnabled() async {
-    final provider = await getCloudProvider();
-    return provider != null;
-  }
 
   /// Check if there are any pending changes or conflicts
   Future<bool> hasUnsyncedChanges() async {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/export/models/uddf_import_result.dart';
 import 'package:submersion/features/dive_import/data/services/missing_computer_attacher.dart';
 import 'package:submersion/features/dive_import/data/services/uddf_entity_importer.dart';
@@ -107,6 +108,20 @@ $computers
     expect(rows[1].computerId, isNot(rows[0].computerId));
     final profiles = await DiveRepository().getProfilesByDataSource(diveId);
     expect(profiles[rows[1].id]!.points.map((p) => p.depth), [0.0, 30.4, 0.0]);
+  });
+
+  test('a computer it adds leaves the dive to the data repairs', () async {
+    Future<bool> owed() async => (await OpenCheckStore.read(db)).repairsOwed;
+    final dive = await parse(perdixAndTeric);
+    final diveId = await importTheOldWay(dive);
+
+    await OpenCheckStore.setRepairsOwed(db, false);
+    expect(await attach(diveId, dive), 1);
+    expect(await owed(), isTrue);
+
+    await OpenCheckStore.setRepairsOwed(db, false);
+    expect(await attach(diveId, dive), 0);
+    expect(await owed(), isFalse);
   });
 
   test('records the file format as a connection of each computer it '

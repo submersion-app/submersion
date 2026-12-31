@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/models/sort_state_codec.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
 import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
@@ -44,6 +45,13 @@ extension ListArrangementWrites on SettingsNotifier {
         (a) => a.copyWith(buddySort: encodeSortState(sort)),
       );
 
+  /// The Select Buddies sheet's order (issue #6026), which starts on dive
+  /// count where the Buddies list starts on name.
+  Future<void> setBuddyPickerSort(SortState<BuddySortField> sort) =>
+      updateListArrangements(
+        (a) => a.copyWith(buddyPickerSort: encodeSortState(sort)),
+      );
+
   Future<void> setDiveCenterSort(SortState<DiveCenterSortField> sort) =>
       updateListArrangements(
         (a) => a.copyWith(diveCenterSort: encodeSortState(sort)),
@@ -71,6 +79,9 @@ extension ListArrangementWrites on SettingsNotifier {
       updateListArrangements(
         (a) => a.copyWith(certificationGroupBy: groupBy.name),
       );
+
+  Future<void> setBuddyGroupBy(BuddyGroupBy groupBy) =>
+      updateListArrangements((a) => a.copyWith(buddyGroupBy: groupBy.name));
 
   Future<void> setEquipmentGroupByLocation(bool value) =>
       updateListArrangements(

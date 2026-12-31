@@ -22,11 +22,13 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_follow_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_cache_awaits.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -300,6 +302,8 @@ class AgentAccessController {
         // dive list does.
         prepareQueryCaches: (diverId, tables) =>
             prepareQueryCachesFor(_ref, diverId, tables),
+        // The app's own conditions fetch, on its weather client.
+        conditions: _ref.read(bulkConditionsServiceProvider),
         writes: AgentWriteServices(
           records: records,
           plans: _ref.read(agentWritePlanStoreProvider),
@@ -310,6 +314,10 @@ class AgentAccessController {
           refreshGearReminders: _refreshGearReminders,
           strings: strings,
           followOf: followOf,
+          // Read when a cover is chosen, not when the server is built.
+          queueCoverUpload: (mediaId) => _ref
+              .read(speciesCoverAdopterProvider)
+              .queueIfNewlyEligible(mediaId),
         ),
       ),
       gate: AgentToolGate(isLocked: () => _ref.read(appLockNotifierProvider)),

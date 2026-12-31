@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/presentation/pages/startup_page.dart';
 import 'package:submersion/core/presentation/widgets/dive_log_unavailable_view.dart';
 import 'package:submersion/core/presentation/widgets/interrupted_restore_view.dart';
@@ -225,6 +226,40 @@ void main() {
   }
 
   const tryAgain = ValueKey('diveLogUnavailable_tryAgain');
+
+  testWidgets("a dev build stops before it reads the release app's library, "
+      'wherever its own folder has got to', (tester) async {
+    final previous = releaseLibraries;
+    addTearDown(() => setReleaseLibraries(previous));
+    setReleaseLibraries([
+      ReleaseLibrary(
+        p.join(folder.path, DatabaseLocationService.databaseFilename),
+      ),
+    ]);
+    var started = false;
+    final availability = scripted([DiveLogAvailability.ready]);
+
+    await tester.pumpWidget(
+      wrapper(availability, onStarted: () => started = true),
+    );
+    // The guard looks at real folders, one step after another.
+    final failure = find.byType(StartupFailureView);
+    for (var i = 0; i < 100 && failure.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+
+    expect(failure, findsOneWidget);
+    expect(
+      find.textContaining("the release app's own library", findRichText: true),
+      findsOneWidget,
+    );
+    expect(availability.checkCalls, 0);
+    expect(started, isFalse);
+    await finish(tester);
+  });
 
   testWidgets('an evicted dive log is fetched under the splash, then opens '
       'as usual', (tester) async {

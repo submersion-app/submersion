@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/domain/track_point_codec.dart';
@@ -95,16 +96,91 @@ class GpsTrackRecorder {
   Stream<GpsRecorderState> get states => _stateController.stream;
   bool get isRecording => _state.status == GpsRecorderStatus.recording;
 
+  /// Where the device last really was, and when it was there (real UTC):
+  /// null while idle and before the first usable fix. Unlike
+  /// [GpsRecorderState.lastFixAt], a keepalive point does not refresh it, so
+  /// its age is the true age of the position (issue #6052).
+  ///
+  /// The time is the fix's own, not the moment it arrived: as a stream
+  /// starts, iOS hands over the last position it knew, which can be hours
+  /// old and miles away, and stamping that with its arrival would pass it
+  /// off as where the device is now. A fix stamped ahead of the clock is no
+  /// newer than its arrival.
+  ({GeoPoint position, DateTime at})? get lastRealFix {
+    final position = _lastPosition;
+    final arrived = _lastRealFixAt;
+    if (position == null || arrived == null) return null;
+    final taken = position.timestamp.toUtc();
+    return (
+      position: GeoPoint(position.latitude, position.longitude),
+      at: taken.isBefore(arrived) ? taken : arrived,
+    );
+  }
+
+  /// The start under way, if any: see [start].
+  Future<void>? _starting;
+
+  /// Starts a recording, unless one is running or already starting.
+  ///
+  /// The recording state is set only once the track's row exists, so a
+  /// second call arriving in between (Start dive day and Entered water
+  /// tapped a moment apart, issue #6052) used to pass the [isRecording]
+  /// test too. It made a second track and took over the subscription and
+  /// timers, leaving the first recording running with nothing able to stop
+  /// it. Every caller in that gap now shares the one start.
   Future<void> start({
     required String notificationTitle,
     required String notificationText,
+  }) {
+    if (isRecording) return Future<void>.value();
+    return _starting ??= _start(
+      notificationTitle: notificationTitle,
+      notificationText: notificationText,
+    ).whenComplete(() => _starting = null);
+  }
+
+  Future<void> _start({
+    required String notificationTitle,
+    required String notificationText,
   }) async {
-    if (isRecording) return;
     final now = DateTime.now();
     final trackId = await _repository.startTrack(
       startTimeMs: toWallClockEpochSeconds(now.toUtc()) * 1000,
       tzOffsetMinutes: now.timeZoneOffset.inMinutes,
     );
+    // The stream is opened before the recording state is set. A recorder
+    // that said it was recording with nothing listening would take no fix,
+    // and the next start would be taken for a repeat of this one.
+    final StreamSubscription<Position> subscription;
+    try {
+      subscription =
+          _positionStreamFactory(
+            buildSettings(notificationTitle, notificationText),
+          ).listen(
+            _onPosition,
+            onError: (Object e, StackTrace stackTrace) {
+              // Keep the session alive (fixes may resume), but leave a
+              // trail: a silent stream failure looks like a recorder that
+              // just stopped getting fixes. The UI surfaces the growing
+              // last-fix age.
+              _log.error(
+                'Position stream error',
+                error: e,
+                stackTrace: stackTrace,
+              );
+            },
+          );
+    } catch (_) {
+      try {
+        // It has no points, so finalizing removes it.
+        await _repository.finalizeTrack(trackId);
+      } catch (_) {
+        // Logged by the repository. The start's own failure is the one to
+        // report, and orphan recovery removes the empty track later.
+      }
+      rethrow;
+    }
+    _subscription = subscription;
     _setState(
       GpsRecorderState(
         status: GpsRecorderStatus.recording,
@@ -112,22 +188,6 @@ class GpsTrackRecorder {
         startedAt: now.toUtc(),
       ),
     );
-    _subscription =
-        _positionStreamFactory(
-          buildSettings(notificationTitle, notificationText),
-        ).listen(
-          _onPosition,
-          onError: (Object e, StackTrace stackTrace) {
-            // Keep the session alive (fixes may resume), but leave a trail: a
-            // silent stream failure looks like a recorder that just stopped
-            // getting fixes. The UI surfaces the growing last-fix age.
-            _log.error(
-              'Position stream error',
-              error: e,
-              stackTrace: stackTrace,
-            );
-          },
-        );
     _keepaliveTimer = Timer.periodic(_keepaliveInterval, (_) {
       final last = _lastPosition;
       final lastRealAt = _lastRealFixAt;

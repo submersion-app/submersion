@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -57,6 +58,7 @@ String? buildLocalizedWeatherDescription({
   double? windSpeedMs,
   CurrentDirection? windDirection,
   Precipitation? precipitation,
+  Set<WeatherCondition> conditions = const {},
   String? storedDescription,
 }) {
   if (storedDescription != null && storedDescription.isNotEmpty) {
@@ -71,6 +73,15 @@ String? buildLocalizedWeatherDescription({
     parts.add(coded);
   } else if (cloudCover != null) {
     parts.add(cloudCover.localizedName(l10n));
+  }
+
+  // The conditions follow the sky, less the Fog or Thunderstorm a coded
+  // label already says; the diver's own stay beside any code (issue #5578).
+  final shown = coded == null
+      ? conditions
+      : conditions.difference(weatherConditionsForCode(weatherCode));
+  if (shown.isNotEmpty) {
+    parts.add(localizedWeatherConditions(l10n, shown));
   }
 
   if (airTempCelsius != null) {

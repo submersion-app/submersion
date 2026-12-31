@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +12,7 @@ import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/lightroom_scan_service.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -36,19 +38,28 @@ class _FakeScanService extends LightroomScanService {
 
   int scanCalls = 0;
   int prepareCalls = 0;
+
+  /// The dives each prepare was asked for, by id.
+  final preparedDives = <List<String>>[];
   Object? throwOnScan;
 
-  /// What [prepareForDive] finds for the dive.
+  /// Held open until completed, so a test can close the page mid-scan.
+  Completer<void>? gate;
+
+  /// What [prepareForDives] finds for the dives.
   List<PreparedMedia> found = const [];
 
+  // One dive's prepare goes through this too.
   @override
   Future<({List<PreparedMedia> rows, LightroomScanSummary summary})>
-  prepareForDive({
+  prepareForDives({
     required domain.ConnectedAccount account,
-    required Dive dive,
+    required List<Dive> dives,
     required LightroomConnectorState state,
   }) async {
     prepareCalls++;
+    preparedDives.add([for (final dive in dives) dive.id]);
+    await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return (
       rows: found,
@@ -63,6 +74,7 @@ class _FakeScanService extends LightroomScanService {
     required LightroomConnectorState state,
   }) async {
     scanCalls++;
+    await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return LightroomScanSummary()
       ..attached = 3
@@ -85,6 +97,7 @@ void main() {
     WidgetTester tester, {
     domain.ConnectedAccount? withAccount,
     EditSession<Dive>? sitting,
+    List<Dive>? forDives,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -111,6 +124,13 @@ void main() {
                     ? runLightroomScan(context, ref, [
                         Dive(id: 'd1', dateTime: DateTime.utc(2026, 7, 1, 10)),
                       ])
+                    : forDives != null
+                    ? runLightroomScanForDivesInSitting(
+                        context,
+                        ref,
+                        sitting,
+                        forDives,
+                      )
                     : runLightroomScanInSitting(context, ref, sitting),
                 child: const Text('scan'),
               ),
@@ -133,6 +153,28 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // The scan outlives the page that started it: its snackbars must not
+  // touch the page's messenger once that is gone.
+  for (final failing in [false, true]) {
+    testWidgets('a page closed mid-scan is left alone '
+        '(${failing ? 'failed' : 'finished'} scan)', (tester) async {
+      final (service, _) = await pump(tester, withAccount: account);
+      service.gate = Completer<void>();
+      if (failing) {
+        service.throwOnScan = const CloudStorageException('Adobe said no');
+      }
+      await tester.tap(find.text('scan'));
+      await tester.pump();
+      expect(service.scanCalls, 1);
+
+      await tester.pumpWidget(const SizedBox());
+      service.gate!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('does nothing without an account', (tester) async {
     final (service, _) = await pump(tester);
@@ -215,6 +257,33 @@ void main() {
       ]);
     });
 
+    testWidgets("a trip's scan prepares its dives together, holds what it "
+        'finds once, and suggests nothing (issue #4527, plan 10)', (
+      tester,
+    ) async {
+      final session = openSitting();
+      final (service, _) = await pump(
+        tester,
+        withAccount: account,
+        sitting: session,
+        forDives: [
+          Dive(id: 'd1', dateTime: DateTime.utc(2026, 7, 1, 10)),
+          Dive(id: 'd2', dateTime: DateTime.utc(2026, 7, 1, 14)),
+        ],
+      );
+      service.found = [(item: found, enrichment: null)];
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      // Together, so a photo goes to the dive it was taken on.
+      expect(service.preparedDives, [
+        ['d1', 'd2'],
+      ]);
+      expect(service.scanCalls, 0);
+      expect(sittingMedia(session).added, hasLength(1));
+    });
+
     testWidgets('a second scan does not hold the same photo twice', (
       tester,
     ) async {
@@ -245,6 +314,25 @@ void main() {
 
       expect(sittingMedia(session).added, isEmpty);
       expect(find.text('No new photos found near this dive'), findsOneWidget);
+    });
+
+    testWidgets('a page closed mid-scan is left alone', (tester) async {
+      final session = openSitting();
+      final (service, _) = await pump(
+        tester,
+        withAccount: account,
+        sitting: session,
+      );
+      service.gate = Completer<void>();
+      await tester.tap(find.text('scan'));
+      await tester.pump();
+      expect(service.prepareCalls, 1);
+
+      await tester.pumpWidget(const SizedBox());
+      service.gate!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a sitting that ended during the scan holds nothing', (

@@ -4,6 +4,7 @@ import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_summary_providers.dart';
@@ -480,23 +481,25 @@ class DiveSummaryWidget extends ConsumerWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            FilledButton.icon(
-              onPressed: () {
-                // Use query params to stay in master-detail layout
-                final state = GoRouterState.of(context);
-                final currentPath = state.uri.path;
-                context.goInPlace('$currentPath?mode=new');
-              },
-              icon: const Icon(Icons.edit_note),
-              label: Text(
-                context.l10n.diveLog_listPage_bottomSheet_logManually,
+            if (offersLogbookChanges) ...[
+              FilledButton.icon(
+                onPressed: () {
+                  // Use query params to stay in master-detail layout
+                  final state = GoRouterState.of(context);
+                  final currentPath = state.uri.path;
+                  context.goInPlace('$currentPath?mode=new');
+                },
+                icon: const Icon(Icons.edit_note),
+                label: Text(
+                  context.l10n.diveLog_listPage_bottomSheet_logManually,
+                ),
               ),
-            ),
-            FilledButton.icon(
-              onPressed: () => context.go('/dive-computers'),
-              icon: const Icon(Icons.download),
-              label: Text(context.l10n.diveLog_summary_action_importComputer),
-            ),
+              FilledButton.icon(
+                onPressed: () => context.go('/dive-computers'),
+                icon: const Icon(Icons.download),
+                label: Text(context.l10n.diveLog_summary_action_importComputer),
+              ),
+            ],
             OutlinedButton.icon(
               onPressed: () => context.go('/insights'),
               icon: const Icon(Icons.insights),

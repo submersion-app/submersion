@@ -22,6 +22,14 @@ class MediaNavArrows extends StatelessWidget {
     required this.onNext,
   });
 
+  /// How far a button reaches in from its side, with its gap repeated on the
+  /// inside. A page keeps its own buttons this far from the sides, within the
+  /// safe area, so an arrow never covers one.
+  static const double reach = _gap + _buttonSize + _gap;
+
+  static const double _gap = 8;
+  static const double _buttonSize = 48;
+
   /// Zero-based index of the item on screen.
   final int currentIndex;
 
@@ -50,7 +58,7 @@ class MediaNavArrows extends StatelessWidget {
     return Positioned.fill(
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: _gap),
           child: Row(
             // Each end drops the arrow that would be a no-op rather than
             // parking a disabled control over the photo; spaceBetween keeps
@@ -102,6 +110,10 @@ class _NavArrow extends StatelessWidget {
       child: IconButton(
         icon: Icon(icon, color: Colors.white),
         iconSize: 32,
+        constraints: const BoxConstraints.tightFor(
+          width: MediaNavArrows._buttonSize,
+          height: MediaNavArrows._buttonSize,
+        ),
         tooltip: tooltip,
         onPressed: onPressed,
       ),

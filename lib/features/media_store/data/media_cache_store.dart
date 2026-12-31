@@ -9,6 +9,43 @@ import 'package:submersion/features/media/data/media_cache_settings.dart';
 
 enum MediaCacheKind { original, thumb, rendition }
 
+/// What [MediaCacheStore.clear] did to a pool (issue #6008).
+class PoolClearResult {
+  const PoolClearResult({required this.freedBytes, required this.complete});
+
+  /// The indexed bytes the clear freed: none for a pool already empty,
+  /// less than the pool held when a file survived.
+  final int freedBytes;
+
+  /// False when a file could not be removed, or a folder could not be read
+  /// to find out.
+  final bool complete;
+}
+
+/// What a clear could not remove: files whose delete failed, and whatever is
+/// in a folder that could not be read, bar the files it did delete there.
+/// All by normalized absolute path.
+class _LeftOver {
+  const _LeftOver({
+    required this.files,
+    required this.folders,
+    required this.deleted,
+  });
+
+  final Set<String> files;
+  final List<String> folders;
+  final Set<String> deleted;
+
+  bool get isEmpty => files.isEmpty && folders.isEmpty;
+
+  bool holds(String path) {
+    final normalized = p.normalize(path);
+    return files.contains(normalized) ||
+        (!deleted.contains(normalized) &&
+            folders.any((folder) => p.isWithin(folder, normalized)));
+  }
+}
+
 /// Content-addressed local cache for store-fetched media (spec section 10).
 /// The pools live under [root]; bookkeeping lives in media_cache_entries.
 /// Separate pools with independent caps so bulk original downloads can never
@@ -145,6 +182,43 @@ class MediaCacheStore {
     });
   }
 
+  /// Whether an entry for [contentHash] is indexed and its file is still
+  /// here: the system can evict files without the index knowing, as [get]
+  /// allows for. Unlike [get], it leaves the entry's LRU timestamp and a
+  /// stale row alone: asking is not using it.
+  Future<bool> contains(String contentHash, MediaCacheKind kind) async {
+    final relative = await _relativePathOf(contentHash, kind);
+    return relative != null &&
+        await File(p.join(_root.path, relative)).exists();
+  }
+
+  /// The file [get] would serve, looked up as [contains] does: its LRU
+  /// timestamp, a stale row and an out-of-date file are left alone. For a
+  /// reader that must change nothing here, not even by a miss.
+  Future<File?> peek(
+    String contentHash,
+    MediaCacheKind kind, {
+    DateTime? freshAfter,
+  }) async {
+    final row =
+        await (_db.select(_db.mediaCacheEntries)..where(
+              (t) =>
+                  t.contentHash.equals(contentHash) &
+                  t.kind.equals(_kindName(kind)),
+            ))
+            .getSingleOrNull();
+    if (row == null || _isStale(row, freshAfter)) return null;
+    final file = File(p.join(_root.path, row.relativePath));
+    return await file.exists() ? file : null;
+  }
+
+  /// Whether the store holds a newer version than [row]'s, or [row] was
+  /// cached before versions were tracked.
+  static bool _isStale(MediaCacheEntry row, DateTime? freshAfter) =>
+      freshAfter != null &&
+      (row.sourceVersion == null ||
+          row.sourceVersion! < freshAfter.millisecondsSinceEpoch);
+
   /// Removes the entry for [contentHash], file and index row. A no-op when
   /// there is none.
   Future<void> remove(String contentHash, MediaCacheKind kind) async {
@@ -163,6 +237,40 @@ class MediaCacheStore {
     if (indexed != null) await _deleteEntry(contentHash, kind);
   }
 
+  /// Removes every [kind] entry whose key starts with [prefix], as [remove]
+  /// removes one (issue #5332). The prefix is matched literally.
+  ///
+  /// A thumbnail's file can outlive its index row ([remove] says why), and
+  /// such a file is reached by no index walk, eviction's included. Its keys
+  /// all share the prefix's shard directory, so that is searched too.
+  Future<void> removeWithPrefix(String prefix, MediaCacheKind kind) async {
+    if (prefix.length < 2) return;
+    final rows =
+        await (_db.select(_db.mediaCacheEntries)..where(
+              (t) =>
+                  t.kind.equals(_kindName(kind)) &
+                  t.contentHash.substr(1, prefix.length).equals(prefix),
+            ))
+            .get();
+    for (final row in rows) {
+      await remove(row.contentHash, kind);
+    }
+    if (kind != MediaCacheKind.thumb) return;
+    final shard = Directory(
+      p.join(_root.path, _poolDirName(kind), prefix.substring(0, 2)),
+    );
+    try {
+      if (!await shard.exists()) return;
+      await for (final entry in shard.list()) {
+        if (entry is File && p.basename(entry.path).startsWith(prefix)) {
+          await _bestEffortDelete(entry);
+        }
+      }
+    } on FileSystemException {
+      // Best-effort, as every delete here: a file left behind is the cost.
+    }
+  }
+
   /// Cached file for [contentHash], or null on a miss. A hit refreshes the
   /// LRU timestamp; a dangling index row (file deleted externally) is
   /// removed and reported as a miss.
@@ -179,9 +287,7 @@ class MediaCacheStore {
             ))
             .getSingleOrNull();
     if (row == null) return null;
-    if (freshAfter != null &&
-        (row.sourceVersion == null ||
-            row.sourceVersion! < freshAfter.millisecondsSinceEpoch)) {
+    if (_isStale(row, freshAfter)) {
       // Stale: the store object carries a newer version than the one we
       // cached (or we cached it before the version token was tracked).
       // Both sides are the uploading device's remoteCompressedUploadedAt
@@ -273,7 +379,7 @@ class MediaCacheStore {
     if (superseded != null && superseded != relative) {
       await _bestEffortDelete(File(p.join(_root.path, superseded)));
     }
-    await evictIfNeeded();
+    await _evict(stored: (kind, contentHash));
     return dest;
   }
 
@@ -459,33 +565,124 @@ class MediaCacheStore {
 
   /// Empties [kind]'s pool: every file in it, indexed or not, and its index
   /// rows. The other pools are left alone.
-  Future<void> clear(MediaCacheKind kind) async {
+  ///
+  /// Says how much the clear freed and whether every file went (issue
+  /// #6008). The rows are read in the same transaction that drops them, so a
+  /// second clear racing the first finds nothing left to claim. A file that
+  /// cannot be removed (one held open on Windows) gets its row back: it goes
+  /// on counting against the cap, and eviction can take it later.
+  Future<PoolClearResult> clear(MediaCacheKind kind) async {
     if (kind == MediaCacheKind.thumb) _touches.clear();
-    await (_db.delete(
-      _db.mediaCacheEntries,
-    )..where((t) => t.kind.equals(_kindName(kind)))).go();
+    final dropped = await _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.mediaCacheEntries,
+      )..where((t) => t.kind.equals(_kindName(kind)))).get();
+      await (_db.delete(
+        _db.mediaCacheEntries,
+      )..where((t) => t.kind.equals(_kindName(kind)))).go();
+      return rows;
+    });
+    int sizeOf(Iterable<MediaCacheEntry> rows) =>
+        rows.fold(0, (sum, row) => sum + row.sizeBytes);
     // The directory rather than the indexed paths: a file can be on disk
     // with no row (written, then the app closed before it was indexed).
     final pool = Directory(p.join(_root.path, _poolDirName(kind)));
     try {
       if (await pool.exists()) await pool.delete(recursive: true);
+      return PoolClearResult(freedBytes: sizeOf(dropped), complete: true);
     } on FileSystemException {
-      // A file held open elsewhere survives; the rest is gone and the index
-      // no longer points at it.
+      // The recursive delete stops at the first thing it cannot remove, and
+      // also when a file lands or vanishes under it.
+      final left = await _deleteEachFileIn(pool);
+      final kept = [
+        for (final row in dropped)
+          if (left.holds(p.join(_root.path, row.relativePath))) row,
+      ];
+      // A put during the clear may have filed a newer row for the same key.
+      await _db.batch(
+        (batch) => batch.insertAll(
+          _db.mediaCacheEntries,
+          kept,
+          mode: InsertMode.insertOrIgnore,
+        ),
+      );
+      return PoolClearResult(
+        freedBytes: sizeOf(dropped) - sizeOf(kept),
+        complete: left.isEmpty,
+      );
     }
   }
 
-  Future<void> evictIfNeeded() async {
-    await flushTouches();
-    await _evictPool(MediaCacheKind.original, originalsCapBytes);
-    await _evictPool(
-      MediaCacheKind.thumb,
-      thumbsCapSource?.call() ?? thumbsCapBytes,
-    );
-    await _evictPool(MediaCacheKind.rendition, renditionsCapBytes);
+  /// Deletes the files under [pool] one at a time, passing over those that
+  /// cannot be removed, and says what stayed.
+  ///
+  /// Only a delete that fails counts: a file that is already gone is not
+  /// left over, and neither is one written since the listing.
+  Future<_LeftOver> _deleteEachFileIn(Directory pool) async {
+    final files = <String>{};
+    final folders = <String>[];
+    final deleted = <String>{};
+    final entities = await pool
+        .list(recursive: true, followLinks: false)
+        .handleError((Object e) {
+          if (e is PathNotFoundException) return;
+          // What is in there is unknown, so none of it may be called gone.
+          folders.add(_unreadFolder(pool, e as FileSystemException));
+        }, test: (e) => e is FileSystemException)
+        .toList();
+    for (final entity in entities) {
+      if (entity is Directory) continue;
+      try {
+        await entity.delete();
+        deleted.add(p.normalize(entity.path));
+      } on PathNotFoundException {
+        // Gone already, by another clear or an eviction.
+        deleted.add(p.normalize(entity.path));
+      } on FileSystemException {
+        files.add(p.normalize(entity.path));
+      }
+    }
+    return _LeftOver(files: files, folders: folders, deleted: deleted);
   }
 
-  Future<void> _evictPool(MediaCacheKind kind, int capBytes) async {
+  /// The folder under [pool] that listing error [e] is about, or [pool]
+  /// itself when the error does not say.
+  ///
+  /// On Windows the path is the search pattern the listing used,
+  /// `<folder>\*`, which no file is inside of.
+  String _unreadFolder(Directory pool, FileSystemException e) {
+    final whole = p.normalize(pool.path);
+    final named = p.normalize(e.path ?? whole);
+    final folder = p.basename(named) == '*' ? p.dirname(named) : named;
+    return p.isWithin(whole, folder) ? folder : whole;
+  }
+
+  Future<void> evictIfNeeded() => _evict();
+
+  /// Brings every pool inside its cap, sparing [stored], the entry a [put]
+  /// is about to return: with a file that cannot be removed taking up the
+  /// room, the pass would otherwise reach it, and each fetch would be thrown
+  /// away before it was shown (issue #6008). A later pass can take it.
+  Future<void> _evict({(MediaCacheKind, String)? stored}) async {
+    await flushTouches();
+    for (final (kind, capBytes) in [
+      (MediaCacheKind.original, originalsCapBytes),
+      (MediaCacheKind.thumb, thumbsCapSource?.call() ?? thumbsCapBytes),
+      (MediaCacheKind.rendition, renditionsCapBytes),
+    ]) {
+      await _evictPool(
+        kind,
+        capBytes,
+        spared: stored?.$1 == kind ? stored?.$2 : null,
+      );
+    }
+  }
+
+  Future<void> _evictPool(
+    MediaCacheKind kind,
+    int capBytes, {
+    String? spared,
+  }) async {
     var total = await totalBytes(kind);
     if (total <= capBytes) return;
     final rows =
@@ -495,8 +692,17 @@ class MediaCacheStore {
             .get();
     for (final row in rows) {
       if (total <= capBytes) break;
+      if (row.contentHash == spared) continue;
       final file = File(p.join(_root.path, row.relativePath));
-      if (await file.exists()) await file.delete();
+      try {
+        if (await file.exists()) await file.delete();
+      } on PathNotFoundException {
+        // Gone since the look: the row goes too.
+      } on FileSystemException {
+        // Held open elsewhere. It keeps its row for the next pass, and must
+        // not fail the put that brought us here.
+        continue;
+      }
       await _deleteEntry(row.contentHash, kind);
       total -= row.sizeBytes;
     }

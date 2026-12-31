@@ -254,4 +254,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit rental note'), findsOneWidget);
   });
+
+  testWidgets('the cylinders are listed in gas order (issue #5806)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      lastDive: LastDiveAtCenter(
+        diveId: 'd0',
+        dateTime: DateTime(2026, 3, 12),
+        weights: const [],
+        weightingFeedback: null,
+        weightingFeedbackKg: null,
+        tanks: const [
+          DiveTank(id: 't1', presetName: 'al40', gasMix: GasMix(o2: 50)),
+          DiveTank(id: 't2', presetName: 'al80', order: 1),
+        ],
+      ),
+      withNotes: const [],
+    );
+
+    expect(
+      tester.getTopLeft(find.textContaining('AL80')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('AL40')).dy),
+    );
+  });
 }

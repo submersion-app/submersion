@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/database/database.dart'
     hide Dive, DiveCenter, DiveCustomField, DiveWeight, Tag, Trip;
@@ -479,7 +480,7 @@ void main() {
     }
 
     Future<DateTime> startOf(String tripId) async =>
-        (await trips.getTripById(tripId))!.startDate;
+        (await trips.getTripById(tripId))!.startDate!;
 
     bool isFirstOfJanuary(DateTime day) =>
         (day.year, day.month, day.day) == (1970, 1, 1);
@@ -656,7 +657,7 @@ void main() {
                 diverId: 'me',
                 name: 'Course $id',
                 agency: 'padi',
-                startDate: 0,
+                startDate: const Value(0),
                 createdAt: 0,
                 updatedAt: 0,
               ),

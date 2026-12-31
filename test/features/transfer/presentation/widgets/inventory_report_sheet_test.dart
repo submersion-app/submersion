@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
@@ -25,6 +26,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     List<EquipmentLocation> places = const [],
+    DeviceCapabilities? capabilities,
   }) async {
     result = null;
     closed = false;
@@ -34,8 +36,12 @@ void main() {
       ProviderScope(
         overrides: [
           equipmentLocationsProvider.overrideWith((ref) async => places),
+          if (capabilities != null)
+            deviceCapabilitiesProvider.overrideWithValue(capabilities),
         ],
         child: MaterialApp(
+          // The labels below are found in English.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
@@ -122,5 +128,23 @@ void main() {
 
     expect(closed, isTrue);
     expect(result, isNull);
+  });
+
+  testWidgets('photos switch defaults on and is returned', (tester) async {
+    await open(tester);
+    expect(find.text('Include photos'), findsOneWidget);
+    await tester.tap(find.byKey(InventoryReportSheet.photosKey));
+    await tester.pumpAndSettle();
+    await finish(tester);
+
+    expect(result?.includePhotos, isFalse);
+  });
+
+  testWidgets('hidden without media access', (tester) async {
+    await open(tester, capabilities: DeviceCapabilities.web);
+    expect(find.byKey(InventoryReportSheet.photosKey), findsNothing);
+    await finish(tester);
+
+    expect(result?.includePhotos, isFalse);
   });
 }

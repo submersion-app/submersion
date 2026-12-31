@@ -129,10 +129,7 @@ void main() {
         ),
       );
 
-      // The favorite star's own IconButton also builds an InkWell, so the
-      // row's is disambiguated by position: it wraps the whole tile and is
-      // therefore built first.
-      await tester.tap(find.byType(InkWell).first);
+      await tester.tap(find.byType(InkWell));
       expect(tapped, isTrue);
     });
 
@@ -150,30 +147,60 @@ void main() {
         expect(find.byIcon(Icons.star_border), findsNothing);
       });
 
-      testWidgets(
-        'tapping the star toggles favorite without triggering onTap',
-        (tester) async {
-          final notifier = FakeBuddyListNotifier();
-          var tapped = false;
-          await tester.pumpWidget(
-            testApp(
-              overrides: [
-                buddyListNotifierProvider.overrideWith((ref) => notifier),
-              ],
-              child: DenseBuddyListTile(
-                buddy: _makeBuddy(id: 'dense-1'),
-                onTap: () => tapped = true,
-              ),
+      testWidgets('a tap on the star opens the row (issue #6081)', (
+        tester,
+      ) async {
+        final notifier = FakeBuddyListNotifier();
+        var rowTaps = 0;
+        await tester.pumpWidget(
+          testApp(
+            overrides: [
+              buddyListNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: DenseBuddyListTile(
+              buddy: _makeBuddy().copyWith(isFavorite: true),
+              onTap: () => rowTaps++,
             ),
-          );
+          ),
+        );
 
-          await tester.tap(find.byIcon(Icons.star_border));
-          await tester.pump();
+        await tester.tap(find.byIcon(Icons.star));
+        await tester.pump();
 
-          expect(notifier.toggledFavoriteIds, ['dense-1']);
-          expect(tapped, isFalse);
-        },
-      );
+        expect(rowTaps, 1);
+        expect(notifier.calls, isEmpty);
+      });
+
+      testWidgets('a long name keeps its star on a phone (issue #6081)', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          testApp(
+            child: DenseBuddyListTile(
+              buddy: _makeBuddy(
+                name: 'Maximiliane Theodora von Hohenstein-Wittelsbach',
+              ).copyWith(isFavorite: true),
+              diveCount: 1234,
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byIcon(Icons.star)).width, 14);
+      });
+
+      testWidgets('shows no star for a buddy that is no favorite '
+          '(issue #6081)', (tester) async {
+        await tester.pumpWidget(
+          testApp(child: DenseBuddyListTile(buddy: _makeBuddy())),
+        );
+
+        expect(find.byIcon(Icons.star_border), findsNothing);
+        expect(find.byIcon(Icons.star), findsNothing);
+      });
     });
   });
 

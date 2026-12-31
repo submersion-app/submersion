@@ -40,10 +40,10 @@ class _MockPaginatedNotifier
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Records the dives each call is scoped to, and answers with [candidates]
+/// Records the dives each call is scoped to, and answers with [candidateCount]
 /// without touching the database or the network.
 class _RecordingService extends BulkConditionsService {
-  _RecordingService({required this.candidates})
+  _RecordingService({required this.candidateCount})
     : super(
         diveRepository: DiveRepository(),
         weatherService: WeatherService(
@@ -51,13 +51,13 @@ class _RecordingService extends BulkConditionsService {
         ),
       );
 
-  final int candidates;
+  final int candidateCount;
   final scopes = <Set<String>?>[];
 
   @override
   Future<int> countCandidates({String? diverId, Set<String>? diveIds}) async {
     scopes.add(diveIds);
-    return candidates;
+    return candidateCount;
   }
 
   @override
@@ -78,10 +78,10 @@ class _RecordingService extends BulkConditionsService {
   }) async {
     scopes.add(diveIds);
     return BulkConditionsResult(
-      filled: candidates,
+      filled: candidateCount,
       unavailable: 0,
       unchanged: 0,
-      total: candidates,
+      total: candidateCount,
       cancelled: false,
     );
   }
@@ -164,7 +164,7 @@ void main() {
 
   testWidgets('scopes the fetch to the checked dives and keeps the selection '
       'when there is nothing to do', (tester) async {
-    final service = _RecordingService(candidates: 0);
+    final service = _RecordingService(candidateCount: 0);
     await pumpList(tester, service);
 
     await invokeFetch(tester);
@@ -180,7 +180,7 @@ void main() {
   });
 
   testWidgets('a completed fetch ends selection mode', (tester) async {
-    final service = _RecordingService(candidates: 2);
+    final service = _RecordingService(candidateCount: 2);
     await pumpList(tester, service);
 
     await invokeFetch(tester);
@@ -196,5 +196,100 @@ void main() {
       {'d1', 'd3'},
     ]);
     expect(find.text('2 selected'), findsNothing);
+  });
+
+  /// The logbook-wide entry is in every list view's menu, not only Table
+  /// view's (#5336): the phone app bar and the desktop master pane.
+  group('Fetch Conditions for All Dives in the list menus', () {
+    Future<void> pumpMenu(
+      WidgetTester tester,
+      BulkConditionsService service, {
+      required Size size,
+      required bool showAppBar,
+      required ListViewMode mode,
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final base = await getBaseOverrides();
+      final router = GoRouter(
+        initialLocation: '/dives',
+        routes: [
+          GoRoute(
+            path: '/dives',
+            builder: (_, _) =>
+                Scaffold(body: DiveListContent(showAppBar: showAppBar)),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...base,
+            diveListViewModeProvider.overrideWith((ref) => mode),
+            paginatedDiveListProvider.overrideWith(
+              (ref) => _MockPaginatedNotifier([
+                DiveSummary.fromDive(
+                  Dive(id: 'd1', dateTime: DateTime.utc(2026, 3, 8, 9)),
+                ),
+              ]),
+            ),
+            bulkConditionsServiceProvider.overrideWithValue(service),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> runFromMenu(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fetch Conditions for All Dives'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fetch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the detailed view phone menu fetches for the whole logbook', (
+      tester,
+    ) async {
+      final service = _RecordingService(candidateCount: 3);
+      await pumpMenu(
+        tester,
+        service,
+        size: const Size(390, 844),
+        showAppBar: true,
+        mode: ListViewMode.detailed,
+      );
+
+      await runFromMenu(tester);
+
+      expect(service.scopes, [null, null]);
+    });
+
+    testWidgets('the compact view desktop menu fetches for the whole logbook', (
+      tester,
+    ) async {
+      final service = _RecordingService(candidateCount: 3);
+      await pumpMenu(
+        tester,
+        service,
+        size: const Size(1200, 900),
+        showAppBar: false,
+        mode: ListViewMode.compact,
+      );
+
+      await runFromMenu(tester);
+
+      expect(service.scopes, [null, null]);
+    });
   });
 }

@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
 import 'package:submersion/features/trips/presentation/widgets/gear/trip_gear_alert_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
@@ -25,19 +26,26 @@ class TripUnslottedTankRow extends StatefulWidget {
   /// Every blocking clock on the tank, most pressing first: the first is
   /// the tinted line, the sheet lists them all.
   final List<DueClock> alerts;
+  final EquipmentRowLabel? label;
 
   /// Null on an ended trip, which hides the "not on the board" line and
   /// the action both.
   final Future<void> Function()? onPutOnBoard;
-  final Future<void> Function() onUnpack;
+
+  /// Takes the tank off the trip; null offers no menu (a trip page that
+  /// only reads, issue #4527).
+  final Future<void> Function()? onUnpack;
+  final VoidCallback? onMoveToBag;
 
   const TripUnslottedTankRow({
     super.key,
     required this.item,
     required this.units,
     this.alerts = const [],
+    this.label,
     this.onPutOnBoard,
-    required this.onUnpack,
+    this.onUnpack,
+    this.onMoveToBag,
   });
 
   @override
@@ -78,6 +86,7 @@ class _TripUnslottedTankRowState extends State<TripUnslottedTankRow> {
     ];
 
     final lines = [
+      if (widget.label?.subtitle case final detail?) Text(detail),
       if (specs.isNotEmpty) Text(specs.join(' · ')),
       if (alerts.isNotEmpty) TripGearAlertLine(alerts: alerts, units: units),
       // The prompt goes under the subtitle, not in trailing, so a long
@@ -108,13 +117,24 @@ class _TripUnslottedTankRowState extends State<TripUnslottedTankRow> {
               mainAxisSize: MainAxisSize.min,
               children: lines,
             ),
-      trailing: PopupMenuButton<String>(
-        key: Key('trip-gear-menu-${item.id}'),
-        onSelected: (_) => widget.onUnpack(),
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'unpack', child: Text(l10n.trips_gear_remove)),
-        ],
-      ),
+      trailing: switch (widget.onUnpack) {
+        final unpack? => PopupMenuButton<String>(
+          key: Key('trip-gear-menu-${item.id}'),
+          onSelected: (action) {
+            if (action == 'move') {
+              widget.onMoveToBag?.call();
+            } else {
+              unpack();
+            }
+          },
+          itemBuilder: (_) => [
+            if (widget.onMoveToBag != null)
+              PopupMenuItem(value: 'move', child: Text(l10n.trips_bags_move)),
+            PopupMenuItem(value: 'unpack', child: Text(l10n.trips_gear_remove)),
+          ],
+        ),
+        null => null,
+      },
       onTap: () => context.push('/equipment/${item.id}'),
     );
   }

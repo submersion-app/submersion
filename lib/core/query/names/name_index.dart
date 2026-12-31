@@ -66,6 +66,7 @@ class NameEntry {
     this.attrKey,
     this.attrChoice,
     this.placeFields = const [],
+    this.isGroup = false,
   });
 
   final QuerySubject subject;
@@ -87,6 +88,10 @@ class NameEntry {
   /// The site columns a place label came from, in the order country,
   /// region, island, city.
   final List<String> placeFields;
+
+  /// Whether the label names a group of animals ("Turtle") rather than one
+  /// species (issue #5692). Not part of [identity], whose format is stored.
+  final bool isGroup;
 
   /// Identity for deduplication and for a pinned pick. Its format is
   /// stored in recent queries; never change it.

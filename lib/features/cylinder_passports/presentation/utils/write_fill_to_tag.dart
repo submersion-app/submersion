@@ -93,7 +93,7 @@ Future<void> offerWriteFillToTag(
   if (newest?.id != fill.id || !context.mounted) return;
   final l10n = context.l10n;
   final units = UnitFormatter(ref.read(settingsProvider));
-  final summary = fillSummary(fill.gasMix, fill.pressureBar, units);
+  final summary = fillSummary(l10n, fill.gasMix, fill.pressureBar, units);
   final write = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(

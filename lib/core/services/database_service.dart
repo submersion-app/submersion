@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:drift/drift.dart' show ApplyInterceptorConnection;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/common.dart' as sqlite3;
@@ -15,12 +16,15 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/database_connection_setup.dart';
 import 'package:submersion/core/database/database_snapshot.dart';
 import 'package:submersion/core/database/database_version_exception.dart';
+import 'package:submersion/core/database/shared_database_ports.dart';
 import 'package:submersion/core/database/sqlcipher_setup.dart'
     as sqlcipher_setup;
+import 'package:submersion/core/database/view_only_write_guard.dart';
 import 'package:submersion/core/platform/browser_origin_storage.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_file_turn.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/restore_journal.dart';
@@ -139,6 +143,45 @@ class DatabaseService {
   bool get hasReachedFile => _database != null || _openAttempted;
   bool _openAttempted = false;
 
+  /// Installs [db], a connection to a database another engine opened: a
+  /// desktop pop-out window's read-only view of the main window's database
+  /// (issue #5078). Nothing here owns its worker, so closing it only
+  /// disconnects.
+  void attachSharedDatabase(AppDatabase db) {
+    _database = db;
+    _installed();
+  }
+
+  final List<Future<void> Function()> _beforeCloseHooks = [];
+
+  /// Runs [hook] at the start of every [close], while the database is still
+  /// open, so whatever reads it from elsewhere (a desktop pop-out window,
+  /// issue #5078) can stop first. A failing hook is logged and the close goes
+  /// on. Returns a callback that removes the hook.
+  void Function() addBeforeCloseHook(Future<void> Function() hook) {
+    _beforeCloseHooks.add(hook);
+    return () => _beforeCloseHooks.remove(hook);
+  }
+
+  /// How long [close] waits for each before-close hook. A pop-out window
+  /// mid-teardown may never answer, and a restore or a quit must not hang on
+  /// it.
+  Duration beforeCloseHookTimeout = const Duration(seconds: 4);
+
+  Future<void> _runBeforeCloseHooks() async {
+    for (final hook in List.of(_beforeCloseHooks)) {
+      try {
+        await hook().timeout(beforeCloseHookTimeout);
+      } catch (e, stackTrace) {
+        _log.error(
+          'A before-close hook failed',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+    }
+  }
+
   /// For testing only: allows injecting a test database
   @visibleForTesting
   void setTestDatabase(AppDatabase db) {
@@ -173,6 +216,9 @@ class DatabaseService {
     debugFailDeleteFor = null;
     debugClock = null;
     compactFileOverride = null;
+    _beforeCloseHooks.clear();
+    beforeCloseHookTimeout = const Duration(seconds: 4);
+    unpublishDatabase(kMainDatabasePortName);
   }
 
   /// Registers [locationService] without opening anything.
@@ -388,7 +434,12 @@ class DatabaseService {
     }
 
     return retryWhileDatabaseBusy(
-      () => _openOnBackgroundExecutor(dbPath, keyHex, onMigrationProgress),
+      () => _openOnBackgroundExecutor(
+        dbPath,
+        keyHex,
+        onMigrationProgress,
+        headless: !allowSchemaUpgrade,
+      ),
     );
   }
 
@@ -423,7 +474,12 @@ class DatabaseService {
       );
     }
     lastOpenMode = DatabaseOpenMode.background;
-    return _openOnBackgroundExecutor(dbPath, null, onMigrationProgress);
+    return _openOnBackgroundExecutor(
+      dbPath,
+      null,
+      onMigrationProgress,
+      headless: !allowSchemaUpgrade,
+    );
   }
 
   /// Test seam for the rewrite [_compactAsRequested] runs.
@@ -613,15 +669,20 @@ class DatabaseService {
   Future<AppDatabase> _openOnBackgroundExecutor(
     String dbPath,
     String? keyHex,
-    void Function(int currentStep, int totalSteps)? onMigrationProgress,
-  ) async {
+    void Function(int currentStep, int totalSteps)? onMigrationProgress, {
+    required bool headless,
+  }) async {
     final background = await BackgroundDatabaseConnection.open(
       dbPath,
       keyHex: keyHex,
     );
     final database = AppDatabase(
-      background.connection,
+      // Only a browser can be view only (issue #4165).
+      kIsWeb
+          ? background.connection.interceptWith(ViewOnlyWriteGuard())
+          : background.connection,
       onMigrationProgress: onMigrationProgress,
+      headless: headless,
     );
     try {
       await database.customSelect('SELECT 1').get();
@@ -661,6 +722,7 @@ class DatabaseService {
       }
     }
     _background = background;
+    publishDatabase(kMainDatabasePortName, background);
     return database;
   }
 
@@ -746,6 +808,9 @@ class DatabaseService {
       _openAttempted = false;
       return;
     }
+
+    await _runBeforeCloseHooks();
+    unpublishDatabase(kMainDatabasePortName);
 
     if (strict) {
       // Graceful close first, but only briefly: GeneratedDatabase.close()
@@ -1169,6 +1234,30 @@ class DatabaseService {
       rethrow;
     }
 
+    // A voice question may be reading the file from an engine of its own.
+    // Waiting for it is still a plain abort when it fails.
+    try {
+      await inDatabaseFileTurn(
+        destinationPath,
+        () => _swapInStaged(
+          stagingPath,
+          destinationPath,
+          onMigrationProgress: onMigrationProgress,
+        ),
+      );
+    } catch (_) {
+      await _bestEffortDelete(stagingPath);
+      rethrow;
+    }
+  }
+
+  /// The part of [_restore] that replaces the file at [destinationPath] with
+  /// the one at [stagingPath], from the journal entry to the reopen.
+  Future<void> _swapInStaged(
+    String stagingPath,
+    String destinationPath, {
+    void Function(int currentStep, int totalSteps)? onMigrationProgress,
+  }) async {
     // Settle whatever an EARLIER restore left aside, then open this restore's
     // journal entry. Both run before close(), so a failure here is a plain
     // abort with nothing to roll back and no database left closed. The order

@@ -17,6 +17,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/marine_life_id_off.dart';
 import 'video_viewer_test_harness.dart';
 
 /// A platform with no player, as on Windows before video_player_win (#3548):
@@ -52,6 +53,11 @@ List<LogEntry> _captureLogs() {
 }
 
 void main() {
+  // The page is built inside runAsync, so the viewer's wait before it asks
+  // for marine life analysis runs on real time, and on a Linux runner the
+  // labels ring then outlasts a pumpAndSettle (issue #4949).
+  turnOffMarineLifeIdForEachTest();
+
   late SharedPreferences prefs;
 
   setUp(() async {
@@ -76,6 +82,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) => path(),
             ),
@@ -213,6 +220,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),
@@ -390,6 +398,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),
@@ -468,6 +477,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),
@@ -552,6 +562,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),

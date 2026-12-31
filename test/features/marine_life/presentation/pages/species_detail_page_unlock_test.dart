@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_lookup.dart';
@@ -40,11 +41,13 @@ void main() {
   String headerTitle() => l.settings_conflict_ref_species;
   String descriptionTitle() => l.marineLife_speciesDetail_descriptionTitle;
 
-  testWidgets('with the switch off there is no lock', (tester) async {
-    await pumpSpeciesPage(tester, unlockEditing: false);
+  // The lock is the one way in (issue #4527, plan 12): no Edit pencil.
+  testWidgets('the locked bar has the lock and no Edit pencil', (tester) async {
+    await pumpSpeciesPage(tester);
 
-    expect(find.byIcon(Icons.lock_outline), findsNothing);
-    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.edit), findsNothing);
+    expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
   });
 
   testWidgets('locked, no tap writes', (tester) async {
@@ -253,6 +256,21 @@ void main() {
 
       expect(harness.save.calls.single.cards, {'photos'});
       expect(harness.tagging.tagged, ['p1']);
+    });
+
+    testWidgets('the remove button lets a held photo go', (tester) async {
+      final harness = await pumpSpeciesPage(tester);
+      await unlock(tester);
+      await tagOne(tester);
+
+      await tester.tap(find.byKey(const ValueKey('species_pending_remove_p1')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('species_pending_remove_p1')),
+        findsNothing,
+      );
+      expect(harness.tagging.tagged, isEmpty);
     });
 
     testWidgets('Cancel tags nothing', (tester) async {
@@ -467,6 +485,90 @@ void main() {
         tester.widget<RecordEditBar>(find.byType(RecordEditBar)).canSave,
         isFalse,
       );
+    });
+  });
+
+  group('the group switch (issue #5692)', () {
+    const isGroup = ValueKey('species_header_is_group');
+    const lookup = ValueKey('species_lookup_online');
+    Finder scientific() => find.widgetWithText(
+      TextField,
+      l.marineLife_speciesEdit_scientificNameLabel,
+    );
+    Finder taxonomy() => find.widgetWithText(
+      TextField,
+      l.marineLife_speciesEdit_taxonomyClassLabel,
+    );
+
+    testWidgets('is absent on a built-in entry', (tester) async {
+      await pumpSpeciesPage(tester, species: manta.copyWith(isBuiltIn: true));
+      await unlock(tester);
+      await openCard(tester, headerTitle());
+      expect(scientific(), findsOneWidget);
+      expect(find.byKey(isGroup), findsNothing);
+    });
+
+    testWidgets('a built-in group offers no scientific name either', (
+      tester,
+    ) async {
+      await pumpSpeciesPage(
+        tester,
+        species: const Species(
+          id: 'sp_group_turtle',
+          commonName: 'Turtle',
+          category: SpeciesCategory.turtle,
+          isBuiltIn: true,
+          isGroup: true,
+        ),
+      );
+      await unlock(tester);
+      await openCard(tester, headerTitle());
+      expect(find.byKey(isGroup), findsNothing);
+      expect(scientific(), findsNothing);
+      expect(find.byKey(lookup), findsNothing);
+    });
+
+    testWidgets('hides the scientific name, class and lookup, and switching '
+        'it off brings the typed values back', (tester) async {
+      final harness = await pumpSpeciesPage(tester);
+      await unlock(tester);
+      await openCard(tester, headerTitle());
+      await tester.enterText(scientific(), 'Mobula typed');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(isGroup));
+      await tester.pumpAndSettle();
+      expect(scientific(), findsNothing);
+      expect(taxonomy(), findsNothing);
+      expect(find.byKey(lookup), findsNothing);
+
+      await tester.tap(find.byKey(isGroup));
+      await tester.pumpAndSettle();
+      expect(find.text('Mobula typed'), findsOneWidget);
+      await save(tester);
+      expect(harness.save.calls.single.after.scientificName, 'Mobula typed');
+      expect(harness.save.calls.single.after.isGroup, isFalse);
+    });
+
+    testWidgets('Save writes the flag, and other edits keep it', (
+      tester,
+    ) async {
+      final harness = await pumpSpeciesPage(tester);
+      await unlock(tester);
+      await openCard(tester, headerTitle());
+      await tester.tap(find.byKey(isGroup));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('species_header_common_name')),
+        'Any manta',
+      );
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final after = harness.save.calls.single.after;
+      expect(after.isGroup, isTrue);
+      expect(after.commonName, 'Any manta');
+      expect(find.byType(SpeciesGroupBadge), findsOneWidget);
     });
   });
 }

@@ -265,4 +265,111 @@ void main() {
       isFalse,
     );
   });
+
+  // Issue #5159: a site the diver added from the catalogue keeps the
+  // Nearby list its built-in page had, and so does any site of theirs.
+  group('near one of your own sites', () {
+    test('lists your other sites, never the site itself', () {
+      final mine = _mine('mine', 0, catalogueId: 'here');
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: const [],
+        userSites: [mine, _mine('other', 900, dives: 2)],
+      );
+
+      expect(nearby.yours.map((s) => s.site.id), ['other']);
+      expect(nearby.yours.single.diveCount, 2);
+    });
+
+    test('lists built-in records, but not the one it was added from', () {
+      final mine = _mine('mine', 0, catalogueId: 'here');
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: [
+          _here,
+          _record('wreck', 1600, kind: CatalogueKind.register),
+          _record('reef', 2200),
+          _record('outside', 10100),
+        ],
+        userSites: [mine],
+      );
+
+      expect(nearby.builtIn.map((r) => r.record.id), ['reef', 'wreck']);
+      expect(nearby.builtIn.last.meters, closeTo(1600, 5));
+    });
+
+    test('a site made by hand leaves out the record it sits on', () {
+      final mine = _mine('mine', 0);
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: [_record('same place', 20), _record('reef', 2200)],
+        userSites: [mine],
+      );
+
+      expect(nearby.builtIn.map((r) => r.record.id), ['reef']);
+    });
+
+    test('names nothing as the same place', () {
+      final mine = _mine('mine', 0);
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: const [],
+        userSites: [mine, _mine('twin', 10)],
+      );
+
+      expect(nearby.yours.map((s) => s.site.id), ['twin']);
+      expect(nearby.here, isNull);
+    });
+
+    test('measures from the position given, not the one stored', () {
+      // The page's site has moved 5 km north; the list still has it here.
+      final stored = _mine('mine', 0);
+      final nearby = siteNearby(
+        site: stored.site.copyWith(location: _north(5000)),
+        candidates: [_record('reef', 5300)],
+        userSites: [stored, _mine('other', 0)],
+      );
+
+      expect(nearby.builtIn.single.meters, closeTo(300, 5));
+      expect(nearby.yours.single.site.id, 'other');
+      // The helper's metres per degree is an approximation: a few metres
+      // off over 5 km.
+      expect(nearby.yours.single.meters, closeTo(5000, 20));
+    });
+
+    // Copilot review on #5650: the page reads the site apart from the
+    // list, which may not have it yet, and its own records must still stay
+    // out of the built-in list.
+    test('a site missing from the list still hides its own records', () {
+      final added = _mine('added', 0, catalogueId: 'here').site;
+      final byHand = _mine('by hand', 0).site;
+
+      expect(
+        siteNearby(
+          site: added,
+          candidates: [_here, _record('reef', 2200)],
+          userSites: const [],
+        ).builtIn.map((r) => r.record.id),
+        ['reef'],
+      );
+      expect(
+        siteNearby(
+          site: byHand,
+          candidates: [_record('same place', 20), _record('reef', 2200)],
+          userSites: const [],
+        ).builtIn.map((r) => r.record.id),
+        ['reef'],
+      );
+    });
+
+    test('is empty for a site without coordinates', () {
+      final nearby = siteNearby(
+        site: const DiveSite(id: 'nowhere', name: 'x'),
+        candidates: [_record('a', 100)],
+        userSites: [_mine('b', 100)],
+      );
+
+      expect(nearby.isEmpty, isTrue);
+    });
+  });
 }

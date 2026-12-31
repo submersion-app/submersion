@@ -3,9 +3,11 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' as db;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
+import 'package:submersion/features/safety/domain/entities/incident_changes.dart';
 
 /// Persistence for near-miss incident reports (HLC parent, synced,
 /// deliberately untouched by every outbound exporter).
@@ -29,13 +31,20 @@ class IncidentRepository {
     return _read(await query.get());
   }
 
-  Future<List<Incident>> getIncidentsForDive(String diveId) async {
-    final rows =
-        await (_db.select(_db.incidents)
-              ..where((t) => t.diveId.equals(diveId))
-              ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]))
-            .get();
-    return _read(rows);
+  /// The reports on [diveId]. With [diverId], only that diver's and the
+  /// unowned ones, as [getIncidents] scopes them: a shared dive can carry
+  /// another profile's private report.
+  Future<List<Incident>> getIncidentsForDive(
+    String diveId, {
+    String? diverId,
+  }) async {
+    final query = _db.select(_db.incidents)
+      ..where((t) => t.diveId.equals(diveId))
+      ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]);
+    if (diverId != null) {
+      query.where((t) => t.diverId.equals(diverId) | t.diverId.isNull());
+    }
+    return _read(await query.get());
   }
 
   Future<Incident?> getIncidentById(String id) async {
@@ -45,7 +54,10 @@ class IncidentRepository {
     return row == null ? null : (await _read([row])).single;
   }
 
+  /// Files a new report, under [id] when given (the editor's sitting
+  /// chooses the id as it opens), else a new one.
   Future<Incident> createIncident({
+    String? id,
     required DateTime occurredAt,
     required IncidentCategory category,
     required IncidentSeverity severity,
@@ -57,10 +69,10 @@ class IncidentRepository {
     String? equipmentId,
     String? observationId,
   }) async {
-    final id = _uuid.v4();
+    final incidentId = id ?? _uuid.v4();
     final now = DateTime.now();
     final incident = Incident(
-      id: id,
+      id: incidentId,
       diverId: diverId,
       diveId: diveId,
       equipmentId: equipmentId,
@@ -77,23 +89,79 @@ class IncidentRepository {
     await _db.into(_db.incidents).insert(_toCompanion(incident));
     await _syncRepository.markRecordPending(
       entityType: 'incidents',
-      recordId: id,
+      recordId: incidentId,
       localUpdatedAt: now.millisecondsSinceEpoch,
     );
     SyncEventBus.notifyLocalChange();
     return incident;
   }
 
-  Future<void> updateIncident(Incident incident) async {
-    final now = DateTime.now();
-    final updated = incident.copyWith(updatedAt: now);
-    await _db.into(_db.incidents).insertOnConflictUpdate(_toCompanion(updated));
+  /// Writes only the fields of [changes] given, on the report as stored,
+  /// with a new `updatedAt`, staged for sync. What a change leaves alone
+  /// keeps its stored value, including a check-in link that does not stand
+  /// just now (a read gives it as null; see [_read]). An update by id only:
+  /// false, writing nothing, when the report no longer exists, so a report
+  /// deleted elsewhere is never brought back.
+  ///
+  /// With [whileOwnedBy], also false, writing nothing, once the report's
+  /// owner is no longer that diver (null: no longer nobody's), checked in
+  /// the update itself: a sync can give the report to another diver after
+  /// a page read it and checked it was this diver's.
+  Future<bool> applyIncidentChanges(
+    String id,
+    IncidentChanges changes, {
+    ({String? diverId})? whileOwnedBy,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final occurredAt = changes.occurredAt;
+    final category = changes.category;
+    final severity = changes.severity;
+    final narrative = changes.narrative;
+    final factors = changes.contributingFactors;
+    final lessons = changes.lessonsLearned;
+    final equipment = changes.equipmentId;
+    final dive = changes.diveId;
+    final observation = changes.observationId;
+    final update = _db.update(_db.incidents)..where((t) => t.id.equals(id));
+    if (whileOwnedBy case (:final diverId)) {
+      update.where((t) => _ownedBy(t, diverId));
+    }
+    final written = await update.write(
+      db.IncidentsCompanion(
+        occurredAt: occurredAt == null
+            ? const Value.absent()
+            : Value(occurredAt.millisecondsSinceEpoch),
+        category: category == null
+            ? const Value.absent()
+            : Value(category.dbValue),
+        severity: severity == null
+            ? const Value.absent()
+            : Value(severity.dbValue),
+        narrative: narrative == null ? const Value.absent() : Value(narrative),
+        contributingFactors: factors == null
+            ? const Value.absent()
+            : Value(factors.value),
+        lessonsLearned: lessons == null
+            ? const Value.absent()
+            : Value(lessons.value),
+        equipmentId: equipment == null
+            ? const Value.absent()
+            : Value(equipment.value),
+        diveId: dive == null ? const Value.absent() : Value(dive.value),
+        observationId: observation == null
+            ? const Value.absent()
+            : Value(observation.value),
+        updatedAt: Value(now),
+      ),
+    );
+    if (written == 0) return false;
     await _syncRepository.markRecordPending(
       entityType: 'incidents',
-      recordId: incident.id,
-      localUpdatedAt: now.millisecondsSinceEpoch,
+      recordId: id,
+      localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
+    return true;
   }
 
   /// Every incident that names [equipmentId], newest first (condition
@@ -142,11 +210,38 @@ class IncidentRepository {
     });
   }
 
-  Future<void> deleteIncident(String id) async {
-    await (_db.delete(_db.incidents)..where((t) => t.id.equals(id))).go();
-    await _syncRepository.logDeletion(entityType: 'incidents', recordId: id);
-    SyncEventBus.notifyLocalChange();
-  }
+  /// Deletes report [id]: its own labelled History entry, as a record
+  /// page's Delete is (issue #4527, phase 4), or part of an operation
+  /// already running. Answers whether it deleted: false, logging no
+  /// tombstone, when there was nothing to delete.
+  ///
+  /// With [whileOwnedBy], only while the report's owner is still that
+  /// diver (null: still nobody's), checked in the delete itself: a sync can
+  /// give the report to another diver after a page read it and checked it
+  /// was this diver's. A report kept logs no tombstone either.
+  Future<bool> deleteIncident(String id, {({String? diverId})? whileOwnedBy}) =>
+      ChangeLogScope.bulk(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.deletedRecord,
+        body: () async {
+          final delete = _db.delete(_db.incidents)
+            ..where((t) => t.id.equals(id));
+          if (whileOwnedBy case (:final diverId)) {
+            delete.where((t) => _ownedBy(t, diverId));
+          }
+          if (await delete.go() == 0) return false;
+          await _syncRepository.logDeletion(
+            entityType: 'incidents',
+            recordId: id,
+          );
+          SyncEventBus.notifyLocalChange();
+          return true;
+        },
+      );
+
+  /// Whether a report's stored owner is [diverId] (null: nobody).
+  static Expression<bool> _ownedBy(db.$IncidentsTable t, String? diverId) =>
+      diverId == null ? t.diverId.isNull() : t.diverId.equals(diverId);
 
   db.IncidentsCompanion _toCompanion(Incident incident) {
     return db.IncidentsCompanion.insert(

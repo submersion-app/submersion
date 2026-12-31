@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo_tuning.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// One theme's overlay opacity over dive card photos, as a percentage
 /// slider, with an optional [hint] under it, lined up with the label as
@@ -65,7 +66,12 @@ class _CardPhotoOverlaySliderState extends State<CardPhotoOverlaySlider> {
             divisions: _divisions,
             label: _percent(value),
             semanticFormatterCallback: _percent,
-            onChanged: (v) => setState(() => _dragging = v),
+            onChanged: AppHaptics.of(context).slider(
+              (v) => setState(() => _dragging = v),
+              min: CardPhotoTuning.overlayMin,
+              max: CardPhotoTuning.overlayMax,
+              stepped: true,
+            ),
             onChangeEnd: (v) {
               setState(() => _dragging = null);
               widget.onChanged(v);

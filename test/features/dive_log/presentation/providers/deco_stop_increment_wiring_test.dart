@@ -5,10 +5,10 @@ import 'package:submersion/features/dive_log/data/services/profile_analysis_serv
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
-/// The diver's configured stop increment must reach the quantizer that builds
-/// the deco stop band. Testing [ProfileAnalysisService] directly cannot catch a
-/// break here: the service honours whatever increment it is handed, so the
-/// defect is entirely in whether the provider hands it one.
+/// The diver's configured stop increment must reach the ascent plan that
+/// builds the deco stop band. Testing [ProfileAnalysisService] directly cannot
+/// catch a break here: the service honours whatever increment it is handed,
+/// so the defect is entirely in whether the provider hands it one.
 ///
 /// Every leaf setting [profileAnalysisServiceProvider] reads is overridden, so
 /// `settingsProvider` is never constructed and the test needs no database or
@@ -51,9 +51,10 @@ void main() {
         );
   }
 
+  // The 3 m last stop sits off a 2 m or 5 m grid, so only deeper stops count.
   List<double> stopsFor(double increment) => analyseWithIncrement(
     increment,
-  ).decoStopCurve.where((s) => s > 0).toList();
+  ).decoStopCurve.where((s) => s > 3.0).toList();
 
   bool sitsOnGrid(List<double> stops, double increment) => stops.every(
     (s) => (s / increment - (s / increment).round()).abs() < 1e-6,

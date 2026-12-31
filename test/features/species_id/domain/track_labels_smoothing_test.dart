@@ -148,8 +148,10 @@ void main() {
         2000,
       });
       expect(labelsAt([lost], 1600, playing: true), isEmpty);
-      expect(labelsAt([lost], 1000, playing: true), hasLength(1));
-      expect(labelsAt([lost], 2250, playing: true), hasLength(1));
+      // Just inside the stretches either side: on their last and first
+      // samples a label has faded to nothing (issue #5375).
+      expect(labelsAt([lost], 990, playing: true), hasLength(1));
+      expect(labelsAt([lost], 2260, playing: true), hasLength(1));
     });
 
     test('labels are drawn at the smoothed box', () {

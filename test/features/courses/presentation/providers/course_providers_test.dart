@@ -1,10 +1,18 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/sort_options.dart';
+import 'package:submersion/core/database/database.dart'
+    show CourseInstructorsCompanion;
+import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
 
+import 'package:submersion/features/courses/data/repositories/course_instructor_edits.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -75,6 +83,107 @@ void main() {
 
   tearDown(() async {
     await tearDownTestDatabase();
+  });
+
+  test('date sorting keeps undated courses first in either direction', () {
+    final dated = Course(
+      id: 'dated',
+      diverId: 'd',
+      name: 'Dated',
+      agency: 'padi',
+      startDate: DateTime(2024),
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+    final undated = Course(
+      id: 'undated',
+      diverId: 'd',
+      name: 'Undated',
+      agency: 'padi',
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    for (final direction in SortDirection.values) {
+      final sorted = applyCourseSorting([
+        dated,
+        undated,
+      ], SortState(field: CourseSortField.startDate, direction: direction));
+      expect(sorted.map((c) => c.id), ['undated', 'dated']);
+    }
+  });
+
+  test('date sorting places a completed course with no start by its '
+      'completion', () {
+    Course completed(String id, int year, {bool hasStart = true}) => Course(
+      id: id,
+      diverId: 'd',
+      name: id,
+      agency: 'padi',
+      startDate: hasStart ? DateTime(year) : null,
+      completionDate: DateTime(year, 2),
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+    final sorted = applyCourseSorting(
+      [
+        completed('noStart', 2021, hasStart: false),
+        completed('new', 2024),
+        completed('old', 2019),
+      ],
+      const SortState(
+        field: CourseSortField.startDate,
+        direction: SortDirection.descending,
+      ),
+    );
+    expect(sorted.map((c) => c.id), ['new', 'noStart', 'old']);
+  });
+
+  test('status sorting compares nullable starts for in-progress courses', () {
+    Course inProgress(String id, DateTime? start) => Course(
+      id: id,
+      diverId: 'd',
+      name: id,
+      agency: 'padi',
+      startDate: start,
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    final courses = [
+      inProgress('undated-a', null),
+      inProgress('dated-old', DateTime(2020)),
+      inProgress('undated-b', null),
+      inProgress('dated-new', DateTime(2024)),
+    ];
+
+    final ascending = applyCourseSorting(
+      courses,
+      const SortState(
+        field: CourseSortField.status,
+        direction: SortDirection.ascending,
+      ),
+    );
+    final descending = applyCourseSorting(
+      courses,
+      const SortState(
+        field: CourseSortField.status,
+        direction: SortDirection.descending,
+      ),
+    );
+
+    expect(ascending.map((course) => course.id), [
+      'undated-a',
+      'undated-b',
+      'dated-old',
+      'dated-new',
+    ]);
+    expect(descending.map((course) => course.id), [
+      'dated-new',
+      'dated-old',
+      'undated-a',
+      'undated-b',
+    ]);
   });
 
   ProviderContainer makeContainer() {
@@ -282,6 +391,49 @@ void main() {
       }
 
       expect(container.read(courseListNotifierProvider).hasError, isTrue);
+    });
+  });
+
+  // The training signature is prefilled from these courses, and a sync can
+  // change an instructor alone, without the course row (issue #5728).
+  group('coursesForDiveProvider', () {
+    test('follows a change to an instructor alone', () async {
+      final diver = await seedCurrentDiver();
+      final (course, dive, _) = await seedCourseWithTwoDives(diver);
+      await courseRepo.addInstructor(
+        course.id,
+        CourseInstructor(
+          id: '',
+          courseId: course.id,
+          name: 'Ana',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+        ),
+      );
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final provider = coursesForDiveProvider(dive.id);
+      final sub = container.listen(provider, (_, _) {});
+      addTearDown(sub.close);
+      expect(
+        (await container.read(provider.future)).single.instructorName,
+        'Ana',
+      );
+
+      final db = DatabaseService.instance.database;
+      await db
+          .update(db.courseInstructors)
+          .write(const CourseInstructorsCompanion(name: Value('Anna Lee')));
+
+      final courses = await pollUntil(
+        () => container.read(provider.future),
+        (c) => c.single.instructorName == 'Anna Lee',
+        awaiting: 'the renamed instructor',
+        provider: 'coursesForDiveProvider',
+        describe: (c) => '${c.single.instructorName}',
+      );
+      expect(courses.single.instructors.single.name, 'Anna Lee');
     });
   });
 

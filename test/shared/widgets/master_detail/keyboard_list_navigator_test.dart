@@ -615,6 +615,23 @@ void main() {
     );
   });
 
+  group('focusRow (#5869)', () {
+    testWidgets('focuses the list with the cursor on the row', (tester) async {
+      final log = <String>[];
+      await tester.pumpWidget(_Host(keys: const ['a', 'b', 'c'], log: log));
+      await tester.tap(find.text('before'));
+      await tester.pump();
+
+      KeyboardListNavigator.focusRow(tester.element(find.text('a')), 'b');
+      await tester.pump();
+      expect(_primary?.debugLabel, KeyboardListNavigator.focusDebugLabel);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(log, ['move:c']);
+    });
+  });
+
   group('revealRow', () {
     testWidgets('brings an unbuilt row to the top without moving the cursor', (
       tester,

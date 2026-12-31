@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
@@ -22,7 +23,6 @@ import 'package:submersion/features/dive_centers/presentation/widgets/dive_cente
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_map_content.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_summary_widget.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_detail_page.dart';
-import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_page.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
@@ -71,22 +71,24 @@ class _DiveCenterListPageState extends ConsumerState<DiveCenterListPage>
 
   @override
   Widget build(BuildContext context) {
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(diveCenterListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.go('$currentPath?mode=new');
-        } else {
-          context.push('/dive-centers/new');
-        }
-      },
-      tooltip: context.l10n.diveCenters_tooltip_addNew,
-      icon: const Icon(Icons.add),
-      label: Text(context.l10n.diveCenters_title_add),
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(diveCenterListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.go('$currentPath?mode=new');
+              } else {
+                openNewDiveCenter(context);
+              }
+            },
+            tooltip: context.l10n.diveCenters_tooltip_addNew,
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.diveCenters_title_add),
+          );
 
     resetTableSelectionOffTable(diveCenterListViewModeProvider);
 
@@ -113,7 +115,7 @@ class _DiveCenterListPageState extends ConsumerState<DiveCenterListPage>
           },
         ),
         summaryBuilder: (context) => const DiveCenterSummaryWidget(),
-        // Behind phase 3's switch, the page opened unlocked (issue #4527).
+        // The page opened unlocked (issue #4527).
         editBuilder: (context, centerId, onSaved, onCancel) =>
             diveCenterEditPane(
               context,
@@ -122,11 +124,9 @@ class _DiveCenterListPageState extends ConsumerState<DiveCenterListPage>
               onCancel,
               onDeleted: () => context.go(GoRouterState.of(context).uri.path),
             ),
-        createBuilder: (context, onSaved, onCancel) => DiveCenterEditPage(
-          embedded: true,
-          onSaved: onSaved,
-          onCancel: onCancel,
-        ),
+        // The page on a new centre (plan 11).
+        createBuilder: (context, onSaved, onCancel) =>
+            newDiveCenterPane(context, onSaved, onCancel),
         mapContent: DiveCenterMapContent(
           selectedId: ref.watch(highlightedDiveCenterIdProvider),
           onItemSelected: (centerId) {
@@ -249,7 +249,7 @@ class _DiveCenterListPageState extends ConsumerState<DiveCenterListPage>
                 onDetailsTap: (centerId) =>
                     context.push('/dive-centers/$centerId'),
               ),
-          // Behind phase 3's switch, the page opened unlocked (issue #4527).
+          // The page opened unlocked (issue #4527).
           editBuilder: (context, centerId, onSaved, onCancel) =>
               diveCenterEditPane(
                 context,
@@ -258,11 +258,9 @@ class _DiveCenterListPageState extends ConsumerState<DiveCenterListPage>
                 onCancel,
                 onDeleted: () => context.go(GoRouterState.of(context).uri.path),
               ),
-          createBuilder: (context, onSaved, onCancel) => DiveCenterEditPage(
-            embedded: true,
-            onSaved: onSaved,
-            onCancel: onCancel,
-          ),
+          // The page on a new centre (plan 11).
+          createBuilder: (context, onSaved, onCancel) =>
+              newDiveCenterPane(context, onSaved, onCancel),
           floatingActionButton: fab,
         ),
       );

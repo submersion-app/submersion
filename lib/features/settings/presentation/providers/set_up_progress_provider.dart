@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -18,7 +19,11 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 /// page, which never ask an account for its sign-in state (spec 7.2). An
 /// account is in use here when a feature names it; whether it still needs a
 /// sign-in is the pending sign-in item's job.
+///
+/// Null too in a view-only browser (issue #4165): connecting was the whole
+/// setup, and the page behind the card is sealed there.
 final setUpProgressProvider = Provider.autoDispose<SetUpProgress?>((ref) {
+  if (ref.watch(viewOnlyProvider)) return null;
   final attached = ref.watch(mediaStoreAttachedProvider);
   // A failed read is not attached: the card still shows, with the photo
   // step outstanding, rather than vanishing with its pending items.

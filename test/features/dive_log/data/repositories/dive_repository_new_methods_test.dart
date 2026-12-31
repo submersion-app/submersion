@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 
+import 'package:submersion/features/dive_log/domain/services/profile_event_mapper.dart';
 import 'package:submersion/features/dive_log/domain/services/source_name_resolver.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -1969,100 +1970,81 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // ProfileEvent CRUD
+  // insertProfileEvents
   // ---------------------------------------------------------------------------
 
-  group('ProfileEvent CRUD', () {
-    test(
-      'insertProfileEvents persists and getProfileEventsForDive reads',
-      () async {
-        final diveId = await insertTestDive(id: 'dive-pe-insert');
-        final now = DateTime.utc(2026, 1, 1);
-        final events = [
-          ProfileEvent.setpointChange(
-            id: 'e1',
-            diveId: diveId,
-            timestamp: 0,
-            setpoint: 0.7,
-            createdAt: now,
-          ),
-          ProfileEvent.setpointChange(
-            id: 'e2',
-            diveId: diveId,
-            timestamp: 1500,
-            setpoint: 1.3,
-            createdAt: now,
-          ),
-        ];
+  group('insertProfileEvents', () {
+    final now = DateTime.utc(2026, 1, 1);
 
-        await repository.insertProfileEvents(events);
-        final loaded = await repository.getProfileEventsForDive(diveId);
+    /// [diveId]'s stored events, read back through the app's own row mapper.
+    Future<List<ProfileEvent>> storedEvents(String diveId) async {
+      final rows =
+          await (db.select(db.diveProfileEvents)
+                ..where((t) => t.diveId.equals(diveId))
+                ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
+              .get();
+      return rows.map(mapDiveProfileEventToProfileEvent).toList();
+    }
 
-        expect(loaded.length, 2);
-        expect(loaded[0].eventType, ProfileEventType.setpointChange);
-        expect(loaded[0].timestamp, 0);
-        expect(loaded[0].value, 0.7);
-        expect(loaded[0].source, EventSource.imported);
-        expect(loaded[1].timestamp, 1500);
-        expect(loaded[1].value, 1.3);
-      },
-    );
+    test('stores each setpoint change with its value', () async {
+      final diveId = await insertTestDive(id: 'dive-pe-insert');
 
-    test(
-      'getProfileEventsForDive returns events ordered by timestamp',
-      () async {
-        final diveId = await insertTestDive(id: 'dive-pe-order');
-        final now = DateTime.utc(2026, 1, 1);
-        // Insert in reverse order.
-        await repository.insertProfileEvents([
-          ProfileEvent.setpointChange(
-            id: 'e2',
-            diveId: diveId,
-            timestamp: 1500,
-            setpoint: 1.3,
-            createdAt: now,
-          ),
-          ProfileEvent.setpointChange(
-            id: 'e1',
-            diveId: diveId,
-            timestamp: 0,
-            setpoint: 0.7,
-            createdAt: now,
-          ),
-        ]);
-        final loaded = await repository.getProfileEventsForDive(diveId);
-        expect(loaded.map((e) => e.timestamp).toList(), [0, 1500]);
-      },
-    );
+      await repository.insertProfileEvents([
+        ProfileEvent.setpointChange(
+          id: 'e1',
+          diveId: diveId,
+          timestamp: 0,
+          setpoint: 0.7,
+          createdAt: now,
+        ),
+        ProfileEvent.setpointChange(
+          id: 'e2',
+          diveId: diveId,
+          timestamp: 1500,
+          setpoint: 1.3,
+          createdAt: now,
+        ),
+      ]);
 
-    test('deleteProfileEventsForDive removes only that dive events', () async {
-      final diveAId = await insertTestDive(id: 'dive-pe-del-a');
-      final diveBId = await insertTestDive(id: 'dive-pe-del-b');
-      final now = DateTime.utc(2026, 1, 1);
+      final stored = await storedEvents(diveId);
+      expect(stored.map((e) => e.id), ['e1', 'e2']);
+      expect(stored.map((e) => e.timestamp), [0, 1500]);
+      expect(stored.map((e) => e.value), [0.7, 1.3]);
+      expect(
+        stored.map((e) => e.eventType),
+        everyElement(ProfileEventType.setpointChange),
+      );
+      expect(stored.map((e) => e.source), everyElement(EventSource.imported));
+    });
+
+    test('stores each event on its own dive', () async {
+      final diveA = await insertTestDive(id: 'dive-pe-a');
+      final diveB = await insertTestDive(id: 'dive-pe-b');
+
       await repository.insertProfileEvents([
         ProfileEvent.setpointChange(
           id: 'a1',
-          diveId: diveAId,
+          diveId: diveA,
           timestamp: 0,
           setpoint: 1.0,
           createdAt: now,
         ),
         ProfileEvent.setpointChange(
           id: 'b1',
-          diveId: diveBId,
+          diveId: diveB,
           timestamp: 0,
           setpoint: 1.2,
           createdAt: now,
         ),
       ]);
-      await repository.deleteProfileEventsForDive(diveAId);
-      expect(await repository.getProfileEventsForDive(diveAId), isEmpty);
-      expect((await repository.getProfileEventsForDive(diveBId)).length, 1);
+
+      expect((await storedEvents(diveA)).single.value, 1.0);
+      expect((await storedEvents(diveB)).single.value, 1.2);
     });
 
-    test('bookmark event persists with source=user', () async {
+    test('keeps a bookmark as the diver\'s own, with its note', () async {
       final diveId = await insertTestDive(id: 'dive-pe-bookmark');
-      final now = DateTime.utc(2026, 1, 1);
+
       await repository.insertProfileEvents([
         ProfileEvent.bookmark(
           id: 'b1',
@@ -2073,14 +2055,17 @@ void main() {
           createdAt: now,
         ),
       ]);
-      final loaded = (await repository.getProfileEventsForDive(diveId)).single;
-      expect(loaded.source, EventSource.user);
-      expect(loaded.description, 'cool fish');
+
+      final stored = (await storedEvents(diveId)).single;
+      expect(stored.eventType, ProfileEventType.bookmark);
+      expect(stored.source, EventSource.user);
+      expect(stored.description, 'cool fish');
+      expect(stored.depth, 10.0);
     });
 
-    test('ascentStart event persists with source=computed', () async {
+    test('keeps an ascent start as computed', () async {
       final diveId = await insertTestDive(id: 'dive-pe-computed');
-      final now = DateTime.utc(2026, 1, 1);
+
       await repository.insertProfileEvents([
         ProfileEvent.ascentStart(
           id: 'c1',
@@ -2090,9 +2075,10 @@ void main() {
           createdAt: now,
         ),
       ]);
-      final loaded = (await repository.getProfileEventsForDive(diveId)).single;
-      expect(loaded.source, EventSource.computed);
-      expect(loaded.eventType, ProfileEventType.ascentStart);
+
+      final stored = (await storedEvents(diveId)).single;
+      expect(stored.eventType, ProfileEventType.ascentStart);
+      expect(stored.source, EventSource.computed);
     });
   });
 }

@@ -1,12 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart' show DivesCompanion;
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
@@ -69,6 +73,82 @@ void main() {
         localUpdatedAt: 1000,
       );
     }
+
+    group('a dive\'s removed cylinders (issue #5520)', () {
+      String record(int order) => const RemovedCylinders().withRemoved([
+        RemovedCylinder(tankOrder: order),
+      ]).encode();
+
+      Future<void> setLocalRecord(String id, String value) =>
+          (DatabaseService.instance.database.update(
+            DatabaseService.instance.database.dives,
+          )..where((t) => t.id.equals(id))).write(
+            DivesCompanion(removedCylinders: Value(value)),
+          );
+
+      Future<List<int>> removedOrders(String id) async => [
+        for (final c in (await RemovedCylinders.read(
+          DatabaseService.instance.database,
+          id,
+        )).removed)
+          c.tankOrder,
+      ];
+
+      test('keeping the local dive keeps the peer\'s removals too', () async {
+        final base = await seedDive('d-rc-local', 10);
+        await setLocalRecord('d-rc-local', record(1));
+        await raiseConflict('dives', 'd-rc-local', {
+          ...base,
+          'maxDepth': 99.0,
+          'removedCylinders': record(2),
+        });
+
+        await buildService().resolveConflict(
+          'dives',
+          'd-rc-local',
+          ConflictResolution.keepLocal,
+        );
+
+        expect(await removedOrders('d-rc-local'), [1, 2]);
+      });
+
+      test('keeping the remote dive keeps the local removals too', () async {
+        final base = await seedDive('d-rc-remote', 10);
+        await setLocalRecord('d-rc-remote', record(1));
+        await raiseConflict('dives', 'd-rc-remote', {
+          ...base,
+          'maxDepth': 99.0,
+          'removedCylinders': record(2),
+        });
+
+        await buildService().resolveConflict(
+          'dives',
+          'd-rc-remote',
+          ConflictResolution.keepRemote,
+        );
+
+        expect(await removedOrders('d-rc-remote'), unorderedEquals([1, 2]));
+      });
+    });
+
+    test(
+      'a peer row the diver keeps is left to the next open to repair',
+      () async {
+        final base = await seedDive('d-owed', 10);
+        await raiseConflict('dives', 'd-owed', {...base, 'maxDepth': 99.0});
+
+        await buildService().resolveConflict(
+          'dives',
+          'd-owed',
+          ConflictResolution.keepRemote,
+        );
+
+        final check = await OpenCheckStore.read(
+          DatabaseService.instance.database,
+        );
+        expect(check.repairsOwed, isTrue);
+      },
+    );
 
     test('getConflicts surfaces a raised conflict', () async {
       final base = await seedDive('d-getc', 10);

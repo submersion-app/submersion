@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/services/export/uddf/uddf_export_builders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -14,6 +15,8 @@ void main() {
     bool excludedFromStats = false,
     bool excludedFromGasStats = false,
     bool gasSwitchesEdited = false,
+    String? handSetFields,
+    DiveRecordingValidity recordingValidity = DiveRecordingValidity.valid,
   }) => Dive(
     id: 'dive-exclusion',
     diveNumber: 1,
@@ -23,6 +26,8 @@ void main() {
     excludedFromStats: excludedFromStats,
     excludedFromGasStats: excludedFromGasStats,
     gasSwitchesEdited: gasSwitchesEdited,
+    handSetFields: handSetFields,
+    recordingValidity: recordingValidity,
   );
 
   String exportOne(Dive dive) {
@@ -88,6 +93,42 @@ void main() {
     expect(result.dives.single['excludedFromStats'], isNull);
   });
 
+  // The values the diver set by hand (issue #4909) ride the same block: a
+  // restored backup that lost them would let the next re-parse overwrite
+  // those values.
+  test('a dive with nothing set by hand writes no handsetfields', () {
+    final xml = exportOne(makeDive());
+    expect(XmlDocument.parse(xml).findAllElements('handsetfields'), isEmpty);
+  });
+
+  test('values set by hand write and read back as handsetfields', () async {
+    final xml = exportOne(makeDive(handSetFields: '["waterTemp"]'));
+    expect(
+      XmlDocument.parse(xml).findAllElements('handsetfields').single.innerText,
+      '["waterTemp"]',
+    );
+
+    const backup = '''
+<uddf version="3.2.0">
+  <generator><name>Submersion</name></generator>
+  <profiledata><repetitiongroup><dive id="d1">
+    <informationbeforedive>
+      <datetime>2026-03-28T10:00:00</datetime>
+      <divenumber>1</divenumber>
+    </informationbeforedive>
+    <informationafterdive>
+      <greatestdepth>25</greatestdepth>
+      <diveduration>2700</diveduration>
+      <handsetfields>["bottomTime","waterTemp"]</handsetfields>
+    </informationafterdive>
+  </dive></repetitiongroup></profiledata>
+</uddf>''';
+
+    final result = await UddfFullImportService().importAllDataFromUddf(backup);
+
+    expect(result.dives.single['handSetFields'], '["bottomTime","waterTemp"]');
+  });
+
   test('an included dive writes neither exclusion element', () {
     final xml = exportOne(makeDive());
     expect(readFlag(xml, 'excludedfromstats'), isNull);
@@ -119,5 +160,40 @@ void main() {
     );
     expect(readFlag(xml, 'excludedfromstats'), isTrue);
     expect(readFlag(xml, 'excludedfromgasstats'), isTrue);
+  });
+
+  test('a synthetic recording exports its explicit non-exposure marker', () {
+    final xml = exportOne(
+      makeDive(recordingValidity: DiveRecordingValidity.nonExposure),
+    );
+
+    expect(
+      XmlDocument.parse(
+        xml,
+      ).findAllElements('recordingvalidity').single.innerText,
+      'nonExposure',
+    );
+  });
+
+  test('an uncertain exposure marker survives UDDF import', () async {
+    const backup = '''
+<uddf version="3.2.0">
+  <generator><name>Submersion</name></generator>
+  <profiledata><repetitiongroup><dive id="d1">
+    <informationbeforedive>
+      <datetime>2026-03-28T10:00:00</datetime>
+      <divenumber>1</divenumber>
+    </informationbeforedive>
+    <informationafterdive>
+      <greatestdepth>25</greatestdepth>
+      <diveduration>2700</diveduration>
+      <recordingvalidity>uncertainExposure</recordingvalidity>
+    </informationafterdive>
+  </dive></repetitiongroup></profiledata>
+</uddf>''';
+
+    final result = await UddfFullImportService().importAllDataFromUddf(backup);
+
+    expect(result.dives.single['recordingValidity'], 'uncertainExposure');
   });
 }

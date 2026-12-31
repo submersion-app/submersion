@@ -6,8 +6,10 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// A suit type as the Suit Type chart and the Focus "Suit" factor show it
 /// (issue #4490): "Drysuit", or "Wetsuit · 5 mm full" with a missing
-/// thickness or style left out ("Wetsuit · shorty", "Wetsuit").
+/// thickness or style left out ("Wetsuit · shorty", "Wetsuit"), or "No
+/// suit".
 String suitTypeLabel(SuitType type, AppLocalizations l10n) {
+  if (type.isNone) return l10n.insights_suitType_none;
   if (type.isDrysuit) return EquipmentType.drysuit.localizedName(l10n);
   final text = type.thicknessText;
   final thickness = text == null ? null : localiseDecimalText(text);

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/dive_split_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_uncombine_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/dive_log/presentation/providers/gas_switch_p
 import 'package:submersion/features/dive_log/presentation/widgets/data_sources_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/source_bar.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -419,6 +421,41 @@ void main() {
     await tester.pump();
 
     expect(diveReads, readsBefore + 1);
+  });
+
+  testWidgets('a set primary forces the dive\'s derived state again', (
+    tester,
+  ) async {
+    // Process-wide hooks: put back whatever was installed before.
+    final derived = DerivedMetricsScheduler.instance;
+    final summaries = SensorSummaryScheduler.instance;
+    final previousDerived = derived.requestListener;
+    final previousSummary = summaries.summaryRequestListener;
+    addTearDown(() {
+      derived.requestListener = previousDerived;
+      summaries.summaryRequestListener = previousSummary;
+    });
+    final derivedRequests = <(Set<String>, bool)>[];
+    final summaryRequests = <(Set<String>, bool)>[];
+    derived.requestListener = (ids, force) => derivedRequests.add((ids, force));
+    summaries.summaryRequestListener = (ids, force) =>
+        summaryRequests.add((ids, force));
+    await pumpPage(tester);
+    derivedRequests.clear();
+    summaryRequests.clear();
+
+    await tapSetPrimary(tester);
+    await tester.pump(const Duration(seconds: 1));
+
+    // The promoted source's values now drive the dive, as the inbox's Set
+    // primary and Remove source both refresh.
+    for (final requests in [derivedRequests, summaryRequests]) {
+      final forced = [
+        for (final (ids, force) in requests)
+          if (force) ...ids,
+      ];
+      expect(forced, [dive.id]);
+    }
   });
 
   testWidgets('a set primary that fails tells the diver', (tester) async {

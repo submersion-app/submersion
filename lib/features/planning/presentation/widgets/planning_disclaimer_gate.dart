@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/settings/presentation/about_links.dart';
+import 'package:submersion/features/problem_report/presentation/open_problem_report.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Wraps every route under /planning (installed by a ShellRoute in
 /// app_router.dart, so a deep link straight to a leaf tool is covered too),
 /// and every planning tool opened as a nav shortcut (installed by
-/// `navShortcutRoute` in nav_shortcut_pages.dart, #2936), so that each diver
+/// `navShortcutRoute` in nav_shortcut_pages.dart, #2936) or by a tap on the
+/// iOS widget (the 'noFlyLink' route, #5255), so that each diver
 /// confirms the planning safety disclaimer once before using any tool there
 /// (issue #3120). Non-dismissible: there is no way to
 /// reach the tools without confirming.
@@ -96,9 +97,12 @@ class _PlanningDisclaimerGateState
           title: Text(context.l10n.planning_disclaimer_dialog_title),
           content: Text(context.l10n.planning_disclaimer_dialog_body),
           actions: [
-            TextButton(
-              onPressed: () => launchReportIssue(context),
-              child: Text(context.l10n.settings_about_reportIssue),
+            // Its own ref, because this dialog can outlive the gate.
+            Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () => openProblemReport(context, ref),
+                child: Text(watchReportProblemLabel(context, ref)),
+              ),
             ),
             FilledButton(
               onPressed: () {

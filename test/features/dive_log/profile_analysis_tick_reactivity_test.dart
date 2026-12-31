@@ -83,7 +83,7 @@ void main() {
             filePath: '/tmp/$id.jpg',
             createdAt: now,
             updatedAt: now,
-            diveId: Value(diveId),
+            legacyDiveId: Value(diveId),
           ),
         );
   }

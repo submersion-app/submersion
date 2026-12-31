@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -106,5 +108,115 @@ class DiveFoldLinks {
         localUpdatedAt: now,
       );
     }
+  }
+}
+
+/// Keeps the Dive Lab scenarios of the dives a merge or combine folds with
+/// the dive it leaves standing, and puts them back on undo.
+///
+/// A scenario's `dive_id` cascades on delete, so a folded dive's scenarios
+/// would otherwise go with it. Its branch point is runtime on that dive's
+/// profile, which the fold re-bases onto the combined timeline, so it moves
+/// by the same offset as the dive's sightings, never before the start
+/// (issue #5092). Scenarios sync like dive plans, so every row moved or put
+/// back is staged with a fresh clock.
+class DiveScenarioFold {
+  final _sync = SyncRepository();
+
+  AppDatabase get _db => DatabaseService.instance.database;
+
+  /// Every scenario of [diveIds].
+  Future<List<DiveScenario>> read(List<String> diveIds) => (_db.select(
+    _db.diveScenarios,
+  )..where((t) => t.diveId.isIn(diveIds.toSet().toList()))).get();
+
+  /// Moves the scenarios of each dive in [offsets] onto [toDiveId], shifting
+  /// its branch point by that dive's offset on the combined timeline. Call
+  /// this before those dives are deleted.
+  Future<void> move({
+    required Map<String, int> offsets,
+    required String toDiveId,
+    required int now,
+  }) async {
+    for (final row in await read(offsets.keys.toList())) {
+      final offset = offsets[row.diveId] ?? 0;
+      await _write(
+        row.copyWith(
+          diveId: toDiveId,
+          branchSeconds: math.max(0, row.branchSeconds + offset),
+          updatedAt: now,
+        ),
+        now: now,
+      );
+    }
+  }
+
+  /// Puts each of [captured] back on the dive it had, as it stands now in
+  /// [current], the scenarios read off the dive that received them before
+  /// the undo touched it. A scenario deleted since stays deleted, and every
+  /// edit made since is kept: a branch point the diver moved on the combined
+  /// timeline goes back by the fold's offset for its dive ([offsets]), and
+  /// one they did not touch returns exactly where it was. One the fold left
+  /// where it was (the kept dive's own), or one added since, stays on
+  /// [survivingDiveId] as it stands, or goes with the dive when none
+  /// survives.
+  Future<void> restore({
+    required List<DiveScenario> captured,
+    required List<DiveScenario> current,
+    required String? survivingDiveId,
+    required Map<String, int> offsets,
+    required int now,
+  }) async {
+    final before = {for (final r in captured) r.id: r};
+    for (final row in current) {
+      final was = before[row.id];
+      if (was == null || was.diveId == row.diveId) {
+        if (row.diveId != survivingDiveId) continue;
+        await _write(row, now: now, replace: true);
+        continue;
+      }
+      final offset = offsets[was.diveId] ?? 0;
+      final foldBranch = math.max(0, was.branchSeconds + offset);
+      await _write(
+        row.copyWith(
+          diveId: was.diveId,
+          branchSeconds: row.branchSeconds == foldBranch
+              ? was.branchSeconds
+              : math.max(0, row.branchSeconds - offset),
+          updatedAt: now,
+        ),
+        now: now,
+        replace: true,
+      );
+    }
+  }
+
+  /// Writes [row] and stages it for sync. [replace] inserts it whole, for a
+  /// row the undo's dive delete or replace may have cascaded away.
+  Future<void> _write(
+    DiveScenario row, {
+    required int now,
+    bool replace = false,
+  }) async {
+    if (replace) {
+      await _db
+          .into(_db.diveScenarios)
+          .insert(row.toCompanion(false), mode: InsertMode.insertOrReplace);
+    } else {
+      await (_db.update(
+        _db.diveScenarios,
+      )..where((t) => t.id.equals(row.id))).write(
+        DiveScenariosCompanion(
+          diveId: Value(row.diveId),
+          branchSeconds: Value(row.branchSeconds),
+          updatedAt: Value(row.updatedAt),
+        ),
+      );
+    }
+    await _sync.markRecordPending(
+      entityType: 'diveScenarios',
+      recordId: row.id,
+      localUpdatedAt: now,
+    );
   }
 }

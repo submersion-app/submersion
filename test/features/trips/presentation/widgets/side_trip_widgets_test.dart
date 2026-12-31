@@ -58,7 +58,7 @@ void main() {
       tripId: 's',
     );
     await tester.pumpWidget(
-      app(const TripDivesTab(tripId: 'p'), [
+      app(TripDivesTab(trip: indonesia), [
         divesForTripProvider('p').overrideWith((ref) async => [side, own]),
         sideTripsProvider('p').overrideWith((ref) async => [rajaAmpat]),
       ]),

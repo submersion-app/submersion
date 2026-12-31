@@ -92,7 +92,8 @@ class MediaPlaceStrip extends StatelessWidget {
                           child: MediaItemView(
                             item: point.item,
                             thumbnail: true,
-                            targetSize: const Size(192, 192),
+                            // The tile's size in points.
+                            targetSize: const Size.square(_tileEdge),
                             fit: BoxFit.cover,
                           ),
                         ),

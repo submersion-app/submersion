@@ -51,7 +51,7 @@ void main() {
       await MediaRepository().deleteMultipleMedia([
         'm1',
         'm2',
-      ], keepIf: (row) => row.id == 'm2');
+      ], keepIf: (row, _) => row.id == 'm2');
 
       expect(await links.getTagIdsByItem(['m1']), isEmpty);
       expect((await links.getTagIdsByItem(['m2']))['m2'], hasLength(2));

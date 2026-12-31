@@ -4,15 +4,14 @@ import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 
-const Set<TankRole> _rebreatherRoles = {
-  TankRole.diluent,
-  TankRole.oxygenSupply,
-};
-
 /// Sorts [dive] into its base configuration and extras (issue #3421).
+///
+/// A rebreather dive is Sidemount rebreather when its rebreather item is worn
+/// in sidemount, else Rebreather (issue #5785).
 ///
 /// The base reads cylinder roles alone (issue #3374): a dive is twin
 /// backmount only when a cylinder's role is Twin Set, never by a name, a
@@ -41,6 +40,7 @@ TankConfigurationDive _breathingOnly(TankConfigurationDive dive) {
       moveTo: (s, tank) => (tankId: tank.id, timestamp: s.timestamp),
     ),
     hasProfile: dive.hasProfile,
+    hasSidemountRebreather: dive.hasSidemountRebreather,
   );
 }
 
@@ -48,8 +48,15 @@ TankBaseConfiguration _base(TankConfigurationDive dive) {
   final tanks = dive.tanks;
   if (dive.diveMode == DiveMode.ccr ||
       dive.diveMode == DiveMode.scr ||
-      tanks.any((t) => _rebreatherRoles.contains(t.role))) {
-    return TankBaseConfiguration.rebreather;
+      tanks.any((t) => rebreatherRoles.contains(t.role))) {
+    return dive.hasSidemountRebreather
+        ? TankBaseConfiguration.sidemountRebreather
+        : TankBaseConfiguration.rebreather;
+  }
+  // A surface supply hose is the dive's gas, whatever cylinders ride along
+  // as bailout or pony (issue #5753).
+  if (tanks.any((t) => t.role == TankRole.surfaceSupply)) {
+    return TankBaseConfiguration.surfaceSupply;
   }
   if (tanks.isEmpty) return TankBaseConfiguration.noTanks;
   if (tanks.any((t) => sidemountRoles.contains(t.role))) {
@@ -78,7 +85,7 @@ Set<TankConfigurationExtra> _extras(TankConfigurationDive dive) => {
 bool _isMultiGas(TankConfigurationDive dive) {
   final mixes = [
     for (final t in _breathed(dive))
-      if (!_rebreatherRoles.contains(t.role)) t.gasMix,
+      if (!rebreatherRoles.contains(t.role)) t.gasMix,
   ];
   final first = mixes.firstOrNull;
   if (first == null) return false;
@@ -89,11 +96,34 @@ bool _isMultiGas(TankConfigurationDive dive) {
   );
 }
 
+/// Emergency gas: carried so as not to be breathed.
+const Set<TankRole> _emergencyRoles = {TankRole.pony, TankRole.bailout};
+
+/// Whether a download wrote [tank]: it names a computer or a parsed tank
+/// index, [kNoSourceTankIndex] included, which only a series exchange
+/// writes. A cylinder added in the editor carries neither.
+bool _stamped(DiveTank tank) =>
+    tank.computerId != null || tank.sourceTankIndex != null;
+
 /// The cylinders [dive] is known to have breathed: those with a pressure
 /// drop, those a gas switch names, and the starting cylinder. A hand-logged
 /// dive (no profile, no switches, no drops) breathed every cylinder it
 /// lists, since nothing else says otherwise; a recorded dive with no switch
 /// stayed on its starting gas.
+///
+/// A cylinder the diver added by hand to a downloaded dive counts too
+/// (issue #5730): the computer never knew of it, so its missing switch says
+/// nothing, and the diver logged it because it was carried to be breathed.
+/// Its pressures alone can say otherwise, when both are logged and did not
+/// drop. A pony or bailout bottle is carried in order not to be breathed, so
+/// it needs a switch or a drop like any other.
+///
+/// Added by hand means what `isDiverAddedTank` reads: no computer and no
+/// parsed tank index, listed after a cylinder that carries one. A row a
+/// series exchange left with [kNoSourceTankIndex] is still the computer's,
+/// and an unstamped row listed first is a download from before the stamp.
+/// With no stamped cylinder at all (a file import, an older download), a
+/// hand-added cylinder cannot be told apart from the computer's.
 List<DiveTank> _breathed(TankConfigurationDive dive) {
   final tanks = dive.tanks;
   if (tanks.isEmpty) return const [];
@@ -114,10 +144,21 @@ List<DiveTank> _breathed(TankConfigurationDive dive) {
   final startingId =
       first != null && first.timestamp <= startingSwitchGraceSeconds
       ? first.tankId
-      : sacReferenceTankOf(tanks)!.id;
+      // A surface supply hose is the start wherever it is listed (#5753).
+      : (surfaceSupplyTankOf(tanks) ?? sacReferenceTankOf(tanks)!).id;
   final switched = {for (final s in switches) s.tankId};
+  bool addedByHand(DiveTank t) {
+    if (_emergencyRoles.contains(t.role) || _stamped(t)) return false;
+    if (!tanks.any((s) => _stamped(s) && s.order < t.order)) return false;
+    return t.startPressure == null || t.endPressure == null;
+  }
+
   return [
     for (final t in tanks)
-      if (dropped(t) || switched.contains(t.id) || t.id == startingId) t,
+      if (dropped(t) ||
+          switched.contains(t.id) ||
+          t.id == startingId ||
+          addedByHand(t))
+        t,
   ];
 }

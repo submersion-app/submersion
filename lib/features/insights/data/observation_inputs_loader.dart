@@ -60,7 +60,8 @@ class ObservationInputsLoader {
       ],
       species: [
         for (final s in seen)
-          if (past(s.firstSeen))
+          // A group is not a species seen for the first time (issue #5692).
+          if (!s.species.isGroup && past(s.firstSeen))
             ObservationSpecies(
               id: s.species.id,
               name: s.species.commonName,

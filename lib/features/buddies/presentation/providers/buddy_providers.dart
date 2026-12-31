@@ -14,6 +14,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_name_order.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
@@ -121,14 +122,22 @@ final buddySearchWithDiveCountProvider =
       );
     });
 
-/// Sort state for the "Add buddy" picker sheet. Defaults to dive count
-/// descending (issue #638): divers with many buddies on file mostly care
-/// about who they dive with often, not the full alphabet.
-final buddyPickerSortProvider = StateProvider<SortState<BuddySortField>>(
-  (ref) => const SortState(
-    field: BuddySortField.diveCount,
-    direction: SortDirection.descending,
-  ),
+/// Sort state for the "Add buddy" picker sheet, as the diver left it (issue
+/// #6026). Starts on dive count descending (issue #638): divers with many
+/// buddies on file mostly care about who they dive with often, not the full
+/// alphabet.
+final buddyPickerSortProvider = Provider<SortState<BuddySortField>>(
+  (ref) =>
+      decodeSortState(
+        ref.watch(
+          settingsProvider.select((s) => s.listArrangements.buddyPickerSort),
+        ),
+        BuddySortField.values,
+      ) ??
+      const SortState(
+        field: BuddySortField.diveCount,
+        direction: SortDirection.descending,
+      ),
 );
 
 /// Apply sorting to a list of buddies with dive counts
@@ -140,8 +149,9 @@ List<BuddyWithDiveCount> applyBuddyWithDiveCountSorting(
   // Folds each name once for the whole sort, not once per comparison.
   final collator = TextCollator();
 
+  // Namesakes by their suffix (issue #5795).
   int byNameAscending(BuddyWithDiveCount a, BuddyWithDiveCount b) =>
-      collator.compare(a.buddy.name, b.buddy.name);
+      compareBuddyNames(a.buddy, b.buddy, collator.compare);
 
   sorted.sort((a, b) {
     switch (sort.field) {
@@ -189,21 +199,43 @@ List<BuddyWithDiveCount> applyBuddyWithDiveCountSorting(
 /// by [sort] (issue #1336). Favorites are rendered first by callers,
 /// pinning them to the top regardless of the chosen sort field -- the same
 /// rule the "Add buddy" picker sheet already applies.
+///
+/// [placedFirst] says who goes among the favourites when that is not simply
+/// who is one now: the list keeps a buddy in place while it shows (issue
+/// #6081).
 ({List<BuddyWithDiveCount> favorites, List<BuddyWithDiveCount> others})
 pinFavoriteBuddiesToTop(
   List<BuddyWithDiveCount> buddies,
-  SortState<BuddySortField> sort,
-) {
+  SortState<BuddySortField> sort, {
+  bool Function(Buddy buddy)? placedFirst,
+}) {
+  bool isFirst(BuddyWithDiveCount b) =>
+      placedFirst?.call(b.buddy) ?? b.buddy.isFavorite;
   return (
     favorites: applyBuddyWithDiveCountSorting(
-      buddies.where((b) => b.buddy.isFavorite).toList(),
+      buddies.where(isFirst).toList(),
       sort,
     ),
     others: applyBuddyWithDiveCountSorting(
-      buddies.where((b) => !b.buddy.isFavorite).toList(),
+      buddies.where((b) => !isFirst(b)).toList(),
       sort,
     ),
   );
+}
+
+/// The picker sheet's list in its displayed order: favorites first, except
+/// by last dive (issue #6026). That order answers "who did I just dive
+/// with", so a favorite not dived with since August stays below today's
+/// buddies.
+List<BuddyWithDiveCount> orderBuddiesForPicker(
+  List<BuddyWithDiveCount> buddies,
+  SortState<BuddySortField> sort,
+) {
+  if (sort.field == BuddySortField.lastDive) {
+    return applyBuddyWithDiveCountSorting(buddies, sort);
+  }
+  final (:favorites, :others) = pinFavoriteBuddiesToTop(buddies, sort);
+  return [...favorites, ...others];
 }
 
 /// Apply sorting to a list of buddies (for backward compatibility)
@@ -220,7 +252,8 @@ List<Buddy> applyBuddySorting(
     // alphabet. Only the direction differs between the fields, so that is all
     // the switch decides. It stays exhaustive, so a new BuddySortField has to
     // be considered in this function too.
-    final comparison = collator.compare(a.name, b.name);
+    // Namesakes by their suffix (issue #5795).
+    final comparison = compareBuddyNames(a, b, collator.compare);
     final invertForText = switch (sort.field) {
       // For text fields, invert direction (user expects descending = A→Z)
       BuddySortField.name => true,
@@ -385,7 +418,7 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     });
 
     // Reload when a buddy or its certifications change (e.g. a sync writes
-    // rows directly, or the edit form commits certs after the buddy row,
+    // rows directly, or a buddy's save writes certs after the buddy row,
     // issue #4496) so surfaces watching this notifier (e.g. the buddy
     // summary) refresh too.
     final tableChangeSub = _repository.watchHydratedBuddiesChanges().listen(
@@ -457,17 +490,31 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     _ref.invalidate(buddyByIdProvider(buddy.id));
   }
 
+  /// Saves [buddyId]'s favourite at once, without a sitting (issue #5298).
+  /// The lists reload on the buddies table's tick, silently; the buddy's own
+  /// page is read again here, so its star turns at once. So is the Buddies
+  /// list: under the buddy's page it is paused and would hear of the tick
+  /// only after its first frame back, which would place the buddy by its old
+  /// favourite (issue #6081).
+  Future<void> setFavorite(String buddyId, bool isFavorite) async {
+    await _repository.setFavorite(buddyId, isFavorite);
+    _ref.invalidate(buddyByIdProvider(buddyId));
+    _ref.invalidate(allBuddiesWithDiveCountProvider);
+  }
+
+  /// Saves the favourite of every buddy in [buddyIds] at once, from the
+  /// list's selection bar (issue #6081). Like [setFavorite], the lists
+  /// reload on the table's tick.
+  Future<void> setFavorites(List<String> buddyIds, bool isFavorite) async {
+    await _repository.setFavorites(buddyIds, isFavorite);
+    for (final id in buddyIds) {
+      _ref.invalidate(buddyByIdProvider(id));
+    }
+  }
+
   Future<void> deleteBuddy(String id) async {
     await _repository.deleteBuddy(id);
     _ref.invalidate(buddyByIdProvider(id));
-    _ref.invalidate(allBuddiesWithDiveCountProvider);
-    await refresh();
-  }
-
-  /// Toggle favorite status for a buddy (issue #638)
-  Future<void> toggleFavorite(String buddyId) async {
-    await _repository.toggleFavorite(buddyId);
-    _ref.invalidate(buddyByIdProvider(buddyId));
     _ref.invalidate(allBuddiesWithDiveCountProvider);
     await refresh();
   }
@@ -573,10 +620,6 @@ class DiveBuddiesNotifier extends StateNotifier<List<BuddyWithRole>> {
     }
   }
 
-  void removeBuddy(String buddyId) {
-    state = state.where((b) => b.buddy.id != buddyId).toList();
-  }
-
   void updateRole(String buddyId, DiveRole role) {
     state = state.map((b) {
       if (b.buddy.id == buddyId) {
@@ -589,25 +632,7 @@ class DiveBuddiesNotifier extends StateNotifier<List<BuddyWithRole>> {
   void clear() {
     state = [];
   }
-
-  void setBuddies(List<BuddyWithRole> buddies) {
-    state = buddies;
-  }
-
-  Future<void> saveToDatabase(String diveId) async {
-    await _repository.setBuddiesForDive(diveId, state);
-  }
 }
-
-final diveBuddiesNotifierProvider =
-    StateNotifierProvider.family<
-      DiveBuddiesNotifier,
-      List<BuddyWithRole>,
-      String?
-    >((ref, diveId) {
-      final repository = ref.watch(buddyRepositoryProvider);
-      return DiveBuddiesNotifier(repository, diveId);
-    });
 
 // ============================================================================
 // Buddy Highlighted ID (for table mode detail pane)

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/database/database.dart';
 
 import '../../../helpers/test_database.dart';
@@ -26,6 +27,7 @@ void main() {
   Future<Dive> insertAndRead({
     required bool excludedFromStats,
     required bool excludedFromGasStats,
+    DiveRecordingValidity recordingValidity = DiveRecordingValidity.valid,
   }) async {
     final at = DateTime.utc(2026, 1, 1).millisecondsSinceEpoch;
     await db
@@ -36,6 +38,7 @@ void main() {
             diveDateTime: Value(at),
             excludedFromStats: Value(excludedFromStats),
             excludedFromGasStats: Value(excludedFromGasStats),
+            recordingValidity: Value(recordingValidity.name),
             createdAt: Value(at),
             updatedAt: Value(at),
           ),
@@ -76,4 +79,19 @@ void main() {
     expect(restored.excludedFromStats, isFalse);
     expect(restored.excludedFromGasStats, isFalse);
   });
+
+  test(
+    'uncertain exposure survives a serialise/deserialise round trip',
+    () async {
+      final row = await insertAndRead(
+        excludedFromStats: false,
+        excludedFromGasStats: false,
+        recordingValidity: DiveRecordingValidity.uncertainExposure,
+      );
+
+      final restored = Dive.fromJson(row.toJson());
+
+    expect(restored.recordingValidity, DiveRecordingValidity.uncertainExposure.name);
+    },
+  );
 }

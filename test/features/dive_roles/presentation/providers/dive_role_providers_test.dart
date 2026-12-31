@@ -44,14 +44,14 @@ void main() {
     await repo.createDiveRole(name: 'Hekkensluiter', diverId: 'diver-1');
 
     final roles = await container.read(allDiveRolesProvider.future);
-    expect(roles.length, 10);
+    expect(roles.length, 11);
     expect(roles.first.id, DiveRole.buddyId);
     expect(roles.last.name, 'Hekkensluiter');
   });
 
   test('diveRoleMapProvider indexes roles by id', () async {
     final map = await container.read(diveRoleMapProvider.future);
-    expect(map.length, 9);
+    expect(map.length, 10);
     expect(map[DiveRole.rearGuardId]!.name, 'Rear Guard');
   });
 

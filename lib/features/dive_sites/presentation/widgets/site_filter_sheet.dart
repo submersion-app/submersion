@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/searchable_fil
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/utils/location_options.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_filter_range_section.dart';
 import 'package:submersion/features/dive_sites/query/site_filter_query.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/query_sheet_section.dart';
@@ -19,7 +20,7 @@ import 'package:submersion/features/site_types/presentation/providers/site_type_
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
-import 'package:submersion/shared/widgets/forms/number_field.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
 
@@ -44,6 +45,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   String? _libraryId;
   double? _minDepth;
   double? _maxDepth;
+  double? _minAltitude;
+  double? _maxAltitude;
   double? _minRating;
   bool? _hasCoordinates;
   bool? _hasDives;
@@ -56,6 +59,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   // Controllers for text fields
   late TextEditingController _minDepthController;
   late TextEditingController _maxDepthController;
+  late TextEditingController _minAltitudeController;
+  late TextEditingController _maxAltitudeController;
 
   @override
   void initState() {
@@ -68,6 +73,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
     _libraryId = filter.libraryId;
     _minDepth = filter.minDepth;
     _maxDepth = filter.maxDepth;
+    _minAltitude = filter.minAltitude;
+    _maxAltitude = filter.maxAltitude;
     _minRating = filter.minRating;
     _hasCoordinates = filter.hasCoordinates;
     _hasDives = filter.hasDives;
@@ -75,14 +82,21 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
     _tagIds = {...filter.tagIds};
     _query = filter.query;
 
-    // Depth bounds are held in meters, matching the stored site depths they
-    // are compared against, but the diver reads and edits them in their unit.
+    // Depth and altitude bounds are held in meters, matching the stored
+    // values they are compared against, but the diver reads and edits each
+    // in its own unit (they can differ, #5783).
     final units = UnitFormatter(widget.ref.read(settingsProvider));
     _minDepthController = TextEditingController(
-      text: _depthInputText(units, _minDepth),
+      text: _inputText(_minDepth, units.convertDepth),
     );
     _maxDepthController = TextEditingController(
-      text: _depthInputText(units, _maxDepth),
+      text: _inputText(_maxDepth, units.convertDepth),
+    );
+    _minAltitudeController = TextEditingController(
+      text: _inputText(_minAltitude, units.convertAltitude),
+    );
+    _maxAltitudeController = TextEditingController(
+      text: _inputText(_maxAltitude, units.convertAltitude),
     );
   }
 
@@ -90,6 +104,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   void dispose() {
     _minDepthController.dispose();
     _maxDepthController.dispose();
+    _minAltitudeController.dispose();
+    _maxAltitudeController.dispose();
     super.dispose();
   }
 
@@ -167,6 +183,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
                         _buildTagSection(),
                         _buildLibrarySection(),
                         _buildDepthSection(),
+                        const SizedBox(height: 24),
+                        _buildAltitudeSection(),
                         const SizedBox(height: 24),
                         _buildRatingSection(),
                         const SizedBox(height: 24),
@@ -373,23 +391,26 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
     );
   }
 
-  /// Render a meters-valued bound as whole units of the diver's depth unit.
-  String _depthInputText(UnitFormatter units, double? meters) {
+  /// Render a meters-valued bound as whole units of the diver's unit, read
+  /// through [convert].
+  String _inputText(double? meters, double Function(double) convert) {
     if (meters == null) return '';
-    return formatDecimalForInput(units.convertDepth(meters).roundToDouble());
+    return formatDecimalForInput(convert(meters).roundToDouble());
   }
 
-  /// Convert a depth the diver typed in their own unit back to the meters the
-  /// filter compares against. Blank clears the bound; unreadable text keeps
-  /// [previous] while the field shows its error (#1900).
-  double? _depthInputToMeters(NumberRead read, double? previous) =>
-      switch (read) {
-        NumberValue(:final value) => UnitFormatter(
-          ref.read(settingsProvider),
-        ).depthToMeters(value),
-        NumberBlank() => null,
-        NumberInvalid() => previous,
-      };
+  /// Convert a value the diver typed in their own unit back to the meters the
+  /// filter compares against, through [toMeters]. Blank clears the bound;
+  /// unreadable text keeps [previous] while the field shows its error
+  /// (#1900).
+  static double? _inputToMeters(
+    NumberRead read,
+    double? previous,
+    double Function(double) toMeters,
+  ) => switch (read) {
+    NumberValue(:final value) => toMeters(value),
+    NumberBlank() => null,
+    NumberInvalid() => previous,
+  };
 
   /// Personal sites or one shared site library (issue #2567). Hidden while no
   /// library is connected, since every site is personal then.
@@ -454,54 +475,47 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   }
 
   Widget _buildDepthSection() {
-    final depthSymbol = ref.watch(unitFormatterProvider).depthSymbol;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.diveSites_filter_section_depthRange,
-          style: Theme.of(context).textTheme.titleMedium,
+    final units = ref.watch(unitFormatterProvider);
+    return SiteFilterRangeSection(
+      keyPrefix: 'site-filter-depth',
+      title: context.l10n.diveSites_filter_section_depthRange,
+      suffix: units.depthSymbol,
+      min: _minDepthController,
+      max: _maxDepthController,
+      onMin: (read) => setState(
+        () => _minDepth = _inputToMeters(read, _minDepth, units.depthToMeters),
+      ),
+      onMax: (read) => setState(
+        () => _maxDepth = _inputToMeters(read, _maxDepth, units.depthToMeters),
+      ),
+    );
+  }
+
+  /// Altitude in the diver's altitude unit (#5783); below sea level is a
+  /// negative bound (the Dead Sea).
+  Widget _buildAltitudeSection() {
+    final units = ref.watch(unitFormatterProvider);
+    return SiteFilterRangeSection(
+      keyPrefix: 'site-filter-altitude',
+      title: context.l10n.diveSites_filter_section_altitudeRange,
+      suffix: units.altitudeSymbol,
+      min: _minAltitudeController,
+      max: _maxAltitudeController,
+      allowNegative: true,
+      onMin: (read) => setState(
+        () => _minAltitude = _inputToMeters(
+          read,
+          _minAltitude,
+          units.altitudeToMeters,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: NumberField(
-                controller: _minDepthController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.diveSites_filter_depth_min_label,
-                  suffixText: depthSymbol,
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: (read) {
-                  setState(() {
-                    _minDepth = _depthInputToMeters(read, _minDepth);
-                  });
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(context.l10n.diveSites_filter_depth_separator),
-            ),
-            Expanded(
-              child: NumberField(
-                controller: _maxDepthController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.diveSites_filter_depth_max_label,
-                  suffixText: depthSymbol,
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: (read) {
-                  setState(() {
-                    _maxDepth = _depthInputToMeters(read, _maxDepth);
-                  });
-                },
-              ),
-            ),
-          ],
+      ),
+      onMax: (read) => setState(
+        () => _maxAltitude = _inputToMeters(
+          read,
+          _maxAltitude,
+          units.altitudeToMeters,
         ),
-      ],
+      ),
     );
   }
 
@@ -603,6 +617,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
       _libraryId = null;
       _minDepth = null;
       _maxDepth = null;
+      _minAltitude = null;
+      _maxAltitude = null;
       _minRating = null;
       _hasCoordinates = null;
       _hasDives = null;
@@ -612,6 +628,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
 
       _minDepthController.clear();
       _maxDepthController.clear();
+      _minAltitudeController.clear();
+      _maxAltitudeController.clear();
     });
   }
 
@@ -623,6 +641,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
     libraryId: _libraryId,
     minDepth: _minDepth,
     maxDepth: _maxDepth,
+    minAltitude: _minAltitude,
+    maxAltitude: _maxAltitude,
     minRating: _minRating,
     hasCoordinates: _hasCoordinates,
     hasDives: _hasDives,
@@ -640,7 +660,9 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   /// until the types load, and leaves its own trailing gap.
   Widget _buildSiteTypeSection() {
     final types = ref.watch(siteTypesProvider).value ?? const [];
-    if (types.isEmpty) return const SizedBox.shrink();
+    // A held type that has since gone still needs the row, so All can clear
+    // it.
+    if (types.isEmpty && _siteTypeIds.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -655,6 +677,11 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('site_filter_type_all'),
+                selected: _siteTypeIds.isEmpty,
+                onClear: () => setState(() => _siteTypeIds = {}),
+              ),
               for (final type in types)
                 FilterChip(
                   label: Text(type.localizedName(context.l10n)),
@@ -681,7 +708,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
     final tags = (ref.watch(tagsProvider).value ?? const <Tag>[])
         .where((t) => t.appliesTo(TagScope.sites))
         .toList();
-    if (tags.isEmpty) return const SizedBox.shrink();
+    // A held tag that has since gone still needs the row, so All can clear it.
+    if (tags.isEmpty && _tagIds.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -696,6 +724,11 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('site_filter_tag_all'),
+                selected: _tagIds.isEmpty,
+                onClear: () => setState(() => _tagIds = {}),
+              ),
               for (final tag in tags)
                 FilterChip(
                   avatar: CircleAvatar(backgroundColor: tag.color, radius: 6),

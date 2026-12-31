@@ -1,9 +1,18 @@
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/core/utils/swell_number.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_days.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+/// Litres in a cubic foot, for a capacity stored in cubic feet.
+const double _litresPerCuft = 28.3168;
 
 /// Renders [value] the way the app renders it elsewhere. Never throws: a
 /// value of an unexpected type (an older peer, a hand-edited row) prints as
@@ -14,7 +23,9 @@ String formatConflictValue({
   required ConflictField field,
   required Object? value,
 }) {
-  if (value == null) return l10n.settings_conflict_notSet;
+  if (value == null) {
+    return field.nullLabel?.call(l10n) ?? l10n.settings_conflict_notSet;
+  }
   try {
     return _format(l10n, units, field, value);
   } on ArgumentError {
@@ -66,6 +77,26 @@ String _format(
       final day = _wallClock(value);
       if (day == null) return value.toString();
       return units.formatDate(day);
+    case FieldKind.openingHours:
+      final hours = value is String ? decodeOpeningHours(value) : null;
+      return hours == null || hours.isEmpty
+          ? l10n.settings_conflict_changed
+          : openingHoursSummary(l10n, hours);
+    case FieldKind.affiliationNumbers:
+      final numbers = parseAffiliationNumbers(value is String ? value : null);
+      return numbers.isEmpty
+          ? l10n.settings_conflict_changed
+          : [
+              for (final MapEntry(:key, :value) in numbers.entries)
+                affiliationWithNumber(key, value),
+            ].join(', ');
+    case FieldKind.dayList:
+      final days = value is String
+          ? decodeCourseDays(value)
+          : const <DateTime>[];
+      return days.isEmpty
+          ? l10n.settings_conflict_changed
+          : days.map(units.formatDate).join('; ');
     case FieldKind.timeOfDay:
       if (value is int) return units.formatMinutesOfDay(value);
       return value.toString();
@@ -89,12 +120,16 @@ String _format(
   return switch (field.kind) {
     FieldKind.depth => units.formatDepth(number),
     FieldKind.distance => units.formatDistance(number),
+    FieldKind.visibility => units.formatVisibility(number),
+    FieldKind.swellEdge =>
+      '${units.swellRangeNumber(number)}${units.depthSymbol}',
     FieldKind.geoDistance => units.formatGeoDistance(number),
     FieldKind.pressure => units.formatPressure(number),
     FieldKind.surfacePressure => units.formatSurfacePressure(number),
     FieldKind.temperature => units.formatTemperature(number),
     FieldKind.weight => units.formatWeight(number),
     FieldKind.volume => units.formatVolume(number),
+    FieldKind.ratedCapacityCuft => units.formatVolume(number * _litresPerCuft),
     FieldKind.speed => units.formatSpeed(number),
     FieldKind.windSpeed => units.formatWindSpeed(number),
     FieldKind.altitude => units.formatAltitude(number),

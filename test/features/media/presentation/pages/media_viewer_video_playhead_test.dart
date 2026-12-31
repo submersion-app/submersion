@@ -37,7 +37,7 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  testWidgets('entering tag mode keeps the playhead reporter and what it '
+  testViewer('entering tag mode keeps the playhead reporter and what it '
       'reported', (tester) async {
     final service = RecordingIdentificationService();
     final platform = FakeVideoPlatform();
@@ -47,6 +47,7 @@ void main() {
       tester,
       MediaViewerPage(mediaList: items!, initialMediaId: 'v1'),
       overrides: [
+        standInVideoFilesOpen,
         resolvedFilePathProvider.overrideWith(
           (ref, MediaItem arg) async => tempVideoPath('v1'),
         ),

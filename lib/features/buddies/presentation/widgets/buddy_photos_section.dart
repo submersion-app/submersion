@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_section_header.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/media_tag_navigation.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 
 /// The photos and videos a buddy is tagged in (issue #1745), on the buddy
 /// page beside "Shared dives": the newest [maxTiles] in a three-column grid
@@ -28,7 +30,6 @@ class BuddyPhotosSection extends ConsumerWidget {
         ref.watch(mediaForBuddyProvider(buddyId)).value ?? const <MediaItem>[];
     if (items.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final settings = ref.watch(unitFormatterProvider).settings;
 
     return Padding(
@@ -39,22 +40,15 @@ class BuddyPhotosSection extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.media_people_buddyPhotosTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (items.length > maxTiles)
-                    TextButton(
-                      onPressed: () =>
-                          openMediaWithBuddy(context, ref, buddyId),
-                      child: Text(l10n.buddies_action_viewAll(items.length)),
-                    ),
-                ],
+              BuddySectionHeader(
+                title: l10n.media_people_buddyPhotosTitle,
+                action: items.length > maxTiles
+                    ? TextButton(
+                        onPressed: () =>
+                            openMediaWithBuddy(context, ref, buddyId),
+                        child: Text(l10n.buddies_action_viewAll(items.length)),
+                      )
+                    : null,
               ),
               const SizedBox(height: 12),
               GridView.builder(
@@ -77,6 +71,7 @@ class BuddyPhotosSection extends ConsumerWidget {
                           mediaList: items,
                           initialMediaId: item.id,
                           showGoToDive: true,
+                          unlinkScope: ViewerUnlinkScope.dive,
                         ),
                       ),
                     ),

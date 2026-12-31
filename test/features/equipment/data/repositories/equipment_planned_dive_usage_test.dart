@@ -66,8 +66,8 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: 1,
-          endDate: 1,
+          startDate: const Value(1),
+          endDate: const Value(1),
           createdAt: 1,
           updatedAt: 1,
         ).copyWith(diverId: Value(diver)),

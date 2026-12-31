@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/connections/domain/layout/connections_layout.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
@@ -76,5 +78,32 @@ void main() {
     expect(d.hideUnconnected, isFalse);
     expect(d.spacing, 1.0);
     expect(ConnectionsDisplay.fromJson({'spacing': 5}).spacing, 2.0);
+  });
+
+  test('appearanceOpen defaults to false and round-trips', () {
+    const d = ConnectionsDisplay.initial;
+    expect(d.appearanceOpen, isFalse);
+    final open = d.copyWith(appearanceOpen: true);
+    expect(
+      ConnectionsDisplay.fromJson(jsonDecode(jsonEncode(open.toJson()))),
+      open,
+    );
+  });
+
+  test(
+    'stored JSON without appearanceOpen loads closed and keeps the rest',
+    () {
+      final d = ConnectionsDisplay.fromJson({'labels': 'all', 'spacing': 1.4});
+      expect(d.appearanceOpen, isFalse);
+      expect(d.labels, LabelMode.all);
+      expect(d.spacing, 1.4);
+    },
+  );
+
+  test('a non-bool appearanceOpen falls back to closed', () {
+    expect(
+      ConnectionsDisplay.fromJson({'appearanceOpen': 'yes'}).appearanceOpen,
+      isFalse,
+    );
   });
 }

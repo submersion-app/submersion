@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -47,6 +48,52 @@ void main() {
 
     expect(calls, 2, reason: 'recomputed on re-listen after autoDispose');
   });
+
+  for (final (linux, expected) in [(true, 2), (false, 1)]) {
+    testWidgets(
+      'coming back to the app on ${linux ? 'Linux' : 'another '
+                'platform'} checks $expected time(s) while a page stays open',
+      (tester) async {
+        addTearDown(
+          () => tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.resumed,
+          ),
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        var probes = 0;
+        final container = ProviderContainer(
+          overrides: [
+            isLinuxPlatformProvider.overrideWithValue(linux),
+            // A full ffmpeg installed between the first look and the second.
+            videoTranscodeProbeProvider.overrideWithValue(
+              () async => ++probes > 1,
+            ),
+          ],
+        );
+        final page = container.listen(
+          videoTranscodeAvailableProvider,
+          (_, _) {},
+        );
+        await tester.pump();
+        expect(container.read(videoTranscodeAvailableProvider).value, isFalse);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        container.read(videoTranscodeAvailableProvider);
+        await tester.pump();
+        expect(probes, expected);
+        expect(container.read(videoTranscodeAvailableProvider).value, linux);
+        page.close();
+        container.dispose();
+        await tester.pump(const Duration(seconds: 1));
+      },
+    );
+  }
 
   test('isLinuxPlatformProvider is overridable for widget tests', () {
     final container = ProviderContainer(

@@ -64,7 +64,8 @@ class _EquipmentAvatarState extends ConsumerState<EquipmentAvatar> {
           key: ValueKey('equipment_cover_${cover.id}'),
           item: cover,
           thumbnail: true,
-          targetSize: Size.square(size * 2),
+          // In points: the view asks for the screen's pixels itself.
+          targetSize: Size.square(size),
           fit: BoxFit.cover,
           onImageFailed: () {
             if (mounted) setState(() => _failedId = cover.id);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
+import 'package:submersion/core/text/join_sentences.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/data_quality/data/services/duplicate_cylinder_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding_subjects.dart';
@@ -29,12 +31,12 @@ String? duplicateRemovalSummary(
   if (result.merged == 0 && result.skippedMixes == 0 && result.failed == 0) {
     return null;
   }
-  return [
+  return joinSentences([
     l10n.dataQuality_bulk_removeDuplicates_done(result.merged),
     if (result.skippedMixes > 0)
       l10n.dataQuality_bulk_skippedMixes(result.skippedMixes),
     if (result.failed > 0) l10n.dataQuality_bulk_failed(result.failed),
-  ].join('. ');
+  ], l10n.localeName);
 }
 
 /// Asks before merging one dive's duplicate rows. When they disagree on gas
@@ -72,7 +74,8 @@ class _RemoveDuplicateDialogState extends State<_RemoveDuplicateDialog> {
   /// options can sit closer than the one decimal a gas column shows, in the
   /// locale's own separator.
   String _label(({double o2, double he}) mix) {
-    String name(({double o2, double he}) m) => GasMix(o2: m.o2, he: m.he).name;
+    String name(({double o2, double he}) m) =>
+        GasMix(o2: m.o2, he: m.he).localizedName(context.l10n);
     final own = name(mix);
     if (_mixes.where((m) => name(m) == own).length < 2) return own;
     String pct(double v) => formatFixedForDisplay(v, 2);

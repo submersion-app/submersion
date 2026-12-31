@@ -22,13 +22,16 @@ Future<ProviderContainer> makeContainer({
   Map<String, SourceProfile> sourceProfiles = const {},
   List<ProfileEvent> events = const [],
   List<ProfileEvent> linkedAnnotations = const [],
+  Dive? dive,
+  Map<String, List<TankPressurePoint>> tankPressures = const {},
 }) async {
   final base = await getBaseOverrides();
   final container = ProviderContainer(
     overrides: [
       ...base,
       sourceProfilesProvider('d1').overrideWith((ref) async => sourceProfiles),
-      tankPressuresProvider('d1').overrideWith((ref) async => const {}),
+      if (dive != null) diveProvider('d1').overrideWith((ref) async => dive),
+      tankPressuresProvider('d1').overrideWith((ref) async => tankPressures),
       gasSwitchesProvider('d1').overrideWith((ref) async => const []),
       diveComputerEventsProvider('d1').overrideWith((ref) async => events),
       diveAnnotationsProvider(
@@ -67,6 +70,34 @@ void main() {
     // first, so the 18m profile wins over the 99m one.
     expect(data!.maxDepthMeters, 18);
     expect(data.times.length, 3);
+  });
+
+  test('scene data numbers the cylinders in gas order (issue #5806)', () async {
+    final container = await makeContainer(
+      sourceProfiles: {
+        'src': SourceProfile(
+          sourceId: 'src',
+          computerId: 'c1',
+          isEdited: false,
+          points: [point(0, 0), point(60, 18)],
+        ),
+      },
+      dive: Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 12, 16),
+        tanks: const [
+          DiveTank(id: 'ean50', gasMix: GasMix(o2: 50)),
+          DiveTank(id: 'air', order: 1),
+        ],
+      ),
+      tankPressures: const {
+        'ean50': [
+          TankPressurePoint(tankId: 'ean50', timestamp: 0, pressure: 200),
+        ],
+      },
+    );
+    final data = await container.read(dive3dSceneDataProvider('d1').future);
+    expect(data!.tankNumbers, {'air': 1, 'ean50': 2});
   });
 
   test('returns null when no source has a usable profile', () async {

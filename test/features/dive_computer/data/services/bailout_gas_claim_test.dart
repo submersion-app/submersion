@@ -69,22 +69,82 @@ void main() {
     expect(result.remappedIndices, {3: 1});
   });
 
-  test('two sensorless bailouts and no evidence claim nothing', () {
-    final tanks = [
-      diluent,
-      claimer(),
-      sensorlessBailout(3),
-      sensorlessBailout(4, o2: 21, he: 0),
-    ];
+  test('without timeline evidence the leanest of several sensorless '
+      'bailouts is claimed (issue #5801)', () {
     final result = claimBailoutGases(
-      tanks: tanks,
+      tanks: [
+        diluent,
+        claimer(),
+        sensorlessBailout(3, o2: 21, he: 0),
+        sensorlessBailout(4),
+        sensorlessBailout(5, o2: 100, he: 0),
+      ],
       switches: const [],
       pressuresByIndex: const {},
       inWaterEndSeconds: null,
     );
-    expect(result.tanks, tanks);
-    expect(result.remappedIndices, isEmpty);
+    expect(result.tanks.map((t) => t.index), [0, 1, 3, 5]);
+    expect(result.tanks[1].o2Percent, 18);
+    expect(result.tanks[1].hePercent, 45);
+    expect(result.remappedIndices, {4: 1});
   });
+
+  test('a helium tie-break at the leanest O2 picks the bottom bailout', () {
+    final result = claimBailoutGases(
+      tanks: [
+        diluent,
+        claimer(),
+        sensorlessBailout(3, o2: 18, he: 35),
+        sensorlessBailout(4),
+      ],
+      switches: const [],
+      pressuresByIndex: const {},
+      inWaterEndSeconds: null,
+    );
+    expect(result.remappedIndices, {4: 1});
+  });
+
+  final ambiguous = <String, List<TankData>>{
+    'two sensorless bailouts with the same leanest mix': [
+      diluent,
+      claimer(),
+      sensorlessBailout(3),
+      sensorlessBailout(4),
+      sensorlessBailout(5, o2: 50, he: 0),
+    ],
+    'the leanest mix kept as the diver edited it': [
+      diluent,
+      claimer(),
+      sensorlessBailout(3),
+      sensorlessBailout(4, o2: 21, he: 0),
+    ],
+    'the leanest mix on a transmitter of its own': [
+      diluent,
+      claimer(),
+      const TankData(
+        index: 2,
+        o2Percent: 18,
+        hePercent: 45,
+        role: 'bailout',
+        transmitterSerial: '333333',
+        mixRecorded: true,
+      ),
+      sensorlessBailout(4, o2: 21, he: 0),
+    ],
+  };
+  for (final MapEntry(key: what, value: tanks) in ambiguous.entries) {
+    test('no evidence and $what claim nothing', () {
+      final result = claimBailoutGases(
+        tanks: tanks,
+        switches: const [],
+        pressuresByIndex: const {},
+        inWaterEndSeconds: null,
+        keep: what.contains('edited') ? const {3} : const {},
+      );
+      expect(result.tanks, tanks);
+      expect(result.remappedIndices, isEmpty);
+    });
+  }
 
   test('a tank with a recorded mix never claims', () {
     final tanks = [diluent, claimer(mixRecorded: true), sensorlessBailout(3)];

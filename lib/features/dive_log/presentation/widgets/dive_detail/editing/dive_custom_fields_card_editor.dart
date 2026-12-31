@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/custom_field_input_row.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -131,6 +132,9 @@ class _DiveCustomFieldsCardEditorState
       children: [
         if (rows.isNotEmpty)
           ReorderableListView.builder(
+            onReorderStart: AppHaptics.of(context).reorderLifted,
+            onReorderEnd: AppHaptics.of(context).reorderDropped,
+
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: false,

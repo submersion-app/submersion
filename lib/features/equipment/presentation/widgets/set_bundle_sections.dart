@@ -13,6 +13,7 @@ import 'package:submersion/features/weight_presets/domain/entities/weight_preset
 import 'package:submersion/features/weight_presets/presentation/providers/weight_preset_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// One row of a section, or one option of its picker.
 typedef _Entry = ({String id, String title, String? subtitle});
@@ -73,7 +74,7 @@ class SetBundleSections extends ConsumerWidget {
     final presetsById = {for (final p in presets) p.id: p};
     final configsById = {for (final c in configs) c.id: c};
 
-    // The set as the form would save it, to resolve what it applies.
+    // The set as the sitting would save it, to resolve what it applies.
     final now = DateTime.now();
     final draft = EquipmentSet(
       id: setId,
@@ -351,6 +352,9 @@ class _Section extends StatelessWidget {
           )
         else
           ReorderableListView(
+            onReorderStart: AppHaptics.of(context).reorderLifted,
+            onReorderEnd: AppHaptics.of(context).reorderDropped,
+
             key: Key('set-bundle-list-$kind'),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),

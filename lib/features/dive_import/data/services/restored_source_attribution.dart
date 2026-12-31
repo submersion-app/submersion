@@ -21,11 +21,14 @@ typedef RestoredTankSeries = ({
 
 /// One depth series of a backup's per-source block (issue #3965), with the
 /// `ordinal`s of the `<source>` that owns it and of one its computer recorded
-/// (either null when the file names none).
+/// (either null when the file names none). [isEdit] is true for the diver's
+/// edit of the profile, and null when the file does not say, as every older
+/// backup does not.
 typedef RestoredProfileSeries = ({
   int? sourceOrdinal,
   int? computerOrdinal,
   bool isPrimary,
+  bool? isEdit,
   List<ProfileSample> samples,
 });
 
@@ -51,6 +54,7 @@ List<RestoredProfileSeries> restoredProfileSeries(
           sourceOrdinal: entry['sourceOrdinal'] as int?,
           computerOrdinal: entry['computerOrdinal'] as int?,
           isPrimary: entry['isPrimary'] as bool,
+          isEdit: entry['isEdit'] as bool?,
           samples: codec.decode(base64Decode(entry['blob'] as String)),
         ),
     ];
@@ -75,14 +79,15 @@ void _warnUnreadable(Map<String, dynamic> diveData, Object error) {
 /// span the other.
 ///
 /// [tankIds] are the ids of the dive's tanks, in the order of the parsed
-/// `tanks` list, whose `uddfTankId` is what a series' `tankRef` names. A
-/// series naming no tank of the dive is dropped.
+/// `tanks` list, whose `uddfTankId` is what a series' `tankRef` names; a
+/// null id is a tank a resync placed on no stored cylinder. A series naming
+/// no tank of the dive is dropped.
 ///
 /// Empty when the dive carries no series block, which leaves the restore to
 /// the waypoint pressures as before.
 List<RestoredTankSeries> restoredTankPressureSeries(
   Map<String, dynamic> diveData,
-  List<String> tankIds,
+  List<String?> tankIds,
 ) {
   final entries = diveData[UddfSourceAttribution.seriesKey];
   if (entries is! List || entries.isEmpty) return const [];
@@ -133,13 +138,13 @@ Map<String, ({String? sourceId, String? computerId})> restoredTankAttribution(
 /// [tankIds] are in the order of the parsed `tanks` list.
 Map<String, String> _tankIdByRef(
   Map<String, dynamic> diveData,
-  List<String> tankIds,
+  List<String?> tankIds,
 ) {
   final tanksData = diveData['tanks'];
   return {
     if (tanksData is List)
       for (var i = 0; i < tanksData.length && i < tankIds.length; i++)
         if ((tanksData[i] as Map)['uddfTankId'] case final String ref)
-          ref: tankIds[i],
+          ref: ?tankIds[i],
   };
 }

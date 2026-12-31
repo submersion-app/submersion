@@ -59,6 +59,7 @@ class DiveParser {
           aveloBuoyancy: sample.aveloBuoyancy,
           aveloGasRemaining: sample.aveloGasRemaining,
           computerRmv: sample.computerRmv,
+          trim: sample.trim,
         ),
       );
     }
@@ -68,9 +69,22 @@ class DiveParser {
 
   /// Convert a downloaded dive's tank data to TankData.
   ///
-  /// This extracts tank information including gas mix and pressures.
-  List<TankData> parseTanks(DownloadedDive dive) =>
-      dive.tanks.map(tankDataFrom).toList();
+  /// This extracts tank information including gas mix and pressures. With
+  /// [trimTankPressureAtSurfacing], the "Tank pressure at surfacing" setting
+  /// of the diver the dive is filed under, each end pressure the setting
+  /// decides is read again with it, since a live download was parsed before
+  /// that diver was known (issue #5000); null keeps the parsed end pressure.
+  List<TankData> parseTanks(
+    DownloadedDive dive, {
+    bool? trimTankPressureAtSurfacing,
+  }) => [
+    for (final tank in dive.tanks)
+      tankDataFrom(
+        trimTankPressureAtSurfacing == null
+            ? tank
+            : tank.endPressureFor(atSurfacing: trimTankPressureAtSurfacing),
+      ),
+  ];
 
   /// One [DownloadedTank] as the repository's [TankData]. Shared with the
   /// re-parse path so both apply the transmitter registry to the same shape.
@@ -101,36 +115,6 @@ class DiveParser {
         .toList();
   }
 
-  /// Extract the maximum depth from a dive's profile.
-  double calculateMaxDepth(List<ProfileSample> profile) {
-    if (profile.isEmpty) return 0.0;
-    return profile.map((s) => s.depth).reduce((a, b) => a > b ? a : b);
-  }
-
-  /// Calculate the average depth from a dive's profile.
-  double calculateAvgDepth(List<ProfileSample> profile) {
-    if (profile.isEmpty) return 0.0;
-
-    // Weight by time interval
-    double totalDepthTime = 0.0;
-    int totalTime = 0;
-
-    for (int i = 0; i < profile.length; i++) {
-      final current = profile[i];
-      final next = i + 1 < profile.length ? profile[i + 1] : null;
-
-      // Calculate time interval
-      final interval = next != null
-          ? next.timeSeconds - current.timeSeconds
-          : 1; // Assume 1 second for last sample
-
-      totalDepthTime += current.depth * interval;
-      totalTime += interval;
-    }
-
-    return totalTime > 0 ? totalDepthTime / totalTime : 0.0;
-  }
-
   /// Extract temperature range from a dive's profile.
   ({double? min, double? max}) extractTemperatureRange(
     List<ProfileSample> profile,
@@ -148,82 +132,6 @@ class DiveParser {
       min: temps.reduce((a, b) => a < b ? a : b),
       max: temps.reduce((a, b) => a > b ? a : b),
     );
-  }
-
-  /// Detect safety stop from profile data.
-  ///
-  /// A safety stop is typically 3-5 minutes at 5m depth.
-  SafetyStopInfo? detectSafetyStop(List<ProfileSample> profile) {
-    const minDepth = 4.0; // meters
-    const maxDepth = 6.0; // meters
-    const minDuration = 120; // 2 minutes minimum
-
-    int? startIndex;
-
-    for (int i = 0; i < profile.length; i++) {
-      final sample = profile[i];
-
-      if (sample.depth >= minDepth && sample.depth <= maxDepth) {
-        startIndex ??= i;
-
-        // Calculate duration
-        final startTime = profile[startIndex].timeSeconds;
-        final duration = sample.timeSeconds - startTime;
-
-        if (duration >= minDuration && i > 0) {
-          // Check if this is near the end (ascending after this)
-          final remainingSamples = profile.skip(i + 1);
-          final ascending = remainingSamples.every((s) => s.depth < minDepth);
-
-          if (ascending) {
-            return SafetyStopInfo(
-              startTime: startTime,
-              duration: duration,
-              depth: (minDepth + maxDepth) / 2,
-            );
-          }
-        }
-      } else {
-        startIndex = null;
-      }
-    }
-
-    return null;
-  }
-
-  /// Calculate ascent rates between profile samples.
-  List<AscentRateInfo> calculateAscentRates(List<ProfileSample> profile) {
-    final rates = <AscentRateInfo>[];
-
-    for (int i = 1; i < profile.length; i++) {
-      final prev = profile[i - 1];
-      final curr = profile[i];
-
-      final depthChange = prev.depth - curr.depth; // Positive = ascending
-      final timeChange = curr.timeSeconds - prev.timeSeconds;
-
-      if (timeChange > 0 && depthChange > 0) {
-        // Only for ascending
-        final ratePerMin = (depthChange / timeChange) * 60; // m/min
-
-        rates.add(
-          AscentRateInfo(
-            timeSeconds: curr.timeSeconds,
-            depth: curr.depth,
-            rateMetersPerMin: ratePerMin,
-            severity: _getAscentRateSeverity(ratePerMin),
-          ),
-        );
-      }
-    }
-
-    return rates;
-  }
-
-  AscentRateSeverity _getAscentRateSeverity(double ratePerMin) {
-    if (ratePerMin <= 9.0) return AscentRateSeverity.safe;
-    if (ratePerMin <= 12.0) return AscentRateSeverity.warning;
-    return AscentRateSeverity.critical;
   }
 }
 

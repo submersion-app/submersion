@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion_transcoder/src/color_encoder.dart';
 import 'package:submersion_transcoder/src/color_timeline.dart';
+import 'package:submersion_transcoder/src/finish_copy.dart';
 import 'package:submersion_transcoder/src/mp4_recording_info.dart';
+import 'package:submersion_transcoder/src/overlay_timeline.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
 import 'package:submersion_transcoder/src/transcode_target.dart';
 import 'package:submersion_transcoder/src/video_probe.dart';
@@ -168,6 +170,8 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
     required ColorTimeline timeline,
     ColorEncodeCancel? cancel,
     void Function(double fraction)? onProgress,
+    OverlayTimeline? overlay,
+    int? outputShortSide,
   }) async {
     if (cancel?.isCancelled ?? false) throw const TranscodeCancelledException();
     // Read here, once, for every platform: encoders do not all read the
@@ -238,26 +242,22 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
         'timeline': timeline.toChannel(),
         'location': recording.location,
         'progressId': progressId,
+        'overlay': overlay == null || overlay.isEmpty
+            ? null
+            : overlay.toChannel(),
+        'shortSide': outputShortSide,
+        // The track's rotation (a, b, c, d of its matrix), for an encoder
+        // that turns the overlay into stored frames itself (Windows).
+        'turn': overlay == null || overlay.isEmpty
+            ? null
+            : _turnOf(recording.videoMatrix),
       });
-      final copy = await readMp4RecordingInfo(output);
-      // An encoder that turned a rotated clip's frames upright (Media
-      // Foundation) leaves the copy's matrix plain; give it the source's.
-      // Done before the location is added: that rewrites the moov.
-      final sourceMatrix = recording.videoMatrix;
-      final copyMatrix = copy.videoMatrix;
-      if (sourceMatrix != null &&
-          copyMatrix != null &&
-          !_sameMatrix(sourceMatrix, copyMatrix) &&
-          _sameMatrix(copyMatrix, _identityMatrix)) {
-        await setMp4VideoMatrix(output, sourceMatrix);
-      }
-      // An encoder that writes no location (Media Foundation) gets it added.
-      final location = recording.location;
-      if (location != null && copy.location == null) {
-        await addMp4Location(output, location);
-      }
-      final created = recording.created;
-      if (created != null) await stampMp4CreationTime(output, created);
+      await finishCopy(
+        source: source,
+        output: output,
+        recording: recording,
+        outputShortSide: outputShortSide,
+      );
       // Polled progress can miss the end, which comes between two polls.
       report(1.0);
     } on PlatformException catch (e) {
@@ -280,11 +280,10 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
   }
 }
 
-const _identityMatrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000];
-
-bool _sameMatrix(List<int> a, List<int> b) {
-  for (var i = 0; i < 9; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
+/// The rotation part of a track matrix (nine 16.16 values, row-major) as
+/// a, b, c, d; identity when there is none.
+List<double> _turnOf(List<int>? m) => m == null || m.length < 5
+    ? const [1.0, 0.0, 0.0, 1.0]
+    : [
+        for (final i in const [0, 1, 3, 4]) m[i] / 65536,
+      ];

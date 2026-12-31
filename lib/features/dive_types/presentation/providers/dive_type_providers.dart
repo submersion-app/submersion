@@ -7,18 +7,23 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_order.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Repository provider
 final diveTypeRepositoryProvider = Provider<DiveTypeRepository>((ref) {
   return DiveTypeRepository();
 });
 
-/// All dive types list provider (sorted by sort order, then name)
-/// Includes built-in types plus custom types for the current diver
+/// All dive types, built-in plus the current diver's custom ones, in the
+/// diver's own order (issue #5418): alphabetical by the name shown in the
+/// app's language until the diver reorders them on the Dive types page.
+/// Every picker and the exports read the order from here.
 ///
 /// Stays a [FutureProvider] so imperative `ref.read(diveTypesProvider.future)`
 /// reads still resolve, while self-invalidating whenever the `dive_types` table
@@ -30,7 +35,41 @@ final diveTypesProvider = FutureProvider<List<DiveTypeEntity>>((ref) async {
     validatedCurrentDiverIdProvider.future,
   );
   ref.invalidateSelfWhen(repository.watchDiveTypesChanges());
-  return repository.getAllDiveTypes(diverId: validatedDiverId);
+  final order = ref.watch(diveTypeOrderProvider);
+  final l10n = l10nForLocaleTag(ref.watch(localeProvider));
+  final types = await repository.getAllDiveTypes(diverId: validatedDiverId);
+  return orderDiveTypes(
+    types,
+    order,
+    idOf: (t) => t.id,
+    nameOf: (t) => t.localizedName(l10n),
+  );
+});
+
+/// The active diver's own order of dive types as ids (issue #5418), or null
+/// for alphabetical.
+///
+/// Selects a JSON key rather than the list itself, so readers rebuild only
+/// when the order changes, not on every settings write.
+final diveTypeOrderProvider = Provider<List<String>?>((ref) {
+  final key = ref.watch(
+    settingsProvider.select(
+      (settings) => settings.diveTypeOrder == null
+          ? null
+          : jsonEncode(settings.diveTypeOrder),
+    ),
+  );
+  if (key == null) return null;
+  return List.unmodifiable((jsonDecode(key) as List).cast<String>());
+});
+
+/// Each dive type id's position in [diveTypesProvider]'s order, for sorting a
+/// dive's own type ids (its badges, its detail row) once per list rather
+/// than per row. Empty until the types load.
+final diveTypeRanksProvider = Provider<Map<String, int>>((ref) {
+  final types = ref.watch(diveTypesProvider).value;
+  if (types == null) return const {};
+  return diveTypeRanks([for (final t in types) t.id]);
 });
 
 /// [diveTypesProvider] keyed by id, for surfaces that only hold a dive's type

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/auto_update/domain/entities/release_channel.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_channel.dart';
+import 'package:submersion/features/auto_update/domain/hosted_web_site.dart';
 import 'package:submersion/features/settings/presentation/widgets/newer_schema_peer_banner.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -100,5 +101,49 @@ void main() {
     );
 
     expect(find.textContaining('Mac and iPad'), findsOneWidget);
+  });
+  // Issue #4481: a browser has no update channel to switch, so each web
+  // page gets advice it can follow, whatever the stored channel says.
+  group('in a browser', () {
+    Future<void> pumpOn(WidgetTester tester, HostedWebSite site) =>
+        tester.pumpWidget(
+          host(
+            NewerSchemaPeerBanner(
+              peers: const [(name: 'Windows PC', shortId: 'abc12345')],
+              releaseChannel: ReleaseChannel.beta,
+              channelOverride: UpdateChannel.github,
+              webSite: site,
+            ),
+          ),
+        );
+
+    testWidgets('the stable site points to the beta web app', (tester) async {
+      await pumpOn(tester, HostedWebSite.stable);
+
+      expect(find.textContaining('Windows PC'), findsOneWidget);
+      expect(find.textContaining('beta.web.submersion.app'), findsOneWidget);
+      expect(find.textContaining('next stable release'), findsOneWidget);
+      expect(find.textContaining('update channel'), findsNothing);
+      expect(find.textContaining('Update this device'), findsNothing);
+    });
+
+    testWidgets('the beta site asks for a reload', (tester) async {
+      await pumpOn(tester, HostedWebSite.beta);
+
+      expect(find.textContaining('Reload this page'), findsOneWidget);
+      expect(find.textContaining('update channel'), findsNothing);
+      expect(find.textContaining('Update this device'), findsNothing);
+    });
+
+    testWidgets('a self-hosted copy waits for its site to be updated', (
+      tester,
+    ) async {
+      await pumpOn(tester, HostedWebSite.none);
+
+      expect(find.textContaining('this site is updated'), findsOneWidget);
+      expect(find.textContaining('update channel'), findsNothing);
+      expect(find.textContaining('beta.web.submersion.app'), findsNothing);
+      expect(find.textContaining('Update this device'), findsNothing);
+    });
   });
 }

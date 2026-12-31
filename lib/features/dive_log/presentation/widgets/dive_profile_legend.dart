@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/presentation/widgets/chart_zoom_controls.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/active_legend_entries.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -60,10 +62,16 @@ class DiveProfileLegend extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final legendState = ref.watch(profileLegendProvider);
+    final cylinderNamer = CylinderNamer.watch(
+      context,
+      ref,
+      config.tanks ?? const [],
+    );
 
     final entries = activeLegendEntries(
       context,
       config: config,
+      cylinderNamer: cylinderNamer,
       state: legendState,
       palette: ProfileMetricPalette(
         overrides: ref.watch(
@@ -108,6 +116,7 @@ class DiveProfileLegend extends ConsumerWidget {
                     if (_hasToggles)
                       _MoreOptionsButton(
                         config: config,
+                        cylinderNamer: cylinderNamer,
                         hiddenCount: layout.hiddenCount,
                       ),
                   ],
@@ -358,9 +367,14 @@ class LegendSwatch extends StatelessWidget {
 /// row, so a truncated legend still says how much it is not showing.
 class _MoreOptionsButton extends ConsumerWidget {
   final ProfileLegendConfig config;
+  final CylinderNamer cylinderNamer;
   final int hiddenCount;
 
-  const _MoreOptionsButton({required this.config, required this.hiddenCount});
+  const _MoreOptionsButton({
+    required this.config,
+    required this.cylinderNamer,
+    required this.hiddenCount,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -401,6 +415,8 @@ class _MoreOptionsButton extends ConsumerWidget {
     // The dialog builds above any ProviderScope around this chart; it acts
     // on the same legend the chart shows, scoped or not.
     final container = ProviderScope.containerOf(context, listen: false);
+    // Read here: the dialog builds outside this chart's subtree.
+    final picksPresets = ChartPresetGate.isAbove(context);
 
     showDialog<void>(
       context: context,
@@ -418,8 +434,10 @@ class _MoreOptionsButton extends ConsumerWidget {
         container: container,
         child: ChartOptionsDialog(
           config: config,
+          cylinderNamer: cylinderNamer,
           anchorOffset: buttonOffset,
           anchorSize: buttonSize,
+          showPresetRow: picksPresets,
         ),
       ),
     );

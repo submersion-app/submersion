@@ -19,6 +19,10 @@ void main() {
       ));
     });
 
+    test('reads a fill card, so an Other item is offered the type', () {
+      expect(typeFromName('Nitrox fill card')?.type, EquipmentType.fillCard);
+    });
+
     test('reads a drysuit with no thickness', () {
       expect(typeFromName('Fourth Element Drysuit'), (
         type: EquipmentType.drysuit,
@@ -92,6 +96,16 @@ void main() {
         thickness: '7mm',
       ));
       expect(typeFromName('Wetsuit hooded vest')?.type, EquipmentType.vest);
+    });
+
+    test('reads shorts, never the suit they go over (#5548)', () {
+      expect(typeFromName('Neosport 1.5mm Xspan Shorts'), (
+        type: EquipmentType.shorts,
+        thickness: '1.5mm',
+      ));
+      expect(typeFromName('Drysuit tech shorts')?.type, EquipmentType.shorts);
+      expect(typeFromName('Shorty 3mm')?.type, EquipmentType.wetsuit);
+      expect(typeFromName('Short john')?.type, EquipmentType.wetsuit);
     });
 
     test('proposes nothing when the name does not say what it is', () {

@@ -37,6 +37,37 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 
 const _removeItem = Key('planWaypointMenu_remove');
 
+/// The quick plan's old shape, a descent and a separate bottom leg, so the
+/// chart has a waypoint at each end of the bottom.
+void _addDescentAndBottom(
+  ProviderContainer container, {
+  required double depth,
+  required int minutes,
+}) {
+  final notifier = container.read(divePlanNotifierProvider.notifier);
+  final tank = container.read(divePlanNotifierProvider).tanks.first;
+  notifier.addSegment(
+    PlanSegment.travel(
+      id: 'descent',
+      fromDepth: 0,
+      targetDepth: depth,
+      ratePerMinute: 18,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+    ),
+  );
+  notifier.addSegment(
+    PlanSegment.hold(
+      id: 'bottom',
+      depth: depth,
+      durationMinutes: minutes,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+      order: 1,
+    ),
+  );
+}
+
 void main() {
   Widget harness() => testApp(
     // The tests assert the English menu label.
@@ -60,7 +91,7 @@ void main() {
       tester.element(find.byType(PlanProfileChart)),
     );
     final notifier = container.read(divePlanNotifierProvider.notifier);
-    notifier.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+    _addDescentAndBottom(container, depth: 30, minutes: 20);
     if (decoTank) {
       notifier.addTank(
         const DiveTank(

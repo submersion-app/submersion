@@ -78,6 +78,41 @@ void main() {
       expect(captured.surfacePressure, 1.013);
     });
 
+    test('a fog code gives the dive Fog, keeping its own (#5578)', () async {
+      final dive = Dive(
+        id: 'dive-wx',
+        dateTime: DateTime(2024, 6, 15, 10, 0),
+        weatherConditions: const {WeatherCondition.haze},
+      );
+      when(
+        mockDiveRepository.getDiveById('dive-wx'),
+      ).thenAnswer((_) async => dive);
+      when(
+        mockWeatherService.fetchWeather(
+          latitude: anyNamed('latitude'),
+          longitude: anyNamed('longitude'),
+          date: anyNamed('date'),
+          entryTime: anyNamed('entryTime'),
+        ),
+      ).thenAnswer((_) async => const WeatherData(weatherCode: 45));
+      when(mockDiveRepository.updateDive(any)).thenAnswer((_) async {});
+
+      await weatherRepository.fetchAndSaveWeather(
+        diveId: 'dive-wx',
+        latitude: 28.5,
+        longitude: -80.6,
+        dateTime: DateTime(2024, 6, 15, 10, 0),
+      );
+
+      final captured =
+          verify(mockDiveRepository.updateDive(captureAny)).captured.single
+              as Dive;
+      expect(captured.weatherConditions, {
+        WeatherCondition.fog,
+        WeatherCondition.haze,
+      });
+    });
+
     test('does not overwrite existing airTemp', () async {
       final diveWithAirTemp = Dive(
         id: 'dive-2',

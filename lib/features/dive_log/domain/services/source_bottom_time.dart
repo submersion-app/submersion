@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 
@@ -19,6 +20,50 @@ int? sourceBottomTimeSeconds(
   required String? computerId,
   required int? runtimeSeconds,
 }) {
+  final chosen = _sourceSeries(
+    series,
+    sourceId: sourceId,
+    computerId: computerId,
+  );
+  if (chosen == null) return null;
+  return BottomTimeCalculator.secondsFromSamples([
+    for (final sample in chosen.samples)
+      (timestamp: sample.timestamp, depth: sample.depth),
+  ], totalDurationSeconds: runtimeSeconds);
+}
+
+/// The average depth one data source's own profile yields: the
+/// time-weighted mean of its samples, as a download and a re-parse derive
+/// one the computer does not report, so a rebuilt dive shows what its
+/// download did however unevenly it sampled. The series is chosen as for
+/// [sourceBottomTimeSeconds]; null when there is none or it has no samples.
+/// A dive rebuilt from a source whose row reports no average takes this,
+/// never the average of the recording that left.
+double? sourceAvgDepth(
+  Iterable<ProfileSeries> series, {
+  required String sourceId,
+  required String? computerId,
+}) {
+  final samples = _sourceSeries(
+    series,
+    sourceId: sourceId,
+    computerId: computerId,
+  )?.samples;
+  if (samples == null || samples.isEmpty) return null;
+  return timeWeightedMean(
+    samples,
+    time: (s) => s.timestamp,
+    value: (s) => s.depth,
+  );
+}
+
+/// The series [sourceId] owns, or that predates the owning-source column and
+/// shares [computerId]; the primary one among several, else the first.
+ProfileSeries? _sourceSeries(
+  Iterable<ProfileSeries> series, {
+  required String sourceId,
+  required String? computerId,
+}) {
   final owned = [
     for (final s in series)
       if (s.sourceId == sourceId ||
@@ -28,12 +73,5 @@ int? sourceBottomTimeSeconds(
         s,
   ];
   if (owned.isEmpty) return null;
-  final chosen = owned.firstWhere(
-    (s) => s.isPrimary,
-    orElse: () => owned.first,
-  );
-  return BottomTimeCalculator.secondsFromSamples([
-    for (final sample in chosen.samples)
-      (timestamp: sample.timestamp, depth: sample.depth),
-  ], totalDurationSeconds: runtimeSeconds);
+  return owned.firstWhere((s) => s.isPrimary, orElse: () => owned.first);
 }

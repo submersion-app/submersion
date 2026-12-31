@@ -71,20 +71,68 @@ Widget _card(
   );
 }
 
-CylinderSac _row({double? loopRate, double? sacRate, double? tankVolume}) =>
-    CylinderSac(
-      tankId: 'tank',
-      gasMix: const GasMix(o2: 100),
-      role: TankRole.oxygenSupply,
-      tankVolume: tankVolume ?? 1.5,
-      loopRate: loopRate,
-      sacRate: sacRate,
-      startPressure: 174,
-      endPressure: 102,
-    );
+CylinderSac _row({
+  double? loopRate,
+  double? loopBarRate,
+  double? sacRate,
+  double? tankVolume,
+  bool sized = true,
+}) => CylinderSac(
+  tankId: 'tank',
+  gasMix: const GasMix(o2: 100),
+  role: TankRole.oxygenSupply,
+  tankVolume: sized ? (tankVolume ?? 1.5) : null,
+  loopRate: loopRate,
+  loopBarRate: loopBarRate,
+  sacRate: sacRate,
+  startPressure: 174,
+  endPressure: 102,
+);
 
 void main() {
   group('CylindersCard on a CCR dive', () {
+    group('a cylinder with no size (issue #1908)', () {
+      const unsized = DiveTank(
+        id: 'tank',
+        startPressure: 174,
+        endPressure: 102,
+        gasMix: GasMix(o2: 100),
+        role: TankRole.oxygenSupply,
+      );
+
+      testWidgets('shows Loop use in bar per minute', (tester) async {
+        await tester.pumpWidget(
+          _card(_row(loopBarRate: 1.2, sized: false), tanks: const [unsized]),
+        );
+        await tester.pumpAndSettle();
+
+        final line = find.byKey(const Key('tank-loop-use-tank'));
+        expect(tester.widget<Text>(line).data, 'Loop use 1.20 bar/min');
+      });
+
+      testWidgets('in psi per minute for an imperial diver', (tester) async {
+        await tester.pumpWidget(
+          _card(
+            _row(loopBarRate: 1.2, sized: false),
+            tanks: const [unsized],
+            settings: const AppSettings(pressureUnit: PressureUnit.psi),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final line = find.byKey(const Key('tank-loop-use-tank'));
+        expect(tester.widget<Text>(line).data, 'Loop use 17.4 psi/min');
+      });
+    });
+
+    testWidgets('a sized cylinder shows only the litres rate', (tester) async {
+      await tester.pumpWidget(_card(_row(loopRate: 1.8, loopBarRate: 1.2)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Loop use 1.8 L/min'), findsOneWidget);
+      expect(find.textContaining('bar/min'), findsNothing);
+    });
+
     testWidgets('shows Loop use beside Gas used on an O2 row', (tester) async {
       await tester.pumpWidget(_card(_row(loopRate: 1.8)));
       await tester.pumpAndSettle();

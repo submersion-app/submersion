@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Reads the overlay sprites drawn into videos on Linux.
+  image: ^4.3.0
 
 dev_dependencies:
   flutter_test:

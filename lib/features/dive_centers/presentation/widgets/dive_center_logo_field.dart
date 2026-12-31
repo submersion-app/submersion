@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 
-/// The tappable logo at the top of the dive center edit page (#4460): the
+/// The tappable logo at the top of the dive center header editor (#4460): the
 /// logo or the store icon in a rounded square, as the list and the detail
-/// header draw it, with the buddy edit page's camera badge.
+/// header draw it, with the buddy photo's camera badge.
 class DiveCenterLogoField extends StatefulWidget {
   const DiveCenterLogoField({
     super.key,
@@ -19,6 +20,16 @@ class DiveCenterLogoField extends StatefulWidget {
   @visibleForTesting
   static const focusRingKey = ValueKey('dive-center-logo-focus-ring');
 
+  /// The crop dialog's outline for a logo picked here: this field's rounded
+  /// square at its own proportions, so the corners the diver sees while
+  /// cropping are the corners the field and the lists show (#5813).
+  static const cropMask = ProfilePhotoCropMask.roundedSquare(
+    cornerFraction: _cornerRadius / (_avatarRadius * 2),
+  );
+
+  static const _cornerRadius = 16.0;
+  static const _avatarRadius = 50.0;
+
   final Uint8List? logo;
   final VoidCallback onTap;
 
@@ -28,7 +39,7 @@ class DiveCenterLogoField extends StatefulWidget {
 
 class _DiveCenterLogoFieldState extends State<DiveCenterLogoField> {
   static const _ringWidth = 3.0;
-  static const _cornerRadius = 16.0;
+  static const _cornerRadius = DiveCenterLogoField._cornerRadius;
 
   bool _focused = false;
 
@@ -62,7 +73,7 @@ class _DiveCenterLogoFieldState extends State<DiveCenterLogoField> {
                 children: [
                   DiveCenterAvatar(
                     logo: widget.logo,
-                    radius: 50,
+                    radius: DiveCenterLogoField._avatarRadius,
                     shape: DiveCenterAvatarShape.roundedSquare,
                     cornerRadius: _cornerRadius,
                     iconSize: 48,

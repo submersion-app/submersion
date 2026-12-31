@@ -9,64 +9,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_confirm.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A card at the top of the dashboard saying demo mode is on, with the way
 /// out.
 class DemoModeDashboardCard extends ConsumerWidget {
-  const DemoModeDashboardCard({super.key});
+  const DemoModeDashboardCard({super.key, this.margin = EdgeInsets.zero});
+
+  /// Around the card, so the page lines it up with what sits beside it.
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(demoModeActiveProvider)) return const SizedBox.shrink();
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Card.filled(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          child: Row(
-            children: [
-              Icon(
-                Icons.explore_outlined,
-                color: theme.colorScheme.onSurfaceVariant,
+    return Card.filled(
+      margin: margin,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.s16,
+          Spacing.s12,
+          Spacing.s12,
+          Spacing.s12,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.explore_outlined,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: Spacing.s16),
+            // Text and button share a line when they fit and stack when a
+            // narrow window or large text would squeeze the text.
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: Spacing.s12,
+                runSpacing: Spacing.s8,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.demo_active_label,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(
+                        l10n.demo_card_body,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => confirmAndExitDemo(context, ref),
+                    icon: const Icon(Icons.logout),
+                    label: Text(l10n.demo_exit_button),
+                  ),
+                ],
               ),
-              const SizedBox(width: 16),
-              // Text and button share a line when they fit and stack when a
-              // narrow window or large text would squeeze the text.
-              Expanded(
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.demo_active_label,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        Text(
-                          l10n.demo_card_body,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed: () => confirmAndExitDemo(context, ref),
-                      icon: const Icon(Icons.logout),
-                      label: Text(l10n.demo_exit_button),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

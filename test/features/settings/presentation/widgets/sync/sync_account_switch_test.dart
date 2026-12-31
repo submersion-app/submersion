@@ -38,6 +38,7 @@ import 'package:submersion/features/settings/presentation/providers/account_grou
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_sync_actions.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 
 import '../../../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../../../support/fake_keychain_storage.dart';
@@ -333,6 +334,30 @@ void main() {
 
     expect(log, ['s3row s3 null']);
     expect(ref.read(selectedCloudProviderTypeProvider), CloudProviderType.s3);
+  });
+
+  // Issue #4168: the account sheet has a messenger of its own, and closes
+  // once the switch is done.
+  testWidgets('a switch made from a sheet reports on the page under it', (
+    tester,
+  ) async {
+    final (pageContext, ref) = await pumpHost(tester);
+    late BuildContext sheetContext;
+    unawaited(
+      showModalBottomSheet<void>(
+        context: pageContext,
+        builder: (_) => SheetMessengerScope(
+          child: Builder(builder: (c) => Text('${(sheetContext = c).mounted}')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await selectProvider(sheetContext, ref, CloudProviderType.s3);
+    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Connected to Fake').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a Git account without keys here records no departure', (

@@ -144,9 +144,8 @@ class InsightsGasPage extends ConsumerWidget {
       ),
       subtitle: context.l10n.insights_gas_gasMix_subtitle,
       child: gasMixAsync.when(
-        // Bars rather than a pie (issue #3048): a dive breathing more than
-        // one mix, such as air back gas with a nitrox deco tank, counts under
-        // each, so the counts are not shares of a whole.
+        // Each dive counts once, under its bottom gas (issue #5510): air
+        // back gas with a nitrox deco tank is Air.
         data: (data) => HorizontalCategoryBarChart(
           data: [for (final s in data) (label: s.label, count: s.count)],
           barColor: Colors.blue.shade400,

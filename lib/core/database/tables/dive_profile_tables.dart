@@ -41,6 +41,22 @@ class DiveComputers extends Table {
   /// [bluetoothAddress].
   BoolColumn get autoDownloadDisabled =>
       boolean().withDefault(const Constant(false))();
+
+  /// This computer has no sidemount mode, so its diver logs a sidemount pair
+  /// as two gases, the second a stand-in mix; a download or re-parse of a
+  /// qualifying dive gives the stand-in cylinder the real gas and makes the
+  /// pair Sidemount Left and Right (v426, issue #5484).
+  BoolColumn get sidemountStandIn =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Which transmitter carries the real gas while sidemount_stand_in is on:
+  /// 0 for Transmitter 1, 1 for Transmitter 2 (v426).
+  IntColumn get standInRealSlot => integer().withDefault(const Constant(0))();
+
+  /// Which transmitter's cylinder is on the diver's left while
+  /// sidemount_stand_in is on: 0 for Transmitter 1, 1 for Transmitter 2
+  /// (v426).
+  IntColumn get standInLeftSlot => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().withDefault(const Constant(''))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

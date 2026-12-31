@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/import_wizard/presentation/providers/import_
 import 'package:submersion/features/import_wizard/presentation/widgets/import_summary_step.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_match_review_notifier.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
 // ---------------------------------------------------------------------------
 // Fake adapter
@@ -570,6 +572,73 @@ void main() {
       await tester.pump();
 
       expect(doneCalled, isTrue);
+    });
+  });
+
+  // Issue #5731: the dives landed but their tags did not, so the counts stay
+  // and the failure is said beside them.
+  group('ImportSummaryStep - tagging failed after the import', () {
+    const taggingFailed =
+        'Dives imported successfully but tagging failed: database is locked';
+
+    testWidgets('shows the failure and keeps the counts', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        error: taggingFailed,
+        importResult: const UnifiedImportResult(
+          importedCounts: {},
+          consolidatedCount: 1,
+          skippedCount: 0,
+        ),
+      );
+
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      expect(find.text(taggingFailed), findsOneWidget);
+      expect(
+        find.byKey(const Key('import_summary_consolidated_row')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows it beside a later profile\'s import error', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        error: taggingFailed,
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 1},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          errorMessage: 'Bo Ray could not be imported',
+          diverOutcomes: [
+            DiverImportOutcome(
+              diverId: 'diver-1',
+              name: 'Me',
+              isNew: false,
+              isActive: true,
+              diveIds: ['d1'],
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      expect(
+        find.textContaining('Bo Ray could not be imported'),
+        findsOneWidget,
+      );
+      expect(find.textContaining(taggingFailed), findsOneWidget);
     });
   });
 
@@ -1389,7 +1458,7 @@ void main() {
       ]);
 
       expect(find.byKey(const Key('import_summary_notices')), findsOneWidget);
-      expect(find.text('Tank pressure not recorded'), findsOneWidget);
+      expect(find.text('Cylinder pressure not recorded'), findsOneWidget);
       expect(find.textContaining('SAC cannot be calculated'), findsOneWidget);
       expect(find.text('Affects 12 dives'), findsOneWidget);
     });
@@ -1458,6 +1527,38 @@ void main() {
 
       expect(find.text('Unassigned transmitters'), findsOneWidget);
       expect(find.text('Assign transmitters'), findsNothing);
+    });
+
+    // Issue #5323: dives whose transmitters fit no cylinder configuration,
+    // or several, are left for the diver to pick one on.
+    testWidgets('explains dives no cylinder configuration fits', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 3},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          notices: [
+            ImportNotice(kind: ImportNoticeKind.noConfigurationFits, count: 2),
+          ],
+        ),
+      );
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      final l10n = AppLocalizationsEn();
+      expect(
+        find.text(l10n.universalImport_summary_noticeNoConfigurationFitsTitle),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.universalImport_summary_noticeNoConfigurationFitsBody),
+        findsOneWidget,
+      );
     });
 
     testWidgets('explains unassigned transmitters with an action', (
@@ -1725,8 +1826,22 @@ void main() {
           count: 5,
         ),
         title: 'Profiles not decoded on this device',
-        bodyFragment: 'imported without depth profiles',
+        bodyFragment:
+            'open Settings > Data > Data tools > Re-parse dives in Submersion '
+            'on a phone or computer',
         countLine: 'Affects 5 dives',
+      );
+    });
+
+    testWidgets("explains the logs kept beside MacDive's profiles", (
+      tester,
+    ) async {
+      await expectCard(
+        tester,
+        const ImportNotice(kind: ImportNoticeKind.macdiveLogKept, count: 6),
+        title: 'More dive computer data kept',
+        bodyFragment: 'can hold more, such as gas switches',
+        countLine: 'Affects 6 dives',
       );
     });
 
@@ -2135,6 +2250,96 @@ void main() {
       );
     });
 
+    /// The summary at a phone's width, where opening the site review shows
+    /// the profile and dives it was given.
+    Future<void> pumpWithReview(
+      WidgetTester tester, {
+      required List<String> eligible,
+    }) async {
+      await tester.binding.setSurfaceSize(const Size(360, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 1},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          diverOutcomes: [
+            DiverImportOutcome(
+              diverId: 'bo',
+              name: 'Alex Glazer',
+              isNew: false,
+              isActive: false,
+              diveIds: ['d3', 'd4'],
+            ),
+          ],
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: ImportSummaryStep(onDone: () {}, onViewDives: () {}),
+            ),
+          ),
+          GoRoute(
+            path: '/dives/match-sites',
+            builder: (_, state) => Scaffold(
+              body: Text(
+                'review ${state.uri.queryParameters['diver']} ${state.extra}',
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            importWizardNotifierProvider.overrideWith((_) => notifier),
+            eligibleImportedDivesProvider(
+              const ImportedDiveIds(['d3', 'd4'], diverId: 'bo'),
+            ).overrideWith((ref) => eligible),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // Issue #5967: such dives can hold a position from the phone.
+    testWidgets('offers the site review for another profile\'s dives', (
+      tester,
+    ) async {
+      await pumpWithReview(tester, eligible: ['d3']);
+      final offer = find.descendant(
+        of: find.byKey(const Key('import_summary_by_profile')),
+        matching: find.text('Match 1 dives to sites'),
+      );
+      expect(offer, findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(offer);
+      await tester.pumpAndSettle();
+
+      expect(find.text('review bo [d3]'), findsOneWidget);
+    });
+
+    testWidgets('offers no site review when none of them need one', (
+      tester,
+    ) async {
+      await pumpWithReview(tester, eligible: const []);
+      expect(find.text('Alex Glazer'), findsOneWidget);
+      expect(find.textContaining('to sites'), findsNothing);
+    });
+
     testWidgets('a later failure keeps the success view', (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 1200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -2443,5 +2648,53 @@ void main() {
 
       expect(find.text('inbox d1,d2'), findsOneWidget);
     });
+  });
+
+  // A download filed under another profile reports its dives through
+  // diverOutcomes alone, and those dives lack weather as much as any (#5336).
+  testWidgets('offers conditions for dives saved to another profile', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final notifier = _makeNotifier();
+    notifier.state = notifier.state.copyWith(
+      importResult: const UnifiedImportResult(
+        importedCounts: {ImportEntityType.dives: 2},
+        consolidatedCount: 0,
+        skippedCount: 0,
+        diverOutcomes: [
+          DiverImportOutcome(
+            diverId: 'mitchell',
+            name: 'Mitchell',
+            isNew: false,
+            isActive: false,
+            diveIds: ['m1', 'm2'],
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importWizardNotifierProvider.overrideWith((_) => notifier),
+          importedDivesMissingConditionsCountProvider(
+            importedDivesFindingsKey(['m1', 'm2']),
+          ).overrideWith((ref) => Stream.value(2)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ImportSummaryStep(onDone: () {}, onViewDives: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 dives are missing conditions'), findsOneWidget);
   });
 }

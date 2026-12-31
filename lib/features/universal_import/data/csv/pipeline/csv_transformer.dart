@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/csv/dive_csv_columns.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/universal_import/data/csv/models/import_configuration.dart';
 import 'package:submersion/features/universal_import/data/csv/models/parsed_csv.dart';
 import 'package:submersion/features/universal_import/data/csv/models/transformed_rows.dart';
@@ -462,6 +463,11 @@ class CsvTransformer {
         (v) => v.displayName,
       );
     }
+    // Several conditions in one cell, "Fog; Storm" (issue #5578).
+    if (lower == 'weatherconditions') {
+      final conditions = parseWeatherConditionDisplayNames(rawValue);
+      return conditions.isEmpty ? null : conditions;
+    }
 
     // A null here warns about the cell, where text left in the row would
     // silently read as air (#3930).
@@ -565,6 +571,9 @@ class CsvTransformer {
         base == 'visibilitymeters' ||
         base == 'visibilityminmeters' ||
         base == 'visibilitymaxmeters' ||
+        base == 'swellheight' ||
+        base == 'swellminmeters' ||
+        base == 'swellmaxmeters' ||
         base == 'windspeed' ||
         base == 'humidity' ||
         base == 'sampledepth' ||

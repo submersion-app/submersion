@@ -50,6 +50,10 @@ void main() {
         throwsA(anything),
       );
       await expectLater(
+        repository.getDiveOwners(['test-id']),
+        throwsA(anything),
+      );
+      await expectLater(
         repository.addTagToDive('test-id', 'tag-id'),
         throwsA(anything),
       );

@@ -21,6 +21,7 @@ import 'package:submersion/features/import_wizard/presentation/widgets/garmin_cl
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 @GenerateNiceMocks([
   MockSpec<DiveImportService>(),
@@ -997,6 +998,11 @@ void main() {
       final steps = adapter.acquisitionSteps;
 
       expect(steps.map((s) => s.label), ['Sign In', 'Fetch']);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(steps.map((s) => s.labelFor(de)), [
+        de.importWizard_step_signIn,
+        de.importWizard_step_fetch,
+      ]);
       // Sign In auto-advances the instant a session is established, but
       // Fetch does not: it lets the diver choose when to move on (via Load
       // More / Next) instead of auto-advancing off the newest page alone.

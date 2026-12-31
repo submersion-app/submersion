@@ -151,7 +151,11 @@ GoRoute(
 |------|------|--------|
 | `/sites` | sites | SiteListPage |
 | `/sites/map` | sitesMap | SiteMapPage |
-| `/sites/import` | importSite | SiteImportPage |
+| `/sites/catalogue` | siteCatalogue | SiteCatalogueBrowserPage (`section`, `country`, `region` and `q` say what it shows) |
+| `/sites/catalogue/:catalogueId` | catalogueSite | CatalogueSitePage |
+| `/sites/import` | importSite | Redirects to `/sites/catalogue`, keeping `q` |
+| `/sites/lakes` | lakeList | Redirects to `/sites/catalogue?section=lakes` |
+| `/sites/lakes/:waterId` | lakeMap | LakeMapPage |
 | `/sites/new` | newSite | SiteDetailPage (a new site, unlocked) |
 | `/sites/merge` | mergeSite | SiteMergePage |
 | `/sites/:siteId` | siteDetail | SiteDetailPage |
@@ -162,22 +166,22 @@ GoRoute(
 | Path | Name | Screen |
 |------|------|--------|
 | `/equipment` | equipment | EquipmentListPage |
-| `/equipment/new` | newEquipment | EquipmentEditPage |
+| `/equipment/new` | newEquipment | EquipmentDetailPage (a new item, unlocked) |
 | `/equipment/sets` | equipmentSets | EquipmentSetListPage |
-| `/equipment/sets/new` | newEquipmentSet | EquipmentSetEditPage |
+| `/equipment/sets/new` | newEquipmentSet | EquipmentSetDetailPage (a new set, unlocked) |
 | `/equipment/sets/:setId` | equipmentSetDetail | EquipmentSetDetailPage |
-| `/equipment/sets/:setId/edit` | editEquipmentSet | EquipmentSetEditPage |
+| `/equipment/sets/:setId/edit` | editEquipmentSet | Redirects to `/equipment/sets/:setId?mode=edit` (the page unlocked) |
 | `/equipment/:equipmentId` | equipmentDetail | EquipmentDetailPage |
-| `/equipment/:equipmentId/edit` | editEquipment | EquipmentEditPage |
+| `/equipment/:equipmentId/edit` | editEquipment | Redirects to `/equipment/:equipmentId?mode=edit` (the page unlocked) |
 
 ### Buddies
 
 | Path | Name | Screen |
 |------|------|--------|
 | `/buddies` | buddies | BuddyListPage |
-| `/buddies/new` | newBuddy | BuddyEditPage |
+| `/buddies/new` | newBuddy | BuddyDetailPage (a new buddy, unlocked) |
 | `/buddies/:buddyId` | buddyDetail | BuddyDetailPage |
-| `/buddies/:buddyId/edit` | editBuddy | BuddyEditPage |
+| `/buddies/:buddyId/edit` | editBuddy | Redirects to `/buddies/:buddyId?mode=edit` (the page unlocked) |
 
 ### Divers
 
@@ -194,18 +198,18 @@ GoRoute(
 |------|------|--------|
 | `/certifications` | certifications | CertificationListPage |
 | `/certifications/wallet` | certificationWallet | CertificationWalletPage |
-| `/certifications/new` | newCertification | CertificationEditPage |
+| `/certifications/new` | newCertification | CertificationDetailPage (a new certification, unlocked) |
 | `/certifications/:certificationId` | certificationDetail | CertificationDetailPage |
-| `/certifications/:certificationId/edit` | editCertification | CertificationEditPage |
+| `/certifications/:certificationId/edit` | editCertification | Redirects to `/certifications/:certificationId?mode=edit` (the page unlocked) |
 
 ### Courses
 
 | Path | Name | Screen |
 |------|------|--------|
 | `/courses` | courses | CourseListPage |
-| `/courses/new` | newCourse | CourseEditPage |
+| `/courses/new` | newCourse | CourseDetailPage (a new course, unlocked) |
 | `/courses/:courseId` | courseDetail | CourseDetailPage |
-| `/courses/:courseId/edit` | editCourse | CourseEditPage |
+| `/courses/:courseId/edit` | editCourse | Redirects to `/courses/:courseId?mode=edit` (the page unlocked) |
 
 ### Dive Centers
 
@@ -214,18 +218,18 @@ GoRoute(
 | `/dive-centers` | diveCenters | DiveCenterListPage |
 | `/dive-centers/map` | diveCentersMap | DiveCenterMapPage |
 | `/dive-centers/import` | importDiveCenter | DiveCenterImportPage |
-| `/dive-centers/new` | newDiveCenter | DiveCenterEditPage |
+| `/dive-centers/new` | newDiveCenter | DiveCenterDetailPage (a new dive centre, unlocked) |
 | `/dive-centers/:centerId` | diveCenterDetail | DiveCenterDetailPage |
-| `/dive-centers/:centerId/edit` | editDiveCenter | DiveCenterEditPage |
+| `/dive-centers/:centerId/edit` | editDiveCenter | Redirects to `/dive-centers/:centerId?mode=edit` (the page unlocked) |
 
 ### Trips
 
 | Path | Name | Screen |
 |------|------|--------|
 | `/trips` | trips | TripListPage |
-| `/trips/new` | newTrip | TripEditPage |
+| `/trips/new` | newTrip | TripDetailPage (a new trip, unlocked) |
 | `/trips/:tripId` | tripDetail | TripDetailPage |
-| `/trips/:tripId/edit` | editTrip | TripEditPage |
+| `/trips/:tripId/edit` | editTrip | Redirects to `/trips/:tripId?mode=edit`, keeping `section` and `noteDay` (the page unlocked at that card) |
 | `/trips/:tripId/gallery` | tripGallery | TripGalleryPage |
 
 ### Planning
@@ -235,7 +239,7 @@ GoRoute(
 | `/planning` | planning | PlanningPage |
 | `/planning/dive-planner` | divePlanner | DivePlannerPage |
 | `/planning/dive-planner/:planId` | editPlan | DivePlannerPage |
-| `/planning/deco-calculator` | decoCalculator | DecoCalculatorPage |
+| `/planning/deco-calculator` | (none) | Redirects to `/planning/dive-planner` (the Deco Calculator was removed, issue #6135) |
 | `/planning/gas-calculators` | gasCalculators | GasCalculatorsPage |
 | `/planning/weight-calculator` | weightCalculator | WeightCalculatorPage |
 | `/planning/surface-interval` | surfaceInterval | SurfaceIntervalToolPage |
@@ -276,7 +280,9 @@ GoRoute(
 | `/settings/cloud-sync` | cloudSync | CloudSyncPage |
 | `/settings/storage` | storageSettings | StorageSettingsPage |
 | `/settings/appearance` | appearance | AppearancePage |
-| `/settings/default-metrics` | defaultMetrics | DefaultVisibleMetricsPage |
+| `/settings/chart-presets` | chartPresets | ChartPresetsPage |
+| `/settings/chart-presets/:presetId` | chartPresetEditor | ChartPresetEditorPage (`default` is the Default preset) |
+| `/settings/default-metrics` | (redirect) | to `/settings/chart-presets` |
 | `/settings/themes` | themes | ThemeGalleryPage |
 | `/settings/language` | language | LanguageSettingsPage |
 | `/settings/offline-maps` | offlineMaps | OfflineMapsPage |
@@ -309,9 +315,9 @@ GoRoute(
 | Path | Name | Screen |
 |------|------|--------|
 | `/species` | speciesManage | SpeciesManagePage |
-| `/species/new` | newSpecies | SpeciesEditPage |
+| `/species/new` | newSpecies | SpeciesDetailPage (a new species, unlocked) |
 | `/species/:speciesId` | speciesDetail | SpeciesDetailPage |
-| `/species/:speciesId/edit` | editSpecies | SpeciesEditPage |
+| `/species/:speciesId/edit` | editSpecies | Redirects to `/species/:speciesId?mode=edit` (the page unlocked) |
 
 ### Tags
 
@@ -327,6 +333,17 @@ GoRoute(
 | `/dive-computers/discover` | discoverDevice | DeviceDiscoveryPage |
 | `/dive-computers/:computerId` | computerDetail | DeviceDetailPage |
 | `/dive-computers/:computerId/download` | computerDownload | DeviceDownloadPage |
+
+### Dive Day
+
+A page of the shell, so the dive, the dive computers and the new-site page
+it opens stack on it and Back returns. Offered in the installed iOS and
+Android apps; on a desktop app the route redirects to `/tracks`, and in a
+browser to the unavailable page.
+
+| Path | Name | Screen |
+|------|------|--------|
+| `/dive-day` | diveDay | DiveDayPage |
 
 ### Onboarding
 

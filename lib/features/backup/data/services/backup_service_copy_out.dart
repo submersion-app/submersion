@@ -77,7 +77,11 @@ extension _CopyOut on BackupService {
         // cleaned up. With no cloud copy to fall back to, this error, not
         // "not found", is the true cause.
         cloudHere = await _cloudCopyHere(record);
-        if (!cloudHere && !await _extraCopyReachable(record)) rethrow;
+        if (!cloudHere &&
+            !await _extraCopyReachable(record) &&
+            await _mainCopyElsewhereProvider(record) == null) {
+          rethrow;
+        }
         safFailure = (e, stack);
         _log.warning(
           'Reading the backup document failed, trying the cloud copy',
@@ -110,6 +114,10 @@ extension _CopyOut on BackupService {
     }
     final extra = await _fetchFromExtra(record);
     if (extra != null) return extra;
+    // A main copy the main provider does not reach, through the roster
+    // (#5675). Its account is connected, so a failed download is thrown.
+    final elsewhere = await _fetchMainCopyElsewhere(record);
+    if (elsewhere != null) return elsewhere;
     if (safFailure case (final error, final stack)) {
       Error.throwWithStackTrace(error, stack);
     }

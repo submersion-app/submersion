@@ -18,8 +18,12 @@ class SiteSpeciesPin extends Equatable {
   final double latitude;
   final double longitude;
 
-  /// Distinct species the diver has logged at the site.
+  /// Distinct species the diver has logged at the site, without the groups
+  /// of animals (issue #5692).
   final int speciesCount;
+
+  /// Distinct groups of animals the diver has logged at the site.
+  final int groupCount;
 
   /// Sum of the sightings' counts at the site.
   final int sightingCount;
@@ -30,6 +34,7 @@ class SiteSpeciesPin extends Equatable {
     required this.latitude,
     required this.longitude,
     required this.speciesCount,
+    this.groupCount = 0,
     required this.sightingCount,
   });
 
@@ -39,6 +44,7 @@ class SiteSpeciesPin extends Equatable {
     double? latitude,
     double? longitude,
     int? speciesCount,
+    int? groupCount,
     int? sightingCount,
   }) {
     return SiteSpeciesPin(
@@ -47,6 +53,7 @@ class SiteSpeciesPin extends Equatable {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       speciesCount: speciesCount ?? this.speciesCount,
+      groupCount: groupCount ?? this.groupCount,
       sightingCount: sightingCount ?? this.sightingCount,
     );
   }
@@ -58,6 +65,7 @@ class SiteSpeciesPin extends Equatable {
     latitude,
     longitude,
     speciesCount,
+    groupCount,
     sightingCount,
   ];
 }

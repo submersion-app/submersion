@@ -56,6 +56,7 @@ class UniversalImportState {
     this.garminProgress,
     this.garminNothingNew = false,
     this.garminPendingMarker,
+    this.garminDivePaths = const {},
     this.pendingSourceOverride,
     this.pendingFormatOverride,
     this.detectedCsvPreset,
@@ -137,9 +138,13 @@ class UniversalImportState {
   /// so the next download starts after them.
   final GarminPendingMarker? garminPendingMarker;
 
+  /// The dive files the last Garmin download offered, marker or not.
+  final Set<String> garminDivePaths;
+
   /// Raw file bytes for the classic single-file flow (kept for re-parsing if
   /// field mapping changes). Null for batches: batch parsing re-reads bytes
-  /// per file from [PickedImportFile.path].
+  /// per file from [PickedImportFile.path], or takes the bytes a pick with no
+  /// path (a browser's) keeps on [PickedImportFile.bytes].
   Uint8List? get fileBytes => files.length == 1 ? files.first.bytes : null;
 
   /// The single selected file's name; null when nothing is selected or a
@@ -243,6 +248,7 @@ class UniversalImportState {
     bool? garminNothingNew,
     GarminPendingMarker? garminPendingMarker,
     bool clearGarminPendingMarker = false,
+    Set<String>? garminDivePaths,
     Uint8List? additionalFileBytes,
     bool clearAdditionalFileBytes = false,
     String? additionalFileName,
@@ -301,6 +307,7 @@ class UniversalImportState {
       garminPendingMarker: clearGarminPendingMarker
           ? null
           : (garminPendingMarker ?? this.garminPendingMarker),
+      garminDivePaths: garminDivePaths ?? this.garminDivePaths,
       additionalFileBytes: clearAdditionalFileBytes
           ? null
           : (additionalFileBytes ?? this.additionalFileBytes),
@@ -342,6 +349,12 @@ class UniversalImportState {
     );
   }
 
+  /// Whether the dives were read from a connected Garmin watch, not from
+  /// files the diver picked, before or after such a download.
+  bool get isGarminDownload =>
+      files.isNotEmpty &&
+      files.every((file) => garminDivePaths.contains(file.path));
+
   /// Get the selection set for a given entity type.
   Set<int> selectionFor(ImportEntityType type) {
     return selections[type] ?? const {};
@@ -352,25 +365,9 @@ class UniversalImportState {
     return payload?.entitiesOf(type).length ?? 0;
   }
 
-  /// Total selected items across all entity types.
-  int get totalSelected =>
-      selections.values.fold(0, (sum, s) => sum + s.length);
-
   /// Entity types that have data in the payload.
   List<ImportEntityType> get availableTypes => payload?.availableTypes ?? [];
 
   /// Whether the format requires a field mapping step.
   bool get needsFieldMapping => detectionResult?.format.mapsColumns ?? false;
-
-  /// Summary of import results.
-  String get importSummary {
-    final parts = <String>[];
-    for (final type in ImportEntityType.values) {
-      final count = importCounts[type] ?? 0;
-      if (count > 0) {
-        parts.add('$count ${type.displayName.toLowerCase()}');
-      }
-    }
-    return parts.isEmpty ? 'No data imported' : 'Imported ${parts.join(', ')}';
-  }
 }

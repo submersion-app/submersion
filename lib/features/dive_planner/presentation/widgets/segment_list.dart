@@ -1,25 +1,69 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/segment_tile.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/simple_plan_dialog.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
-import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show OverheadRouteTimes, overheadReturnMarkerId;
+import 'package:submersion/features/planner/domain/services/plan_engine.dart'
+    show setpointChangeDepthsFor;
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
+import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_resolver.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_actions.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_rows.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_segment_fields.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
-    show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
-import 'package:submersion/l10n/arb/app_localizations.dart';
+    show
+        planEngineConfigProvider,
+        planOutcomeProvider,
+        resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+
+/// The id the segment being added is worked out under before it has its own:
+/// an empty one would stand for the entrance ([RouteJunction.atStart]).
+const _newSegmentId = 'new-segment';
+
+/// Whether a long press anywhere on a segment starts a reorder: on the
+/// platforms where Flutter's own reorderable list does so.
+bool get _reorderOnLongPress => switch (defaultTargetPlatform) {
+  TargetPlatform.android ||
+  TargetPlatform.iOS ||
+  TargetPlatform.fuchsia => true,
+  _ => false,
+};
+
+/// The plan's legs by segment id, chained with the side-passage returns an
+/// overhead plan swims between the diver's segments, so a segment that starts
+/// at a T starts at that T's depth rather than where the segment
+/// before it ended (#5540). [segments] are a plan's, returns included.
+Map<String, ResolvedLeg> _legsWithReturns(List<PlanSegment> segments) => {
+  for (final leg in const SegmentChain().resolve(
+    List<PlanSegment>.from(segments)
+      ..sort((a, b) => a.order.compareTo(b.order)),
+  ))
+    leg.segment.id: leg,
+};
 
 /// Widget for displaying and managing plan segments.
 ///
@@ -39,7 +83,7 @@ class SegmentList extends ConsumerWidget {
     // Resolved once per build, not once per row. The state's list order is
     // the authoring order (stateFromDivePlan sorts, and the notifier keeps
     // `order` in step with the list), which is what SegmentChain chains.
-    final legs = const SegmentChain().resolve(planState.segments);
+    final authoredLegs = const SegmentChain().resolve(planState.segments);
 
     // The configured gas-switch stop time (#3263) inserts a flat stop leg
     // of its own wherever the dive switches diluent, and
@@ -54,25 +98,187 @@ class SegmentList extends ConsumerWidget {
     // the same way. expandRateSplitSegments (#3264) is left out here on
     // purpose: it can ALSO add a leg of its own, which [legs] above must
     // never see -- this list shows exactly one row per authored segment,
-    // the diver's own typed duration, since edit/delete/reorder key off
+    // with the diver's own typed duration unless a rate-split leg's travel
+    // outlasts it (below), since edit/delete/reorder key off
     // that same one-row-per-segment correspondence to [planState.segments].
-    final resolvedPlan = const TankRoleResolver().apply(
+    final statePlan = const TankRoleResolver().apply(
       divePlanFromState(planState),
     );
     // A plan shown read-only resolves its own settings, not the editor's.
     final config = readOnly
-        ? ref.watch(planEngineConfigProvider).resolvedFor(resolvedPlan)
+        ? ref.watch(planEngineConfigProvider).resolvedFor(statePlan)
         : ref.watch(resolvedPlanEngineConfigProvider);
+    // An overhead plan's returns and exit at the rates the engine flies, so
+    // the times below match the computed schedule (issue #5534).
+    final resolvedPlan = withOverheadSegments(
+      statePlan,
+      descentRate: config.descentRate,
+      ascentRate: config.ascentRate,
+    );
+    // A segment that starts at a T starts at that T's depth: its start
+    // and phase come from the chain with the returns, everything else stays
+    // the diver's own. The exit counts too: a flat leg the way in ends on,
+    // shallower than its deepest point, is the team swimming on, which the
+    // chain without the exit would call a stop.
+    final withReturns = _legsWithReturns(resolvedPlan.segments);
+    final legs = [
+      for (final leg in authoredLegs)
+        if (withReturns[leg.segment.id] case final placed?
+            when placed.startDepth != leg.startDepth ||
+                placed.phase != leg.phase)
+          ResolvedLeg(
+            segment: leg.segment,
+            startDepth: placed.startDepth,
+            phase: placed.phase,
+            runtimeSeconds: leg.runtimeSeconds,
+          )
+        else
+          leg,
+    ];
+    final flownPieces = expandRateSplitSegments(
+      List<PlanSegment>.from(resolvedPlan.segments)
+        ..sort((a, b) => a.order.compareTo(b.order)),
+      resolvedPlan,
+      descentRate: config.descentRate,
+      ascentRate: config.ascentRate,
+    );
+    // How long each authored segment is flown: a rate-split leg whose
+    // travel outlasts its time is stretched to the travel (#5183).
+    final flownSeconds = <String, int>{};
+    for (final piece in flownPieces) {
+      final id = rateSplitSegmentId(piece.id);
+      flownSeconds[id] = (flownSeconds[id] ?? 0) + piece.durationSeconds;
+    }
     final adjustedLegs = const SegmentChain().resolve(
       withDiluentSwitchTime(
-        resolvedPlan.segments,
+        [
+          for (final segment in resolvedPlan.segments)
+            segment.copyWith(
+              durationSeconds:
+                  flownSeconds[segment.id] ?? segment.durationSeconds,
+            ),
+        ],
         resolvedPlan,
         gasSwitchStopSeconds: config.gasSwitchStopSeconds,
       ),
     );
-    int runtimeSecondsFor(String segmentId) => adjustedLegs
-        .firstWhere((l) => l.segment.id == segmentId)
-        .runtimeSeconds;
+    // Each leg's RT as the runtime table prints it (#5038), found by where
+    // the leg ends: a short stop after it can lower its minute (#5929), which
+    // the authored legs alone do not show. The table is the edited plan's; a
+    // leg it has no line for moves the runtime on by at least a minute, as a
+    // line does.
+    final tableMinutes =
+        plan == null || identical(plan, ref.watch(divePlanNotifierProvider))
+        ? {
+            for (final line in scheduleLines(
+              ref.watch(planOutcomeProvider).schedule,
+            ))
+              line.row.runtimeSeconds: line.runtimeMinutes,
+          }
+        : const <int, int>{};
+    final printedMinutes = <String, int>{};
+    var previousMinutes = 0;
+    for (final leg in adjustedLegs) {
+      previousMinutes =
+          tableMinutes[leg.runtimeSeconds] ??
+          printedRuntimeMinutes(
+            previousMinutes: previousMinutes,
+            runtimeSeconds: leg.runtimeSeconds,
+            durationSeconds: leg.durationSeconds,
+          );
+      printedMinutes[leg.segment.id] = previousMinutes;
+    }
+    int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
+    // The setpoints each segment changes the loop to, in order (#6017):
+    // where it crosses the switch depth, or sets its own. One leg can hold
+    // two, as a descent leaving an override for the low setpoint and then
+    // crossing the switch (#6021 review). A change on a diluent switch stop,
+    // which has no row here, is named on the segment the stop leads into. The
+    // walk is over the legs the engine flies, so a rate-split segment that
+    // arrives at an ascent stage and holds there names it (#5923).
+    final flownLegs = const SegmentChain().resolve(
+      withDiluentSwitchTime(
+        flownPieces,
+        resolvedPlan,
+        gasSwitchStopSeconds: config.gasSwitchStopSeconds,
+      ),
+    );
+    final setpointChanges = <String, List<double>>{};
+    for (final change in setpointChangesAlong(
+      legSetpointPieces(resolvedPlan, flownLegs, config),
+      cutDepths: setpointChangeDepthsFor(resolvedPlan, config),
+    )) {
+      final leg = change.leg;
+      if (leg == null) continue;
+      final id = rateSplitSegmentId(
+        diluentSwitchSegmentId(flownLegs[leg].segment.id),
+      );
+      setpointChanges[id] = [...?setpointChanges[id], change.setpointBar];
+    }
+    // Each segment's stretch of run time, for the shared hover (#5540).
+    final spans = <String, (int, int)>{
+      for (final leg in adjustedLegs)
+        leg.segment.id: (leg.startRuntimeSeconds, leg.runtimeSeconds),
+    };
+    // The way back before each segment that starts at a T, by that
+    // segment's id, from its first generated leg to its last.
+    final returnSpans = <String, PlanHoverRange>{};
+    for (final leg in adjustedLegs) {
+      final markerId = overheadReturnMarkerId(leg.segment, resolvedPlan.id);
+      if (markerId == null) continue;
+      final before = returnSpans[markerId];
+      returnSpans[markerId] = (
+        start: before?.start ?? leg.startRuntimeSeconds,
+        end: leg.runtimeSeconds,
+      );
+    }
+    // Every time the team is in each passage of an overhead plan, so a
+    // segment also lights the way back and the exit through its passage.
+    final passageSpans = !readOnly && overheadEditing(planState)
+        ? ref.watch(planOutcomeProvider).overhead?.route.passageSpans ??
+              const <int, List<PlanHoverRange>>{}
+        : const <int, List<PlanHoverRange>>{};
+    Widget hoverable(String segmentId, Widget Function(bool) tile) {
+      final span = spans[segmentId];
+      if (span == null) return tile(false);
+      return PlanHoverTarget(
+        start: span.$1,
+        end: span.$2,
+        related: planPassageMoments(passageSpans, span.$1, span.$2),
+        builder: (_, hovered) => tile(hovered),
+      );
+    }
+
+    final overhead = !readOnly && overheadEditing(planState);
+    final entry = overhead ? planState.overhead!.route : RouteEntry.empty;
+    final order = overheadSegmentOrder(planState);
+    // The rows as dived: on an overhead plan the Ts reached lie between the
+    // segments (issue #6156).
+    final rows = entry.rows(order);
+    final route = overhead
+        ? resolveRouteEntry(entry, order)
+        : const <String, ResolvedSegmentRoute>{};
+    final stranded = entry.strandedSegments(order).toSet();
+    // A way back carries the id of the segment it leads to.
+    final blocked = {
+      if (overhead)
+        ...?ref
+            .watch(planOutcomeProvider)
+            .overhead
+            ?.route
+            .ignoredMarkers
+            .map((marker) => marker.id),
+    };
+    final legIndex = {for (final (i, id) in order.indexed) id: i};
+
+    int flownSecondsFor(PlanSegment segment) =>
+        flownSeconds[segment.id] ?? segment.durationSeconds;
+    // A rate-split descent from the surface that still holds at its target
+    // is the quick plan's bottom: its time counts from the surface, descent
+    // included (#5183), so it reads as the bottom rather than as a descent.
+    bool holdsAtDepth(ResolvedLeg leg) =>
+        leg.startDepth == 0 &&
+        SegmentChain.holdsAfterDescent(leg, descentRate: config.descentRate);
 
     return Card(
       child: Padding(
@@ -106,54 +312,146 @@ class SegmentList extends ConsumerWidget {
 
             if (readOnly)
               for (final (index, leg) in legs.indexed)
-                _SegmentTile(
+                KeyedSubtree(
                   key: ValueKey(leg.segment.id),
-                  leg: leg,
-                  runtimeSeconds: runtimeSecondsFor(leg.segment.id),
-                  switchedGas:
-                      index > 0 && legs[index - 1].tankId != leg.tankId,
-                  units: units,
-                  index: index,
-                  selected: false,
+                  child: hoverable(
+                    leg.segment.id,
+                    (hovered) => SegmentTile(
+                      leg: leg,
+                      runtimeMinutes: runtimeMinutesFor(leg.segment.id),
+                      flownSeconds: flownSecondsFor(leg.segment),
+                      bottomWithDescent: holdsAtDepth(leg),
+                      switchedGas:
+                          index > 0 && legs[index - 1].tankId != leg.tankId,
+                      setpointChange: setpointChanges[leg.segment.id],
+                      units: units,
+                      index: index,
+                      selected: false,
+                      hovered: hovered,
+                    ),
+                  ),
                 )
-            else if (planState.segments.isEmpty)
-              _EmptyState(
-                onAddSimplePlan: () => _showSimplePlanDialog(context, ref),
-              )
-            else
+            // A T can be left without a segment, and is edited here all the
+            // same.
+            else if (rows.isNotEmpty)
               ReorderableListView.builder(
+                onReorderStart: AppHaptics.of(context).reorderLifted,
+                onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: planState.segments.length,
-                onReorderItem: (oldIndex, newIndex) {
-                  ref
-                      .read(divePlanNotifierProvider.notifier)
-                      .reorderSegments(oldIndex, newIndex);
-                },
+                itemCount: rows.length,
+                // The list's own handles sit at the middle of each item, which
+                // is off the tile's handle once a way back sits over it.
+                buildDefaultDragHandles: false,
+                onReorderItem: (oldIndex, newIndex) => overhead
+                    ? moveOverheadRow(context, ref, oldIndex, newIndex)
+                    : ref
+                          .read(divePlanNotifierProvider.notifier)
+                          .reorderSegments(oldIndex, newIndex),
                 itemBuilder: (context, index) {
-                  final leg = legs[index];
-                  final segment = leg.segment;
-                  return _SegmentTile(
-                    key: ValueKey(segment.id),
-                    leg: leg,
-                    runtimeSeconds: runtimeSecondsFor(segment.id),
-                    // A gas switch is not a segment: it is this leg
-                    // breathing a different tank than the one before it.
-                    switchedGas:
-                        index > 0 && legs[index - 1].tankId != leg.tankId,
-                    units: units,
-                    index: index,
-                    selected:
-                        ref.watch(selectedSegmentIdProvider) == segment.id,
-                    onSelect: () =>
-                        ref.read(selectedSegmentIdProvider.notifier).state =
-                            segment.id,
-                    onEdit: () => _showEditSegmentDialog(context, ref, segment),
-                    onDelete: () => ref
-                        .read(divePlanNotifierProvider.notifier)
-                        .removeSegment(segment.id),
-                  );
+                  final row = rows[index];
+                  final (Key key, Widget item) = switch (row) {
+                    JunctionRow(:final junction) => (
+                      ValueKey('junction-${junction.id}'),
+                      OverheadJunctionTile(
+                        junction: junction,
+                        closesLoop: rows
+                            .take(index)
+                            .any(
+                              (r) =>
+                                  r is JunctionRow &&
+                                  r.junction.label == junction.label,
+                            ),
+                        index: index,
+                      ),
+                    ),
+                    SegmentRow(:final segmentId) => (
+                      ValueKey(segmentId),
+                      _segmentRow(
+                        context,
+                        ref,
+                        leg: legs[legIndex[segmentId]!],
+                        // A gas switch is not a segment: it is this leg
+                        // breathing a different tank than the one before it.
+                        switchedGas:
+                            legIndex[segmentId]! > 0 &&
+                            legs[legIndex[segmentId]! - 1].tankId !=
+                                legs[legIndex[segmentId]!].tankId,
+                        setpointChange: setpointChanges[segmentId],
+                        index: index,
+                        units: units,
+                        runtimeMinutes: runtimeMinutesFor(segmentId),
+                        flownSeconds: flownSecondsFor(
+                          legs[legIndex[segmentId]!].segment,
+                        ),
+                        bottomWithDescent: holdsAtDepth(
+                          legs[legIndex[segmentId]!],
+                        ),
+                        hoverable: hoverable,
+                        wayBack: switch ((
+                          returnSpans[segmentId],
+                          entry.segment(segmentId).startsAt,
+                        )) {
+                          (final span?, final label?) => OverheadReturnRow(
+                            label: label,
+                            span: span,
+                            passageSpans: passageSpans,
+                          ),
+                          _ => null,
+                        },
+                        details: switch (route[segmentId]) {
+                          final resolved? => OverheadSegmentDetails(
+                            segmentId: segmentId,
+                            route: entry.segment(segmentId),
+                            resolved: resolved,
+                            stranded: stranded.contains(segmentId),
+                            blocked: blocked.contains(segmentId),
+                          ),
+                          null => null,
+                        },
+                      ),
+                    ),
+                  };
+                  // The tile's own handle drags on every platform; a phone
+                  // also drags on a long press, as the list's default did.
+                  return _reorderOnLongPress
+                      ? ReorderableDelayedDragStartListener(
+                          key: key,
+                          index: index,
+                          child: item,
+                        )
+                      : KeyedSubtree(key: key, child: item);
                 },
+              ),
+            if (!readOnly && planState.segments.isEmpty)
+              _EmptyState(
+                onAddSimplePlan: () => _showSimplePlanDialog(context, ref),
+              ),
+            // Where the next row goes: at the end, as the dive goes on.
+            if (overhead && planState.segments.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.s8),
+                child: Wrap(
+                  spacing: Spacing.s8,
+                  runSpacing: Spacing.s4,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const Key('overheadAddSegment'),
+                      onPressed: () => _showAddSegmentDialog(context, ref),
+                      icon: const Icon(Icons.add),
+                      label: Text(
+                        context.l10n.divePlanner_segmentList_addSegment,
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('overheadAddJunction'),
+                      onPressed: () => addOverheadJunction(context, ref),
+                      icon: const Icon(Icons.call_split),
+                      label: Text(context.l10n.plannerOverhead_t_add),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -161,22 +459,133 @@ class SegmentList extends ConsumerWidget {
     );
   }
 
+  /// A segment of the editor's list: its tile, on an overhead plan with the
+  /// way back to where it starts over it.
+  Widget _segmentRow(
+    BuildContext context,
+    WidgetRef ref, {
+    required ResolvedLeg leg,
+    required bool switchedGas,
+    required List<double>? setpointChange,
+    required int index,
+    required UnitFormatter units,
+    required int runtimeMinutes,
+    required int flownSeconds,
+    required bool bottomWithDescent,
+    required Widget Function(String, Widget Function(bool)) hoverable,
+    required Widget? wayBack,
+    required Widget? details,
+  }) {
+    final segment = leg.segment;
+    final tile = hoverable(
+      segment.id,
+      (hovered) => SegmentTile(
+        hovered: hovered,
+        leg: leg,
+        runtimeMinutes: runtimeMinutes,
+        flownSeconds: flownSeconds,
+        bottomWithDescent: bottomWithDescent,
+        switchedGas: switchedGas,
+        setpointChange: setpointChange,
+        units: units,
+        index: index,
+        details: details,
+        selected: ref.watch(selectedSegmentIdProvider) == segment.id,
+        onSelect: () =>
+            ref.read(selectedSegmentIdProvider.notifier).state = segment.id,
+        onEdit: () => _showEditSegmentDialog(context, ref, segment),
+        onDelete: () => ref
+            .read(divePlanNotifierProvider.notifier)
+            .removeSegment(segment.id),
+      ),
+    );
+    if (wayBack == null) return tile;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [wayBack, tile],
+    );
+  }
+
+  /// The route around [segment], or around a new one at the end of the list,
+  /// for the editor; null when [state] is no overhead plan.
+  SegmentRouteContext? _routeContext(
+    DivePlanState state,
+    PlanSegment? segment, {
+    required double descentRate,
+    required double ascentRate,
+  }) {
+    if (!overheadEditing(state)) return null;
+    final overhead = state.overhead!;
+    // A new segment is worked out in place, as a level minute at the end.
+    final candidate =
+        segment ??
+        PlanSegment(
+          id: _newSegmentId,
+          targetDepth: state.segments.lastOrNull?.targetDepth ?? 0,
+          durationSeconds: 60,
+          tankId: state.tanks.first.id,
+          gasMix: state.tanks.first.gasMix,
+          order: (state.segments.lastOrNull?.order ?? 0) + 1,
+        );
+    final segments = [...state.segments, if (segment == null) candidate];
+    final order = [for (final s in segments) s.id];
+    // Asked again on every key typed, and the same two or three times over.
+    final known =
+        <String?, ({double startDepth, ResolvedSegmentRoute resolved})>{};
+    return SegmentRouteContext(
+      route: overhead.route.segment(candidate.id),
+      knownLabels: overhead.route.labelsBefore(segment?.id, order),
+      at: (startsAt) => known.putIfAbsent(startsAt, () {
+        final entry = overhead.route.withSegment(
+          candidate.id,
+          SegmentRoute(startsAt: startsAt),
+        );
+        final legs = _legsWithReturns(
+          withOverheadSegments(
+            divePlanFromState(
+              state.copyWith(
+                segments: segments,
+                overhead: overhead.copyWith(entry: entry),
+              ),
+            ),
+            descentRate: descentRate,
+            ascentRate: ascentRate,
+          ).segments,
+        );
+        return (
+          startDepth: legs[candidate.id]?.startDepth ?? 0,
+          resolved: resolveRouteEntry(entry, order)[candidate.id]!,
+        );
+      }),
+    );
+  }
+
   void _showAddSegmentDialog(BuildContext context, WidgetRef ref) {
     final planState = ref.read(divePlanNotifierProvider);
-    final startDepth = planState.segments.isEmpty
-        ? 0.0
-        : planState.segments.last.targetDepth;
+    // The rates the list's own durations and the profile fly a rate-split
+    // leg at, so the editor names the same ones (#5424).
+    final config = ref.read(resolvedPlanEngineConfigProvider);
+    final startDepth = planState.segments.lastOrNull?.targetDepth ?? 0.0;
 
     final tanks = _breathableTanks(planState);
     showDialog(
       context: context,
       builder: (context) => SegmentEditor(
         startDepth: startDepth,
+        descentRate: config.descentRate,
+        ascentRate: config.ascentRate,
         availableTanks: tanks,
         tankLocked: _tankLocked(planState, tanks),
-        onSave: (segment) {
-          ref.read(divePlanNotifierProvider.notifier).addSegment(segment);
-        },
+        routeContext: _routeContext(
+          planState,
+          null,
+          descentRate: config.descentRate,
+          ascentRate: config.ascentRate,
+        ),
+        onSave: (segment, route) => ref
+            .read(divePlanNotifierProvider.notifier)
+            .addSegment(segment, route: route),
       ),
     );
   }
@@ -211,8 +620,10 @@ class SegmentList extends ConsumerWidget {
     PlanSegment segment,
   ) {
     final planState = ref.read(divePlanNotifierProvider);
+    final config = ref.read(resolvedPlanEngineConfigProvider);
     // The edit dialog needs the same resolved start depth the profile gives
-    // this segment; the old code passed none, so editing showed 0 m.
+    // this segment; the old code passed none, so editing showed 0 m. On an
+    // overhead plan the route context says where it starts.
     final index = planState.segments.indexWhere((s) => s.id == segment.id);
     final startDepth = index > 0
         ? planState.segments[index - 1].targetDepth
@@ -224,13 +635,19 @@ class SegmentList extends ConsumerWidget {
       builder: (context) => SegmentEditor(
         segment: segment,
         startDepth: startDepth,
+        descentRate: config.descentRate,
+        ascentRate: config.ascentRate,
         availableTanks: tanks,
         tankLocked: _tankLocked(planState, tanks),
-        onSave: (updated) {
-          ref
-              .read(divePlanNotifierProvider.notifier)
-              .updateSegment(segment.id, updated);
-        },
+        routeContext: _routeContext(
+          planState,
+          segment,
+          descentRate: config.descentRate,
+          ascentRate: config.ascentRate,
+        ),
+        onSave: (updated, route) => ref
+            .read(divePlanNotifierProvider.notifier)
+            .updateSegment(segment.id, updated, route: route),
       ),
     );
   }
@@ -239,181 +656,6 @@ class SegmentList extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => const SimplePlanDialog(),
-    );
-  }
-}
-
-class _SegmentTile extends StatelessWidget {
-  final ResolvedLeg leg;
-
-  /// Elapsed dive time at the end of this leg, same convention as
-  /// [ResolvedLeg.runtimeSeconds] -- but taken from a second chain that
-  /// also carries the configured gas-switch stop time (#3263), so this
-  /// matches the computed deco schedule's RT column even when [leg]'s own
-  /// runtimeSeconds, resolved from the plain authored segments, does not.
-  final int runtimeSeconds;
-  final bool switchedGas;
-  final UnitFormatter units;
-  final int index;
-  final bool selected;
-
-  /// All three null show the segment read-only: no selecting, editing,
-  /// deleting or dragging.
-  final VoidCallback? onSelect;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
-
-  const _SegmentTile({
-    super.key,
-    required this.leg,
-    required this.runtimeSeconds,
-    required this.switchedGas,
-    required this.units,
-    required this.index,
-    required this.selected,
-    this.onSelect,
-    this.onEdit,
-    this.onDelete,
-  });
-
-  bool get _readOnly => onEdit == null;
-
-  PlanSegment get segment => leg.segment;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    // Edit/delete are pinned to the tile's top-right corner with a Positioned
-    // overlay rather than laid out inside ListTile's title: ListTile centers
-    // a custom title widget as one block, so a Row placed there drifted away
-    // from the corner instead of landing flush against it. The overlay's
-    // right inset matches contentPadding's, so the buttons align with the
-    // trailing drag handle below them. The description reserves the same
-    // width so it wraps around the buttons instead of under them.
-    const compactButton = BoxConstraints.tightFor(width: 28, height: 28);
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.edit, size: 16),
-          padding: EdgeInsets.zero,
-          constraints: compactButton,
-          visualDensity: VisualDensity.compact,
-          tooltip: context.l10n.divePlanner_segmentList_editSegment,
-          onPressed: onEdit,
-        ),
-        IconButton(
-          icon: const Icon(Icons.delete, size: 16),
-          padding: EdgeInsets.zero,
-          constraints: compactButton,
-          visualDensity: VisualDensity.compact,
-          tooltip: context.l10n.divePlanner_segmentList_deleteSegment,
-          onPressed: onDelete,
-        ),
-      ],
-    );
-
-    return Stack(
-      children: [
-        ListTile(
-          contentPadding: const EdgeInsets.only(left: 12, right: 8),
-          horizontalTitleGap: 10,
-          selected: selected,
-          selectedTileColor: theme.colorScheme.primaryContainer.withValues(
-            alpha: 0.35,
-          ),
-          onTap: onSelect,
-          leading: _SegmentIcon(phase: leg.phase),
-          trailing: _readOnly
-              ? null
-              : ReorderableDragStartListener(
-                  index: index,
-                  child: const Icon(Icons.drag_handle, size: 18),
-                ),
-          title: Padding(
-            padding: EdgeInsets.only(right: _readOnly ? 0 : 64),
-            child: Text(
-              _formatDescription(context.l10n),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          subtitle: Text(
-            _formatSubtitle(context.l10n),
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
-        if (!_readOnly) Positioned(top: 6, right: 8, child: actions),
-      ],
-    );
-  }
-
-  /// Duration, runtime and gas.
-  ///
-  /// Runtime is the slate's RT column: elapsed dive time at the end of this
-  /// leg, so the diver can read off when they leave each depth without adding
-  /// the durations up in their head. Ceiled to whole minutes to match the
-  /// computed deco schedule's RT column.
-  String _formatSubtitle(AppLocalizations l10n) {
-    final runtime = (runtimeSeconds / 60).ceil();
-    final rt = '${l10n.plannerCanvas_table_runtime} $runtime\u2032';
-    final gas = switchedGas
-        ? l10n.divePlanner_segmentList_gasSwitch(segment.gasMix.name)
-        : segment.gasMix.name;
-    return '${segment.durationFormatted} • $rt • $gas';
-  }
-
-  /// Format the leg description with proper unit settings.
-  ///
-  /// Four cases, from the derived phase, where there used to be six from a
-  /// declared type. A flat leg reads as the bottom or as a stop depending on
-  /// where it sits in the profile, which is the chain's call.
-  String _formatDescription(AppLocalizations l10n) {
-    final startDepth = units.formatDepth(leg.startDepth);
-    final endDepth = units.formatDepth(leg.endDepth);
-    final durationMin = leg.durationSeconds ~/ 60;
-
-    return switch (leg.phase) {
-      SegmentPhase.descent => l10n.divePlanner_segmentList_descent(
-        startDepth,
-        endDepth,
-      ),
-      SegmentPhase.level => l10n.divePlanner_segmentList_bottom(
-        endDepth,
-        durationMin,
-      ),
-      SegmentPhase.ascent => l10n.divePlanner_segmentList_ascent(
-        startDepth,
-        endDepth,
-      ),
-      SegmentPhase.stop => l10n.divePlanner_segmentList_deco(
-        endDepth,
-        durationMin,
-      ),
-    };
-  }
-}
-
-class _SegmentIcon extends StatelessWidget {
-  final SegmentPhase phase;
-
-  const _SegmentIcon({required this.phase});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    final (IconData icon, Color color) = switch (phase) {
-      SegmentPhase.descent => (Icons.arrow_downward, Colors.blue),
-      SegmentPhase.level => (Icons.horizontal_rule, theme.colorScheme.primary),
-      SegmentPhase.ascent => (Icons.arrow_upward, Colors.green),
-      SegmentPhase.stop => (Icons.stop_circle, Colors.orange),
-    };
-
-    return CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.2),
-      child: Icon(icon, color: color, size: 20),
     );
   }
 }

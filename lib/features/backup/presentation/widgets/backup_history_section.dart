@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/exceptions/backup_encrypted_exception.dart';
+import 'package:submersion/features/backup/presentation/providers/backup_history_view_provider.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_calendar_view.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_copy_actions.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_history_tile.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/features/backup/presentation/widgets/restore_confirmation_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/encryption_passphrase_dialog.dart';
@@ -64,22 +69,70 @@ class BackupHistorySection extends ConsumerWidget {
                 ),
               );
             }
+            // One row for both views, so the calendar's rows act and warn
+            // exactly as the list's do (issue #5398).
+            Widget row(BackupRecord record) => BackupHistoryTile(
+              record: record,
+              origin: origins.originOf(record.filename),
+              leadingIcon: _locationIcon(record),
+              onPinToggle: () => _togglePin(context, ref, record),
+              onRestore: () => _restore(context, ref, record),
+              onShare: busy
+                  ? null
+                  : (rowContext) =>
+                        showBackupCopySheet(rowContext, ref, record),
+              onDelete: () => _delete(context, ref, record),
+              shareSheetAvailable: platformHasShareSheet,
+            );
+            final view = ref.watch(backupHistoryViewProvider);
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final record in history)
-                  BackupHistoryTile(
-                    record: record,
-                    origin: origins.originOf(record.filename),
-                    leadingIcon: _locationIcon(record),
-                    onPinToggle: () => _togglePin(context, ref, record),
-                    onRestore: () => _restore(context, ref, record),
-                    onShare: busy
-                        ? null
-                        : (rowContext) =>
-                              showBackupCopySheet(rowContext, ref, record),
-                    onDelete: () => _delete(context, ref, record),
-                    shareSheetAvailable: platformHasShareSheet,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.s16,
+                    0,
+                    Spacing.s16,
+                    Spacing.s8,
                   ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SegmentedButton<BackupHistoryView>(
+                      segments: [
+                        ButtonSegment(
+                          value: BackupHistoryView.list,
+                          icon: const Icon(Icons.view_list),
+                          label: Text(context.l10n.backup_history_view_list),
+                        ),
+                        ButtonSegment(
+                          value: BackupHistoryView.calendar,
+                          icon: const Icon(Icons.calendar_month),
+                          label: Text(
+                            context.l10n.backup_history_view_calendar,
+                          ),
+                        ),
+                      ],
+                      selected: {view},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (picked) => logFailure(
+                        ref
+                            .read(backupHistoryViewProvider.notifier)
+                            .select(picked.single),
+                        BackupHistorySection,
+                        'save history view',
+                      ),
+                    ),
+                  ),
+                ),
+                switch (view) {
+                  BackupHistoryView.list => Column(
+                    children: [for (final record in history) row(record)],
+                  ),
+                  BackupHistoryView.calendar => BackupCalendarView(
+                    history: history,
+                    rowBuilder: row,
+                  ),
+                },
               ],
             );
           },
@@ -145,6 +198,8 @@ class BackupHistorySection extends ConsumerWidget {
     WidgetRef ref,
     BackupRecord record,
   ) async {
+    final notifier = ref.read(backupOperationProvider.notifier);
+    final busy = ref.read(backupRecordInProgressProvider.notifier);
     // A cloud-only row may be another device's only copy (issue #3214).
     final mayBeShared = await ref
         .read(backupServiceProvider)
@@ -176,7 +231,11 @@ class BackupHistorySection extends ConsumerWidget {
       ),
     );
     if (confirmed ?? false) {
-      ref.read(backupOperationProvider.notifier).deleteBackup(record);
+      await runForBackupRecord(
+        busy,
+        record.id,
+        () => notifier.deleteBackup(record),
+      );
     }
   }
 }

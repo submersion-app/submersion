@@ -9,6 +9,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The species page's cards that can be edited in place (issue #4527,
 /// phase 3), by card id. The Photos card joins in a later task.
@@ -64,7 +65,7 @@ class _SpeciesDescriptionCardEditorState
   @override
   Widget build(BuildContext context) => MarkdownNotesField(
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       hintText: context.l10n.marineLife_speciesEdit_descriptionLabel,
     ),

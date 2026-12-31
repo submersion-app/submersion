@@ -45,8 +45,8 @@ void main() {
     expect(tag.createdSpecies, isFalse);
   });
 
-  test('confirming clears every mark, links the sighting and restamps the '
-      'clock', () async {
+  test('confirming clears the app marks, keeps the sighting mark, links the '
+      'sighting and restamps the clock', () async {
     await insertTestSighting(id: 'sg1', diveId: 'd1', speciesId: 'sp_a');
     await tags.addTag(
       mediaId: 'p1',
@@ -61,11 +61,52 @@ void main() {
 
     final after = await tags.findTag('p1', 'sp_a');
     expect(after!.unconfirmed, isFalse);
-    expect(after.createdSighting, isFalse);
+    // Issue #5845: the tag still created the sighting, so removing the
+    // confirmed tag later can take it.
+    expect(after.createdSighting, isTrue);
     expect(after.createdSpecies, isFalse);
     expect(after.sightingId, 'sg1');
     expect(after.hlc, isNotNull);
     expect(after.hlc, isNot(before!.hlc));
+  });
+
+  test('confirming marks the sighting it logged for the tag', () async {
+    await insertTestSighting(id: 'sg1', diveId: 'd1', speciesId: 'sp_a');
+    await tags.addTag(mediaId: 'p1', speciesId: 'sp_a', unconfirmed: true);
+
+    await tags.confirmTag(
+      mediaId: 'p1',
+      speciesId: 'sp_a',
+      sightingId: 'sg1',
+      createdSighting: true,
+    );
+
+    final after = await tags.findTag('p1', 'sp_a');
+    expect(after!.sightingId, 'sg1');
+    expect(after.createdSighting, isTrue);
+  });
+
+  // Rewriting another app tag would restamp it with unconfirmed = 1, and
+  // that newer copy re-marks the tag on a device that has confirmed it
+  // meanwhile (issue #5845).
+  test('confirming or hand-tagging leaves the species\' other app tags '
+      'untouched', () async {
+    await tags.addTag(
+      mediaId: 'p1',
+      speciesId: 'sp_a',
+      unconfirmed: true,
+      createdSpecies: true,
+    );
+    await tags.addTag(mediaId: 'p2', speciesId: 'sp_a', unconfirmed: true);
+    final before = (await tags.findTag('p1', 'sp_a'))!;
+
+    await tags.confirmTag(mediaId: 'p2', speciesId: 'sp_a');
+    await insertTestMedia(id: 'p3', diveId: 'd1');
+    await tags.addTag(mediaId: 'p3', speciesId: 'sp_a');
+
+    final after = (await tags.findTag('p1', 'sp_a'))!;
+    expect(after.createdSpecies, isTrue);
+    expect(after.hlc, before.hlc);
   });
 
   test('confirming a hand tag changes nothing', () async {

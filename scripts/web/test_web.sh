@@ -8,7 +8,7 @@
 # directory gets its own `flutter test --platform chrome` run. Every run
 # writes a JSON report, and unless --allow-skips is given the reports are
 # checked for skipped tests afterwards: the store tests skip without their
-# MINIO_* defines, so a CI run that lost them must not pass on nothing.
+# MINIO_* and GIT_API_* defines, so a CI run that lost them must not pass on nothing.
 #
 # Usage:
 #   scripts/web/test_web.sh [--allow-skips] [flutter test options...]
@@ -45,5 +45,5 @@ done
 
 echo "Reports in $REPORT_DIR"
 if [ "$ALLOW_SKIPS" -eq 0 ]; then
-  python3 scripts/check_no_skipped_tests.py "$REPORT_DIR"/web-*.json
+  python3 scripts/checks/check_no_skipped_tests.py "$REPORT_DIR"/web-*.json
 fi

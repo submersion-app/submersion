@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_create_builder.dart';
@@ -25,8 +24,8 @@ void main() {
     );
 
     expect(find.byTooltip('Unlock to edit'), findsOneWidget);
-    // Favourite is a field of the header card, never a toggle in the bar.
-    expect(find.byIcon(Icons.favorite_border), findsNothing);
+    // The favourite saves from the locked bar (issue #5298).
+    expect(find.byTooltip('Add to favorites'), findsOneWidget);
   });
 
   test('the new dive route always opens the dive page', () {

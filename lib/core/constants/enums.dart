@@ -6,4 +6,5 @@
 library;
 
 export 'app_enums.dart';
+export 'certification_agency_directory.dart';
 export 'certification_enums.dart';

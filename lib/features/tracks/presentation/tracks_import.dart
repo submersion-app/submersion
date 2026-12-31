@@ -24,9 +24,15 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 const _log = LoggerService('TracksImport');
 
 /// Whether a picked file is a Seacraft ENC navigation log rather than a GPS
-/// track. Only a CSV can be one; its headers decide.
+/// track. A `.dat` (the console's own recording) and a `.zip` (its files
+/// bundled) always go that way, since no GPS format the page reads uses
+/// either; the route import then turns away a `.dat` without the console's
+/// `NNN.DAT` name and a ZIP that holds no recording. A CSV is one when its
+/// headers say so.
 bool isSeacraftEncFile(String fileName, Uint8List bytes) {
-  if (!fileName.toLowerCase().endsWith('.csv')) return false;
+  final name = fileName.toLowerCase();
+  if (name.endsWith('.dat') || name.endsWith('.zip')) return true;
+  if (!name.endsWith('.csv')) return false;
   try {
     return looksLikeSeacraftEnc(readCsvHeaders(bytes));
   } catch (_) {
@@ -43,7 +49,7 @@ Future<void> importTrackFile(BuildContext context, WidgetRef ref) async {
   }
   final file = await FilePicker.pickFile(
     type: FileType.custom,
-    allowedExtensions: const ['gpx', 'kml', 'csv', 'fit'],
+    allowedExtensions: const ['gpx', 'kml', 'csv', 'fit', 'dat', 'zip'],
   );
   if (file == null) return;
   // FIT is binary, so read the bytes through the handle rather than via a

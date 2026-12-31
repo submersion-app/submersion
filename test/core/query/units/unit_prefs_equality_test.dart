@@ -28,6 +28,18 @@ void main() {
     expect(imperial.hashCode, isNot(kMetricPrefs.hashCode));
   });
 
+  test('prefs differing only in altitude are not equal (#5783)', () {
+    const feetAltitude = UnitPrefs(
+      depth: DepthUnit.meters,
+      temperature: TemperatureUnit.celsius,
+      pressure: PressureUnit.bar,
+      weight: WeightUnit.kilograms,
+      volume: VolumeUnit.liters,
+      altitude: AltitudeUnit.feet,
+    );
+    expect(feetAltitude, isNot(equals(kMetricPrefs)));
+  });
+
   test('unitForDimension names the unit the diver sees', () {
     expect(unitForDimension(FieldDimension.depth, kMetricPrefs), QueryUnit.m);
     expect(unitForDimension(FieldDimension.depth, imperial), QueryUnit.ft);

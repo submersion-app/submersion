@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
@@ -47,13 +48,35 @@ void main() {
     diveWaterTypeField,
     diveExcludedFromStatsField,
     diveExcludedFromGasStatsField,
+    diveRecordingValidityField,
   ];
 
   test('every field belongs to the Details card, under an id of its own', () {
-    expect(all, hasLength(12));
+    expect(all, hasLength(13));
     expect({for (final field in all) field.cardId}, {'details'});
-    expect({for (final field in all) field.id}, hasLength(12));
+    expect({for (final field in all) field.id}, hasLength(13));
   });
+
+  test(
+    'recording validity is editable without changing exposure semantics',
+    () {
+      final uncertain = diveRecordingValidityField.write(
+        bare,
+        DiveRecordingValidity.uncertainExposure,
+      );
+
+      expect(
+        uncertain.recordingValidity,
+        DiveRecordingValidity.uncertainExposure,
+      );
+      expect(
+        diveRecordingValidityField
+            .write(uncertain, DiveRecordingValidity.nonExposure)
+            .recordingValidity,
+        DiveRecordingValidity.nonExposure,
+      );
+    },
+  );
 
   test('only the header shows a Details value: the dive types', () {
     // The Tide card and the Environment card's satellite conditions follow

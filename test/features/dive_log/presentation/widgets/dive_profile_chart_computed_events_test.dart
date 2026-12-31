@@ -94,7 +94,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _chart([
-          _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+          _event(300, ProfileEventType.ppO2High, EventSource.imported),
           _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
         ]),
       );
@@ -115,7 +115,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         _chart([
-          _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+          _event(300, ProfileEventType.ppO2High, EventSource.imported),
           _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
         ]),
       );
@@ -139,10 +139,45 @@ void main() {
     expect(_eventLines(tester), hasLength(2));
   });
 
-  testWidgets('the plain Events toggle still hides everything', (tester) async {
+  testWidgets('imported ascent warnings alone leave computed events showing', (
+    tester,
+  ) async {
+    // Diving Log and DiveMate keep only the computer's ascent flags, not
+    // its event log (#5942), so those flags do not stand in for the app's
+    // safety stops, max depth and ppO2 markers.
     await tester.pumpWidget(
       _chart([
         _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+        _event(600, ProfileEventType.safetyStopStart, EventSource.computed),
+      ]),
+    );
+    await tester.pump();
+    expect(_eventLines(tester), hasLength(2));
+    await tester.pumpAndSettle();
+    expect(_eventLines(tester), hasLength(2));
+  });
+
+  testWidgets('the computer\'s ascent flags replace computed ascent warnings', (
+    tester,
+  ) async {
+    // The computed safety stop still shows, but a computed ascent warning
+    // beside the computer's own flag would mark one fast ascent twice. Far
+    // enough apart that the chart's pixel merge does not hide the second.
+    await tester.pumpWidget(
+      _chart([
+        _event(300, ProfileEventType.ascentRateWarning, EventSource.imported),
+        _event(420, ProfileEventType.ascentRateWarning, EventSource.computed),
+        _event(600, ProfileEventType.safetyStopStart, EventSource.computed),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(_eventLines(tester), hasLength(2));
+  });
+
+  testWidgets('the plain Events toggle still hides everything', (tester) async {
+    await tester.pumpWidget(
+      _chart([
+        _event(300, ProfileEventType.ppO2High, EventSource.imported),
         _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
       ]),
     );
@@ -176,6 +211,10 @@ void main() {
           computerManufacturer: 'Suunto',
           createdAt: DateTime(2026),
         ),
+        // A second kind of computer event makes this the computer's full
+        // log, so its ascent alarm does not stand in for computed ascent
+        // warnings and only the legend toggle decides.
+        _event(1000, ProfileEventType.ppO2High, EventSource.imported),
       ]),
     );
     await tester.pumpAndSettle();
@@ -184,7 +223,7 @@ void main() {
         .toggleComputedEvents();
     await tester.pumpAndSettle();
 
-    final lines = _eventLines(tester);
+    final lines = _eventLines(tester).where((l) => l.x == 600).toList();
     expect(lines, hasLength(1));
     expect(lines.single.label.labelResolver(lines.single), 'Ascent Rate Alarm');
   });

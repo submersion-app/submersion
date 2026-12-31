@@ -34,6 +34,8 @@ void main() {
     when(
       importService.unmatchedTransmitterSerials,
     ).thenReturn(const <String>[]);
+    // Nor any dive no cylinder configuration fits (issue #5323).
+    when(importService.countFittingNoConfiguration(any)).thenReturn(0);
     computerRepo = MockDiveComputerRepository();
     diveRepo = MockDiveRepository();
     consolidationService = MockDiveConsolidationService();
@@ -194,6 +196,7 @@ void main() {
 
         // Verify the result counts.
         expect(result.updatedCount, 1);
+        expect(result.mergedOrReplacedDiveIds, [existingDiveId]);
         expect(result.importedCounts[ImportEntityType.dives], 0);
         expect(result.consolidatedCount, 0);
         expect(result.skippedCount, 0);

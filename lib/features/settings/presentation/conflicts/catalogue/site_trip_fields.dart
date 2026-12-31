@@ -12,9 +12,19 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_accessNotes,
     FieldKind.longText,
   ),
+  // A dive site's street address (issue #5073).
+  'address': ConflictField(
+    (l) => l.settings_conflict_field_address,
+    FieldKind.longText,
+  ),
   'affiliations': ConflictField(
     (l) => DiveCenterField.affiliations.localizedDisplayName(l),
     FieldKind.shortText,
+  ),
+  // The number each agency gives a dive center (issue #5661).
+  'affiliationNumbers': ConflictField(
+    (l) => l.settings_conflict_field_affiliationNumbers,
+    FieldKind.affiliationNumbers,
   ),
   'analyzedHe': ConflictField(
     (l) => l.settings_conflict_field_analyzedHe,
@@ -40,6 +50,52 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_appliesToDocuments,
     FieldKind.boolean,
   ),
+  'appliesToCenters': ConflictField(
+    (l) => l.settings_conflict_field_appliesToCenters,
+    FieldKind.boolean,
+  ),
+  'appliesToBuddies': ConflictField(
+    (l) => l.settings_conflict_field_appliesToBuddies,
+    FieldKind.boolean,
+  ),
+  // A buddy group's member row (issue #5814).
+  'groupId': ConflictField(
+    (l) => l.settings_conflict_field_groupId,
+    FieldKind.reference,
+  ),
+  // Dive centre prices and trip cost lines (issue #5286).
+  'amount': ConflictField(
+    (l) => l.settings_conflict_field_amount,
+    FieldKind.number,
+  ),
+  'pricesAsOf': ConflictField(
+    (l) => l.settings_conflict_field_pricesAsOf,
+    FieldKind.utcDate,
+  ),
+  'quantity': ConflictField(
+    (l) => l.settings_conflict_field_quantity,
+    FieldKind.number,
+  ),
+  'divesEach': ConflictField(
+    (l) => l.settings_conflict_field_divesEach,
+    FieldKind.number,
+  ),
+  'tripCostId': ConflictField(
+    (l) => l.settings_conflict_field_tripCostId,
+    FieldKind.reference,
+  ),
+  'unitAmount': ConflictField(
+    (l) => l.settings_conflict_field_unitAmount,
+    FieldKind.number,
+  ),
+  'paidOn': ConflictField(
+    (l) => l.settings_conflict_field_paidOn,
+    FieldKind.utcDate,
+  ),
+  'sourcePriceId': ConflictField(
+    (l) => l.settings_conflict_field_sourcePriceId,
+    FieldKind.shortText,
+  ),
   'appliesToEquipment': ConflictField(
     (l) => l.settings_conflict_field_appliesToEquipment,
     FieldKind.boolean,
@@ -55,6 +111,11 @@ final Map<String, ConflictField> siteTripFields = {
   'avgSpeed': ConflictField(
     (l) => l.settings_conflict_field_avgSpeed,
     FieldKind.speed,
+  ),
+  // The clock of a packed item's bag assignment (trip_equipment, #4945).
+  'bagHlc': ConflictField(
+    (l) => l.settings_conflict_field_bagHlc,
+    FieldKind.opaque,
   ),
   'bearingDeg': ConflictField(
     (l) => l.settings_conflict_field_bearingDeg,
@@ -300,6 +361,12 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_lowTideTime,
     FieldKind.dateTime,
   ),
+  // A site type to dive type mapping row: on adds the pair, off switches a
+  // name match off (issue #2026).
+  'linked': ConflictField(
+    (l) => l.settings_conflict_field_linked,
+    FieldKind.boolean,
+  ),
   'material': ConflictField(
     (l) => l.settings_conflict_field_material,
     FieldKind.enumValue,
@@ -308,6 +375,12 @@ final Map<String, ConflictField> siteTripFields = {
   'maxSpeed': ConflictField(
     (l) => l.settings_conflict_field_maxSpeed,
     FieldKind.speed,
+  ),
+  // A dive site's own dive type list as stored JSON ids, chosen as a whole
+  // (issue #2026).
+  'diveTypeIds': ConflictField(
+    (l) => l.settings_conflict_field_siteDiveTypeIds,
+    FieldKind.opaque,
   ),
   'minDepth': ConflictField(
     (l) => SiteField.minDepth.localizedDisplayName(l),
@@ -324,6 +397,11 @@ final Map<String, ConflictField> siteTripFields = {
   'notedAt': ConflictField(
     (l) => l.settings_conflict_field_notedAt,
     FieldKind.dateTime,
+  ),
+  // A site's or dive center's opening hours as stored JSON, chosen whole.
+  'openingHours': ConflictField(
+    (l) => l.settings_conflict_field_openingHours,
+    FieldKind.openingHours,
   ),
   'operatorName': ConflictField(
     (l) => l.settings_conflict_field_operatorName,
@@ -405,6 +483,10 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_sourceRef,
     FieldKind.shortText,
   ),
+  'stampSvg': ConflictField(
+    (l) => l.settings_conflict_field_stampSvg,
+    FieldKind.opaque,
+  ),
   'startDate': ConflictField(
     (l) => TripField.startDate.localizedDisplayName(l),
     FieldKind.date,
@@ -472,12 +554,37 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_vesselType,
     FieldKind.shortText,
   ),
+  // A trip's own visibility scale (issue #5543), on the labels the
+  // diver's own scale uses.
+  'visibilityExcellentM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleExcellentM,
+    FieldKind.distance,
+  ),
+  'visibilityGoodM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleGoodM,
+    FieldKind.distance,
+  ),
+  'visibilityModerateM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleModerateM,
+    FieldKind.distance,
+  ),
+  'visibilityScale': ConflictField(
+    (l) => l.trips_edit_label_visibilityScale,
+    FieldKind.enumValue,
+    enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.trips_visibilityScale_useDefault,
+  ),
   'volumeLiters': ConflictField(
     (l) => l.settings_conflict_field_volumeLiters,
     FieldKind.volume,
   ),
   'website': ConflictField(
     (l) => DiveCenterField.website.localizedDisplayName(l),
+    FieldKind.shortText,
+  ),
+  // A dive center's WhatsApp number (issue #5660).
+  'whatsapp': ConflictField(
+    (l) => DiveCenterField.whatsapp.localizedDisplayName(l),
     FieldKind.shortText,
   ),
 };
@@ -548,6 +655,26 @@ final Map<String, ConflictField> siteTripOverrides = {
     (l) => l.settings_conflict_field_tripChecklistItems_category,
     FieldKind.shortText,
   ),
+  'diveCenterPrices.kind': ConflictField(
+    (l) => l.settings_conflict_field_priceKind,
+    FieldKind.enumValue,
+    enumLabel: priceKindLabeler,
+  ),
+  'diveCenterPrices.unit': ConflictField(
+    (l) => l.settings_conflict_field_priceUnit,
+    FieldKind.enumValue,
+    enumLabel: priceUnitLabeler,
+  ),
+  'tripCosts.kind': ConflictField(
+    (l) => l.settings_conflict_field_priceKind,
+    FieldKind.enumValue,
+    enumLabel: priceKindLabeler,
+  ),
+  'tripCosts.status': ConflictField(
+    (l) => l.settings_conflict_field_costStatus,
+    FieldKind.enumValue,
+    enumLabel: tripCostStatusLabeler,
+  ),
   'tripCylinderEvents.kind': ConflictField(
     (l) => l.settings_conflict_field_tripCylinderEvents_kind,
     FieldKind.enumValue,
@@ -560,5 +687,13 @@ final Map<String, ConflictField> siteTripOverrides = {
   'tripDayWeather.date': ConflictField(
     (l) => l.settings_conflict_field_date,
     FieldKind.utcDate,
+  ),
+  'tripSiteWishes.checkedOffAt': ConflictField(
+    (l) => l.settings_conflict_field_checkedOffAt,
+    FieldKind.dateTime,
+  ),
+  'tripCourses.days': ConflictField(
+    (l) => l.settings_conflict_field_tripCourses_days,
+    FieldKind.dayList,
   ),
 };

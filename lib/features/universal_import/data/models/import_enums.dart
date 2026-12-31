@@ -62,7 +62,7 @@ enum ImportFormat {
     danDl7 => 'DAN DL7',
     ratioXml => 'Ratio XML',
     sqlite => 'SQLite Database',
-    navTrack => 'Seacraft ENC log',
+    navTrack => 'Navigation console log',
     suuntoJson => 'Suunto JSON',
     unknown => 'Unknown',
   };

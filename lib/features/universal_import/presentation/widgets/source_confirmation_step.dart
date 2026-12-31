@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
+import 'package:submersion/features/universal_import/presentation/widgets/detection_description.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/parse_progress.dart';
 
 /// Step 1: Show detection result and let user confirm or override.
@@ -88,10 +89,10 @@ class _SourceConfirmationStepState
           Semantics(
             label: detection.isHighConfidence
                 ? context.l10n.universalImport_semantics_sourceDetected(
-                    detection.description,
+                    detectionDescription(context.l10n, detection),
                   )
                 : context.l10n.universalImport_semantics_sourceUncertain(
-                    detection.description,
+                    detectionDescription(context.l10n, detection),
                   ),
             child: Card(
               clipBehavior: Clip.antiAlias,
@@ -127,7 +128,7 @@ class _SourceConfirmationStepState
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                detection.description,
+                                detectionDescription(context.l10n, detection),
                                 style: theme.textTheme.bodyLarge,
                               ),
                             ),

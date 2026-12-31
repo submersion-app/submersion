@@ -1,6 +1,8 @@
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/models/sort_state_codec.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/utils/buddy_group_by_display.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_group_by_display.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
 import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
@@ -69,5 +71,9 @@ final ConflictEnumLabeler siteListGroupByLabeler = enumLabeler(
 );
 final ConflictEnumLabeler certificationListGroupByLabeler = enumLabeler(
   CertificationGroupBy.values,
+  (l, v) => v.localizedName(l),
+);
+final ConflictEnumLabeler buddyListGroupByLabeler = enumLabeler(
+  BuddyGroupBy.values,
   (l, v) => v.localizedName(l),
 );

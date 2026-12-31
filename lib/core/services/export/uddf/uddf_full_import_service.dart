@@ -1,17 +1,24 @@
 import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
+import 'package:submersion/core/services/export/uddf/uddf_buddy_name_suffixes.dart';
 import 'package:submersion/core/constants/enums.dart' as enums;
+import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/models/uddf_import_result.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
+import 'package:submersion/core/services/export/uddf/uddf_standard_certifications.dart';
 import 'package:submersion/core/services/export/uddf/uddf_buddy_roles.dart';
+import 'package:submersion/core/services/export/uddf/uddf_cns_unit.dart';
 import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
+import 'package:submersion/core/services/export/uddf/uddf_swell_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_bases.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dump_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gradient_factor.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
@@ -20,14 +27,17 @@ import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.
 import 'package:submersion/features/universal_import/data/services/import_site_fold.dart';
 import 'package:submersion/core/services/export/uddf/uddf_normalizer.dart';
 import 'package:submersion/core/services/export/uddf/uddf_operator_centers.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_species.dart';
 import 'package:submersion/core/services/export/uddf/uddf_source_attribution.dart';
+import 'package:submersion/core/services/export/uddf/uddf_reporting_tanks.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 
@@ -93,6 +103,18 @@ class UddfFullImportService {
   static bool _isNonSiteRef(String ref) =>
       nonSiteRefPrefixes.any(ref.startsWith);
 
+  /// Whether the file's `<generator>` names an app other than Submersion.
+  static bool _writtenByAnotherApp(XmlElement uddfElement) {
+    final name = uddfElement
+        .getElement('generator')
+        ?.getElement('name')
+        ?.innerText
+        .trim();
+    return name != null &&
+        name.isNotEmpty &&
+        !UddfImportParsers.writtenBySubmersion(uddfElement);
+  }
+
   static final _logger = LoggerService.forClass(UddfFullImportService);
 
   /// Import ALL application data from UDDF file.
@@ -144,6 +166,12 @@ class UddfFullImportService {
       for (final buddyElement in diverElement.findElements('buddy')) {
         final buddyData = UddfImportParsers.parseFullBuddy(buddyElement);
         if (buddyData.isNotEmpty && buddyData['name'] != null) {
+          // Every card another app lists for the buddy (issue #6150).
+          UddfStandardCertifications.addBuddyCards(
+            buddyData,
+            buddyElement,
+            diver: diverElement,
+          );
           final buddyId = buddyElement.getAttribute('id');
           if (buddyId != null) {
             buddyMap[buddyId] = buddyData;
@@ -172,8 +200,16 @@ class UddfFullImportService {
     // the review step shows where it is rather than "Unnamed" and the
     // position survives the import (#2232). A site with neither is dropped,
     // which is all it was ever worth. Unnamed sites at one spot fold into a
-    // single site first: Oceanic+ mints one per dive (#2938).
-    final folded = foldImportSites(rawSites, foldSameName: false);
+    // single site first: Oceanic+ mints one per dive (#2938). Named sites
+    // fold only when another app wrote the file and repeats a site on one
+    // spot, as DiveMate does for every dive (#5437); Submersion's own files,
+    // and files naming no generator, can hold two sites under one name.
+    final folded = foldImportSites(
+      rawSites,
+      foldSameName: _writtenByAnotherApp(uddfElement),
+      sameNameFoldMeters: sameSpotMeters,
+      foldSameNameWithoutPosition: false,
+    );
     final sites = folded.sites;
     final siteMap = <String, Map<String, dynamic>>{
       for (final site in sites)
@@ -182,6 +218,13 @@ class UddfFullImportService {
     for (final alias in folded.aliases.entries) {
       siteMap[alias.key] = siteMap[alias.value]!;
     }
+
+    // Dive centers declared the standard way, as <divebase> elements, read
+    // before the dives so a dive's <link> to one resolves (#6149).
+    final diveBases = UddfDiveBases.parse(
+      uddfElement,
+      siteAliases: folded.aliases,
+    );
 
     // Parse trips. Submersion writes one <divetrip> per trip, carrying the
     // trip's fields directly; UDDF 3.2 and Subsurface's exporter instead wrap
@@ -296,6 +339,8 @@ class UddfFullImportService {
 
     // Parse dives with extended fields
     final dives = <Map<String, dynamic>>[];
+    // The file's waypoint <cns> unit, settled once for every dive (#5216).
+    final cnsPercentPerUnit = uddfCnsPercentPerUnit(document);
     final sightings = <Map<String, dynamic>>[];
     // Dives that pointed at a site the file never described (#2209).
     var divesMissingSite = 0;
@@ -314,10 +359,21 @@ class UddfFullImportService {
             gasMixes,
             decoModels,
             diveComputersMap,
+            diveBases,
+            cnsPercentPerUnit: cnsPercentPerUnit,
           );
           if (diveData.isNotEmpty) {
             if (diveData.remove(_unresolvedSiteRefKey) == true) {
               divesMissingSite++;
+            }
+            // An operator this does not settle on a base is linked by
+            // UddfOperatorCenters below.
+            if (diveData['diveCenterRef'] == null) {
+              final base = diveBases.inferredFor(
+                diveElement,
+                operator: diveData['diveOperator'] as String?,
+              );
+              if (base != null) diveData['diveCenterRef'] = base;
             }
             dives.add(diveData);
             // Extract sightings from dive
@@ -350,6 +406,7 @@ class UddfFullImportService {
     final tags = <Map<String, dynamic>>[];
     final customDiveTypes = <Map<String, dynamic>>[];
     final customSiteTypes = <Map<String, dynamic>>[];
+    final siteTypeDiveTypes = <Map<String, dynamic>>[];
     final customDiveRoles = <Map<String, dynamic>>[];
     final diveComputers = <Map<String, dynamic>>[];
     final equipmentSets = <Map<String, dynamic>>[];
@@ -360,6 +417,10 @@ class UddfFullImportService {
     // MacDive and other UDDF-compliant exporters use this location rather
     // than the Submersion-private <applicationdata><submersion><equipment>.
     _collectStandardEquipment(uddfElement, equipment);
+
+    // Standard UDDF location: <diver><owner><education><certification>
+    // (issue #6150). A Submersion <certifications> block replaces these.
+    certifications.addAll(UddfStandardCertifications.ofOwner(uddfElement));
 
     final appDataElement = uddfElement
         .findElements('applicationdata')
@@ -396,6 +457,9 @@ class UddfFullImportService {
             .findElements('certifications')
             .firstOrNull;
         if (certsSection != null) {
+          // A backup's own block is the full record of its cards, so it
+          // replaces any standard-location copies.
+          certifications.clear();
           for (final certElement in certsSection.findElements('cert')) {
             final certData = UddfImportParsers.parseCertification(certElement);
             if (certData.isNotEmpty) {
@@ -406,6 +470,12 @@ class UddfFullImportService {
 
         // Certification currency (issue #2267)
         currency = UddfCertificationCurrency.parse(submersionElement);
+
+        // Buddy name suffixes (issue #5795), onto the buddies they name.
+        for (final MapEntry(key: ref, value: suffix)
+            in UddfBuddyNameSuffixes.parse(submersionElement).entries) {
+          buddyMap[ref]?['nameSuffix'] = suffix;
+        }
 
         // Parse dive centers
         final centersSection = submersionElement
@@ -509,6 +579,22 @@ class UddfFullImportService {
               customSiteTypes.add(typeData);
             }
           }
+        }
+
+        // The site type to dive type mapping (issue #2026).
+        for (final link
+            in submersionElement
+                .findElements('sitetypedivetypes')
+                .expand((section) => section.findElements('link'))) {
+          final siteTypeId = link.getAttribute('sitetype')?.trim();
+          final diveTypeId = link.getAttribute('divetype')?.trim();
+          if (siteTypeId == null || siteTypeId.isEmpty) continue;
+          if (diveTypeId == null || diveTypeId.isEmpty) continue;
+          siteTypeDiveTypes.add({
+            'siteTypeId': siteTypeId,
+            'diveTypeId': diveTypeId,
+            'linked': link.getAttribute('linked') != 'false',
+          });
         }
 
         // Parse custom dive roles (#551)
@@ -648,6 +734,18 @@ class UddfFullImportService {
           }
         }
 
+        // Each dive's swell band pick (issue #5197), matched the same way.
+        final swellRangeSection = submersionElement
+            .findElements(UddfSwellRange.sectionName)
+            .firstOrNull;
+        if (swellRangeSection != null) {
+          final byDive = UddfSwellRange.parse(swellRangeSection);
+          for (final dive in dives) {
+            final range = byDive[dive['sourceUuid']];
+            if (range != null) UddfSwellRange.apply(dive, range);
+          }
+        }
+
         // Parse courses
         final coursesSection = submersionElement
             .findElements('courses')
@@ -738,6 +836,9 @@ class UddfFullImportService {
     }
 
     _harvestCustomDiveTypes(dives, customDiveTypes);
+    // After the Submersion block, whose record of a center wins, and before
+    // the operator harvest, so an operator naming a base links to it.
+    diveBases.mergeInto(diveCenters);
     UddfOperatorCenters.harvest(dives, diveCenters);
     UddfSightingSpecies.resolve(dives, species);
 
@@ -762,6 +863,7 @@ class UddfFullImportService {
       tags: tags,
       customDiveTypes: customDiveTypes,
       customSiteTypes: customSiteTypes,
+      siteTypeDiveTypes: siteTypeDiveTypes,
       customDiveRoles: customDiveRoles,
       diveComputers: diveComputers,
       equipmentSets: equipmentSets,
@@ -1136,7 +1238,11 @@ class UddfFullImportService {
     for (final trip in undatedTrips) {
       final uddfId = trip['uddfId'] as String?;
       final range = uddfId == null ? null : ranges[uddfId];
-      final nameDate = trip['_nameDate'] as DateTime?;
+      // A trip exported with no dates takes only its dives' days, since
+      // dives win; with none it stays undated (issue #5287).
+      final nameDate = trip[tripDatesNotSetKey] == true
+          ? null
+          : trip['_nameDate'] as DateTime?;
       final start = range?.earliest ?? nameDate;
       final end = range?.latest ?? nameDate;
       // Trip dates are calendar days in the diver's own frame, while dive
@@ -1268,7 +1374,9 @@ class UddfFullImportService {
     Map<String, GasMix> gasMixes,
     Map<String, Map<String, int>> decoModels,
     Map<String, Map<String, String>> diveComputers,
-  ) {
+    UddfDiveBases diveBases, {
+    required double cnsPercentPerUnit,
+  }) {
     // Standard UDDF dive fields first, then the Submersion extensions.
     final diveData = _parseUddfDive(
       diveElement,
@@ -1277,6 +1385,8 @@ class UddfFullImportService {
       gasMixes,
       decoModels,
       diveComputers,
+      diveBases,
+      cnsPercentPerUnit: cnsPercentPerUnit,
     );
     UddfImportParsers.dropInventedSubmersionProfile(diveElement, diveData);
 
@@ -1380,8 +1490,11 @@ class UddfFullImportService {
         beforeElement,
         'entrytime',
       );
+      // The wall clock flagged UTC, as <datetime> reads: read as an instant,
+      // a time with no zone came back local and an offset moved it, so the
+      // entry stood hours off the start (issue #5702).
       if (entryTime != null) {
-        diveData['entryTime'] = DateTime.tryParse(entryTime);
+        diveData['entryTime'] = UddfImportParsers.parseDiveDateTime(entryTime);
       }
 
       // Parse altitude for altitude diving
@@ -1531,6 +1644,17 @@ class UddfFullImportService {
         );
       }
 
+      final exposureProtection = UddfImportParsers.getElementText(
+        afterElement,
+        'exposureprotection',
+      );
+      if (exposureProtection != null) {
+        diveData['exposureProtection'] = UddfImportParsers.parseEnumValue(
+          exposureProtection,
+          enums.ExposureProtection.values,
+        );
+      }
+
       final swellHeight = UddfImportParsers.getElementText(
         afterElement,
         'swellheight',
@@ -1591,6 +1715,7 @@ class UddfFullImportService {
           sighting['speciesRef'] = sightingElement.getAttribute('speciesref');
           // An exact count, a Submersion abundance, or neither (Seen).
           sighting.addAll(UddfSightingAmount.parse(sightingElement));
+          sighting.addAll(UddfSightingTime.parse(sightingElement));
           sighting['notes'] =
               UddfImportParsers.getElementText(sightingElement, 'notes') ?? '';
           sightingsList.add(sighting);
@@ -1704,6 +1829,13 @@ class UddfFullImportService {
       if (gasSwitchesEdited?.toLowerCase() == 'true') {
         diveData['gasSwitchesEdited'] = true;
       }
+      final handSetFields = UddfImportParsers.getElementText(
+        afterElement,
+        'handsetfields',
+      );
+      if (handSetFields != null && handSetFields.isNotEmpty) {
+        diveData['handSetFields'] = handSetFields;
+      }
       final mediaTimeOffset = int.tryParse(
         UddfImportParsers.getElementText(afterElement, 'mediatimeoffset') ?? '',
       );
@@ -1711,6 +1843,12 @@ class UddfFullImportService {
       if (mediaTimeOffset != null &&
           DiveMediaClock.isValidOffset(mediaTimeOffset)) {
         diveData['mediaTimeOffsetSeconds'] = mediaTimeOffset;
+      }
+      // The cylinders the diver removed (issue #5520), resolved against the
+      // restored sources by the importer.
+      final removedCylinders = UddfRemovedCylinders.read(afterElement);
+      if (removedCylinders != null) {
+        diveData['removedCylinders'] = removedCylinders;
       }
 
       // Parse additional weights (app-specific, beyond single weight)
@@ -1737,6 +1875,10 @@ class UddfFullImportService {
               UddfImportParsers.getElementText(weightElement, 'notes') ?? '';
           weight['label'] =
               UddfImportParsers.getElementText(weightElement, 'label') ?? '';
+          weight['side'] = UddfImportParsers.getElementText(
+            weightElement,
+            'side',
+          );
           weightsList.add(weight);
         }
         if (weightsList.isNotEmpty) {
@@ -1797,6 +1939,15 @@ class UddfFullImportService {
             eventElement,
             'tankref',
           );
+          // Which <source> recorded the computer that logged it, resolved
+          // once the source rows are restored, as for a gas switch.
+          final computer = UddfImportParsers.getElementText(
+            eventElement,
+            'computer',
+          );
+          if (computer != null) {
+            event['computerOrdinal'] = int.tryParse(computer);
+          }
           eventsList.add(event);
         }
         if (eventsList.isNotEmpty) {
@@ -2015,6 +2166,7 @@ class UddfFullImportService {
     Map<String, Map<String, dynamic>> buddies,
     Map<String, Map<String, int>> decoModels,
     Map<String, Map<String, String>> diveComputers,
+    UddfDiveBases diveBases,
   ) {
     var sawDanglingRef = false;
     for (final linkElement in links) {
@@ -2056,6 +2208,11 @@ class UddfFullImportService {
           if (computer['manufacturer']?.isNotEmpty == true) {
             diveData['diveComputerManufacturer'] = computer['manufacturer'];
           }
+        }
+        // A dive base the file declares is the dive's center (#6149), and
+        // not a lost site.
+        else if (diveBases.declares(ref)) {
+          if (diveBases.hasCenter(ref)) diveData['diveCenterRef'] ??= ref;
         } else if (!_isNonSiteRef(ref)) {
           sawDanglingRef = true;
         }
@@ -2070,6 +2227,11 @@ class UddfFullImportService {
     }
   }
 
+  /// Reads one `<dive>`'s standard UDDF fields.
+  ///
+  /// [cnsPercentPerUnit] is the file's waypoint `<cns>` unit, from
+  /// [uddfCnsPercentPerUnit]; [uddfCnsPercent] turns each reading into
+  /// percent with it.
   Map<String, dynamic> _parseUddfDive(
     XmlElement diveElement,
     Map<String, Map<String, dynamic>> sites,
@@ -2077,7 +2239,9 @@ class UddfFullImportService {
     Map<String, GasMix> gasMixes,
     Map<String, Map<String, int>> decoModels,
     Map<String, Map<String, String>> diveComputers,
-  ) {
+    UddfDiveBases diveBases, {
+    required double cnsPercentPerUnit,
+  }) {
     final diveData = <String, dynamic>{};
     final buddyNames = <String>[];
 
@@ -2120,6 +2284,10 @@ class UddfFullImportService {
           }
         }
       }
+
+      // Wind, cloud, rain, conditions, humidity and description (#5578,
+      // #5680).
+      diveData.addAll(UddfDiveWeather.read(beforeElement));
 
       // Check for atmospheric/surface pressure (standard UDDF uses 'atmosphericpressure', Shearwater uses 'surfacepressure')
       var atmPressureText = UddfImportParsers.getElementText(
@@ -2211,6 +2379,7 @@ class UddfFullImportService {
         buddies,
         decoModels,
         diveComputers,
+        diveBases,
       );
 
       // Also check equipmentused for dive computer links (Shearwater style)
@@ -2246,6 +2415,7 @@ class UddfFullImportService {
         buddies,
         decoModels,
         diveComputers,
+        diveBases,
       );
     }
 
@@ -2306,7 +2476,7 @@ class UddfFullImportService {
     }
 
     // Parse tank data
-    final tanks = <Map<String, dynamic>>[];
+    final tankEntries = <UddfTankEntry>[];
     for (final tankDataElement in diveElement.findElements('tankdata')) {
       final tankInfo = <String, dynamic>{};
 
@@ -2438,6 +2608,26 @@ class UddfFullImportService {
         tankInfo['transmitterSerial'] = transmitterSerial;
       }
 
+      // The computer's index of this cylinder (app-specific, written by our
+      // own export), so a re-parse of the restored dive pairs it as the
+      // original was paired. -1 is a row that takes no computer cylinder.
+      final sourceTankIndex = int.tryParse(
+        UddfImportParsers.getElementText(tankDataElement, 'sourcetankindex') ??
+            '',
+      );
+      if (sourceTankIndex != null && sourceTankIndex >= -1) {
+        tankInfo['sourceTankIndex'] = sourceTankIndex;
+      }
+
+      // The values the diver set by hand (app-specific, issue #5057)
+      final handSetFields = UddfImportParsers.getElementText(
+        tankDataElement,
+        'handsetfields',
+      );
+      if (handSetFields != null && handSetFields.isNotEmpty) {
+        tankInfo['handSetFields'] = handSetFields;
+      }
+
       // Validate tank data before adding
       final startPressure = (tankInfo['startPressure'] as num?)?.toDouble();
       final endPressure = (tankInfo['endPressure'] as num?)?.toDouble();
@@ -2448,7 +2638,7 @@ class UddfFullImportService {
       final hasValidPressure =
           startPressure != null &&
           endPressure != null &&
-          startPressure > 10 && // Minimum reasonable start pressure (10 bar)
+          startPressure > kUddfMinTankPressureBar &&
           startPressure >= endPressure; // Start should be >= end
 
       // Only add tank if it has meaningful and valid data:
@@ -2470,13 +2660,32 @@ class UddfFullImportService {
           !hasUddfId &&
           startPressure != null &&
           endPressure != null &&
-          startPressure <= 10 &&
-          endPressure <= 10;
+          startPressure <= kUddfMinTankPressureBar &&
+          endPressure <= kUddfMinTankPressureBar;
 
-      if (hasMeaningfulData && !hasBadPressureData) {
-        tanks.add(tankInfo);
-      }
+      tankEntries.add((
+        tank: tankInfo,
+        usable: hasMeaningfulData && !hasBadPressureData,
+      ));
     }
+
+    // The slot refs the samples carry (Shearwater Cloud's T1 to T4), each
+    // with its first plausible reading: a placeholder whose transmitter
+    // reported is a cylinder after all (issue #6188), and every ref is tied
+    // to its cylinder by pressure below (issue #5500).
+    final samplesElement = diveElement.findElements('samples').firstOrNull;
+    final tankIds = {for (final e in tankEntries) e.tank['uddfTankId']};
+    final waypointElements =
+        samplesElement?.findElements('waypoint') ?? const <XmlElement>[];
+    final firstReadingByRef = uddfFirstPlausibleReadings(
+      waypointElements,
+      skip: tankIds.contains,
+    );
+    final tanks = uddfReportingTanks(
+      tankEntries,
+      firstReadingByRef: firstReadingByRef,
+      waypoints: waypointElements,
+    );
 
     // If no tanks with meaningful data found, create a default tank from first gas mix
     if (tanks.isEmpty) {
@@ -2510,7 +2719,6 @@ class UddfFullImportService {
     }
 
     // Parse samples (dive profile)
-    final samplesElement = diveElement.findElements('samples').firstOrNull;
     if (samplesElement != null) {
       final profile = <Map<String, dynamic>>[];
       // Gas switches emitted from waypoint-level <switchmix ref="..."/>.
@@ -2545,6 +2753,10 @@ class UddfFullImportService {
       final ignoreStartMarker =
           submersionStartMarker &&
           UddfImportParsers.documentDeclaresTanks(diveElement);
+
+      // Every slot ref is tied by pressure before any falls back to order: a
+      // transmitter's first sample can be its "no reading" value (#5500).
+      refRouter.routeAll(firstReadingByRef);
 
       for (final (index, waypoint)
           in samplesElement.findElements('waypoint').indexed) {
@@ -2684,12 +2896,13 @@ class UddfFullImportService {
         }
 
         final cnsText = UddfImportParsers.getElementText(waypoint, 'cns');
-        if (cnsText != null) {
-          final cns = double.tryParse(cnsText);
-          if (cns != null) {
-            point['cns'] = cns;
-            lastWaypointCns = cns;
-          }
+        final cnsReading = cnsText == null
+            ? null
+            : parseUddfCnsReading(cnsText);
+        if (cnsReading != null) {
+          final cns = uddfCnsPercent(cnsReading, cnsPercentPerUnit);
+          point['cns'] = cns;
+          lastWaypointCns = cns;
         }
 
         final otuText = UddfImportParsers.getElementText(waypoint, 'otu');
@@ -2833,10 +3046,10 @@ class UddfFullImportService {
         }
       }
 
-      // Interpolate sparse temperature data (common in Subsurface exports)
-      // Some dive software only records temperature at certain intervals or at dive start
+      // Waypoints carry a temperature only when it changed, so each reading
+      // holds until the next one (issue #5585).
       if (profile.isNotEmpty) {
-        _interpolateProfileTemperatures(profile);
+        _holdProfileTemperatures(profile);
       }
 
       if (profile.isNotEmpty) {
@@ -3083,75 +3296,29 @@ class UddfFullImportService {
     return diveData;
   }
 
-  /// Interpolates sparse temperature data across profile points.
+  /// Fills the profile points that carry no temperature.
   ///
-  /// Some dive software (e.g., Subsurface) only records temperature at the start
-  /// of the dive or at sparse intervals. This method fills in missing temperature
-  /// values by interpolating between known readings, or forward-filling if there's
-  /// only one reading.
+  /// Dive computers delta-encode temperature: a waypoint has a reading only
+  /// when it changed, and the value holds until the next one (the Subsurface
+  /// UDDF export keeps that shape). So each point takes the last reading
+  /// before it, as the Subsurface XML import does (issue #3055). Interpolating
+  /// instead turned "36 C for ten minutes, then 35 C" into a ten-minute ramp
+  /// (issue #5585). The points before the first reading take that reading.
   ///
   /// This is done in-place on the profile list.
-  void _interpolateProfileTemperatures(List<Map<String, dynamic>> profile) {
-    // Find all points with temperature data
-    final tempPoints = <int, double>{};
-    for (var i = 0; i < profile.length; i++) {
-      final temp = profile[i]['temperature'] as double?;
+  void _holdProfileTemperatures(List<Map<String, dynamic>> profile) {
+    final firstReading = profile
+        .map((point) => point['temperature'] as double?)
+        .firstWhere((temp) => temp != null, orElse: () => null);
+    if (firstReading == null) return;
+
+    var held = firstReading;
+    for (final point in profile) {
+      final temp = point['temperature'] as double?;
       if (temp != null) {
-        tempPoints[i] = temp;
-      }
-    }
-
-    // No temperature data at all - nothing to do
-    if (tempPoints.isEmpty) return;
-
-    // Only one temperature point - forward-fill to all points
-    if (tempPoints.length == 1) {
-      final singleTemp = tempPoints.values.first;
-      for (var i = 0; i < profile.length; i++) {
-        profile[i]['temperature'] = singleTemp;
-      }
-      return;
-    }
-
-    // Multiple temperature points - interpolate between them
-    final sortedIndices = tempPoints.keys.toList()..sort();
-
-    for (var i = 0; i < profile.length; i++) {
-      if (tempPoints.containsKey(i)) continue; // Already has temperature
-
-      // Find surrounding temperature points
-      int? beforeIdx;
-      int? afterIdx;
-
-      for (final idx in sortedIndices) {
-        if (idx < i) {
-          beforeIdx = idx;
-        } else if (idx > i) {
-          afterIdx = idx;
-          break;
-        }
-      }
-
-      if (beforeIdx != null && afterIdx != null) {
-        // Interpolate between two known points
-        final beforeTemp = tempPoints[beforeIdx]!;
-        final afterTemp = tempPoints[afterIdx]!;
-        final beforeTimestamp = profile[beforeIdx]['timestamp'] as int;
-        final afterTimestamp = profile[afterIdx]['timestamp'] as int;
-        final currentTimestamp = profile[i]['timestamp'] as int;
-
-        // Linear interpolation based on timestamp
-        final ratio =
-            (currentTimestamp - beforeTimestamp) /
-            (afterTimestamp - beforeTimestamp);
-        final interpolatedTemp = beforeTemp + (afterTemp - beforeTemp) * ratio;
-        profile[i]['temperature'] = interpolatedTemp;
-      } else if (beforeIdx != null) {
-        // After last known temp - forward-fill
-        profile[i]['temperature'] = tempPoints[beforeIdx]!;
-      } else if (afterIdx != null) {
-        // Before first known temp - backward-fill
-        profile[i]['temperature'] = tempPoints[afterIdx]!;
+        held = temp;
+      } else {
+        point['temperature'] = held;
       }
     }
   }
@@ -3180,6 +3347,8 @@ class UddfFullImportService {
     'compass': (label: 'Compass', type: enums.EquipmentType.compass),
     'knife': (label: 'Knife', type: enums.EquipmentType.knife),
     'tankrelatedequipment': (label: 'Tank', type: enums.EquipmentType.tank),
+    // A cylinder the diver owns, as DiveMate lists them (#5438).
+    'tank': (label: 'Tank', type: enums.EquipmentType.tank),
   };
 
   /// Scans the standard UDDF location (`<diver><owner><equipment>`) for
@@ -3303,9 +3472,25 @@ class UddfFullImportService {
       if (price != null) {
         item['purchasePrice'] = double.tryParse(price);
       }
-      final currency = UddfImportParsers.getElementText(purchase, 'currency');
+      // UDDF names it on the price itself; some programs write an element.
+      final onPrice = purchase
+          .findElements('price')
+          .firstOrNull
+          ?.getAttribute('currency')
+          ?.trim();
+      final currency = onPrice != null && onPrice.isNotEmpty
+          ? onPrice
+          : UddfImportParsers.getElementText(purchase, 'currency');
       if (currency != null && currency.isNotEmpty) {
         item['purchaseCurrency'] = currency;
+      }
+      // Equipment has no shop column; the importer files the seller under
+      // the `retailer` attribute, as the Diving Log mapper does.
+      final shop = UddfImportParsers.getElementText(purchase, 'shop');
+      if (shop != null && shop.isNotEmpty) {
+        item['attributes'] = [
+          {'key': EquipmentAttrKeys.retailer, 'valueText': shop},
+        ];
       }
     } else {
       final purchaseDateText = UddfImportParsers.getElementText(

@@ -5,11 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
-import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
@@ -92,19 +95,26 @@ void main() {
   CnsOtuSnapshot snapshotOf({
     required DateTime lastDiveEnd,
     required O2Exposure? exposure,
-    double dailyOtu = 0.0,
-    double weeklyOtu = 0.0,
+    OtuRun? otuRun,
+    DateTime? otuRunLastDay,
     DateTime? computedAt,
     List<TissueCompartment>? endOfDiveCompartments,
-  }) => CnsOtuSnapshot(
-    lastDiveId: 'dive-1',
-    lastDiveEnd: lastDiveEnd,
-    exposure: exposure,
-    dailyOtu: dailyOtu,
-    weeklyOtu: weeklyOtu,
-    computedAt: computedAt ?? NoFlyService.wallClockNowUtc(),
-    endOfDiveCompartments: endOfDiveCompartments,
-  );
+    EsotStatus? esot,
+  }) {
+    final now = NoFlyService.wallClockNowUtc();
+    return CnsOtuSnapshot(
+      esot: esot,
+      lastDiveId: 'dive-1',
+      lastDiveEnd: lastDiveEnd,
+      exposure: exposure,
+      otuRun: otuRun,
+      // Today unless given: the run is current.
+      otuRunLastDay:
+          otuRunLastDay ?? DateTime.utc(now.year, now.month, now.day),
+      computedAt: computedAt ?? now,
+      endOfDiveCompartments: endOfDiveCompartments,
+    );
+  }
 
   testWidgets('shows no active load without a snapshot', (tester) async {
     await pumpCard(tester, null);
@@ -120,7 +130,6 @@ void main() {
       snapshotOf(
         lastDiveEnd: lastDiveEnd,
         exposure: const O2Exposure(cnsEnd: 40.0),
-        weeklyOtu: 0.0,
       ),
     );
     expect(find.text('No active load'), findsOneWidget);
@@ -133,7 +142,7 @@ void main() {
       snapshotOf(
         lastDiveEnd: lastDiveEnd,
         exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
-        weeklyOtu: 50.0,
+        otuRun: const OtuRun.singleDay(50.0),
       ),
     );
 
@@ -163,7 +172,6 @@ void main() {
         snapshotOf(
           lastDiveEnd: lastDiveEnd,
           exposure: const O2Exposure(cnsStart: 10.0, cnsEnd: 50.0),
-          weeklyOtu: 0.0,
         ),
       );
 
@@ -172,50 +180,63 @@ void main() {
   );
 
   testWidgets(
-    'daily OTU resets to 0 once "now" is a later calendar day than the '
-    'totals, instead of showing yesterday\'s near-limit total',
+    'drops the OTU bar once a whole day without a dive has passed since the '
+    'run\'s last diving day',
     (tester) async {
       final now = NoFlyService.wallClockNowUtc();
-      // Yesterday: guaranteed a different calendar day from "now"
-      // regardless of the time this test happens to run.
-      final yesterday = DateTime.utc(
-        now.year,
-        now.month,
-        now.day,
-      ).subtract(const Duration(hours: 1));
+      final twoDaysAgo = DateTime.utc(now.year, now.month, now.day - 2);
       await pumpCard(
         tester,
         snapshotOf(
-          lastDiveEnd: fromWallClockUtc(yesterday).toUtc(),
-          exposure: const O2Exposure(otuStart: 230.0, otu: 20.0),
-          dailyOtu: 250.0,
-          // weeklyOtu alone keeps the card in its active state so the daily
-          // row is actually rendered to check.
-          weeklyOtu: 250.0,
-          computedAt: yesterday,
+          // A recent CNS keeps the card up, so the OTU part renders to check.
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
+          otuRun: const OtuRun(otu: 250.0, days: 2, dayOtu: 125.0),
+          otuRunLastDay: twoDaysAgo,
         ),
       );
 
-      expect(find.textContaining('0 / 300 OTU (0%)'), findsOneWidget);
-      expect(find.textContaining('250 / 300 OTU'), findsNothing);
+      expect(find.text('Last Dive'), findsOneWidget);
+      expect(find.textContaining('Days in a row'), findsNothing);
+      expect(find.textContaining('250 /'), findsNothing);
     },
   );
 
-  testWidgets('the daily row shows today\'s total from the snapshot', (
-    tester,
-  ) async {
+  testWidgets('the day and the run from the snapshot (#5215)', (tester) async {
     await pumpCard(
       tester,
       snapshotOf(
         lastDiveEnd: endedAgo(const Duration(minutes: 30)),
-        // The dive's own-day total (otuStart + otu) is not today's.
+        // The dive's own-day total (otuStart + otu) is not the run's.
         exposure: const O2Exposure(otuStart: 200.0, otu: 20.0),
-        dailyOtu: 45.0,
-        weeklyOtu: 220.0,
+        otuRun: const OtuRun(otu: 930.0, days: 3, dayOtu: 310.0),
       ),
     );
 
-    expect(find.textContaining('45 / 300 OTU (15%)'), findsOneWidget);
+    expect(find.text('Days in a row: 3'), findsOneWidget);
+    expect(find.textContaining('930 / 1860 OTU (50%)'), findsOneWidget);
+    expect(find.textContaining('310 / 850 OTU (36%)'), findsOneWidget);
+    expect(find.text('Weekly'), findsNothing);
+  });
+
+  testWidgets('a run read the day after it was computed goes on into today '
+      'with nothing dived yet', (tester) async {
+    final now = NoFlyService.wallClockNowUtc();
+    final yesterday = DateTime.utc(now.year, now.month, now.day - 1);
+    await pumpCard(
+      tester,
+      snapshotOf(
+        lastDiveEnd: endedAgo(const Duration(hours: 1)),
+        exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
+        otuRun: const OtuRun(otu: 930.0, days: 3, dayOtu: 310.0),
+        otuRunLastDay: yesterday,
+        computedAt: yesterday.add(const Duration(hours: 22)),
+      ),
+    );
+
+    expect(find.text('Days in a row: 4'), findsOneWidget);
+    expect(find.textContaining('930 / 2100 OTU (44%)'), findsOneWidget);
+    expect(find.textContaining('0 / 850 OTU (0%)'), findsOneWidget);
   });
 
   testWidgets('a multi-day gap reads in days and hours', (tester) async {
@@ -224,7 +245,7 @@ void main() {
       snapshotOf(
         lastDiveEnd: endedAgo(const Duration(days: 3, hours: 4, minutes: 30)),
         exposure: const O2Exposure(otu: 20.0),
-        weeklyOtu: 200.0,
+        otuRun: const OtuRun(otu: 200.0, days: 2, dayOtu: 100.0),
       ),
     );
 
@@ -280,7 +301,7 @@ void main() {
         snapshotOf(
           lastDiveEnd: endedAgo(const Duration(days: 2)),
           exposure: const O2Exposure(cnsUnknownDiveAge: Duration(hours: 1)),
-          weeklyOtu: 120,
+          otuRun: const OtuRun(otu: 120, days: 2, dayOtu: 60),
         ),
       );
 
@@ -290,21 +311,21 @@ void main() {
   });
 
   group('last dive without a profile', () {
-    testWidgets('warns and shows the known OTU totals', (tester) async {
+    testWidgets('warns and shows the known OTU of the run', (tester) async {
       await pumpCard(
         tester,
         snapshotOf(
           lastDiveEnd: endedAgo(const Duration(hours: 2)),
           exposure: null,
-          dailyOtu: 30.0,
-          weeklyOtu: 120.0,
+          otuRun: const OtuRun(otu: 150.0, days: 2, dayOtu: 75.0),
         ),
       );
 
       expect(find.text('Last dive has no profile'), findsOneWidget);
       expect(find.text('No active load'), findsNothing);
-      expect(find.textContaining('30 / 300 OTU'), findsOneWidget);
-      expect(find.textContaining('120 / 850 OTU'), findsOneWidget);
+      expect(find.text('Days in a row: 2'), findsOneWidget);
+      expect(find.textContaining('150 / 1400 OTU'), findsOneWidget);
+      expect(find.textContaining('75 / 850 OTU'), findsOneWidget);
       // CNS is unknown, so no CNS reading is offered at all.
       expect(find.text('CNS Oxygen Clock'), findsNothing);
       expect(find.text('#42'), findsOneWidget);
@@ -312,25 +333,26 @@ void main() {
       expect(find.text('Tissue loading not available'), findsNothing);
     });
 
-    testWidgets('warns even with zero known totals', (tester) async {
+    testWidgets('warns even with no known OTU', (tester) async {
       await pumpCard(
         tester,
         snapshotOf(
-          lastDiveEnd: endedAgo(const Duration(days: 6)),
+          lastDiveEnd: endedAgo(const Duration(hours: 2)),
           exposure: null,
+          otuRun: const OtuRun.singleDay(0),
         ),
       );
 
       expect(find.text('Last dive has no profile'), findsOneWidget);
     });
 
-    testWidgets('reads as clear once the dive is out of the weekly window', (
+    testWidgets('reads as clear once the run it ended has lapsed', (
       tester,
     ) async {
       await pumpCard(
         tester,
         snapshotOf(
-          lastDiveEnd: endedAgo(const Duration(days: 7, minutes: 1)),
+          lastDiveEnd: endedAgo(const Duration(days: 2, minutes: 1)),
           exposure: null,
         ),
       );
@@ -340,18 +362,17 @@ void main() {
     });
   });
 
-  testWidgets('a weekly OTU carryover alone counts as an active load', (
-    tester,
-  ) async {
-    // The last dive itself added no CNS/OTU, but a 7-day rolling total from
-    // earlier dives is still above the daily/weekly limits worth tracking.
+  testWidgets('OTU carried over from earlier days of the run alone counts '
+      'as an active load', (tester) async {
+    // The last dive itself added no CNS/OTU, but the earlier days of the run
+    // did.
     final lastDiveEnd = endedAgo(const Duration(hours: 10));
     await pumpCard(
       tester,
       snapshotOf(
         lastDiveEnd: lastDiveEnd,
         exposure: const O2Exposure(cnsEnd: 0.0, otu: 0.0),
-        weeklyOtu: 200.0,
+        otuRun: const OtuRun(otu: 200.0, days: 2, dayOtu: 100.0),
       ),
     );
 
@@ -368,7 +389,7 @@ void main() {
         snapshotOf(
           lastDiveEnd: endedAgo(const Duration(minutes: 30)),
           exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
-          weeklyOtu: 50.0,
+          otuRun: const OtuRun.singleDay(50.0),
           endOfDiveCompartments: loadedCompartments(),
         ),
       );
@@ -389,7 +410,6 @@ void main() {
           snapshotOf(
             lastDiveEnd: lastDiveEnd,
             exposure: const O2Exposure(cnsEnd: 40.0),
-            weeklyOtu: 0.0,
             endOfDiveCompartments: loadedCompartments(),
           ),
         );
@@ -409,7 +429,7 @@ void main() {
           snapshotOf(
             lastDiveEnd: lastDiveEnd,
             exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
-            weeklyOtu: 50.0,
+            otuRun: const OtuRun.singleDay(50.0),
           ),
         );
 
@@ -426,10 +446,10 @@ void main() {
           tester,
           snapshotOf(
             // Four days: every compartment is at surface equilibrium, while
-            // weeklyOtu keeps the CNS/OTU part in its active state.
+            // a current run keeps the CNS/OTU part in its active state.
             lastDiveEnd: endedAgo(const Duration(days: 4)),
             exposure: const O2Exposure(),
-            weeklyOtu: 50.0,
+            otuRun: const OtuRun.singleDay(50.0),
             endOfDiveCompartments: loadedCompartments(),
           ),
         );
@@ -506,7 +526,7 @@ void main() {
           snapshotOf(
             lastDiveEnd: endedAgo(const Duration(minutes: 30)),
             exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
-            weeklyOtu: 50.0,
+            otuRun: const OtuRun.singleDay(50.0),
             endOfDiveCompartments: const [],
           ),
         );
@@ -523,13 +543,106 @@ void main() {
         snapshotOf(
           lastDiveEnd: endedAgo(const Duration(minutes: 30)),
           exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
-          weeklyOtu: 50.0,
+          otuRun: const OtuRun.singleDay(50.0),
           endOfDiveCompartments: loadedCompartments(),
         ),
       );
 
       expect(find.text('Tissue Loading'), findsOneWidget);
       expect(find.text('No residual tissue load'), findsNothing);
+    });
+  });
+
+  group('ESOT (#5254)', () {
+    EsotStatus esotOf(double dose) {
+      final today = NoFlyService.wallClockNowUtc();
+      return EsotStatus(
+        esot: dose,
+        start: EsotDose.zero,
+        end: EsotDose(dose: dose, exposureHours: 1),
+        run: EsotRun(
+          countedDays: [DateTime.utc(today.year, today.month, today.day)],
+          highestDose: dose,
+        ),
+      );
+    }
+
+    testWidgets('shows the dose now and the run under the OTU rows', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
+          otuRun: const OtuRun.singleDay(50.0),
+          esot: esotOf(200),
+        ),
+      );
+
+      expect(find.text('Equivalent Surface Oxygen Time'), findsOneWidget);
+      expect(find.text('Since 12 h rest'), findsOneWidget);
+      expect(find.text('Diving days: 1 of 7'), findsOneWidget);
+      // A live readout, not a dive: no "This Dive" ESOT row.
+      expect(find.text('200 ESOT'), findsNothing);
+    });
+
+    testWidgets('a run that still binds is an active load', (tester) async {
+      // Five days at 480 ended two days ago: the dose has long cleared and
+      // OTU's run is over, but a dive today would be day 6 of a 5-day run.
+      final today = NoFlyService.wallClockNowUtc();
+      final lastDay = DateTime.utc(today.year, today.month, today.day - 1);
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(hours: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0),
+          esot: EsotStatus(
+            esot: 200,
+            start: EsotDose.zero,
+            end: const EsotDose(dose: 480, exposureHours: 10),
+            run: EsotRun(
+              countedDays: [
+                for (var d = 4; d >= 0; d--)
+                  DateTime.utc(lastDay.year, lastDay.month, lastDay.day - d),
+              ],
+              highestDose: 480,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('No active load'), findsNothing);
+      expect(find.text('Diving days: 5 of 5'), findsOneWidget);
+    });
+
+    testWidgets('omits the section when the status is unknown', (tester) async {
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
+          otuRun: const OtuRun.singleDay(50.0),
+        ),
+      );
+
+      expect(find.text('Equivalent Surface Oxygen Time'), findsNothing);
+    });
+
+    testWidgets('shows it beside OTU when the last dive has no profile', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: null,
+          otuRun: const OtuRun.singleDay(50.0),
+          esot: esotOf(150),
+        ),
+      );
+
+      expect(find.text('Equivalent Surface Oxygen Time'), findsOneWidget);
     });
   });
 }

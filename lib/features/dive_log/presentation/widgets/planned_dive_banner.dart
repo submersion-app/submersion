@@ -30,7 +30,9 @@ class PlannedDiveBanner extends ConsumerWidget {
     final planId = ref.watch(planForLoggedDiveProvider(diveId)).value;
     return Card(
       color: scheme.tertiaryContainer,
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      // No margin of its own: the page places it, with its own side
+      // padding and the card gap (issue #5539).
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
         // The actions sit under the text: beside it, two of them leave the

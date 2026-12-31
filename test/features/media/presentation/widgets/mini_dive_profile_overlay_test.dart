@@ -123,4 +123,69 @@ void main() {
     expect(bar.spots.length, profile.length);
     expect(bar.spots.first.x, 600);
   });
+
+  group('PositionedMiniProfileOverlay over a video (issue #5143)', () {
+    final profile = [
+      for (var i = 0; i <= 20; i++)
+        DiveProfilePoint(timestamp: i * 10, depth: i * 1.0),
+    ];
+
+    MiniDiveProfileOverlay chart(WidgetTester tester) => tester
+        .widget<MiniDiveProfileOverlay>(find.byType(MiniDiveProfileOverlay));
+
+    testWidgets('the marker follows playback, depth and all', (tester) async {
+      final playback = ValueNotifier(0);
+      addTearDown(playback.dispose);
+      var position = Duration.zero;
+      await tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 400,
+            height: 300,
+            child: Stack(
+              children: [
+                PositionedMiniProfileOverlay(
+                  profile: profile,
+                  photoElapsedSeconds: 40,
+                  photoDepthMeters: 4,
+                  settings: settings,
+                  playback: playback,
+                  positionGetter: () => position,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(chart(tester).photoElapsedSeconds, 40);
+      position = const Duration(seconds: 30);
+      playback.value++;
+      await tester.pump();
+      expect(chart(tester).photoElapsedSeconds, 70);
+      expect(chart(tester).photoDepthMeters, closeTo(7, 1e-9));
+    });
+
+    testWidgets('a photo keeps its own moment', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 400,
+            height: 300,
+            child: Stack(
+              children: [
+                PositionedMiniProfileOverlay(
+                  profile: profile,
+                  photoElapsedSeconds: 40,
+                  photoDepthMeters: 4,
+                  settings: settings,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(chart(tester).photoElapsedSeconds, 40);
+      expect(chart(tester).photoDepthMeters, 4);
+    });
+  });
 }

@@ -43,6 +43,7 @@ class SectionTabsHost<T extends SectionTab> extends StatefulWidget {
     required this.labels,
     required this.toggleKey,
     required this.bodyBuilder,
+    this.appBarTrailingWidth,
   });
 
   /// Every tab, in on-screen order: the enum's `values`.
@@ -58,6 +59,12 @@ class SectionTabsHost<T extends SectionTab> extends StatefulWidget {
   final Key toggleKey;
 
   final SectionTabBodyBuilder<T> bodyBuilder;
+
+  /// The most room any of [tabs] needs beside the switch for a one-row phone
+  /// app bar at compact height, handed to every tab's header as
+  /// [SectionHeaderTitle.appBarTrailingWidth] so the tabs keep the same
+  /// number of header rows (#5947). Null lets each tab decide on its own.
+  final double Function(BuildContext context)? appBarTrailingWidth;
 
   @override
   State<SectionTabsHost<T>> createState() => _SectionTabsHostState<T>();
@@ -238,6 +245,7 @@ class _SectionTabsHostState<T extends SectionTab>
                   tab: tab,
                   labels: widget.labels,
                   toggleKey: widget.toggleKey,
+                  appBarTrailingWidth: widget.appBarTrailingWidth,
                 ),
                 Uri.splitQueryString(_queries[tab] ?? ''),
               ),

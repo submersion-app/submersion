@@ -34,7 +34,14 @@ class _FakeRouteRepository extends NavTrackRepository {
 /// A fixed preview, and a commit that "saves" as `new-route`.
 class _FakeImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -76,6 +83,7 @@ class _FakeImportService implements NavTrackImportService {
           duplicateOfRouteId: duplicateOfRouteId,
           duplicateIsSameRecording: duplicateOfRouteId != null,
           sourceRef: fileName ?? '',
+          sourceFile: bytes,
         );
 
   @override
@@ -151,10 +159,10 @@ Future<List<DiveRouteLinkDraft>> _openSheet(
   return changes;
 }
 
-void _mockPickedFile() {
+MockFilePickerPlatform _mockPickedFile() {
   final original = FilePickerPlatform.instance;
   addTearDown(() => FilePickerPlatform.instance = original);
-  FilePickerPlatform.instance = MockFilePickerPlatform()
+  final picker = MockFilePickerPlatform()
     ..pickFilesResult = [
       FakePlatformFile.contentUri(
         Uri.parse('content://picked/005.DAT.csv'),
@@ -162,6 +170,8 @@ void _mockPickedFile() {
         bytes: Uint8List.fromList([1]),
       ),
     ];
+  FilePickerPlatform.instance = picker;
+  return picker;
 }
 
 Future<void> _saveReviewPage(WidgetTester tester) async {
@@ -292,6 +302,26 @@ void main() {
     expect(
       find.byKey(const ValueKey('route-sheet-row-new-route')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('offers the console\'s own files as well as its CSV', (
+    tester,
+  ) async {
+    final picker = _mockPickedFile();
+    await _openSheet(
+      tester,
+      draft: DiveRouteLinkDraft.initial(const []),
+      repository: _FakeRouteRepository({}),
+      service: _FakeImportService(),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('route-sheet-import-button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      picker.lastPickAllowedExtensions,
+      containsAll(['csv', 'dat', 'zip']),
     );
   });
 

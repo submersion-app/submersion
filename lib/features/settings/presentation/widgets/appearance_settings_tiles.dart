@@ -6,6 +6,7 @@ import 'package:submersion/features/insights/presentation/formatters/trend_gap_l
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/features/maps/presentation/widgets/chart_overlay_switches.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_style_labels.dart';
 import 'package:submersion/features/settings/presentation/pages/language_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/features/settings/presentation/widgets/nav_customizat
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 // The tiles of Settings > Appearance, shared by the two surfaces that render
 // it: AppearancePage, pushed on a phone, and the inline Appearance pane of
@@ -95,7 +97,6 @@ class AppearanceGeneralTiles extends ConsumerWidget {
           locale: s.locale,
           mapStyle: s.mapStyle,
           trendGapThreshold: s.trendGapThreshold,
-          showCountryFlags: s.showCountryFlags,
         ),
       ),
     );
@@ -134,74 +135,69 @@ class AppearanceGeneralTiles extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: onLanguageTap,
         ),
-        ListTile(
-          leading: const FeatureAccentIcon(
-            Icons.map_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
-          ),
-          title: LabelWithControl(
-            label: Text(l10n.settings_appearance_mapStyle),
-            control: DropdownButton<MapStyle>(
-              value: settings.mapStyle,
-              underline: const SizedBox.shrink(),
-              onChanged: (style) {
-                if (style != null) {
-                  ref.read(settingsProvider.notifier).setMapStyle(style);
-                }
-              },
-              items: [
-                for (final style in MapStyle.values)
-                  DropdownMenuItem(
-                    value: style,
-                    child: Text(style.label(l10n)),
-                  ),
-              ],
+        ViewOnlyLock(
+          child: ListTile(
+            leading: const FeatureAccentIcon(
+              Icons.map_outlined,
+              featureId: 'settings-appearance',
+              surface: AccentSurface.list,
             ),
-          ),
-          subtitle: Text(settings.mapStyle.label(l10n)),
-        ),
-        ListTile(
-          key: const ValueKey('settings-trend-gaps'),
-          leading: const FeatureAccentIcon(
-            Icons.insights_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
-          ),
-          title: LabelWithControl(
-            label: Text(l10n.settings_appearance_trendGaps),
-            control: DropdownButton<TrendGapThreshold>(
-              value: settings.trendGapThreshold,
-              underline: const SizedBox.shrink(),
-              onChanged: (t) {
-                if (t != null) {
-                  ref.read(settingsProvider.notifier).setTrendGapThreshold(t);
-                }
-              },
-              items: [
-                for (final t in TrendGapThreshold.values)
-                  DropdownMenuItem(
-                    value: t,
-                    child: Text(trendGapThresholdLabel(t, l10n)),
-                  ),
-              ],
+            title: LabelWithControl(
+              label: Text(l10n.settings_appearance_mapStyle),
+              control: DropdownButton<MapStyle>(
+                value: settings.mapStyle,
+                underline: const SizedBox.shrink(),
+                onChanged: (style) {
+                  if (style != null) {
+                    ref.read(settingsProvider.notifier).setMapStyle(style);
+                  }
+                },
+                items: [
+                  for (final style in MapStyle.values)
+                    DropdownMenuItem(
+                      value: style,
+                      child: Text(style.label(l10n)),
+                    ),
+                ],
+              ),
             ),
+            subtitle: Text(settings.mapStyle.label(l10n)),
           ),
-          subtitle: Text(l10n.settings_appearance_trendGaps_subtitle),
         ),
-        // Covers sites, dives and trips at once (issue #4426), so it lives
-        // here rather than on one feature's appearance page.
-        SwitchListTile(
-          secondary: const FeatureAccentIcon(
-            Icons.flag_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
+        // The same switches as every map's layers menu, indented under Map
+        // Style: they belong to it (issue #5356).
+        const ViewOnlyLock(
+          child: ChartOverlaySwitches(indentUnderLeading: true),
+        ),
+        ViewOnlyLock(
+          child: ListTile(
+            key: const ValueKey('settings-trend-gaps'),
+            leading: const FeatureAccentIcon(
+              Icons.insights_outlined,
+              featureId: 'settings-appearance',
+              surface: AccentSurface.list,
+            ),
+            title: LabelWithControl(
+              label: Text(l10n.settings_appearance_trendGaps),
+              control: DropdownButton<TrendGapThreshold>(
+                value: settings.trendGapThreshold,
+                underline: const SizedBox.shrink(),
+                onChanged: (t) {
+                  if (t != null) {
+                    ref.read(settingsProvider.notifier).setTrendGapThreshold(t);
+                  }
+                },
+                items: [
+                  for (final t in TrendGapThreshold.values)
+                    DropdownMenuItem(
+                      value: t,
+                      child: Text(trendGapThresholdLabel(t, l10n)),
+                    ),
+                ],
+              ),
+            ),
+            subtitle: Text(l10n.settings_appearance_trendGaps_subtitle),
           ),
-          title: Text(l10n.settings_appearance_countryFlags_title),
-          subtitle: Text(l10n.settings_appearance_countryFlags_subtitle),
-          value: settings.showCountryFlags,
-          onChanged: (value) =>
-              ref.read(settingsProvider.notifier).setShowCountryFlags(value),
         ),
         const NavCustomizationTile(),
       ], separator),
@@ -233,40 +229,46 @@ class AppearanceAccentTiles extends ConsumerWidget {
 
     return Column(
       children: _separated([
-        SwitchListTile(
-          secondary: const FeatureAccentIcon(
-            Icons.format_paint_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
+        ViewOnlyLock(
+          child: SwitchListTile(
+            secondary: const FeatureAccentIcon(
+              Icons.format_paint_outlined,
+              featureId: 'settings-appearance',
+              surface: AccentSurface.list,
+            ),
+            title: Text(l10n.settings_appearance_accentNavIcons),
+            subtitle: Text(l10n.settings_appearance_accentNavIcons_subtitle),
+            value: settings.accentNavIcons,
+            onChanged: notifier.setAccentNavIcons,
           ),
-          title: Text(l10n.settings_appearance_accentNavIcons),
-          subtitle: Text(l10n.settings_appearance_accentNavIcons_subtitle),
-          value: settings.accentNavIcons,
-          onChanged: notifier.setAccentNavIcons,
         ),
-        SwitchListTile(
-          secondary: const FeatureAccentIcon(
-            Icons.title_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
+        ViewOnlyLock(
+          child: SwitchListTile(
+            secondary: const FeatureAccentIcon(
+              Icons.title_outlined,
+              featureId: 'settings-appearance',
+              surface: AccentSurface.list,
+            ),
+            title: Text(l10n.settings_appearance_accentSectionHeaders),
+            subtitle: Text(
+              l10n.settings_appearance_accentSectionHeaders_subtitle,
+            ),
+            value: settings.accentSectionHeaders,
+            onChanged: notifier.setAccentSectionHeaders,
           ),
-          title: Text(l10n.settings_appearance_accentSectionHeaders),
-          subtitle: Text(
-            l10n.settings_appearance_accentSectionHeaders_subtitle,
-          ),
-          value: settings.accentSectionHeaders,
-          onChanged: notifier.setAccentSectionHeaders,
         ),
-        SwitchListTile(
-          secondary: const FeatureAccentIcon(
-            Icons.list_alt_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
+        ViewOnlyLock(
+          child: SwitchListTile(
+            secondary: const FeatureAccentIcon(
+              Icons.list_alt_outlined,
+              featureId: 'settings-appearance',
+              surface: AccentSurface.list,
+            ),
+            title: Text(l10n.settings_appearance_accentListIcons),
+            subtitle: Text(l10n.settings_appearance_accentListIcons_subtitle),
+            value: settings.accentListIcons,
+            onChanged: notifier.setAccentListIcons,
           ),
-          title: Text(l10n.settings_appearance_accentListIcons),
-          subtitle: Text(l10n.settings_appearance_accentListIcons_subtitle),
-          value: settings.accentListIcons,
-          onChanged: notifier.setAccentListIcons,
         ),
       ], separator),
     );

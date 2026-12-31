@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/nav_order_editor.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Lets the diver arrange the navigation destinations for each surface.
 ///
@@ -23,12 +25,34 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
   /// the common case takes no taps, but either is reachable from either.
   NavOrderScope? _scope;
 
+  /// The surface picked for the diver until they choose one, and the system
+  /// bar placement it was picked under.
+  NavOrderScope? _defaultScope;
+  bool? _defaultScopeVertical;
+
+  /// Follows a fold or unfold, which moves the system bars, but keeps the
+  /// first pick across rotations and window resizes, so turning a phone
+  /// past the rail breakpoint does not switch the surface being edited.
+  NavOrderScope _deviceScope(BuildContext context) {
+    final vertical =
+        ref.watch(systemBarLayoutProvider).value?.isVertical ?? false;
+    if (_defaultScope == null || vertical != _defaultScopeVertical) {
+      _defaultScopeVertical = vertical;
+      _defaultScope =
+          ResponsiveBreakpoints.usesNavigationRail(
+            context,
+            systemVertical: vertical,
+          )
+          ? NavOrderScope.desktop
+          : NavOrderScope.phone;
+    }
+    return _defaultScope!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scope = _scope ??= ResponsiveBreakpoints.isDesktop(context)
-        ? NavOrderScope.desktop
-        : NavOrderScope.phone;
+    final scope = _scope ?? _deviceScope(context);
 
     // Each surface persists its own value (#3222): switching tabs switches
     // which provider and repository method the switch below reads/writes.
@@ -48,6 +72,7 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
         header: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const ViewOnlySettingsNote(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: SegmentedButton<NavOrderScope>(
@@ -78,42 +103,95 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
+            // Both surfaces stay on this device (#2947), which a diver with
+            // several devices otherwise reads as a sync bug (#4454).
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: _DeviceOnlyNote(
+                text: l10n.settings_navCustomization_deviceOnlyNote,
+              ),
+            ),
             const Divider(height: 1),
             alwaysHideLabelsAsync.when(
-              data: (alwaysHideLabels) => SwitchListTile(
-                key: const ValueKey('navAlwaysHideLabelsSwitch'),
-                title: Text(
-                  l10n.settings_navCustomization_alwaysHideLabels_title,
-                ),
-                subtitle: Text(
-                  scope == NavOrderScope.phone
-                      ? l10n.settings_navCustomization_alwaysHideLabels_subtitle
-                      : l10n.settings_navCustomization_alwaysHideLabels_subtitleDesktop,
-                ),
-                value: alwaysHideLabels,
-                onChanged: (value) async {
-                  try {
-                    final repo = ref.read(appSettingsRepositoryProvider);
-                    if (scope == NavOrderScope.phone) {
-                      await repo.setNavAlwaysHideLabelsPhone(value);
-                      ref.invalidate(navAlwaysHideLabelsPhoneProvider);
-                    } else {
-                      await repo.setNavAlwaysHideLabelsDesktop(value);
-                      ref.invalidate(navAlwaysHideLabelsDesktopProvider);
+              data: (alwaysHideLabels) => ViewOnlyLock(
+                child: SwitchListTile(
+                  key: const ValueKey('navAlwaysHideLabelsSwitch'),
+                  title: Text(
+                    l10n.settings_navCustomization_alwaysHideLabels_title,
+                  ),
+                  subtitle: Text(
+                    scope == NavOrderScope.phone
+                        ? l10n.settings_navCustomization_alwaysHideLabels_subtitle
+                        : l10n.settings_navCustomization_alwaysHideLabels_subtitleDesktop,
+                  ),
+                  value: alwaysHideLabels,
+                  onChanged: (value) async {
+                    try {
+                      final repo = ref.read(appSettingsRepositoryProvider);
+                      if (scope == NavOrderScope.phone) {
+                        await repo.setNavAlwaysHideLabelsPhone(value);
+                        ref.invalidate(navAlwaysHideLabelsPhoneProvider);
+                      } else {
+                        await repo.setNavAlwaysHideLabelsDesktop(value);
+                        ref.invalidate(navAlwaysHideLabelsDesktopProvider);
+                      }
+                    } catch (_) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.common_error_tryAgain)),
+                      );
                     }
-                  } catch (_) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.common_error_tryAgain)),
-                    );
-                  }
-                },
+                  },
+                ),
               ),
               loading: () => const SizedBox.shrink(),
               error: (_, _) => const SizedBox.shrink(),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Says the layout is saved on this device only: an info icon beside [text]
+/// on a pale primary-coloured panel, shaped like `SafetyNote` but informative
+/// rather than a warning.
+class _DeviceOnlyNote extends StatelessWidget {
+  const _DeviceOnlyNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(
+            child: Icon(
+              Icons.info_outline,
+              size: 20,
+              color: colorScheme.primary,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

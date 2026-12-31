@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/courses/presentation/providers/course_provid
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_signature_section.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/features/signatures/presentation/providers/signature_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -28,6 +30,14 @@ final _alice = BuddyWithRole(
   roles: [DiveRole.builtInBuddy()],
 );
 
+final _selfSignature = Signature(
+  id: 'self',
+  diveId: _diveId,
+  signerName: 'Marco',
+  signedAt: DateTime(2026, 3, 15),
+  type: SignatureType.self,
+);
+
 /// Bumped to make the buddies read reload, as a dependency changing does.
 class _Trigger extends Notifier<int> {
   @override
@@ -43,6 +53,8 @@ Future<void> _pump(
   required bool buddies,
   required bool course,
   bool signaturesFail = false,
+  bool selfSigned = false,
+  bool selfFails = false,
   double? height,
   Future<void> Function()? reloadGate,
 }) async {
@@ -67,6 +79,12 @@ Future<void> _pump(
           (ref) async =>
               signaturesFail ? throw StateError('read failed') : <Signature>[],
         ),
+        selfSignaturesForDiveProvider(_diveId).overrideWith(
+          (ref) async => selfFails
+              ? throw StateError('read failed')
+              : [if (selfSigned) _selfSignature],
+        ),
+        currentDiverProvider.overrideWith((ref) async => null),
         signatureForDiveProvider(_diveId).overrideWith((ref) async => null),
         coursesForDiveProvider(_diveId).overrideWith((ref) async => <Course>[]),
       ],
@@ -123,12 +141,39 @@ void main() {
     expect(cards.single.bottom, _host(tester).bottom);
   });
 
-  // The empty buddy slot used to leave its 24px gap above the instructor's
-  // card, so beside Buddies it started lower than the card next to it.
-  testWidgets('with a course and no buddies, the card starts at the top', (
+  // The diver can sign a training dive without buddies too (issue #6303).
+  testWidgets('with a course and no buddies, the diver shows above the '
+      'training signature', (tester) async {
+    await _pump(tester, buddies: false, course: true);
+
+    final cards = _cards(tester);
+    expect(cards, hasLength(2));
+    expect(cards.first.top, _host(tester).top);
+    expect(
+      cards.last.top - cards.first.bottom,
+      greaterThanOrEqualTo(CardSpacing.gap),
+    );
+    expect(find.text('You'), findsOneWidget);
+  });
+
+  testWidgets('a solo dive shows the card once the diver signed it', (
     tester,
   ) async {
-    await _pump(tester, buddies: false, course: true);
+    await _pump(tester, buddies: false, course: false, selfSigned: true);
+    expect(_cards(tester), hasLength(1));
+    expect(find.text('1/1'), findsOneWidget);
+  });
+
+  testWidgets('a solo dive the diver has not signed shows none', (
+    tester,
+  ) async {
+    await _pump(tester, buddies: false, course: false);
+    expect(_cards(tester), isEmpty);
+  });
+
+  testWidgets('when the diver\'s signature fails to load, the training card '
+      'stands alone', (tester) async {
+    await _pump(tester, buddies: false, course: true, selfFails: true);
 
     final cards = _cards(tester);
     expect(cards, hasLength(1));
@@ -146,8 +191,8 @@ void main() {
   });
 
   // A reload driven by a dependency keeps the last answer: no buddies. Read
-  // as "still loading", it would bring in the buddy placeholder and its gap
-  // above the instructor's card, then take them out again.
+  // as "still loading", it would swap the diver's row for the placeholder
+  // and back, moving the instructor's card each time.
   testWidgets('a training dive without buddies holds still while they reload', (
     tester,
   ) async {
@@ -162,12 +207,14 @@ void main() {
       tester.element(find.byType(DiveSignaturesSection)),
     );
 
+    final before = _cards(tester);
+    expect(before, hasLength(2));
+
     container.read(_trigger.notifier).bump();
     await tester.pump();
 
-    final cards = _cards(tester);
-    expect(cards, hasLength(1));
-    expect(cards.single.top, _host(tester).top);
+    expect(_cards(tester), before);
+    expect(find.text('You'), findsOneWidget);
 
     reload.complete();
     await tester.pumpAndSettle();
@@ -185,13 +232,17 @@ void main() {
     expect(cards.last.bottom, _host(tester).bottom);
   });
 
-  testWidgets('at its natural height, both cards stack 24px apart', (
+  // The card gap every two cards on the page keep (issue #5539).
+  testWidgets('at its natural height, both cards stack a card gap apart', (
     tester,
   ) async {
     await _pump(tester, buddies: true, course: true);
 
     final cards = _cards(tester);
     expect(cards, hasLength(2));
-    expect(cards.last.top - cards.first.bottom, greaterThanOrEqualTo(24));
+    expect(
+      cards.last.top - cards.first.bottom,
+      greaterThanOrEqualTo(CardSpacing.gap),
+    );
   });
 }

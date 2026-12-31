@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/connections/data/repositories/connection_map_repository.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/saved_connection_map.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/connections/presentation/providers/saved_con
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 class _FakeMaps implements ConnectionMapRepository {
@@ -115,7 +117,7 @@ Future<(ProviderContainer, _FakeMaps)> _pump(
 void main() {
   testWidgets('the mode switch changes the view mode', (tester) async {
     final (c, _) = await _pump(tester, const ModeSwitch());
-    await tester.tap(find.text('Around one entity'));
+    await tester.tap(find.text('Around one'));
     await tester.pumpAndSettle();
     expect(c.read(connectionsViewProvider).mode, ConnectionsMode.around);
   });
@@ -162,8 +164,10 @@ void main() {
         .read(connectionsViewProvider.notifier)
         .update((s) => s.applyPreset(ConnectionPresets.byId('circle')!));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom map'));
+    await tester.tap(find.text('Build your own'));
     await tester.pumpAndSettle();
+    expect(find.text('Show'), findsOneWidget);
+    expect(find.text('Connect'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('kind-chip-site')));
     await tester.pumpAndSettle();
     var spec = c.read(connectionsViewProvider).mapSpec;
@@ -188,7 +192,7 @@ void main() {
     slider.onChangeEnd!(4);
     await tester.pumpAndSettle();
     expect(c.read(connectionsViewProvider).mapSpec.minSharedDives, 4);
-    expect(find.text('At least 4 shared dives'), findsOneWidget);
+    expect(find.text('Only where they share at least 4 dives'), findsOneWidget);
   });
 
   testWidgets('Save as map stores the edited spec and selects it', (
@@ -265,5 +269,41 @@ void main() {
       find.text('Something went wrong. Please try again.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the description sits with the built-in maps, above saved ones', (
+    tester,
+  ) async {
+    await _pump(tester, const PresetGrid());
+    final description = find.byKey(const ValueKey('preset-description'));
+    expect(description, findsOneWidget);
+    expect(
+      tester.getBottomLeft(description).dy,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.byKey(const ValueKey('saved-map-bon'))).dy,
+      ),
+    );
+  });
+
+  testWidgets('a view-only browser applies saved maps and changes none '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await _pump(tester, const PresetGrid());
+    final saved = find.byKey(const ValueKey('saved-map-bon'));
+    expect(saved, findsOneWidget);
+    expect(
+      find.descendant(
+        of: saved,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+      findsNothing,
+    );
+
+    await _pump(tester, const MapEditor());
+    await tester.tap(find.text('Build your own'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('min-shared-slider')), findsOneWidget);
+    expect(find.byKey(const ValueKey('save-as-map')), findsNothing);
   });
 }

@@ -113,6 +113,7 @@ void main() {
   group('GetRecordsTool', () {
     test('describes the wall-clock time convention', () {
       expect(tool().description, contains('local wall clock'));
+      expect(tool().description, contains('number is the N in "Cylinder N"'));
     });
 
     test('is named get_records and requires entity and ids', () {

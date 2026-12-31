@@ -55,6 +55,23 @@ void main() {
       });
     });
 
+    test('answers with bytes that are not text, such as an image', () async {
+      // A PNG's signature starts with 0x89, which is not valid UTF-8.
+      const png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0xFF];
+      serveFakeHost(
+        'tile.openstreetmap.org',
+        const FakeResponse.bytes(png, contentType: 'image/png'),
+      );
+
+      final response = await http.get(
+        Uri.parse('https://tile.openstreetmap.org/1/2/3.png'),
+      );
+
+      expect(response.statusCode, 200);
+      expect(response.headers['content-type'], 'image/png');
+      expect(response.bodyBytes, png);
+    });
+
     test('sees the body and method of a request it answers', () async {
       serveFakeHostWith(
         'api.example.test',

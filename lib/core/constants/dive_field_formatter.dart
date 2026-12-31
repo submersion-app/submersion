@@ -1,8 +1,9 @@
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
-import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/swell_number.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 
 /// Extension providing display string formatting for [DiveField] raw values.
 extension DiveFieldFormatter on DiveField {
@@ -15,13 +16,19 @@ extension DiveFieldFormatter on DiveField {
       case DiveField.maxDepth:
       case DiveField.avgDepth:
       case DiveField.swellHeight:
+        // A band pick (issue #5197) extracts its range.
+        if (value is MetreRange) {
+          return _compactRange(value, units, units.swellRangeNumber);
+        }
         return units.formatDepth(value as double?);
 
       case DiveField.visibility:
         // Measured dives extract a metric double; pre-v144 dives extract the
         // legacy bucket's label, which is already display-ready.
-        if (value is double) return units.formatDistance(value);
-        if (value is VisibilityRange) return _compactRange(value, units);
+        if (value is double) return units.formatVisibility(value);
+        if (value is VisibilityRange) {
+          return _compactRange(value, units, units.visibilityNumber);
+        }
         return value.toString();
 
       case DiveField.waterTemp:
@@ -128,12 +135,16 @@ String _formatDuration(dynamic value) {
   return formatElapsedEnglish(value);
 }
 
-/// A visibility range for a narrow table cell, unit attached like
-/// [UnitFormatter.formatDistance]: "6-12m", "<2m", "12m+" (issue #3226).
-/// Symbols rather than words, so the cell needs no l10n.
-String _compactRange(VisibilityRange range, UnitFormatter units) {
-  String n(double meters) =>
-      formatFixedForDisplay(units.convertDepth(meters), 0);
+/// A range for a narrow table cell, unit attached like
+/// [VisibilityNumber.formatVisibility]: "6-12m", "<1.5m", "12m+" (issue
+/// #3226), each end as [n] renders it: a measured visibility's precision
+/// (issue #5214), or a swell edge's (issue #5197). Symbols rather than
+/// words, so the cell needs no l10n.
+String _compactRange(
+  MetreRange range,
+  UnitFormatter units,
+  String Function(double meters) n,
+) {
   final unit = units.depthSymbol;
   final min = range.minM;
   final max = range.maxM;

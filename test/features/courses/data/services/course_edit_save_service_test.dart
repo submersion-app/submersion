@@ -9,6 +9,7 @@ import 'package:submersion/features/courses/data/repositories/course_repository.
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart'
     as domain;
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -139,7 +140,7 @@ void main() {
     ),
     'start date': (
       sql: 'UPDATE courses SET start_date = 5000',
-      kept: (c) => c.startDate.millisecondsSinceEpoch == 5000,
+      kept: (c) => c.startDate?.millisecondsSinceEpoch == 5000,
     ),
     'completion date': (
       sql: 'UPDATE courses SET completion_date = 9000',
@@ -183,13 +184,22 @@ void main() {
     });
   }
 
-  test('the instructor picked is written', () async {
-    final session = EditSession(await stored())
-      ..set(courseInstructorField, (id: 'b2', name: 'Alex', number: '9'));
+  test('the instructors are written, the first Instructor copied', () async {
+    final before = await stored();
+    final session = EditSession(before)
+      ..set(courseInstructorsField, (
+        // The one its old columns name, whom the diver replaces.
+        base: before.instructors,
+        entries: [
+          _instructor('i1', CourseInstructorRole.assistantInstructor, 'Kim'),
+          _instructor('i2', CourseInstructorRole.instructor, 'Alex', '9', 'b2'),
+        ],
+      ));
 
     await save(session);
 
     final after = await stored();
+    expect(after.instructors.map((e) => e.name), ['Kim', 'Alex']);
     expect(after.instructorId, 'b2');
     expect(after.instructorName, 'Alex');
     expect(after.instructorNumber, '9');
@@ -243,4 +253,120 @@ void main() {
 
     await expectLater(save(session), throwsStateError);
   });
+
+  /// A new course's sitting (issue #4527, phase 3, plan 11).
+  group('create', () {
+    domain.Course fresh({String id = 'n1'}) => domain.Course(
+      id: id,
+      diverId: 'd',
+      name: 'Nitrox',
+      agency: 'padi',
+      startDate: DateTime(2026, 5, 1),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('creates the course with its id, as one History entry', () async {
+      final created = await service.create(
+        course: fresh(),
+        changedCardIds: const ['status', 'details'],
+      );
+
+      expect(created.id, 'n1');
+      expect((await stored('n1')).name, 'Nitrox');
+      final ops = await operations();
+      expect(ops, hasLength(1));
+      expect(ops.single['source'], 'manual');
+      expect(ops.single['label'], 'record_edit:courses:n1:details,status');
+    });
+
+    test('the instructors of a new course are written', () async {
+      await service.create(
+        course: fresh().copyWith(
+          instructors: [
+            _instructor(
+              'i1',
+              CourseInstructorRole.instructor,
+              'Alex',
+              '9',
+              'b2',
+            ).copyWith(courseId: 'n1'),
+          ],
+        ),
+        changedCardIds: const ['status', 'instructor'],
+      );
+
+      final created = await stored('n1');
+      expect(created.instructors.single.name, 'Alex');
+      expect(created.instructorId, 'b2');
+      expect(created.instructorName, 'Alex');
+      expect(created.instructorNumber, '9');
+    });
+
+    test('held writes run after the row, in the same entry', () async {
+      domain.Course? seen;
+      await service.create(
+        course: fresh(),
+        changedCardIds: const ['earnedCertifications'],
+        alsoWrite: () async {
+          seen = await courses.getCourseById('n1');
+          await courses.setCourseCertifications('n1', const []);
+        },
+      );
+
+      expect(seen?.name, 'Nitrox');
+      expect(await operations(), hasLength(1));
+    });
+
+    test('a held write that throws leaves nothing', () async {
+      await expectLater(
+        service.create(
+          course: fresh(),
+          changedCardIds: const ['status'],
+          alsoWrite: () async => throw StateError('refused'),
+        ),
+        throwsStateError,
+      );
+
+      expect(await courses.getCourseById('n1'), isNull);
+      expect(await operations(), isEmpty);
+    });
+
+    test('an empty id or one already stored is refused', () async {
+      await expectLater(
+        service.create(
+          course: fresh(id: ''),
+          changedCardIds: const [],
+        ),
+        throwsStateError,
+      );
+      await expectLater(
+        service.create(
+          course: fresh(id: 'k1'),
+          changedCardIds: const [],
+        ),
+        throwsStateError,
+      );
+
+      expect((await stored()).name, 'Rescue');
+      expect(await operations(), isEmpty);
+    });
+  });
 }
+
+CourseInstructor _instructor(
+  String id,
+  CourseInstructorRole role,
+  String name, [
+  String? number,
+  String? buddyId,
+]) => CourseInstructor(
+  id: id,
+  courseId: 'k1',
+  buddyId: buddyId,
+  name: name,
+  number: number,
+  role: role,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);

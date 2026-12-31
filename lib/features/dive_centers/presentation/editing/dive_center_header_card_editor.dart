@@ -2,29 +2,19 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_affiliations_editor.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_search_button.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_logo_field.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
-
-/// The agencies a centre can be affiliated with, as the form offers them.
-const List<String> diveCenterAffiliationChoices = [
-  'PADI',
-  'SSI',
-  'NAUI',
-  'SDI/TDI',
-  'GUE',
-  'RAID',
-  'BSAC',
-  'CMAS',
-  'FFESSM',
-  'IANTD',
-  'PSAI',
-];
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The dive centre header block's editor (issue #4527, phase 3): the logo,
 /// the name, which is required, the rating, the address, the affiliations
@@ -110,10 +100,9 @@ class _DiveCenterHeaderCardEditorState
         if (diveCenterAddressLine(session.working) != address) return;
         // Coordinates set meanwhile, by the diver or another lookup, stand.
         if (session.valueOf(diveCenterCoordinatesField) != null) return;
-        session.set(diveCenterCoordinatesField, (
-          latitude: result.latitude,
-          longitude: result.longitude,
-        ));
+        final found = (latitude: result.latitude, longitude: result.longitude);
+        rememberAddressCoordinates(session, found);
+        session.set(diveCenterCoordinatesField, found);
       } catch (_) {
         // The automatic lookup says nothing; the Map card looks up on ask.
       }
@@ -127,6 +116,7 @@ class _DiveCenterHeaderCardEditorState
       // A shop is not in the address book.
       allowContacts: false,
       sheetTitle: context.l10n.diveCenters_field_logo,
+      cropMask: DiveCenterLogoField.cropMask,
     );
     if (result == null || _session.isDisposed) return;
     _session.set(diveCenterLogoField, result.removed ? null : result.bytes);
@@ -178,7 +168,6 @@ class _DiveCenterHeaderCardEditorState
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {
-        final affiliations = _session.valueOf(diveCenterAffiliationsField);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -190,7 +179,7 @@ class _DiveCenterHeaderCardEditorState
             TextField(
               key: const ValueKey('dive-center-edit-name'),
               controller: _name.controller,
-              autofocus: true,
+              autofocus: RecordCardFrameScope.autofocusOf(context),
               decoration: InputDecoration(
                 labelText: l10n.diveCenters_field_nameRequired,
                 hintText: l10n.diveCenters_hint_name,
@@ -199,7 +188,9 @@ class _DiveCenterHeaderCardEditorState
                     : null,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s8),
+            DiveCenterSearchButton(session: _session),
+            const SizedBox(height: Spacing.s16),
             _rating(context),
             const SizedBox(height: 16),
             Text(
@@ -208,6 +199,10 @@ class _DiveCenterHeaderCardEditorState
                 context,
               ).textTheme.bodySmall?.copyWith(color: outline),
             ),
+            // Outlined fields float their label on the top border, so each
+            // field needs a gap above it or the label lands on the line of
+            // the one before (issue #5156).
+            const SizedBox(height: Spacing.s8),
             TextField(
               key: const ValueKey('dive-center-edit-street'),
               controller: _street.controller,
@@ -217,6 +212,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_street,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               key: const ValueKey('dive-center-edit-city'),
               controller: _city.controller,
@@ -226,6 +222,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_city,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               controller: _state.controller,
               focusNode: _addressFocus[2],
@@ -234,6 +231,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_stateProvince,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               controller: _postal.controller,
               focusNode: _addressFocus[3],
@@ -242,6 +240,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_postalCode,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               key: const ValueKey('dive-center-edit-country'),
               controller: _country.controller,
@@ -252,30 +251,7 @@ class _DiveCenterHeaderCardEditorState
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              l10n.diveCenters_hint_affiliationsDescription,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: outline),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final affiliation in diveCenterAffiliationChoices)
-                  FilterChip(
-                    label: Text(affiliation),
-                    selected: affiliations.contains(affiliation),
-                    onSelected: (selected) =>
-                        _session.set(diveCenterAffiliationsField, [
-                          for (final a in affiliations)
-                            if (a != affiliation) a,
-                          if (selected) affiliation,
-                        ]),
-                  ),
-              ],
-            ),
+            DiveCenterAffiliationsEditor(session: _session),
             const SizedBox(height: 8),
             SwitchListTile(
               key: const ValueKey('dive-center-edit-closed'),

@@ -47,6 +47,9 @@ const harnessDefaults = [
   'debugCanShareFiles',
   'GoogleFonts.config.allowRuntimeFetching',
   'DemoModeGate.instance.debugActive',
+  'ViewOnlyMode.instance.debugActive',
+  'OnnxVisionEngine.debugLibraryLoadsOverride',
+  'debugLinuxFfmpegProbeOverride',
 ];
 
 /// Channels whose mock handlers change what the path provider and the share

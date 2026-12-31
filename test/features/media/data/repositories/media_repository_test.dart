@@ -871,6 +871,44 @@ void main() {
       );
     });
 
+    // A check behind a Photos tile copy can finish after its row was
+    // relinked to another photo (issue #5332); its verdict is about the old
+    // one and must not reach the row.
+    group('markVerifiedWhileLinkedTo', () {
+      test('writes the verdict while the row points at the photo', () async {
+        final created = await repository.createMedia(
+          createTestMediaItem(platformAssetId: 'asset-1'),
+        );
+
+        await repository.markVerifiedWhileLinkedTo(
+          created.id,
+          platformAssetId: 'asset-1',
+          isOrphaned: true,
+          verifiedAt: DateTime.utc(2026, 12, 5),
+        );
+
+        expect((await repository.getMediaById(created.id))!.isOrphaned, isTrue);
+      });
+
+      test('leaves a row relinked to another photo alone', () async {
+        final created = await repository.createMedia(
+          createTestMediaItem(platformAssetId: 'asset-2'),
+        );
+        final before = await repository.getMediaById(created.id);
+
+        await repository.markVerifiedWhileLinkedTo(
+          created.id,
+          platformAssetId: 'asset-1',
+          isOrphaned: true,
+          verifiedAt: DateTime.utc(2026, 12, 5),
+        );
+
+        final after = await repository.getMediaById(created.id);
+        expect(after!.isOrphaned, isFalse);
+        expect(after.updatedAt, before!.updatedAt, reason: 'no row written');
+      });
+    });
+
     group('markVerified', () {
       test('writes the flag and the stamp and nothing else', () async {
         // Deliberately not updateMedia, which writes all 30 columns from the

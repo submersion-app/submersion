@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/universal_import/data/csv/models/import_configuration.dart';
 import 'package:submersion/features/universal_import/data/csv/models/parsed_csv.dart';
 import 'package:submersion/features/universal_import/data/csv/models/transformed_rows.dart';
@@ -85,6 +86,39 @@ void main() {
       expect(dateTime.day, 15);
       expect(dateTime.hour, 14);
       expect(dateTime.minute, 30);
+    });
+
+    test('reads a weather conditions cell into a set (#5578)', () {
+      const csv = ParsedCsv(
+        headers: ['Date', 'Time', 'Weather Conditions'],
+        rows: [
+          ['2024-06-15', '14:30', 'Fog; Storm'],
+          ['2024-06-16', '14:30', 'Mist'],
+        ],
+      );
+      const config = ImportConfiguration(
+        mappings: {
+          'primary': FieldMapping(
+            name: 'Test',
+            columns: [
+              ColumnMapping(sourceColumn: 'Date', targetField: 'date'),
+              ColumnMapping(sourceColumn: 'Time', targetField: 'time'),
+              ColumnMapping(
+                sourceColumn: 'Weather Conditions',
+                targetField: 'weatherConditions',
+              ),
+            ],
+          ),
+        },
+      );
+
+      final result = transformer.transform(csv, config);
+
+      expect(result.rows[0]['weatherConditions'], {
+        WeatherCondition.fog,
+        WeatherCondition.storm,
+      });
+      expect(result.rows[1]['weatherConditions'], isNull);
     });
 
     test('applies hmsToSeconds transform for duration', () {

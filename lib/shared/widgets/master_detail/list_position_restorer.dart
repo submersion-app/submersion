@@ -36,17 +36,28 @@ class ListPositionRestorer {
   /// while it still waits on data.
   final bool Function() _attempt;
 
-  ProviderSubscription<Object?>? _subscription;
+  final List<ProviderSubscription<Object?>> _subscriptions = [];
   bool _done = false;
 
   /// Whether restoring is over, done or abandoned.
   bool get isDone => _done;
 
   /// Tries after the first frame, then on every change of [source] (the
-  /// provider the list shows) until done.
-  void start(WidgetRef ref, ProviderListenable<Object?> source) {
+  /// provider the list shows) until done. [alsoOn] are other providers the
+  /// list's layout waits on, such as content above the rows that loads on
+  /// its own (the Trips list's world map, issue #5886): a change of any of
+  /// them tries again too.
+  void start(
+    WidgetRef ref,
+    ProviderListenable<Object?> source, {
+    Iterable<ProviderListenable<Object?>> alsoOn = const [],
+  }) {
     _controller.addListener(_onScroll);
-    _subscription = ref.listenManual(source, (_, _) => _tryAfterFrame());
+    for (final listenable in [source, ...alsoOn]) {
+      _subscriptions.add(
+        ref.listenManual(listenable, (_, _) => _tryAfterFrame()),
+      );
+    }
     _tryAfterFrame();
   }
 
@@ -75,8 +86,10 @@ class ListPositionRestorer {
     if (_done) return;
     _done = true;
     _controller.removeListener(_onScroll);
-    _subscription?.close();
-    _subscription = null;
+    for (final subscription in _subscriptions) {
+      subscription.close();
+    }
+    _subscriptions.clear();
   }
 
   /// Stops listening. Call from the list's `dispose`, before disposing the

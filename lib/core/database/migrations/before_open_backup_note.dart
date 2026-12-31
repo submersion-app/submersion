@@ -4,13 +4,14 @@ part of 'app_database_migrations.dart';
 ///
 /// Every backup copy is stamped with a `backup_info` table
 /// (lib/features/backup/data/services/backup_note_stamp.dart), and a restore
-/// swaps that copy in as the live database. Dropping it on every open, which
-/// includes the reopen inside each restore path, means the live database never
-/// keeps it, so a raw byte copy taken later (the pre-migration and
-/// pre-downgrade safety copies, which bypass the stamp) cannot carry an old
-/// note forward. The name is spelled out here because core must not import a
-/// feature; test/core/database/backup_note_table_open_test.dart pins it to the
-/// stamp's constant.
+/// swaps that copy in as the live database. The open check counts it as a
+/// leftover, so the reopen inside each restore path runs the full pass, which
+/// drops it here. The live database then never keeps it, so a raw byte copy
+/// taken later (the pre-migration and pre-downgrade safety copies, which
+/// bypass the stamp) cannot carry an old note forward. The name is spelled out
+/// here because core must not import a feature;
+/// test/core/database/backup_note_table_open_test.dart pins it to the stamp's
+/// constant.
 extension BeforeOpenBackupNote on AppDatabase {
   Future<void> _dropRestoredBackupNoteTable() async {
     try {

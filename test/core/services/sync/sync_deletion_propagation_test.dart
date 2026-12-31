@@ -456,7 +456,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'media-60',
-              diveId: const Value('dive-60'),
+              legacyDiveId: const Value('dive-60'),
               filePath: '/photo.jpg',
               createdAt: 1000,
               updatedAt: 1000,
@@ -523,7 +523,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'media-61',
-              diveId: const Value('dive-61'),
+              legacyDiveId: const Value('dive-61'),
               filePath: '/photo.jpg',
               sourceType: const Value('networkUrl'),
               createdAt: 1000,

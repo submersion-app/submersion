@@ -26,23 +26,27 @@ void main() {
   Future<void> openSheet(
     WidgetTester tester, {
     String? initialSignerName,
+    ThemeData? theme,
   }) async {
     await tester.pumpWidget(
       testApp(
         // Pinned: the assertions match English strings.
         locale: const Locale('en'),
-        child: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => showSignatureCaptureSheet(
-              context: context,
-              initialSignerName: initialSignerName,
-              onSave: (strokes, name, canvasSize) {
-                savedStrokes = strokes;
-                savedName = name;
-                savedCanvasSize = canvasSize;
-              },
+        child: Theme(
+          data: theme ?? ThemeData(),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showSignatureCaptureSheet(
+                context: context,
+                initialSignerName: initialSignerName,
+                onSave: (strokes, name, canvasSize) {
+                  savedStrokes = strokes;
+                  savedName = name;
+                  savedCanvasSize = canvasSize;
+                },
+              ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -164,5 +168,21 @@ void main() {
     );
     expect(saveButton.onPressed, isNull);
     expect(savedStrokes, isNull);
+  });
+
+  // Issue #5656: the pad drew black ink on its dark panel in a dark theme.
+  testWidgets('draws the ink in the theme text colour on a dark pad', (
+    tester,
+  ) async {
+    final dark = ThemeData(brightness: Brightness.dark);
+    await openSheet(tester, initialSignerName: 'Dive Instructor', theme: dark);
+    await drawStroke(tester);
+
+    expect(
+      tester.renderObject(
+        find.descendant(of: canvas(), matching: find.byType(CustomPaint)),
+      ),
+      paints..path(color: dark.colorScheme.onSurface),
+    );
   });
 }

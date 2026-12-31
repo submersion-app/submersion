@@ -1,59 +1,57 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_stop_curve.dart';
 
 void main() {
-  group('quantizeCeilingToStops', () {
-    test('rounds a partial ceiling up to the next stop', () {
-      final result = quantizeCeilingToStops([4.2], stopIncrement: 3.0);
-      expect(result, [6.0]);
+  group('decoStopCurveFromStatuses', () {
+    DecoStatus status(List<DecoStop> stops, {double ceiling = 0}) => DecoStatus(
+      compartments: const [],
+      ndlSeconds: stops.isEmpty && ceiling == 0 ? 600 : -1,
+      ceilingMeters: ceiling,
+      ttsSeconds: 0,
+      gfLow: 0.5,
+      gfHigh: 0.85,
+      decoStops: stops,
+      currentDepthMeters: 20,
+      ambientPressureBar: 3,
+    );
+
+    test('is 0 where the ascent plan holds no stop', () {
+      expect(decoStopCurveFromStatuses([status(const [])]), [0.0]);
     });
 
-    test('leaves an exact multiple unchanged', () {
-      final result = quantizeCeilingToStops([6.0], stopIncrement: 3.0);
-      expect(result, [6.0]);
-    });
-
-    test('keeps zero as zero (no obligation)', () {
-      final result = quantizeCeilingToStops([0.0], stopIncrement: 3.0);
-      expect(result, [0.0]);
-    });
-
-    test('clamps negative values to zero', () {
-      final result = quantizeCeilingToStops([-1.5], stopIncrement: 3.0);
-      expect(result, [0.0]);
-    });
-
-    test('honors a non-3m increment', () {
-      final result = quantizeCeilingToStops([4.2], stopIncrement: 2.0);
-      expect(result, [6.0]);
-    });
-
-    test('tolerates floating point noise just above a multiple', () {
-      // 6.0000000001 must not round up to 9m.
-      final result = quantizeCeilingToStops([6.0000000001], stopIncrement: 3.0);
-      expect(result, [6.0]);
-    });
-
-    test('returns empty for an empty curve', () {
-      expect(quantizeCeilingToStops([], stopIncrement: 3.0), isEmpty);
-    });
-
-    test('falls back to the raw curve when the increment is not positive', () {
-      final result = quantizeCeilingToStops([4.2], stopIncrement: 0.0);
-      expect(result, [4.2]);
-    });
-
-    test('quantizes a whole descent-to-ascent curve', () {
-      final result = quantizeCeilingToStops([
+    test('is 0 where a ceiling is cleared on the way up (#5296)', () {
+      expect(decoStopCurveFromStatuses([status(const [], ceiling: 1.2)]), [
         0.0,
-        0.0,
-        1.1,
-        4.9,
-        7.2,
-        3.0,
-        0.0,
-      ], stopIncrement: 3.0);
-      expect(result, [0.0, 0.0, 3.0, 6.0, 9.0, 3.0, 0.0]);
+      ]);
+    });
+
+    test('is the deepest stop of the plan', () {
+      final curve = decoStopCurveFromStatuses([
+        status(const [
+          DecoStop(depthMeters: 9, durationSeconds: 60),
+          DecoStop(depthMeters: 6, durationSeconds: 120),
+          DecoStop(depthMeters: 3, durationSeconds: 300),
+        ]),
+      ]);
+      expect(curve, [9.0]);
+    });
+
+    test('skips a stop held only to switch gas', () {
+      final curve = decoStopCurveFromStatuses([
+        status(const [
+          DecoStop(depthMeters: 21, durationSeconds: 60, isGasSwitchOnly: true),
+          DecoStop(depthMeters: 6, durationSeconds: 120),
+        ]),
+        status(const [
+          DecoStop(depthMeters: 21, durationSeconds: 60, isGasSwitchOnly: true),
+        ]),
+      ]);
+      expect(curve, [6.0, 0.0]);
+    });
+
+    test('returns empty for no statuses', () {
+      expect(decoStopCurveFromStatuses(const []), isEmpty);
     });
   });
 

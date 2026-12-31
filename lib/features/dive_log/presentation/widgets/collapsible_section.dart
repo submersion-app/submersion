@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
@@ -59,6 +60,11 @@ class CollapsibleSection extends StatelessWidget {
   /// sits immediately before the expand arrow.
   final InfoContentBuilder? info;
 
+  /// The card's margin; null takes the theme's, as every other card on the
+  /// dive page does. A host that lines the card up with content of its own
+  /// passes [EdgeInsets.zero].
+  final EdgeInsetsGeometry? margin;
+
   const CollapsibleSection({
     super.key,
     required this.title,
@@ -71,6 +77,7 @@ class CollapsibleSection extends StatelessWidget {
     required this.onToggle,
     required this.child,
     this.info,
+    this.margin,
   });
 
   @override
@@ -78,8 +85,10 @@ class CollapsibleSection extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    // The theme's margin unless the host sets one, as every other card on
+    // the page takes, so the edges line up down the page (issue #5242).
     return Card(
-      margin: EdgeInsets.zero,
+      margin: margin,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,8 +104,8 @@ class CollapsibleSection extends StatelessWidget {
               onTap: () => onToggle(!isExpanded),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: headerActions != null ? 8 : 16,
+                  horizontal: Spacing.s16,
+                  vertical: headerActions != null ? Spacing.s8 : Spacing.s16,
                 ),
                 child: Row(
                   children: [
@@ -105,7 +114,7 @@ class CollapsibleSection extends StatelessWidget {
                       size: 20,
                       color: iconColor ?? colorScheme.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Spacing.s8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,14 +137,20 @@ class CollapsibleSection extends StatelessWidget {
                     ),
                     if (trailing != null && !isExpanded) ...[
                       _flexibleTrailing(trailing!),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Spacing.s8),
                     ],
                     if (headerActions != null) ...[
                       headerActions!,
-                      const SizedBox(width: 4),
+                      const SizedBox(width: Spacing.s4),
                     ],
+                    // The arrow takes the corner; the icon sits just
+                    // before it, clear of it.
                     if (info case final builder?)
-                      HeaderInfoButton(title: title, content: builder),
+                      HeaderInfoButton(
+                        title: title,
+                        content: builder,
+                        endGap: Spacing.s16,
+                      ),
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
@@ -234,7 +249,7 @@ class CollapsibleCardSection extends StatelessWidget {
             child: InkWell(
               onTap: () => onToggle(!isExpanded),
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(Spacing.s16),
                 child: Row(
                   children: [
                     Icon(
@@ -242,7 +257,7 @@ class CollapsibleCardSection extends StatelessWidget {
                       size: 20,
                       color: iconColor ?? colorScheme.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Spacing.s8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,15 +281,21 @@ class CollapsibleCardSection extends StatelessWidget {
                     // Show collapsed-only trailing when collapsed
                     if (collapsedTrailing != null && !isExpanded) ...[
                       collapsedTrailing!,
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Spacing.s8),
                     ],
                     // Always show the trailing widget
                     if (trailing != null) ...[
                       _flexibleTrailing(trailing!),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Spacing.s8),
                     ],
+                    // The arrow takes the corner; the icon sits just
+                    // before it, clear of it.
                     if (info case final builder?)
-                      HeaderInfoButton(title: title, content: builder),
+                      HeaderInfoButton(
+                        title: title,
+                        content: builder,
+                        endGap: Spacing.s16,
+                      ),
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
