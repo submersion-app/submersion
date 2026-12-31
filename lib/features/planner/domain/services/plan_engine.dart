@@ -208,6 +208,8 @@ class PlanEngineConfig extends Equatable {
   final int gfLow;
   final int gfHigh;
   final double reservePressure;
+  final double? bailoutResidualPressure;
+  final double? bailoutDemandMarginPercent;
 
   /// The diver's DPV mission defaults (issue #3552): the fraction of
   /// scooter burn time kept in reserve, and the shore-exit walking speed in
@@ -266,6 +268,8 @@ class PlanEngineConfig extends Equatable {
     this.gfLow = 50,
     this.gfHigh = 85,
     this.reservePressure = 50.0,
+    this.bailoutResidualPressure,
+    this.bailoutDemandMarginPercent,
     this.batteryReserveFraction = kDefaultBatteryReserveFraction,
     this.walkSpeedMps = kDefaultWalkSpeedMps,
   });
@@ -321,6 +325,8 @@ class PlanEngineConfig extends Equatable {
     gfLow,
     gfHigh,
     reservePressure,
+    bailoutResidualPressure,
+    bailoutDemandMarginPercent,
     batteryReserveFraction,
     walkSpeedMps,
   ];
@@ -378,6 +384,8 @@ class PlanEngineConfig extends Equatable {
     int? gfLow,
     int? gfHigh,
     double? reservePressure,
+    double? bailoutResidualPressure,
+    double? bailoutDemandMarginPercent,
     double? batteryReserveFraction,
     double? walkSpeedMps,
   }) {
@@ -441,6 +449,10 @@ class PlanEngineConfig extends Equatable {
       gfLow: gfLow ?? this.gfLow,
       gfHigh: gfHigh ?? this.gfHigh,
       reservePressure: reservePressure ?? this.reservePressure,
+      bailoutResidualPressure:
+          bailoutResidualPressure ?? this.bailoutResidualPressure,
+      bailoutDemandMarginPercent:
+          bailoutDemandMarginPercent ?? this.bailoutDemandMarginPercent,
       batteryReserveFraction:
           batteryReserveFraction ?? this.batteryReserveFraction,
       walkSpeedMps: walkSpeedMps ?? this.walkSpeedMps,
@@ -497,6 +509,8 @@ class PlanEngineConfig extends Equatable {
       gfLow: plan.gfLow,
       gfHigh: plan.gfHigh,
       reservePressure: plan.reservePressure,
+      bailoutResidualPressure: plan.bailoutResidualPressure,
+      bailoutDemandMarginPercent: plan.bailoutDemandMarginPercent,
       scrInjectionRateLpm: plan.scrInjectionRate,
       scrVo2Lpm: plan.scrVo2,
       pscrVo2Lpm: plan.pscrVo2,

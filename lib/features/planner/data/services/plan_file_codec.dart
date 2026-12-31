@@ -121,6 +121,8 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'hypercapniaMinutes': plan.hypercapniaMinutes,
   'hypercapniaExplicitlyOff': plan.hypercapniaExplicitlyOff,
   'reservePressure': plan.reservePressure,
+  'bailoutResidualPressure': plan.bailoutResidualPressure,
+  'bailoutDemandMarginPercent': plan.bailoutDemandMarginPercent,
   'setpointLow': plan.setpointLow,
   'setpointHigh': plan.setpointHigh,
   'setpointSwitchDepth': plan.setpointSwitchDepth,
@@ -507,6 +509,11 @@ domain.DivePlan _importedPlan(
     hypercapniaExplicitlyOff:
         plan['hypercapniaExplicitlyOff'] as bool? ?? false,
     reservePressure: (plan['reservePressure'] as num?)?.toDouble(),
+    bailoutResidualPressure: (plan['bailoutResidualPressure'] as num?)
+        ?.toDouble(),
+    bailoutDemandMarginPercent: _nonNegative(
+      plan['bailoutDemandMarginPercent'],
+    ),
     setpointLow: (plan['setpointLow'] as num?)?.toDouble(),
     setpointHigh: (plan['setpointHigh'] as num?)?.toDouble(),
     setpointSwitchDepth: (plan['setpointSwitchDepth'] as num?)?.toDouble(),
@@ -553,4 +560,9 @@ domain.DivePlan _importedPlan(
 double? _positive(Object? value) {
   final v = (value as num?)?.toDouble();
   return v != null && v.isFinite && v > 0 ? v : null;
+}
+
+double? _nonNegative(Object? value) {
+  final number = (value as num?)?.toDouble();
+  return number != null && number.isFinite && number >= 0 ? number : null;
 }

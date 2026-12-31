@@ -273,7 +273,7 @@ String planSlateBailoutGasSummary(
   return [
     if (bailout.decoZoneEntryMeters case final depth?)
       labels.decoZoneFrom(units.formatDepth(depth, decimals: 0)),
-    '${labels.requiredGas} ${units.formatVolume(bailout.worstCase.litersRequired)}',
+    '${labels.requiredGas} ${units.formatVolume(bailout.requiredLiters)}',
     '${labels.usableGas} ${units.formatVolume(bailout.usableLiters)}',
   ].join('  ·  ');
 }

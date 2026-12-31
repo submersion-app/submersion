@@ -126,7 +126,7 @@ PlanChartWorstCase? chartWorstCaseFrom(PlanResultView<BailoutOutcome?> view) {
     ttsSeconds: worst.ttsSeconds,
     ttsMinutes: minutes.tts,
     atMinutes: minutes.ascentStart,
-    litersRequired: worst.litersRequired,
+    litersRequired: outcome.requiredLiters,
     availableLiters: outcome.availableLiters,
     usableLiters: outcome.usableLiters,
     sufficient: outcome.sufficient,

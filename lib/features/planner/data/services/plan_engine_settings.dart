@@ -57,6 +57,8 @@ PlanEngineConfig planEngineConfigFromSettings(AppSettings settings) {
     gfLow: settings.gfLow,
     gfHigh: settings.gfHigh,
     reservePressure: settings.plannerReservePressure,
+    bailoutResidualPressure: settings.plannerBailoutResidualPressure,
+    bailoutDemandMarginPercent: settings.plannerBailoutDemandMarginPercent,
     batteryReserveFraction: settings.plannerBatteryReserveFraction,
     walkSpeedMps: settings.plannerWalkSpeedMps,
   );

@@ -2379,6 +2379,9 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Numbered 790: main holds 700, and
     // open PRs claim 701 to 780.
     790,
+    // v795: separate bailout residual pressure and optional demand margin
+    // from the ordinary plan reserve (issue #6347).
+    795,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

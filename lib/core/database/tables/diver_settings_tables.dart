@@ -551,6 +551,9 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   // (50 bar / 500 psi), matching addSimplePlan's pre-existing convention.
   RealColumn get plannerReservePressure =>
       real().withDefault(const Constant(50.0))();
+  RealColumn get plannerBailoutResidualPressure =>
+      real().withDefault(const Constant(50.0))();
+  RealColumn get plannerBailoutDemandMarginPercent => real().nullable()();
   // v480: checklist pause re-check, minutes; 0 is off (issue #6075).
   IntColumn get checklistRecheckMinutes =>
       integer().withDefault(const Constant(10))();

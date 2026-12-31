@@ -148,5 +148,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
     await _assertShowModeledBuoyancyColumn();
+    // v795 backstop: separate bailout residual pressure and demand margin.
+    await _assertBailoutReserveColumns();
   }
 }

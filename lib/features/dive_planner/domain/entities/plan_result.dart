@@ -608,6 +608,8 @@ class DivePlanState extends Equatable {
   /// Reserve pressure in bar. Null = use the diver's Settings default
   /// (issue #3552). Mirrors [DivePlan.reservePressure].
   final double? reservePressure;
+  final double? bailoutResidualPressure;
+  final double? bailoutDemandMarginPercent;
 
   /// Multiplier on the stressed-SAC fallback for the minimum-gas / rock-
   /// bottom calculation. Null = use the diver's Settings default (issue
@@ -774,6 +776,8 @@ class DivePlanState extends Equatable {
     this.turnPressureRule,
     this.turnPressureFraction,
     this.reservePressure,
+    this.bailoutResidualPressure,
+    this.bailoutDemandMarginPercent,
     this.sacFactor,
     this.problemSolvingMinutes,
     this.gasSwitchStopSeconds,
@@ -907,6 +911,10 @@ class DivePlanState extends Equatable {
     bool clearTurnPressureRule = false,
     double? reservePressure,
     bool clearReservePressure = false,
+    double? bailoutResidualPressure,
+    bool clearBailoutResidualPressure = false,
+    double? bailoutDemandMarginPercent,
+    bool clearBailoutDemandMarginPercent = false,
     double? sacFactor,
     bool clearSacFactor = false,
     int? problemSolvingMinutes,
@@ -1060,6 +1068,12 @@ class DivePlanState extends Equatable {
       reservePressure: clearReservePressure
           ? null
           : (reservePressure ?? this.reservePressure),
+      bailoutResidualPressure: clearBailoutResidualPressure
+          ? null
+          : (bailoutResidualPressure ?? this.bailoutResidualPressure),
+      bailoutDemandMarginPercent: clearBailoutDemandMarginPercent
+          ? null
+          : (bailoutDemandMarginPercent ?? this.bailoutDemandMarginPercent),
       sacFactor: clearSacFactor ? null : (sacFactor ?? this.sacFactor),
       problemSolvingMinutes: clearProblemSolvingMinutes
           ? null
@@ -1167,6 +1181,8 @@ class DivePlanState extends Equatable {
     turnPressureRule,
     turnPressureFraction,
     reservePressure,
+    bailoutResidualPressure,
+    bailoutDemandMarginPercent,
     sacFactor,
     problemSolvingMinutes,
     gasSwitchStopSeconds,

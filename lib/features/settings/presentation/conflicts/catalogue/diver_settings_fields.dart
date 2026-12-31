@@ -661,6 +661,14 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.divePlanner_label_reserve,
     FieldKind.pressure,
   ),
+  'plannerBailoutResidualPressure': ConflictField(
+    (l) => l.divePlanner_label_reserve,
+    FieldKind.pressure,
+  ),
+  'plannerBailoutDemandMarginPercent': ConflictField(
+    (l) => l.divePlanner_label_reserve,
+    FieldKind.percent,
+  ),
   'plannerSacBottom': ConflictField(
     (l) => l.divePlanner_gasOptions_sacBottom,
     FieldKind.rmv,

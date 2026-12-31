@@ -241,5 +241,10 @@ extension RungsFromV454 on AppDatabase {
     // Numbered 790: main holds 700, and open PRs claim 701 to 780.
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
+
+    // v795 (issue #6347): bailout residual pressure and optional demand
+    // margin. Additive defaults preserve the existing 50 bar policy.
+    if (from < 795) await _assertBailoutReserveColumns();
+    if (from < 795) await reportProgress();
   }
 }

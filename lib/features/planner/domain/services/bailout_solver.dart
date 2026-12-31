@@ -154,6 +154,13 @@ class BailoutOutcome {
   /// The reserve, in bar, [usableLiters] and [issues] were worked out with.
   final double reservePressure;
 
+  /// Percentage margin applied to the modeled demand allocation. The margin
+  /// is not spare gas pooled across unrelated mixes.
+  final double demandMarginPercent;
+
+  double get requiredLiters =>
+      worstCase.litersRequired * (1 + demandMarginPercent / 100);
+
   /// The worst-case point's OC schedule, as printable table lines: every
   /// stop on whichever bailout gas is eligible there, the travel leg to the
   /// first stop its own line, later stops folding their travel time in
@@ -234,6 +241,7 @@ class BailoutOutcome {
     double? usableLiters,
     this.issues = const [],
     this.reservePressure = 0,
+    this.demandMarginPercent = 0,
     required this.worstCaseRows,
     required this.ccrRows,
     required this.bailoutTanks,
@@ -258,7 +266,8 @@ class BailoutOutcome {
   /// keeps the plan's reserve (#5425).
   bool get sufficient =>
       gasGap == null &&
-      worstCase.litersRequired <= availableLiters &&
+      reservePressure > 0 &&
+      requiredLiters <= availableLiters &&
       !bailoutTankUsages.any((usage) => usage.reserveViolation);
 
   /// The sampled point closest in runtime to [runtimeSeconds].
@@ -317,6 +326,9 @@ class BailoutSolver {
   final PlanEngineConfig config;
 
   const BailoutSolver({this.config = const PlanEngineConfig()});
+
+  double get _bailoutResidualPressure =>
+      config.bailoutResidualPressure ?? config.reservePressure;
 
   /// Resolves this solver's [config] against [inputPlan]'s own gas-option
   /// overrides (ppO2Deco, o2Narcotic, bestMixEndMeters, sacFactor) before
@@ -655,9 +667,14 @@ class BailoutSolver {
       0.0,
       carriedLiters - totalSpentAt(worstIndex),
     );
+    final marginFactor = 1 + (config.bailoutDemandMarginPercent ?? 0) / 100;
+    final marginAdjustedLitersByTank = {
+      for (final entry in ocLitersByTank.entries)
+        entry.key: entry.value * marginFactor,
+    };
     final usages = _bailoutTankUsages(
       bailoutTanks: bailoutTanks,
-      ocLitersByTank: ocLitersByTank,
+      ocLitersByTank: marginAdjustedLitersByTank,
       spentAtWorst: spentAtWorst,
       scheduleRows: ocSchedule.rows,
     );
@@ -674,13 +691,14 @@ class BailoutSolver {
       usableLiters: bailoutUsableLiters(
         tanks: bailoutTanks,
         spentByTank: spentAtWorst,
-        reservePressure: config.reservePressure,
+        reservePressure: _bailoutResidualPressure,
         model: config.gasModel,
       ),
-      reservePressure: config.reservePressure,
+      reservePressure: _bailoutResidualPressure,
+      demandMarginPercent: config.bailoutDemandMarginPercent ?? 0,
       issues: bailoutGasIssues(
         usages: usages,
-        reservePressure: config.reservePressure,
+        reservePressure: _bailoutResidualPressure,
         worstCaseRuntimeSeconds: worst.runtimeSeconds,
       ),
       ccrRows: ccrRows,
@@ -776,7 +794,7 @@ class BailoutSolver {
               litersUsed: used,
               totalLiters: total,
               remainingPressure: remaining,
-              reservePressure: config.reservePressure,
+              reservePressure: _bailoutResidualPressure,
             ),
           );
         }(),
