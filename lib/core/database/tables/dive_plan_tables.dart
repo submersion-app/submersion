@@ -16,6 +16,9 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 
 /// Saved dive plans (dive planner redesign, Phase 2)
 class DivePlans extends Table {
+  /// Shared calculation defaults. Null for plans following local settings.
+  TextColumn get portableEngineJson => text().nullable()();
+
   // coverage:ignore-start
   TextColumn get id => text()();
   TextColumn get diverId => text().nullable().references(Divers, #id)();

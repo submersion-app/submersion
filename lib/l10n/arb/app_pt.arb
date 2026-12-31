@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Padrões compartilhados",
+  "plannerCanvas_share_localDefaults": "Usar meus padrões",
+  "plannerCanvas_share_checkCalculation": "Confira o plano recalculado antes de usá-lo.",
+  "plannerCanvas_share_legacyDefaults": "Sem padrões compartilhados. Valem as suas configurações.",
+  "plannerCanvas_share_priorExposure": "A exposição anterior registrada não está incluída. Verifique o estado inicial da série.",
   "divePlanner_field_diluentAlsoBailout": "Também utilizável como bailout",
   "divePlanner_field_diluentAlsoBailoutHint": "Cilindro partilhado de diluente/bailout ou diluente externo. Introduza uma pressão de enchimento menor se também alimentar o fato seco.",
   "divePlanner_label_bailoutFromDiluent": "Bailout a partir do cilindro de diluente",

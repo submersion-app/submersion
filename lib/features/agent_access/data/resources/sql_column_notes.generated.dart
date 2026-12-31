@@ -244,6 +244,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'mode': 'PlanMode enum name: \'oc\' | \'ccr\' | \'scr\' | \'pscr\'',
     'overhead_json': 'The overhead (cave) settings of an open-circuit plan',
     'planned_weight_kg': 'Accepted weight prediction snapshot',
+    'portable_engine_json': 'Shared calculation defaults',
     'pp_o2_deco_band1': 'Per-O2-band deco ppO2 ceilings for this plan',
     'pp_o2_deco_bands_explicitly_off': 'True = this plan never uses per-band deco ppO2 limits, regardless of the diver\'s Settings band toggle',
     'pscr_vo2': 'Diver VO2 on a passive (pSCR) loop, surface L per minute',

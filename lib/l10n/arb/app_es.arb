@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Valores compartidos",
+  "plannerCanvas_share_localDefaults": "Usar mis valores",
+  "plannerCanvas_share_checkCalculation": "Revisa el plan recalculado antes de usarlo.",
+  "plannerCanvas_share_legacyDefaults": "Sin valores compartidos. Se aplican tus ajustes.",
+  "plannerCanvas_share_priorExposure": "No se incluye la exposición previa registrada. Revisa el estado inicial de la serie.",
   "divePlanner_field_diluentAlsoBailout": "Utilizable también como bailout",
   "divePlanner_field_diluentAlsoBailoutHint": "Botella compartida de diluyente/bailout o diluyente externo. Introduce una presión de llenado menor si también alimenta el traje seco.",
   "divePlanner_label_bailoutFromDiluent": "Bailout desde la botella de diluyente",

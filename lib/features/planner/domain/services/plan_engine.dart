@@ -457,7 +457,10 @@ class PlanEngineConfig extends Equatable {
   /// no global source, always replacing the config's own value; since issue
   /// #3552 gave them one, a `null` plan value (now possible) resolves to
   /// the diver's Settings the same way every other field here already does.
-  PlanEngineConfig resolvedFor(domain.DivePlan plan) {
+  PlanEngineConfig resolvedFor(domain.DivePlan plan) =>
+      (plan.portableEngine ?? this)._applyOverrides(plan);
+
+  PlanEngineConfig _applyOverrides(domain.DivePlan plan) {
     return copyWith(
       ppO2Working: plan.ppO2Bottom,
       ppO2Deco: plan.ppO2Deco,

@@ -9,6 +9,22 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => '共有の既定値';
+
+  @override
+  String get plannerCanvas_share_localDefaults => '自分の既定値を使用';
+
+  @override
+  String get plannerCanvas_share_checkCalculation => '使用前に再計算した計画を確認してください。';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults => '共有の既定値がないため自分の設定が適用されます。';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      '以前のログの曝露は含まれません。シリーズの開始状態を確認してください。';
+
+  @override
   String get connections_action_centreHere => 'ここを中心にする';
 
   @override

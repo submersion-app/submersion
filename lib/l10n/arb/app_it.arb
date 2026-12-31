@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Impostazioni condivise",
+  "plannerCanvas_share_localDefaults": "Usa le mie impostazioni",
+  "plannerCanvas_share_checkCalculation": "Controlla il piano ricalcolato prima dell’uso.",
+  "plannerCanvas_share_legacyDefaults": "Nessuna impostazione condivisa. Si applicano le tue impostazioni.",
+  "plannerCanvas_share_priorExposure": "Esposizione precedente registrata esclusa. Controlla lo stato iniziale della serie.",
   "divePlanner_field_diluentAlsoBailout": "Utilizzabile anche come bailout",
   "divePlanner_field_diluentAlsoBailoutHint": "Bombola condivisa diluente/bailout o diluente esterno. Inserisci una pressione di riempimento più bassa se alimenta anche la muta stagna.",
   "divePlanner_label_bailoutFromDiluent": "Bailout dalla bombola del diluente",

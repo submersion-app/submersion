@@ -9,6 +9,24 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'Geteilte Vorgaben';
+
+  @override
+  String get plannerCanvas_share_localDefaults => 'Meine Vorgaben verwenden';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'Neu berechneten Plan vor Verwendung prüfen.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'Keine geteilten Vorgaben. Deine Einstellungen gelten.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'Vorherige geloggte Belastung fehlt. Anfangszustand der Serie prüfen.';
+
+  @override
   String get connections_action_centreHere => 'Hier zentrieren';
 
   @override

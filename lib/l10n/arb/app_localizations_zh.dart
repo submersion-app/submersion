@@ -9,6 +9,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => '共享默认值';
+
+  @override
+  String get plannerCanvas_share_localDefaults => '使用我的默认值';
+
+  @override
+  String get plannerCanvas_share_checkCalculation => '使用前请检查重新计算的计划。';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults => '没有共享默认值，将使用你的设置。';
+
+  @override
+  String get plannerCanvas_share_priorExposure => '不含此前记录的暴露情况。请检查系列的初始状态。';
+
+  @override
   String get connections_action_centreHere => '以此为中心';
 
   @override

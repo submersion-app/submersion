@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Réglages partagés",
+  "plannerCanvas_share_localDefaults": "Utiliser mes réglages",
+  "plannerCanvas_share_checkCalculation": "Vérifiez le plan recalculé avant utilisation.",
+  "plannerCanvas_share_legacyDefaults": "Aucun réglage partagé. Vos réglages s’appliquent.",
+  "plannerCanvas_share_priorExposure": "L’exposition enregistrée antérieure est exclue. Vérifiez l’état initial de la série.",
   "divePlanner_field_diluentAlsoBailout": "Utilisable aussi comme bailout",
   "divePlanner_field_diluentAlsoBailoutHint": "Bouteille diluant/bailout partagée ou diluant externe. Saisissez une pression de remplissage plus basse si elle alimente aussi l'étanche.",
   "divePlanner_label_bailoutFromDiluent": "Bailout depuis la bouteille de diluant",

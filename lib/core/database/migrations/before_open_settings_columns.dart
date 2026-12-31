@@ -148,5 +148,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
     await _assertShowModeledBuoyancyColumn();
+    // v794: shared calculation defaults.
+    await _addColumnIfMissing('dive_plans', 'portable_engine_json', 'TEXT');
   }
 }

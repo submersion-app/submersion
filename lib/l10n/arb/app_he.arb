@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "הגדרות משותפות",
+  "plannerCanvas_share_localDefaults": "שימוש בהגדרות שלי",
+  "plannerCanvas_share_checkCalculation": "יש לבדוק את התוכנית המחושבת מחדש לפני השימוש.",
+  "plannerCanvas_share_legacyDefaults": "אין הגדרות משותפות. ההגדרות שלך יחולו.",
+  "plannerCanvas_share_priorExposure": "החשיפה הקודמת שתועדה אינה כלולה. יש לבדוק את מצב הפתיחה של הסדרה.",
   "divePlanner_field_diluentAlsoBailout": "שמיש גם כבייל-אאוט",
   "divePlanner_field_diluentAlsoBailoutHint": "מכל משותף לדילואנט ולבייל-אאוט או דילואנט חיצוני. הזן לחץ מילוי נמוך יותר אם הוא מזין גם את החליפה היבשה.",
   "divePlanner_label_bailoutFromDiluent": "בייל-אאוט ממכל הדילואנט",

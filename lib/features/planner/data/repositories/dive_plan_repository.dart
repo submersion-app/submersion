@@ -1,3 +1,4 @@
+import 'package:submersion/features/planner/data/services/portable_engine.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -968,6 +969,11 @@ class DivePlanRepository {
       setpointLow: Value(plan.setpointLow),
       setpointHigh: Value(plan.setpointHigh),
       setpointSwitchDepth: Value(plan.setpointSwitchDepth),
+      portableEngineJson: Value(
+        plan.portableEngine == null
+            ? null
+            : jsonEncode(portableEngineMap(plan.portableEngine!)),
+      ),
       setpointSwitchOff: Value(plan.setpointSwitchOff),
       ascentSetpointStages: Value(
         plan.ascentSetpointStages == null
@@ -1184,6 +1190,9 @@ class DivePlanRepository {
       setpointLow: row.setpointLow,
       setpointHigh: row.setpointHigh,
       setpointSwitchDepth: row.setpointSwitchDepth,
+      portableEngine: row.portableEngineJson == null
+          ? null
+          : readPortableEngine(jsonDecode(row.portableEngineJson!)),
       setpointSwitchOff: row.setpointSwitchOff,
       ascentSetpointStages: SetpointStage.listFromJson(
         row.ascentSetpointStages,

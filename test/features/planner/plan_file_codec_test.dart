@@ -161,49 +161,54 @@ void main() {
     },
   );
 
-  test('portable export materializes inherited engine settings on import', () {
-    final original = _plan().copyWith(
-      clearProblemSolvingMinutes: true,
-      clearPpO2Bottom: true,
-      clearPpO2Deco: true,
-      clearSacFactor: true,
-      clearO2Narcotic: true,
-      clearBestMixEndMeters: true,
-    );
-    const sender = PlanEngineConfig(
-      problemSolvingMinutes: 6,
-      ppO2Working: 1.3,
-      ppO2Deco: 1.5,
-      buddyFactor: 3,
-      o2Narcotic: false,
-      bestMixEndMeters: 20,
-    );
-    final json = planToSubplanJson(original, sender);
-    final file = jsonDecode(json) as Map<String, dynamic>;
-    final imported = subplanFromJson(json);
+  test(
+    'portable export resolves defaults without converting them into overrides',
+    () {
+      final original = _plan().copyWith(
+        clearProblemSolvingMinutes: true,
+        clearPpO2Bottom: true,
+        clearPpO2Deco: true,
+        clearSacFactor: true,
+        clearO2Narcotic: true,
+        clearBestMixEndMeters: true,
+      );
+      const sender = PlanEngineConfig(
+        problemSolvingMinutes: 6,
+        ppO2Working: 1.3,
+        ppO2Deco: 1.5,
+        buddyFactor: 3,
+        o2Narcotic: false,
+        bestMixEndMeters: 20,
+      );
+      final json = planToSubplanJson(original, sender);
+      final file = jsonDecode(json) as Map<String, dynamic>;
+      final imported = subplanFromJson(json);
 
-    expect(file['version'], 5);
-    expect((file['plan'] as Map)['engine'], isA<Map<String, dynamic>>());
-    expect(imported.problemSolvingMinutes, 6);
-    expect(imported.ppO2Bottom, 1.3);
-    expect(imported.ppO2Deco, 1.5);
-    expect(imported.sacFactor, 3);
-    expect(imported.o2Narcotic, isFalse);
-    expect(imported.bestMixEndMeters, 20);
+      expect(file['version'], 5);
+      expect((file['plan'] as Map)['engine'], isA<Map<String, dynamic>>());
+      final resolved = const PlanEngineConfig().resolvedFor(imported);
+      expect(imported.problemSolvingMinutes, isNull);
+      expect(resolved.problemSolvingMinutes, 6);
+      expect(resolved.ppO2Working, 1.3);
+      expect(resolved.ppO2Deco, 1.5);
+      expect(resolved.buddyFactor, 3);
+      expect(resolved.o2Narcotic, isFalse);
+      expect(resolved.bestMixEndMeters, 20);
 
-    const receiver = PlanEngineConfig(
-      problemSolvingMinutes: 1,
-      ppO2Working: 1.4,
-      ppO2Deco: 1.6,
-      buddyFactor: 2,
-      o2Narcotic: true,
-      bestMixEndMeters: 30,
-    );
-    final expected = const PlanEngine(config: sender).compute(original);
-    final actual = const PlanEngine(config: receiver).compute(imported);
-    expect(actual.ttsAtBottom, expected.ttsAtBottom);
-    expect(actual.stops.length, expected.stops.length);
-  });
+      const receiver = PlanEngineConfig(
+        problemSolvingMinutes: 1,
+        ppO2Working: 1.4,
+        ppO2Deco: 1.6,
+        buddyFactor: 2,
+        o2Narcotic: true,
+        bestMixEndMeters: 30,
+      );
+      final expected = const PlanEngine(config: sender).compute(original);
+      final actual = const PlanEngine(config: receiver).compute(imported);
+      expect(actual.ttsAtBottom, expected.ttsAtBottom);
+      expect(actual.stops.length, expected.stops.length);
+    },
+  );
 
   test('round-trip preserves the per-plan deco ppO2 layers (#3580) and '
       'hypercapnia phase (#3743)', () {
@@ -386,7 +391,7 @@ void main() {
       () => subplanFromJson(
         jsonEncode({
           'format': subplanFormat,
-          'version': subplanVersion,
+          'version': 4,
           'plan': {'name': 'x', 'gfLow': 'not-a-number', 'gfHigh': 80},
         }),
       ),
@@ -397,7 +402,7 @@ void main() {
       () => subplanFromJson(
         jsonEncode({
           'format': subplanFormat,
-          'version': subplanVersion,
+          'version': 4,
           'plan': {'name': 'x', 'gfLow': 40, 'gfHigh': 80, 'tanks': 'nope'},
         }),
       ),
@@ -410,7 +415,7 @@ void main() {
       () => subplanFromJson(
         jsonEncode({
           'format': subplanFormat,
-          'version': subplanVersion,
+          'version': 4,
           'plan': {
             'name': 'x',
             'gfLow': 40,
@@ -442,7 +447,7 @@ void main() {
     /// the segment's `diveModeOverride` (omitted when null).
     String fileWithOverride(Object? override) => jsonEncode({
       'format': subplanFormat,
-      'version': subplanVersion,
+      'version': 4,
       'plan': {
         'name': 'x',
         'mode': 'ccr',

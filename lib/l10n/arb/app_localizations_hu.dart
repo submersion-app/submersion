@@ -9,6 +9,24 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'Megosztott alapértékek';
+
+  @override
+  String get plannerCanvas_share_localDefaults => 'Saját alapértékek';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'Használat előtt ellenőrizd az újraszámolt tervet.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'Nincsenek megosztott értékek. Saját beállításaid érvényesek.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'A korábbi naplózott terhelés hiányzik. Ellenőrizd a sorozat kezdeti állapotát.';
+
+  @override
   String get connections_action_centreHere => 'Középre ide';
 
   @override

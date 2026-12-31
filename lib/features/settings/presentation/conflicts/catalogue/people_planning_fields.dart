@@ -519,6 +519,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_setpointSwitchDepth,
     FieldKind.depth,
   ),
+  'portableEngineJson': ConflictField(
+    (l) => l.plannerCanvas_share_sharedDefaults,
+    FieldKind.opaque,
+  ),
   'setpointSwitchOff': ConflictField(
     (l) => l.settings_conflict_field_setpointSwitchOff,
     FieldKind.boolean,

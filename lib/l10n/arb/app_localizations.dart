@@ -118,6 +118,36 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @plannerCanvas_share_sharedDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared defaults'**
+  String get plannerCanvas_share_sharedDefaults;
+
+  /// No description provided for @plannerCanvas_share_localDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my defaults'**
+  String get plannerCanvas_share_localDefaults;
+
+  /// No description provided for @plannerCanvas_share_checkCalculation.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the recalculated plan before use.'**
+  String get plannerCanvas_share_checkCalculation;
+
+  /// No description provided for @plannerCanvas_share_legacyDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared defaults. Your settings apply.'**
+  String get plannerCanvas_share_legacyDefaults;
+
+  /// No description provided for @plannerCanvas_share_priorExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Prior logged exposure is not included. Verify the series starting state.'**
+  String get plannerCanvas_share_priorExposure;
+
   /// No description provided for @connections_action_centreHere.
   ///
   /// In en, this message translates to:
