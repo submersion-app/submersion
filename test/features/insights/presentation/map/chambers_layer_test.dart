@@ -36,6 +36,7 @@ void main() {
     String name = 'Chamber',
     LatLng at = curacao,
     ChamberCapability capability = ChamberCapability.divingEmergency,
+    ChamberVerification via = ChamberVerification.facility,
     bool builtIn = true,
   }) => EmergencyChamber(
     id: id,
@@ -49,6 +50,7 @@ void main() {
     capability: capability,
     availability: ChamberAvailability.h24,
     lastVerified: DateTime.utc(2026, 8, 3),
+    verifiedVia: via,
     isBuiltIn: builtIn,
   );
 
@@ -59,8 +61,9 @@ void main() {
     ChamberCapability capability = ChamberCapability.divingEmergency,
     String site = 'Blue Hole',
     double meters = 38000,
+    ChamberVerification via = ChamberVerification.facility,
   }) {
-    final e = entry(id, name: name, at: at, capability: capability);
+    final e = entry(id, name: name, at: at, capability: capability, via: via);
     return MapChamber(
       chamber: e,
       position: at,
@@ -269,6 +272,37 @@ void main() {
     expect(inCard('Nearest of your sites: Blue Hole, 38 km'), findsOneWidget);
     expect(inCard('Checked'), findsOneWidget);
     expect(find.text('Chamber directory'), findsOneWidget);
+  });
+
+  testWidgets('the card says, as the directory does, when the details were '
+      'never confirmed with the facility', (tester) async {
+    Finder caveat() => find.descendant(
+      of: find.byType(MapRecordCard),
+      matching: find.textContaining('Not confirmed with the facility'),
+    );
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('listed', via: ChamberVerification.registry)]),
+      center: curacao,
+      zoom: 9,
+    );
+    await tester.tap(find.byKey(const ValueKey('chamber_mark_listed')));
+    await settleMap(tester);
+    expect(caveat(), findsOneWidget);
+
+    // One checked against the facility's own page carries no such line.
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('confirmed')]),
+      center: curacao,
+      zoom: 9,
+    );
+    await tester.tap(find.byKey(const ValueKey('chamber_mark_confirmed')));
+    await settleMap(tester);
+    expect(find.byType(MapRecordCard), findsOneWidget);
+    expect(caveat(), findsNothing);
   });
 
   testWidgets('a remote site\'s nearest chamber reads its long distance', (

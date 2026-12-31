@@ -39,6 +39,7 @@ class MapTestSeed {
     String? diverId,
     String? country,
     String? region,
+    String? sharedLibraryId,
   }) async {
     final id = _id('site');
     await db
@@ -55,6 +56,28 @@ class MapTestSeed {
             diverId: Value(diverId),
             country: Value(country),
             region: Value(region),
+            sharedLibraryId: Value(sharedLibraryId),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    return id;
+  }
+
+  /// [diverId] joins the shared site library [libraryId].
+  Future<String> libraryMembership(String diverId, String libraryId) async {
+    final id = _id('membership');
+    await db
+        .into(db.sharedLibraryMemberships)
+        .insert(
+          SharedLibraryMembershipsCompanion.insert(
+            id: id,
+            diverId: diverId,
+            libraryId: libraryId,
+            memberId: 'member-$id',
+            displayName: 'Member',
+            libraryName: 'Library',
+            backendKind: 'webdav',
             createdAt: 0,
             updatedAt: 0,
           ),

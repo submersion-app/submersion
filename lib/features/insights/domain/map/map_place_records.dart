@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
+
 /// What the Insights map's places layers read (issue #6306): dive centres
 /// with their gas fills, wished sites, sites not dived and site landmarks.
 /// Light values, never the records themselves.
@@ -12,9 +14,10 @@ enum MapFillMix { air, nitrox, oxygen, trimix, heliox, unknown }
 /// analyser read when nothing was ordered. Percentages.
 ///
 /// Helium above zero is trimix, or heliox when oxygen and helium leave no
-/// room for nitrogen. Without helium: 99 or more oxygen is oxygen, above 21
-/// nitrox, 20 to 21 air. Anything else (no value, or one no gas can have)
-/// is unknown rather than a guess.
+/// room for nitrogen. Without helium the names are [GasMix]'s, which is
+/// what the trip's gas ledger shows for the same fill: 99 or more oxygen is
+/// oxygen, above 22 nitrox, 20 to 22 air. Anything else (no value, or one
+/// no gas can have) is unknown rather than a guess.
 MapFillMix fillMixOf({
   double? o2,
   double? he,
@@ -34,9 +37,10 @@ MapFillMix fillMixOf({
         : MapFillMix.trimix;
   }
   if (oxygen == null) return MapFillMix.unknown;
-  if (oxygen >= 99) return MapFillMix.oxygen;
-  if (oxygen > 21) return MapFillMix.nitrox;
-  if (oxygen >= 20) return MapFillMix.air;
+  final gas = GasMix(o2: oxygen);
+  if (gas.isOxygen) return MapFillMix.oxygen;
+  if (gas.isNitrox) return MapFillMix.nitrox;
+  if (gas.isAir) return MapFillMix.air;
   return MapFillMix.unknown;
 }
 

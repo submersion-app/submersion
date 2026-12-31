@@ -7,7 +7,11 @@ void main() {
     test('reads the mix ordered', () {
       expect(fillMixOf(o2: 21), MapFillMix.air);
       expect(fillMixOf(o2: 20, he: 0), MapFillMix.air);
-      expect(fillMixOf(o2: 21.1, he: 0), MapFillMix.nitrox);
+      // Air is 20 to 22 and nitrox above 22, as the trip's gas ledger names
+      // the same fill (GasMix).
+      expect(fillMixOf(o2: 21.5, he: 0), MapFillMix.air);
+      expect(fillMixOf(o2: 22, he: 0), MapFillMix.air);
+      expect(fillMixOf(o2: 22.1, he: 0), MapFillMix.nitrox);
       expect(fillMixOf(o2: 32, he: 0), MapFillMix.nitrox);
       expect(fillMixOf(o2: 99, he: 0), MapFillMix.oxygen);
       expect(fillMixOf(o2: 100, he: 0), MapFillMix.oxygen);
@@ -18,6 +22,8 @@ void main() {
 
     test('falls back to the analysed mix only when none was ordered', () {
       expect(fillMixOf(analyzedO2: 32, analyzedHe: 0), MapFillMix.nitrox);
+      // An analyser rarely reads air as exactly 21.
+      expect(fillMixOf(analyzedO2: 21.3), MapFillMix.air);
       expect(fillMixOf(o2: 21, analyzedO2: 32), MapFillMix.air);
       expect(fillMixOf(he: 35, analyzedO2: 32), MapFillMix.trimix);
     });

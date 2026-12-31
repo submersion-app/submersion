@@ -301,6 +301,16 @@ void main() {
       );
     });
 
+    test('a site whose only dive is a draft is a site to measure from: the '
+        'dive happened and waits for its download', () async {
+      final me = await seed.diver();
+      final site = await seed.site(name: 'Just dived', diverId: me);
+      await seed.dive(siteId: site, diverId: me, draft: true);
+
+      final sites = await repository.getMapChamberSites(diverId: me);
+      expect(sites.map((s) => s.name), ['Just dived']);
+    });
+
     test('a hidden site, one with no position and another diver\'s dive do '
         'not count', () async {
       final me = await seed.diver();
@@ -585,6 +595,35 @@ void main() {
       );
       expect(filtered.map((f) => f.id), [kept]);
     });
+
+    test(
+      'a filter never adds a feature: a site the diver hid, or cannot '
+      'see, shows its features once dived, with a filter or without',
+      () async {
+        final me = await seed.diver();
+        final other = await seed.diver(name: 'Other');
+        final hidden = await seed.site(diverId: me);
+        final theirs = await seed.site(diverId: other);
+        final mine = await seed.site(diverId: me);
+        for (final site in [hidden, theirs, mine]) {
+          await seed.dive(siteId: site, diverId: me, at: day(3));
+          await seed.feature(site);
+        }
+        await seed.siteHide(hidden, me);
+        // Hidden and never dived: it has no bubble, and no features either.
+        final hiddenUndived = await seed.site(diverId: me);
+        await seed.feature(hiddenUndived);
+        await seed.siteHide(hiddenUndived, me);
+
+        final plain = await repository.getMapLandmarks(diverId: me);
+        final filtered = await repository.getMapLandmarks(
+          diverId: me,
+          filter: recent,
+        );
+        expect(plain.map((f) => f.siteId), [hidden, theirs, mine]);
+        expect(filtered.map((f) => f.siteId), [hidden, theirs, mine]);
+      },
+    );
 
     test('a feature with a bad position is left out, and an unknown type '
         'name is read as it is', () async {

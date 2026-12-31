@@ -19,6 +19,7 @@ import 'package:submersion/features/insights/presentation/map/layers/map_option_
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
+import 'package:submersion/features/safety/domain/entities/emergency_info.dart';
 import 'package:submersion/features/safety/presentation/widgets/chamber_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -252,6 +253,17 @@ class _ChamberCard extends ConsumerWidget {
     final chamber = found.chamber;
     final availability = chamberAvailabilityLabel(l10n, chamber.availability);
     final site = found.nearestSite, meters = found.nearestSiteMeters;
+    // As the directory says it: when the details were checked, and that
+    // an entry taken from a registry was never confirmed with the
+    // facility. The map must not sound surer than the directory.
+    final provenance = [
+      if (chamber.lastVerified != null)
+        l10n.insights_map_card_chamberChecked(
+          units.formatDate(chamber.lastVerified),
+        ),
+      if (chamber.verifiedVia == ChamberVerification.registry)
+        l10n.emergencyCard_chamberUnverified,
+    ];
     final lines = [
       // The directory dates and classes only its own entries.
       if (chamber.isBuiltIn)
@@ -265,10 +277,8 @@ class _ChamberCard extends ConsumerWidget {
           site.name,
           units.formatGeoDistance(meters),
         ),
-      if (chamber.isBuiltIn && chamber.lastVerified != null)
-        l10n.insights_map_card_chamberChecked(
-          units.formatDate(chamber.lastVerified),
-        ),
+      if (chamber.isBuiltIn && provenance.isNotEmpty)
+        mapListJoin(l10n, provenance),
     ];
     return MapRecordCard(
       title: chamber.name,

@@ -17,8 +17,9 @@ LatLng? _placeOnMap(double? latitude, double? longitude) {
 extension InsightsRepositoryMapPlaces on InsightsRepository {
   /// Emits when a table these layers read changes that
   /// [watchInsightsChanges] does not follow: the trip gas ledger, a
-  /// cylinder's own fills, site wishes, site features, and which sites a
-  /// profile hides or shares. Debounced the same way.
+  /// cylinder's own fills, site wishes, site features, and what decides
+  /// which sites a profile sees (its hides, its shares and the shared
+  /// libraries it belongs to). Debounced the same way.
   Stream<void> watchMapPlaceChanges() => _db
       .tableUpdates(
         TableUpdateQuery.allOf([
@@ -29,6 +30,7 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
           TableUpdateQuery.onTable(_db.siteFeatures),
           TableUpdateQuery.onTable(_db.siteHides),
           TableUpdateQuery.onTable(_db.siteShares),
+          TableUpdateQuery.onTable(_db.sharedLibraryMemberships),
         ]),
       )
       .debounce(DiveRepository.changeTickDebounce);
@@ -256,11 +258,12 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
 
   /// The sites the Emergency chambers layer measures from: the visible
   /// sites the map can draw that [diverId] has a stake in, which is a dive
-  /// there (logged or planned) or a wish that still stands. Not the whole
-  /// library: a diver who keeps a ten-thousand-site catalogue would pull in
-  /// nearly every chamber in the world. The Insights filter does not apply.
-  // stats-scope-exempt: a planned dive is a stake in the site; the wish
-  // rule is the trip page's
+  /// there (logged, planned, or a draft still waiting for its download) or
+  /// a wish that still stands. Not the whole library: a diver who keeps a
+  /// ten-thousand-site catalogue would pull in nearly every chamber in the
+  /// world. The Insights filter does not apply.
+  // stats-scope-exempt: a planned dive and a draft are a stake in the
+  // site; the wish rule is the trip page's
   Future<List<MapSitePoint>> getMapChamberSites({String? diverId}) async {
     try {
       final visible = _visibleSite('s', diverId);
@@ -273,7 +276,6 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
         FROM dive_sites s
         WHERE ${_siteOnMapSql('s')}${visible.whereClause}
           AND (EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id
-                AND d.is_draft = 0
                 ${diverId != null ? 'AND d.diver_id = ?' : ''})
             OR ${wish.sql})
         ORDER BY s.id
@@ -440,10 +442,13 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
   }
 
   /// The features the diver marked on their sites (wrecks, moorings,
-  /// hazards), with each site's name. With a view filter on, only those of
-  /// sites with a dive in scope; with none, those of every site [diverId]
-  /// can see. A feature whose own position the map cannot draw is left
-  /// out.
+  /// hazards), with each site's name. With a view filter on, those of the
+  /// sites with a dive in scope, reached through the dive as the Sites
+  /// layer reaches them. With none, those of every site [diverId] can see,
+  /// and of any site with a dive of theirs that statistics count: a site
+  /// shows its features wherever it has a bubble, so a filter narrows what
+  /// is drawn and never adds to it. A feature whose own position the map
+  /// cannot draw is left out.
   Future<List<MapLandmark>> getMapLandmarks({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -451,13 +456,29 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
     try {
       final filtered = _viewFilterOnly(filter, alias: 'd').clause.isNotEmpty;
       final df = _diveFilter(filter, alias: 'd');
-      final visible = _visibleSite('s', diverId);
-      final scope = filtered
-          ? ' AND EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id '
-                '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause})'
-          : visible.whereClause;
-      final rows = await _db.customSelect(
-        '''
+      // A dive of the diver's there, counted in statistics and under the
+      // filter: what gives the site its bubble on the Sites layer.
+      final dived =
+          'EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id '
+          '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause})';
+      final diveVariables = [
+        for (final p in [?diverId, ...df.params]) Variable<Object>(p!),
+      ];
+      final visible = VisibilityFilter.sqlFragment(
+        tableAlias: 's',
+        diverId: diverId,
+        conjunction: '',
+        kind: SharedItemKind.site,
+      );
+      final (scope, variables) = filtered
+          ? (' AND $dived', diveVariables)
+          : visible.isEmpty
+          ? ('', const <Variable<Object>>[])
+          : (
+              ' AND ((${visible.whereClause}) OR $dived)',
+              [...visible.variables, ...diveVariables],
+            );
+      final rows = await _db.customSelect('''
         SELECT f.id AS id, f.site_id AS site_id, s.name AS site_name,
           f.type AS type, f.name AS name, f.latitude AS lat,
           f.longitude AS lon, f.bearing_deg AS bearing,
@@ -465,13 +486,7 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
         FROM site_features f JOIN dive_sites s ON s.id = f.site_id
         WHERE 1 = 1$scope
         ORDER BY f.site_id, f.id
-        ''',
-        variables: filtered
-            ? [
-                for (final p in [?diverId, ...df.params]) Variable(p),
-              ]
-            : visible.variables,
-      ).get();
+        ''', variables: variables).get();
       return [
         for (final r in rows)
           if (_placeOnMap(r.read<double?>('lat'), r.read<double?>('lon'))

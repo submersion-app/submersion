@@ -255,6 +255,30 @@ void main() {
     expect(undived.firstWhere((s) => s.siteId == wished).wished, isTrue);
   });
 
+  test("a shared library's sites leave the map when the diver leaves the "
+      'library', () async {
+    final me = await seed.diver();
+    final other = await seed.diver(name: 'Other');
+    await seed.site(name: 'Theirs', diverId: other, sharedLibraryId: 'lib');
+    final membership = await seed.libraryMembership(me, 'lib');
+    final container = await containerFor(me);
+    final sub = container.listen(mapUndivedSitesProvider, (_, _) {});
+    addTearDown(sub.close);
+    final before = await container.read(mapUndivedSitesProvider.future);
+    expect(before.map((s) => s.name), ['Theirs']);
+
+    // Leaving writes only the membership row: no site changes.
+    await (seed.db.delete(
+      seed.db.sharedLibraryMemberships,
+    )..where((t) => t.id.equals(membership))).go();
+
+    final count = await settle(
+      () async => (await container.read(mapUndivedSitesProvider.future)).length,
+      0,
+    );
+    expect(count, 0);
+  });
+
   test('landmarks are those of the sites with a dive in the filter', () async {
     final me = await seed.diver();
     final deepSite = await seed.site(name: 'Wall', diverId: me);

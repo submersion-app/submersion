@@ -141,7 +141,8 @@ no filter on, and the site set the chambers are measured from. The layers
 that follow a dive (Incidents, Safety findings, Dive centres, Landmarks
 under a filter) reach a site through the diver's own dives with no
 visibility clause, exactly as the Sites layer does, so a site keeps its
-finding count wherever it keeps its bubble.
+finding count wherever it keeps its bubble. Landmarks with no filter on
+read both ways (see Settled in review), so a filter never adds a feature.
 
 ### How the filter applies
 
@@ -153,7 +154,7 @@ its record belongs to. Three of these layers have no dive to follow.
 | Incidents | Through the report's dive. A report with no dive is drawn only with no filter on, and it has no place, so it is only ever counted |
 | Safety findings | Through the finding's dive |
 | Dive centres | Through its dives and the trips of its fills. With no filter, every centre with a position |
-| Landmarks | Through its site: with a filter, only features of sites that have a dive in scope. With none, every visible site's |
+| Landmarks | Through its site: with a filter, only features of sites that have a dive in scope. With none, every visible site's, and those of any site with a dive of the diver's that statistics count |
 | Emergency chambers | None. Reference data |
 | Wish list | None. A wish is about a dive that has not happened |
 | Sites not dived | None. "Not dived" means never, not "not in this filter" |
@@ -229,7 +230,9 @@ the date range.
 - **Mix of a fill**, from the mix ordered (`o2_percent`, `he_percent`),
   falling back to the analysed values: helium above 0 is trimix (heliox
   when the rest is oxygen only), oxygen 99 or more is oxygen, oxygen above
-  21 is nitrox, 20 to 21 is air, and no value is "mix not recorded".
+  22 is nitrox, 20 to 22 is air (the app's own gas names, `GasMix`, which
+  the trip's gas ledger shows for the same fill), and no value is "mix not
+  recorded".
 - **Drawn.** With no filter: every centre with a position, including one
   with no dives and no fills (drawn at the smallest size). With a filter:
   centres with at least one dive in scope or one fill on a trip in scope.
@@ -255,8 +258,8 @@ the date range.
   A chamber with no coordinates is not drawn (bundled ones all have them;
   a diver-added one may not) and is counted in the legend.
 - **The diver's sites.** The sites the chambers are measured from: every
-  visible site with a position that has a dive of the diver's (logged or
-  planned) or a standing wish. Not the whole library: a diver who keeps a
+  visible site with a position that has a dive of the diver's (logged,
+  planned, or a draft) or a standing wish. Not the whole library: a diver who keeps a
   10,000-site catalogue would otherwise pull in nearly every chamber in
   the world. The filter does not change this set.
 - **Which chambers are drawn.** Three rules, any of which is enough:
@@ -285,7 +288,9 @@ the date range.
 - **Card.** Title: the chamber's name. Facts: city and country; capability
   and availability in the directory's own words; the phone number to call
   (`callNumber`); "Nearest of your sites: Blue Hole, 38 km"; "Checked
-  3 Aug 2026" for a bundled entry. Action: Chamber directory. The nearest
+  3 Aug 2026" for a bundled entry, with the directory's "Not confirmed
+  with the facility" when its details came from a registry. Action:
+  Chamber directory. The nearest
   site line is the same for a chamber drawn only because it is a remote
   site's nearest ("Nearest of your sites: Bikini Atoll, 1,240 km").
 - **Legend.** A mark swatch with the number of chambers drawn; a ring
@@ -492,8 +497,9 @@ right.
   A chamber often stands beside a dive site, and under the Sites layer its
   cross was hidden by that site's bubble. The cost is that a thin ring
   line can cross a bubble.
-- **A site the diver has a stake in** is one with a dive of theirs that is
-  not a draft (logged or planned) or a wish that still stands.
+- **A site the diver has a stake in** is one with a dive of theirs
+  (logged, planned, or a draft: see Settled in review) or a wish that
+  still stands.
 - **A wish is read against its own trip** (that trip's dives and its side
   trips'), which is what that trip's page shows.
 - **Near-misses with no view filter:** every report is read, one on a dive
@@ -539,3 +545,21 @@ right.
   written on it in small white text.
 - **"Haven't been reviewed" counts only profiles with more than one
   sample.** The review writes no marker for a profile it cannot analyse.
+- **A fill's mix takes the app's own gas names.** Air is 20 to 22% oxygen
+  and nitrox is above 22, as `GasMix` and the trip's gas ledger have it.
+  The first cut drew the line at 21, so an air fill analysed at 21.3% read
+  as nitrox on the map and as air on its trip.
+- **A chamber's card carries the directory's caveat.** An entry whose
+  details came from a registry says "Not confirmed with the facility"
+  beside "Checked", as its directory tile does. The map must not sound
+  surer of a chamber than the directory.
+- **A draft dive is a stake in its site.** A draft happened and waits for
+  its download; the chambers are measured from its site at once, not only
+  after the dive computer syncs.
+- **A filter never adds a landmark.** With no filter the layer reads the
+  sites the diver can see and any site with a dive of theirs that
+  statistics count. A site the diver hid, or one that is not theirs, has a
+  bubble once dived, and its features show wherever its bubble does.
+- **Leaving or joining a shared site library refreshes the places
+  layers.** `shared_library_memberships` decides which sites a profile
+  sees, with `site_shares` and `site_hides`; the layers follow all three.
