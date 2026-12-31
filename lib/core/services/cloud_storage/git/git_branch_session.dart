@@ -16,6 +16,7 @@ import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_push_log.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart';
 import 'package:submersion/core/services/cloud_storage/git/pack_writer.dart';
+import 'package:submersion/core/services/logger_service.dart';
 
 export 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 
@@ -115,6 +116,7 @@ class GitBranchSession implements GitBranchClient {
   int _appliedLook = 0;
 
   static final Random _random = Random();
+  static final _log = LoggerService.forClass(GitBranchSession);
   static Duration _jitter(int attempt) =>
       Duration(milliseconds: 200 * attempt + _random.nextInt(300));
 
