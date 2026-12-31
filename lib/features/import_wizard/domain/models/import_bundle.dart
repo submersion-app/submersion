@@ -113,12 +113,20 @@ class ImportSourceInfo {
   /// What the Review step shows about this source (issue #161).
   final ImportSourceDetails details;
 
+  /// Whether the import saves where the next download from this source
+  /// starts: a dive computer's fingerprint, or a Garmin watch's marker. Such
+  /// an import must be able to run with every item skipped, or the position
+  /// never moves and the next download offers everything again (issue
+  /// #5820).
+  final bool savesDownloadPosition;
+
   const ImportSourceInfo({
     required this.type,
     required this.displayName,
     this.metadata,
     this.currentComputerId,
     this.details = const ImportSourceDetails(),
+    this.savesDownloadPosition = false,
   });
 }
 
@@ -178,9 +186,11 @@ class EntityItem {
   final bool hasSourceTime;
 
   /// On a trip, the trip the importer would create from it: its name and
-  /// dates as given (a missing one is the import moment). Null when the
-  /// importer creates none, as for a trip with no name.
-  final ({String name, DateTime? start, DateTime? end})? sourceTrip;
+  /// dates as given (a missing one is the import moment, unless [undated]:
+  /// a trip Submersion exported with no dates keeps none, issue #5287).
+  /// Null when the importer creates none, as for a trip with no name.
+  final ({String name, DateTime? start, DateTime? end, bool undated})?
+  sourceTrip;
 
   const EntityItem({
     required this.title,
@@ -277,22 +287,31 @@ class ImportBundle {
   /// computer belongs to a profile other than the active one (issue #2050).
   final ImportTargetChoice? targetChoice;
 
+  /// The ISO 4217 code used for prices the file gives without a currency,
+  /// which the diver can change in the review step (issue #6235). Null when
+  /// there are none, so there is nothing to ask.
+  final String? priceCurrency;
+
   const ImportBundle({
     required this.source,
     required this.groups,
     this.nextDiveNumberByTarget = const {},
     this.targetChoice,
+    this.priceCurrency,
   });
 
   /// A copy with the given fields replaced. Rewrites of a bundle go through
   /// this so a field added later, such as [targetChoice], is never dropped.
-  ImportBundle copyWith({Map<ImportEntityType, EntityGroup>? groups}) =>
-      ImportBundle(
-        source: source,
-        groups: groups ?? this.groups,
-        nextDiveNumberByTarget: nextDiveNumberByTarget,
-        targetChoice: targetChoice,
-      );
+  ImportBundle copyWith({
+    Map<ImportEntityType, EntityGroup>? groups,
+    String? priceCurrency,
+  }) => ImportBundle(
+    source: source,
+    groups: groups ?? this.groups,
+    nextDiveNumberByTarget: nextDiveNumberByTarget,
+    targetChoice: targetChoice,
+    priceCurrency: priceCurrency ?? this.priceCurrency,
+  );
 
   /// Returns the [ImportEntityType]s that have at least one group in this bundle.
   List<ImportEntityType> get availableTypes => List.unmodifiable(groups.keys);

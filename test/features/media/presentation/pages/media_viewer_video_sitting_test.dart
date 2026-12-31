@@ -28,7 +28,7 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  testWidgets('the player draws the held colour, not the stored one', (
+  testViewer('the player draws the held colour, not the stored one', (
     tester,
   ) async {
     final platform = FakeVideoPlatform();
@@ -38,6 +38,7 @@ void main() {
       tester,
       MediaViewerPage(mediaList: items!, initialMediaId: 'v1'),
       overrides: [
+        standInVideoFilesOpen,
         resolvedFilePathProvider.overrideWith(
           (ref, MediaItem arg) async => tempVideoPath('v1'),
         ),

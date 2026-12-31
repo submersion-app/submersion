@@ -107,4 +107,91 @@ void main() {
     expect(rect.left, greaterThanOrEqualTo(0));
     expect(rect.top, greaterThanOrEqualTo(0));
   });
+
+  group('initialCropTransform', () {
+    /// What would be saved if the diver changed nothing: the starting view
+    /// of a [source] photo mapped back to its pixels.
+    Rect untouched(Size source, Rect? startFrame) {
+      const viewport = Size(300, 300);
+      final cover = viewport.width / source.shortestSide;
+      final child = source * cover;
+      return cropRectInSourcePixels(
+        transform: initialCropTransform(
+          viewport: viewport,
+          childSize: child,
+          startFrame: startFrame,
+        ),
+        viewport: viewport,
+        childSize: child,
+        sourceSize: source,
+      );
+    }
+
+    void expectRect(Rect actual, Rect expected) {
+      expect(actual.left, closeTo(expected.left, 0.01));
+      expect(actual.top, closeTo(expected.top, 0.01));
+      expect(actual.width, closeTo(expected.width, 0.01));
+      expect(actual.height, closeTo(expected.height, 0.01));
+    }
+
+    const landscape = Size(4000, 3000);
+    const portrait = Size(3000, 4000);
+
+    test('no frame shows the centred square', () {
+      expectRect(
+        untouched(landscape, null),
+        const Rect.fromLTWH(500, 0, 3000, 3000),
+      );
+    });
+
+    test('a frame is centred with a quarter more room than it needs', () {
+      // 400 x 600 px, so 600 * 1.25 across.
+      expectRect(
+        untouched(landscape, const Rect.fromLTWH(0.4, 0.4, 0.1, 0.2)),
+        Rect.fromCenter(
+          center: const Offset(1800, 1500),
+          width: 750,
+          height: 750,
+        ),
+      );
+    });
+
+    test('a frame on a portrait photo is centred too', () {
+      expectRect(
+        untouched(portrait, const Rect.fromLTWH(0.4, 0.1, 0.2, 0.15)),
+        Rect.fromCenter(
+          center: const Offset(1500, 700),
+          width: 750,
+          height: 750,
+        ),
+      );
+    });
+
+    test('a frame in the corner stays inside the photo', () {
+      final rect = untouched(
+        landscape,
+        const Rect.fromLTWH(0.95, 0.9, 0.05, 0.1),
+      );
+      expect(rect.right, closeTo(4000, 0.01));
+      expect(rect.bottom, closeTo(3000, 0.01));
+    });
+
+    test('a tiny frame stops at the zoom limit', () {
+      expectRect(
+        untouched(landscape, const Rect.fromLTWH(0.5, 0.5, 0.02, 0.02)),
+        Rect.fromCenter(
+          center: const Offset(2040, 1530),
+          width: 600,
+          height: 600,
+        ),
+      );
+    });
+
+    test('a frame as tall as the photo still fills the square', () {
+      expectRect(
+        untouched(landscape, const Rect.fromLTWH(0.6, 0, 0.3, 1)),
+        const Rect.fromLTWH(1000, 0, 3000, 3000),
+      );
+    });
+  });
 }

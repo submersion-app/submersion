@@ -4,30 +4,32 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_marker_layer.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_overlay_view.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_layers_button.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_map_selection.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_layer.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
 import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
 /// Map content widget for displaying dive sites on a map.
@@ -174,11 +176,15 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
                     const BuiltInLayersButton(),
                     const HeatMapToggleButton(),
                     IconButton(
-                      icon: const Icon(Icons.my_location, size: 20),
+                      icon: const Icon(kFitAllIcon, size: 20),
                       tooltip: context.l10n.diveSites_map_tooltip_fitAllSites,
                       onPressed: () => _camera.fitAll(
                         _sitePoints(sitesWithCounts.map((s) => s.site)),
                       ),
+                    ),
+                    MyLocationButton(
+                      onLocated: _camera.animateTo,
+                      iconSize: 20,
                     ),
                   ],
                 ),
@@ -284,17 +290,13 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
               cameraConstraint: worldMapCameraConstraint,
             ),
             children: [
-              TileLayer(
-                urlTemplate: ref.watch(mapTileUrlProvider),
-                userAgentPackageName: 'app.submersion',
-                maxZoom: ref.watch(mapTileMaxZoomProvider),
-                tileProvider: TileCacheService.instance.tileProviderFor(
-                  urlTemplate: ref.watch(mapTileUrlProvider),
-                ),
-              ),
+              const SubmersionMapLayers(overlays: MapOverlayScope.all),
+              // The lakes of the 3D lake map, marked from a zoom where they
+              // are well visible; below the markers, so a site in a lake
+              // still opens the site.
+              if (ref.watch(lakeMapUsableProvider)) const LakeOutlineLayer(),
               // Depth overlay: the selected site's bathymetry as a
               // translucent ramp + contours, above tiles, below markers.
-              BathymetryDepthOverlayLayer(location: selectedSite?.location),
               SiteFeatureMarkerLayer(siteId: selectedSite?.id),
               // Built-in catalogue layers, below the diver's own markers so
               // those always draw on top. Only the sites in view are read.
@@ -357,7 +359,9 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
                   loading: () => const SizedBox.shrink(),
                   error: (_, _) => const SizedBox.shrink(),
                 ),
-              const MapAttribution(),
+              // The device, once Show my location has found it (#4808).
+              const MyLocationLayer(),
+              const SitesMapAttribution(),
             ],
           ),
         ),

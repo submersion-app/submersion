@@ -68,6 +68,7 @@ void main() {
     const allowed = {
       '<constructor>',
       'onMigrationProgress',
+      'headless',
       'currentSchemaVersion',
       'minimumCompatibleSchemaVersion',
       'migrationVersions',

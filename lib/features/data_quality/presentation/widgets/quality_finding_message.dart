@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/gas_percent.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding_subjects.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -81,20 +82,30 @@ String detectorTitle(AppLocalizations l10n, String detectorId) =>
       'unknown_transmitter' => l10n.dataQuality_detector_unknown_transmitter,
       'transmitter_gear_serial_mismatch' =>
         l10n.dataQuality_detector_transmitter_gear_serial_mismatch,
+      'teric_serial_order' => l10n.dataQuality_detector_teric_serial_order,
       'source_conflict' => l10n.dataQuality_detector_source_conflict,
       'shared_gear_overlap' => l10n.dataQuality_detector_shared_gear_overlap,
+      'starter_cylinder' => l10n.dataQuality_detector_starter_cylinder,
       _ => detectorId,
     };
 
 /// Renders a finding's numeric params into localized copy. Facts in, prose
 /// out -- the row itself never stores prose, so a finding synced from a
 /// metric German desktop renders correctly on an imperial English phone.
+/// [sourceName] names the source a source finding is about, as the card's
+/// "Recorded by" line does.
+/// [tanks] are the cylinders as they are now, by id: a finding stores each
+/// one's place as of its scan, which numbers it only when the cylinder is
+/// gone or [tanks] is not at hand (issue #5806).
 QualityFindingMessage buildFindingMessage(
   AppLocalizations l10n,
   QualityFinding f,
-  QualityUnitFormatters fmt,
-) {
+  QualityUnitFormatters fmt, {
+  String? sourceName,
+  Map<String, QualityTankRef> tanks = const {},
+}) {
   final p = f.params;
+  final numberOf = _CylinderNumbers(tanks);
   double d(String key) => (p[key] as num?)?.toDouble() ?? 0;
   int i(String key) => (p[key] as num?)?.toInt() ?? 0;
   // Absent on gas findings stored before the detector recorded helium.
@@ -183,7 +194,12 @@ QualityFindingMessage buildFindingMessage(
         }
       }
     case 'pressure_anomaly':
-      if (p.containsKey('startBar') && p.containsKey('endBar')) {
+      if (p.containsKey('crossedTankIdB')) {
+        detail = l10n.dataQuality_msg_pressureCrossed(
+          numberOf(p, position: 'tankPositionA'),
+          numberOf(p, id: 'crossedTankIdB', position: 'tankPositionB'),
+        );
+      } else if (p.containsKey('startBar') && p.containsKey('endBar')) {
         detail = l10n.dataQuality_msg_pressureSwap(
           fmt.pressure(d('endBar')),
           fmt.pressure(d('startBar')),
@@ -222,7 +238,9 @@ QualityFindingMessage buildFindingMessage(
         );
       }
     case 'impossible_gas_mix':
-      detail = _impossibleGasMixDetail(l10n, p);
+      detail = _impossibleGasMixDetail(l10n, p, numberOf);
+    case 'starter_cylinder':
+      detail = l10n.dataQuality_msg_starterCylinder(numberOf(p));
     case 'unknown_transmitter':
       detail = l10n.dataQuality_msg_unknownTransmitter(
         (p['serial'] as String?) ?? '',
@@ -231,39 +249,69 @@ QualityFindingMessage buildFindingMessage(
       detail = l10n.dataQuality_msg_transmitterGearSerialMismatch(
         (p['serial'] as String?) ?? '',
       );
+    case 'teric_serial_order':
+      final serials = p['serials'];
+      detail = l10n.dataQuality_msg_tericSerialOrder(
+        [
+          if (serials is Map)
+            for (final MapEntry(:key, :value) in serials.entries)
+              l10n.dataQuality_msg_tericSerialPair('$key', '$value'),
+        ].join(l10n.dataQuality_msg_tericSerialListSeparator),
+      );
     case 'missing_gas_switch':
-      detail = _missingSwitchDetail(l10n, p, fmt);
+      detail = _missingSwitchDetail(l10n, p, fmt, numberOf);
     case 'tank_assignment':
       detail = p.containsKey('inactiveDropBar')
           ? l10n.dataQuality_msg_tankInactive(
               fmt.pressure(d('inactiveDropBar')),
             )
+          : p['copiedSeries'] == true
+          ? (_copiedOntoOneGas(p)
+                ? l10n.dataQuality_msg_copiedSeriesRoles
+                : l10n.dataQuality_msg_copiedSeries)
           : l10n.dataQuality_msg_twinTanks;
     case 'transmitter_role':
       final role = TankRole.values.asNameMap()[p['role']];
       detail = l10n.dataQuality_msg_transmitterRoleBailout(
-        i('tankPosition') + 1,
+        numberOf(p),
         role?.localizedName(l10n) ?? '',
         fmt.pressure(d('ocDropBar')),
       );
     case 'source_conflict':
+      // With the source's name known, each value says whose it is, so the
+      // diver can tell the plausible side at a glance (issue #4574).
+      // A reference that is only the longest source (no source is marked
+      // primary) is not called primary. A depth read within a partial
+      // recording's window is the primary's over that stretch only.
+      String primary(String value) {
+        if (sourceName == null || p['referenceIsPrimary'] == false) {
+          return value;
+        }
+        return p['primaryWindowed'] == true
+            ? l10n.dataQuality_msg_sourceValuePrimaryWindow(value)
+            : l10n.dataQuality_msg_sourceValuePrimary(value);
+      }
+
+      String other(String value) => sourceName == null
+          ? value
+          : l10n.dataQuality_msg_sourceValueNamed(value, sourceName);
       if (p.containsKey('primaryMaxDepth')) {
         detail = l10n.dataQuality_msg_sourceDepth(
-          fmt.depth(d('primaryMaxDepth')),
-          fmt.depth(d('sourceMaxDepth')),
+          primary(fmt.depth(d('primaryMaxDepth'))),
+          other(fmt.depth(d('sourceMaxDepth'))),
         );
         if (p['salinitySettingSuspected'] == true) {
           detail = '$detail ${l10n.dataQuality_msg_salinityHint}';
         }
       } else if (p.containsKey('primarySeconds')) {
         detail = l10n.dataQuality_msg_sourceDuration(
-          qualityDurationLabel(l10n, i('primarySeconds')),
-          qualityDurationLabel(l10n, i('sourceSeconds')),
+          primary(qualityDurationLabel(l10n, i('primarySeconds'))),
+          other(qualityDurationLabel(l10n, i('sourceSeconds'))),
         );
       } else {
         detail = l10n.dataQuality_msg_sourceTemp(
-          fmt.temperature(d('primaryTempC')),
-          fmt.temperature(d('sourceTempC')),
+          primary(fmt.temperature(d('primaryTempC'))),
+          other(fmt.temperature(d('sourceTempC'))),
         );
       }
     case 'shared_gear_overlap':
@@ -272,6 +320,59 @@ QualityFindingMessage buildFindingMessage(
       detail = '';
   }
   return QualityFindingMessage(title: title, detail: detail);
+}
+
+/// The number a message gives a cylinder, from 1.
+class _CylinderNumbers {
+  const _CylinderNumbers(this.tanks);
+
+  final Map<String, QualityTankRef> tanks;
+
+  /// The number of the cylinder [entry] names under [id] as its dive lists
+  /// it now, else its place stored under [position], 0-based. A stored value
+  /// of the wrong type reads as missing.
+  int call(
+    Map<String, Object?> entry, {
+    String id = 'tankId',
+    String position = 'tankPosition',
+  }) =>
+      tanks[entry[id]]?.number ??
+      switch (entry[position]) {
+        final num v => v.toInt() + 1,
+        _ => 1,
+      };
+}
+
+/// Whether a copied-series finding's two cylinders hold one gas, so only
+/// their roles told them apart (issue #5608).
+bool _copiedOntoOneGas(Map<String, Object?> p) {
+  double mix(String key) => (p[key] as num?)?.toDouble() ?? 0;
+  return (mix('o2PercentA') - mix('o2PercentB')).abs() <= 0.5 &&
+      (mix('hePercentA') - mix('hePercentB')).abs() <= 0.5;
+}
+
+/// What making a Conflicting sources finding's source primary changes: the
+/// value the finding compares becomes that source's (issue #4574). Null for
+/// any other finding.
+String? setPrimarySourceEffect(
+  AppLocalizations l10n,
+  QualityFinding f,
+  QualityUnitFormatters fmt,
+) {
+  if (f.detectorId != 'source_conflict') return null;
+  final p = f.params;
+  return switch (p) {
+    {'sourceMaxDepth': final num depth} =>
+      l10n.dataQuality_setPrimary_effectDepth(fmt.depth(depth.toDouble())),
+    {'sourceSeconds': final num seconds} =>
+      l10n.dataQuality_setPrimary_effectDuration(
+        qualityDurationLabel(l10n, seconds.toInt()),
+      ),
+    {'sourceTempC': final num temp} => l10n.dataQuality_setPrimary_effectTemp(
+      fmt.temperature(temp.toDouble()),
+    ),
+    _ => null,
+  };
 }
 
 /// A duration in a finding message: seconds while that is the natural unit,
@@ -287,6 +388,7 @@ String _missingSwitchDetail(
   AppLocalizations l10n,
   Map<String, Object?> p,
   QualityUnitFormatters fmt,
+  _CylinderNumbers number,
 ) {
   List<Map<String, Object?>> entries(String key) => [
     if (p[key] case final List list)
@@ -301,9 +403,6 @@ String _missingSwitchDetail(
   };
   double d(Map<String, Object?> e, String k) => n(e, k)?.toDouble() ?? 0;
   int seconds(Map<String, Object?> e) => n(e, 't')?.toInt() ?? 0;
-  // Stored 0-based, as the transmitter role finding's is.
-  int number(Map<String, Object?> e) =>
-      (n(e, 'tankPosition')?.toInt() ?? 0) + 1;
   String gas(Map<String, Object?> e) =>
       qualityGasLabel(l10n, d(e, 'o2Percent'), n(e, 'hePercent')?.toDouble());
 
@@ -354,7 +453,11 @@ String _missingSwitchDetail(
 /// shown as the app shows any gas percentage, a tenth at most in the
 /// locale's convention: 3200 reads 3200, an analysed 3212.5 keeps its half
 /// (3212,5 under de), and an import's binary noise reads 2900.
-String _impossibleGasMixDetail(AppLocalizations l10n, Map<String, Object?> p) {
+String _impossibleGasMixDetail(
+  AppLocalizations l10n,
+  Map<String, Object?> p,
+  _CylinderNumbers numberOf,
+) {
   double? n(String key) => switch (p[key]) {
     final num v => v.toDouble(),
     _ => null,
@@ -364,8 +467,7 @@ String _impossibleGasMixDetail(AppLocalizations l10n, Map<String, Object?> p) {
   String share(String key) =>
       formatGasPercentValue(double.parse((n(key) ?? 0).toStringAsFixed(1)));
 
-  // Stored 0-based, as the other cylinder findings store it.
-  final number = (n('tankPosition')?.toInt() ?? 0) + 1;
+  final number = numberOf(p);
   final o2 = n('correctedO2Percent');
   final he = n('correctedHePercent');
   if (o2 != null && he != null) {

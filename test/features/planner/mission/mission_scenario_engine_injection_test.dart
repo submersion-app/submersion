@@ -22,9 +22,17 @@ class _CountingEngine extends PlanEngine {
   int calls = 0;
 
   @override
-  PlanOutcome compute(domain.DivePlan inputPlan, {TissueState? startState}) {
+  PlanOutcome compute(
+    domain.DivePlan inputPlan, {
+    TissueState? startState,
+    int clockStartSeconds = 0,
+  }) {
     calls++;
-    return super.compute(inputPlan, startState: startState);
+    return super.compute(
+      inputPlan,
+      startState: startState,
+      clockStartSeconds: clockStartSeconds,
+    );
   }
 }
 

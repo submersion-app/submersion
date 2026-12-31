@@ -24,19 +24,32 @@ import 'package:submersion/features/tank_presets/domain/entities/tank_preset_ent
 List<TankData> applyDefaultPresetToTanks(
   List<TankData> tanks,
   TankPresetEntity preset,
-) {
-  return tanks.map((tank) {
-    final volume = tank.volumeLiters;
-    final hasVolume = volume != null && volume > 0;
-    final isBackGas = tank.role == null || tank.role == TankRole.backGas.name;
-    if (hasVolume || !isBackGas) {
-      return tank;
-    }
-    return tank.copyWith(
-      volumeLiters: preset.volumeLiters,
-      workingPressure: tank.workingPressure ?? preset.workingPressureBar,
-      material: tank.material ?? preset.material.name,
-      presetName: tank.presetName ?? preset.name,
-    );
-  }).toList();
+) => [
+  for (final tank in tanks)
+    applyDefaultPresetToTank(tank, preset, role: tank.role),
+];
+
+/// [tank] filled from [preset] as [applyDefaultPresetToTanks] fills it,
+/// judged as back gas or not by [role] rather than its own. A re-parse
+/// applies the sidemount stand-in (issue #5484) before it adds a cylinder,
+/// while a download fills from the preset first: it passes the role the
+/// cylinder had before the stand-in, so a pair gets the default size there
+/// too.
+TankData applyDefaultPresetToTank(
+  TankData tank,
+  TankPresetEntity preset, {
+  required String? role,
+}) {
+  final volume = tank.volumeLiters;
+  final hasVolume = volume != null && volume > 0;
+  final isBackGas = role == null || role == TankRole.backGas.name;
+  if (hasVolume || !isBackGas) {
+    return tank;
+  }
+  return tank.copyWith(
+    volumeLiters: preset.volumeLiters,
+    workingPressure: tank.workingPressure ?? preset.workingPressureBar,
+    material: tank.material ?? preset.material.name,
+    presetName: tank.presetName ?? preset.name,
+  );
 }

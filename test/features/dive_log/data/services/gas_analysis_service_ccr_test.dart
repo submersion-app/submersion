@@ -126,6 +126,24 @@ void main() {
       expect(right.avgDepthDuringUse, closeTo(15, 1e-9));
     });
 
+    test('an O2 cylinder with no size gets a pressure loop rate', () {
+      const o2WithoutVolume = DiveTank(
+        id: 'o2',
+        startPressure: 174,
+        endPressure: 102,
+        gasMix: GasMix(o2: 100),
+        role: TankRole.oxygenSupply,
+        order: 2,
+      );
+      final rows = _service.calculateCylinderSac(
+        dive: _dive(tanks: const [_left, _right, o2WithoutVolume]),
+        profile: const [],
+      );
+      final o2 = _row(rows, 'o2');
+      expect(o2.loopBarRate, closeTo(1.2, 1e-9));
+      expect(o2.loopRate, isNull);
+    });
+
     test('a bailout with no size falls back to a pressure rate', () {
       final dive = _dive(
         tanks: const [

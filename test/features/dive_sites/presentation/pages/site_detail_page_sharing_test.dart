@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -67,7 +68,7 @@ void main() {
         overrides: [
           ...overrides,
           siteProvider(site.id).overrideWith((ref) async => shown),
-          siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+          siteLogbookDiveCountProvider(site.id).overrideWith((ref) async => 0),
           allDiversProvider.overrideWith((_) async => divers),
           validatedCurrentDiverIdProvider.overrideWith(
             (_) =>

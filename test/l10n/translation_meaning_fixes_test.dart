@@ -28,6 +28,7 @@ void main() {
     'nl',
     'pt',
     'zh',
+    'ja',
   ];
 
   AppLocalizations l10nFor(String locale) =>
@@ -81,6 +82,7 @@ void main() {
         'nl': 'Duikgegevens importeren uit bestand',
         'pt': 'Importar dados de mergulho de um arquivo',
         'zh': '从文件导入潜水数据',
+        'ja': 'ファイルからダイブデータをインポート',
       };
       for (final entry in expected.entries) {
         expect(
@@ -96,7 +98,8 @@ void main() {
     // The German Golden Mahseer was called Riesenbarbe, the giant barb's
     // name. The catalog seeds a few species twice under different ids (same
     // scientific name), and those rightly share a name, so a collision only
-    // counts when the scientific names differ.
+    // counts when the scientific names differ. A group of animals (issue
+    // #5692) has no scientific name and may share a name with nothing.
     final catalog =
         ((json.decode(
                       File(
@@ -114,7 +117,7 @@ void main() {
       for (final row in catalog) {
         final id = row['id'] as String;
         final name = builtInSpeciesName(l10n, id)!.toLowerCase();
-        (byName[name] ??= {})[id] = row['scientificName'] as String;
+        (byName[name] ??= {})[id] = row['scientificName'] as String? ?? id;
       }
       byName.forEach((name, rows) {
         if (rows.values.toSet().length > 1) {

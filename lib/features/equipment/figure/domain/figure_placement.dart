@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/services/rebreather_mount.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_zone.dart';
 
 /// Default artwork colours per type, ARGB. A diver's own colour attribute
@@ -56,32 +57,22 @@ class FigurePlacementSpec {
 
 /// The table from equipment type to body zone and artwork (spec section 4.2).
 abstract final class FigurePlacement {
-  /// Types that live inside another item; drawn only as their parent.
-  static const Set<EquipmentType> childTypes = {
-    EquipmentType.o2Cell,
-    EquipmentType.battery,
-  };
-
   /// Types with no place on the body. They are numbered in the tray.
   static const Set<EquipmentType> trayTypes = {
     EquipmentType.hose,
     EquipmentType.tankBand,
     // Camera parts (#1997) the camera and housing artwork already shows.
-    EquipmentType.lens,
-    EquipmentType.port,
-    EquipmentType.trayHandle,
-    EquipmentType.armClamp,
-    EquipmentType.floatArm,
+    ...cameraMountTypes,
     EquipmentType.tool,
     EquipmentType.bag,
     EquipmentType.o2Cell,
     EquipmentType.battery,
+    EquipmentType.fillCard,
     EquipmentType.other,
   };
 
   // Choice keys the catalog declares as literals rather than constants.
   static const String _mount = 'mount';
-  static const String _mountConfiguration = 'mount_configuration';
   static const String _pocketMount = 'pocket_mount';
 
   /// Every attribute combination the table reacts to, for tests that need
@@ -94,8 +85,9 @@ abstract final class FigurePlacement {
     {_mount: 'wrist'},
     {_mount: 'console'},
     {_mount: 'hud'},
-    {_mountConfiguration: 'chest'},
-    {_mountConfiguration: 'sidemount'},
+    {_mount: 'naked'},
+    {EquipmentAttrKeys.mountConfiguration: 'chest'},
+    {EquipmentAttrKeys.mountConfiguration: kSidemountMountChoice},
     {EquipmentAttrKeys.weightStyle: 'integrated'},
     {EquipmentAttrKeys.weightStyle: 'trim'},
     {EquipmentAttrKeys.weightStyle: 'ankle'},
@@ -110,8 +102,26 @@ abstract final class FigurePlacement {
   ) =>
       (type == EquipmentType.bcd &&
           attributes[EquipmentAttrKeys.bcdStyle] == 'sidemount') ||
-      (type == EquipmentType.rebreather &&
-          attributes[_mountConfiguration] == 'sidemount');
+      isSidemountRebreather(type, attributes);
+
+  /// Camera parts the camera and housing artwork already shows (#1997). An
+  /// assembly built on one, a camera tray, is drawn through its parts that
+  /// have a place on the body (issue #5922). Other tray types (a bag, a
+  /// tool, a tank band) keep what they hold off the body: a save-a-dive
+  /// kit's spare second stage is carried, not worn.
+  static const Set<EquipmentType> cameraMountTypes = {
+    EquipmentType.lens,
+    EquipmentType.port,
+    EquipmentType.trayHandle,
+    EquipmentType.armClamp,
+    EquipmentType.floatArm,
+  };
+
+  /// Whether [type] has a place on the body.
+  static bool hasBodyPlacement(
+    EquipmentType type, {
+    Map<String, String?> attributes = const {},
+  }) => !forType(type, attributes: attributes).isTray;
 
   static FigurePlacementSpec forType(
     EquipmentType type, {
@@ -303,6 +313,33 @@ abstract final class FigurePlacement {
           },
           defaultColor: FigureColors.black,
         );
+      // Shorts (#5548) are drawn on the hips over whatever suit is on and
+      // labelled from their waistband, so the leader points at the shorts and
+      // they never take the suit zone from a wetsuit or drysuit in the same
+      // set. Only a weight belt or a waist pocket claims the waist, and both
+      // rank ahead in the canonical order, so the shorts take it from no
+      // later item. With a belt on, they move to the thigh, then the vest's
+      // underlayer anchor and the suit zone; the thigh comes after the waist
+      // because an SMB falls back to it once the butt D-ring is taken. Only
+      // unmirrored zones: a mirrored one would count as a second drawing and
+      // offer the diver a position choice that changes nothing.
+      case EquipmentType.shorts:
+        const pieces = ['shorts_front', 'shorts_back'];
+        return const FigurePlacementSpec(
+          zones: [
+            FigureZone.waist,
+            FigureZone.thighLeft,
+            FigureZone.underlayer,
+            FigureZone.suit,
+          ],
+          piecesByZone: {
+            FigureZone.waist: pieces,
+            FigureZone.thighLeft: pieces,
+            FigureZone.underlayer: pieces,
+            FigureZone.suit: pieces,
+          },
+          defaultColor: FigureColors.black,
+        );
       case EquipmentType.hood:
         return const FigurePlacementSpec(
           zones: [FigureZone.head],
@@ -452,7 +489,7 @@ abstract final class FigurePlacement {
               : FigureColors.aluminium,
         );
       case EquipmentType.rebreather:
-        return switch (attributes[_mountConfiguration]) {
+        return switch (attributes[EquipmentAttrKeys.mountConfiguration]) {
           'chest' => const FigurePlacementSpec(
             zones: [FigureZone.chest],
             piecesByZone: {
@@ -595,6 +632,8 @@ abstract final class FigurePlacement {
       case EquipmentType.floatArm:
       // Carried to the dive, never worn on it (#2952).
       case EquipmentType.bag:
+      // Kept in a wallet, never taken on a dive (#6093).
+      case EquipmentType.fillCard:
         return const FigurePlacementSpec(
           zones: [],
           defaultColor: FigureColors.black,

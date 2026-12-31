@@ -31,7 +31,8 @@ typedef BreathingPlanParts = ({
   List<PlanSegment> segments,
 });
 
-/// [tanks] and [segments] with every suit inflation bottle stripped.
+/// [tanks] and [segments] with every suit inflation bottle stripped, and
+/// every surface supply hose (issue #5753), which has no volume to plan on.
 ///
 /// A plan is breathing gas: the engine plans deco, reserves and bailouts on
 /// every tank it is given, so a suit inflation bottle must never reach one.
@@ -49,16 +50,16 @@ BreathingPlanParts breathingPlanParts(
   List<DiveTank> tanks,
   List<PlanSegment> segments,
 ) {
-  if (tanks.every((t) => t.role.isBreathingGas)) {
+  if (tanks.every((t) => t.role.isPlannable)) {
     return (tanks: tanks, segments: segments);
   }
   final breathing = [
     for (final tank in tanks)
-      if (tank.role.isBreathingGas) tank,
+      if (tank.role.isPlannable) tank,
   ];
   final stripped = {
     for (final tank in tanks)
-      if (!tank.role.isBreathingGas) tank.id,
+      if (!tank.role.isPlannable) tank.id,
   };
   // Named from the first bottle's id, so one plan always loads the same.
   final fallback =

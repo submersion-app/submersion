@@ -30,7 +30,10 @@ void main() {
             case 'listPersistedUris':
               return ['content://example/1', 'content://example/2'];
             case 'readBookmarkBytes':
-              return Uint8List.fromList([4, 5, 6]);
+              return {
+                'bytes': Uint8List.fromList([4, 5, 6]),
+                'refreshedBookmark': Uint8List.fromList([7, 7]),
+              };
             case 'readUriBytes':
               return Uint8List.fromList([7, 8, 9]);
             default:
@@ -86,7 +89,9 @@ void main() {
     final result = await platform.readBookmarkBytes(
       Uint8List.fromList([1, 2, 3]),
     );
-    expect(result, [4, 5, 6]);
+    expect(result.bytes, [4, 5, 6]);
+    // A stale bookmark comes back with a fresh one to store (issue #5502).
+    expect(result.refreshedBookmark, [7, 7]);
   });
 
   group('isPersistableUri', () {
@@ -115,5 +120,22 @@ void main() {
       );
       expect(LocalMediaPlatform.isPersistableUri(null), isFalse);
     });
+  });
+
+  // Each refuses the hosts that have no such link, before any channel call.
+  test('checkBookmark is for iOS and macOS only', () async {
+    final check = LocalMediaPlatform().checkBookmark(Uint8List(1));
+    if (Platform.isMacOS) {
+      await expectLater(check, completes);
+    } else {
+      await expectLater(check, throwsUnsupportedError);
+    }
+  });
+
+  test('checkUri is for Android only', () async {
+    await expectLater(
+      LocalMediaPlatform().checkUri('content://media/1'),
+      throwsUnsupportedError,
+    );
   });
 }

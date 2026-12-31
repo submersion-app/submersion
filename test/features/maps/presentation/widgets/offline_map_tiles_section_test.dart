@@ -11,6 +11,7 @@ import 'package:submersion/features/maps/presentation/providers/offline_map_prov
 import 'package:submersion/features/maps/presentation/widgets/offline_map_tiles_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 
 CachedRegion _region({required String id, required String name}) =>
@@ -486,6 +487,55 @@ void main() {
     expect(notifier.cancelCalls, 1);
   });
 
+  testWidgets('after the tiles, the card shows the depth being saved', (
+    tester,
+  ) async {
+    await pumpWithOverrides(tester, [
+      cachedRegionsProvider.overrideWith((ref) async => const []),
+      regionStoreIdsProvider.overrideWith((ref) async => const <String>{}),
+      cacheStatsProvider.overrideWith((ref) async => _stats),
+      downloadProgressProvider.overrideWith(
+        (ref) => _FakeDownloadNotifier(
+          ref,
+          const DownloadState(
+            isDownloading: true,
+            progress: 100,
+            downloadedTiles: 1000,
+            totalTiles: 1000,
+            depthSquaresDone: 120,
+            depthSquaresTotal: 400,
+            regionName: 'Cozumel',
+          ),
+        ),
+      ),
+    ]);
+
+    expect(find.text('1000 / 1000 tiles'), findsOneWidget);
+    expect(find.text('Saving depth: 120 / 400 squares'), findsOneWidget);
+  });
+
+  testWidgets('a region without depth shows no depth line', (tester) async {
+    await pumpWithOverrides(tester, [
+      cachedRegionsProvider.overrideWith((ref) async => const []),
+      regionStoreIdsProvider.overrideWith((ref) async => const <String>{}),
+      cacheStatsProvider.overrideWith((ref) async => _stats),
+      downloadProgressProvider.overrideWith(
+        (ref) => _FakeDownloadNotifier(
+          ref,
+          const DownloadState(
+            isDownloading: true,
+            progress: 45,
+            downloadedTiles: 450,
+            totalTiles: 1000,
+            regionName: 'Cozumel',
+          ),
+        ),
+      ),
+    ]);
+
+    expect(find.textContaining('Saving depth'), findsNothing);
+  });
+
   testWidgets('statistics that cannot be read say why', (tester) async {
     await pumpWithOverrides(tester, [
       cachedRegionsProvider.overrideWith((ref) async => const []),
@@ -605,5 +655,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(RegionPickerPage), findsOneWidget);
+  });
+
+  testWidgets('the details sheet scrolls to the bounds in a short window', (
+    tester,
+  ) async {
+    await pumpSection(
+      tester,
+      regions: [_region(id: 'legacy', name: 'Bonaire')],
+      regionStoreIds: const {},
+    );
+    useFoldedDuoLandscape(tester);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Bonaire'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bonaire'));
+    await tester.pumpAndSettle();
+
+    await expectCanReach(tester, find.textContaining('SW:'));
   });
 }

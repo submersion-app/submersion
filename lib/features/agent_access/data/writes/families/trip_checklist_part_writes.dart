@@ -273,6 +273,11 @@ class TripChecklistItemWrites extends WritableEntry {
           dueDate: v.containsKey('due_date')
               ? calendarDay(v['due_date'])
               : current.dueDate,
+          // A due date set or cleared here is the diver's own: dating the
+          // trip later fills none in from the template (issue #5287).
+          dueOffsetDays: v.containsKey('due_date')
+              ? null
+              : current.dueOffsetDays,
         ),
       );
     }

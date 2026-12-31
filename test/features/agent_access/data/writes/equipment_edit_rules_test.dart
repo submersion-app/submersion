@@ -71,6 +71,7 @@ void main() {
     () async {
       await gear('torch', 'light');
       await gear('old', 'light', status: 'retired', active: false);
+      await gear('rented', 'light', status: 'rental', active: false);
 
       final plan = await h.preview([
         createOp('equipment', {
@@ -78,6 +79,11 @@ void main() {
           'type': 'battery',
           'status': 'wanted',
           'parent_equipment_id': 'torch',
+        }),
+        createOp('equipment', {
+          'name': 'Rented',
+          'type': 'battery',
+          'parent_equipment_id': 'rented',
         }),
         createOp('equipment', {
           'name': 'Cell',
@@ -96,13 +102,40 @@ void main() {
     await gear('torch', 'light');
     await gear('cell', 'battery');
 
-    final plan = await h.preview([
-      updateOp('equipment', 'torch', {'status': 'retired'}),
-      updateOp('equipment', 'cell', {'parent_equipment_id': 'torch'}),
-    ]);
+    for (final status in ['retired', 'wanted']) {
+      final plan = await h.preview([
+        updateOp('equipment', 'torch', {'status': status}),
+        updateOp('equipment', 'cell', {'parent_equipment_id': 'torch'}),
+      ]);
 
-    expect(plan.items.last.block!.reason, BlockReason.invalidValue);
+      expect(plan.items.last.block!.reason, BlockReason.invalidValue);
+    }
   });
+
+  test(
+    'a rental part is fitted only while kept with the gear (#3326)',
+    () async {
+      await gear('torch', 'light');
+      await gear('kept', 'battery', status: 'rental');
+      await gear('hired', 'battery', status: 'rental', active: false);
+      await gear('mine', 'battery');
+
+      final plan = await h.preview([
+        updateOp('equipment', 'kept', {'parent_equipment_id': 'torch'}),
+        updateOp('equipment', 'hired', {'parent_equipment_id': 'torch'}),
+        // Becoming a rental leaves the switch on, so it may be fitted.
+        updateOp('equipment', 'mine', {
+          'status': 'rental',
+          'parent_equipment_id': 'torch',
+        }),
+      ]);
+
+      expect(
+        [for (final item in plan.items) item.block?.reason],
+        [null, BlockReason.invalidValue, null],
+      );
+    },
+  );
 
   // The apply saves the part after its parent, so the preview reads the
   // parent as the set leaves it and lists the fitting the save drops.
@@ -117,6 +150,24 @@ void main() {
     final parent = plan.items.last.fields['parent_equipment_id']!;
     expect(
       [parent.oldValue, parent.newValue, parent.indirect],
+      ['torch', null, true],
+    );
+    await h.apply(plan);
+
+    expect((await doc('cell'))['parent_equipment_id'], isNull);
+  });
+
+  test('so does selling a rental the part is fitted to (#3326)', () async {
+    await gear('torch', 'light', status: 'rental');
+    await gear('cell', 'battery', parent: 'torch');
+
+    final plan = await h.preview([
+      updateOp('equipment', 'torch', {'status': 'sold'}),
+      updateOp('equipment', 'cell', {'notes': 'Spare'}),
+    ]);
+    final parent = plan.items.last.fields['parent_equipment_id'];
+    expect(
+      [parent?.oldValue, parent?.newValue, parent?.indirect],
       ['torch', null, true],
     );
     await h.apply(plan);

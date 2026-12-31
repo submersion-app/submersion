@@ -27,8 +27,12 @@ bool _diverAutoOf(WidgetRef ref, MediaItem item) =>
 /// (issue #3521): a video with sliders set or the automatic fix on. Cheap,
 /// so the share flow can choose its progress dialog before working out the
 /// correction itself, which may still turn out to be none.
-bool videoMayNeedCorrection(WidgetRef ref, MediaItem item) {
-  if (!item.isVideo) return false;
+bool videoMayNeedCorrection(WidgetRef ref, MediaItem item) =>
+    item.isVideo && mayNeedCorrection(ref, item);
+
+/// Whether [item], a photo or a video, has sliders set or the automatic fix
+/// on. Cheap: the correction itself may still turn out to be none.
+bool mayNeedCorrection(WidgetRef ref, MediaItem item) {
   final adjustment = _adjustmentOf(ref, item);
   if (adjustment != null && !adjustment.isNeutral) return true;
   return autoEnabledFor(

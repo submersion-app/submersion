@@ -176,6 +176,13 @@ void main() {
     expect(c.rankOf('padi', _uuid), -1);
   });
 
+  test('a VDST card saved with a CMAS star ranks as its DTSA grade '
+      '(issue #5735)', () {
+    final c = CertificationCatalog.builtInOnly;
+    expect(c.rankOf('vdst', 'cmas3StarDiver'), c.rankOf('vdst', 'vdstDtsa3'));
+    expect(c.rankOf('vdst', 'cmas3StarDiver'), greaterThan(-1));
+  });
+
   test('ownership drives canEdit', () {
     final c = CertificationCatalog(
       agencies: [agency('u1', 'a', shared: true)],

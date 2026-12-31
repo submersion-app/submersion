@@ -116,19 +116,44 @@ class MediaTileImageMemo {
           d.pointer != pointer) {
         continue;
       }
-      final provider = providerFor(
-        File(d.path),
-        cacheWidth,
-        longEdge: longEdge,
-      );
-      final status = PaintingBinding.instance.imageCache.statusForKey(
-        _keyOf(provider),
-      );
-      // Pending is tracked but has no pixels yet: showing it would swap the
-      // placeholder for a blank tile.
-      return status.tracked && !status.pending ? provider : null;
+      return _decoded(d);
     }
     return null;
+  }
+
+  /// The largest thumbnail of [item] whose decoded image is in memory now,
+  /// whatever width it was drawn at, otherwise null.
+  ///
+  /// For the full-size viewer, which shows one while the full image loads
+  /// (issue #3338) and cannot know which width a gallery decoded it at. Null
+  /// for a row pointing somewhere else now, as [cachedProvider] is.
+  ImageProvider? cachedThumbnail(MediaItem item) {
+    final pointer = _pointerOf(item);
+    final thumbnails = [
+      for (final d in _drawn[item.id] ?? const <_Drawn>[])
+        if (d.thumbnail && d.pointer == pointer) d,
+    ]..sort((a, b) => b.cacheWidth.compareTo(a.cacheWidth));
+    for (final d in thumbnails) {
+      final provider = _decoded(d);
+      if (provider != null) return provider;
+    }
+    return null;
+  }
+
+  /// The provider [drawn] was drawn with while its pixels are in memory,
+  /// otherwise null.
+  static ImageProvider? _decoded(_Drawn drawn) {
+    final provider = providerFor(
+      File(drawn.path),
+      drawn.cacheWidth,
+      longEdge: drawn.longEdge,
+    );
+    final status = PaintingBinding.instance.imageCache.statusForKey(
+      _keyOf(provider),
+    );
+    // Pending is tracked but has no pixels yet: showing it would swap the
+    // placeholder for a blank tile.
+    return status.tracked && !status.pending ? provider : null;
   }
 
   /// Takes every decoded image remembered for [ids] out of the image cache,

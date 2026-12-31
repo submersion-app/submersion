@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_group_header.dart';
@@ -21,12 +22,14 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_field.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_arranger.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
@@ -35,9 +38,13 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_a
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_query_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_fold_strip.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_part_row.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_row_frame.dart';
 import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_fold_header.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_default_view_empty_state.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -62,7 +69,9 @@ import '../../../../helpers/bulk_delete_contract.dart';
 import '../../../../helpers/keyboard_navigation_contract.dart';
 import '../../../../helpers/selection_contract.dart';
 
+part 'equipment_list_content_assembly.dart';
 part 'equipment_list_content_folds.dart';
+part 'equipment_list_content_hose_length.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -918,6 +927,41 @@ void main() {
       );
     });
 
+    testWidgets('gear not owned is retired from the kit and back (#3326)', (
+      tester,
+    ) async {
+      for (final isActive in [false, true]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          await host([
+            _makeEquipment(
+              id: 'n1',
+              name: 'Rental BCD',
+              status: EquipmentStatus.rental,
+              isActive: isActive,
+            ),
+          ]),
+        );
+        await tester.pumpAndSettle();
+
+        await enterSelectionViaMenu(tester);
+        await tester.tap(find.byKey(const ValueKey('selection_select_all')));
+        await tester.pumpAndSettle();
+
+        for (final action in ['retire', 'reactivate']) {
+          expect(
+            tester
+                .widget<IconButton>(
+                  find.byKey(ValueKey('selection_action_$action')),
+                )
+                .onPressed,
+            (action == 'retire') == isActive ? isNotNull : isNull,
+            reason: '$action, isActive $isActive',
+          );
+        }
+      }
+    });
+
     testWidgets('cancelling deletes nothing and keeps the selection', (
       tester,
     ) async {
@@ -1071,20 +1115,26 @@ void main() {
       expect(entry.enabled, isTrue);
     });
 
-    testWidgets('print labels is refused when a wanted item is checked', (
-      tester,
-    ) async {
-      final entry = await printEntry(tester, const [
-        EquipmentItem(id: 't1', name: 'Faber 12', type: EquipmentType.tank),
-        EquipmentItem(
-          id: 'r1',
-          name: 'Apeks',
-          type: EquipmentType.regulator,
-          status: EquipmentStatus.wanted,
-        ),
-      ]);
-      expect(entry.enabled, isFalse);
-    });
+    for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
+      testWidgets('print labels is refused when an item is ${status.name}', (
+        tester,
+      ) async {
+        final entry = await printEntry(tester, [
+          const EquipmentItem(
+            id: 't1',
+            name: 'Faber 12',
+            type: EquipmentType.tank,
+          ),
+          EquipmentItem(
+            id: 'r1',
+            name: 'Apeks',
+            type: EquipmentType.regulator,
+            status: status,
+          ),
+        ]);
+        expect(entry.enabled, isFalse);
+      });
+    }
 
     for (final showAppBar in [true, false]) {
       testWidgets('scan a cylinder tag is in the menu (appBar: $showAppBar)', (
@@ -1812,9 +1862,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Detailed and compact both use EquipmentListTile for equipment.
+        // Compact mode draws the compact card (issue #5542).
         final tiles = tester
-            .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
+            .widgetList<CompactEquipmentListTile>(
+              find.byType(CompactEquipmentListTile),
+            )
             .toList();
         final alpha = tiles.firstWhere((t) => t.item.id == 'e1');
         final bravo = tiles.firstWhere((t) => t.item.id == 'e2');
@@ -2354,7 +2406,7 @@ void main() {
       int shift(EquipmentType t) =>
           (german.indexOf(t) - english.indexOf(t)).abs();
       final candidates = english.where(
-        (t) => english.indexOf(t) <= 14 && german.indexOf(t) <= 14,
+        (t) => english.indexOf(t) <= 15 && german.indexOf(t) <= 15,
       );
       final type = candidates.reduce((a, b) => shift(a) >= shift(b) ? a : b);
       expect(
@@ -2681,6 +2733,8 @@ void main() {
   });
 
   _foldableGroupTests();
+  _assemblyViewTests();
+  _hoseLengthSortTests();
 
   group('filter panel (#1274, PR #1435 review)', () {
     final items = [
@@ -3121,13 +3175,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    /// Drives the RefreshIndicator directly: the list is short, so its
-    /// default physics do not permit the overscroll a drag would need.
+    /// Pulls the list down by its first row. The items all fit the screen,
+    /// and the list still has to take the pull.
     Future<void> pullToRefresh(WidgetTester tester) async {
-      final state = tester.state<RefreshIndicatorState>(
-        find.byType(RefreshIndicator),
+      await tester.fling(
+        find.byType(EquipmentListTile).first,
+        const Offset(0, 400),
+        1000,
       );
-      unawaited(state.show());
       await tester.pumpAndSettle();
     }
 
@@ -3174,6 +3229,7 @@ void main() {
     ) async {
       final builds = await pumpCounting(tester, [
         _makeEquipment(id: 'e1', name: 'Alpha Reg'),
+        _makeEquipment(id: 'e2', name: 'Bravo Reg'),
       ]);
       final before = builds();
 
@@ -3181,7 +3237,7 @@ void main() {
 
       expect(
         builds(),
-        greaterThan(before),
+        before + 1,
         reason:
             'every view narrows allEquipmentProvider, so refresh must '
             'invalidate it or the list stays stale (#636)',
@@ -3487,6 +3543,33 @@ void main() {
     ) async {
       await pumpEmpty(tester, isFormOpen: false);
 
+      expect(find.text('Add Your First Equipment'), findsOneWidget);
+    });
+
+    testWidgets('a diver with only gear not owned gets the add prompt', (
+      tester,
+    ) async {
+      // They own nothing the default view could be hiding (#3326).
+      await tester.pumpWidget(
+        testApp(
+          overrides: await _buildPhoneOverrides(
+            items: const [],
+            all: [
+              _makeEquipment(
+                id: 'n1',
+                name: 'Rental BCD',
+                status: EquipmentStatus.rental,
+                isActive: false,
+              ),
+            ],
+          ),
+          locale: const Locale('en'),
+          child: const EquipmentListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EquipmentDefaultViewEmptyState), findsNothing);
       expect(find.text('Add Your First Equipment'), findsOneWidget);
     });
 

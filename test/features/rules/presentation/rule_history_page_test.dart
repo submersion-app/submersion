@@ -42,6 +42,7 @@ void main() {
         triggers: const {
           RuleTrigger.afterImport,
           RuleTrigger.afterManualCreate,
+          RuleTrigger.afterEdit,
         },
         condition: depthOver(30),
         actions: const [
@@ -73,7 +74,8 @@ void main() {
         home: (_) => const RuleHistoryPage(),
       ),
     );
-    await settleRuleWork(tester);
+    // Every caller has a run to list.
+    await settleRuleWork(tester, until: find.byTooltip('Undo this run'));
     return pushed!;
   }
 
@@ -106,7 +108,12 @@ void main() {
     });
     await pumpHistory(tester);
     await tester.tap(find.byTooltip('Undo this run'));
-    await settleRuleWork(tester);
+    await settleRuleWork(
+      tester,
+      until: find.textContaining('1 item was edited after this run'),
+    );
+    // The row reads Undone only once the list has loaded again.
+    await settleRuleWork(tester, until: find.textContaining('Undone '));
     expect(
       find.textContaining('1 item was edited after this run'),
       findsOneWidget,
@@ -123,7 +130,10 @@ void main() {
     });
     await pumpHistory(tester);
     await tester.tap(find.byTooltip('Undo this run'));
-    await settleRuleWork(tester);
+    await settleRuleWork(
+      tester,
+      until: find.textContaining('Nothing to undo on this device yet'),
+    );
     expect(
       find.textContaining('Nothing to undo on this device yet'),
       findsOneWidget,
@@ -154,13 +164,16 @@ void main() {
         home: (_) => RuleRunPage(runId: run),
       ),
     );
-    await settleRuleWork(tester);
+    await settleRuleWork(
+      tester,
+      until: find.text('Salty: water type Fresh Water → Salt Water'),
+    );
     expect(
       find.text('Salty: water type Fresh Water → Salt Water'),
       findsNWidgets(2),
     );
     await tester.tap(find.text('Undo this run'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Undone.'));
     expect(find.text('Undone.'), findsOneWidget);
   });
 
@@ -214,7 +227,7 @@ void main() {
         home: (_) => RuleHistoryPage(runIds: [mine, theirs]),
       ),
     );
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('After import'));
     expect(find.text('After import'), findsNWidgets(2));
   });
 
@@ -230,7 +243,7 @@ void main() {
         home: (_) => RuleRunPage(runId: theirs),
       ),
     );
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.textContaining('Wrecky'));
     expect(find.textContaining('Wrecky'), findsWidgets);
     expect(find.textContaining('(deleted)'), findsNothing);
   });
@@ -245,7 +258,18 @@ void main() {
     await tester.tap(find.text('Clear history'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Clear history'));
-    await settleRuleWork(tester);
+    await settleRuleWork(
+      tester,
+      until: find.textContaining('Each time your rules change'),
+    );
     expect(find.textContaining('Each time your rules change'), findsOneWidget);
+  });
+
+  testWidgets('an edited run is labelled Edited by hand (#4411)', (
+    tester,
+  ) async {
+    await tester.runAsync(() => runSalt(RuleRunTrigger.edited));
+    await pumpHistory(tester);
+    expect(find.text('Edited by hand'), findsOneWidget);
   });
 }

@@ -2,7 +2,9 @@ import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/table_editor/domain/cell_parsers.dart';
 import 'package:submersion/features/table_editor/domain/column_factories.dart';
@@ -40,9 +42,12 @@ List<DiveEditorColumn> diveEditorColumns({
   toggleColumn(DiveField.isFavorite, (d) => d.isFavorite),
   toggleColumn(DiveField.excludedFromStats, (d) => d.excludedFromStats),
   toggleColumn(DiveField.excludedFromGasStats, (d) => d.excludedFromGasStats),
+  // Shown as every other reader of the dive reads them: its own, else its
+  // site's (issues #1427, #5040). Only a cell the diver edits is written,
+  // so the site's value is never stored on the dive by being shown.
   choiceColumn(
     DiveField.waterType,
-    (d) => d.waterType,
+    (d) => d.effectiveWaterType,
     WaterType.values,
     (v, l) => v.localizedName(l),
   ),
@@ -75,7 +80,7 @@ List<DiveEditorColumn> diveEditorColumns({
   ),
   numberColumn(
     DiveField.altitude,
-    (d) => d.altitude,
+    (d) => d.effectiveAltitude,
     toDisplay: (u, v) => u.convertAltitude(v),
     toStored: (u, v) => u.altitudeToMeters(v),
     symbol: (u) => u.altitudeSymbol,
@@ -144,6 +149,15 @@ List<DiveEditorColumn> diveEditorColumns({
     Precipitation.values,
     (v, l) => v.localizedName(l),
   ),
+  multiChoiceColumn(
+    DiveField.weatherConditions,
+    (d) => [
+      for (final c in WeatherCondition.values)
+        if (d.weatherConditions.contains(c)) c,
+    ],
+    WeatherCondition.values,
+    (v, l) => v.localizedName(l),
+  ),
   plainNumberColumn(
     DiveField.humidity,
     (d) => d.humidity,
@@ -176,6 +190,19 @@ List<DiveEditorColumn> diveEditorColumns({
     (d) => d.scrubber?.ratedMinutes,
     symbol: 'min',
     min: 0,
+  ),
+  // A suit in the gear decides it (issue #5144): the cell shows that suit
+  // and is read-only while it is there.
+  choiceColumn(
+    DiveField.exposureProtection,
+    (d) => d.effectiveExposureProtection,
+    ExposureProtection.values,
+    (v, l) => v.localizedName(l),
+    isEditable: (d) => d.exposureSuit == null,
+    readOnlyReason: (d, l) => switch (d.exposureSuit) {
+      final suit? => l.diveLog_edit_exposureProtectionFromGear(suit.name),
+      null => null,
+    },
   ),
   textColumn(DiveField.notes, (d) => d.notes.isEmpty ? null : d.notes),
   _weight(),

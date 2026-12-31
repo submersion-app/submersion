@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_indicator.dart';
+
+import '../../../../helpers/material_fonts.dart';
 
 void main() {
   const labels = ['Select', 'Review', 'Import', 'Done'];
@@ -130,6 +133,167 @@ void main() {
         find.byType(Expanded),
       );
       expect(expandedWidgets.length, equals(1));
+    });
+  });
+
+  group('WizardStepIndicator on a narrow screen (issue #5945)', () {
+    // The file import's steps in German, as a phone shows them.
+    const longLabels = [
+      'Datei wählen',
+      'Quelle bestätigen',
+      'Felder zuordnen',
+      'Überprüfen',
+      'Importieren',
+      'Fertig',
+    ];
+
+    Widget buildAtWidth(double width, {int currentStep = 1}) {
+      return MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: WizardStepIndicator(
+                labels: longLabels,
+                currentStep: currentStep,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('does not overflow at phone width', (tester) async {
+      await tester.pumpWidget(buildAtWidth(360));
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('names only the current step when the labels do not fit', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildAtWidth(360, currentStep: 1));
+
+      expect(find.text('Quelle bestätigen'), findsOneWidget);
+      expect(find.text('Datei wählen'), findsNothing);
+      expect(find.text('Fertig'), findsNothing);
+      // Every step still has its dot.
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('6'), findsOneWidget);
+    });
+
+    testWidgets('names every step when there is room', (tester) async {
+      tester.view.physicalSize = const Size(2400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(buildAtWidth(2400));
+
+      expect(tester.takeException(), isNull);
+
+      for (final label in longLabels) {
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+
+    testWidgets('still names every step to a screen reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(buildAtWidth(360, currentStep: 1));
+
+      // Only the current step is drawn, but VoiceOver and TalkBack must
+      // still announce the others.
+      expect(find.text('Datei wählen'), findsNothing);
+      for (final label in longLabels) {
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('builds when narrower than a single dot', (tester) async {
+      // A window shrunk this far cannot fit the dots and the row reports an
+      // overflow, but building the indicator itself must not throw.
+      await tester.pumpWidget(buildAtWidth(40));
+
+      expect(tester.takeException(), isNot(isA<ArgumentError>()));
+    });
+  });
+
+  group('WizardStepIndicator with the Bold Text setting (issue #5945)', () {
+    // Real glyph widths: the test font draws every glyph a full em wide at
+    // any weight, so bold would be no wider. Named for this file alone,
+    // since the engine cannot unload a font and CI runs many test files in
+    // one isolate.
+    const family = 'WizardStepIndicatorTestFont';
+    const base = TextStyle(fontFamily: family);
+    const labels = [
+      'Select File',
+      'Confirm Source',
+      'Map Fields',
+      'Review',
+      'Import',
+      'Done',
+    ];
+    const current = 1;
+
+    setUpAll(() async {
+      await (FontLoader(family)
+            ..addFont(materialFont('Roboto-Regular'))
+            ..addFont(materialFont('Roboto-Bold')))
+          .load();
+    });
+
+    /// The labels' total width side by side, each at least a dot wide.
+    double labelsWidth({required bool bold}) {
+      var total = 0.0;
+      for (var i = 0; i < labels.length; i++) {
+        final weight = bold
+            ? FontWeight.bold
+            : (i == current ? FontWeight.w600 : FontWeight.normal);
+        final painter = TextPainter(
+          text: TextSpan(
+            text: labels[i],
+            style: base.merge(TextStyle(fontSize: 12, fontWeight: weight)),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        total += painter.width < 32 ? 32 : painter.width;
+        painter.dispose();
+      }
+      return total;
+    }
+
+    testWidgets('does not overflow when the labels fit only at normal weight', (
+      tester,
+    ) async {
+      final plain = labelsWidth(bold: false);
+      expect(labelsWidth(bold: true), greaterThan(plain + 1));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(boldText: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                // The indicator's own padding is 16 on each side.
+                width: plain + 32 + 1,
+                child: const DefaultTextStyle(
+                  style: base,
+                  child: WizardStepIndicator(
+                    labels: labels,
+                    currentStep: current,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
     });
   });
 }

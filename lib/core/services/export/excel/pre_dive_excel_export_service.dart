@@ -182,6 +182,8 @@ class PreDiveExcelExportService {
       'Linearity %',
       'Note',
       'Completed At',
+      'Reconfirmed At',
+      'Recheck Failed At',
       'Required',
     ]);
 
@@ -217,6 +219,9 @@ class PreDiveExcelExportService {
           item.isCellLinearity ? item.linearityPercent?.round() ?? '' : '',
           item.note.replaceAll('\n', ' '),
           _dateTime(item.completedAt, dateFormat),
+          // The diver's answers at a pause re-check (issue #6075).
+          _dateTime(item.validReconfirmedAt, dateFormat),
+          _dateTime(item.recheckFailedAt, dateFormat),
           item.isRequired ? 'Yes' : 'No',
         ]);
       }

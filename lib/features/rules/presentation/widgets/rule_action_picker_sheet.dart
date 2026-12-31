@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
-import 'package:submersion/features/rules/domain/rule_field_value.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/domain/site_rule_field.dart';
+import 'package:submersion/features/rules/presentation/rule_action_groups.dart';
 import 'package:submersion/features/rules/presentation/rule_labels.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -75,8 +75,9 @@ class RuleActionTemplate {
     UnknownRuleAction() => null,
   };
 
+  /// The full wording of the action ("Set dive mode"), as the action
+  /// editor's title and the rule summary show it.
   String label(AppLocalizations l) {
-    String cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
     if (diveField != null) {
       return l.rules_picker_set(ruleDiveFieldLabel(l, diveField!));
     }
@@ -89,7 +90,7 @@ class RuleActionTemplate {
         ? ruleSiteCollectionLabel(l, siteCollection!)
         : null;
     if (collection != null) {
-      return cap(
+      return _capitalized(
         mode == MembershipMode.add
             ? l.rules_picker_add(collection)
             : l.rules_picker_remove(collection),
@@ -100,6 +101,22 @@ class RuleActionTemplate {
         : l.rules_picker_appendDescription;
   }
 
+  /// The entry under its picker heading (#5997): a field shows its name
+  /// alone, without the verb; memberships and appends keep [label], since
+  /// each collection offers both an add and a remove entry.
+  String pickerLabel(AppLocalizations l) {
+    if (diveField != null) {
+      return _capitalized(ruleDiveFieldLabel(l, diveField!));
+    }
+    if (siteField != null) {
+      return _capitalized(ruleSiteFieldLabel(l, siteField!));
+    }
+    return label(l);
+  }
+
+  static String _capitalized(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
   String get key =>
       diveField?.name ??
       siteField?.name ??
@@ -107,25 +124,10 @@ class RuleActionTemplate {
           '_${mode?.name ?? subject.name}';
 }
 
-/// Every action a [subject] rule can take, memberships first.
-List<RuleActionTemplate> ruleActionTemplates(RuleSubject subject) =>
-    switch (subject) {
-      RuleSubject.dives => [
-        for (final c in DiveCollection.values)
-          for (final m in MembershipMode.values)
-            RuleActionTemplate.diveMembership(c, m),
-        const RuleActionTemplate.append(RuleSubject.dives),
-        for (final f in kRuleSettableDiveFields)
-          RuleActionTemplate.diveField(f),
-      ],
-      RuleSubject.sites => [
-        for (final c in SiteCollection.values)
-          for (final m in MembershipMode.values)
-            RuleActionTemplate.siteMembership(c, m),
-        const RuleActionTemplate.append(RuleSubject.sites),
-        for (final f in SiteRuleField.values) RuleActionTemplate.siteField(f),
-      ],
-    };
+/// Every action a [subject] rule can take, in the picker's grouped order.
+List<RuleActionTemplate> ruleActionTemplates(RuleSubject subject) => [
+  for (final s in ruleActionSections(subject)) ...s.templates,
+];
 
 /// The searchable "+ Add action" list.
 Future<RuleActionTemplate?> showRuleActionPicker(
@@ -135,13 +137,13 @@ Future<RuleActionTemplate?> showRuleActionPicker(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) => _PickerSheet(templates: ruleActionTemplates(subject)),
+  builder: (_) => _PickerSheet(sections: ruleActionSections(subject)),
 );
 
 class _PickerSheet extends StatefulWidget {
-  const _PickerSheet({required this.templates});
+  const _PickerSheet({required this.sections});
 
-  final List<RuleActionTemplate> templates;
+  final List<RuleActionSection> sections;
 
   @override
   State<_PickerSheet> createState() => _PickerSheetState();
@@ -153,11 +155,8 @@ class _PickerSheetState extends State<_PickerSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final q = foldForSearch(_search.trim());
-    final shown = [
-      for (final t in widget.templates)
-        if (q.isEmpty || foldForSearch(t.label(l10n)).contains(q)) t,
-    ];
+    final theme = Theme.of(context);
+    final shown = filterRuleActionSections(widget.sections, _search, l10n);
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
@@ -171,7 +170,12 @@ class _PickerSheetState extends State<_PickerSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.s16,
+                  Spacing.s16,
+                  Spacing.s16,
+                  Spacing.s8,
+                ),
                 child: TextField(
                   key: const ValueKey('rule_action_search'),
                   decoration: InputDecoration(
@@ -181,20 +185,71 @@ class _PickerSheetState extends State<_PickerSheet> {
                   onChanged: (s) => setState(() => _search = s),
                 ),
               ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final t in shown)
-                      ListTile(
-                        key: ValueKey('rule_pick_${t.key}'),
-                        title: Text(t.label(l10n)),
-                        onTap: () => Navigator.of(context).pop(t),
+              if (shown.isEmpty)
+                // Scrolls, as a landscape keyboard can leave less than its
+                // height.
+                Flexible(
+                  child: SingleChildScrollView(
+                    key: const ValueKey('rule_pick_none'),
+                    padding: const EdgeInsets.all(Spacing.s24),
+                    child: Text(
+                      l10n.rules_picker_noMatch,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                  ],
+                    ),
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView(
+                    // A new search starts at the top, not at the last offset.
+                    key: ValueKey(_search),
+                    shrinkWrap: true,
+                    children: [
+                      for (final s in shown) ...[
+                        _GroupHeading(s.group),
+                        for (final t in s.templates)
+                          ListTile(
+                            key: ValueKey('rule_pick_${t.key}'),
+                            title: Text(t.pickerLabel(l10n)),
+                            onTap: () => Navigator.of(context).pop(t),
+                          ),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A group's name above its entries, announced as a heading.
+class _GroupHeading extends StatelessWidget {
+  const _GroupHeading(this.group);
+
+  final RuleActionGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      header: true,
+      child: Padding(
+        key: ValueKey('rule_pick_group_${group.name}'),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Spacing.s16,
+          Spacing.s16,
+          Spacing.s16,
+          Spacing.s4,
+        ),
+        child: Text(
+          group.localizedName(context.l10n),
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.primary,
           ),
         ),
       ),

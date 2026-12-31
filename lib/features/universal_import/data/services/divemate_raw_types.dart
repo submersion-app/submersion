@@ -25,6 +25,12 @@ class DiveMateDiveExtras {
   /// `H:MM`, or `0:0-1` when unknown.
   final String? surfaceInterval;
 
+  /// `EquipWeight`: the weight of the gear worn on the dive, in kg (#5944).
+  final double? equipmentWeightKg;
+
+  /// `Deco`: 1 when DiveMate marked the dive a decompression dive (#5944).
+  final int? deco;
+
   const DiveMateDiveExtras({
     this.water,
     this.rating,
@@ -35,6 +41,8 @@ class DiveMateDiveExtras {
     this.entry,
     this.boat,
     this.surfaceInterval,
+    this.equipmentWeightKg,
+    this.deco,
   });
 }
 
@@ -62,4 +70,51 @@ class DiveMateTankExtras {
     this.divePhase,
     this.breathingSeconds,
   });
+}
+
+/// DiveMate's `Personal` row: the diver who keeps the logbook (#5944).
+///
+/// Only the fields a Submersion diver profile can hold; the postal address
+/// and web page have no place there.
+class DiveMatePersonal {
+  final String? firstName;
+  final String? lastName;
+  final String? email;
+  final String? mobile;
+  final String? phone;
+
+  /// `YYYY-MM-DD` as DiveMate writes it.
+  final String? birthdate;
+  final String? bloodGroup;
+  final String? comments;
+  final String? emergencyContact;
+  final String? emergencyContactNumber;
+  final String? emergencyMessage;
+
+  /// The insurer's name, such as `DAN Europe`.
+  final String? diveInsurance;
+
+  const DiveMatePersonal({
+    this.firstName,
+    this.lastName,
+    this.email,
+    this.mobile,
+    this.phone,
+    this.birthdate,
+    this.bloodGroup,
+    this.comments,
+    this.emergencyContact,
+    this.emergencyContactNumber,
+    this.emergencyMessage,
+    this.diveInsurance,
+  });
+}
+
+/// A `Pictures` row DiveMate attached to a site or a piece of gear rather
+/// than a dive (#5944). The path is as DiveMate recorded it on the phone.
+class DiveMateOwnerPicture {
+  final String path;
+  final String? description;
+
+  const DiveMateOwnerPicture({required this.path, this.description});
 }

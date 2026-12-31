@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_registry.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
@@ -73,11 +75,13 @@ List<CellFilterOption> diveCellFilterOptions({
     return const [];
   }
   // `computer` joins dive_computers, so a link whose row is missing (or not
-  // loaded yet) would drop the dive the cell shows a stored model for.
+  // loaded yet) would drop the dive the cell shows a stored model for. With
+  // no link at all the dive may still have a computer the cell cannot see
+  // (gear or a recording source, #5703), so "no value" is not offered.
   final computerId = dive.computerId;
   if (field == DiveField.diveComputerModel &&
-      computerId != null &&
-      !(knownComputerIds?.contains(computerId) ?? false)) {
+      (computerId == null ||
+          !(knownComputerIds?.contains(computerId) ?? false))) {
     return const [];
   }
   ConditionNode cond(QueryOp op, QueryValue? v) =>
@@ -147,18 +151,44 @@ List<CellFilterOption> diveCellFilterOptions({
       final ref = raw as RefValue;
       return onlyExclude(ref, ref.label);
     case DiveColumnFilterKind.multiRelation:
+      // A buddy reads with its name suffix (issue #5795), so same-named
+      // buddies can be told apart; the rule keeps the bare name.
+      String shown(RefValue ref) => field == DiveField.buddy
+          ? dive.nonGuideBuddies
+                    .where((b) => b.buddy.id == ref.id)
+                    .firstOrNull
+                    ?.buddy
+                    .labelWithSuffix ??
+                ref.label
+          : ref.label;
       return [
         for (final ref in raw as List<RefValue>) ...[
           CellFilterOption(
             CellFilterKind.withValue,
             cond(QueryOp.eq, ref),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
           CellFilterOption(
             CellFilterKind.withoutValue,
             NotNode(cond(QueryOp.eq, ref)),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
+        ],
+      ];
+    case DiveColumnFilterKind.enumSet:
+      return [
+        for (final value in raw as List<Enum>) ...[
+          for (final kind in [
+            CellFilterKind.withValue,
+            CellFilterKind.withoutValue,
+          ])
+            CellFilterOption(
+              kind,
+              kind == CellFilterKind.withValue
+                  ? cond(QueryOp.eq, EnumValue(value.name))
+                  : NotNode(cond(QueryOp.eq, EnumValue(value.name))),
+              valueLabel: _enumSetLabel(value),
+            ),
         ],
       ];
     case DiveColumnFilterKind.integer:
@@ -211,9 +241,20 @@ List<CellFilterOption> diveCellFilterOptions({
         prefs,
       );
       // Half a display step either side of the value as the cell rounds
-      // it, so the clicked dive is always inside.
-      final step = math.pow(10, -spec.decimals).toDouble();
+      // it, so the clicked dive is always inside. A field shown one decimal
+      // finer below a threshold (visibility under 2, issue #5214) takes
+      // that finer step there, and a value shown on the threshold reaches
+      // down only to the finer tie below it: 2 is shown for 1.95 to 2.5.
+      final finerBelow = queryField.finerBelow;
+      final fine = math.pow(10, -(spec.decimals + 1)).toDouble();
+      final finer =
+          finerBelow != null &&
+          ((shown / fine).round() * fine).abs() < finerBelow;
+      final step = finer ? fine : math.pow(10, -spec.decimals).toDouble();
       final rounded = (shown / step).round() * step;
+      final below = finerBelow == null || finer
+          ? rounded - step / 2
+          : math.max(rounded - step / 2, finerBelow - fine / 2);
       // Kept inside the field's sanity range, so the rule validates.
       final sanity = queryField.sanity;
       double ground(double v) {
@@ -222,7 +263,7 @@ List<CellFilterOption> diveCellFilterOptions({
             ? stored
             : stored.clamp(sanity.min, sanity.max).toDouble();
       }
-      final lo = NumberValue(ground(rounded - step / 2), null);
+      final lo = NumberValue(ground(below), null);
       final hi = NumberValue(ground(rounded + step / 2), null);
       return ranged(
         cond(QueryOp.between, ListValue([lo, hi])),
@@ -305,9 +346,12 @@ Object? _queriedValue(
   DiveField.tankCount => dive.tanks.length,
   DiveField.maxDepth => dive.maxDepth,
   DiveField.avgDepth => dive.avgDepth,
+  DiveField.altitude => dive.effectiveAltitude,
   DiveField.waterTemp => dive.waterTemp,
   DiveField.airTemp => dive.airTemp,
   DiveField.visibility => dive.visibilityMeters,
+  // A band pick reads as no height, so its cell offers nothing (#5197).
+  DiveField.swellHeight => dive.swellHeight,
   DiveField.totalWeight => dive.recordedWeightKg,
   DiveField.bottomTime => dive.bottomTime,
   DiveField.runtime => dive.measuredRuntime,
@@ -328,6 +372,17 @@ Object? _queriedValue(
   DiveField.exitMethod => dive.exitMethod,
   DiveField.waterType => dive.effectiveWaterType,
   DiveField.diveMode => dive.diveMode,
+  DiveField.exposureProtection => dive.effectiveExposureProtection,
+  DiveField.weatherConditions => [
+    for (final c in WeatherCondition.values)
+      if (dive.weatherConditions.contains(c)) c,
+  ],
   DiveField.isFavorite => dive.isFavorite,
   _ => null,
+};
+
+/// One member of a set cell as the cell shows it.
+String _enumSetLabel(Enum value) => switch (value) {
+  WeatherCondition() => value.displayName,
+  _ => value.name,
 };

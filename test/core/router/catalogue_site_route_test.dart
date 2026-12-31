@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/router/app_router.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_site_display.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
-import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
 /// Finds a [GoRoute] by name in a route tree recursively.
@@ -32,24 +31,25 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  test('a built-in record\'s page is a route under /sites', () {
-    final sites = _named(router.configuration.routes, 'sites')!;
-    final page = sites.routes.whereType<GoRoute>().singleWhere(
+  test('a built-in record\'s page is a route under the catalogue browser', () {
+    final browser = _named(router.configuration.routes, 'siteCatalogue')!;
+    final page = browser.routes.whereType<GoRoute>().singleWhere(
       (route) => route.name == 'catalogueSite',
     );
 
-    expect(page.path, 'catalogue/:catalogueId');
+    expect(browser.path, 'catalogue');
+    expect(page.path, ':catalogueId');
   });
 
   test('it is matched before a site id, which "catalogue" would '
       'otherwise be read as', () {
     final sites = _named(router.configuration.routes, 'sites')!;
     final children = sites.routes.whereType<GoRoute>().toList();
-    final page = children.indexWhere((r) => r.name == 'catalogueSite');
+    final browser = children.indexWhere((r) => r.name == 'siteCatalogue');
     final siteDetail = children.indexWhere((r) => r.name == 'siteDetail');
 
-    expect(page, isNonNegative);
-    expect(page, lessThan(siteDetail));
+    expect(browser, isNonNegative);
+    expect(browser, lessThan(siteDetail));
   });
 
   test('its location resolves to the page and carries the record id', () {
@@ -122,23 +122,6 @@ void main() {
               as CatalogueSitePage;
 
       expect(page.catalogueId, 'ukho_1');
-    });
-
-    testWidgets('importSite hands the page the search in the URL', (
-      tester,
-    ) async {
-      final context = await aContext(tester);
-      SiteImportPage at(String location) =>
-          build(context, 'importSite', location, fullPath: '/sites/import')
-              as SiteImportPage;
-
-      // As the Sites search row writes it.
-      final handedOver = Uri(
-        path: '/sites/import',
-        queryParameters: {'q': 'blue hole'},
-      ).toString();
-      expect(at(handedOver).initialQuery, 'blue hole');
-      expect(at('/sites/import').initialQuery, isNull);
     });
   });
 }

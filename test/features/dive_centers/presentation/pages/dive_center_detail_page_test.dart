@@ -8,7 +8,7 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center.dar
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_detail_page.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -396,7 +396,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       // The locked preview carries no map style switcher (issue #3473).
-      expect(find.byType(MapStyleButton), findsNothing);
+      expect(find.byType(MapLayersButton), findsNothing);
 
       await tester.tap(find.byIcon(Icons.fullscreen));
       await tester.pump();
@@ -405,7 +405,7 @@ void main() {
       // The full-screen route adds its own FlutterMap (now two in the tree),
       // and the switcher with it.
       expect(find.byType(FlutterMap), findsWidgets);
-      expect(find.byType(MapStyleButton), findsOneWidget);
+      expect(find.byType(MapLayersButton), findsOneWidget);
     });
 
     testWidgets(
@@ -448,7 +448,7 @@ void main() {
 
         // The pushed route's map is built from the detail page's ref, so its
         // tile layer must rebuild on its own when the style changes there.
-        await tester.tap(find.byType(MapStyleButton));
+        await tester.tap(find.byType(MapLayersButton));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         await tester.tap(find.text('Satellite'));

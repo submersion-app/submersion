@@ -7,14 +7,17 @@ import 'package:submersion/features/dive_computer/presentation/widgets/dive_comp
 import 'package:submersion/features/dive_computer/presentation/pages/device_list_page.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_connections_card.dart';
-import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_merge_sheet.dart';
-import 'package:submersion/features/dive_log/data/repositories/dive_computer_merge_repository.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_item_merge_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_item_merge_sheet.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/computer_items_override.dart';
+import '../../../../helpers/fake_computer_item_merger.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -45,17 +48,6 @@ DiveComputerConnection _connection(
   lastUsedAt: DateTime(2026, 2),
 );
 
-class _FakeMergeRepository implements DiveComputerMergeRepository {
-  @override
-  Future<int> countAffectedDives({
-    required String survivorId,
-    required List<String> duplicateIds,
-  }) async => 0;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
 void main() {
   final file = _computer('file');
   final ble = _computer('ble', connectionType: 'bluetooth');
@@ -81,9 +73,7 @@ void main() {
         c.id,
       ).overrideWith((ref) async => connections[c.id]!),
     ],
-    diveComputerMergeRepositoryProvider.overrideWithValue(
-      _FakeMergeRepository(),
-    ),
+    computerItemMergerProvider.overrideWithValue(FakeComputerItemMerger()),
   ];
 
   testWidgets('the list shows a file-only computer with the file icon', (
@@ -113,7 +103,17 @@ void main() {
         child: Builder(
           builder: (context) => ElevatedButton(
             key: const ValueKey('open'),
-            onPressed: () => DiveComputerMergeSheet.show(context, [file, ble]),
+            onPressed: () => DiveComputerItemMergeSheet.show(context, [
+              for (final c in [file, ble])
+                (
+                  item: EquipmentItem(
+                    id: 'gear-${c.id}',
+                    name: c.name,
+                    type: EquipmentType.computer,
+                  ),
+                  computers: [c],
+                ),
+            ]),
             child: const Text('open'),
           ),
         ),

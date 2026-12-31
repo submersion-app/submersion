@@ -9,21 +9,25 @@ void main() {
   const excluded = {
     EquipmentType.o2Cell,
     EquipmentType.battery,
+    EquipmentType.fillCard,
     EquipmentType.other,
   };
 
-  test('every type but cells, batteries and other has a colour', () {
-    for (final type in EquipmentType.values) {
-      final keys = EquipmentAttributeCatalog.attributesFor(
-        type,
-      ).map((d) => d.key);
-      expect(
-        keys.contains(EquipmentAttrKeys.color),
-        !excluded.contains(type),
-        reason: type.name,
-      );
-    }
-  });
+  test(
+    'every type but cells, batteries, fill cards and other has a colour',
+    () {
+      for (final type in EquipmentType.values) {
+        final keys = EquipmentAttributeCatalog.attributesFor(
+          type,
+        ).map((d) => d.key);
+        expect(
+          keys.contains(EquipmentAttrKeys.color),
+          !excluded.contains(type),
+          reason: type.name,
+        );
+      }
+    },
+  );
 
   test('the colour is its own kind in its own group', () {
     final def = EquipmentAttributeCatalog.defFor(EquipmentAttrKeys.color)!;

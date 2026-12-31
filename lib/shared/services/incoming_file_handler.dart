@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_card_codec.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/shared/services/shared_file_unreadable_exception.dart';
@@ -80,6 +81,13 @@ Future<IncomingFileOutcome> handleIncomingFile({
       ),
     );
     return IncomingFileOutcome.none;
+  }
+
+  // The console's own files (a ZIP of them, as "Export original files"
+  // writes, or a `NNN.DAT`) are routes the dive import cannot read: it
+  // would unpack the ZIP as an archive of dive logs. Told apart first.
+  if (isSeacraftEncConsoleFile(fileName, bytes)) {
+    return IncomingFileOutcome.navigateToNavTrackReview;
   }
 
   final detection = await notifier.loadFileFromBytes(bytes, fileName);

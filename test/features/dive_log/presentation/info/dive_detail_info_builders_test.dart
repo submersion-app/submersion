@@ -154,6 +154,24 @@ void main() {
       expect(labels(content), isNot(contains(label(DiveTerm.ceiling))));
       expect(labels(content), isNot(contains(label(DiveTerm.decoStops))));
     });
+
+    test('explains the deco zone only where the card shows it', () {
+      final shown = decoStatusInfo(
+        l10n,
+        units,
+        inDeco: false,
+        hasStops: false,
+        hasDecoZone: true,
+      );
+      final hidden = decoStatusInfo(
+        l10n,
+        units,
+        inDeco: false,
+        hasStops: false,
+      );
+      expect(labels(shown), contains(label(DiveTerm.decoZone)));
+      expect(labels(hidden), isNot(contains(label(DiveTerm.decoZone))));
+    });
   });
 
   test('oxygen toxicity always explains the OTU windows the card shows', () {
@@ -169,6 +187,28 @@ void main() {
     expect(labels(content), isNot(contains(label(DiveTerm.timeAboveLimit))));
     // ppO2 shows only in the details section.
     expect(labels(content), isNot(contains(label(DiveTerm.ppO2))));
+  });
+
+  test('oxygen toxicity explains ESOT only where it is shown (#5254)', () {
+    final without = o2ToxicityInfo(
+      l10n,
+      units,
+      showsDetails: false,
+      showsTimeAbove: false,
+    );
+    final withEsot = o2ToxicityInfo(
+      l10n,
+      units,
+      showsDetails: false,
+      showsTimeAbove: false,
+      showsEsot: true,
+    );
+    expect(labels(without), isNot(contains(label(DiveTerm.esot))));
+    expect(labels(withEsot), contains(label(DiveTerm.esot)));
+    expect(
+      diveTermEntries(l10n, units, [DiveTerm.esot]).single.body,
+      contains('DMAC 35'),
+    );
   });
 
   test('oxygen toxicity lists max ppO2 and time above with the details', () {

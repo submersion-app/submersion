@@ -168,6 +168,8 @@ class SubmersionTranscoderPlugin :
             done = { code, message ->
                 if (code == null) result.success(null) else result.error(code, message, null)
             },
+            overlay = OverlayTimeline.parse(call.argument<Map<String, Any>>("overlay")),
+            shortSide = call.argument<Int>("shortSide"),
         )
     }
 

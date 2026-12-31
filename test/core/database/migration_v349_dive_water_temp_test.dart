@@ -86,6 +86,32 @@ void main() {
       expect((await dive(db, 'entered'))['water_temp'], 19);
     });
 
+    for (final (marks, filled) in [
+      ('["waterTemp"]', false),
+      ('["maxDepth","waterTemp"]', false),
+      ('["maxDepth"]', true),
+      ('{"waterTemp":"waterTemp"}', true),
+      ('not json', true),
+      ('', true),
+      (null, true),
+    ]) {
+      test(
+        'hand-set marks $marks ${filled ? 'let' : 'stop'} the fill',
+        () async {
+          await seedDownloaded(db, 'cleared');
+          await db.customStatement('UPDATE dives SET hand_set_fields = ?', [
+            marks,
+          ]);
+
+          expect(await fillDiveWaterTempsFromSources(db), filled ? 1 : 0);
+          expect(
+            (await dive(db, 'cleared'))['water_temp'],
+            filled ? 21.5 : null,
+          );
+        },
+      );
+    }
+
     test('the primary source wins over a colder secondary', () async {
       await insertDive(db, 'two');
       await insertSource(db, 'two-a', 'two', waterTemp: 22);

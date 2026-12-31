@@ -8,6 +8,18 @@ const String googleDriveWebClientIdMissing =
     'Google Drive in a browser needs a Google client id. Choose Google Drive '
     'again and enter the client id of your own Google Cloud project.';
 
+/// The browser refused to open Google's account and consent popup. It allows
+/// one only shortly after a tap, which the first load of Google's script can
+/// outlast (issue #4168); by the next tap the script is there.
+const String googlePopupBlocked =
+    "The browser blocked Google's sign-in window. Try again, or allow pop-ups "
+    'for this site.';
+
+/// Google's sign-in script never arrived. Its loader does not say why.
+const String googleScriptNotLoaded =
+    "Google's sign-in could not be loaded. Check your connection or content "
+    'blocker, then try again.';
+
 /// The sign-in is gone and a silent refresh found no grant to replace it.
 CloudStorageException driveSignInExpired(Object cause) =>
     CloudAccessRefusedException(

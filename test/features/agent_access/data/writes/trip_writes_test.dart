@@ -154,6 +154,68 @@ void main() {
     expect(plan.items.single.alsoChanges['dive_tanks'], 1);
   });
 
+  // A trip's own visibility scale (issue #5543).
+  test('a visibility scale is read, set, cleared and checked', () async {
+    final id = await created({
+      'visibility_scale': 'custom',
+      'visibility_excellent_m': 8.0,
+      'visibility_good_m': 4.0,
+      'visibility_moderate_m': 1.5,
+    });
+    var doc = (await h.one('trips', id))!;
+    expect(doc['visibility_scale'], 'custom');
+    expect(doc['visibility_excellent_m'], 8.0);
+    expect(doc['visibility_moderate_m'], 1.5);
+
+    await h.run([
+      updateOp('trips', id, {'visibility_scale': 'tropical'}),
+    ]);
+    doc = (await h.one('trips', id))!;
+    expect(doc['visibility_scale'], 'tropical');
+    // The Custom thresholds are kept for a switch back.
+    expect(doc['visibility_good_m'], 4.0);
+
+    await h.run([
+      updateOp('trips', id, {'visibility_scale': null}),
+    ]);
+    expect((await h.one('trips', id))!['visibility_scale'], isNull);
+
+    final plan = await h.preview([
+      updateOp('trips', id, {'visibility_scale': 'abyssal'}),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
+  // A Custom scale the dives cannot read on would show as Custom while
+  // every dive quietly used the diver's own (issue #5543).
+  test('a Custom scale without usable thresholds is refused', () async {
+    final bare = await h.preview([
+      createOp('trips', trip({'visibility_scale': 'custom'})),
+    ]);
+    expect(bare.items.single.block!.reason, BlockReason.invalidValue);
+
+    final id = await created({
+      'visibility_scale': 'custom',
+      'visibility_excellent_m': 8.0,
+      'visibility_good_m': 4.0,
+      'visibility_moderate_m': 1.5,
+    });
+    // A threshold that no longer descends, judged with the stored ones.
+    final crossed = await h.preview([
+      updateOp('trips', id, {'visibility_good_m': 9.0}),
+    ]);
+    expect(crossed.items.single.block!.reason, BlockReason.invalidValue);
+
+    // Off Custom, the kept thresholds are not read, so any are fine.
+    final kept = await h.preview([
+      updateOp('trips', id, {
+        'visibility_scale': 'tropical',
+        'visibility_good_m': 9.0,
+      }),
+    ]);
+    expect(kept.items.single.block, isNull);
+  });
+
   test('an end before the start is refused', () async {
     final plan = await h.preview([
       createOp('trips', trip({'end_date': '2024-03-01'})),
@@ -175,6 +237,35 @@ void main() {
     for (final item in plan.items) {
       expect(item.block!.reason, BlockReason.invalidValue);
     }
+  });
+
+  // The larger trip may not be on this device yet: a sync can deliver a
+  // side trip first. An edit that leaves the parent alone keeps it, and
+  // naming the stored parent again is no change to refuse (issue #4941).
+  test('an edit that keeps a parent not on this device keeps it', () async {
+    final side = await created({});
+    await db.customStatement(
+      "UPDATE trips SET parent_trip_id = 'not-synced-yet' WHERE id = ?",
+      [side],
+    );
+
+    await h.run([
+      updateOp('trips', side, {'name': 'Egypt'}),
+    ]);
+    final plan = await h.preview([
+      updateOp('trips', side, {
+        'notes': 'Reefs',
+        'parent_trip_id': 'not-synced-yet',
+      }),
+    ]);
+    expect(plan.items.single.block, isNull);
+    await h.apply(plan);
+
+    final doc = (await h.one('trips', side))!;
+    expect(
+      [doc['name'], doc['notes'], doc['parent_trip_id']],
+      ['Egypt', 'Reefs', 'not-synced-yet'],
+    );
   });
 
   test('assigning a dive stretches the trip, listed', () async {

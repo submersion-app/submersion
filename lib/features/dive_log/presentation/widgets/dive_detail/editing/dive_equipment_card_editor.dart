@@ -19,6 +19,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/services/gear_expander.dart';
 import 'package:submersion/features/equipment/presentation/helpers/gear_expansion.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_arrange_sheet.dart';
 import 'package:submersion/features/gear_passports/presentation/utils/scan_owned_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -94,6 +95,9 @@ class _DiveEquipmentCardEditorState
             // A dive logged after the fact may have used gear since retired
             // or sold (#3210).
             offerLeftKit: true,
+            // Or gear the diver rented, borrowed or tried (#3326).
+            offerNotOwned: true,
+            notOwnedDiverId: _session.stored.diverId,
             overlapNote: _overlapNote(sheetRef),
             // Multi-select, so a full kit goes on in one pass (#2175).
             onEquipmentConfirmed: (items) {
@@ -197,6 +201,23 @@ class _DiveEquipmentCardEditorState
       builder: (context, _) {
         final dive = _session.working;
         final links = _session.valueOf(diveGearField);
+        // What Save as set would save, and what it leaves out (#3326). By
+        // each item as it is now: the sitting holds it as it was when picked,
+        // and its own page may have changed it since.
+        final current = {
+          for (final item
+              in ref.watch(allEquipmentProvider).value ??
+                  const <EquipmentItem>[])
+            item.id: item,
+        };
+        final topLevel = [
+          for (final link in links)
+            if (link.isTopLevel) current[link.item.id] ?? link.item,
+        ];
+        final setIds = [
+          for (final item in topLevel)
+            if (!item.isOutsideKit) item.id,
+        ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -272,13 +293,13 @@ class _DiveEquipmentCardEditorState
                       spacing: 8,
                       children: [
                         TextButton.icon(
-                          onPressed: () => showSaveGearAsSetDialog(
-                            context,
-                            topLevelIds: [
-                              for (final link in links)
-                                if (link.isTopLevel) link.item.id,
-                            ],
-                          ),
+                          onPressed: setIds.isEmpty
+                              ? null
+                              : () => showSaveGearAsSetDialog(
+                                  context,
+                                  topLevelIds: setIds,
+                                  leftOut: topLevel.length - setIds.length,
+                                ),
                           icon: const Icon(Icons.save_alt, size: 18),
                           label: Text(l10n.diveLog_edit_saveAsSet),
                         ),

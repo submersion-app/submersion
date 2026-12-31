@@ -226,6 +226,37 @@ void main() {
     expect(find.widgetWithText(InputChip, 'Removed buddy'), findsOneWidget);
   });
 
+  group('namesakes (issue #5795)', () {
+    final ann = Buddy(id: 'ann', name: 'Ann', createdAt: now, updatedAt: now);
+    final annEgypt = ann.copyWith(id: 'ann-egypt', nameSuffix: 'Egypt');
+
+    setUp(() {
+      container = ProviderContainer(
+        overrides: [
+          sitesProvider.overrideWith((ref) async => []),
+          allTripsProvider.overrideWith((ref) async => []),
+          allSpeciesProvider.overrideWith((ref) async => []),
+          tagsProvider.overrideWith((ref) async => []),
+          missingCountProvider.overrideWith((ref) async => 0),
+          allBuddiesProvider.overrideWith((ref) async => [ann, annEgypt]),
+          taggedBuddyIdsProvider.overrideWith(
+            (ref) async => {'ann', 'ann-egypt'},
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(mediaLibraryFilterProvider.notifier).state =
+          const MediaLibraryFilter(buddyIds: {'ann', 'ann-egypt'});
+    });
+
+    testWidgets('each chip names its buddy with the suffix', (tester) async {
+      await pump(tester, const MediaLibraryActiveFilterChips());
+
+      expect(find.widgetWithText(InputChip, 'Ann'), findsOneWidget);
+      expect(find.widgetWithText(InputChip, 'Ann (Egypt)'), findsOneWidget);
+    });
+  });
+
   group('while the buddies are still loading', () {
     setUp(() {
       final pending = Completer<List<Buddy>>();

@@ -38,6 +38,22 @@ void main() {
     expect(out.single.params['tankId'], 'a');
   });
 
+  test('the finding id keeps the zeros of the stored serial (#3367)', () {
+    final ctx = makeContext(
+      dive: makeTestDive(tanks: [_tank(serial: ' 0555 ')]),
+      mismatchedTransmitterSerials: {'555'},
+    );
+
+    expect(
+      det.detect(ctx).single.id,
+      qualityFindingId(
+        diveId: ctx.dive.id,
+        detectorId: det.id,
+        discriminator: '0555',
+      ),
+    );
+  });
+
   test('is silent when no serial is in the mismatch set', () {
     final ctx = makeContext(
       dive: makeTestDive(tanks: [_tank(serial: '555')]),

@@ -19,6 +19,8 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
 
 /// Provider for the platform-appropriate PhotoPickerService.
 ///
@@ -64,26 +66,6 @@ class PhotoPickerParams {
   int get hashCode => Object.hash(startTime, endTime);
 }
 
-/// Provider for fetching assets in a date range.
-///
-/// Pass [PhotoPickerParams] with the dive's time window (with buffer).
-final assetsInDateRangeProvider =
-    FutureProvider.family<List<AssetInfo>, PhotoPickerParams>((
-      ref,
-      params,
-    ) async {
-      final service = ref.watch(photoPickerServiceProvider);
-      return service.getAssetsInDateRange(params.startTime, params.endTime);
-    });
-
-/// Provider for photo library permission status.
-final photoPermissionProvider = FutureProvider<PhotoPermissionStatus>((
-  ref,
-) async {
-  final service = ref.watch(photoPickerServiceProvider);
-  return service.checkPermission();
-});
-
 /// Provider for getting a thumbnail for a specific asset.
 ///
 /// Auto-disposing with a retention window. Riverpod 3 keeps a family entry
@@ -96,6 +78,23 @@ final assetThumbnailProvider = FutureProvider.family<Uint8List?, String>((
   retainFor(ref, thumbnailRetention);
   final service = ref.watch(photoPickerServiceProvider);
   return service.getThumbnail(assetId);
+}, isAutoDispose: true);
+
+/// The longest edge, in pixels, the Select Photos grid asks the gallery for
+/// and decodes its thumbnails at: a 120 pt row on a 3x screen (issue #5178).
+const int kPhotoPickerGridThumbnailEdge = 360;
+
+/// [assetThumbnailProvider] at [kPhotoPickerGridThumbnailEdge], for the
+/// Select Photos grid, whose justified rows are taller than the 200 px
+/// default thumbnail on a high-density screen (issue #5178). Auto-disposing
+/// with the same retention window.
+final assetGridThumbnailProvider = FutureProvider.family<Uint8List?, String>((
+  ref,
+  assetId,
+) async {
+  retainFor(ref, thumbnailRetention);
+  final service = ref.watch(photoPickerServiceProvider);
+  return service.getThumbnail(assetId, size: kPhotoPickerGridThumbnailEdge);
 }, isAutoDispose: true);
 
 /// Provider for getting full-resolution image bytes for a specific asset.
@@ -114,18 +113,6 @@ final assetFullResolutionProvider = FutureProvider.family<Uint8List?, String>((
   final service = ref.watch(photoPickerServiceProvider);
   return service.getFileBytes(assetId);
 }, isAutoDispose: true);
-
-/// Provider for getting a video file path for playback.
-///
-/// Use this for video playback, which requires a file path rather than raw bytes.
-/// Results are cached by Riverpod to avoid repeated fetches during swipe navigation.
-final assetFilePathProvider = FutureProvider.family<String?, String>((
-  ref,
-  assetId,
-) async {
-  final service = ref.watch(photoPickerServiceProvider);
-  return service.getFilePath(assetId);
-});
 
 /// State for the photo picker selection.
 class PhotoPickerState {
@@ -296,6 +283,10 @@ final mediaImportServiceProvider = Provider<MediaImportService>((ref) {
     // screen that only holds the service needs no dive repository.
     primarySourceEntry: (diveId) =>
         ref.read(diveRepositoryProvider).getPrimarySourceEntry(diveId),
+    // A pick the diver already has is linked, not copied (issue #5272).
+    linkExisting: (item) => ExistingMediaLinker(
+      DatabaseService.instance.database,
+    ).linkExisting(item),
   );
 });
 

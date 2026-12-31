@@ -63,6 +63,7 @@ void main() {
     String diveId = 'd1',
     Future<void> Function(String a, String b)? onExchange,
     domain.Dive Function(domain.Dive stored)? shape,
+    List<domain.DiveTank>? listed,
   }) => testAppInShell(
     overrides: [settingsProvider.overrideWith((ref) => MockSettingsNotifier())],
     child: Consumer(
@@ -71,10 +72,12 @@ void main() {
           final dive = await diveRepo.getDiveById(diveId);
           final pressures = await tankRepo.getTankPressuresForDive(diveId);
           if (!context.mounted) return;
+          final shown = shape == null ? dive! : shape(dive!);
           await showTankSeriesReassignSheet(
             context,
             ref,
-            dive: shape == null ? dive! : shape(dive!),
+            dive: shown,
+            listed: listed ?? shown.tanks,
             tankPressures: pressures,
             onExchange: onExchange ?? (a, b) async {},
           );
@@ -84,14 +87,81 @@ void main() {
     ),
   );
 
+  testWidgets('keeps the order and numbers of the editor that opens it '
+      '(issue #5806)', (tester) async {
+    // No names and one size, so each goes by its number.
+    await tester.pumpWidget(
+      host(
+        shape: (stored) => stored.copyWith(
+          tanks: [
+            for (final (id, o2) in const [('tA', 100.0), ('tB', 21.0)])
+              domain.DiveTank(
+                id: id,
+                presetName: 'al80',
+                gasMix: domain.GasMix(o2: o2),
+              ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    final first = find.textContaining('Cylinder 1');
+    final second = find.textContaining('Cylinder 2');
+    expect(tester.widget<Text>(first).data, contains('O2'));
+    expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
+  });
+
+  testWidgets('numbers a cylinder by its place among all the editor lists, '
+      'on the sheet and in "Move to" (issue #5806)', (tester) async {
+    domain.DiveTank unnamed(String id, double o2) => domain.DiveTank(
+      id: id,
+      volume: 12,
+      gasMix: domain.GasMix(o2: o2),
+    );
+    final listed = [
+      unnamed('added', 21),
+      unnamed('tA', 32),
+      unnamed('tB', 32),
+      unnamed('tC', 32),
+    ];
+    await tester.pumpWidget(
+      host(
+        shape: (stored) => stored.copyWith(tanks: listed.sublist(1)),
+        listed: listed,
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Cylinder 1'), findsNothing);
+    for (final number in [2, 3, 4]) {
+      expect(find.text('Cylinder $number (EAN32)'), findsOneWidget);
+    }
+
+    await tester.tap(find.text('Move to').first);
+    await tester.pumpAndSettle();
+    expect(
+      [
+        for (final option in tester.widgetList<SimpleDialogOption>(
+          find.byType(SimpleDialogOption),
+        ))
+          (option.child! as Text).data,
+      ],
+      ['Cylinder 3 (EAN32)', 'Cylinder 4 (EAN32)'],
+    );
+  });
+
   testWidgets('lists each series against its tank', (tester) async {
     await tester.pumpWidget(host());
     await tester.tap(find.text('OPEN'));
     await tester.pumpAndSettle();
 
     expect(find.text('Pressure series'), findsOneWidget);
-    expect(find.text('O2'), findsOneWidget);
-    expect(find.text('Dil'), findsOneWidget);
+    // No gas chip on the sheet, so each title carries its gas.
+    expect(find.text('O2 (O2)'), findsOneWidget);
+    expect(find.text('Dil (Air)'), findsOneWidget);
     expect(find.textContaining('200 bar'), findsOneWidget);
     expect(find.textContaining('2 readings'), findsOneWidget);
     expect(find.textContaining('Transmitter 111'), findsOneWidget);
@@ -178,7 +248,9 @@ void main() {
 
       await tester.tap(moveTo);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(SimpleDialogOption, 'Stage'));
+      await tester.tap(
+        find.widgetWithText(SimpleDialogOption, 'Stage (EAN32)'),
+      );
       await tester.pumpAndSettle();
 
       expect(asked, [('t3A', 't3C')]);
@@ -224,8 +296,11 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Move to'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(SimpleDialogOption, 'Stage'), findsNothing);
-    await tester.tap(find.widgetWithText(SimpleDialogOption, 'Deco'));
+    expect(
+      find.widgetWithText(SimpleDialogOption, 'Stage (Air)'),
+      findsNothing,
+    );
+    await tester.tap(find.widgetWithText(SimpleDialogOption, 'Deco (Air)'));
     await tester.pumpAndSettle();
     expect(asked, [('t4A', 't4B')]);
   });

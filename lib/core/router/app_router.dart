@@ -1,7 +1,4 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/accessibility/app_shortcuts.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -27,21 +24,20 @@ import 'package:submersion/features/gear_passports/presentation/pages/gear_passp
 import 'package:submersion/features/gear_passports/presentation/utils/gear_routes.dart';
 import 'package:submersion/features/import_wizard/data/adapters/healthkit_adapter.dart';
 import 'package:submersion/features/import_wizard/presentation/pages/unified_import_wizard.dart';
+import 'package:submersion/features/problem_report/presentation/problem_report_routes.dart';
 import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart';
 import 'package:submersion/features/setup_wizard/presentation/pages/setup_wizard_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
-import 'package:submersion/features/buddies/presentation/pages/buddy_edit_page.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_group_edit_page.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_groups_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_merge_page.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
-import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/pages/document_detail_page.dart';
 import 'package:submersion/features/documents/presentation/pages/document_edit_routes.dart';
-import 'package:submersion/features/documents/presentation/pages/document_edit_page.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_detail_page.dart';
-import 'package:submersion/features/certifications/presentation/pages/certification_edit_page.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_wallet_page.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_template_edit_page.dart';
@@ -51,16 +47,14 @@ import 'package:submersion/features/pre_dive/presentation/pages/pre_dive_session
 import 'package:submersion/features/pre_dive/presentation/pages/pre_dive_template_edit_page.dart';
 import 'package:submersion/features/pre_dive/presentation/pages/pre_dive_templates_page.dart';
 import 'package:submersion/features/courses/presentation/pages/course_detail_page.dart';
-import 'package:submersion/features/courses/presentation/pages/course_edit_page.dart';
 import 'package:submersion/features/courses/presentation/pages/course_edit_routes.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_set_edit_routes.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_detail_page.dart';
-import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_page.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_import_page.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_list_page.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_map_page.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
-import 'package:submersion/features/trips/domain/services/trip_draft.dart';
 import 'package:submersion/features/trips/presentation/navigation/open_trip_list.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_page.dart';
@@ -80,14 +74,18 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_list_page
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_merge_page.dart';
+import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_gap_review_page.dart';
-import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
-import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
+import 'package:submersion/features/equipment/presentation/pages/gear_catalogue_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_detail_page.dart';
-import 'package:submersion/features/equipment/presentation/pages/equipment_edit_page.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
 import 'package:submersion/features/cylinder_configs/presentation/pages/cylinder_config_edit_page.dart';
 import 'package:submersion/features/cylinder_configs/presentation/pages/cylinder_config_list_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_list_page.dart';
@@ -95,11 +93,8 @@ import 'package:submersion/features/equipment/presentation/pages/equipment_locat
 import 'package:submersion/features/equipment/presentation/pages/equipment_location_list_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/service_kind_list_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
-import 'package:submersion/features/equipment/presentation/pages/equipment_set_edit_page.dart';
-import 'package:submersion/features/trips/presentation/helpers/trip_edit_navigation.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_list_page.dart';
-import 'package:submersion/features/trips/presentation/pages/trip_detail_page.dart';
-import 'package:submersion/features/trips/presentation/pages/trip_edit_page.dart';
+import 'package:submersion/features/trips/presentation/pages/trip_edit_routes.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_cylinder_board_page.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_gallery_page.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
@@ -112,6 +107,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_progres
 import 'package:submersion/features/insights/presentation/pages/insights_conditions_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_social_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_time_patterns_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
@@ -134,12 +130,15 @@ import 'package:submersion/features/shared_library/presentation/pages/shared_lib
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_page.dart';
 import 'package:submersion/features/shared_library/presentation/pages/suggestion_inbox_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
+import 'package:submersion/features/media_store/presentation/pages/offline_copies_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/lightroom_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/fix_dive_times_page.dart';
 import 'package:submersion/features/settings/presentation/pages/raw_dive_data_page.dart';
+import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/features/settings/presentation/pages/reparse_dives_page.dart';
 import 'package:submersion/features/settings/presentation/pages/link_buddy_names_page.dart';
 import 'package:submersion/features/settings/presentation/pages/retype_other_gear_page.dart';
@@ -147,21 +146,26 @@ import 'package:submersion/features/settings/presentation/pages/settings_page.da
 import 'package:submersion/features/settings/presentation/settings_legacy_links.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_shortcuts.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_exit_blocker.dart';
-import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/features/settings/presentation/pages/appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
+import 'package:submersion/features/settings/presentation/pages/home_key_numbers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/column_config_page.dart';
-import 'package:submersion/features/settings/presentation/pages/default_visible_metrics_page.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_preset_editor_page.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_presets_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
+import 'package:submersion/features/settings/presentation/pages/currencies_page.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/features/settings/presentation/pages/dive_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/site_detail_sections_page.dart';
+import 'package:submersion/features/settings/presentation/pages/equipment_detail_sections_page.dart';
 import 'package:submersion/features/safety/presentation/pages/add_chamber_page.dart';
 import 'package:submersion/features/safety/presentation/pages/chambers_directory_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
+import 'package:submersion/features/emergency_tag/presentation/pages/emergency_tag_page.dart';
 import 'package:submersion/features/safety/presentation/pages/emergency_card_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_condition_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/decompression_settings_page.dart';
@@ -178,6 +182,7 @@ import 'package:submersion/features/settings/presentation/pages/storage_settings
 import 'package:submersion/features/backup/presentation/pages/unrecognized_backups_page.dart';
 import 'package:submersion/features/settings/presentation/pages/storage_usage_page.dart';
 import 'package:submersion/features/settings/presentation/pages/diver_profile_hub_page.dart';
+import 'package:submersion/features/settings/presentation/pages/new_diver_page.dart';
 import 'package:submersion/features/settings/presentation/pages/personal_info_edit_page.dart';
 import 'package:submersion/features/settings/presentation/pages/emergency_contacts_edit_page.dart';
 import 'package:submersion/features/settings/presentation/pages/medical_info_edit_page.dart';
@@ -187,6 +192,7 @@ import 'package:submersion/features/settings/presentation/pages/prior_experience
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/set_up_device_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_page.dart';
@@ -199,22 +205,26 @@ import 'package:submersion/features/rules/presentation/pages/rule_history_page.d
 import 'package:submersion/features/rules/presentation/pages/rule_run_page.dart';
 import 'package:submersion/features/rules/presentation/pages/rules_page.dart';
 import 'package:submersion/features/tank_presets/presentation/pages/tank_presets_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_presets/presentation/pages/weight_preset_editor_page.dart';
 import 'package:submersion/features/weight_presets/presentation/pages/weight_presets_page.dart';
 import 'package:submersion/features/tank_presets/presentation/pages/tank_preset_edit_page.dart';
-import 'package:submersion/features/transmitters/presentation/pages/transmitter_edit_page.dart';
+import 'package:submersion/features/transmitters/presentation/pages/transmitter_edit_routes.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitter_item_redirect.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitter_setup_redirect.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitters_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_manage_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_page.dart';
 import 'package:submersion/features/tags/presentation/pages/tag_manage_page.dart';
-import 'package:submersion/features/marine_life/presentation/pages/species_edit_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_cover_folder_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_edit_routes.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_map_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_practice_page.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_chart_fullscreen_page.dart';
 import 'package:submersion/features/planning/presentation/pages/planning_page.dart';
+import 'package:submersion/features/trim_calculator/presentation/pages/trim_calculator_page.dart';
+import 'package:submersion/features/trim_calculator/presentation/trim_calculator_navigation.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_disclaimer_gate.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_align_page.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_detail_page.dart';
@@ -227,11 +237,11 @@ import 'package:submersion/core/router/media_documents_locations.dart';
 import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/media_documents/presentation/pages/media_documents_page.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
+import 'package:submersion/features/training/presentation/reference_topics.dart';
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_map_page.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
-import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_settings_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_invoice_archive_detail_page.dart';
@@ -272,7 +282,15 @@ import 'package:submersion/features/certification_agencies/presentation/pages/ce
 import 'package:submersion/features/demo_mode/presentation/demo_sealed_routes.dart';
 import 'package:submersion/features/demo_mode/presentation/pages/demo_unavailable_page.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
+import 'package:submersion/shared/widgets/view_only_page.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/router/retired_planning_tools.dart';
+import 'package:submersion/core/services/window_fullscreen.dart'
+    show hasDesktopWindow;
+import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
+import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
@@ -317,6 +335,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
       if (unavailable != null) return unavailable;
 
+      // A view-only browser (issue #4165): a screen that changes the logbook
+      // says it cannot be used here.
+      final viewOnly = viewOnlyRedirect(state.uri.toString());
+      if (viewOnly != null) return viewOnly;
+
       final hasDivers = await ref.read(hasAnyDiversProvider.future);
       final isOnWelcome = state.matchedLocation == '/welcome';
 
@@ -348,6 +371,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
       ),
+      ...problemReportRoutes(),
+      // The no-fly page a tap on the iOS widget opens (issue #5255). It can
+      // come over any page, and pushing the tabs' own 'noFly' over one that
+      // covers the tabs would put the shell in the tree twice.
+      GoRoute(
+        path: '/no-fly',
+        name: 'noFlyLink',
+        builder: (context, state) =>
+            const PlanningDisclaimerGate(child: NoFlyPage()),
+      ),
       ShellRoute(
         builder: (context, state, child) => CallbackShortcuts(
           bindings: AppShortcuts.globalBindings(context),
@@ -375,6 +408,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 state.uri.queryParameters['feature'],
               ),
             ),
+          ),
+          GoRoute(
+            path: viewOnlyLocation,
+            name: 'viewOnly',
+            builder: (context, state) => const ViewOnlyPage(),
           ),
           // Dashboard (Home)
           GoRoute(
@@ -410,6 +448,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/planning',
                 name: 'planning',
+                // The hub with a removed tool selected (?tool=<id>).
+                redirect: (context, state) =>
+                    retiredPlanningToolRedirect(state.uri),
                 pageBuilder: (context, state) {
                   // The hub is the landing surface on every width; the shell
                   // decides how much width it gets.
@@ -460,11 +501,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'plannedDives',
                     builder: (context, state) => const PlannedDivesPage(),
                   ),
-                  GoRoute(
-                    path: 'deco-calculator',
-                    name: 'decoCalculator',
-                    builder: (context, state) => const DecoCalculatorPage(),
-                  ),
+                  // Removed tools, such as the Deco Calculator (#6135): keep
+                  // their old page addresses working.
+                  for (final retired in kRetiredPlanningToolLocations.entries)
+                    GoRoute(
+                      path: retired.key,
+                      redirect: (context, state) => retired.value,
+                    ),
                   GoRoute(
                     path: 'gas-calculators',
                     name: 'gasCalculators',
@@ -510,6 +553,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'weightCalculator',
                     builder: (context, state) => const WeightPlannerPage(),
                   ),
+                  // Opened on ?dive= from a dive's Weights and buoyancy card;
+                  // without it, on the diver's latest dive.
+                  GoRoute(
+                    path: kTrimCalculatorToolId,
+                    name: 'trimCalculator',
+                    builder: (context, state) => TrimCalculatorPage(
+                      diveId:
+                          state.uri.queryParameters[kTrimCalculatorDiveParam],
+                    ),
+                  ),
                   GoRoute(
                     path: 'surface-interval',
                     name: 'surfaceInterval',
@@ -525,6 +578,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'cns-otu',
                     name: 'cnsOtu',
                     builder: (context, state) => const CnsOtuPage(),
+                  ),
+                  GoRoute(
+                    path: 'unit-converter',
+                    name: 'unitConverter',
+                    builder: (context, state) => const UnitConverterPage(),
                   ),
                   // The GPS logger moved into the Tracks area; keep old deep
                   // links working.
@@ -587,7 +645,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'siteMatchReview',
                 builder: (context, state) {
                   final ids = (state.extra as List<dynamic>?)?.cast<String>();
-                  return SiteMatchReviewPage(diveIds: ids);
+                  return SiteMatchReviewPage(
+                    diveIds: ids,
+                    diverId: state
+                        .uri
+                        .queryParameters[SiteMatchReviewPage.diverQueryKey],
+                  );
                 },
               ),
               GoRoute(
@@ -700,13 +763,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
               ),
               GoRoute(
-                path: 'import',
-                name: 'importSite',
-                builder: (context, state) => SiteImportPage(
-                  initialQuery: state.uri.queryParameters['q'],
-                ),
-              ),
-              GoRoute(
                 path: 'new',
                 name: 'newSite',
                 // A new site with something entered asks before a `go`
@@ -722,6 +778,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'siteCatalogueReview',
                 builder: (context, state) => const CatalogueGapReviewPage(),
               ),
+              // Edit the checked sites together (issue #1973). A reload or a
+              // bookmark hands it no sites: the list.
+              GoRoute(
+                path: 'bulk-edit',
+                name: 'bulkEditSites',
+                redirect: (context, state) {
+                  final ids = (state.extra as List<dynamic>?)?.cast<String>();
+                  return (ids == null || ids.isEmpty) ? '/sites' : null;
+                },
+                builder: (context, state) => SiteBulkEditPage(
+                  siteIds:
+                      (state.extra as List<dynamic>?)?.cast<String>() ??
+                      const <String>[],
+                ),
+              ),
               GoRoute(
                 path: 'merge',
                 name: 'mergeSite',
@@ -730,14 +801,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) =>
                     SiteMergePage(siteIds: siteMergeIds(state.extra)),
               ),
-              // A built-in catalogue record's own page. Before ':siteId',
-              // which would otherwise read "catalogue" as a site id.
+              // The site catalogue browser, a built-in record's own page,
+              // and the old Import and lake list addresses, which lead to
+              // the browser. Before ':siteId'.
+              ...siteCatalogueBrowserRoutes(),
+              // A lake's map (issue #5327), never in a browser or a build
+              // with LAKE_MAP=false. A sibling of the 'lakes' redirect, not
+              // its child, and before ':siteId', which would otherwise
+              // read "lakes" as a site id.
               GoRoute(
-                path: 'catalogue/:catalogueId',
-                name: 'catalogueSite',
-                builder: (context, state) => CatalogueSitePage(
-                  catalogueId: state.pathParameters['catalogueId']!,
-                ),
+                path: 'lakes/:waterId',
+                name: 'lakeMap',
+                redirect: (context, state) =>
+                    lakeMapOffered ? null : '/sites/map',
+                builder: (context, state) =>
+                    LakeMapPage(waterId: state.pathParameters['waterId']!),
               ),
               GoRoute(
                 path: ':siteId',
@@ -766,6 +844,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/equipment',
             name: 'equipment',
+            // A sitting in the gear or sets pane, or on a page pushed above
+            // it, is asked about before a tab or a link goes (issue #4527).
+            onExit: confirmLeaveRecordSitting,
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
               child: const EquipmentListPage(),
@@ -774,42 +855,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newEquipment',
-                builder: (context, state) => EquipmentEditPage(
-                  initialParentId: state.uri.queryParameters['parent'],
-                  cloneFromId: state.uri.queryParameters['cloneFrom'],
-                  // The Dive Computers and Transmitters lists' "add by hand"
-                  // (issue #3676).
-                  initialType: EquipmentType.values
-                      .asNameMap()[state.uri.queryParameters['type']],
-                  initialSerial: state.uri.queryParameters['serial'],
-                ),
+                onExit: confirmLeaveRecordSitting,
+                // The item page opened on a new item or a clone (issue #4527,
+                // plan 11).
+                builder: (context, state) =>
+                    newGearItemPage(state.uri.queryParameters),
               ),
               GoRoute(
                 path: 'sets',
                 name: 'equipmentSets',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => const EquipmentSetListPage(),
                 routes: [
                   GoRoute(
                     path: 'new',
                     name: 'newEquipmentSet',
-                    builder: (context, state) => EquipmentSetEditPage(
-                      // A set page's Clone (issue #2156).
+                    onExit: confirmLeaveRecordSitting,
+                    // The set page opened on a new set or a set page's Clone
+                    // (issues #2156, #4527).
+                    builder: (context, state) => newEquipmentSetPage(
                       cloneFromId: state.uri.queryParameters['cloneFrom'],
                     ),
                   ),
                   GoRoute(
                     path: ':setId',
                     name: 'equipmentSetDetail',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => EquipmentSetDetailPage(
                       setId: state.pathParameters['setId']!,
+                      // The old edit address opens the page unlocked
+                      // (issue #4527, phase 3).
+                      openUnlocked: state.uri.queryParameters['mode'] == 'edit',
                     ),
                     routes: [
                       GoRoute(
                         path: 'edit',
                         name: 'editEquipmentSet',
-                        builder: (context, state) => EquipmentSetEditPage(
-                          setId: state.pathParameters['setId'],
-                        ),
+                        // The old address opens the page unlocked (issue
+                        // #4527).
+                        redirect: equipmentSetEditRedirect,
                       ),
                     ],
                   ),
@@ -852,6 +936,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'new',
                     name: 'newCylinderConfig',
+                    // An editor with no read page (issue #4527, phase 4).
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => CylinderConfigEditPage(
                       equipmentId: state.uri.queryParameters['equipmentId'],
                     ),
@@ -859,11 +945,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: ':configId',
                     name: 'cylinderConfigEdit',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => CylinderConfigEditPage(
                       configId: state.pathParameters['configId'],
                     ),
                   ),
                 ],
+              ),
+              // The equipment catalogue browser, a model's page and Compare
+              // (issue #5301). Before ':equipmentId' so 'catalogue' is never
+              // read as an id.
+              ...catalogueBrowserRoutes(),
+              // Existing gear checked against the equipment catalogue (issue
+              // #5196). Before ':equipmentId' so it is never read as an id.
+              GoRoute(
+                path: 'catalogue-review',
+                name: 'gearCatalogueReview',
+                builder: (context, state) => const GearCatalogueReviewPage(),
               ),
               // A scanned cylinder tag the diver does not hold (issue #2335).
               // Before ':equipmentId' so 'tag' is never read as an id.
@@ -885,48 +983,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':equipmentId',
                 name: 'equipmentDetail',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => EquipmentDetailPage(
                   equipmentId: state.pathParameters['equipmentId']!,
+                  openUnlocked: state.uri.queryParameters['mode'] == 'edit',
                 ),
                 routes: [
                   GoRoute(
                     path: 'edit',
                     name: 'editEquipment',
-                    builder: (context, state) => EquipmentEditPage(
-                      equipmentId: state.pathParameters['equipmentId'],
-                    ),
+                    // The old address opens the page unlocked (issue #4527).
+                    redirect: gearItemEditRedirect,
                   ),
                   GoRoute(
                     path: 'passport',
                     name: 'equipmentPassport',
+                    // A satellite of the item: it may hold a sitting.
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => PassportPage(
                       equipmentId: state.pathParameters['equipmentId']!,
                       scannedTag: scannedTagFrom(state.extra),
                     ),
                   ),
-                  // A Transmitter item's setup (issue #3676): add a key, or
-                  // edit one; role and cylinder go onto every key.
-                  GoRoute(
-                    path: 'transmitter',
-                    name: 'transmitterSetup',
-                    builder: (context, state) => TransmitterEditPage(
-                      equipmentId: state.pathParameters['equipmentId']!,
-                    ),
-                    routes: [
-                      GoRoute(
-                        path: ':transmitterId',
-                        name: 'transmitterKeyEdit',
-                        builder: (context, state) => TransmitterEditPage(
-                          equipmentId: state.pathParameters['equipmentId']!,
-                          transmitterId: state.pathParameters['transmitterId'],
-                        ),
-                      ),
-                    ],
-                  ),
+                  ...transmitterEditRoutes(),
                   // Any other gear's tag page (issue #2652).
                   GoRoute(
                     path: 'gear-passport',
                     name: 'gearPassport',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => GearPassportPage(
                       equipmentId: state.pathParameters['equipmentId']!,
                       scannedTag: scannedGearTagFrom(state.extra),
@@ -957,15 +1041,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 // in the foreground (see app_router_test.dart and
                 // buddy_picker_navigation_render_test.dart).
                 parentNavigatorKey: rootNavigatorKey,
-                builder: (context, state) {
-                  final extra = state.extra as Map<String, dynamic>?;
-                  return BuddyEditPage(
-                    initialName: extra?['name'] as String?,
-                    initialEmail: extra?['email'] as String?,
-                    initialPhone: extra?['phone'] as String?,
-                    initialPhoto: extra?['photo'] as Uint8List?,
-                  );
-                },
+                onExit: confirmLeaveRecordSitting,
+                // The buddy page opened on a new buddy (issue #4527, plan 11).
+                builder: (context, state) => newBuddyPage(state.extra),
               ),
               GoRoute(
                 path: 'merge',
@@ -994,6 +1072,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   decoded: state.extra! as BuddyCardDecoded,
                 ),
               ),
+              // Buddy groups (issue #5814), before :buddyId so "groups" is
+              // never read as a buddy id.
+              GoRoute(
+                path: 'groups',
+                name: 'buddyGroups',
+                builder: (context, state) => const BuddyGroupsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    name: 'newBuddyGroup',
+                    builder: (context, state) => const BuddyGroupEditPage(),
+                  ),
+                  GoRoute(
+                    path: ':groupId',
+                    name: 'buddyGroup',
+                    builder: (context, state) => BuddyGroupEditPage(
+                      groupId: state.pathParameters['groupId'],
+                    ),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: ':buddyId',
                 name: 'buddyDetail',
@@ -1006,10 +1105,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     name: 'editBuddy',
-                    // Behind phase 3's switch, the page opened unlocked.
+                    // The old address opens the page unlocked (issue #4527).
                     redirect: buddyEditRedirect,
-                    builder: (context, state) =>
-                        BuddyEditPage(buddyId: state.pathParameters['buddyId']),
                   ),
                 ],
               ),
@@ -1042,7 +1139,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newCertification',
-                builder: (context, state) => const CertificationEditPage(),
+                onExit: confirmLeaveRecordSitting,
+                // The certification page opened on a new certification (issue
+                // #4527, plan 11).
+                builder: (context, state) => newCertificationPage(),
               ),
               GoRoute(
                 path: ':certificationId',
@@ -1056,11 +1156,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     name: 'editCertification',
-                    // Behind phase 3's switch, the page opened unlocked.
+                    // The old address opens the page unlocked (issue #4527).
                     redirect: certificationEditRedirect,
-                    builder: (context, state) => CertificationEditPage(
-                      certificationId: state.pathParameters['certificationId'],
-                    ),
                   ),
                 ],
               ),
@@ -1085,17 +1182,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newDocument',
-                builder: (context, state) {
-                  final q = state.uri.queryParameters;
-                  final kind = DocumentOwnerKind.fromStorage(q['ownerKind']);
-                  final ownerId = q['ownerId'];
-                  return DocumentEditPage(
-                    owner: kind == DocumentOwnerKind.personal || ownerId == null
-                        ? const DocumentOwner.personal()
-                        : DocumentOwner(kind, ownerId),
-                    initialType: DocumentType.values.asNameMap()[q['type']],
-                  );
-                },
+                onExit: confirmLeaveRecordSitting,
+                // The document page opened on a new document (issue #4527, plan
+                // 11).
+                builder: (context, state) =>
+                    newDocumentPage(state.uri.queryParameters),
               ),
               GoRoute(
                 path: ':documentId',
@@ -1109,11 +1200,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     name: 'editDocument',
-                    // Behind phase 3's switch, the page opened unlocked.
+                    // The old address opens the page unlocked (issue #4527).
                     redirect: documentEditRedirect,
-                    builder: (context, state) => DocumentEditPage(
-                      documentId: state.pathParameters['documentId'],
-                    ),
                   ),
                 ],
               ),
@@ -1131,7 +1219,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newCourse',
-                builder: (context, state) => const CourseEditPage(),
+                onExit: confirmLeaveRecordSitting,
+                // The course page opened on a new course (issue #4527, plan
+                // 11).
+                builder: (context, state) => newCoursePage(),
               ),
               GoRoute(
                 path: ':courseId',
@@ -1145,15 +1236,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     name: 'editCourse',
-                    // Behind phase 3's switch, the page opened unlocked.
+                    // The old address opens the page unlocked (issue #4527).
                     redirect: courseEditRedirect,
-                    builder: (context, state) => CourseEditPage(
-                      courseId: state.pathParameters['courseId'],
-                    ),
                   ),
                 ],
               ),
             ],
+          ),
+
+          // Training Reference, the reference topics such as hand signals
+          // (#5864). Read-only: no records, so no leave guard. Each topic
+          // opens at its own address under the tab's, as a phone shows it.
+          GoRoute(
+            path: '/reference',
+            name: 'reference',
+            pageBuilder: (context, state) => trainingHostPage(
+              const TrainingPage(tab: TrainingTab.reference),
+            ),
+            routes: [referenceTopicRoute()],
           ),
 
           // Dive Centers
@@ -1179,7 +1279,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newDiveCenter',
-                builder: (context, state) => const DiveCenterEditPage(),
+                onExit: confirmLeaveRecordSitting,
+                // The centre page opened on a new centre (issue #4527, plan
+                // 11).
+                builder: (context, state) => newDiveCenterPage(),
               ),
               GoRoute(
                 path: ':centerId',
@@ -1193,11 +1296,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     name: 'editDiveCenter',
-                    // Behind phase 3's switch, the page opened unlocked.
+                    // The old address opens the page unlocked (issue #4527).
                     redirect: diveCenterEditRedirect,
-                    builder: (context, state) => DiveCenterEditPage(
-                      centerId: state.pathParameters['centerId'],
-                    ),
                   ),
                 ],
               ),
@@ -1208,6 +1308,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/trips',
             name: 'trips',
+            // A trip pane's sitting asks before the list goes (issue #4527).
+            onExit: confirmLeaveRecordSitting,
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
               // Set when openTripList pushed this list: what to put back
@@ -1223,26 +1325,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newTrip',
-                // Selected dives can arrive as a prefilled draft (#3658).
-                builder: (context, state) =>
-                    TripEditPage(draft: state.extra as TripDraft?),
+                onExit: confirmLeaveRecordSitting,
+                // Selected dives can arrive as a prefilled draft (#3658). The
+                // trip page opened on a new trip (issue #4527).
+                builder: (context, state) => newTripPage(state.extra),
               ),
               GoRoute(
                 path: ':tripId',
                 name: 'tripDetail',
-                builder: (context, state) =>
-                    TripDetailPage(tripId: state.pathParameters['tripId']!),
+                onExit: confirmLeaveRecordSitting,
+                builder: tripDetailRoutePage,
                 routes: [
                   GoRoute(
                     path: 'edit',
                     name: 'editTrip',
-                    builder: (context, state) => TripEditPage(
-                      tripId: state.pathParameters['tripId'],
-                      initialSection: TripEditSection.fromQuery(
-                        state.uri.queryParameters['section'],
-                      ),
-                      noteDay: tripNoteDayFromQuery(state.uri.queryParameters),
-                    ),
+                    // The old address opens the page unlocked (issue #4527).
+                    redirect: tripEditRedirect,
                   ),
                   GoRoute(
                     path: 'gallery',
@@ -1255,6 +1353,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'cylinders',
                     name: 'tripCylinders',
+                    // The board has a lock of its own (issue #4527): leaving
+                    // its own sitting asks first.
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => TripCylinderBoardPage(
                       tripId: state.pathParameters['tripId']!,
                     ),
@@ -1312,6 +1413,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'geographic',
                 name: 'insightsGeographic',
                 builder: (context, state) => const InsightsGeographicPage(),
+              ),
+              GoRoute(
+                path: 'map',
+                name: 'insightsMap',
+                builder: (context, state) => const InsightsMapPage(),
               ),
               GoRoute(
                 path: 'marine-life',
@@ -1447,6 +1553,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
+          // Dive day (issue #6052): the day at the site on one big-button
+          // page. A page of the shell, like the dive, the dive computers
+          // and the new-site page it opens: pushed from a page outside the
+          // shell, each of those would need a second copy of the shell,
+          // which the Navigator refuses.
+          GoRoute(
+            path: kDiveDayLocation,
+            name: 'diveDay',
+            redirect: (context, state) =>
+                diveDayRedirect(ref.read(deviceCapabilitiesProvider)),
+            builder: (context, state) => const DiveDayPage(),
+          ),
           GoRoute(
             path: kTracksMapLocation,
             name: 'tracksMap',
@@ -1455,18 +1573,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '$kTracksLocation/gps/:id',
             name: 'gpsTrackDetail',
+            onExit: confirmLeaveRecordSitting,
             builder: (context, state) =>
                 GpsTrackDetailPage(trackId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '$kTracksLocation/underwater/:id',
             name: 'underwaterTrackDetail',
+            onExit: confirmLeaveRecordSitting,
             builder: (context, state) =>
                 NavTrackDetailPage(trackId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '$kTracksLocation/underwater/:id/align',
             name: 'underwaterTrackAlign',
+            onExit: confirmLeaveRecordSitting,
             builder: (context, state) =>
                 NavTrackAlignPage(routeId: state.pathParameters['id']!),
           ),
@@ -1521,6 +1642,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'incidentNew',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => IncidentEditPage(
                   diveId: state.uri.queryParameters['diveId'],
                   observationId: state.uri.queryParameters['observationId'],
@@ -1529,6 +1651,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':incidentId',
                 name: 'incidentEdit',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => IncidentEditPage(
                   incidentId: state.pathParameters['incidentId'],
                 ),
@@ -1560,12 +1683,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 // second app bar from the wrapper, so send deep links to the
                 // dedicated route. Returns null for genuine section content,
                 // which belongs in the wrapper. The old Decompression section
-                // follows the window: the Safety pane on a master-detail
-                // window, its own page on a phone.
-                redirect: (context, state) => resolveSettingsSectionRedirect(
-                  state.pathParameters['sectionId'],
-                  masterDetail: ResponsiveBreakpoints.isMasterDetail(context),
-                ),
+                // opens by the window's width when the link is followed: the
+                // Safety pane on a master-detail window, its own page on a
+                // phone. Read once, never tracked (settingsSectionRedirect).
+                redirect: settingsSectionRedirect,
                 builder: (context, state) => SettingsSectionDetailPage(
                   sectionId: state.pathParameters['sectionId']!,
                 ),
@@ -1650,6 +1771,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'home',
                     name: 'appearanceHome',
                     builder: (context, state) => const HomeAppearancePage(),
+                    routes: [
+                      GoRoute(
+                        path: 'key-numbers',
+                        name: 'appearanceHomeKeyNumbers',
+                        builder: (context, state) => const HomeKeyNumbersPage(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'navigation',
@@ -1715,6 +1843,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ],
               ),
               GoRoute(
+                path: 'currencies',
+                name: 'currencySettings',
+                builder: (context, state) => const CurrenciesPage(),
+              ),
+              GoRoute(
                 path: 'dive-detail-sections',
                 name: 'diveDetailSections',
                 builder: (context, state) => const DiveDetailSectionsPage(),
@@ -1723,6 +1856,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'site-detail-sections',
                 name: 'siteDetailSections',
                 builder: (context, state) => const SiteDetailSectionsPage(),
+              ),
+              GoRoute(
+                path: 'equipment-detail-sections',
+                name: 'equipmentDetailSections',
+                builder: (context, state) =>
+                    const EquipmentDetailSectionsPage(),
               ),
               GoRoute(
                 path: 'safety',
@@ -1756,14 +1895,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ],
               ),
               GoRoute(
+                path: 'visibility-scales',
+                name: 'visibilityScales',
+                builder: (context, state) => const VisibilityScalesPage(),
+              ),
+              GoRoute(
                 path: 'equipment-default-view',
                 name: 'equipmentDefaultView',
                 builder: (context, state) => const EquipmentDefaultViewPage(),
               ),
+              // The Default Visible Metrics page became the Default chart
+              // preset (issue #5504); a saved link to it lands on the list.
               GoRoute(
                 path: 'default-metrics',
-                name: 'defaultMetrics',
-                builder: (context, state) => const DefaultVisibleMetricsPage(),
+                redirect: (context, state) => '/settings/chart-presets',
+              ),
+              GoRoute(
+                path: 'chart-presets',
+                name: 'chartPresets',
+                builder: (context, state) => const ChartPresetsPage(),
+                routes: [
+                  // `default` is the Default preset.
+                  GoRoute(
+                    path: ':presetId',
+                    name: 'chartPresetEditor',
+                    builder: (context, state) => ChartPresetEditorPage(
+                      presetId: state.pathParameters['presetId']!,
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'metric-colors',
@@ -1924,6 +2084,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const LightroomSettingsPage(),
               ),
               GoRoute(
+                path: 'immich',
+                name: 'immich',
+                builder: (context, state) => const ImmichSettingsPage(),
+              ),
+              GoRoute(
                 path: 'photos-media',
                 name: 'photosMedia',
                 builder: (context, state) => const PhotosVideosPage(),
@@ -1932,6 +2097,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'uploads',
                     name: 'photosUploads',
                     builder: (context, state) => const TransfersPage(),
+                  ),
+                  GoRoute(
+                    path: 'offline',
+                    name: 'photosOffline',
+                    builder: (context, state) => const OfflineCopiesPage(),
                   ),
                 ],
               ),
@@ -1965,6 +2135,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const RawDiveDataPage(),
               ),
               GoRoute(
+                path: 'repair-database',
+                name: 'repairDatabase',
+                // Over the navigation too: a running repair is not to be
+                // left (issue #6053).
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) => const RepairDatabasePage(),
+              ),
+              GoRoute(
                 path: 'link-buddy-names',
                 name: 'linkBuddyNames',
                 builder: (context, state) => const LinkBuddyNamesPage(),
@@ -1994,6 +2172,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'networkSources',
                     builder: (context, state) => const NetworkSourcesPage(),
                   ),
+                  GoRoute(
+                    path: 'synology',
+                    name: 'synologyAlbums',
+                    builder: (context, state) => const SynologyAlbumsPage(),
+                  ),
                 ],
               ),
               GoRoute(
@@ -2004,17 +2187,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'new',
                     name: 'newDiverProfile',
-                    builder: (context, state) =>
-                        const PersonalInfoEditPage(isNewDiver: true),
+                    onExit: confirmLeaveRecordSitting,
+                    builder: (context, state) => const NewDiverPage(),
                   ),
                   GoRoute(
                     path: 'personal',
                     name: 'editPersonalInfo',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => const PersonalInfoEditPage(),
                   ),
                   GoRoute(
                     path: 'emergency',
                     name: 'editEmergencyContacts',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) =>
                         const EmergencyContactsEditPage(),
                   ),
@@ -2026,6 +2211,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'add-chamber',
                         name: 'addChamber',
+                        onExit: confirmLeaveRecordSitting,
                         builder: (context, state) => const AddChamberPage(),
                       ),
                       GoRoute(
@@ -2034,11 +2220,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) =>
                             const ChambersDirectoryPage(),
                       ),
+                      GoRoute(
+                        path: 'tag',
+                        name: 'emergencyTag',
+                        builder: (context, state) => const EmergencyTagPage(),
+                      ),
                     ],
                   ),
                   GoRoute(
                     path: 'medical',
                     name: 'editMedicalInfo',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => const MedicalInfoEditPage(),
                   ),
                   GoRoute(
@@ -2051,11 +2243,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'notes',
                     name: 'editNotes',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => const NotesEditPage(),
                   ),
                   GoRoute(
                     path: 'prior',
                     name: 'editPriorExperience',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) =>
                         const PriorExperienceEditPage(),
                   ),
@@ -2128,6 +2322,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/rules/new',
             name: 'ruleNew',
+            onExit: confirmLeaveRecordSitting,
             builder: (context, state) => const RuleEditPage(),
           ),
           GoRoute(
@@ -2150,6 +2345,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/rules/:id',
             name: 'ruleEdit',
+            onExit: confirmLeaveRecordSitting,
             builder: (context, state) =>
                 RuleEditPage(ruleId: state.pathParameters['id']),
           ),
@@ -2190,11 +2386,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newTankPreset',
-                builder: (context, state) => const TankPresetEditPage(),
+                onExit: confirmLeaveRecordSitting,
+                // `?from=<id>`: a copy of that preset (issue #800).
+                builder: (context, state) => TankPresetEditPage(
+                  duplicateFromId: state.uri.queryParameters['from'],
+                ),
               ),
               GoRoute(
                 path: ':presetId/edit',
                 name: 'editTankPreset',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => TankPresetEditPage(
                   presetId: state.pathParameters['presetId'],
                 ),
@@ -2211,11 +2412,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newWeightPreset',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => const WeightPresetEditorPage(),
               ),
               GoRoute(
                 path: ':presetId/edit',
                 name: 'editWeightPreset',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => WeightPresetEditorPage(
                   presetId: state.pathParameters['presetId'],
                 ),
@@ -2232,11 +2435,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newChecklistTemplate',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => const ChecklistTemplateEditPage(),
               ),
               GoRoute(
                 path: ':templateId/edit',
                 name: 'editChecklistTemplate',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => ChecklistTemplateEditPage(
                   templateId: state.pathParameters['templateId'],
                 ),
@@ -2253,11 +2458,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newPreDiveTemplate',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => const PreDiveTemplateEditPage(),
               ),
               GoRoute(
                 path: ':templateId/edit',
                 name: 'editPreDiveTemplate',
+                onExit: confirmLeaveRecordSitting,
                 builder: (context, state) => PreDiveTemplateEditPage(
                   templateId: state.pathParameters['templateId'],
                 ),
@@ -2322,7 +2529,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 name: 'newSpecies',
-                builder: (context, state) => const SpeciesEditPage(),
+                onExit: confirmLeaveRecordSitting,
+                // The species page opened on a new species (issue #4527, plan
+                // 11).
+                builder: (context, state) => newSpeciesPage(),
+              ),
+              // ID practice (issue #5027). Before `:speciesId`, which would
+              // take it for an id.
+              GoRoute(
+                path: 'practice',
+                name: 'speciesPractice',
+                builder: (context, state) => const SpeciesPracticePage(),
+              ),
+              // Covers from a folder of pictures (issue #5694), the folder in
+              // `extra`. Only a computer has folders to choose from. Before
+              // `:speciesId`, which would take it for an id.
+              GoRoute(
+                path: 'covers-from-folder',
+                name: 'speciesCoversFromFolder',
+                redirect: (context, state) =>
+                    hasDesktopWindow() ? null : '/species',
+                builder: (context, state) =>
+                    SpeciesCoverFolderPage(folder: state.extra as String?),
               ),
               // Species to review (issue #4727): one dive with `?dive=`,
               // else the whole log. Before `:speciesId`, which would take
@@ -2351,11 +2579,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':speciesId/edit',
                 name: 'editSpecies',
-                // Behind phase 3's switch, the page opened unlocked.
+                // The old address opens the page unlocked (issue #4527).
                 redirect: speciesEditRedirect,
-                builder: (context, state) => SpeciesEditPage(
-                  speciesId: state.pathParameters['speciesId'],
-                ),
               ),
             ],
           ),

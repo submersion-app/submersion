@@ -36,6 +36,9 @@ class DiveComputerWrites extends WritableEntry {
   late final Map<String, FieldCodec> fields = {
     'is_favorite': const FieldCodec.flag(),
     'auto_download_disabled': const FieldCodec.flag(),
+    'sidemount_stand_in': const FieldCodec.flag(),
+    'stand_in_real_slot': const FieldCodec.integer(min: 0, max: 1),
+    'stand_in_left_slot': const FieldCodec.integer(min: 0, max: 1),
     'name': const FieldCodec.text(maxLength: 100),
     'notes': const FieldCodec.text(allowBlank: true),
   };
@@ -112,6 +115,21 @@ class DiveComputerWrites extends WritableEntry {
     }
     if (v['auto_download_disabled'] case final bool off) {
       await _r.computers.setAutoDownloadDisabled(id, off);
+    }
+    // The sidemount stand-in setting (issue #5484) is written as one: a
+    // value not given keeps the stored one.
+    if (v.containsKey('sidemount_stand_in') ||
+        v.containsKey('stand_in_real_slot') ||
+        v.containsKey('stand_in_left_slot')) {
+      final stored = await _r.computers.getComputerById(id);
+      if (stored != null) {
+        await _r.computers.setSidemountStandIn(
+          id,
+          enabled: v['sidemount_stand_in'] as bool? ?? stored.sidemountStandIn,
+          realSlot: v['stand_in_real_slot'] as int? ?? stored.standInRealSlot,
+          leftSlot: v['stand_in_left_slot'] as int? ?? stored.standInLeftSlot,
+        );
+      }
     }
   }
 

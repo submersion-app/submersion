@@ -63,6 +63,13 @@ List<InsightsCategory> insightsCategoriesOf(BuildContext context) => [
     route: kConnectionsLocation,
   ),
   InsightsCategory(
+    id: 'map',
+    icon: Icons.map_outlined,
+    title: context.l10n.insights_category_map_title,
+    subtitle: context.l10n.insights_category_map_subtitle,
+    color: Colors.indigo,
+  ),
+  InsightsCategory(
     id: 'gas',
     icon: Icons.air,
     title: context.l10n.insights_category_gas_title,

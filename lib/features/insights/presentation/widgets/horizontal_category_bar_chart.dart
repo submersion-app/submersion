@@ -18,6 +18,7 @@ class HorizontalCategoryBarChart extends StatelessWidget {
     this.countWidth = 40,
     this.scaleTo,
     this.onRowTap,
+    this.labelMaxLines = 1,
   });
 
   final List<({String label, int count})> data;
@@ -40,6 +41,12 @@ class HorizontalCategoryBarChart extends StatelessWidget {
   /// read-only; when set, every row with dives is a button at the minimum
   /// touch target, with a chevron.
   final void Function(int index)? onRowTap;
+
+  /// How many lines a category label may take before it is cut with an
+  /// ellipsis. One keeps every row the same height; a chart whose labels
+  /// run to two words, such as Sidemount rebreather (issue #5785), allows
+  /// two.
+  final int labelMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +87,7 @@ class HorizontalCategoryBarChart extends StatelessWidget {
           child: Text(
             item.label,
             style: theme.textTheme.bodySmall,
+            maxLines: labelMaxLines,
             overflow: TextOverflow.ellipsis,
           ),
         ),

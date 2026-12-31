@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/features/agent_access/data/documents/plan_documents.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -63,6 +64,25 @@ void main() {
     expect(doc['stop_minimums_s'], {'6': 180});
     expect(doc['planned_weight_kg'], 8.0);
     expect(doc['mission'], isNull);
+  });
+
+  test('a plan reports its own ascent setpoint stages (#5923)', () {
+    Object? stagesOf(List<SetpointStage>? stages) => divePlanDocument(
+      DivePlan(
+        id: 'p',
+        name: 'Deep',
+        createdAt: at,
+        updatedAt: at,
+        ascentSetpointStages: stages,
+      ),
+      logged: const {},
+    )['ascent_setpoint_stages'];
+
+    expect(stagesOf(null), isNull);
+    expect(stagesOf(const []), isEmpty);
+    expect(stagesOf(const [SetpointStage(depthMeters: 6, setpointBar: 1.5)]), [
+      {'depth_m': 6.0, 'setpoint_bar': 1.5},
+    ]);
   });
 
   test('segments carry depth, duration and gas fractions', () {

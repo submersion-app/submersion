@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/connections/presentation/connection_labels.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/connections/data/repositories/connections_repository.dart';
 import 'package:submersion/features/connections/domain/entities/connection_graph.dart';
@@ -110,9 +111,86 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   }
 
   /// The phone sheet's height as a fraction of the body; the canvas fits
-  /// the graph into the space above it.
+  /// the graph into the space above it. It opens tall enough to show the
+  /// mode, its hint and the first map cards ([_openingFor]); a diver who
+  /// wants more map drags it down to [_sheetLow].
   double _sheetExtent = _sheetInitial;
-  static const double _sheetInitial = 0.22;
+  static const double _sheetInitial = 0.38;
+  static const double _sheetLow = 0.22;
+  static const double _sheetHalf = 0.5;
+
+  /// How far into the sheet the first row of map cards ends, at text scale
+  /// 1: handle, tabs, heading, mode switch, its hint and one card row.
+  static const double _sheetToFirstCards = 300;
+
+  /// The opening size, fixed on the first phone layout: [_sheetInitial] on
+  /// a typical phone, taller on a short one so the first map cards still
+  /// show without a drag, never past [_sheetHalf].
+  double? _sheetOpening;
+
+  /// The first row of map cards and the sheet's body, measured once after the
+  /// first phone layout: [_sheetToFirstCards] is only a guess, and a longer
+  /// translated hint or a larger text size pushes the cards further down.
+  final List<GlobalKey> _firstMapsKeys = [GlobalKey(), GlobalKey()];
+  final GlobalKey _sheetBodyKey = GlobalKey();
+  bool _sheetFitScheduled = false;
+
+  /// Fits the sheet, once, to just show the first row of maps: never below
+  /// [_sheetInitial] or past [_sheetHalf]. The measure replaces the opening
+  /// estimate either way, since a large text size can make the estimate
+  /// overshoot. When the cards are not showing yet (the page opened in
+  /// Around mode or on another tab), a later build tries again. Only a sheet
+  /// still where it opened is fitted: a diver who has moved it keeps the
+  /// size they chose.
+  void _fitSheetToFirstMaps(double bodyHeight) {
+    if (!mounted || !_sheet.isAttached || bodyHeight <= 0) return;
+    final opening = _sheetOpening ?? _sheetInitial;
+    if ((_sheet.size - opening).abs() >= 0.005) return;
+    void retryLater() => _sheetFitScheduled = false;
+
+    final body = _sheetBodyKey.currentContext?.findRenderObject();
+    if (body is! RenderBox || !body.hasSize) return retryLater();
+    // Cards in a row keep their own heights, so the row ends at the lowest.
+    double? cardBottom;
+    for (final key in _firstMapsKeys) {
+      final card = key.currentContext?.findRenderObject();
+      if (card is! RenderBox || !card.hasSize) continue;
+      final bottom = card.localToGlobal(Offset(0, card.size.height)).dy;
+      if (cardBottom == null || bottom > cardBottom) cardBottom = bottom;
+    }
+    if (cardBottom == null) return retryLater();
+    final needed = cardBottom - body.localToGlobal(Offset.zero).dy + Spacing.s8;
+    final fit = (needed / bodyHeight)
+        .clamp(_sheetInitial, _sheetHalf)
+        .toDouble();
+    if ((fit - opening).abs() < 0.005) return;
+    setState(() => _sheetOpening = fit);
+    _sheet.jumpTo(fit);
+  }
+
+  /// The sheet's snap sizes, built once per opening size. The sheet compares
+  /// the list by identity and snaps again whenever it changes, which cancels
+  /// a drag in progress; the page rebuilds on every frame of a drag, so each
+  /// build must hand it the same list.
+  List<double> _snapSizes = const [];
+  double? _snapSizesFor;
+
+  List<double> _snapSizesAt(double opening) {
+    if (opening != _snapSizesFor) {
+      _snapSizesFor = opening;
+      _snapSizes = List.unmodifiable([
+        _sheetLow,
+        if (opening < _sheetHalf) opening,
+        _sheetHalf,
+      ]);
+    }
+    return _snapSizes;
+  }
+
+  static double _openingFor(double bodyHeight, TextScaler scaler) =>
+      (scaler.scale(_sheetToFirstCards) / bodyHeight)
+          .clamp(_sheetInitial, _sheetHalf)
+          .toDouble();
 
   /// True until a deep link has been written to the view. Riverpod forbids
   /// provider writes inside initState, so the write waits for the first
@@ -342,7 +420,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
         .hasActiveFilters;
     final colors = ConnectionKindColors.of(context);
     final focus = view.mode == ConnectionsMode.around ? view.focus : null;
-    final display = ref.watch(connectionsDisplayProvider);
+    // Whether Appearance is open is the panel's business; leaving it out
+    // keeps a tap on that row from rebuilding the page and the canvas.
+    final display = ref.watch(
+      connectionsDisplayProvider.select(
+        (d) => d.copyWith(appearanceOpen: false),
+      ),
+    );
     final layoutChoice = display.layoutFor(
       around: view.mode == ConnectionsMode.around,
     );
@@ -484,7 +568,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
               nothingShared &&
               graph.nodes.any((n) => n.ref.kind == ConnectionKind.buddy),
         );
-        if (view.isAroundWithoutFocus) return empty;
+        // Kept above the sheet, like the empty map below.
+        if (view.isAroundWithoutFocus) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: empty,
+          );
+        }
         // A played year can be empty; the pill stays so play can be paused.
         return Stack(
           children: [
@@ -568,7 +658,11 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
 
     Widget panel({ScrollController? scrollController, bool compact = false}) =>
         ConnectionsPanel(
-          viewTab: ViewTab(graph: graph, groupCount: _groups.count),
+          viewTab: ViewTab(
+            graph: graph,
+            groupCount: _groups.count,
+            firstMapsKeys: _firstMapsKeys,
+          ),
           graph: graph,
           scrollController: scrollController,
           compact: compact,
@@ -582,36 +676,54 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
             ],
           )
         : LayoutBuilder(
-            builder: (context, constraints) => Stack(
-              children: [
-                Positioned.fill(
-                  child: canvasArea(_sheetExtent * constraints.maxHeight),
-                ),
-                DraggableScrollableSheet(
-                  key: const ValueKey('connections-sheet'),
-                  controller: _sheet,
-                  initialChildSize: _sheetInitial,
-                  minChildSize: 0.12,
-                  maxChildSize: 0.85,
-                  snap: true,
-                  snapSizes: const [_sheetInitial, 0.5],
-                  builder: (context, scrollController) => ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
-                    ),
-                    child: panel(
-                      scrollController: scrollController,
-                      compact: true,
+            builder: (context, constraints) {
+              final opening = _sheetOpening ??= _openingFor(
+                constraints.maxHeight,
+                MediaQuery.textScalerOf(context),
+              );
+              // Until the sheet reports its size, the canvas makes room for
+              // the size it opens at.
+              if (!_sheet.isAttached) _sheetExtent = opening;
+              if (!_sheetFitScheduled) {
+                _sheetFitScheduled = true;
+                final bodyHeight = constraints.maxHeight;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _fitSheetToFirstMaps(bodyHeight),
+                );
+              }
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: canvasArea(_sheetExtent * constraints.maxHeight),
+                  ),
+                  DraggableScrollableSheet(
+                    key: const ValueKey('connections-sheet'),
+                    controller: _sheet,
+                    initialChildSize: opening,
+                    minChildSize: 0.12,
+                    maxChildSize: 0.85,
+                    snap: true,
+                    snapSizes: _snapSizesAt(opening),
+                    builder: (context, scrollController) => ClipRRect(
+                      key: _sheetBodyKey,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                      child: panel(
+                        scrollController: scrollController,
+                        compact: true,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
           );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.connections_title),
+        // The title gives way before the labelled view button does.
+        title: Text(l10n.connections_title, overflow: TextOverflow.ellipsis),
         actions: [
           const ViewModeButton(),
           // A Builder gives the button its own context for the iPad popover.
@@ -636,17 +748,6 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
                       onPressed: _layout.relayout,
                     )
                   : const SizedBox.shrink(),
-            ),
-          if (focus != null)
-            IconButton(
-              icon: const Icon(Icons.zoom_out_map),
-              tooltip: l10n.connections_tooltip_showWholeWeb,
-              onPressed: () {
-                ref
-                    .read(connectionsViewProvider.notifier)
-                    .update((s) => s.withMode(ConnectionsMode.map));
-                ref.read(connectionsSelectionProvider.notifier).state = null;
-              },
             ),
         ],
       ),

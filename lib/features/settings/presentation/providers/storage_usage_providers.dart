@@ -16,6 +16,7 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_resync_providers.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/features/media_store/data/kept_copy_store.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_providers.dart';
@@ -59,6 +60,12 @@ final storageInventoryProvider = Provider<StorageInventory>((ref) {
     ),
     importedFileBytes: () =>
         ref.read(importedFileRepositoryProvider).storedBytes(),
+    // Counted from the index alone, so no path lookup or walk.
+    keptCopyBytes: kIsWeb
+        ? null
+        : () => KeptCopyStore.bytesIn(
+            LocalCacheDatabaseService.instance.database,
+          ),
   );
 });
 

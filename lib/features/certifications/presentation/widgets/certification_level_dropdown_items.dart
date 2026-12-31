@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/iart_course_category.dart';
 import 'package:submersion/features/certification_agencies/presentation/tdi_course_category.dart';
+import 'package:submersion/features/certification_agencies/presentation/vdst_course_category.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -66,6 +67,29 @@ buildGroupedCertificationItems({
     );
   }
 
+  // VDST keeps its DTSA ladder as Progression and groups only its other
+  // courses by category (issue #5735).
+  if (agency == CertificationAgency.vdst.name) {
+    final courses = _buildCategorizedItems(
+      categories: VdstCourseCategory.values,
+      grouped: groupLevelEntriesByVdstCategory(specialties),
+      extra: extra,
+      categoryKey: (c) => c.name,
+      categoryLabel: (c) => c.label(l10n),
+      l10n: l10n,
+      header: header,
+      item: item,
+    );
+    return (
+      items: [
+        header('progression', l10n.certifications_edit_group_progression),
+        ...ladder.map(item),
+        ...courses.items,
+      ],
+      extraRenderedInGroup: courses.extraRenderedInGroup,
+    );
+  }
+
   return (
     items: [
       header('progression', l10n.certifications_edit_group_progression),
@@ -77,7 +101,7 @@ buildGroupedCertificationItems({
   );
 }
 
-/// Shared shape behind the TDI and IART branches above: render each
+/// Shared shape behind the TDI, IART and VDST branches above: render each
 /// non-empty category in order under its own header, then fold anything
 /// that has no category -- [extra] and a diver's own custom level alike --
 /// into a single Specialties catch-all header at the end.

@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/app.dart' show resolveAppLocale;
 import 'package:submersion/app.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/platform/browser_downloads.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/local_only_tombstone_gc.dart';
 import 'package:submersion/core/services/sync/changeset_log/peer_cursor_store.dart';
@@ -25,6 +26,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/database_engine_preflight.dart';
 import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/domain/entities/migration_progress.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/presentation/pages/lock_escape_dialogs.dart';
 import 'package:submersion/core/presentation/pages/lock_screen_view.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
@@ -40,6 +42,7 @@ import 'package:submersion/core/presentation/widgets/startup_recovery_dialogs.da
 import 'package:submersion/core/presentation/widgets/version_mismatch_view.dart';
 import 'package:submersion/core/services/accounts/account_deduplicator.dart';
 import 'package:submersion/core/services/accounts/account_startup_migration.dart';
+import 'package:submersion/core/services/accounts/dropbox_account_id_backfill.dart';
 import 'package:submersion/core/services/background_service.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -57,7 +60,9 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/core/services/restore_journal.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/brand_typography.dart';
 import 'package:submersion/core/utils/app_version.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/data/services/backup_schema_probe.dart';
@@ -84,6 +89,7 @@ import 'package:submersion/features/settings/data/set_up_card_prefs.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/main.dart' show SubmersionRestart;
+import 'package:submersion/features/equipment/data/services/computer_gear_dive_heal.dart';
 
 /// Callback signature for the service initializer used by [StartupWrapper].
 ///
@@ -428,6 +434,10 @@ class _StartupWrapperState extends State<StartupWrapper>
 
       // Determine if migration is needed before opening the database
       final dbPath = await widget.locationService.getDatabasePath();
+      // Before anything reads it. An isolated dev run checked the folder it
+      // had stored, but a macOS bookmark may have led on from there to one
+      // the release app uses by now.
+      await refuseReleaseLibrary(dbPath);
       final journal = _restoreJournal(dbPath);
 
       // A dive log that is not on this device has to stop startup here,
@@ -1130,6 +1140,9 @@ class _StartupWrapperState extends State<StartupWrapper>
     // covers one that starts while the listing runs. Not awaited, and no
     // try/catch: the sweep logs and swallows every failure itself.
     unawaited(sweepLeftoverSyncTempFiles());
+    // Videos an earlier visit staged to download (issue #4169); nothing in
+    // the installed apps. It logs and swallows its own failures too.
+    unawaited(createBrowserDownloads().sweep());
 
     // The foreground launch is the one open allowed to compact: a rewrite
     // takes a while, and only here is there a screen to say so.
@@ -1163,12 +1176,19 @@ class _StartupWrapperState extends State<StartupWrapper>
     );
     await timeStartupStep('accountMigration', () async {
       final prefs = await SharedPreferences.getInstance();
+      // Repairs of the account list are for a device that can publish them
+      // (issue #4165).
+      if (ViewOnlyMode.instance.isActive) return;
       await AccountStartupMigration(prefs: prefs).run();
       // After the migration, so rows it seeds are already at their
       // deterministic ids and the pass finds nothing to do on a fresh
       // install. Both swallow their own errors: neither can block startup.
       await AccountDeduplicator(prefs: prefs).run();
       await runSetUpCardSeed(prefs);
+      // Only on a device with no sync backend (a syncing one records the
+      // Dropbox account ids after its first completed sync). Not awaited: it
+      // may ask Dropbox over the network. It swallows its own errors.
+      unawaited(DropboxAccountIdBackfill().runWhenNotSyncing());
     });
     await timeStartupStep(
       'notifications',
@@ -1209,6 +1229,10 @@ class _StartupWrapperState extends State<StartupWrapper>
         ),
       );
     });
+
+    // The repairs below change the logbook, which a view-only browser leaves
+    // to the diver's other devices (issue #4165).
+    if (ViewOnlyMode.instance.isActive) return;
 
     // Unlinked-media sweep, every launch. Fire-and-forget: it must not delay
     // first frame and runs against the now-open databases. Empty on a
@@ -1260,7 +1284,15 @@ class _StartupWrapperState extends State<StartupWrapper>
     // Gated on there being no trace of a prior sync: a device that synced
     // and then went local-only still owes its peers those tombstones. Same
     // fire-and-forget shape as the media sweep above, for the same reasons.
+    //
+    // Ahead of it, awaited, the one-time pass that puts every computer's
+    // Equipment item on every dive it recorded (issue #4846). The pass reads
+    // the diveEquipment tombstones to leave off what the diver removed, so
+    // the GC must not collect them while it runs. It writes a row per dive on
+    // a large library, which keeps it off the startup path itself, and it
+    // never throws.
     unawaited(() async {
+      await ComputerGearDiveHeal().run();
       try {
         final db = DatabaseService.instance.database;
         await LocalOnlyTombstoneGc(
@@ -2211,13 +2243,14 @@ class _StartupWrapperState extends State<StartupWrapper>
             child: Image.asset('assets/icon/icon.png', width: 120, height: 120),
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Submersion',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              decoration: TextDecoration.none,
+            style: BrandTypography.wordmark(
+              const TextStyle(
+                fontSize: 28,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+              ),
             ),
           ),
           const SizedBox(height: 32),

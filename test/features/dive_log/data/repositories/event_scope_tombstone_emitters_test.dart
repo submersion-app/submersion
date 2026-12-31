@@ -48,15 +48,6 @@ void main() {
     expect(await eventTombstones(), [(EventScopeTombstone.entityType, 'd1')]);
   });
 
-  test('deleteProfileEventsForDive writes one scope tombstone', () async {
-    await seedEvents(3);
-
-    await DiveRepository().deleteProfileEventsForDive('d1');
-
-    expect(await db.select(db.diveProfileEvents).get(), isEmpty);
-    expect(await eventTombstones(), [(EventScopeTombstone.entityType, 'd1')]);
-  });
-
   group('updating a downloaded dive from the same computer', () {
     Future<String> download(DiveComputerRepository repo) => repo.importProfile(
       computerId: 'comp-1',
@@ -78,8 +69,9 @@ void main() {
       );
     });
 
-    test('a re-download keeps a user annotation and re-stamps it newer than '
-        'the scope', () async {
+    test('a re-download keeps a user annotation without re-stamping it: a '
+        'scope never covers the diver\'s own events, so a fresh clock would '
+        'only let a stale copy beat a peer\'s move or delete', () async {
       final repo = DiveComputerRepository();
       final diveId = await download(repo);
       await db.customStatement(
@@ -95,13 +87,7 @@ void main() {
         db.diveProfileEvents,
       )..where((t) => t.diveId.equals(diveId))).get();
       expect(events.map((e) => e.id), ['ann-1']);
-      final scope = (await db.select(db.deletionLog).get()).singleWhere(
-        (t) => t.entityType == EventScopeTombstone.entityType,
-      );
-      expect(
-        Hlc.parse(events.single.hlc!).compareTo(Hlc.parse(scope.originHlc!)),
-        greaterThan(0),
-      );
+      expect(events.single.hlc, isNull);
     });
 
     test('downloaded events carry a clock', () async {
@@ -126,7 +112,7 @@ void main() {
         (t) => t.entityType.startsWith('diveProfileEvents'),
       );
       expect(scope.entityType, EventScopeTombstone.entityType);
-      expect(scope.recordId, diveId);
+      expect(scope.recordId, '$diveId|comp-1');
       final events = await (db.select(
         db.diveProfileEvents,
       )..where((t) => t.diveId.equals(diveId))).get();
@@ -139,12 +125,5 @@ void main() {
         );
       }
     });
-  });
-
-  test('clearing a dive with no events writes no tombstone', () async {
-    await DiveComputerRepository().clearEventsForDive('d1');
-    await DiveRepository().deleteProfileEventsForDive('d1');
-
-    expect(await eventTombstones(), isEmpty);
   });
 }

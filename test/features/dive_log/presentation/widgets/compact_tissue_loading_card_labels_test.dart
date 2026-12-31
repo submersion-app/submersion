@@ -284,7 +284,7 @@ void main() {
       );
     });
 
-    testWidgets('stretches the compartment axis with an expanded card', (
+    testWidgets('keeps the compartment axis on a stretched card\'s strip', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -303,7 +303,7 @@ void main() {
                   status: sixteen,
                   decoStatuses: timeline,
                   profileTimestamps: timestamps,
-                  expandVisualization: true,
+                  fillHeight: true,
                 ),
               ),
             ),
@@ -314,9 +314,12 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final strip = tester.getRect(find.byType(TissueHeatMapStrip));
-      final last = tester.getCenter(inAxis<TissueHeatMapCompartmentAxis>('16'));
-      // The last row's centre: half a row above the strip's bottom.
-      expect(last.dy, closeTo(strip.bottom - strip.height / 32, 1));
+      // The strip keeps its rows' height in a stretched card (issue #5792),
+      // so its axis does too: the last label sits flush with the strip's
+      // bottom, not down in the blank space under it.
+      expect(strip.height, closeTo(TissueHeatMapStrip.heightFor(16), 0.5));
+      final last = tester.getRect(inAxis<TissueHeatMapCompartmentAxis>('16'));
+      expect(last.bottom, closeTo(strip.bottom, 1));
     });
   });
 }

@@ -18,6 +18,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_e
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/service_clock_snapshot_override.dart';
 
 const _equipment = EquipmentItem(
   id: 'equip-svc',
@@ -115,6 +116,7 @@ void main() {
           serviceClockStatusesProvider(
             _equipment.id,
           ).overrideWith((ref) async => const []),
+          serviceClockSnapshotOverride(_equipment.id),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -263,7 +265,13 @@ void main() {
 
       expect(menu.controller?.text, 'SEK');
       // The cost field's prefix tracks the selected currency.
-      expect(find.textContaining(currencySymbol('SEK')), findsWidgets);
+      final cost = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(const Key('service-record-cost')),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(cost.decoration?.prefixText, '${moneySymbol('SEK')} ');
     });
 
     testWidgets('editing keeps the currency the record was priced in', (

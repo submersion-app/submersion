@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Opens the ephemeral what-if sheet: tweak lead, water type, or suit
 /// buoyancy and watch the final-stop verdict recompute. Nothing persists.
@@ -164,7 +165,11 @@ class _BuoyancyWhatIfSheetState extends State<_BuoyancyWhatIfSheet> {
               divisions: 24,
               // Live value keeps the label/thumb responsive during the drag;
               // the twin only re-simulates once the drag settles.
-              onChanged: (v) => setState(() => _suitAnchor = v),
+              onChanged: AppHaptics.of(context).slider(
+                (v) => setState(() => _suitAnchor = v),
+                max: 12,
+                stepped: true,
+              ),
               onChangeEnd: (_) => _recompute(),
             ),
           ],

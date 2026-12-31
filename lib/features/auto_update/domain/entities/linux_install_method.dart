@@ -12,8 +12,5 @@ enum LinuxInstallMethod {
   rpm,
 
   /// Unpacked from the tarball; upgraded by downloading a new tarball.
-  tarball;
-
-  /// Whether a system package manager owns this install.
-  bool get isPackaged => this != LinuxInstallMethod.tarball;
+  tarball,
 }

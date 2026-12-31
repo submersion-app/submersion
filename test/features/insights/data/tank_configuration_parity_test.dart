@@ -113,6 +113,41 @@ void main() {
     await insertTank('sidemount-shallow', 0, 'sidemountRight');
 
     await insertDive('rebreather', mode: 'ccr');
+
+    // Issue #5785: a rebreather dive whose rebreather is worn in sidemount.
+    await insertDive('sidemount-rebreather', mode: 'ccr');
+    await insertTank('sidemount-rebreather', 0, 'diluent');
+    await db
+        .into(db.equipment)
+        .insert(
+          const EquipmentCompanion(
+            id: Value('liberty'),
+            name: Value('Liberty Sidemount'),
+            type: Value('rebreather'),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    await db
+        .into(db.equipmentAttributes)
+        .insert(
+          const EquipmentAttributesCompanion(
+            id: Value('attr_liberty_mount_configuration'),
+            equipmentId: Value('liberty'),
+            attrKey: Value('mount_configuration'),
+            valueText: Value('sidemount'),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    await db
+        .into(db.diveEquipment)
+        .insert(
+          const DiveEquipmentCompanion(
+            diveId: Value('sidemount-rebreather'),
+            equipmentId: Value('liberty'),
+          ),
+        );
     await insertDive('other');
     await insertTank('other', 0, 'stage');
     await insertDive('empty');
@@ -197,12 +232,13 @@ void main() {
     await seedLogbook();
 
     final stats = await insights.getTankConfigurationStats();
-    expect(stats.totalDives, 11);
+    expect(stats.totalDives, 12);
     expect(stats.baseCounts, {
       TankBaseConfiguration.singleBackmount: 4,
       TankBaseConfiguration.twinBackmount: 1,
       TankBaseConfiguration.sidemount: 3,
       TankBaseConfiguration.rebreather: 1,
+      TankBaseConfiguration.sidemountRebreather: 1,
       TankBaseConfiguration.other: 1,
       TankBaseConfiguration.noTanks: 1,
     });
@@ -233,6 +269,21 @@ void main() {
   test('a scope that matches nothing leaves every bar at zero', () async {
     await seedLogbook();
     await expectBarsMatchLists(const DiveFilterState(minDepth: 500));
+  });
+
+  test('each Refine chip finds only its own row (issue #5785)', () async {
+    await seedLogbook();
+    Future<Set<String>> chip(TankBaseConfiguration c) =>
+        filteredIds(DiveFilterState(tankConfigurations: [c]));
+
+    expect(await chip(TankBaseConfiguration.sidemountRebreather), {
+      'sidemount-rebreather',
+    });
+    expect(
+      await chip(TankBaseConfiguration.sidemount),
+      isNot(contains('sidemount-rebreather')),
+    );
+    expect(await chip(TankBaseConfiguration.rebreather), {'rebreather'});
   });
 
   test('the Refine axis also finds planned and excluded dives', () async {

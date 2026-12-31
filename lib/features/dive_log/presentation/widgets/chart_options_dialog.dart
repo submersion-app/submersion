@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_menu_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/chart_options_dialog_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/chart_options_display_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/counterdiffusion_overlay.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_switch_format.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
@@ -18,6 +22,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/o2_cell_readou
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_legend_config.dart';
 import 'package:submersion/core/constants/o2_cell_unit.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Persistent dialog for chart toggle options.
@@ -27,14 +32,24 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// (the transparent barrier).
 class ChartOptionsDialog extends StatelessWidget {
   final ProfileLegendConfig config;
+
+  /// Names the cylinders as every other screen of the dive does.
+  final CylinderNamer cylinderNamer;
   final Offset anchorOffset;
   final Size anchorSize;
+
+  /// Whether the chart this dialog belongs to picks chart presets (it sits
+  /// under a ChartPresetGate). Only then does the dialog name the preset in
+  /// effect and offer the preset menu (issue #5504).
+  final bool showPresetRow;
 
   const ChartOptionsDialog({
     super.key,
     required this.config,
+    required this.cylinderNamer,
     required this.anchorOffset,
     required this.anchorSize,
+    this.showPresetRow = false,
   });
 
   @override
@@ -98,6 +113,9 @@ class ChartOptionsDialog extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // The chart preset in effect, and the menu to pick,
+                        // save or manage presets (issue #5504).
+                        if (showPresetRow) const ChartPresetMenuRow(),
                         ..._buildSections(
                           context,
                           palette: palette,
@@ -250,6 +268,15 @@ class ChartOptionsDialog extends StatelessWidget {
           isEnabled: legendState.showComputerRmv,
           onTap: legendNotifier.toggleComputerRmv,
         ),
+      // The trim angle the computer logged (#5098).
+      if (config.hasTrim)
+        buildToggleItem(
+          context,
+          label: context.l10n.diveLog_legend_label_trim,
+          color: palette.colorOf(ProfileMetric.trim),
+          isEnabled: legendState.showTrim,
+          onTap: legendNotifier.toggleTrim,
+        ),
       if (config.hasAscentRates)
         buildToggleItem(
           context,
@@ -309,7 +336,7 @@ class ChartOptionsDialog extends StatelessWidget {
         buildToggleItem(
           context,
           label: context.l10n.diveLog_legend_label_gasSwitches,
-          color: GasColors.nitrox,
+          color: GasColors.switchMarker,
           isEnabled: legendState.showGasSwitchMarkers,
           onTap: legendNotifier.toggleGasSwitchMarkers,
         ),
@@ -359,14 +386,13 @@ class ChartOptionsDialog extends StatelessWidget {
     // Same checkbox rows as every other section: unchecking a cylinder hides
     // its gas-switch markers on the chart.
     if (config.hasTankListSection && config.tanks != null) {
-      final sortedTanks = [...config.tanks!]
-        ..sort((a, b) => a.order.compareTo(b.order));
+      final sortedTanks = config.tanks!.inGasOrder;
       final tankItems = <Widget>[];
 
       for (var i = 0; i < sortedTanks.length; i++) {
         final tank = sortedTanks[i];
         final color = GasColors.forGasMix(tank.gasMix);
-        final label = tankLegendLabel(context, tank, fallbackIndex: i + 1);
+        final label = cylinderNamer.titleWithGas(tank);
 
         tankItems.add(
           buildToggleItem(
@@ -396,11 +422,12 @@ class ChartOptionsDialog extends StatelessWidget {
 
     // Tank Pressures section
     if (config.hasMultiTankPressure && config.tankPressures != null) {
-      final sortedTankIds = sortTankIdsByOrder(
+      final sortedTankIds = sortTankIdsByGas(
         config.tankPressures!.keys,
         config.tanks,
       );
       final tankItems = <Widget>[];
+      final titles = cylinderNamer.seriesTitles(sortedTankIds);
       for (var i = 0; i < sortedTankIds.length; i++) {
         final tankId = sortedTankIds[i];
         final tank = _getTankById(tankId);
@@ -409,9 +436,7 @@ class ChartOptionsDialog extends StatelessWidget {
             (tank != null
                 ? GasColors.forGasMix(tank.gasMix)
                 : tankFallbackColor(i));
-        final baseLabel = tank != null
-            ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
-            : context.l10n.diveLog_tank_title(i + 1);
+        final baseLabel = titles[i];
         final label = config.estimatedTankIds.contains(tankId)
             ? '$baseLabel ${context.l10n.diveLog_pressure_estimatedSuffix}'
             : baseLabel;
@@ -453,9 +478,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: ProfileMetricColors.decoStops,
           isEnabled: legendState.showDecoStops,
           onTap: legendNotifier.toggleDecoStops,
-          currentSource: legendState.decoStopSource,
+          currentSource: config.canUseComputerDecoStops
+              ? legendState.decoStopSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setDecoStopSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputerDecoStops,
         ),
       if (config.hasCeilingCurve)
         // No source toggle: the ceiling line always shows the exact, continuous
@@ -477,6 +507,14 @@ class ChartOptionsDialog extends StatelessWidget {
           isEnabled: legendState.showCeiling,
           onTap: legendNotifier.toggleCeiling,
         ),
+      if (config.hasDecoZone)
+        buildToggleItem(
+          context,
+          label: context.l10n.diveLog_legend_label_decoZone,
+          color: palette.colorOf(ProfileMetric.decoZone),
+          isEnabled: legendState.showDecoZone,
+          onTap: legendNotifier.toggleDecoZone,
+        ),
       if (config.hasNdlData)
         buildToggleWithSource(
           context,
@@ -484,9 +522,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.ndl),
           isEnabled: legendState.showNdl,
           onTap: legendNotifier.toggleNdl,
-          currentSource: legendState.ndlSource,
+          currentSource: config.canUseComputer(ComputerMetric.ndl)
+              ? legendState.ndlSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setNdlSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.ndl),
         ),
       if (config.hasTtsData)
         buildToggleWithSource(
@@ -495,9 +538,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.tts),
           isEnabled: legendState.showTts,
           onTap: legendNotifier.toggleTts,
-          currentSource: legendState.ttsSource,
+          currentSource: config.canUseComputer(ComputerMetric.tts)
+              ? legendState.ttsSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setTtsSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.tts),
         ),
       if (config.hasGtrData)
         buildToggleWithSource(
@@ -506,9 +554,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.gtr),
           isEnabled: legendState.showGtr,
           onTap: legendNotifier.toggleGtr,
-          currentSource: legendState.gtrSource,
+          currentSource: config.canUseComputer(ComputerMetric.gtr)
+              ? legendState.gtrSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setGtrSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.gtr),
         ),
       if (config.hasCnsData)
         buildToggleWithSource(
@@ -517,9 +570,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.cns),
           isEnabled: legendState.showCns,
           onTap: legendNotifier.toggleCns,
-          currentSource: legendState.cnsSource,
+          currentSource: config.canUseComputer(ComputerMetric.cns)
+              ? legendState.cnsSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setCnsSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.cns),
         ),
       if (config.hasOtuData)
         buildToggleItem(
@@ -671,12 +729,17 @@ class ChartOptionsDialog extends StatelessWidget {
         legendState: legendState,
         legendNotifier: legendNotifier,
         children: [
-          buildBehaviorItem(
+          buildZoomModeRow(
             context,
-            label: context.l10n.diveLog_chartOption_metricsFollowViewport,
-            isEnabled: legendState.metricsFollowViewport,
-            onTap: legendNotifier.toggleMetricsFollowViewport,
+            legendState: legendState,
+            legendNotifier: legendNotifier,
           ),
+          if (config.rightAxisChoices.isNotEmpty)
+            buildRightAxisRow(
+              context,
+              config: config,
+              legendNotifier: legendNotifier,
+            ),
           buildBehaviorItem(
             context,
             label: context.l10n.diveLog_chartOption_tooltipFollowsCursor,

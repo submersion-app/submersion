@@ -158,6 +158,7 @@ void main() {
               name: 'Cozumel',
               start: DateTime(2026, 3, 9),
               end: DateTime(2026, 3, 11),
+              undated: false,
             ),
           ),
         ],

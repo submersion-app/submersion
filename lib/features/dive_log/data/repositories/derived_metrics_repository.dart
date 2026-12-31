@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 
 typedef DerivedMetricsRunner =
     Future<DiveDerivedMetrics> Function(DerivedMetricsWorkInput input);
@@ -100,7 +101,10 @@ class DerivedMetricsRepository {
     final waterTypes = WaterType.values.asNameMap();
     final ownWaterType = waterTypes[dive.waterType];
     final siteId = dive.siteId;
-    final site = ownWaterType != null || siteId == null
+    // The site fills in what the dive lacks: its water type and its altitude
+    // (issue #5040).
+    final site =
+        (ownWaterType != null && dive.altitude != null) || siteId == null
         ? null
         : await (_db.select(
             _db.diveSites,
@@ -141,7 +145,7 @@ class DerivedMetricsRepository {
         sourceUpdatedAt: stamp,
         computedAtMs: DateTime.now().millisecondsSinceEpoch,
         environment: DiveEnvironment.forConditions(
-          altitudeMeters: dive.altitude,
+          altitudeMeters: dive.altitude ?? site?.altitude,
           surfacePressureBar: dive.surfacePressure,
           waterType: ownWaterType ?? waterTypes[site?.waterType],
         ),
@@ -177,13 +181,19 @@ class DerivedMetricsRepository {
       ],
       tankPressures: pressures[diveId],
     );
-    final withGasUse = metrics.withGasUse(
-      gasUse.window,
-      breathing: gasUse.breathing,
-    );
+    // The water temperature the dive was spent in, and the coldest reading,
+    // come from the same merged profile, so the Warmest and Coldest dive
+    // records match what the dive page shows (issues #5579, #5663). Every
+    // mode gets them, a gauge dive included.
+    final derived = metrics
+        .withGasUse(gasUse.window, breathing: gasUse.breathing)
+        .copyWith(
+          inWaterTemperature: ProfileWaterTemperature.inWaterOf(merged),
+          profileMinTemperature: ProfileWaterTemperature.minimumOf(merged),
+        );
 
-    await saveMetrics(withGasUse);
-    return withGasUse;
+    await saveMetrics(derived);
+    return derived;
   }
 
   /// A tank can carry one series per computer that logged it. Pick the
@@ -259,6 +269,8 @@ class DerivedMetricsRepository {
               from: row.surfaceBreathedFromS,
               until: row.surfaceBreathedUntilS,
             ),
+      inWaterTemperature: row.inWaterTempC,
+      profileMinTemperature: row.profileMinTempC,
       unsupportedReason: row.unsupportedReason == null
           ? null
           : UnsupportedReason.values.firstWhere(
@@ -294,6 +306,8 @@ class DerivedMetricsRepository {
             gasUseAvgDepthM: Value(m.gasUseAvgDepthMeters),
             surfaceBreathedFromS: Value(m.surfaceBreathing?.from),
             surfaceBreathedUntilS: Value(m.surfaceBreathing?.until),
+            inWaterTempC: Value(m.inWaterTemperature),
+            profileMinTempC: Value(m.profileMinTemperature),
             unsupportedReason: Value(m.unsupportedReason?.name),
           ),
         );

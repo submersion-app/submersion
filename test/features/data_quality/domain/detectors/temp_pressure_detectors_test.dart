@@ -514,6 +514,9 @@ void main() {
         );
         expect(dropout.params['dropoutCount'], 3);
         expect(dropout.params['tankId'], 't1');
+        // Issue #5609: the series recovers from each, so it is worth noting,
+        // not a warning.
+        expect(dropout.severity, QualitySeverity.info);
       });
 
       test('a clean series raises no dropout finding', () {

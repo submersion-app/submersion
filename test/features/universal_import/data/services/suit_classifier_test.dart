@@ -284,6 +284,54 @@ void main() {
       );
     });
 
+    test('shorts in the suit field are the shorts (#5548)', () {
+      // A thickness token beside the word is the shorts', not a wetsuit's.
+      for (final name in [
+        '1.5mm neoprene shorts',
+        '1.5mm Xspan Shorts',
+        '1.5mm kurze Neoprenhose',
+      ]) {
+        expect(classifySuit(name), isNull, reason: name);
+        expect(classifySuitGear(name), (
+          type: EquipmentType.shorts,
+          thickness: '1.5mm',
+        ), reason: name);
+      }
+      expect(classifySuitGear('Board shorts'), (
+        type: EquipmentType.shorts,
+        thickness: null,
+      ));
+      // Beside another accessory the thickness may be that item's.
+      expect(classifySuitGear('Tech shorts, 5mm hood'), (
+        type: EquipmentType.shorts,
+        thickness: null,
+      ));
+      // Named with its suit, the suit is what the field records.
+      expect(
+        classifySuitGear('5mm wetsuit + shorts')?.type,
+        EquipmentType.wetsuit,
+      );
+      // A shorty is still a wetsuit, with its thickness.
+      expect(classifySuitGear('3mm shorty'), (
+        type: EquipmentType.wetsuit,
+        thickness: '3mm',
+      ));
+      // Shorts named for the suit they go over are the shorts, not the suit.
+      expect(classifySuitGear('Drysuit shorts'), (
+        type: EquipmentType.shorts,
+        thickness: null,
+      ));
+      expect(classifySuitGear('Wetsuit shorts 1.5mm'), (
+        type: EquipmentType.shorts,
+        thickness: '1.5mm',
+      ));
+      // A short john is a wetsuit style, like the shorty.
+      expect(classifySuitGear('Short john 3mm'), (
+        type: EquipmentType.wetsuit,
+        thickness: '3mm',
+      ));
+    });
+
     test('a name that says neither is unclear', () {
       expect(classifySuitGear('Full suit'), isNull);
       expect(classifySuitGear('Fourth Element Argonaut'), isNull);

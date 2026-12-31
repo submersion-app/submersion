@@ -1,3 +1,4 @@
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_marker.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_point_codec.dart'
@@ -15,7 +16,21 @@ class ParsedNavTrack {
   /// that has none.
   final List<NavTrackMarker> markers;
 
-  const ParsedNavTrack({required this.points, this.markers = const []});
+  /// Where the dive began according to the file itself (a Seacraft ENC's own
+  /// GPS fixes or dive plan), or null when the file cannot tell. Saving
+  /// stores it as the route's explicit anchor.
+  final GeoPoint? anchor;
+
+  /// Settings the file recorded alongside the samples, stored as the
+  /// route's source metadata (issue #3047). Null when it has none.
+  final Map<String, Object?>? sourceMetadata;
+
+  const ParsedNavTrack({
+    required this.points,
+    this.markers = const [],
+    this.anchor,
+    this.sourceMetadata,
+  });
 }
 
 /// Why a file could not be understood as a navigation route, in terms a

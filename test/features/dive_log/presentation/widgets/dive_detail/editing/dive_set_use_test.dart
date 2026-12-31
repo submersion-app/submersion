@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_set_use.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/set_bundle_loader.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -19,6 +20,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set.dart
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/equipment/domain/entities/set_bundle.dart';
 import 'package:submersion/features/equipment/presentation/providers/set_bundle_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -66,7 +69,13 @@ void main() {
     setId: 'warm',
     gearIds: const ['wing'],
     weights: const [
-      (weightType: WeightType.integrated, amountKg: 4.0, notes: '', label: ''),
+      (
+        weightType: WeightType.integrated,
+        amountKg: 4.0,
+        notes: '',
+        label: '',
+        side: null,
+      ),
     ],
     cylinders: [
       CylinderConfigItem(
@@ -105,6 +114,8 @@ void main() {
     Map<String, SetBundle> loaded = const {},
     ValueListenable<bool>? shown,
     Future<String?>? diverId,
+    SetBundle? warmBundle,
+    Future<List<Transmitter>> Function()? transmitters,
   }) async {
     final host = Consumer(
       builder: (c, r, _) {
@@ -120,7 +131,11 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith(
             (ref) => diverId ?? Future<String?>.value(),
           ),
-          setBundleProvider('warm').overrideWith((ref) async => bundle),
+          setBundleProvider(
+            'warm',
+          ).overrideWith((ref) async => warmBundle ?? bundle),
+          if (transmitters != null)
+            transmittersProvider.overrideWith((ref) => transmitters()),
           setBundleLoaderProvider.overrideWithValue(_Loader(loaded)),
         ],
         child: MaterialApp(
@@ -251,6 +266,55 @@ void main() {
     expect(s.working.tanks.first.volume, 11.1);
   });
 
+  testWidgets('the overwrite question numbers cylinders in gas order '
+      '(issue #5806)', (tester) async {
+    await pumpHost(tester);
+    // The deco cylinder is stored first and listed second.
+    const deco = DiveTank(
+      id: 'deco',
+      volume: 7,
+      gasMix: GasMix(o2: 50),
+      role: TankRole.deco,
+    );
+    final s = EditSession(
+      bare.copyWith(tanks: [deco, ownTank.copyWith(order: 1)]),
+    );
+
+    await use(
+      tester,
+      s,
+      whileAsked: () => expect(
+        find.text(l.cylinderConfigs_overwriteTank(1, 'Back Gas')),
+        findsOneWidget,
+      ),
+      answer: l.common_action_cancel,
+    );
+
+    // Asking leaves the stored order alone.
+    expect([for (final t in s.working.tanks) t.id], ['deco', 't']);
+  });
+
+  testWidgets('with the cylinder editor open, the overwrite question numbers '
+      'cylinders as its rows do (issue #5806)', (tester) async {
+    await pumpHost(tester);
+    // The editor opened on the EAN32 cylinder alone; the air one, added
+    // since, is its last row though its gas sorts first.
+    final own = ownTank.copyWith(gasMix: const GasMix(o2: 32));
+    final s = EditSession(bare.copyWith(tanks: [own]));
+    shareCylinderOrder(s, HeldCylinderOrder([own]));
+    setTanks(s, [own, const DiveTank(id: 'added', order: 1)]);
+
+    await use(
+      tester,
+      s,
+      whileAsked: () => expect(
+        find.text(l.cylinderConfigs_overwriteTank(1, 'Back Gas')),
+        findsOneWidget,
+      ),
+      answer: l.common_action_cancel,
+    );
+  });
+
   testWidgets('auto asks nothing and overwrites nothing', (tester) async {
     await pumpHost(tester);
     final s = EditSession(
@@ -263,6 +327,76 @@ void main() {
     expect(s.working.tanks, const [ownTank]);
     expect(s.working.weights, const [belt]);
     expect(s.working.gear, hasLength(1));
+  });
+
+  // Issue #5323: a set cylinder that names a transmitter takes the tank
+  // that transmitter reported, not the first tank on the dive.
+  group('a cylinder naming a transmitter', () {
+    final onGps = SetBundle(
+      setId: 'warm',
+      cylinders: [
+        CylinderConfigItem(
+          id: 'c1',
+          configId: 'cfg',
+          tankRole: TankRole.backGas,
+          volumeL: 11.1,
+          transmitterEquipmentId: 'gps',
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      ],
+    );
+    final reported = bare.copyWith(
+      tanks: const [
+        DiveTank(id: 'first', role: TankRole.backGas),
+        DiveTank(
+          id: 'gps-tank',
+          role: TankRole.backGas,
+          transmitterSerial: '111111',
+        ),
+      ],
+    );
+
+    testWidgets('fills the tank its transmitter reported', (tester) async {
+      await pumpHost(
+        tester,
+        warmBundle: onGps,
+        transmitters: () async => [
+          Transmitter(
+            id: 'k1',
+            transmitterSerial: '111111',
+            transmitterEquipmentId: 'gps',
+            label: 'GPS',
+            role: TankRole.backGas,
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+        ],
+      );
+      final s = EditSession(reported);
+
+      await use(tester, s, auto: true);
+
+      expect(
+        [for (final t in s.working.tanks) (t.id, t.volume)],
+        [('first', null), ('gps-tank', 11.1)],
+      );
+    });
+
+    testWidgets('still applies when the transmitters cannot be read', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        warmBundle: onGps,
+        transmitters: () => Future.error(StateError('no registry')),
+      );
+      final s = EditSession(reported);
+
+      await use(tester, s, auto: true);
+
+      expect(s.working.tanks.first.volume, 11.1);
+    });
   });
 
   testWidgets('a set included in one on the dive is absorbed', (tester) async {

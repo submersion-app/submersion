@@ -138,26 +138,6 @@ void main() {
       });
     });
 
-    group('totalSelected', () {
-      test('returns sum of all selections', () {
-        const state = UniversalImportState(
-          selections: {
-            ImportEntityType.dives: {0, 1, 2},
-            ImportEntityType.sites: {0, 1},
-            ImportEntityType.equipment: {0},
-          },
-        );
-
-        expect(state.totalSelected, 6);
-      });
-
-      test('returns 0 when no selections', () {
-        const state = UniversalImportState();
-
-        expect(state.totalSelected, 0);
-      });
-    });
-
     group('availableTypes', () {
       test('returns types from payload', () {
         const state = UniversalImportState(
@@ -213,55 +193,6 @@ void main() {
         const state = UniversalImportState();
 
         expect(state.needsFieldMapping, isFalse);
-      });
-    });
-
-    group('importSummary', () {
-      test('formats counts correctly for single type', () {
-        const state = UniversalImportState(
-          importCounts: {ImportEntityType.dives: 5},
-        );
-
-        expect(state.importSummary, 'Imported 5 dives');
-      });
-
-      test('formats counts correctly for multiple types', () {
-        const state = UniversalImportState(
-          importCounts: {ImportEntityType.dives: 10, ImportEntityType.sites: 3},
-        );
-
-        expect(state.importSummary, contains('10 dives'));
-        expect(state.importSummary, contains('3 sites'));
-        expect(state.importSummary, startsWith('Imported '));
-      });
-
-      test('skips types with zero count', () {
-        const state = UniversalImportState(
-          importCounts: {
-            ImportEntityType.dives: 2,
-            ImportEntityType.sites: 0,
-            ImportEntityType.equipment: 1,
-          },
-        );
-
-        final summary = state.importSummary;
-        expect(summary, contains('2 dives'));
-        expect(summary, contains('1 equipment'));
-        expect(summary, isNot(contains('sites')));
-      });
-
-      test('returns "No data imported" when empty', () {
-        const state = UniversalImportState();
-
-        expect(state.importSummary, 'No data imported');
-      });
-
-      test('returns "No data imported" when all counts are zero', () {
-        const state = UniversalImportState(
-          importCounts: {ImportEntityType.dives: 0, ImportEntityType.sites: 0},
-        );
-
-        expect(state.importSummary, 'No data imported');
       });
     });
   });

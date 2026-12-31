@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart'
-    show AppDatabase, DivesCompanion, TripsCompanion;
+    show AppDatabase, Dive, DivesCompanion, TripsCompanion;
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 import 'package:submersion/features/trips/domain/services/trip_date_stretch.dart';
 
@@ -33,8 +33,10 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: (start ?? DateTime(2026, 3, 5)).millisecondsSinceEpoch,
-          endDate: (end ?? DateTime(2026, 3, 10)).millisecondsSinceEpoch,
+          startDate: Value(
+            (start ?? DateTime(2026, 3, 5)).millisecondsSinceEpoch,
+          ),
+          endDate: Value((end ?? DateTime(2026, 3, 10)).millisecondsSinceEpoch),
           parentTripId: Value(parent),
           createdAt: 1,
           updatedAt: 1,
@@ -64,8 +66,8 @@ void main() {
       db.trips,
     )..where((t) => t.id.equals(id))).getSingle();
     return (
-      start: DateTime.fromMillisecondsSinceEpoch(row.startDate),
-      end: DateTime.fromMillisecondsSinceEpoch(row.endDate),
+      start: DateTime.fromMillisecondsSinceEpoch(row.startDate!),
+      end: DateTime.fromMillisecondsSinceEpoch(row.endDate!),
       updatedAt: row.updatedAt,
     );
   }
@@ -76,6 +78,63 @@ void main() {
 
   Future<List<TripDateStretch>> stretch(List<String> ids) =>
       stretchTripsToCoverDives(db, sync, ids, now: now);
+
+  group('stretchTripForMovedDive', () {
+    Future<Dive> row(String id) =>
+        (db.select(db.dives)..where((t) => t.id.equals(id))).getSingle();
+
+    Future<void> moveTo(String id, DateTime at) =>
+        (db.update(db.dives)..where((t) => t.id.equals(id))).write(
+          DivesCompanion(diveDateTime: Value(at.millisecondsSinceEpoch)),
+        );
+
+    test('a rewrite that moves a dive to a day past its trip stretches the '
+        'trip, as the editor\'s Save does', () async {
+      await addTrip('t', end: DateTime(2026, 3, 10));
+      final id = await addDive('t', DateTime.utc(2026, 3, 10, 23, 58));
+      final before = await row(id);
+      await moveTo(id, DateTime.utc(2026, 3, 11, 0, 1));
+
+      final stretches = await stretchTripForMovedDive(
+        db,
+        sync,
+        before: before,
+        now: now,
+      );
+
+      expect(stretches.single.tripId, 't');
+      expect((await stored('t')).end, DateTime(2026, 3, 11));
+    });
+
+    test('a rewrite that keeps the dive on its day leaves a trip it sits '
+        'outside of alone', () async {
+      await addTrip('t', end: DateTime(2026, 3, 10));
+      final id = await addDive('t', DateTime.utc(2026, 3, 12, 9));
+      final before = await row(id);
+      await moveTo(id, DateTime.utc(2026, 3, 12, 9, 4));
+
+      final stretches = await stretchTripForMovedDive(
+        db,
+        sync,
+        before: before,
+        now: now,
+      );
+
+      expect(stretches, isEmpty);
+      expect((await stored('t')).end, DateTime(2026, 3, 10));
+    });
+
+    test('a dive on no trip stretches nothing', () async {
+      final id = await addDive(null, DateTime.utc(2026, 3, 10, 23, 58));
+      final before = await row(id);
+      await moveTo(id, DateTime.utc(2026, 3, 11, 0, 1));
+
+      expect(
+        await stretchTripForMovedDive(db, sync, before: before, now: now),
+        isEmpty,
+      );
+    });
+  });
 
   group('stretchTripsToCoverDives', () {
     test('a dive with no trip changes nothing', () async {

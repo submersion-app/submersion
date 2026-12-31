@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
@@ -21,6 +22,8 @@ class PhotoRecord extends Equatable {
     required this.people,
     this.diveShiftSeconds,
     this.tags = const [],
+    this.gearIds = const [],
+    this.diverDismissals = const [],
   });
 
   final MediaItem item;
@@ -37,20 +40,39 @@ class PhotoRecord extends Equatable {
   /// The photo's own tags (#1970).
   final List<Tag> tags;
 
+  /// The gear linked to the photo (#5046), by equipment id: every link,
+  /// shown or not; the card hides gear the diver cannot see.
+  final List<String> gearIds;
+
+  /// The found divers not to be asked about on the photo (issue #5887).
+  final List<DiverDismissal> diverDismissals;
+
   PhotoRecord copyWith({
     MediaItem? item,
     List<SpeciesTagChip>? species,
     List<MediaPersonChip>? people,
     int? diveShiftSeconds,
     List<Tag>? tags,
+    List<String>? gearIds,
+    List<DiverDismissal>? diverDismissals,
   }) => PhotoRecord(
     item: item ?? this.item,
     species: species ?? this.species,
     people: people ?? this.people,
     diveShiftSeconds: diveShiftSeconds ?? this.diveShiftSeconds,
     tags: tags ?? this.tags,
+    gearIds: gearIds ?? this.gearIds,
+    diverDismissals: diverDismissals ?? this.diverDismissals,
   );
 
   @override
-  List<Object?> get props => [item, species, people, diveShiftSeconds, tags];
+  List<Object?> get props => [
+    item,
+    species,
+    people,
+    diveShiftSeconds,
+    tags,
+    gearIds,
+    diverDismissals,
+  ];
 }

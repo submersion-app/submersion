@@ -23,6 +23,18 @@ class NearbyConnectFailed implements Exception {
   String toString() => 'NearbyConnectFailed: $message';
 }
 
+/// This device itself cannot be found by others: its radio has no way to
+/// advertise, or the system refused. Trying again is allowed, and may work
+/// once the system changes its mind; the other device has no part in it.
+class NearbyNotFindable implements Exception {
+  const NearbyNotFindable(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'NearbyNotFindable: $message';
+}
+
 /// A send on an endpoint that has already closed.
 class NearbyLinkClosed implements Exception {
   const NearbyLinkClosed();
@@ -53,8 +65,16 @@ abstract class NearbyEndpoint {
 /// Moves bytes between nearby devices: advertise to be found, scan to find,
 /// connect to open an [NearbyEndpoint].
 abstract class NearbyCarrier {
-  /// False where the platform cannot host the Submersion service (Linux).
+  /// False where the platform cannot host the Submersion service.
   bool get canAdvertise;
+
+  /// Whether other devices can find this one, as far as is known: true
+  /// until [startAdvertising] fails with [NearbyNotFindable], and again once
+  /// it succeeds. Always false without [canAdvertise].
+  bool get isFindable;
+
+  /// Changes to [isFindable].
+  Stream<bool> get findableChanges;
 
   Future<void> startAdvertising();
 

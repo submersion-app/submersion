@@ -7,10 +7,12 @@ import 'package:submersion/features/universal_import/data/services/divinglog_raw
 DivingLogLogbook logbook(
   Map<int, DivingLogRawEquipment> equipment, {
   List<DivingLogRawDive> dives = const [],
+  bool isDiveMate = false,
 }) => DivingLogLogbook(
   dives: dives,
   capabilities: const DivingLogCapabilities(tables: {}, columns: {}),
   equipmentById: equipment,
+  isDiveMate: isDiveMate,
 );
 
 void main() {
@@ -61,6 +63,19 @@ void main() {
         expect(item['type'], 'regulator');
       });
 
+      test('shorts in a DiveMate suit category are shorts (#5548)', () {
+        final book = logbook({
+          1: const DivingLogRawEquipment(
+            id: 1,
+            name: 'Neo Shorts 1.5mm',
+            category: 'Anzug',
+          ),
+        });
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['type'], 'shorts');
+        expect(item['thickness'], '1.5mm');
+      });
+
       test('a category outside the German list is read as a name', () {
         final book = logbook({
           1: const DivingLogRawEquipment(
@@ -96,6 +111,92 @@ void main() {
           'divinglog_gear_4',
         ]);
         expect(DivingLogEquipmentMapper.unresolvedCount(book, dive), 0);
+      });
+
+      test('a set also becomes an equipment set of its members (#5944)', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          4: const DivingLogRawEquipment(id: 4, name: 'Mask'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3, 4],
+            comments: 'for the lake',
+          ),
+        });
+        final set = DivingLogEquipmentMapper.sets(book).single;
+        expect(set['name'], 'Basic set');
+        expect(set['uddfId'], 'divinglog_set_10');
+        expect(set['equipmentRefs'], ['divinglog_gear_3', 'divinglog_gear_4']);
+        expect(set['description'], 'for the lake');
+        expect(set.containsKey('includedSetRefs'), isFalse);
+      });
+
+      test('a set inside a set is included, not flattened', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3],
+          ),
+          11: const DivingLogRawEquipment(
+            id: 11,
+            name: 'Full set',
+            setMemberIds: [10, 99],
+          ),
+        });
+        final full = DivingLogEquipmentMapper.sets(
+          book,
+        ).singleWhere((s) => s['name'] == 'Full set');
+        // 99 names no row, so the set keeps only what resolves.
+        expect(full['equipmentRefs'], isEmpty);
+        expect(full['includedSetRefs'], ['divinglog_set_10']);
+      });
+
+      test('a member DiveMate lists twice is in the set once', () {
+        // A set row's Info can repeat an id; two links of one item to one
+        // set break the importer's unique (set, item) key.
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          4: const DivingLogRawEquipment(id: 4, name: 'Mask'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3, 4, 3],
+          ),
+        });
+        expect(DivingLogEquipmentMapper.sets(book).single['equipmentRefs'], [
+          'divinglog_gear_3',
+          'divinglog_gear_4',
+        ]);
+      });
+
+      test('a nested set DiveMate lists twice is included once', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3],
+          ),
+          11: const DivingLogRawEquipment(
+            id: 11,
+            name: 'Full set',
+            setMemberIds: [10, 10],
+          ),
+        });
+        final full = DivingLogEquipmentMapper.sets(
+          book,
+        ).singleWhere((s) => s['name'] == 'Full set');
+        expect(full['includedSetRefs'], ['divinglog_set_10']);
+      });
+
+      test('a nameless set is left out', () {
+        final book = logbook({
+          10: const DivingLogRawEquipment(id: 10, setMemberIds: [3]),
+        });
+        expect(DivingLogEquipmentMapper.sets(book), isEmpty);
       });
     });
 
@@ -272,6 +373,122 @@ void main() {
         );
         final item = DivingLogEquipmentMapper.entities(book).values.single;
         expect(item['type'], EquipmentType.computer.name);
+      });
+
+      test(
+        'matches a DiveMate Computer value by its model, not its serial',
+        () {
+          // DiveMate writes the serial after the model, and the import
+          // registers the computer under the model alone (#5943). Matched on
+          // the whole text, this row would get no model and the registered
+          // computer would mint a second gear item for the same device.
+          final book = logbook(
+            {
+              1: const DivingLogRawEquipment(
+                id: 1,
+                object: 'Perdix AI',
+                manufacturer: 'Shearwater',
+              ),
+            },
+            dives: [
+              const DivingLogRawDive(
+                id: 1,
+                computer: 'Shearwater Perdix AI 1A2B3C4D',
+              ),
+            ],
+            isDiveMate: true,
+          );
+          final item = DivingLogEquipmentMapper.entities(book).values.single;
+          expect(item['type'], EquipmentType.computer.name);
+          expect(item['model'], 'Perdix AI');
+        },
+      );
+
+      test('splits the serial off a DiveMate computer row named with it', () {
+        // A row named like the computer text, serial included, is matched by
+        // its model as the dive registers it, so the computer's gear twin
+        // adopts it instead of minting a second item.
+        final book = logbook(
+          {
+            1: const DivingLogRawEquipment(
+              id: 1,
+              name: 'My Perdix',
+              object: 'Perdix AI 1A2B3C4D',
+              manufacturer: 'Shearwater',
+            ),
+          },
+          dives: [
+            const DivingLogRawDive(
+              id: 1,
+              computer: 'Shearwater Perdix AI 1A2B3C4D',
+            ),
+          ],
+          isDiveMate: true,
+        );
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['type'], EquipmentType.computer.name);
+        expect(item['model'], 'Perdix AI');
+        expect(item['serialNumber'], '1A2B3C4D');
+      });
+
+      test('keeps a DiveMate computer row its own serial', () {
+        final book = logbook(
+          {
+            1: const DivingLogRawEquipment(
+              id: 1,
+              name: 'My Perdix',
+              object: 'Perdix AI 1A2B3C4D',
+              manufacturer: 'Shearwater',
+              serial: 'SN-1',
+            ),
+          },
+          dives: [
+            const DivingLogRawDive(
+              id: 1,
+              computer: 'Shearwater Perdix AI 1A2B3C4D',
+            ),
+          ],
+          isDiveMate: true,
+        );
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['model'], 'Perdix AI');
+        expect(item['serialNumber'], 'SN-1');
+      });
+
+      test('leaves a serial-like word in other DiveMate gear alone', () {
+        final book = logbook({
+          1: const DivingLogRawEquipment(
+            id: 1,
+            name: 'Left',
+            object: 'Apeks MTX-R 200300',
+            category: 'Regulator',
+          ),
+        }, isDiveMate: true);
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['model'], 'Apeks MTX-R 200300');
+        expect(item.containsKey('serialNumber'), isFalse);
+      });
+
+      test('keeps a Diving Log Computer value whole', () {
+        // Only DiveMate appends a serial; a Diving Log model can end in a
+        // hex-looking word of its own.
+        final book = logbook(
+          {
+            1: const DivingLogRawEquipment(
+              id: 1,
+              object: 'Perdix AI',
+              manufacturer: 'Shearwater',
+            ),
+          },
+          dives: [
+            const DivingLogRawDive(
+              id: 1,
+              computer: 'Shearwater Perdix AI 1A2B3C4D',
+            ),
+          ],
+        );
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['type'], EquipmentType.other.name);
       });
     });
 

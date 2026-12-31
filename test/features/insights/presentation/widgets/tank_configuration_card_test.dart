@@ -73,7 +73,7 @@ void main() {
     await pumpCard(tester, tenDives);
 
     expect(find.text('Rebreather'), findsNothing);
-    expect(find.text('No tanks logged'), findsNothing);
+    expect(find.text('No cylinders logged'), findsNothing);
   });
 
   testWidgets('hides the extras group when no dive has an extra', (
@@ -126,6 +126,200 @@ void main() {
     await pumpCard(tester, tenDives);
 
     expect(find.textContaining('Twin Set'), findsOneWidget);
+  });
+
+  // The counting rules for the gas extras live in the info sheet, each only
+  // while its row is on the card.
+  const decoBody = 'Counts dives that carried a cylinder with the Deco role';
+  const multiBody = 'Counts dives that breathed two different open-circuit';
+  const sidemountRebreatherBody =
+      "Counts rebreather dives whose rebreather, in the dive's equipment";
+
+  // Issue #5785: the row, and the sheet's term only while it is counted.
+  const withSidemountRebreather = TankConfigurationStats(
+    totalDives: 10,
+    baseCounts: {
+      TankBaseConfiguration.rebreather: 7,
+      TankBaseConfiguration.sidemountRebreather: 3,
+    },
+    extraCounts: {},
+  );
+
+  Future<void> openInfo(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the sidemount rebreather row', (tester) async {
+    await pumpCard(tester, withSidemountRebreather);
+    expect(find.text('Sidemount rebreather'), findsOneWidget);
+    expect(find.text('Rebreather'), findsOneWidget);
+  });
+
+  testWidgets('lets a configuration label wrap to a second line', (
+    tester,
+  ) async {
+    await pumpCard(tester, withSidemountRebreather);
+    for (final chart in tester.widgetList<HorizontalCategoryBarChart>(
+      find.byType(HorizontalCategoryBarChart),
+    )) {
+      expect(chart.labelMaxLines, 2);
+    }
+  });
+
+  testWidgets('explains sidemount rebreather in the info sheet when counted', (
+    tester,
+  ) async {
+    await pumpCard(tester, withSidemountRebreather);
+    await openInfo(tester);
+    expect(find.textContaining(sidemountRebreatherBody), findsOneWidget);
+  });
+
+  testWidgets('leaves sidemount rebreather out of the sheet when not counted', (
+    tester,
+  ) async {
+    await pumpCard(tester, tenDives);
+    await openInfo(tester);
+    expect(find.textContaining(sidemountRebreatherBody), findsNothing);
+  });
+
+  testWidgets('explains the gas extras in the info sheet, not on the card', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+        extraCounts: {
+          TankConfigurationExtra.decoGas: 9,
+          TankConfigurationExtra.multiGas: 8,
+        },
+      ),
+    );
+
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
+
+    await openInfo(tester);
+
+    expect(find.textContaining(decoBody), findsOneWidget);
+    expect(find.textContaining(multiBody), findsOneWidget);
+  });
+
+  testWidgets('the info sheet explains only multi-gas when only it shows', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+        extraCounts: {TankConfigurationExtra.multiGas: 4},
+      ),
+    );
+    await openInfo(tester);
+
+    expect(find.textContaining(multiBody), findsOneWidget);
+    expect(find.textContaining(decoBody), findsNothing);
+  });
+
+  testWidgets('the info sheet explains only deco gas when only it shows', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+        extraCounts: {TankConfigurationExtra.decoGas: 4},
+      ),
+    );
+    await openInfo(tester);
+
+    expect(find.textContaining(decoBody), findsOneWidget);
+    expect(find.textContaining(multiBody), findsNothing);
+  });
+
+  testWidgets('the info sheet leaves out the gas extras with no extras', (
+    tester,
+  ) async {
+    await pumpCard(tester, tenDives);
+    await openInfo(tester);
+
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
+  });
+
+  testWidgets('the info sheet leaves out the gas extras with only stages', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.sidemount: 10},
+        extraCounts: {TankConfigurationExtra.stages: 3},
+      ),
+    );
+    expect(find.text('Stage(s)'), findsOneWidget);
+    await openInfo(tester);
+
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
+  });
+
+  testWidgets('the info sheet drops the gas extras while the rows reload', (
+    tester,
+  ) async {
+    // A filter change re-runs the stats; until they arrive the card shows a
+    // spinner and no rows, so the sheet must not describe the old ones.
+    final reload = Completer<TankConfigurationStats>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tankConfigurationStatsProvider.overrideWith((ref) async {
+            if (ref.watch(_generationProvider) == 0) {
+              return const TankConfigurationStats(
+                totalDives: 10,
+                baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+                extraCounts: {
+                  TankConfigurationExtra.decoGas: 9,
+                  TankConfigurationExtra.multiGas: 8,
+                },
+              );
+            }
+            return reload.future;
+          }),
+          twinSetCandidatesProvider.overrideWith((ref) async => noCandidates),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(child: TankConfigurationCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Deco gas'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TankConfigurationCard)),
+    );
+    container.read(_generationProvider.notifier).bump();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    // The spinner never settles, so pump the sheet's animation by hand.
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
   });
 
   testWidgets(
@@ -204,7 +398,7 @@ void main() {
     await pumpWith(tester, () async => throw StateError('query failed'));
     await tester.pump();
 
-    expect(find.text('Unable to load tank configuration'), findsOneWidget);
+    expect(find.text('Unable to load cylinder configuration'), findsOneWidget);
   });
 
   testWidgets('the twin set note shows even when the filter leaves no dives', (
@@ -326,7 +520,7 @@ void main() {
       );
       expect(
         container.read(diveFilterProvider).diveIdsLabel,
-        'Tank configuration: Single backmount',
+        'Cylinder configuration: Single backmount',
       );
     });
 
@@ -358,4 +552,14 @@ void main() {
       expect(container.read(diveFilterProvider).diveIds, ['d1']);
     });
   });
+}
+
+/// Stands in for an Insights filter change: bumping it re-runs the stats.
+final _generationProvider = NotifierProvider<_Generation, int>(_Generation.new);
+
+class _Generation extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state = state + 1;
 }

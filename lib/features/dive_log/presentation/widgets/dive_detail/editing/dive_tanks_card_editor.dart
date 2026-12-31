@@ -10,15 +10,21 @@ import 'package:submersion/features/cylinder_configs/domain/services/dive_tank_c
 import 'package:submersion/features/cylinder_configs/presentation/widgets/apply_configuration_confirm_dialog.dart';
 import 'package:submersion/features/cylinder_configs/presentation/widgets/apply_configuration_menu.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/ccr_settings_panel.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gas_switch_sitting.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_gas_switches.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_regulator_gear.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_fill_cards.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/sidemount_pair_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_selector.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/tank_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/scr_settings_panel.dart';
@@ -28,6 +34,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/features/trips/domain/services/trip_cylinder_tank_link.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -65,11 +73,22 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
   /// rows show the new values instead of writing their old text back.
   final _followed = StoredFollow<Dive, List<DiveTank>>(diveTanksField);
 
+  /// The rows' order, taken when the card opens.
+  late final HeldCylinderOrder _order;
+
   @override
   void initState() {
     super.initState();
+    _order = HeldCylinderOrder(_session.valueOf(diveTanksField));
+    shareCylinderOrder(_session, _order);
     _loadGasSwitches();
     _loadDefaultPreset();
+  }
+
+  @override
+  void dispose() {
+    withdrawCylinderOrder(_session, _order);
+    super.dispose();
   }
 
   /// Read when the sitting started (`startDiveSitting`); asked again here
@@ -131,9 +150,43 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         none: updated.tripCylinderId == null,
       );
     }
-    setTanks(_session, [
-      for (final t in tanks) t.id == updated.id ? updated : t,
-    ]);
+    // Taken off by hand: not offered straight back.
+    if (before.fillCardId != null && updated.fillCardId == null) {
+      declineFillCard(_session, updated.id);
+    }
+    final after = [for (final t in tanks) t.id == updated.id ? updated : t];
+    setTanks(_session, after);
+    // A regulator chosen on the cylinder, by its picker or the preset's
+    // prefill, joins the dive's gear like an own cylinder (issue #5508). It
+    // goes on if this card closes while the regulator is read.
+    addTankRegulatorsToSitting(
+      ProviderScope.containerOf(context, listen: false).read,
+      _session,
+      before: tanks,
+      after: after,
+    );
+  }
+
+  /// The canonical serials of each transmitter [config]'s cylinders name,
+  /// or none when they name none or the registry cannot be read.
+  Future<Map<String, Set<String>>> _transmitterSerials(
+    CylinderConfig config,
+  ) async {
+    if (config.items.every((i) => i.transmitterEquipmentId == null)) {
+      return const {};
+    }
+    try {
+      return Transmitter.serialsByItem(
+        await ref.read(transmittersProvider.future),
+      );
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Reading the transmitters failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const {};
+    }
   }
 
   /// A saved configuration merged into the cylinders, as the form does
@@ -143,18 +196,23 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     final l10n = context.l10n;
     final units = ref.read(unitFormatterProvider);
     const adapter = DiveTankConfigAdapter();
+    // Each cylinder that names a transmitter claims the tank it reported
+    // (issue #5323). Awaited: nothing may have loaded the registry yet.
+    final transmitterSerials = await _transmitterSerials(config);
+    if (!mounted || _session.isDisposed || _session.isFrozen) return;
     final tanks = _session.valueOf(diveTanksField);
     var result = adapter.apply(
       tanks: tanks,
       items: config.items,
       newId: (_) => newSittingTankId(),
+      transmitterSerials: transmitterSerials,
     );
     if (result.overwrites.isNotEmpty) {
       final confirmed = await confirmCylinderOverwrites(
         context,
         configName: config.name,
         overwrites: result.overwrites,
-        tanks: tanks,
+        tanks: _order.arrange(tanks),
         units: units,
       );
       if (!confirmed || !mounted) return;
@@ -166,6 +224,7 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         items: config.items,
         newId: (_) => newSittingTankId(),
         overwrite: true,
+        transmitterSerials: transmitterSerials,
       );
     }
     if (_session.isDisposed || _session.isFrozen) return;
@@ -192,21 +251,24 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
 
   /// [pressures] are the readings as the sitting holds them
   /// ([tankReadingsInSitting]). A cylinder added in the sitting has none
-  /// and no row yet to move them onto, so it is left out.
+  /// and no row yet to move them onto, so it is left out, though it still
+  /// counts in the numbers the others go by.
   Future<void> _reassign(Map<String, List<TankPressurePoint>> pressures) {
     final repository = ref.read(tankPressureRepositoryProvider);
     final diveId = _session.stored.id;
     final storedIds = {for (final t in _session.stored.tanks) t.id};
     final working = _session.working;
+    final listed = _order.arrange(working.tanks);
     return showTankSeriesReassignSheet(
       context,
       ref,
       dive: working.copyWith(
         tanks: [
-          for (final t in working.tanks)
+          for (final t in listed)
             if (storedIds.contains(t.id)) t,
         ],
       ),
+      listed: listed,
       tankPressures: pressures,
       onExchange: (a, b) async {
         if (!mounted) return;
@@ -246,7 +308,11 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
                   children: [
                     ?_rebreatherPanel(mode),
                     ..._cylinderRows(context, units, mode),
-                    DiveTankGasSwitches(session: _session, units: units),
+                    DiveTankGasSwitches(
+                      session: _session,
+                      tanks: _order.arrange(_session.working.tanks),
+                      units: units,
+                    ),
                     ..._reassignRows(context),
                   ],
                 ),
@@ -422,6 +488,8 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         .firstOrNull
         ?.id;
     final suggested = suggestedTankIds(_session);
+    final fillCards = watchFillCardChoices(ref, _session);
+    final declinedCards = declinedFillCardTanks(_session);
     final generation = (
       tankRowsGeneration(_session),
       _followed.generationOf(_session),
@@ -429,26 +497,32 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     return [
       FormOverline(label: l10n.diveLog_edit_overline_tanks),
       FormCaption(l10n.diveLog_edit_tanksCaption),
-      for (var i = 0; i < tanks.length; i++)
+      for (final (i, tank) in _order.arrange(tanks).indexed)
         TankRow(
-          key: ValueKey((tanks[i].id, generation)),
-          tank: tanks[i],
+          key: ValueKey((tank.id, generation)),
+          tank: tank,
           tankNumber: i + 1,
           units: units,
           tripCylinderStates: slotStates,
           takenTripCylinderIds: tripCylinderIdsTakenFor(
-            tanks[i],
+            tank,
             tanks,
             primaryComputerId: _session.stored.computerId,
             primarySourceId: primarySourceId,
           ),
-          suggested: suggested.contains(tanks[i].id),
+          suggested: suggested.contains(tank.id),
+          fillCards: fillCards,
+          offerFillCard: !declinedCards.contains(tank.id),
+          // The session keeps the note without a tick: nothing on the dive
+          // changed.
+          onFillCardDeclined: () =>
+              setState(() => declineFillCard(_session, tank.id)),
           diveId: dive.id,
           diveMode: mode,
           diveDate: dive.effectiveEntryTime,
           onChanged: _changeTank,
           onRemove: tanks.length > 1
-              ? () => removeSittingTank(_session, tanks[i].id)
+              ? () => removeSittingTank(_session, tank.id)
               : null,
           canRemove: tanks.length > 1,
           // An own cylinder, scanned (issue #2335) or picked from My
@@ -465,7 +539,80 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         ),
       FormAppendRow(label: l10n.diveLog_edit_addTank, onTap: _addTank),
       ApplyConfigurationMenu(onSelected: _applyConfig),
+      if (sidemountPairOf(tanks, mode) case final pair?)
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const ValueKey('make_sidemount_pair'),
+            icon: const Icon(Icons.compare_arrows),
+            label: Text(l10n.diveLog_tank_makeSidemountPair),
+            onPressed: () => _makeSidemountPair(pair),
+          ),
+        ),
     ];
+  }
+
+  /// A computer with no sidemount mode logged the pair as two gases (issue
+  /// #5484): the diver says which cylinder holds the real gas and which is
+  /// on the left, starting from the dive computer's setting when both are
+  /// its first two transmitters. Held like any other cylinder edit, so the
+  /// Save marks the changed gas as set by hand.
+  Future<void> _makeSidemountPair(SidemountPair pair) async {
+    final l10n = context.l10n;
+    final tanks = _order.arrange(_session.valueOf(diveTanksField));
+    final computerId = _session.stored.computerId;
+    StandInSetting? setting;
+    if (computerId != null) {
+      // Read before the sheet opens: nothing on this page watches the
+      // computer, so its provider may not have loaded yet.
+      try {
+        setting = (await ref.read(
+          diveComputerByIdProvider(computerId).future,
+        ))?.standInSetting;
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Reading the dive computer for its sidemount setting failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      if (!mounted) return;
+    }
+    String? idOfSlot(int slot) {
+      for (final t in [pair.first, pair.second]) {
+        final ownSlot = t.sourceTankIndex ?? t.order;
+        final ours = t.computerId == null || t.computerId == computerId;
+        if (ours && ownSlot == slot) return t.id;
+      }
+      return null;
+    }
+
+    final initial = switch (setting) {
+      (:final realSlot, :final leftSlot)
+          when idOfSlot(realSlot) != null && idOfSlot(leftSlot) != null =>
+        (realTankId: idOfSlot(realSlot)!, leftTankId: idOfSlot(leftSlot)!),
+      _ => (realTankId: pair.first.id, leftTankId: pair.first.id),
+    };
+    int numberOf(DiveTank tank) => tanks.indexWhere((t) => t.id == tank.id) + 1;
+    final choice = await showSidemountPairSheet(
+      context,
+      // Offered by number, as the rows are listed.
+      pair: numberOf(pair.first) <= numberOf(pair.second)
+          ? pair
+          : (first: pair.second, second: pair.first),
+      nameOf: (tank) => l10n.diveLog_edit_tankCard_title(numberOf(tank)),
+      initial: initial,
+    );
+    if (choice == null || !mounted) return;
+    setTanks(
+      _session,
+      withSidemountPair(
+        _session.valueOf(diveTanksField),
+        pair: pair,
+        realTankId: choice.realTankId,
+        leftTankId: choice.leftTankId,
+      ),
+    );
   }
 
   List<Widget> _reassignRows(BuildContext context) {

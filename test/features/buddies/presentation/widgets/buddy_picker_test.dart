@@ -10,8 +10,11 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../helpers/fake_buddy_list_notifier.dart';
 
 final _now = DateTime(2024, 1, 1);
 
@@ -125,6 +128,44 @@ void main() {
 
       // Bob has Advanced Open Water certification
       expect(find.text('Advanced Open Water'), findsOneWidget);
+    });
+
+    testWidgets('a star shows on favourites only and sets nothing '
+        '(issue #6081)', (tester) async {
+      final notifier = FakeBuddyListNotifier();
+      await tester.pumpWidget(
+        _buildPicker(
+          onChanged: (_) {},
+          overrides: [
+            allBuddiesWithDiveCountProvider.overrideWith(
+              (ref) async => [
+                BuddyWithDiveCount(
+                  buddy: _testBuddiesWithCount.first.buddy.copyWith(
+                    isFavorite: true,
+                  ),
+                  diveCount: 0,
+                ),
+                ..._testBuddiesWithCount.skip(1),
+              ],
+            ),
+            buddyListNotifierProvider.overrideWith((ref) => notifier),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openSheet(tester);
+
+      expect(find.byIcon(Icons.star), findsOneWidget);
+      expect(find.byIcon(Icons.star_border), findsNothing);
+
+      // A tap there picks the buddy, as anywhere on the row.
+      await tester.tap(find.byIcon(Icons.star));
+      await tester.pumpAndSettle();
+      expect(notifier.favoriteWrites, isEmpty);
+      expect(
+        find.text('Select Role for ${_testBuddiesWithCount.first.buddy.name}'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('debounces search input by 300ms', (tester) async {
@@ -503,7 +544,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap "Done" -- it's the TextButton in the sheet header. The sheet
-      // also has a sort-toggle TextButton (issue #638), so disambiguate by
+      // also has a sort TextButton (issue #638), so disambiguate by
       // label rather than by type alone.
       final doneButton = find.descendant(
         of: find.byType(DraggableScrollableSheet),
@@ -519,7 +560,7 @@ void main() {
     });
   });
 
-  group('BuddyPicker - sort toggle (issue #638)', () {
+  group('BuddyPicker - sort menu (issues #638, #6026)', () {
     // Dive counts deliberately disagree with alphabetical order so the two
     // sorts are distinguishable: by count it reads Charlie, Bob, Alice.
     final rankedBuddies = [
@@ -531,7 +572,7 @@ void main() {
     /// The buddy names as the sheet actually renders them, top to bottom.
     List<String> renderedNames(WidgetTester tester) => [
       for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
-        (tile.title! as Text).data!,
+        (tile.title! as BuddyNameWithBadge).buddy.name,
     ];
 
     Future<void> pumpSheet(WidgetTester tester) async {
@@ -559,11 +600,17 @@ void main() {
       ]);
     });
 
-    testWidgets('toggling to name sorts A to Z, not Z to A', (tester) async {
+    Future<void> pick(WidgetTester tester, String from, String to) async {
+      await tester.tap(find.widgetWithText(TextButton, 'Sort: $from'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, to));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('picking name sorts A to Z, not Z to A', (tester) async {
       await pumpSheet(tester);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Sort: Dive Count'));
-      await tester.pumpAndSettle();
+      await pick(tester, 'Dive Count', 'Name');
 
       expect(find.widgetWithText(TextButton, 'Sort: Name'), findsOneWidget);
       expect(renderedNames(tester), [
@@ -573,13 +620,11 @@ void main() {
       ]);
     });
 
-    testWidgets('toggling back restores the dive count order', (tester) async {
+    testWidgets('going back restores the dive count order', (tester) async {
       await pumpSheet(tester);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Sort: Dive Count'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Sort: Name'));
-      await tester.pumpAndSettle();
+      await pick(tester, 'Dive Count', 'Name');
+      await pick(tester, 'Name', 'Dive Count');
 
       expect(renderedNames(tester), [
         'Charlie Brown',

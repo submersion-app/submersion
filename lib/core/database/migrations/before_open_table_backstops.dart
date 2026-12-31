@@ -44,6 +44,8 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v242 backstop: the equipment service cache (local, idempotent).
     await _assertEquipmentServiceStatusTable();
+    // v416 backstop: its soonest-due-date column (issue #1713).
+    await _assertServiceStatusSoonestColumn();
 
     // v245 backstop: the certifications buddy index (idempotent).
     await _assertCertificationsBuddyIndex();
@@ -51,6 +53,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     await _assertDerivedMetricsTable();
     // v348 backstop: its gas-use window columns (local, idempotent).
     await _assertDerivedMetricsGasUseColumns();
+    // v439 backstop: its temperature columns (local, idempotent).
+    await _assertDerivedMetricsInWaterTempColumn();
     // v362 backstop: the computed deco verdicts (local, idempotent).
     await _assertDiveDecoStatusTable();
     // v364 backstop: what an equipment set carries besides gear (issue
@@ -62,6 +66,10 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v312 backstop: dive_tanks.extra_regulator_ids (idempotent; #3375).
     await _assertTankExtraRegulatorIds();
+
+    // v690 backstop: dive_tanks.fill_card_id and fill_card_fills
+    // (idempotent; #6093).
+    await _assertFillCardLinkSchema();
 
     // v297 backstop: trip_checklist_sections, trip_checklist_items.section_id
     // and the category backfill+drop (idempotent; issue #3360).
@@ -134,8 +142,24 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v320 backstop: nearby peers and the relay floor (local, idempotent).
     await _assertNearbySchema();
 
+    // v401 backstop: media held back from older devices (issue #5122;
+    // local, idempotent).
+    await _assertHeldMediaSchema();
+
+    // v465 backstop: what launch remembers about the last full check
+    // (issue #6053; local, idempotent).
+    await _assertOpenCheckSchema();
+
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
+
+    // v462 backstop: found divers not to be asked about (synced,
+    // idempotent, issue #5887).
+    await _assertMediaDiverDismissalVideoPosition();
+
+    // v620 backstop: named dive profile chart presets (synced, idempotent,
+    // issue #5504).
+    await _assertChartPresetSchema();
 
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
@@ -156,7 +180,14 @@ extension TableBackstopsFromV217 on AppDatabase {
     // (issue #3355; idempotent).
     await _assertEquipmentPhotoColumns();
 
-    // v375 backstop: the marine life identification tables (issue #4668;
+    // v397 backstop: who sold a gear item (issue #5140; idempotent).
+    await _assertEquipmentSellerColumns();
+
+    // v780 backstop: what a gear item sold for and to whom (issue #6254;
+    // idempotent).
+    await _assertEquipmentSaleColumns();
+
+    // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).
     await _assertMediaIdentificationTables();
 
@@ -171,5 +202,58 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v378 backstop: the marks on a species tag the app applied (issue
     // #4727; synced columns, idempotent).
     await _assertMediaSpeciesAppTagColumns();
+
+    // v381 backstop: what syncing marine life results needs (issue #4876;
+    // synced, idempotent). After the v375 to v377 backstops.
+    await _assertIdentificationSyncSchema();
+
+    // v383 backstop: species covers and practice (issue #5027; synced,
+    // idempotent).
+    await _assertSpeciesRevampSchema();
+
+    // v395 backstop: gear linked to photos and videos (issue #5046; synced,
+    // idempotent).
+    await _assertMediaEquipmentSchema();
+
+    // v433 backstop: the owner link tables (issue #5272; synced,
+    // idempotent), then the fold of any owner a legacy column still holds:
+    // a database that reached v434 on a build without the v433 rung skipped
+    // it, and would otherwise open with every photo and document on no
+    // record. A no-op once the columns are empty.
+    await _assertOwnerLinkSchema();
+    _repaired += DataRepairCounts(dives: await foldLegacyOwnerColumns(this));
+
+    // v399 backstop: shared library documents (issue #4713; idempotent,
+    // the rebuild is skipped once diver_id is nullable). After the v289
+    // backstop, which creates the library tables.
+    await _assertSharedDocumentSchema();
+
+    // v409 backstop: a trip's site wish list (synced, idempotent).
+    await _assertTripSiteWishesTable();
+
+    // v520 backstop: the courses taken on a trip (synced, idempotent, issue
+    // #5913).
+    await _assertTripCoursesTable();
+
+    // v422 backstop: the site type to dive type mapping (synced,
+    // idempotent, issue #2026).
+    await _assertSiteTypeDiveTypesTable();
+
+    // v414 backstop: dive centre prices, trip cost lines, the dive cost and
+    // prices-as-of columns, and the centre tag junction (synced,
+    // idempotent). _beforeOpen asserts the tag scope columns earlier.
+    await _assertDiveCenterPricesSchema();
+
+    // v477 backstop: a cost line's dives and course (synced, idempotent,
+    // issue #5959). After the v414 backstop, which makes trip_costs.
+    await _assertTripCostDivesSchema();
+
+    // v451 backstop: buddy groups, their members, buddy tags and the
+    // Buddies list's grouping column (synced, idempotent, issue #5814).
+    await _assertBuddyGroupSchema();
+
+    // v442 backstop: nullable trip dates and checklist due offsets (issue
+    // #5287; idempotent, the rebuild is skipped once both are nullable).
+    await _assertUndatedTripsSchema();
   }
 }

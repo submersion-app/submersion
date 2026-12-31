@@ -127,13 +127,18 @@ Offset? _dot(WidgetTester tester) {
   return center == null ? null : tester.getTopLeft(layerFinder) + center;
 }
 
+/// Just inside the plot's left edge: the wheel zooms only over the plot,
+/// not over the depth axis left of it (issue #5478).
+double _plotLeft(Rect chart) =>
+    chart.left + DiveProfileChart.plotLeftInset(chart.width) + 4;
+
 /// Wheel-zooms in about the plot's left end, far from a late annotation.
 Future<void> _zoomLeft(WidgetTester tester) async {
   final plot = tester.getRect(find.byType(LineChart).first);
   for (var i = 0; i < 6; i++) {
     await tester.sendEventToBinding(
       PointerScrollEvent(
-        position: plot.centerLeft + const Offset(40, 0),
+        position: Offset(_plotLeft(plot), plot.center.dy),
         scrollDelta: const Offset(0, -100),
       ),
     );
@@ -276,7 +281,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.sendEventToBinding(
         PointerScrollEvent(
-          position: plot.topLeft + const Offset(60, 20),
+          position: Offset(_plotLeft(plot), plot.top + 20),
           scrollDelta: const Offset(0, -100),
         ),
       );

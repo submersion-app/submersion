@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 
 /// Severity of a computed plan issue, ordered least to most severe.
 enum PlanIssueSeverity { info, warning, alert, critical }
@@ -18,8 +20,27 @@ enum PlanIssueType {
   cnsWarning,
   cnsCritical,
   otuHigh,
+
+  /// ESOT (DMAC 35) since the last 12 h rest over the cap for the dive's day
+  /// in its run of diving days (#5254).
+  esotHigh,
+
+  /// The run of diving days past what DMAC 35 Table 2 allows: over the days
+  /// its highest daily ESOT allows (a warning), or past the 7 days the table
+  /// covers (an info note) (#5254).
+  esotRun,
   gasReserveViolation,
   gasOut,
+
+  /// A bailout cylinder the worst-case bailout leaves below the plan's
+  /// reserve (#5425). [PlanIssue.value] is the pressure left and
+  /// [PlanIssue.threshold] the reserve, both in bar; [PlanIssue.atRuntime]
+  /// the worst-case instant the loop is assumed to fail at.
+  bailoutReserveViolation,
+
+  /// A bailout cylinder the worst-case bailout breathes dry (#5425).
+  /// [PlanIssue.value] is the shortfall as a negative pressure, in bar.
+  bailoutGasOut,
   ndlExceededNoDecoGas,
   noBailoutCarried,
 
@@ -58,6 +79,15 @@ enum PlanIssueType {
   noUsableGas,
   diluentModExceeded,
 
+  /// A CCR ascent setpoint stage the loop cannot hold where it is breathed
+  /// (#5923): above the most the loop reaches there (pure O2 at that depth,
+  /// less water vapour), or below what the diluent alone gives. A warning
+  /// at the deepest point the stage is in force; a note when it is held
+  /// there but not up to the next stage or the last stop. [PlanIssue.
+  /// atDepth] is the depth checked, [PlanIssue.value] the setpoint and
+  /// [PlanIssue.threshold] the bound it passes, in bar.
+  setpointStageUnreachable,
+
   /// An authored segment takes the diver shallower than the deco ceiling,
   /// skipping stops the plan still owes (#3354). Unlike the limit-exceeded
   /// types, [PlanIssue.value] is the ceiling (the depth the diver had to
@@ -80,7 +110,27 @@ enum PlanIssueType {
 
   /// A dive of a series deeper than the one before it. [PlanIssue.value] is
   /// its depth and [PlanIssue.threshold] the previous dive's, in meters.
-  reverseProfile;
+  reverseProfile,
+
+  /// An overhead plan's worst case (issue #5534): at some point up to the
+  /// turn a diver cannot get themselves and a partner out at the stressed
+  /// rate. [PlanIssue.value] is the gas above the floor there and
+  /// [PlanIssue.threshold] the gas needed, both surface litres.
+  overheadShortfall,
+
+  /// An overhead plan whose way in goes on past the point the team turns by
+  /// rule. [PlanIssue.value] is the way in and [PlanIssue.threshold] the
+  /// turn, both in minutes.
+  overheadPastTurn,
+
+  /// An overhead plan with a current as fast as the team pace or faster, so
+  /// the team cannot make way.
+  overheadBlockedByCurrent,
+
+  /// An overhead plan whose worst case leaves the active diver too little
+  /// back gas for the ascent after the exit (D10). [PlanIssue.value] is the
+  /// gas left and [PlanIssue.threshold] the ascent's need, surface litres.
+  overheadAscentNotCovered;
 
   /// Whether a lower [PlanIssue.value] is the worse one: a pressure left in
   /// a cylinder, a hypoxic ppO2 or a short surface interval. Every other
@@ -90,8 +140,12 @@ enum PlanIssueType {
     bailoutGasHypoxic ||
     gasReserveViolation ||
     gasOut ||
+    bailoutReserveViolation ||
+    bailoutGasOut ||
     minGasViolation ||
     minGasAscentViolation ||
+    overheadShortfall ||
+    overheadAscentNotCovered ||
     shortSurfaceInterval => true,
     _ => false,
   };
@@ -105,6 +159,28 @@ enum PlanIssueType {
   /// Critical, yet the plan as computed still reaches the surface: a margin
   /// held back for an emergency is short, not the dive itself (#4475).
   bool get isMarginShortfall => this == minGasAscentViolation;
+}
+
+/// Someone a [PlanIssue] names (issue #5534): the diver the plan is for, or
+/// a buddy on an overhead plan's team, by [name], or by [number] when they
+/// have none, as the plan's other views name them.
+class PlanIssuePerson extends Equatable {
+  /// The diver the plan is for.
+  const PlanIssuePerson.planDiver() : name = '', number = 0;
+
+  /// A buddy, [name] as entered (it may be empty) and [number] their place
+  /// on the team, from 1.
+  const PlanIssuePerson.buddy({required this.name, required this.number});
+
+  final String name;
+
+  /// 0 for the diver the plan is for.
+  final int number;
+
+  bool get isPlanDiver => number == 0;
+
+  @override
+  List<Object?> get props => [name, number];
 }
 
 /// One issue found while computing a plan.
@@ -134,6 +210,10 @@ class PlanIssue extends Equatable {
   final double? value;
   final double? threshold;
 
+  /// The people the issue is about, where the message must name them to be
+  /// acted on: the donor and partner of an overhead shortfall.
+  final List<PlanIssuePerson> people;
+
   const PlanIssue({
     required this.type,
     required this.severity,
@@ -145,6 +225,7 @@ class PlanIssue extends Equatable {
     this.gasMix,
     this.value,
     this.threshold,
+    this.people = const [],
   });
 
   @override
@@ -159,6 +240,7 @@ class PlanIssue extends Equatable {
     gasMix,
     value,
     threshold,
+    people,
   ];
 }
 
@@ -302,7 +384,8 @@ class PlanTankUsage extends Equatable {
   final double? bottomEndPressure;
 
   /// Surface liters the problem-solving time at the deepest point would
-  /// draw from this cylinder, at bottom SAC shared with a buddy (#4475).
+  /// draw from this cylinder (#4475), at the stressed SAC, shared with a
+  /// buddy on an open-circuit plan only (#5628).
   /// Not part of [litersUsed]: the dive does not always spend it. 0 on
   /// every cylinder but the one the bottom is breathed from.
   final double problemSolvingLiters;
@@ -347,6 +430,25 @@ class PlanTankUsage extends Equatable {
     if (used > start) return start;
     return used;
   }
+
+  /// This usage on an overhead plan's back gas (issue #5534): [turnBar] is
+  /// the team turn pressure, which replaces the single-diver value (D12),
+  /// and minimum gas, which assumes a direct ascent, does not apply (D5). A
+  /// null [turnBar] keeps the reason the turn is missing.
+  PlanTankUsage withOverheadTurn(double? turnBar) => PlanTankUsage(
+    tankId: tankId,
+    litersUsed: litersUsed,
+    totalLiters: totalLiters,
+    remainingPressure: remainingPressure,
+    startPressure: startPressure,
+    percentUsed: percentUsed,
+    reserveViolation: reserveViolation,
+    turnPressureBar: turnBar,
+    turnPressureGap: turnBar == null ? turnPressureGap : null,
+    bottomEndPressure: bottomEndPressure,
+    problemSolvingLiters: problemSolvingLiters,
+    problemSolvingPressure: problemSolvingPressure,
+  );
 
   /// Surface liters left at the end of the plan. Negative when [litersUsed]
   /// exceeds [totalLiters] -- the cylinder is asked for more than it holds,
@@ -444,6 +546,11 @@ class PlanScheduleRow extends Equatable {
   /// line before, which is what the table highlights: a diver scans for the
   /// switches, not for the gas repeated on every line.
   final bool gasSwitch;
+
+  /// True on a line where a CCR loop changes setpoint (the switch by depth,
+  /// or an ascent setpoint stage, #5923), which the table highlights the way
+  /// it does a gas switch.
+  final bool setpointChange;
   final int airBreakSeconds;
 
   /// The cylinder [airBreakSeconds] are breathed from, or null on a line with
@@ -455,6 +562,14 @@ class PlanScheduleRow extends Equatable {
   /// setpoint for CCR -- not ambient x the carried gas's own O2 fraction,
   /// which on a loop is a different (usually lower) number.
   final double ppO2;
+
+  /// The highest inspired ppO2 anywhere on this line, its [foldedTravel]
+  /// included, bar. [ppO2] is read at one depth, and a loop whose setpoint an
+  /// ascent stage raises on the way up peaks above it (#5923).
+  ///
+  /// Filled on the plan engine's schedule. A bailout table's rows leave it at
+  /// their [ppO2].
+  final double peakPpO2;
 
   /// Equivalent Narcotic Depth at this line's depth, metres, from [gasFO2]/
   /// [gasFHe] via [GasMix.end] -- the same calculation and convention the
@@ -480,12 +595,14 @@ class PlanScheduleRow extends Equatable {
     required this.gasFHe,
     this.tankId,
     this.gasSwitch = false,
+    this.setpointChange = false,
     this.airBreakSeconds = 0,
     this.airBreakTankId,
     this.ppO2 = 0.0,
+    double? peakPpO2,
     this.endMeters = 0.0,
     this.foldedTravel = const [],
-  });
+  }) : peakPpO2 = peakPpO2 ?? ppO2;
 
   /// Elapsed dive time when this line BEGINS, in seconds.
   int get startRuntimeSeconds => runtimeSeconds - durationSeconds;
@@ -500,13 +617,27 @@ class PlanScheduleRow extends Equatable {
     gasFHe,
     tankId,
     gasSwitch,
+    setpointChange,
     airBreakSeconds,
     airBreakTankId,
     ppO2,
+    peakPpO2,
     endMeters,
     foldedTravel,
   ];
 }
+
+/// A moment a CCR plan's loop changes setpoint (#6017): at [seconds] of run
+/// time and [depthMeters], from then on [setpointBar]. [leg] is the index of
+/// the authored leg it is on, inserted stops counted, and null on the
+/// computed ascent: a leg of zero minutes shares its moment with the next
+/// one, so the time alone cannot tell them apart.
+typedef PlanSetpointChange = ({
+  double seconds,
+  double depthMeters,
+  double setpointBar,
+  int? leg,
+});
 
 /// Everything the PlanEngine computes from a DivePlan.
 class PlanOutcome {
@@ -534,6 +665,9 @@ class PlanOutcome {
   final double cnsEnd;
   final double otuTotal;
 
+  /// ESOT (DMAC 35) at the surface: the dose carried in plus this dive's.
+  final double esotTotal;
+
   /// Severity-sorted, most severe first.
   final List<PlanIssue> issues;
 
@@ -558,6 +692,18 @@ class PlanOutcome {
   /// instead of trailing along the surface for the rest of the dive.
   final List<(int runtimeSeconds, double ceilingMeters)> ceilingTrace;
 
+  /// The deco zone at the moments of [ceilingTrace] (issue #5275). Empty when
+  /// the plan never owes deco.
+  final List<DecoZoneSample> decoZoneTrace;
+
+  /// When the final ascent starts; null when that is not known.
+  final int? ascentStartSeconds;
+
+  /// Every change of the CCR setpoint, in dive order (#6017): at the switch
+  /// depth, going down and coming up, and where a leg sets its own. Empty
+  /// off the loop and with the switch off.
+  final List<PlanSetpointChange> setpointChanges;
+
   const PlanOutcome({
     required this.runtimeSeconds,
     required this.maxDepth,
@@ -569,38 +715,67 @@ class PlanOutcome {
     required this.tankUsages,
     required this.cnsEnd,
     required this.otuTotal,
+    this.esotTotal = 0,
     required this.issues,
     required this.endTissue,
     required this.tissueTimeline,
     required this.surfacedTissue,
     required this.ceilingTrace,
+    this.decoZoneTrace = const [],
+    this.ascentStartSeconds,
     this.authoredDecoSeconds = 0,
+    this.overhead,
+    this.setpointChanges = const [],
   });
+
+  /// The overhead calculation of an overhead plan (issue #5534); null for
+  /// any other plan.
+  final OverheadOutcome? overhead;
+
+  /// Where the ascent enters the deco zone, or null without deco.
+  DecoZoneEntry? get decoZoneEntry =>
+      decoZoneEntryOf(decoZoneTrace, ascentStartSeconds: ascentStartSeconds);
+
+  double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// This outcome with [extra] issues joined to its own, most severe first.
   PlanOutcome withIssues(List<PlanIssue> extra) {
     if (extra.isEmpty) return this;
     final merged = [...issues, ...extra]
       ..sort((a, b) => b.severity.index.compareTo(a.severity.index));
-    return PlanOutcome(
-      runtimeSeconds: runtimeSeconds,
-      maxDepth: maxDepth,
-      ndlAtBottom: ndlAtBottom,
-      ttsAtBottom: ttsAtBottom,
-      stops: stops,
-      schedule: schedule,
-      segmentOutcomes: segmentOutcomes,
-      tankUsages: tankUsages,
-      cnsEnd: cnsEnd,
-      otuTotal: otuTotal,
-      issues: merged,
-      endTissue: endTissue,
-      tissueTimeline: tissueTimeline,
-      surfacedTissue: surfacedTissue,
-      ceilingTrace: ceilingTrace,
-      authoredDecoSeconds: authoredDecoSeconds,
-    );
+    return copyWith(issues: merged);
   }
+
+  /// This outcome with the given parts replaced. [issues] is taken as given:
+  /// keep it sorted most severe first.
+  PlanOutcome copyWith({
+    List<PlanScheduleRow>? schedule,
+    List<PlanTankUsage>? tankUsages,
+    List<PlanIssue>? issues,
+    OverheadOutcome? overhead,
+  }) => PlanOutcome(
+    runtimeSeconds: runtimeSeconds,
+    maxDepth: maxDepth,
+    ndlAtBottom: ndlAtBottom,
+    ttsAtBottom: ttsAtBottom,
+    stops: stops,
+    schedule: schedule ?? this.schedule,
+    segmentOutcomes: segmentOutcomes,
+    tankUsages: tankUsages ?? this.tankUsages,
+    cnsEnd: cnsEnd,
+    otuTotal: otuTotal,
+    esotTotal: esotTotal,
+    issues: issues ?? this.issues,
+    endTissue: endTissue,
+    tissueTimeline: tissueTimeline,
+    surfacedTissue: surfacedTissue,
+    ceilingTrace: ceilingTrace,
+    decoZoneTrace: decoZoneTrace,
+    ascentStartSeconds: ascentStartSeconds,
+    authoredDecoSeconds: authoredDecoSeconds,
+    overhead: overhead ?? this.overhead,
+    setpointChanges: setpointChanges,
+  );
 
   /// Time spent on stops the diver authored as segments (a stop leg in the
   /// resolved chain), as opposed to the [stops] the engine scheduled after

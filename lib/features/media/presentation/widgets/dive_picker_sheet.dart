@@ -13,19 +13,49 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 
-/// Modal dive picker used by "Move to dive" and inbox linking. Resolves to
-/// the chosen dive id, or null on dismiss.
-Future<String?> showDivePickerSheet(BuildContext context) {
-  return showModalBottomSheet<String>(
+/// Modal dive picker for choosing a dive by id: import review, a file whose
+/// time cannot be read, a gear check-in. Resolves to the chosen dive id, or
+/// null on dismiss.
+///
+/// [title] heads the sheet, for a caller that does not move anything to the
+/// dive.
+Future<String?> showDivePickerSheet(BuildContext context, {String? title}) =>
+    showDivePickerRowSheet(context, title: title).then((row) => row?.id);
+
+/// As [showDivePickerSheet], resolving to the picked row, for a caller that
+/// names the dive afterwards (the library's Move to dive asks first).
+/// [loggedOnly] leaves plans and drafts out.
+Future<DivePickerRow?> showDivePickerRowSheet(
+  BuildContext context, {
+  String? title,
+  bool loggedOnly = false,
+}) {
+  return showModalBottomSheet<DivePickerRow>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _DivePickerSheet(),
+    builder: (_) => _DivePickerSheet(title: title, loggedOnly: loggedOnly),
   );
 }
 
+/// '#42 Blue Hole': the dive's number, then its name or its site's. Empty
+/// for a dive with none of them.
+String divePickerRowLabel(DivePickerRow dive) {
+  final parts = <String>[
+    if (dive.diveNumber != null) '#${dive.diveNumber}',
+    if (dive.name != null && dive.name!.isNotEmpty)
+      dive.name!
+    else if (dive.siteName != null)
+      dive.siteName!,
+  ];
+  return parts.join(' ');
+}
+
 class _DivePickerSheet extends ConsumerStatefulWidget {
-  const _DivePickerSheet();
+  const _DivePickerSheet({this.title, this.loggedOnly = false});
+
+  final String? title;
+  final bool loggedOnly;
 
   @override
   ConsumerState<_DivePickerSheet> createState() => _DivePickerSheetState();
@@ -75,6 +105,7 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
   }) async {
     // Read before the first await: the sheet can close during it.
     final repository = ref.read(diveRepositoryProvider);
+    final loggedOnly = widget.loggedOnly;
     // The validated id, as every diver-scoped read uses: a stale raw id
     // (a deleted diver) would list nothing, or none of this diver's dives.
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -82,6 +113,7 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
       diverId: diverId,
       query: query,
       cursor: cursor,
+      loggedOnly: loggedOnly,
     );
   }
 
@@ -165,17 +197,6 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
     return false;
   }
 
-  String _label(DivePickerRow dive) {
-    final parts = <String>[
-      if (dive.diveNumber != null) '#${dive.diveNumber}',
-      if (dive.name != null && dive.name!.isNotEmpty)
-        dive.name!
-      else if (dive.siteName != null)
-        dive.siteName!,
-    ];
-    return parts.join(' ');
-  }
-
   @override
   Widget build(BuildContext context) {
     final units = ref.watch(unitFormatterProvider);
@@ -192,7 +213,7 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                 child: Text(
-                  context.l10n.media_divePicker_title,
+                  widget.title ?? context.l10n.media_divePicker_title,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -259,9 +280,9 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
           }
           final dive = rows[index];
           return ListTile(
-            title: Text(_label(dive)),
+            title: Text(divePickerRowLabel(dive)),
             subtitle: Text(units.formatDate(dive.dateTime)),
-            onTap: () => Navigator.of(context).pop(dive.id),
+            onTap: () => Navigator.of(context).pop(dive),
           );
         },
       ),

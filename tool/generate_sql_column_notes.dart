@@ -25,6 +25,8 @@ final String kSqlColumnNotesPath = p.join(
 const int _maxNoteLength = 160;
 
 final _tableClass = RegExp(r'^class (\w+) extends Table\b');
+final _tableMixins = RegExp(r'^class \w+ extends Table\s+with ([\w, ]+)');
+final _columnMixin = RegExp(r'^mixin (\w+) on Table\b');
 final _tableOverride = RegExp(r"String get tableName => '(\w+)'");
 final _column = RegExp(r'^\s*\w+Column(?:<[^>]*>)?\s+get (\w+)\b');
 final _named = RegExp(r"\.named\('(\w+)'\)");
@@ -39,31 +41,85 @@ final _sentenceEnd = RegExp(r'(?<!e\.g|i\.e|etc|approx|vs)[.;](?:\s|$)');
 final _noise = RegExp(r'^(?:coverage:|ignore:|TODO|FIXME|-{3}|={3}|\*{3})');
 
 /// `notes[table][column]` for every commented column under [tablesDirectory].
+///
+/// A column declared in a `mixin ... on Table` is noted under the table that
+/// mixes it in, since a table library near the 800-line guard moves columns
+/// into a mixin in a file of its own (issue #6133).
 Map<String, Map<String, String>> readSqlColumnNotes(Directory tablesDirectory) {
   final notes = <String, Map<String, String>>{};
   final files = tablesDirectory.listSync(recursive: true).whereType<File>();
-  for (final file in files.toList()..sort((a, b) => a.path.compareTo(b.path))) {
-    if (!file.path.endsWith('.dart')) continue;
-    _readFile(file.readAsLinesSync(), notes);
+  final sources = [
+    for (final file in files.toList()..sort((a, b) => a.path.compareTo(b.path)))
+      if (file.path.endsWith('.dart')) file.readAsLinesSync(),
+  ];
+  final mixinTables = <String, List<String>>{};
+  for (final lines in sources) {
+    _addMixinTables(lines, mixinTables);
+  }
+  for (final lines in sources) {
+    _readFile(lines, notes, mixinTables);
   }
   return notes;
 }
 
-void _readFile(List<String> lines, Map<String, Map<String, String>> notes) {
-  String? table;
+/// Adds each table class in [lines] to [mixinTables], under every column
+/// mixin it uses.
+void _addMixinTables(
+  List<String> lines,
+  Map<String, List<String>> mixinTables,
+) {
+  for (var i = 0; i < lines.length; i++) {
+    if (!_tableClass.hasMatch(lines[i])) continue;
+    final match = _tableMixins.firstMatch(_headerAt(lines, i));
+    if (match == null) continue;
+    for (final mixin in match.group(1)!.split(',')) {
+      (mixinTables[mixin.trim()] ??= []).add(_tableNameAt(lines, i));
+    }
+  }
+}
+
+/// The class header opened on line [start] of [lines], up to and including
+/// the line with its brace. dart format wraps a long `with` clause.
+String _headerAt(List<String> lines, int start) {
+  final header = <String>[];
+  for (var i = start; i < lines.length; i++) {
+    header.add(lines[i].trim());
+    if (lines[i].contains('{')) break;
+  }
+  return header.join(' ');
+}
+
+/// The SQL name of the table class opened on line [start] of [lines].
+String _tableNameAt(List<String> lines, int start) {
+  var table = _snake(_tableClass.firstMatch(lines[start])!.group(1)!);
+  // An empty body has no line of its own that closes it.
+  if (_headerAt(lines, start).endsWith('{}')) return table;
+  for (var j = start + 1; j < lines.length && lines[j] != '}'; j++) {
+    final override = _tableOverride.firstMatch(lines[j]);
+    if (override != null) table = override.group(1)!;
+  }
+  return table;
+}
+
+void _readFile(
+  List<String> lines,
+  Map<String, Map<String, String>> notes,
+  Map<String, List<String>> mixinTables,
+) {
+  var tables = const <String>[];
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
-    final opened = _tableClass.firstMatch(line);
-    if (opened != null) {
-      table = _snake(opened.group(1)!);
-      for (var j = i + 1; j < lines.length && lines[j] != '}'; j++) {
-        final override = _tableOverride.firstMatch(lines[j]);
-        if (override != null) table = override.group(1);
-      }
+    if (_tableClass.hasMatch(line)) {
+      tables = [_tableNameAt(lines, i)];
       continue;
     }
-    if (line == '}') table = null;
-    if (table == null) continue;
+    final mixin = _columnMixin.firstMatch(line);
+    if (mixin != null) {
+      tables = mixinTables[mixin.group(1)] ?? const [];
+      continue;
+    }
+    if (line == '}') tables = const [];
+    if (tables.isEmpty) continue;
     final column = _column.firstMatch(line);
     if (column == null) continue;
 
@@ -72,7 +128,10 @@ void _readFile(List<String> lines, Map<String, Map<String, String>> notes) {
         _named.firstMatch(statement.join(' '))?.group(1) ??
         _snake(column.group(1)!);
     final note = _noteFor(lines, i, statement);
-    if (note != null) (notes[table] ??= {})[name] = note;
+    if (note == null) continue;
+    for (final table in tables) {
+      (notes[table] ??= {})[name] = note;
+    }
   }
 }
 

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_reposito
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../helpers/mock_providers.dart';
 import '../../helpers/fake_path_provider.dart';
 import '../../helpers/mock_file_picker_platform.dart';
 import '../../helpers/test_app.dart';
@@ -98,6 +100,9 @@ void main() {
 
   Widget harness() => testApp(
     overrides: [
+      currentDiverIdProvider.overrideWith(
+        (ref) => MockCurrentDiverIdNotifier(),
+      ),
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
     ],
     locale: const Locale('en'),
@@ -108,6 +113,9 @@ void main() {
   // destinations we can assert on.
   Widget routerHarness() => testAppRouter(
     overrides: [
+      currentDiverIdProvider.overrideWith(
+        (ref) => MockCurrentDiverIdNotifier(),
+      ),
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
     ],
     router: GoRouter(

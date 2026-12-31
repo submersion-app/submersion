@@ -77,7 +77,7 @@ Future<void> openScannedTag(
               SnackBar(
                 content: Text(
                   l10n.passport_fill_addedFromTag(
-                    fillSummary(added.gasMix, added.pressureBar, units),
+                    fillSummary(l10n, added.gasMix, added.pressureBar, units),
                   ),
                 ),
               ),

@@ -622,8 +622,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip-a',
               name: 'Red Sea',
-              startDate: stale,
-              endDate: stale,
+              startDate: const Value(stale),
+              endDate: const Value(stale),
               diverId: const Value('diver-a'),
               createdAt: stale,
               updatedAt: stale,
@@ -1098,6 +1098,7 @@ void main() {
       'pre_dive_checklist_template_items.template_id',
       'pre_dive_checklist_template_sections.template_id',
       'trip_checklists.trip_id',
+      'trip_costs.trip_id',
       'trip_day_weather.trip_id',
       'trip_cylinders.trip_id',
       'trip_itinerary_days.trip_id',
@@ -1118,6 +1119,7 @@ void main() {
 /// that deleteDiverWithReassignment clears itself.
 const _clearedByDelete = {
   'buddies',
+  'buddy_groups',
   'certification_currency_rules',
   'certifications',
   'checklist_templates',

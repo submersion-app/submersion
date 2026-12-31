@@ -76,4 +76,47 @@ void main() {
       expect(r.contains(4000), isTrue);
     });
   });
+
+  group('decimateGappedSeriesIndices', () {
+    test('returns only the present samples when under budget', () {
+      final curve = <int?>[5, null, 7, 8, null, null, 9];
+
+      expect(decimateGappedSeriesIndices(curve), [0, 2, 3, 6]);
+    });
+
+    test('keeps the samples either side of every gap above the budget '
+        '(#5299)', () {
+      // A 1 s logger over 100 minutes, with ten minutes of NDL missing and
+      // a value that wanders, so bucket extremes fall inside the runs.
+      final curve = <int?>[
+        for (var i = 0; i < 6000; i++)
+          i >= 3000 && i < 3600 ? null : 600 + (i * 37) % 101,
+      ];
+
+      final kept = decimateGappedSeriesIndices(curve, targetPoints: 2000);
+
+      expect(kept, contains(2999));
+      expect(kept, contains(3600));
+      expect(kept.where((i) => i > 2999 && i < 3600), isEmpty);
+      expect(kept.length, lessThan(2100));
+      expect(kept, orderedEquals([...kept]..sort()));
+    });
+
+    test('stays within [start, end)', () {
+      final curve = <int?>[for (var i = 0; i < 5000; i++) i.isEven ? i : null];
+
+      final kept = decimateGappedSeriesIndices(
+        curve,
+        start: 1000,
+        end: 1010,
+        targetPoints: 2000,
+      );
+
+      expect(kept, [1000, 1002, 1004, 1006, 1008]);
+    });
+
+    test('is empty when nothing is present', () {
+      expect(decimateGappedSeriesIndices(<int?>[null, null]), isEmpty);
+    });
+  });
 }

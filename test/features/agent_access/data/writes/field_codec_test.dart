@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
+import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 
 enum _Mood { calm, rough }
 
@@ -56,10 +57,47 @@ void main() {
     expect(const FieldCodec.text(nullable: true).parse(''), '');
   });
 
-  test('a required text may allow a blank but not a clear', () {
+  // Issue #5780: a column that holds no null but may be empty, such as a
+  // dive's notes. A clear stores the empty text, the value a blank stores.
+  test('a text that may be blank reads a clear as the empty text', () {
     const codec = FieldCodec.text(allowBlank: true);
     expect(codec.parse(''), '');
-    expect(() => codec.parse(null), _refused('required'));
+    expect(codec.parse(null), '');
+    expect(const FieldCodec.text(allowBlank: true, trim: true).parse(null), '');
+    expect(() => codec.parse(7), _refused('text'));
+    // A text that may not be blank still refuses a clear.
+    expect(
+      () => const FieldCodec.text(trim: true).parse(null),
+      _refused('required'),
+    );
+  });
+
+  // The item schema lists such a key as required, so an item that leaves it
+  // out is still refused, while a null sent for it clears it.
+  test('a list item refuses a required key left out but takes a clear', () {
+    const codec = ObjectListCodec({'notes': FieldCodec.text(allowBlank: true)});
+    expect(codec.itemSchema['required'], ['notes']);
+    expect(() => codec.parse([<String, Object?>{}]), _refused('required'));
+    expect(
+      codec.wire(
+        codec.parse([
+          {'notes': null},
+        ]),
+      ),
+      [
+        {'notes': ''},
+      ],
+    );
+  });
+
+  test('a list item key left out takes its default', () {
+    const codec = ObjectListCodec(
+      {'notes': FieldCodec.text(allowBlank: true)},
+      defaults: {'notes': ''},
+    );
+    expect(codec.wire(codec.parse([<String, Object?>{}])), [
+      {'notes': ''},
+    ]);
   });
 
   test('text keeps inner whitespace', () {
@@ -234,6 +272,26 @@ void main() {
     expect(() => codec.parse('Ann'), _refused('object'));
   });
 
+  test('a text map takes free keys, trimmed, with a blank left out', () {
+    const codec = FieldCodec.textMap(maxKeys: 3, maxLength: 5);
+    expect(codec.describe, contains('object of keys'));
+    final parsed = codec.parse({'ssi': ' 123 ', 'cmas': ''});
+    expect(parsed, codec.canonical({'ssi': '123'}));
+    expect(codec.wire(parsed), {'ssi': '123'});
+    expect(codec.parse(<String, Object?>{}), codec.canonical({}));
+    expect(() => codec.parse({'a': 1}), _refused('text'));
+    // The object replaces every value, so a null would read as clearing
+    // one key while it clears them all.
+    expect(() => codec.parse({'a': null}), _refused('leave a out'));
+    expect(() => codec.parse({'a': '123456'}), _refused('5'));
+    expect(() => codec.parse({' ': 'x'}), _refused('blank'));
+    expect(
+      () => codec.parse({'a': 'x', 'b': 'y', 'c': 'z', 'd': 'w'}),
+      _refused('3 keys'),
+    );
+    expect(() => codec.parse('x'), _refused('object'));
+  });
+
   test('id lists by id compare whatever their order', () {
     const codec = FieldCodec.idLists();
     final parsed = codec.parse({
@@ -319,5 +377,33 @@ void main() {
     expect(() => codec.parse(['calm', 'calm']), _refused('more than once'));
     expect(() => codec.parse(<String>[]), _refused('at least 1'));
     expect(() => codec.parse('calm'), _refused('list'));
+  });
+
+  group('referenceList', () {
+    const codec = FieldCodec.referenceList(
+      'dive_types',
+      maxItems: 2,
+      nullable: true,
+    );
+
+    test('keeps the order and compares with a document list', () {
+      final parsed = codec.parse(['wreck', 'deep']);
+      expect(codec.wire(parsed), ['wreck', 'deep']);
+      expect(parsed, codec.canonical(['wreck', 'deep']));
+    });
+
+    test('an empty list is a value of its own, not null', () {
+      final empty = codec.parse(<String>[]);
+      expect(empty, isNotNull);
+      expect(codec.wire(empty), isEmpty);
+      expect(codec.parse(null), isNull);
+    });
+
+    test('refuses a blank, a repeat, too many or no list', () {
+      expect(() => codec.parse(['wreck', ' ']), _refused('dive_types'));
+      expect(() => codec.parse(['wreck', 'wreck']), _refused('more than once'));
+      expect(() => codec.parse(['a', 'b', 'c']), _refused('2'));
+      expect(() => codec.parse('wreck'), _refused('list'));
+    });
   });
 }

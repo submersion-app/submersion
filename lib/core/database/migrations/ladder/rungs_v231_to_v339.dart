@@ -201,7 +201,7 @@ extension RungsV231ToV339 on AppDatabase {
     if (from < 259) await reportProgress();
     // v260: dive_tanks.shared_computer_ids (issue #2560), then infer the
     // shared cylinders of dives consolidated before the fold recorded them.
-    // beforeOpen repeats both on every open for dives that arrive later.
+    // beforeOpen repeats both on a full pass for dives that arrive later.
     if (from < 260) {
       await _assertTankSharedComputerIds();
     }
@@ -611,7 +611,7 @@ extension RungsV231ToV339 on AppDatabase {
 
     // v316: one Equipment entry per dive computer and transmitter (issue
     // #3676). transmitters.is_configured, re-asserted in beforeOpen; then
-    // every device gets its item (also run on every open), names and notes
+    // every device gets its item (also run on a full pass), names and notes
     // are aligned, serials seen in downloads are registered, and transmitter
     // items join the dives that carry them. The last three are ladder-only:
     // each acts on history once (device_gear_upgrade.dart). Renumbered from
@@ -713,7 +713,7 @@ extension RungsV231ToV339 on AppDatabase {
 
     // v329: the diver figure goes from opt-in to on by default (issue #3889),
     // so every stored set and diver is turned on once. Not in the backstop,
-    // which runs on every open and would undo a later Hide.
+    // which runs on a full pass and would undo a later Hide.
     if (from < 329) {
       await _turnDiverFigureOnForEveryone();
     }

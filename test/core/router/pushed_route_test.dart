@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -40,6 +42,53 @@ void main() {
     await tester.pumpAndSettle();
     return router;
   }
+
+  testWidgets('only a page opened over the shell without the router is above '
+      'it', (tester) async {
+    final shell = GlobalKey<NavigatorState>();
+    final inside = <String, bool>{};
+    Widget page(String name) => Builder(
+      builder: (context) {
+        inside[name] = isAboveShell(context);
+        return Text(name);
+      },
+    );
+    final root = GlobalKey<NavigatorState>();
+    final router = GoRouter(
+      navigatorKey: root,
+      initialLocation: '/list',
+      routes: [
+        ShellRoute(
+          navigatorKey: shell,
+          builder: (_, _, child) => Scaffold(body: child),
+          routes: [GoRoute(path: '/list', builder: (_, _) => page('list'))],
+        ),
+        GoRoute(path: '/align', builder: (_, _) => page('align')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(
+      shell.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('in the shell')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push('/align'));
+    await tester.pumpAndSettle();
+    unawaited(
+      root.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('over it')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(inside, {
+      'list': false,
+      'in the shell': false,
+      'align': false,
+      'over it': true,
+    });
+  });
 
   group('isPushedRoute', () {
     testWidgets('a root page is not pushed', (tester) async {
@@ -207,6 +256,84 @@ void main() {
         await tester.pumpAndSettle();
         expect(result, isFalse);
       });
+    });
+  });
+
+  group('closeRoutesAboveRouterPage', () {
+    NavigatorState navigatorOf(WidgetTester tester) =>
+        tester.state<NavigatorState>(find.byType(Navigator).first);
+
+    Route<void> pageless(String text, {bool guarded = false}) =>
+        MaterialPageRoute<void>(
+          builder: (_) => PopScope(
+            canPop: !guarded,
+            child: Scaffold(body: Text(text)),
+          ),
+        );
+
+    Future<void> pumpRouter(WidgetTester tester) async {
+      final router = GoRouter(
+        initialLocation: '/root',
+        routes: [GoRoute(path: '/root', builder: (_, _) => const Text('ROOT'))],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('pops the routes pushed above the router page', (tester) async {
+      await pumpRouter(tester);
+      unawaited(navigatorOf(tester).push(pageless('VIEWER')));
+      await tester.pumpAndSettle();
+      unawaited(
+        showModalBottomSheet<void>(
+          context: tester.element(find.text('VIEWER')),
+          builder: (_) => const Text('SHEET'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(closeRoutesAboveRouterPage(navigatorOf(tester)), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('SHEET'), findsNothing);
+      expect(find.text('VIEWER'), findsNothing);
+      expect(find.text('ROOT'), findsOneWidget);
+    });
+
+    testWidgets('a route that will not close stops it, and is asked', (
+      tester,
+    ) async {
+      await pumpRouter(tester);
+      unawaited(navigatorOf(tester).push(pageless('VIEWER', guarded: true)));
+      await tester.pumpAndSettle();
+      unawaited(
+        showModalBottomSheet<void>(
+          context: tester.element(find.text('VIEWER')),
+          builder: (_) => const Text('SHEET'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(closeRoutesAboveRouterPage(navigatorOf(tester)), isFalse);
+      await tester.pumpAndSettle();
+      expect(find.text('SHEET'), findsNothing);
+      expect(find.text('VIEWER'), findsOneWidget);
+    });
+
+    // A navigator started from `home:` has no page: its first route is the
+    // floor, or the navigator would be left with nothing on it.
+    testWidgets('never pops the first route of a navigator with no page', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: Text('HOME')));
+      unawaited(navigatorOf(tester).push(pageless('VIEWER')));
+      await tester.pumpAndSettle();
+
+      expect(closeRoutesAboveRouterPage(navigatorOf(tester)), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('VIEWER'), findsNothing);
+      expect(find.text('HOME'), findsOneWidget);
+      expect(navigatorOf(tester).canPop(), isFalse);
     });
   });
 }

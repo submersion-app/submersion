@@ -34,8 +34,8 @@ void main() {
           TripsCompanion.insert(
             id: 'belize',
             name: 'Belize',
-            startDate: now,
-            endDate: now,
+            startDate: Value(now),
+            endDate: Value(now),
             createdAt: now,
             updatedAt: now,
           ),

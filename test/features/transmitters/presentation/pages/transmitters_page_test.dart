@@ -157,6 +157,40 @@ void main() {
     expect(find.text('No cylinder set up'), findsOneWidget);
   });
 
+  // Issue #5323: a transmitter a configuration's cylinder names is set up
+  // there, so it neither asks for a cylinder nor shows its own setup.
+  testWidgets('a transmitter on a configuration says so', (tester) async {
+    final db = DatabaseService.instance.database;
+    await db.customStatement(
+      "INSERT INTO cylinder_configs (id, diver_id, name, created_at, "
+      "updated_at) VALUES ('cfg', 'diver-1', 'Sidemount', 1, 1)",
+    );
+    await db.customStatement(
+      "INSERT INTO cylinder_config_items (id, config_id, tank_role, "
+      "transmitter_equipment_id, created_at, updated_at) "
+      "VALUES ('ci', 'cfg', 'sidemountLeft', 'new-gear', 1, 1)",
+    );
+    await tester.pumpWidget(_buildPage(diverIdNotifier, prefs));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Set up by cylinder configurations'), findsOneWidget);
+    expect(find.text('No cylinder set up'), findsNothing);
+  });
+
+  // Issue #5838: a transmitter moved between rented cylinders is set up
+  // without naming one.
+  testWidgets('a transmitter on rental cylinders says so and asks for no '
+      'cylinder', (tester) async {
+    final repo = TransmitterRepository();
+    final e2 = (await repo.getById('e2'))!;
+    await repo.update(e2.copyWith(isConfigured: true, onRentalCylinders: true));
+    await tester.pumpWidget(_buildPage(diverIdNotifier, prefs));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('On rental cylinders'), findsOneWidget);
+    expect(find.text('No cylinder set up'), findsNothing);
+  });
+
   testWidgets('the FAB adds a Transmitter item', (tester) async {
     await tester.pumpWidget(_buildPage(diverIdNotifier, prefs));
     await tester.pumpAndSettle();

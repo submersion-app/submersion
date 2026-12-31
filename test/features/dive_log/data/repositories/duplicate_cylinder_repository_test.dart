@@ -95,6 +95,33 @@ void main() {
     await tearDownTestDatabase();
   });
 
+  test("carries a duplicate's fill card with its count (#6093)", () async {
+    await insertTank('keep', computerId: 'dc-a');
+    await insertTank('dup', computerId: 'dc-b');
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'card',
+            name: 'card',
+            type: 'fillCard',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('dup'))).write(
+      const DiveTanksCompanion(
+        fillCardId: Value('card'),
+        fillCardFills: Value(2),
+      ),
+    );
+
+    expect(await merge(), isTrue);
+
+    final kept = (await tank('keep'))!;
+    expect((kept.fillCardId, kept.fillCardFills), ('card', 2));
+  });
+
   test("fills only the survivor's empty details", () async {
     await insertTank('keep', computerId: 'dc-a', name: 'Mine');
     await insertTank(

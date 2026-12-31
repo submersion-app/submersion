@@ -159,4 +159,15 @@ extension TripMigrations on AppDatabase {
     await _addColumnIfMissing('dive_centers', 'fill_opens_at', 'INTEGER');
     await _addColumnIfMissing('dive_centers', 'fill_closes_at', 'INTEGER');
   }
+
+  /// v440: a trip's own visibility scale (issue #5543): a preset (TEXT) and
+  /// three custom thresholds (REAL), all nullable. No backfill: a null
+  /// preset reads as "Use my default". Safe from both the v440 rung and the
+  /// beforeOpen backstop.
+  Future<void> _assertTripVisibilityScaleColumns() async {
+    await _addColumnIfMissing('trips', 'visibility_scale', 'TEXT');
+    for (final band in const ['excellent', 'good', 'moderate']) {
+      await _addColumnIfMissing('trips', 'visibility_${band}_m', 'REAL');
+    }
+  }
 }

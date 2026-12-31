@@ -7,7 +7,7 @@ import 'package:submersion/features/dive_log/query/dive_aggregate_fields.dart';
 
 /// Every field and relation a dive center query can name (#2365). The
 /// center list's query roots here; dives reach it through `center`.
-/// `affiliations` is the comma-separated text the edit page writes, so it
+/// `affiliations` is the comma-separated text the editor writes, so it
 /// is matched with contains (`affiliations ~ PADI`).
 final diveCenterQueryEntity = QueryEntity(
   subject: QuerySubject.centers,
@@ -99,6 +99,18 @@ final diveCenterQueryEntity = QueryEntity(
       joinSql: '{to}.dive_center_id = {from}.id',
       isMany: true,
       labelKey: 'query_centers_dives',
+    ),
+    // A centre's tags (issue #5286), as a document's are.
+    QueryRelation(
+      key: 'tags',
+      target: QuerySubject.tags,
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT j.tag_id FROM dive_center_tags j '
+          'WHERE j.dive_center_id = {from}.id)',
+      isMany: true,
+      labelKey: 'query_centers_tags',
+      tables: ['dive_center_tags'],
     ),
   ],
 );

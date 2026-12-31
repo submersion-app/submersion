@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:equatable/equatable.dart';
+
 /// The depths at which an ascent leg from [fromDepth] to [toDepth] (an
 /// ascent: [fromDepth] deeper than [toDepth]) should be broken into its
 /// own gas, each boundary one of [ascentPlan]'s own switch depths between
@@ -72,7 +74,7 @@ class FixedAscentGas extends AscentGasPlan {
 /// the diver's ppO2 ceiling. [maxPpO2Mod] is the deepest depth (m) the gas
 /// may be breathed from; the planner derives it with `gasSwitchDepthMeters`,
 /// which allows a ppO2 that still reads as the ceiling.
-class AvailableGas {
+class AvailableGas extends Equatable {
   const AvailableGas({
     required this.fN2,
     required this.fHe,
@@ -83,6 +85,9 @@ class AvailableGas {
   final double maxPpO2Mod;
 
   double get fO2 => (1.0 - fN2 - fHe);
+
+  @override
+  List<Object?> get props => [fN2, fHe, maxPpO2Mod];
 
   /// Eligible when at or above its MOD (depth <= MOD). A tiny tolerance keeps
   /// the gas eligible exactly at its MOD despite float rounding.

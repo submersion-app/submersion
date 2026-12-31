@@ -10,6 +10,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_m
 import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/marine_life/presentation/species_tally_label.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_action_chip.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_card_frame.dart';
 import 'package:submersion/features/reef/presentation/widgets/nearby_species_tier.dart';
@@ -43,7 +44,7 @@ class SpeciesMapSiteCard extends ConsumerWidget {
     final logged = loggedAsync.value ?? const <LoggedSpeciesAtSite>[];
     final loggedIds = {for (final l in logged) l.speciesId};
     // Most seen first, then by the name on screen: the read breaks ties by
-    // species id, which the diver never sees.
+    // species id, which the diver never sees. Groups follow (issue #5692).
     final named =
         [
           for (final item in logged)
@@ -58,16 +59,21 @@ class SpeciesMapSiteCard extends ConsumerWidget {
           return byCount != 0 ? byCount : compareTextForSort(a.name, b.name);
         });
     final expectedAsync = ref.watch(siteExpectedSpeciesProvider(pin.siteId));
-    final expected = [
+    // By the names shown (issue #656).
+    final expected = expectedSpeciesInDisplayOrder([
       for (final entry in expectedAsync.value ?? const <SiteSpeciesEntry>[])
         if (!loggedIds.contains(entry.speciesId)) entry,
-    ];
+    ], l10n);
     final publicOn = ref.watch(speciesMapPublicLayerProvider);
     void openSpecies(String id) => context.push('/species/$id');
 
     return SpeciesMapCardFrame(
       title: pin.siteName,
-      subtitle: l10n.speciesMap_card_speciesCount(pin.speciesCount),
+      subtitle: speciesTallyLabel(
+        l10n,
+        species: pin.speciesCount,
+        groups: pin.groupCount,
+      ),
       openTooltip: l10n.speciesMap_card_openSite,
       onOpenTitle: () => context.push('/sites/${pin.siteId}'),
       onClose: onClose,
@@ -90,7 +96,10 @@ class SpeciesMapSiteCard extends ConsumerWidget {
             spacing: 6,
             runSpacing: 4,
             children: [
-              for (final item in named)
+              for (final item in groupsLast(
+                named,
+                isGroup: (item) => item.species.isGroup,
+              ))
                 SpeciesActionChip(
                   species: item.species,
                   label: l10n.speciesMap_card_speciesWithCount(

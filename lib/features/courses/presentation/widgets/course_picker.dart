@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/courses/domain/course_order.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -75,23 +77,42 @@ class CourseMultiSelectField extends ConsumerWidget {
   }
 }
 
+/// What the course checklist closes with when the diver asks for a new
+/// course: its opener creates it, so the course comes back to be chosen.
+enum _CourseSheetExit { newCourse }
+
 /// Opens the course checklist. Each toggle reaches [onChanged] at once, so
-/// closing the sheet by dragging keeps the selection.
+/// closing the sheet by dragging keeps the selection. A course created from
+/// it is chosen with the rest (#4809): the sheet closes, the new course
+/// opens on its own page, and once it is saved its id reaches [onChanged]
+/// added to the selection the sheet left. The future answers after that.
 Future<void> showCourseMultiPickerSheet(
   BuildContext context, {
   required List<String> selectedCourseIds,
   required ValueChanged<List<String>> onChanged,
-}) {
-  return showModalBottomSheet<void>(
+}) async {
+  var latest = selectedCourseIds;
+  final exit = await showModalBottomSheet<_CourseSheetExit>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
     builder: (_) => CourseMultiPickerSheet(
       selectedCourseIds: selectedCourseIds,
-      onChanged: onChanged,
+      onChanged: (ids) {
+        latest = ids;
+        onChanged(ids);
+      },
     ),
   );
+  if (exit != _CourseSheetExit.newCourse || !context.mounted) return;
+  final id = await context.push<String>('/courses/new');
+  if (id == null || id.isEmpty || !context.mounted) return;
+  onChanged([
+    for (final other in latest)
+      if (other != id) other,
+    id,
+  ]);
 }
 
 /// The checklist of the diver's courses: in-progress first, then by start
@@ -125,10 +146,9 @@ class _CourseMultiPickerSheetState
     widget.onChanged(next);
   }
 
-  void _createCourse() {
-    Navigator.of(context).pop();
-    context.push('/courses/new');
-  }
+  /// Closes the sheet asking its opener for a new course, which
+  /// [showCourseMultiPickerSheet] creates and chooses.
+  void _createCourse() => Navigator.of(context).pop(_CourseSheetExit.newCourse);
 
   @override
   Widget build(BuildContext context) {
@@ -200,13 +220,7 @@ class _CourseMultiPickerSheetState
                       ),
                     );
                   }
-                  final sorted = [...courses]
-                    ..sort((a, b) {
-                      if (a.isInProgress != b.isInProgress) {
-                        return a.isInProgress ? -1 : 1;
-                      }
-                      return b.startDate.compareTo(a.startDate);
-                    });
+                  final sorted = [...courses]..sort(compareCoursesOpenFirst);
                   return ListView(
                     shrinkWrap: true,
                     children: [for (final c in sorted) _row(context, c)],
@@ -237,13 +251,21 @@ class _CourseMultiPickerSheetState
     final agency = context.certificationCatalog
         .agency(course.agency)
         .localizedName(l10n);
-    final started = l10n.courses_card_started(
-      ref.watch(unitFormatterProvider).formatDate(course.startDate),
+    final text = CourseStatusText(
+      l10n,
+      course,
+      today: ref.watch(courseTodayProvider),
     );
+    final date = text.date(ref.watch(unitFormatterProvider).formatDate);
+    final chip = text.isUpcoming
+        ? l10n.courses_status_upcoming
+        : course.isUndated
+        ? l10n.trips_list_undatedSection
+        : l10n.courses_picker_active;
     final label =
-        '$agency ${course.name}, $started'
+        '$agency ${course.name}, $date'
         '${selected ? ', ${l10n.courses_picker_selected}' : ''}'
-        '${course.isInProgress ? ', ${l10n.courses_picker_active}' : ''}';
+        '${course.isInProgress ? ', $chip' : ''}';
 
     return Semantics(
       label: label,
@@ -252,7 +274,7 @@ class _CourseMultiPickerSheetState
         value: selected,
         onChanged: (v) => _toggle(course.id, v ?? false),
         title: Text(course.name),
-        subtitle: Text('$agency - $started'),
+        subtitle: Text('$agency - $date'),
         secondary: course.isInProgress
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -261,7 +283,7 @@ class _CourseMultiPickerSheetState
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  l10n.courses_picker_active,
+                  chip,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: colorScheme.onPrimaryContainer,
                   ),

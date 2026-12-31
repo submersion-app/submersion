@@ -141,7 +141,7 @@ void main() {
     notifier.enableMission(starter);
     notifier.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
     expect(notifier.state.mission, isNull);
-    expect(notifier.state.segments, hasLength(2));
+    expect(notifier.state.segments, hasLength(1));
   });
 
   test('editMission applies the edit to the current mission', () {

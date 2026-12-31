@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
@@ -26,14 +27,21 @@ class TripPackedItemRow extends ConsumerWidget {
   /// the one-line subtitle, the sheet lists them all.
   final List<DueClock> alerts;
   final ScrubberMargin? margin;
-  final Future<void> Function() onUnpack;
+  final EquipmentRowLabel? label;
+
+  /// Takes the item off the trip; null offers no menu (a trip page that
+  /// only reads, issue #4527).
+  final Future<void> Function()? onUnpack;
+  final VoidCallback? onMoveToBag;
 
   const TripPackedItemRow({
     super.key,
     required this.item,
     this.alerts = const [],
     this.margin,
-    required this.onUnpack,
+    this.label,
+    this.onUnpack,
+    this.onMoveToBag,
   });
 
   @override
@@ -59,30 +67,53 @@ class TripPackedItemRow extends ConsumerWidget {
       if (scrubber.caution) tint = status.alert.accent;
     }
     final hasDetail = clock != null || scrubber != null;
+    final detail = label?.subtitle;
     final subtitleText = Text(subtitle, style: TextStyle(color: tint));
+    final subtitleBody = Column(
+      // Stretched, so the state line takes a tap across its whole width.
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (detail != null) Text(detail),
+        if (detail == null && !hasDetail) Text(subtitle),
+        if (hasDetail)
+          InkWell(
+            key: Key('trip-gear-alert-${item.id}'),
+            onTap: () => showTripGearAlertSheet(
+              context,
+              item: item,
+              alerts: alerts,
+              margin: scrubber,
+            ),
+            child: subtitleText,
+          )
+        else if (detail != null)
+          Text(subtitle),
+      ],
+    );
 
     return ListTile(
       leading: Icon(equipmentItemIcon(item)),
       title: Text(item.name),
-      subtitle: hasDetail
-          ? InkWell(
-              key: Key('trip-gear-alert-${item.id}'),
-              onTap: () => showTripGearAlertSheet(
-                context,
-                item: item,
-                alerts: alerts,
-                margin: scrubber,
-              ),
-              child: subtitleText,
-            )
-          : subtitleText,
-      trailing: PopupMenuButton<String>(
-        key: Key('trip-gear-menu-${item.id}'),
-        onSelected: (_) => onUnpack(),
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'unpack', child: Text(l10n.trips_gear_remove)),
-        ],
-      ),
+      subtitle: subtitleBody,
+      trailing: switch (onUnpack) {
+        final unpack? => PopupMenuButton<String>(
+          key: Key('trip-gear-menu-${item.id}'),
+          onSelected: (action) {
+            if (action == 'move') {
+              onMoveToBag?.call();
+            } else {
+              unpack();
+            }
+          },
+          itemBuilder: (_) => [
+            if (onMoveToBag != null)
+              PopupMenuItem(value: 'move', child: Text(l10n.trips_bags_move)),
+            PopupMenuItem(value: 'unpack', child: Text(l10n.trips_gear_remove)),
+          ],
+        ),
+        null => null,
+      },
       onTap: () => context.push('/equipment/${item.id}'),
     );
   }

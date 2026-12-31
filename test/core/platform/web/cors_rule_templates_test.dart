@@ -18,6 +18,8 @@ void main() {
 
   test('writes add PUT and DELETE; a read-only rule leaves them out', () {
     for (final kind in StoreKind.values) {
+      // Its rule names no methods: the server allows all of them.
+      if (kind == StoreKind.gitea) continue;
       final full = corsRuleTemplate(kind, origin: origin, writes: true);
       final readOnly = corsRuleTemplate(kind, origin: origin, writes: false);
       expect(full.toUpperCase(), contains('PUT'), reason: kind.name);
@@ -29,6 +31,16 @@ void main() {
         reason: kind.name,
       );
     }
+  });
+
+  test('Gitea and Forgejo get the app.ini section', () {
+    final rule = corsRuleTemplate(
+      StoreKind.gitea,
+      origin: origin,
+      writes: true,
+    );
+    expect(rule, contains('[cors]\nENABLED = true\nALLOW_DOMAIN = $origin\n'));
+    expect(rule, contains('HEADERS = Content-Type,User-Agent,Authorization'));
   });
 
   test('each store gets the form its tooling takes', () {

@@ -1,4 +1,6 @@
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 
 /// Gas consumption arithmetic over every cylinder a diver breathed from
@@ -12,6 +14,12 @@ const Set<TankRole> sidemountRoles = {
   TankRole.sidemountLeft,
   TankRole.sidemountRight,
 };
+
+/// The roles that make a dive a rebreather dive whatever its logged mode: a
+/// rebreather's diluent and its oxygen supply. The cylinder configuration
+/// count and the dive detail's Rebreather Mount row read the same set
+/// (issue #5785).
+const Set<TankRole> rebreatherRoles = {TankRole.diluent, TankRole.oxygenSupply};
 
 /// The roles that mean the primary gas worn on the back: a single cylinder
 /// or a manifolded twin set logged as one (issue #3374), or an Avelo
@@ -55,6 +63,75 @@ double? consumptionVolume(DiveTank tank, List<DiveTank> tanks) {
     if (volume != null && volume > 0) return volume;
   }
   return null;
+}
+
+/// The gas breathed from one cylinder, in liters at 1 bar under [model]. Null
+/// when it adds nothing to an RMV: no size ([volume], in liters), a pressure
+/// missing, or a pressure that did not fall. The RMV calculator counts a
+/// cylinder by this rule too (issue #6160).
+double? breathedLiters({
+  required double? volume,
+  required double? start,
+  required double? end,
+  required GasMix gasMix,
+  required GasModel model,
+}) {
+  if (volume == null || volume <= 0) return null;
+  if (start == null || end == null || start <= end) return null;
+  final liters = gasVolumeBetween(
+    tankSizeLiters: volume,
+    startBar: start,
+    endBar: end,
+    o2Percent: gasMix.o2,
+    hePercent: gasMix.he,
+    model: model,
+  );
+  return liters > 0 ? liters : null;
+}
+
+/// The gas breathed from every cylinder of [breathing] together (see
+/// [breathedLiters]), each sized by [consumptionVolume]: what a dive's RMV
+/// divides by time and pressure. Null when no cylinder adds any.
+double? breathedGasLiters(List<DiveTank> breathing, GasModel model) {
+  var total = 0.0;
+  for (final tank in breathing) {
+    total +=
+        breathedLiters(
+          volume: consumptionVolume(tank, breathing),
+          start: tank.startPressure,
+          end: tank.endPressure,
+          gasMix: tank.gasMix,
+          model: model,
+        ) ??
+        0;
+  }
+  return total > 0 ? total : null;
+}
+
+/// The minutes and average depth a rate divides by: [seconds] under water at
+/// [avgDepth], with [surfaceSeconds] of breathing at 0 m added (issue #2930).
+/// The RMV calculator weighs a logged dive by this rule too (issue #6160).
+({double minutes, double avgDepth}) rateBasis({
+  required num seconds,
+  required double avgDepth,
+  required int surfaceSeconds,
+}) {
+  final total = seconds + surfaceSeconds;
+  return (minutes: total / 60, avgDepth: avgDepth * seconds / total);
+}
+
+/// The surface supply hose among [tanks] that a dive starts on (issue
+/// #5753): the first by [DiveTank.order], or null when none is a hose. A
+/// hose is the dive's main supply wherever the list puts it, so every
+/// reader of a dive's starting gas asks this before falling back on the
+/// back gas or list order.
+DiveTank? surfaceSupplyTankOf(Iterable<DiveTank> tanks) {
+  DiveTank? first;
+  for (final tank in tanks) {
+    if (tank.role != TankRole.surfaceSupply) continue;
+    if (first == null || tank.order < first.order) first = tank;
+  }
+  return first;
 }
 
 /// The cylinder a SAC in bar is expressed in, chosen among the

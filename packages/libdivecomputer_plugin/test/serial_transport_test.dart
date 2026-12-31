@@ -12,6 +12,7 @@ class MockDiveComputerHostApi implements DiveComputerHostApi {
     DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   ) async {
     lastDownloadDevice = device;
     lastDownloadFingerprint = fingerprint;

@@ -87,6 +87,23 @@ void main() {
     expect(text, isNot(contains('°C')));
   });
 
+  // Issue #5214: a 0.5 m low end read as 1m.
+  testWidgets('conditions line keeps a visibility decimal under 2', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const DayConditionsLine(
+        conditions: DayConditions(
+          minVisibilityMeters: 0.5,
+          maxVisibilityMeters: 3,
+        ),
+        units: UnitFormatter(AppSettings()),
+      ),
+    );
+    expect(_lineText(tester), contains('Vis 0.5m to 3m'));
+  });
+
   testWidgets('empty conditions render nothing', (tester) async {
     await _pump(
       tester,

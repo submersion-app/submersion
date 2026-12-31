@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -12,12 +11,6 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/image_resize_job.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/native_image_resize.dart';
-
-/// How many thumbnails are made at once.
-///
-/// Each one decodes a full-size original, so this is a memory bound as much
-/// as a CPU one. Tiles beyond it wait their turn showing the placeholder.
-const int kLocalThumbnailConcurrency = 4;
 
 /// Turns a resize request into a JPEG file. [resizeToJpegFileNative] in
 /// production.
@@ -43,15 +36,19 @@ typedef ThumbnailSource = ({File? file, Uint8List? bytes});
 /// Nothing here throws. This runs while grid tiles render, and a cache that
 /// cannot be opened or written must cost a thumbnail, not a tile: every
 /// failure is a null, and the caller serves the original as it always did.
+///
+/// How many are made at once is the caller's to bound: `LocalFileResolver`
+/// runs every generation through the gate it shares with video posters
+/// (issue #5587), which also limits how long one may hold its place. A
+/// limit of this class's own could not see the posters, and had no time
+/// limit: a read of an original on a share that never finished kept its slot
+/// for good, and every thumbnail behind it waited.
 class LocalThumbnailCache {
   LocalThumbnailCache({
     required Future<MediaCacheStore> Function() store,
     ThumbnailWriter write = resizeToJpegFileNative,
-    int maxConcurrent = kLocalThumbnailConcurrency,
-  }) : assert(maxConcurrent > 0),
-       _store = store,
-       _write = write,
-       _maxConcurrent = maxConcurrent;
+  }) : _store = store,
+       _write = write;
 
   /// Longest edge of a thumbnail, and its JPEG quality. The same as the
   /// thumbnails uploaded to the media store, so the two look alike.
@@ -62,7 +59,6 @@ class LocalThumbnailCache {
   /// database, which a database location change replaces.
   final Future<MediaCacheStore> Function() _store;
   final ThumbnailWriter _write;
-  final int _maxConcurrent;
   final _log = LoggerService.forClass(
     LocalThumbnailCache,
     category: LogCategory.media,
@@ -70,11 +66,6 @@ class LocalThumbnailCache {
 
   /// Generations in flight by key, so tiles showing the same file share one.
   final Map<String, Future<File?>> _generating = {};
-  var _running = 0;
-
-  /// Keys waiting for a slot, oldest first, and each one's waiter.
-  final Queue<String> _waiting = Queue<String>();
-  final Map<String, Completer<void>> _waiters = {};
 
   /// The pool key of [item]'s thumbnail: a hash of where its file is.
   ///
@@ -131,27 +122,22 @@ class LocalThumbnailCache {
     return generateFrom(item, () async => (file: file, bytes: bytes));
   }
 
-  /// [generate] with the original fetched by [load], called only once this
-  /// generation holds a slot. Null from [load] means there is no original
-  /// to be had.
+  /// [generate] with the original fetched by [load]. Null from [load] means
+  /// there is no original to be had.
   ///
   /// On the bookmark and content URI paths fetching the original means
-  /// reading all of it into memory, so a request must not hold one while it
-  /// waits: a fast scroll queues a request per tile it passes.
+  /// reading all of it into memory, so a caller that queues requests holds
+  /// [load] back until a request's turn comes, rather than loading first.
   ///
   /// A request for a key already in flight joins that generation without
-  /// calling its [load], and moves it to the front of the queue: it is
-  /// being asked for now, so its tile is on screen now.
+  /// calling its [load].
   Future<File?> generateFrom(
     MediaItem item,
     Future<ThumbnailSource?> Function() load,
   ) {
     final key = keyFor(item);
     final inFlight = _generating[key];
-    if (inFlight != null) {
-      _promote(key);
-      return inFlight;
-    }
+    if (inFlight != null) return inFlight;
     // A block body: remove() returns this very future, and whenComplete
     // waits on a future its callback returns.
     return _generating[key] = _generate(item, key, load).whenComplete(() {
@@ -164,7 +150,6 @@ class LocalThumbnailCache {
     String key,
     Future<ThumbnailSource?> Function() load,
   ) async {
-    await _acquire(key);
     File? staged;
     try {
       final source = await load();
@@ -211,7 +196,6 @@ class LocalThumbnailCache {
       );
       return null;
     } finally {
-      _release();
       // put() moves the staged file into the pool, so one still here is the
       // debris of a failure.
       await _discard(staged);
@@ -246,38 +230,6 @@ class LocalThumbnailCache {
       if (await staged.exists()) await staged.delete();
     } on FileSystemException {
       // Best-effort: an undeletable staging file is not worth surfacing.
-    }
-  }
-
-  Future<void> _acquire(String key) {
-    if (_running < _maxConcurrent) {
-      _running++;
-      return Future<void>.value();
-    }
-    final waiter = Completer<void>();
-    _waiting.add(key);
-    _waiters[key] = waiter;
-    return waiter.future;
-  }
-
-  /// Moves [key] to the newest end of the queue, if it is waiting.
-  void _promote(String key) {
-    if (!_waiters.containsKey(key)) return;
-    _waiting
-      ..remove(key)
-      ..addLast(key);
-  }
-
-  /// Hands the slot straight to the newest waiter, or frees it.
-  ///
-  /// Newest first: nothing cancels a wait, so after a fast scroll the queue
-  /// is mostly tiles already scrolled past, and the ones on screen now are
-  /// the ones asked for last.
-  void _release() {
-    if (_waiting.isNotEmpty) {
-      _waiters.remove(_waiting.removeLast())!.complete();
-    } else {
-      _running--;
     }
   }
 }

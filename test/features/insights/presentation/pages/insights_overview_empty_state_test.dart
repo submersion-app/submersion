@@ -226,7 +226,7 @@ void main() {
 
       await tester.tap(find.text(_onboardingAction));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Plan a dive'));
+      await tester.tap(find.text('Log in advance'));
       await tester.pumpAndSettle();
 
       expect(prefill, isA<DivePrefill>());

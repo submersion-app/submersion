@@ -263,4 +263,25 @@ void main() {
     // The name keeps a full line rather than being squeezed by the flags.
     expect(tester.getSize(find.text('Bonaire')).height, lessThan(40));
   });
+
+  testWidgets('the countdown is a pill in the tertiary container', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final trip = _trip(start: _daysFrom(now, 12), end: _daysFrom(now, 19));
+    await pumpHero(tester, _story(trip));
+
+    final pill = find.byKey(TripStoryHero.countdownKey);
+    expect(
+      find.descendant(of: pill, matching: find.text('12 days until departure')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: pill, matching: find.byIcon(Icons.calendar_today)),
+      findsOneWidget,
+    );
+    final scheme = Theme.of(tester.element(pill)).colorScheme;
+    final box = tester.widget<DecoratedBox>(pill);
+    expect((box.decoration as BoxDecoration).color, scheme.tertiaryContainer);
+  });
 }

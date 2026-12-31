@@ -9,6 +9,7 @@ import 'package:submersion/features/cylinder_passports/presentation/providers/cy
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_current_fill_card.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fake_nfc.dart';
@@ -91,6 +92,97 @@ void main() {
   testWidgets('saving a fill with NFC off offers nothing', (tester) async {
     final l10n = await logFill(tester, support: NfcSupport.disabled);
     expect(find.text(l10n.passport_fill_writeToTagTitle), findsNothing);
+  });
+
+  /// Shows the card for one stored [newest] fill, in [locale] and with the
+  /// diver's ppO2 limits.
+  Future<AppLocalizations> showFill(
+    WidgetTester tester, {
+    required CylinderFill newest,
+    Locale locale = const Locale('en'),
+    double ppO2Working = 1.4,
+    double ppO2Deco = 1.6,
+  }) async {
+    final overrides = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(
+        AppSettings(ppO2MaxWorking: ppO2Working, ppO2MaxDeco: ppO2Deco),
+      ),
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: locale,
+        overrides: [
+          ...overrides,
+          newestFillProvider(id).overrideWith((ref) async => newest),
+        ],
+        child: const SingleChildScrollView(
+          child: PassportCurrentFillCard(equipmentId: id, passportId: null),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return AppLocalizations.of(
+      tester.element(find.byType(PassportCurrentFillCard)),
+    );
+  }
+
+  CylinderFill storedFill({double o2 = 21}) => CylinderFill(
+    id: 'f-1',
+    passportId: pid,
+    equipmentId: id,
+    filledAt: DateTime(2026, 12, 14),
+    o2Percent: o2,
+    pressureBar: 218,
+    createdAt: DateTime(2026, 12, 14),
+    updatedAt: DateTime(2026, 12, 14),
+  );
+
+  testWidgets('an air fill reads in the app language (issue #5744)', (
+    tester,
+  ) async {
+    await showFill(tester, newest: storedFill(), locale: const Locale('de'));
+    expect(find.text('Luft'), findsOneWidget);
+    expect(find.text('Air'), findsNothing);
+  });
+
+  testWidgets('a nitrox fill keeps its designation in every language', (
+    tester,
+  ) async {
+    await showFill(
+      tester,
+      newest: storedFill(o2: 32),
+      locale: const Locale('de'),
+    );
+    expect(find.text('EAN32'), findsOneWidget);
+  });
+
+  testWidgets('one MOD line when the working and deco limits match', (
+    tester,
+  ) async {
+    await showFill(
+      tester,
+      newest: storedFill(),
+      ppO2Working: 1.6,
+      ppO2Deco: 1.6,
+    );
+    expect(find.textContaining('MOD'), findsOneWidget);
+  });
+
+  testWidgets('one MOD line when the limits differ only by float noise', (
+    tester,
+  ) async {
+    await showFill(
+      tester,
+      newest: storedFill(),
+      ppO2Working: 1.6,
+      ppO2Deco: 1.6 + 1e-12,
+    );
+    expect(find.textContaining('MOD'), findsOneWidget);
+  });
+
+  testWidgets('a MOD line for each limit when they differ', (tester) async {
+    await showFill(tester, newest: storedFill());
+    expect(find.textContaining('MOD'), findsNWidgets(2));
   });
 }
 

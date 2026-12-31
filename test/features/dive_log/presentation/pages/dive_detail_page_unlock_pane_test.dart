@@ -17,19 +17,71 @@ void main() {
 
   Finder header() => find.byType(DiveDetailEmbeddedHeader);
 
-  testWidgets('the pane shows the lock and History, and favourite as state '
-      'only', (tester) async {
+  testWidgets('the pane shows the lock and History, and a heart that saves '
+      'the favourite at once (issue #5298)', (tester) async {
+    late FavoriteSpyList list;
+    final page = await pumpPage(
+      tester,
+      embedded: true,
+      size: pane,
+      stored: dive.copyWith(isFavorite: true),
+      extra: [favoriteSpyOverride((made) => list = made)],
+    );
+
+    expect(find.byTooltip('Unlock to edit'), findsOneWidget);
+    expect(find.byTooltip('History'), findsOneWidget);
+    expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove from favorites'));
+    await settle(tester);
+
+    expect(list.favoriteWrites, [(dive.id, false)]);
+    expect(page.save.calls, isEmpty);
+    expect(find.byTooltip('Unlock to edit'), findsOneWidget);
+  });
+
+  testWidgets('a second quick tap on the heart undoes the first', (
+    tester,
+  ) async {
+    late FavoriteSpyList list;
     await pumpPage(
       tester,
       embedded: true,
       size: pane,
       stored: dive.copyWith(isFavorite: true),
+      extra: [favoriteSpyOverride((made) => list = made)],
     );
 
-    expect(find.byTooltip('Unlock to edit'), findsOneWidget);
-    expect(find.byTooltip('History'), findsOneWidget);
-    expect(find.byTooltip('Remove from favorites'), findsNothing);
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    // The spy writes nothing, so the stored dive stays a favourite: the
+    // second tap must still go from what the first tap showed.
+    await tester.tap(find.byTooltip('Remove from favorites'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await settle(tester);
+
+    expect(list.favoriteWrites, [(dive.id, false), (dive.id, true)]);
+  });
+
+  testWidgets('a favourite that fails to save says so', (tester) async {
+    await pumpPage(
+      tester,
+      embedded: true,
+      size: pane,
+      stored: dive,
+      extra: [
+        favoriteSpyOverride(
+          (made) => made.favoriteError = StateError('disk full'),
+        ),
+      ],
+    );
+
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await settle(tester);
+
+    expect(
+      find.text("Couldn't save your changes. Nothing was changed."),
+      findsOneWidget,
+    );
   });
 
   testWidgets('unlocking the pane: Cancel and Save in its header, the same '

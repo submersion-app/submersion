@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -177,6 +176,53 @@ void main() {
     }
   });
 
+  test(
+    'a loop row ending on the switch depth reads as the main table does',
+    () {
+      // #6021 review: up to exactly the 10 m switch on 1.3 bar, then deeper
+      // again, so the worst case falls after that leg.
+      PlanSegment travel(String id, double from, double to, int order) =>
+          PlanSegment.travel(
+            id: id,
+            fromDepth: from,
+            targetDepth: to,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: order,
+            ratePerMinute: 9.0,
+          );
+      final plan = _plan().copyWith(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        setpointSwitchDepth: 10,
+        segments: [
+          travel('down', 0, 40, 0),
+          travel('up', 40, 10, 1),
+          travel('again', 10, 60, 2),
+          PlanSegment.hold(
+            id: 'bottom',
+            depth: 60,
+            durationMinutes: 25,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 3,
+          ),
+        ],
+      );
+      final rows = solver.solve(plan)!.ccrRows;
+      expect(rows.map((r) => (r.depthMeters, r.ppO2)), [
+        (40.0, 1.3),
+        (10.0, 1.3),
+        (60.0, 1.3),
+        (60.0, 1.3),
+      ]);
+      expect(
+        rows.map((r) => r.ppO2),
+        const PlanEngine().compute(plan).schedule.take(4).map((r) => r.ppO2),
+      );
+    },
+  );
+
   test('worst case sits at (or near) the end of the bottom phase', () {
     final outcome = solver.solve(_plan())!;
     final lastPoint = outcome.points.last;
@@ -186,6 +232,49 @@ void main() {
       reason: 'square profile loads monotonically, so latest is worst',
     );
     expect(outcome.worstCase.depthMeters, closeTo(60.0, 0.1));
+  });
+
+  test('a tie goes to the latest point, the end of the bottom (#5269)', () {
+    // 18 m for 45 min on an air loop owes no deco, so every point at 18 m
+    // needs the same bailout gas; the first of them is the end of the descent.
+    const air = GasMix(o2: 21);
+    final plan =
+        _plan(
+          tanks: [
+            _diluentTank.copyWith(gasMix: air),
+            _bailout(gasMix: const GasMix(o2: 28)),
+          ],
+        ).copyWith(
+          segments: [
+            PlanSegment.travel(
+              id: 'down',
+              fromDepth: 0,
+              targetDepth: 18,
+              tankId: 'dil',
+              gasMix: air,
+              ratePerMinute: 18,
+            ),
+            PlanSegment.hold(
+              id: 'bottom',
+              depth: 18,
+              durationMinutes: 45,
+              tankId: 'dil',
+              gasMix: air,
+              order: 1,
+            ),
+          ],
+        );
+
+    final outcome = solver.solve(plan)!;
+    final atDepth = outcome.points.where((p) => p.depthMeters == 18).toList();
+    expect(atDepth.length, greaterThan(2));
+    expect(
+      atDepth.map((p) => p.litersRequired).toSet(),
+      hasLength(1),
+      reason: 'the premise: every point at 18 m needs the same gas',
+    );
+    expect(outcome.worstCase.runtimeSeconds, atDepth.last.runtimeSeconds);
+    expect(outcome.worstCase.runtimeSeconds, 46 * 60);
   });
 
   test('required liters grow across the bottom phase', () {
@@ -318,7 +407,11 @@ void main() {
     test('a travel row reads PO2/END at the leg\'s deeper end, same as the '
         'main table', () {
       final rows = solver.solve(_plan())!.worstCaseRows;
-      final firstOc = rows.indexWhere((r) => r.tankId == 'bo');
+      // The first OC line is the problem-solving hold (#5628); the travel
+      // follows it.
+      final hold = rows.indexWhere((r) => r.tankId == 'bo');
+      expect(rows[hold].kind, PlanScheduleRowKind.level);
+      final firstOc = hold + 1;
       final travel = rows[firstOc];
       final firstStop = rows[firstOc + 1];
       expect(travel.kind, PlanScheduleRowKind.ascent);
@@ -684,8 +777,9 @@ void main() {
           hypercapniaMinutes: 999,
         ),
       ).solve(_plan())!;
+      // The deco RMV after the first stop (#5628) at the same rate too.
       final allStressedAtThatRate = const BailoutSolver(
-        config: PlanEngineConfig(sacStressedFactor: factor),
+        config: PlanEngineConfig(sacStressedFactor: factor, sacDeco: 15 * 6.0),
       ).solve(_plan())!;
 
       expect(
@@ -755,47 +849,6 @@ void main() {
         lowFactor.worstCase.litersRequired,
         closeTo(baseline.worstCase.litersRequired, 0.01),
       );
-    });
-
-    test('each side of the boundary is charged at its own mean depth on a '
-        'travel leg, not the whole leg midpoint', () {
-      const environment = DiveEnvironment.standard;
-      // 30 m to 0 m over 60 s, boundary at 30 s: the hypercapnia half runs
-      // 30 m to 15 m (mean 22.5 m), the stressed half 15 m to 0 m (7.5 m).
-      final liters = bailoutSpanLiters(
-        startSecondsSinceBailout: 0,
-        durationSeconds: 60,
-        fromDepth: 30,
-        toDepth: 0,
-        hypercapniaAmv: 100,
-        stressedAmv: 40,
-        hypercapniaSeconds: 30,
-        environment: environment,
-      );
-      expect(
-        liters,
-        closeTo(
-          100 * 0.5 * environment.pressureAtDepth(22.5) +
-              40 * 0.5 * environment.pressureAtDepth(7.5),
-          1e-9,
-        ),
-      );
-    });
-
-    test('a span entirely past the boundary is charged at its mean depth, '
-        'as before the phase existed', () {
-      const environment = DiveEnvironment.standard;
-      final liters = bailoutSpanLiters(
-        startSecondsSinceBailout: 600,
-        durationSeconds: 120,
-        fromDepth: 21,
-        toDepth: 9,
-        hypercapniaAmv: 100,
-        stressedAmv: 40,
-        hypercapniaSeconds: 300,
-        environment: environment,
-      );
-      expect(liters, closeTo(40 * 2 * environment.pressureAtDepth(15), 1e-9));
     });
   });
 }

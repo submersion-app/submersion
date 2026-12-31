@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// A dialog that allows the user to pick two colors (start and end) for a
 /// custom gradient using HSV sliders. Returns `(int, int)?` representing
@@ -281,7 +282,9 @@ class _HsvSlider extends StatelessWidget {
                 value: value,
                 min: min,
                 max: max,
-                onChanged: onChanged,
+                onChanged: AppHaptics.of(
+                  context,
+                ).slider(onChanged, min: min, max: max),
               ),
             ),
           ],

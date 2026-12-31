@@ -1,0 +1,105 @@
+{
+  "format": "submersion-plan",
+  "version": 2,
+  "plan": {
+    "name": "Multilevel CCR",
+    "notes": "",
+    "mode": "ccr",
+    "waterType": "salt",
+    "lastStopDepth": 6.0,
+    "airBreaksExplicitlyOff": false,
+    "sacBottom": 18.61334688679706,
+    "ppO2DecoBandsExplicitlyOff": false,
+    "maxO2DepthExplicitlyOff": false,
+    "hypercapniaExplicitlyOff": false,
+    "setpointSwitchDepth": 5.0,
+    "deviationDepthDelta": 0.0,
+    "turnPressureRule": "thirds",
+    "tanks": [
+      {
+        "key": "tank-0",
+        "name": "Dil",
+        "volume": 3.0,
+        "workingPressure": 207.0,
+        "startPressure": 150.0,
+        "o2": 21.0,
+        "he": 0.0,
+        "role": "diluent",
+        "isTravelGas": true,
+        "order": 0
+      },
+      {
+        "key": "tank-1",
+        "volume": 3.0,
+        "startPressure": 110.0,
+        "o2": 100.0,
+        "he": 0.0,
+        "role": "oxygenSupply",
+        "isTravelGas": false,
+        "order": 1
+      },
+      {
+        "key": "tank-2",
+        "name": "S80 Ar",
+        "volume": 11.1,
+        "workingPressure": 200.0,
+        "startPressure": 200.0,
+        "o2": 21.0,
+        "he": 0.0,
+        "role": "backGas",
+        "isTravelGas": false,
+        "order": 2
+      },
+      {
+        "key": "tank-3",
+        "name": "S40 50%",
+        "volume": 5.5,
+        "workingPressure": 200.0,
+        "startPressure": 200.0,
+        "o2": 50.0,
+        "he": 0.0,
+        "role": "backGas",
+        "isTravelGas": false,
+        "order": 0
+      }
+    ],
+    "segments": [
+      {
+        "targetDepth": 20.0,
+        "durationSeconds": 720,
+        "tankKey": "tank-0",
+        "o2": 21.0,
+        "he": 0.0,
+        "splitAtConfiguredRate": true,
+        "order": 0
+      },
+      {
+        "targetDepth": 30.0,
+        "durationSeconds": 300,
+        "tankKey": "tank-0",
+        "o2": 21.0,
+        "he": 0.0,
+        "splitAtConfiguredRate": true,
+        "order": 1
+      },
+      {
+        "targetDepth": 40.0,
+        "durationSeconds": 600,
+        "tankKey": "tank-0",
+        "o2": 21.0,
+        "he": 0.0,
+        "splitAtConfiguredRate": true,
+        "order": 2
+      },
+      {
+        "targetDepth": 20.0,
+        "durationSeconds": 900,
+        "tankKey": "tank-0",
+        "o2": 21.0,
+        "he": 0.0,
+        "splitAtConfiguredRate": true,
+        "order": 3
+      }
+    ]
+  }
+}

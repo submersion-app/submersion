@@ -26,7 +26,10 @@ import 'global_state_scanner.dart';
 ///   it back does not count.
 /// * `QualityScanScheduler.enabled`, `SensorSummaryScheduler.enabled`,
 ///   `DerivedMetricsScheduler.enabled`, `debugCanShareFiles`, `GoogleFonts.config.allowRuntimeFetching` or
-///   `DemoModeGate.instance.debugActive`: call
+///   `DemoModeGate.instance.debugActive`,
+///   `ViewOnlyMode.instance.debugActive`,
+///   `OnnxVisionEngine.debugLibraryLoadsOverride` or
+///   `debugLinuxFfmpegProbeOverride`: call
 ///   `applyGlobalTestDefaults()` from
 ///   `test/helpers/global_test_defaults.dart` in `tearDown`.
 /// * A mock on the path provider or share channel: call
@@ -36,13 +39,15 @@ import 'global_state_scanner.dart';
 ///   `addTearDown(tester.view.reset)`, which puts back both. This rule is
 ///   file-wide, since a pump helper usually registers the reset for the test.
 void main() {
-  /// Written by `scripts/bundle_tests.py` and never checked in.
+  /// Written by `scripts/testing/bundle_tests.py` and never checked in.
   bool isGenerated(String path) => path.startsWith('test/.bundles/');
 
   /// Files that replace a global on purpose, each with the reason.
   const allowed = <String, String>{
     // Where the defaults are written down. Every other file restores to them.
     'test/helpers/global_test_defaults.dart': 'defines the harness defaults',
+    'test/web/web_test_defaults.dart':
+        'defines the harness defaults of the browser suite',
     // The harness pins the forwarder once, for the life of the isolate. There
     // is no earlier value to put back: staying in place is what it is for.
     'test/helpers/late_bound_share_platform.dart':

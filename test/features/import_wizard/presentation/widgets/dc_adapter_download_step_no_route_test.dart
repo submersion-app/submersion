@@ -42,6 +42,7 @@ class _RecordingHostApi extends pigeon.DiveComputerHostApi {
     pigeon.DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   ) async {
     calls.add('startDownload');
   }

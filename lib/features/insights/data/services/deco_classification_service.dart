@@ -118,6 +118,15 @@ class DecoClassificationService {
     var pending = misses.length;
     onProgress?.call(results, pending);
 
+    // An analysis held from before this pass, such as one a cancelled safety
+    // review sweep left, can predate a change the hashes above already cover,
+    // and its verdict would be cached as current (#6050).
+    if (ref.mounted) {
+      for (final diveId in misses) {
+        refreshDiveAnalysis(ref, diveId);
+      }
+    }
+
     for (final diveId in misses) {
       // A rebuild of the caller has started its own pass over these dives.
       if (!ref.mounted) return results;

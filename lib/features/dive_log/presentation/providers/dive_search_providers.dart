@@ -21,7 +21,7 @@ const int kDiveJumpResultLimit = 5;
 
 const _log = LoggerService('DiveSearch');
 
-/// The diver opened the search row (the search icon, Cmd/Ctrl+F, or
+/// The diver opened the search row (the search icon, Cmd/Ctrl+K, or
 /// focusing the field). The row also shows whenever anything is filtered;
 /// see [diveSearchBarVisibleProvider].
 final diveSearchBarOpenProvider = StateProvider<bool>((ref) => false);

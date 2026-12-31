@@ -66,7 +66,11 @@ Set<String> tripCylinderIdsTakenFor(
 
   return {
     for (final t in tanks)
-      if (t.id != tank.id && recordingOf(t) == recordingOf(tank))
+      // A hose holds no slot (issue #5753): one made a hose in this edit
+      // still carries its link until the save clears it.
+      if (t.id != tank.id &&
+          t.role.isCylinder &&
+          recordingOf(t) == recordingOf(tank))
         ?t.tripCylinderId,
   };
 }
@@ -76,7 +80,8 @@ Set<String> tripCylinderIdsTakenFor(
 /// Slots other tanks already hold, and slots given to an earlier tank in
 /// this pass, are excluded, so two tanks never share one. A suit inflation
 /// bottle is never suggested one: a slot is a breathing cylinder, and its
-/// fill would replace the bottle's size (issue #4243). Returns the tanks in
+/// fill would replace the bottle's size (issue #4243), nor is a surface
+/// supply hose (issue #5753). Returns the tanks in
 /// their order and the ids of the tanks it linked.
 ({List<DiveTank> tanks, Set<String> suggested}) suggestTripCylindersForTanks({
   required List<DiveTank> tanks,
@@ -91,8 +96,11 @@ Set<String> tripCylinderIdsTakenFor(
   var suggested = const <String>{};
   var out = const <DiveTank>[];
   for (final t in tanks) {
+    // Nor is a surface supply hose (issue #5753): a slot is a cylinder, and
+    // its fill would give the hose the slot's size and gas.
     final pick =
         t.role.isBreathingGas &&
+            t.role.isCylinder &&
             eligibleTankIds.contains(t.id) &&
             t.tripCylinderId == null
         ? suggestTripCylinder(

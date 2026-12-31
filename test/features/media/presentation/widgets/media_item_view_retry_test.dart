@@ -59,7 +59,11 @@ MediaItem _item() => MediaItem(
   updatedAt: DateTime.utc(2026, 1, 1),
 );
 
-Widget _wrap(MediaSourceResolver resolver) => ProviderScope(
+Widget _wrap(
+  MediaSourceResolver resolver, {
+  bool waitsForSlowFetch = false,
+  VoidCallback? onImageFailed,
+}) => ProviderScope(
   overrides: [
     mediaSourceResolverRegistryProvider.overrideWithValue(
       MediaSourceResolverRegistry({resolver.sourceType: resolver}),
@@ -73,7 +77,12 @@ Widget _wrap(MediaSourceResolver resolver) => ProviderScope(
         child: SizedBox(
           width: 140,
           height: 140,
-          child: MediaItemView(item: _item(), thumbnail: true),
+          child: MediaItemView(
+            item: _item(),
+            thumbnail: true,
+            waitsForSlowFetch: waitsForSlowFetch,
+            onImageFailed: onImageFailed,
+          ),
         ),
       ),
     ),
@@ -143,5 +152,69 @@ void main() {
     await tester.tap(find.byType(UnavailableMediaPlaceholder));
     await tester.pumpAndSettle();
     expect(resolver.calls, 3);
+  });
+
+  // For a photo nobody asked to see (a trip's automatic one, issue #6062):
+  // no placeholder, and no tap to wait for.
+  group('a view that waits for a slow download', () {
+    const slow = UnavailableData(kind: UnavailableKind.stillFetching);
+
+    testWidgets('asks again by itself until the photo is here', (tester) async {
+      var failures = 0;
+      final resolver = _RelentingResolver(
+        first: slow,
+        then: BytesData(bytes: _png),
+      );
+      await tester.pumpWidget(
+        _wrap(
+          resolver,
+          waitsForSlowFetch: true,
+          onImageFailed: () => failures++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(resolver.calls, 1);
+      expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
+
+      await tester.pump(MediaItemView.slowFetchRetryDelay);
+      await tester.pumpAndSettle();
+      expect(resolver.calls, 2);
+      expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
+      expect(find.byType(Image), findsOneWidget);
+      expect(failures, 0);
+    });
+
+    testWidgets('gives up in the end, as a failure', (tester) async {
+      var failures = 0;
+      final resolver = _RelentingResolver(first: slow, then: slow);
+      await tester.pumpWidget(
+        _wrap(
+          resolver,
+          waitsForSlowFetch: true,
+          onImageFailed: () => failures++,
+        ),
+      );
+      for (var i = 0; i < MediaItemView.maxSlowFetchRetries; i++) {
+        await tester.pumpAndSettle();
+        expect(failures, 0);
+        expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
+        await tester.pump(MediaItemView.slowFetchRetryDelay);
+      }
+      await tester.pumpAndSettle();
+      expect(failures, 1);
+
+      await tester.pump(MediaItemView.slowFetchRetryDelay * 2);
+      expect(resolver.calls, 1 + MediaItemView.maxSlowFetchRetries);
+      expect(failures, 1);
+    });
+
+    testWidgets('stops asking once it is gone', (tester) async {
+      final resolver = _RelentingResolver(first: slow, then: slow);
+      await tester.pumpWidget(_wrap(resolver, waitsForSlowFetch: true));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(MediaItemView.slowFetchRetryDelay * 2);
+      expect(resolver.calls, 1);
+    });
   });
 }

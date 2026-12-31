@@ -132,4 +132,67 @@ void main() {
       },
     );
   });
+
+  group('equipment dedupe lookups (#5944)', () {
+    Future<void> insertEquipment(String id) => db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion(
+            id: Value(id),
+            name: const Value('Fins'),
+            type: const Value('fins'),
+            createdAt: Value(epoch),
+            updatedAt: Value(epoch),
+          ),
+        );
+
+    MediaItem gearFile(String name, String equipmentId, {String? localPath}) =>
+        MediaItem(
+          id: '',
+          mediaType: MediaType.document,
+          sourceType: MediaSourceType.localFile,
+          filePath: '/tmp/$name',
+          localPath: localPath,
+          originalFilename: name,
+          equipmentId: equipmentId,
+          takenAt: DateTime(2026, 1, 1),
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        );
+
+    test('linked local paths for one item only, rows without a path '
+        'left out', () async {
+      await insertEquipment('gear-1');
+      await insertEquipment('gear-2');
+      await repository.createMedia(
+        gearFile('manual.pdf', 'gear-1', localPath: '/tmp/manual.pdf'),
+      );
+      await repository.createMedia(gearFile('bookmark.pdf', 'gear-1'));
+      await repository.createMedia(
+        gearFile('other.pdf', 'gear-2', localPath: '/tmp/other.pdf'),
+      );
+
+      expect(await repository.getLinkedLocalPathsForEquipment('gear-1'), {
+        '/tmp/manual.pdf',
+      });
+      expect(
+        await repository.getLinkedLocalPathsForEquipment('gear-3'),
+        isEmpty,
+      );
+    });
+
+    test(
+      'a broken schema surfaces the failure instead of an empty set',
+      () async {
+        // As for sites: an empty set would let the importer link every file
+        // again.
+        await db.customStatement('DROP TABLE media');
+
+        await expectLater(
+          repository.getLinkedLocalPathsForEquipment('gear-1'),
+          throwsA(anything),
+        );
+      },
+    );
+  });
 }

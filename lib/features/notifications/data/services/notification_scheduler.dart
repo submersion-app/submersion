@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/fill_card_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_kind_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
@@ -13,7 +15,9 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/notifications/data/repositories/scheduled_notification_repository.dart';
+import 'package:submersion/features/notifications/data/services/fill_card_reminder_pass.dart';
 import 'package:submersion/features/notifications/domain/draft_reminder_plan.dart';
+import 'package:submersion/features/notifications/domain/reminder_delivery.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -36,6 +40,7 @@ class NotificationScheduler {
   final TripRepository _tripRepository;
   final ScheduledNotificationRepository _scheduledNotificationRepository;
   final DocumentRepository _documentRepository;
+  final FillCardRepository _fillCards;
   final DiveDraftRepository _drafts;
   final Future<bool> Function() _draftRemindersOn;
 
@@ -58,12 +63,14 @@ class NotificationScheduler {
     TripRepository? tripRepository,
     ScheduledNotificationRepository? scheduledNotificationRepository,
     DocumentRepository? documentRepository,
+    FillCardRepository? fillCardRepository,
     DiveDraftRepository? draftRepository,
     Future<bool> Function()? draftRemindersOn,
     DateTime Function()? clock,
     Stream<Map<String, Set<String>>>? clearanceDeletes,
   }) : _clearanceDeletes = clearanceDeletes ?? ClearanceDeleteEvents.stream,
        _documentRepository = documentRepository ?? DocumentRepository(),
+       _fillCards = fillCardRepository ?? FillCardRepository(),
        _drafts = draftRepository ?? DiveDraftRepository(),
        _draftRemindersOn = draftRemindersOn ?? _draftRemindersSwitch,
        _clock = clock ?? DateTime.now,
@@ -79,6 +86,10 @@ class NotificationScheduler {
        _tripRepository = tripRepository ?? TripRepository(),
        _scheduledNotificationRepository =
            scheduledNotificationRepository ?? ScheduledNotificationRepository();
+
+  /// Every day a legacy reminder could have been armed for, to cancel an
+  /// item's whatever the settings say now.
+  static const _anyReminderDay = [7, 14, 30];
 
   /// Schedule all notifications based on current settings
   Future<void> scheduleAll({
@@ -104,6 +115,7 @@ class NotificationScheduler {
 
     // Clean up expired records first
     await _scheduledNotificationRepository.deleteExpired();
+    await _cancelGearOutOfUse();
 
     final evaluated = await _evaluateClocks(
       items: items,
@@ -111,6 +123,15 @@ class NotificationScheduler {
       settings: settings,
     );
     for (final item in items) {
+      // Gear that became a rental (issue #5838) has no clocks, so nothing
+      // below would touch what was armed while it was the diver's. The
+      // change can arrive by sync, so the pass clears it. So does gear
+      // retyped as a fill card (issue #6093); its expiry reminders are not
+      // in the ledger this clears.
+      if (item.isRental || item.type == EquipmentType.fillCard) {
+        await _cancelPending(item.id, settings.serviceReminderDays);
+        continue;
+      }
       final statuses = evaluated[item.id] ?? const <ServiceClockStatus>[];
       await _reconcileUsageReminders(item: item, statuses: statuses);
       for (final status in statuses) {
@@ -131,9 +152,23 @@ class NotificationScheduler {
 
     await _scheduleDocumentReminders(settings: settings, diverId: diverId);
 
+    await updateFillCardReminders(settings: settings, diverId: diverId);
+
     await updateDraftReminders(settings: settings, diverId: diverId);
 
     _log.info('Notification scheduling complete');
+  }
+
+  /// Cancels what was armed for gear that has since left the kit or never
+  /// was the diver's (retired, sold, wanted, not owned): [scheduleAll] walks
+  /// only active gear, so it never meets these items again (issue #3326).
+  /// Whoever's gear it is, since its own status decides.
+  Future<void> _cancelGearOutOfUse() async {
+    final recorded = await _scheduledNotificationRepository.getAll();
+    final ids = {for (final row in recorded) row.equipmentId};
+    for (final item in await _equipmentRepository.getEquipmentByIds([...ids])) {
+      if (!item.isFitted) await _cancelForEquipment(item.id, _anyReminderDay);
+    }
   }
 
   /// [items]' clocks keyed by equipment id, an item without one absent.
@@ -241,13 +276,14 @@ class NotificationScheduler {
   }
 
   /// Cancel usage reminders that no longer belong to their clock's current
-  /// anchor: the clock is no longer due (a service record moved the anchor,
-  /// or the schedule was removed or paused), or the reminder was armed
-  /// against a different anchor (the clock is still due, but a record moved
-  /// the anchor in either direction). The platform notification is
+  /// usage period ([ServiceClockStatus.usagePeriodStart]): the clock is no
+  /// longer due (a service record moved it, or the schedule was removed or
+  /// paused), or the reminder was armed against a different period (the
+  /// clock is still due, but a record moved it in either direction, a later
+  /// service on the same day included). The platform notification is
   /// cancelled by its recorded id and the ledger row dropped, so
   /// [_scheduleUsageReminder] can arm exactly one against the current
-  /// anchor.
+  /// period.
   Future<void> _reconcileUsageReminders({
     required EquipmentItem item,
     required List<ServiceClockStatus> statuses,
@@ -262,7 +298,7 @@ class NotificationScheduler {
       final current =
           status != null &&
           _usageDue(status) &&
-          row.createdAt == status.anchor.millisecondsSinceEpoch;
+          row.createdAt == status.usagePeriodStart.millisecondsSinceEpoch;
       if (current) continue;
       await _notificationService.cancelNotification(row.notificationId);
       await _scheduledNotificationRepository.deleteById(row.id);
@@ -284,7 +320,7 @@ class NotificationScheduler {
   }
 
   /// One local notification when a usage clock reaches due-soon or
-  /// overdue, deduplicated per (schedule, anchor). Fires at the next
+  /// overdue, deduplicated per (schedule, usage period start). Fires at the next
   /// reminder time. Rescheduling everything (settings change) re-arms it
   /// once, which is acceptable for a clock that is still due.
   Future<void> _scheduleUsageReminder({
@@ -295,7 +331,7 @@ class NotificationScheduler {
     if (item.customReminderEnabled == false) return;
     final already = await _scheduledNotificationRepository.hasUsageReminder(
       scheduleId: status.schedule.id,
-      anchor: status.anchor,
+      anchor: status.usagePeriodStart,
     );
     if (already) return;
 
@@ -327,9 +363,10 @@ class NotificationScheduler {
       reminderDaysBefore: kUsageReminderDaysBefore,
       notificationId: notificationId,
       scheduleId: status.schedule.id,
-      // The anchor this reminder was armed against, not the wall clock, so
-      // a backdated record still reads as a different anchor.
-      createdAt: status.anchor.millisecondsSinceEpoch,
+      // The usage period this reminder was armed against, not the wall
+      // clock, so a backdated record, or a later one the same day, still
+      // reads as a different period (issue #5851).
+      createdAt: status.usagePeriodStart.millisecondsSinceEpoch,
     );
   }
 
@@ -345,7 +382,14 @@ class NotificationScheduler {
     final trips = await _tripRepository.getAllTrips(diverId: diverId);
     final now = DateTime.now();
     for (final trip in trips) {
-      if (!trip.startDate.isAfter(now)) continue;
+      final tripStart = trip.startDate, tripEnd = trip.endDate;
+      // A trip with no dates has no start to remind before; one whose
+      // dates were cleared drops the reminder it had (issue #5287).
+      if (tripStart == null || tripEnd == null) {
+        await _notificationService.cancelTripServiceReminder(trip.id);
+        continue;
+      }
+      if (!tripStart.isAfter(now)) continue;
 
       // Count distinct ITEMS with any blocking clock -- the notification
       // says "N items", and one item with hydro + VIP both due is still one
@@ -355,17 +399,16 @@ class NotificationScheduler {
         for (final status in statusesByItem[item.id] ?? const []) {
           final blocks =
               status.severity == ServiceClockSeverity.overdue ||
-              (status.dueDate != null &&
-                  status.dueDate!.isBefore(trip.endDate));
+              (status.dueDate != null && status.dueDate!.isBefore(tripEnd));
           if (blocks) blockedItemIds.add(item.id);
         }
       }
       if (blockedItemIds.isEmpty) continue;
 
       final fireAt = DateTime(
-        trip.startDate.year,
-        trip.startDate.month,
-        trip.startDate.day,
+        tripStart.year,
+        tripStart.month,
+        tripStart.day,
         settings.reminderTime.hour,
         settings.reminderTime.minute,
       ).subtract(Duration(days: settings.tripServiceLeadDays));
@@ -401,6 +444,17 @@ class NotificationScheduler {
     await _scheduledNotificationRepository.deleteForEquipment(equipmentId);
   }
 
+  /// [_cancelForEquipment] when the ledger holds a reminder for the item,
+  /// and nothing otherwise: called for every rental and fill card on every
+  /// pass.
+  Future<void> _cancelPending(String equipmentId, List<int> daysBefore) async {
+    final recorded = await _scheduledNotificationRepository.getForEquipment(
+      equipmentId,
+    );
+    if (recorded.isEmpty) return;
+    await _cancelForEquipment(equipmentId, daysBefore);
+  }
+
   /// Reschedule all notifications (e.g., after settings change)
   Future<void> rescheduleAll({
     required AppSettings settings,
@@ -417,14 +471,17 @@ class NotificationScheduler {
     await scheduleAll(settings: settings, diverId: diverId);
   }
 
-  /// Update notifications for a specific equipment item
+  /// Update notifications for a specific equipment item: gear that is not in
+  /// use only has its own cancelled.
   Future<void> updateForEquipment({
     required EquipmentItem item,
     required AppSettings globalSettings,
   }) async {
     if (DemoModeGate.instance.isActive) return;
     // Cancel existing notifications for this item
-    await _cancelForEquipment(item.id, [7, 14, 30]); // Cancel all possible days
+    await _cancelForEquipment(item.id, _anyReminderDay);
+    // Gear out of use, or not the diver's (issue #3326), gets none back.
+    if (!item.isFitted) return;
 
     // Reschedule based on current settings
     final kinds = await _serviceKindRepository.getAllKinds();
@@ -499,14 +556,15 @@ class NotificationScheduler {
             clearanceDiversRebuilt.add(payloadDiver)) {
           await _settleClearances(payloadDiver, settings);
         }
-      } else if (!document.remindsOnExpiry) {
+      } else if (!document.remindsOnExpiry || document.diverId == null) {
+        // A library document reminds no one (issue #4713).
         await _notificationService.cancelDocumentReminders(id);
       } else if (document.diverId != diverId) {
         // Only a clearance settles its diver's others: a type change is an
         // edit's concern, not a full schedule's.
         if (document.type != DocumentType.medicalClearance) {
           await _armDocument(document, settings);
-        } else if (clearanceDiversRebuilt.add(document.diverId)) {
+        } else if (clearanceDiversRebuilt.add(document.diverId!)) {
           await updateForDocument(document, settings);
         }
       } else if (!remindingIds.contains(id)) {
@@ -534,11 +592,17 @@ class NotificationScheduler {
     AppSettings settings,
   ) async {
     if (DemoModeGate.instance.isActive) return;
+    final diverId = document.diverId;
+    if (diverId == null) {
+      // A library document reminds no one (issue #4713).
+      await _notificationService.cancelDocumentReminders(document.id);
+      return;
+    }
     if (document.type == DocumentType.medicalClearance) {
       return _updateClearances(document, settings);
     }
     await _armDocument(document, settings);
-    await _settleClearances(document.diverId, settings);
+    await _settleClearances(diverId, settings);
   }
 
   /// Re-arms [diverId]'s medical clearances from the database, so only
@@ -564,7 +628,7 @@ class NotificationScheduler {
   }
 
   Future<void> _updateClearances(Document changed, AppSettings settings) async {
-    final clearances = await _settleClearances(changed.diverId, settings);
+    final clearances = await _settleClearances(changed.diverId!, settings);
     if (!clearances.any((c) => c.id == changed.id)) {
       await _notificationService.cancelDocumentReminders(changed.id);
     }
@@ -592,19 +656,27 @@ class NotificationScheduler {
 
   Future<void> _armDocument(Document document, AppSettings settings) async {
     if (DemoModeGate.instance.isActive) return;
-    await _notificationService.cancelDocumentReminders(document.id);
-    if (!settings.notificationsEnabled) return;
+    final diverId = document.diverId;
+    final reminds = settings.notificationsEnabled && diverId != null;
+    final now = DateTime.now();
+    await _notificationService.cancelDocumentReminders(
+      document.id,
+      passed: reminds
+          ? passedDocumentReminders(document, now, settings.reminderTime)
+          : const {},
+    );
+    if (!reminds) return;
     final l10n = l10nForLocaleTag(settings.locale);
     final title = documentDisplayTitle(l10n, document);
     for (final r in documentReminderPlan(
       document,
-      DateTime.now(),
+      now,
       settings.reminderTime,
     )) {
       final expiryDay = r.stage == DocumentReminderStage.expiryDay;
       await _notificationService.scheduleDocumentReminder(
         documentId: document.id,
-        diverId: document.diverId,
+        diverId: diverId,
         title: expiryDay
             ? l10n.notifications_document_expiresToday_title(title)
             : l10n.notifications_document_expiresSoon_title(title),
@@ -617,11 +689,25 @@ class NotificationScheduler {
     }
   }
 
+  /// Sets the fill cards' expiry reminders (issue #6093): see
+  /// [FillCardReminderPass].
+  Future<void> updateFillCardReminders({
+    required AppSettings settings,
+    String? diverId,
+  }) async {
+    if (DemoModeGate.instance.isActive) return;
+    await FillCardReminderPass(
+      notifications: _notificationService,
+      equipment: _equipmentRepository,
+      fillCards: _fillCards,
+    ).run(settings: settings, diverId: diverId);
+  }
+
   /// Reminders for [diverId]'s drafts out of the water and waiting for a
   /// download (issue #637): one per draft, three days after its exit at the
   /// reminder time, while that is still ahead. A pending reminder whose
-  /// draft was filled, completed or deleted is cancelled. With no diver (a
-  /// background refresh) the reminders are left as they are.
+  /// draft was filled, completed or deleted is cancelled; one the system is
+  /// late to deliver is not. With no diver the reminders are left as they are.
   Future<void> updateDraftReminders({
     required AppSettings settings,
     String? diverId,
@@ -629,6 +715,7 @@ class NotificationScheduler {
     if (DemoModeGate.instance.isActive || diverId == null) return;
     final now = _clock();
     final due = <String, DateTime>{};
+    final arriving = <String>{};
     if (settings.notificationsEnabled && await _draftRemindersOn()) {
       for (final draft in await _drafts.getDrafts(diverId: diverId)) {
         final exit = draft.exitTime;
@@ -637,12 +724,16 @@ class NotificationScheduler {
           exitWallClock: exit,
           reminderTime: settings.reminderTime,
         );
-        if (at.isAfter(now)) due[draft.id] = at;
+        if (at.isAfter(now)) {
+          due[draft.id] = at;
+        } else if (reminderMayStillArrive(at, now)) {
+          arriving.add(draft.id);
+        }
       }
     }
     final pending = await _notificationService.pendingDraftReminderIds();
     for (final id in pending) {
-      if (!due.containsKey(id)) {
+      if (!due.containsKey(id) && !arriving.contains(id)) {
         await _notificationService.cancelDraftReminder(id);
         _draftReminderSet.remove(id);
       }

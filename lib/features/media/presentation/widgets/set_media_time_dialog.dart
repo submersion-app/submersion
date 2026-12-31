@@ -15,6 +15,7 @@ import 'package:submersion/features/media/presentation/widgets/mini_dive_profile
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 export 'package:submersion/features/media/presentation/helpers/media_time_choice.dart';
 
@@ -245,7 +246,9 @@ class _SetMediaTimeDialogState extends State<SetMediaTimeDialog> {
               value: _seconds.toDouble(),
               min: 0,
               max: _maxSeconds.toDouble(),
-              onChanged: _onSliderChanged,
+              onChanged: AppHaptics.of(
+                context,
+              ).slider(_onSliderChanged, min: 0, max: _maxSeconds.toDouble()),
             ),
           const SizedBox(height: 8),
           Center(

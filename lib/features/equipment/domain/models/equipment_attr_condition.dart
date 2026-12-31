@@ -16,6 +16,9 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 /// - [min] and [max] bound `value_num` in canonical metric; a row with no
 ///   number fails a set bound.
 /// - A condition with only a key means "has this attribute".
+/// - A key kept only while another holds one choice (a DIN thread under a
+///   DIN connection, issue #5808) also needs that curated row, so a value
+///   synced from an app that predates the rule cannot match.
 @immutable
 class EquipmentAttrCondition {
   final String key;
@@ -57,6 +60,10 @@ class EquipmentAttrCondition {
 
   bool matches(EquipmentItem item) {
     if (types.isNotEmpty && !types.contains(item.type)) return false;
+    if (EquipmentAttributeCatalog.defFor(key)?.shownWhen case final dep?
+        when item.attrText(dep.key) != dep.value) {
+      return false;
+    }
     final lo = min;
     final hi = max;
     return item.attributes.any((attr) {

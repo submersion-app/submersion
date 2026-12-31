@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/data/dive_filter_sql.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -766,8 +767,8 @@ void main() {
         buddyId: 'b1',
       ),
       'diveIds': const DiveFilterState(diveIds: ['d1', 'd4']),
-      'minO2Percent (any-tank)': const DiveFilterState(minO2Percent: 30),
-      'maxO2Percent (any-tank)': const DiveFilterState(maxO2Percent: 20),
+      'gasClass nitrox': const DiveFilterState(gasClass: DiveGasClass.nitrox),
+      'gasClass air': const DiveFilterState(gasClass: DiveGasClass.air),
       'minRating (null-exclusion)': const DiveFilterState(minRating: 4),
       'minBottomTimeMinutes': const DiveFilterState(minBottomTimeMinutes: 30),
       'maxBottomTimeMinutes': const DiveFilterState(maxBottomTimeMinutes: 20),
@@ -777,9 +778,9 @@ void main() {
         customFieldKey: 'visMeters',
         customFieldValue: '1',
       ),
-      'combo: tag + O2': const DiveFilterState(
+      'combo: tag + gas class': const DiveFilterState(
         tagIds: ['dry'],
-        minO2Percent: 30,
+        gasClass: DiveGasClass.nitrox,
       ),
       'combo: center + rating': const DiveFilterState(
         diveCenterId: 'c1',
@@ -832,10 +833,10 @@ void main() {
       'd2',
       'd5',
     }, reason: 'd3/d6 (null rating) must be excluded once minRating is set');
-    expect(await idsMatching(battery['minO2Percent (any-tank)']!), {
+    expect(await idsMatching(battery['gasClass nitrox']!), {
       'd2',
       'd5',
-    }, reason: 'ANY-tank semantics: d5 matches via its second (100%) tank');
+    }, reason: "d5's two back gas cylinders include a 100% one (#5510)");
     expect(await idsMatching(battery['computerId']!), {'d4'});
     expect(
       await idsMatching(battery['buddyNameFilter']!),
@@ -884,7 +885,7 @@ void main() {
     expect(await idsMatching(battery['customFieldKey + value substring']!), {
       'd6',
     }, reason: "only d6's visMeters value ('15') contains '1'");
-    expect(await idsMatching(battery['combo: tag + O2']!), {'d2', 'd5'});
+    expect(await idsMatching(battery['combo: tag + gas class']!), {'d2', 'd5'});
     expect(await idsMatching(battery['combo: center + rating']!), {'d1', 'd2'});
     expect(await idsMatching(battery['combo: equipment + favorites']!), {'d2'});
   });

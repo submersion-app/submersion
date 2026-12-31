@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
@@ -20,16 +21,18 @@ class _RecordingSettingsNotifier extends StateNotifier<AppSettings>
 
   @override
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
   }) async {
-    state = state.copyWith(
-      visibilityScalePreset: preset,
-      visibilityScaleExcellentM: excellentM,
-      visibilityScaleGoodM: goodM,
-      visibilityScaleModerateM: moderateM,
+    state = state.withVisibilityScale(
+      waterType: waterType,
+      preset: preset,
+      excellentM: excellentM,
+      goodM: goodM,
+      moderateM: moderateM,
     );
     saved.add(state);
   }
@@ -812,8 +815,9 @@ void main() {
     /// calibration the notifier is asked to save.
     Future<List<AppSettings>> pumpPicker(
       WidgetTester tester,
-      AppSettings settings,
-    ) async {
+      AppSettings settings, {
+      WaterType waterType = WaterType.salt,
+    }) async {
       final saved = <AppSettings>[];
       final notifier = _RecordingSettingsNotifier(settings, saved);
       await tester.pumpWidget(
@@ -827,8 +831,12 @@ void main() {
               builder: (context, ref, _) => Scaffold(
                 body: Center(
                   child: ElevatedButton(
-                    onPressed: () =>
-                        showVisibilityScalePicker(context, ref, settings),
+                    onPressed: () => showVisibilityScalePicker(
+                      context,
+                      ref,
+                      settings,
+                      waterType: waterType,
+                    ),
                     child: const Text('open'),
                   ),
                 ),
@@ -872,7 +880,8 @@ void main() {
 
     testWidgets('opens with the presets listed', (tester) async {
       await pumpPicker(tester, const AppSettings());
-      expect(find.text('Visibility scale'), findsOneWidget);
+      // Titled with the water type, as the row that opens it (#5212).
+      expect(find.text('Salt Water'), findsOneWidget);
       expect(find.text('Cold water / Inland'), findsOneWidget);
     });
 
@@ -904,7 +913,103 @@ void main() {
         saved.single.visibilityScalePreset,
         VisibilityScalePreset.coldWater,
       );
-      expect(find.text('Visibility scale'), findsNothing);
+      expect(find.text('Salt Water'), findsNothing);
+    });
+
+    // Issue #5212: fresh and brackish water have their own scale, and
+    // "Same as salt" until the diver picks one.
+    testWidgets('a fresh water picker lists Same as salt first, ticked while '
+        'unset', (tester) async {
+      await pumpPicker(tester, const AppSettings(), waterType: WaterType.fresh);
+      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+      expect((tiles.first.title! as Text).data, 'Same as salt');
+      expect(tiles.first.trailing, isA<Icon>());
+      expect(tiles.skip(1).every((t) => t.trailing == null), isTrue);
+      // The salt picker has no such row.
+      expect(find.text('Tropical'), findsOneWidget);
+    });
+
+    testWidgets('choosing a preset for fresh water leaves salt alone', (
+      tester,
+    ) async {
+      final saved = await pumpPicker(
+        tester,
+        const AppSettings(),
+        waterType: WaterType.fresh,
+      );
+      await tester.tap(find.text('Cold water / Inland'));
+      await tester.pumpAndSettle();
+      expect(
+        saved.single.visibilityScaleFreshPreset,
+        VisibilityScalePreset.coldWater,
+      );
+      expect(
+        saved.single.visibilityScalePreset,
+        VisibilityScalePreset.tropical,
+      );
+    });
+
+    testWidgets('Same as salt clears a brackish preset', (tester) async {
+      final saved = await pumpPicker(
+        tester,
+        const AppSettings(
+          visibilityScaleBrackishPreset: VisibilityScalePreset.temperate,
+        ),
+        waterType: WaterType.brackish,
+      );
+      await tester.tap(find.text('Same as salt'));
+      await tester.pumpAndSettle();
+      expect(saved.single.visibilityScaleBrackishPreset, isNull);
+    });
+
+    testWidgets('a broken custom fresh scale ticks Same as salt, the scale '
+        'that applies', (tester) async {
+      await pumpPicker(
+        tester,
+        const AppSettings(
+          visibilityScaleFreshPreset: VisibilityScalePreset.custom,
+          visibilityScaleFreshExcellentM: 12,
+        ),
+        waterType: WaterType.fresh,
+      );
+      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+      expect((tiles.first.title! as Text).data, 'Same as salt');
+      expect(tiles.first.trailing, isA<Icon>());
+      expect(tiles.skip(1).every((t) => t.trailing == null), isTrue);
+    });
+
+    testWidgets('the salt picker has no Same as salt row', (tester) async {
+      await pumpPicker(tester, const AppSettings());
+      expect(find.text('Same as salt'), findsNothing);
+    });
+
+    testWidgets('a fresh custom form seeds from the fresh thresholds and '
+        'saves to them', (tester) async {
+      final saved = await pumpPicker(
+        tester,
+        const AppSettings(
+          visibilityScaleExcellentM: 30,
+          visibilityScaleGoodM: 15,
+          visibilityScaleModerateM: 5,
+          visibilityScaleFreshExcellentM: 14,
+          visibilityScaleFreshGoodM: 7,
+          visibilityScaleFreshModerateM: 3,
+        ),
+        waterType: WaterType.fresh,
+      );
+      await tester.tap(find.text('Custom'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, '14'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '30'), findsNothing);
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        saved.single.visibilityScaleFreshPreset,
+        VisibilityScalePreset.custom,
+      );
+      expect(saved.single.visibilityScaleFreshExcellentM, 14);
+      expect(saved.single.visibilityScaleExcellentM, 30);
     });
 
     testWidgets('choosing Custom opens the threshold form', (tester) async {
@@ -1022,7 +1127,10 @@ void main() {
       expect(saved, hasLength(1));
       expect(saved.single.visibilityScalePreset, VisibilityScalePreset.custom);
       expect(saved.single.visibilityScaleExcellentM, 18);
-      expect(saved.single.visibilityScale.bandFor(9), VisibilityBand.good);
+      expect(
+        saved.single.visibilityScales.salt.bandFor(9),
+        VisibilityBand.good,
+      );
       expect(find.byType(TextField), findsNothing);
     });
 

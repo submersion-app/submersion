@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/equipment/data/equipment_location_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 
@@ -70,6 +71,52 @@ void main() {
   });
 
   tearDown(tearDownTestDatabase);
+
+  test('the SQL that leaves rentals out names the stored status', () {
+    expect(rentalStatusName, EquipmentStatus.rental.name);
+  });
+
+  group('rental gear (issue #5838)', () {
+    Future<void> setStatus(String id, String status) =>
+        (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
+          EquipmentCompanion(status: Value(status)),
+        );
+
+    test('reads as nowhere while it is a rental, and its history comes '
+        'back with it', () async {
+      await moves.recordMoves(
+        equipmentIds: ['reg'],
+        locationId: 'garage',
+        movedAt: DateTime(2026, 1, 1),
+      );
+      expect((await moves.getCurrentLocationIds())['reg'], 'garage');
+
+      await setStatus('reg', 'rental');
+      expect((await moves.getCurrentLocationIds()).containsKey('reg'), isFalse);
+      expect(
+        await db.select(db.equipmentLocationMoves).get(),
+        hasLength(1),
+        reason: 'nothing is deleted when an item becomes a rental',
+      );
+
+      await setStatus('reg', 'active');
+      expect((await moves.getCurrentLocationIds())['reg'], 'garage');
+    });
+
+    test('is never moved, whoever asks', () async {
+      await item('hire', status: 'rental');
+
+      final written = await moves.recordMoves(
+        equipmentIds: ['reg', 'hire'],
+        locationId: 'garage',
+        movedAt: DateTime(2026, 1, 1),
+      );
+
+      expect(written.map((m) => m.equipmentId), ['reg']);
+      final rows = await db.select(db.equipmentLocationMoves).get();
+      expect(rows.map((r) => r.equipmentId), ['reg']);
+    });
+  });
 
   test('the newest move is the current location; an older backdated move '
       'does not win', () async {
@@ -231,6 +278,16 @@ void main() {
     });
   });
 
+  test('partsOf leaves out a rental part, which is never moved, and walks '
+      'on through it (issue #5838)', () async {
+    await item('hireStage', parent: 'reg', status: 'rental');
+    await item('ownHose', parent: 'hireStage');
+    await item('hireOctopus', status: 'rental');
+    await component('reg', 'hireOctopus');
+
+    expect((await moves.partsOf(['reg'])).keys.toSet(), {'ownHose'});
+  });
+
   test(
     'partsOf walks through a retired part to a live one inside it',
     () async {
@@ -269,8 +326,9 @@ void main() {
     );
   });
 
-  test('partsOf leaves out wanted parts, which are not owned yet', () async {
+  test('partsOf leaves out parts that are not the diver\'s', () async {
     await item('wantedCell', parent: 'reg', status: 'wanted');
+    await item('rentedCell', parent: 'reg', status: 'rental');
     await item('cell', parent: 'reg');
     expect((await moves.partsOf(['reg'])).keys.toSet(), {'cell'});
   });

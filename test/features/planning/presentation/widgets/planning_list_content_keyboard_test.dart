@@ -32,24 +32,40 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Deco Calculator'));
+    await tester.tap(find.text('Weight Calculator'));
     await tester.pumpAndSettle();
-    expect(opened, ['deco-calculator']);
+    expect(opened, ['weight-calculator']);
 
-    // Gas Calculators opens a split view of its own, so Down only rests on it.
+    // The Trim Calculator takes the whole window, so Down only rests on it.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(opened, ['deco-calculator']);
+    expect(opened, ['weight-calculator']);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(opened, ['deco-calculator', 'weight-calculator']);
+    expect(opened, ['weight-calculator', 'surface-interval']);
 
-    // Up past the tools reaches the planner, a full page, which waits too.
+    // Back up: the Trim Calculator waits again, the Weight Calculator opens.
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+    }
+    expect(opened, [
+      'weight-calculator',
+      'surface-interval',
+      'weight-calculator',
+    ]);
+
+    // Up past the tools: Gas Calculators opens a split view of its own and
+    // the planner is a full page, so both wait too.
     for (var i = 0; i < 3; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
     }
-    expect(opened, ['deco-calculator', 'weight-calculator', 'deco-calculator']);
+    expect(opened, [
+      'weight-calculator',
+      'surface-interval',
+      'weight-calculator',
+    ]);
   });
 }

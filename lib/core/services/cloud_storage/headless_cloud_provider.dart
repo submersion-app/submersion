@@ -140,6 +140,34 @@ Future<List<ExtraCopyDestination>> resolveHeadlessExtraCopyDestinations({
   ];
 }
 
+/// Reaches an old backup's copy through the roster (issue #5675), an extra
+/// copy or a main copy the main provider does not reach, as the foreground's
+/// `copyAccountResolverProvider` does: the provider for any row this device
+/// still has, of the kind the roster records, sealed as the
+/// foreground seals it. Null when the row is gone or cannot be built here;
+/// an unreadable roster throws for the backup service to log.
+/// [forAccount] and [kindOnRoster] are test seams.
+CopyAccountResolver headlessCopyAccountResolver({
+  required SharedPreferences prefs,
+  EncryptionKeyStore? encryptionKeyStore,
+  CloudStorageProvider Function(CloudProviderType type)? instanceFor,
+  CloudStorageProvider? Function(AccountKind kind, String accountId)?
+  forAccount,
+  Future<AccountKind?> Function(String accountId)? kindOnRoster,
+}) => (accountId) async {
+  final kind = await (kindOnRoster ?? _kindOnRoster)(accountId);
+  if (kind == null) return null;
+  final raw = forAccount != null
+      ? forAccount(kind, accountId)
+      : accountSyncProvider(kind, accountId, instanceFor: instanceFor);
+  if (raw == null) return null;
+  return _sealed(raw, prefs, encryptionKeyStore);
+};
+
+/// The kind the roster records for [accountId]; null when it has no row.
+Future<AccountKind?> _kindOnRoster(String accountId) async =>
+    (await ConnectedAccountsRepository().getById(accountId))?.kind;
+
 /// The provider for a copy to the roster row [id] of [kind], sealed as the
 /// foreground seals it; null when the row is gone or cannot be built.
 Future<CloudStorageProvider?> _accountCopyProvider(

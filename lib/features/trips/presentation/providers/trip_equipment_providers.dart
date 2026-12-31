@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -24,6 +25,7 @@ final tripGearProvider = FutureProvider.family<List<EquipmentItem>, String>((
   final equipment = ref.watch(equipmentRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchChanges());
   ref.invalidateSelfWhen(equipment.watchEquipmentChanges());
+  ref.invalidateSelfWhen(equipment.watchAttributeChanges());
   // Visibility comes and goes with a share row (issue #2046).
   ref.invalidateSelfWhen(
     ref.read(equipmentShareRepositoryProvider).watchChanges(),
@@ -36,6 +38,18 @@ final tripGearProvider = FutureProvider.family<List<EquipmentItem>, String>((
   final items = await equipment.getEquipmentByIds(ids);
   return [...items]..sort((a, b) => compareTextForSort(a.name, b.name));
 });
+
+/// The trip's gear in a bag, item to bag. Re-read when packing changes, and
+/// when gear changes, since retyping a bag puts its contents in or out.
+final tripBagAssignmentsProvider =
+    FutureProvider.family<Map<String, String>, String>((ref, tripId) {
+      final packs = ref.watch(tripEquipmentRepositoryProvider);
+      ref.invalidateSelfWhen(packs.watchChanges());
+      ref.invalidateSelfWhen(
+        ref.watch(equipmentRepositoryProvider).watchEquipmentChanges(),
+      );
+      return packs.bagAssignmentsForTrip(tripId);
+    });
 
 /// A trip an item is on: packed through `trip_equipment`, a trip gas slot,
 /// or both (decided 2026-09-29).
@@ -55,16 +69,23 @@ class PackedTrip {
   final bool slot;
 }
 
-/// In progress first, then upcoming by start, then past by most recent end.
+/// In progress first, then upcoming by start, then past by most recent end,
+/// then trips with no dates (issue #5287) by name.
 List<PackedTrip> rankPackedTrips(List<PackedTrip> trips, DateTime now) {
-  int group(Trip t) => t.containsDate(now) ? 0 : (t.startsAfter(now) ? 1 : 2);
+  int group(Trip t) => !t.hasDates
+      ? 3
+      : t.containsDate(now)
+      ? 0
+      : (t.startsAfter(now) ? 1 : 2);
   return [...trips]..sort((a, b) {
     final ga = group(a.trip);
     final gb = group(b.trip);
     if (ga != gb) return ga.compareTo(gb);
-    return ga == 2
-        ? b.trip.endDate.compareTo(a.trip.endDate)
-        : a.trip.startDate.compareTo(b.trip.startDate);
+    return switch (ga) {
+      3 => compareUndatedTrips(a.trip, b.trip),
+      2 => b.trip.endDate!.compareTo(a.trip.endDate!),
+      _ => a.trip.startDate!.compareTo(b.trip.startDate!),
+    };
   });
 }
 
