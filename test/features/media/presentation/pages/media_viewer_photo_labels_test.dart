@@ -84,13 +84,13 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('a photo in the viewer shows its labels', (tester) async {
+  testViewer('a photo in the viewer shows its labels', (tester) async {
     await pump(tester);
     expect(pill, findsOneWidget);
     expect(dot, findsOneWidget);
   });
 
-  testWidgets('locked, a tap on a label toggles the controls, as any tap '
+  testViewer('locked, a tap on a label toggles the controls, as any tap '
       'on the photo does', (tester) async {
     await pump(tester);
     expect(find.text('1 / 1'), findsOneWidget);
@@ -99,16 +99,14 @@ void main() {
     expect(find.byType(SpeciesPickerSheet), findsNothing);
   });
 
-  testWidgets('unlocked, a tap on a dot names the animal there', (
-    tester,
-  ) async {
+  testViewer('unlocked, a tap on a dot names the animal there', (tester) async {
     await pump(tester);
     await tapUnlock(tester);
     await tapAt(tester, tester.getCenter(dot));
     expect(find.byType(SpeciesPickerSheet), findsOneWidget);
   });
 
-  testWidgets('unlocked, a tap away from every label still does what it '
+  testViewer('unlocked, a tap away from every label still does what it '
       'did', (tester) async {
     await pump(tester);
     await tapUnlock(tester);
@@ -117,7 +115,7 @@ void main() {
     expect(find.byType(SpeciesPickerSheet), findsNothing);
   });
 
-  testWidgets('unlocked, the labels keep above the panel as it grows', (
+  testViewer('unlocked, the labels keep above the panel as it grows', (
     tester,
   ) async {
     await tester.runAsync(
@@ -143,7 +141,7 @@ void main() {
     expect(inset(), panel());
   });
 
-  testWidgets('labels hide in people tag mode', (tester) async {
+  testViewer('labels hide in people tag mode', (tester) async {
     await pump(tester);
     await tapUnlock(tester);
     await tester.tap(find.byKey(const ValueKey('viewer_people')));
@@ -152,7 +150,7 @@ void main() {
     expect(dot, findsNothing);
   });
 
-  testWidgets('labels follow the labels mode', (tester) async {
+  testViewer('labels follow the labels mode', (tester) async {
     await pump(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MediaViewerPage)),
@@ -165,7 +163,7 @@ void main() {
     expect(dot, findsNothing);
   });
 
-  testWidgets('the toolbar\'s labels button opens the menu, and a mode '
+  testViewer('the toolbar\'s labels button opens the menu, and a mode '
       'picked there is drawn', (tester) async {
     await pump(tester);
     await tester.tap(find.byKey(const ValueKey('viewer_marine_life_labels')));
@@ -179,7 +177,7 @@ void main() {
     expect(dot, findsNothing);
   });
 
-  testWidgets('locked, "+N" opens the read-only list of every species', (
+  testViewer('locked, "+N" opens the read-only list of every species', (
     tester,
   ) async {
     await pump(

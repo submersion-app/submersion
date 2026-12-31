@@ -158,6 +158,10 @@ class FakeBluez {
     _forget();
     _devices.clear();
     await _names?.cancel();
+    // The bus only drops a client's names once it notices the closed socket,
+    // and never answers a call it passed on before that: the app then waited
+    // out its timeout instead of hearing that no daemon runs (issue #6279).
+    await daemon.releaseName('org.bluez');
     await daemon.close();
   }
 
