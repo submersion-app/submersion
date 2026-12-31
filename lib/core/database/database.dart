@@ -2374,11 +2374,16 @@ class AppDatabase extends _$AppDatabase {
     // Synced columns, and the floor moves to it. Numbered 780: main holds
     // 700, and open pull requests claim up to 760.
     780,
+    // v790: diver_settings.show_modeled_buoyancy, whether a dive's page shows
+    // the modeled buoyancy below its weights (issue #6320). Defaulted on, no
+    // backfill; the floor does not move. Numbered 790: main holds 700, and
+    // open PRs claim 701 to 780.
+    790,
     // v800: dive_sites.shore_bearing_deg, a site's bearing to shore
     // (issue #5686). A nullable column an older peer omits, so the
     // floor does not move. Renumbered from 470, 480 and then 760 as main
     // passed them: a database past a rung never runs it. Numbered 800:
-    // main holds 780.
+    // main holds 790.
     800,
   ];
 

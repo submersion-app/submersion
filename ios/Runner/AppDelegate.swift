@@ -98,6 +98,9 @@ import workmanager_apple
         guard let observer, let rootView = registrar.viewController?.view else { return }
         observer.frame = rootView.bounds
         rootView.addSubview(observer)
+        (registrar.viewController as? RunnerViewController)?.onStatusBarUpdate = {
+          [weak observer] in observer?.setNeedsLayout()
+        }
       }
     }
 
@@ -173,6 +176,19 @@ import workmanager_apple
   }
 }
 
+/// The storyboard's Flutter view controller. Flutter asks it to update the
+/// status bar whenever a page hides or shows it. A view has no signal of its
+/// own for that, and UIKit does not promise a layout pass, so the rail's
+/// layout is told from here (#6252).
+final class RunnerViewController: FlutterViewController {
+  var onStatusBarUpdate: (() -> Void)?
+
+  override func setNeedsStatusBarAppearanceUpdate() {
+    super.setNeedsStatusBarAppearanceUpdate()
+    onStatusBarUpdate?()
+  }
+}
+
 /// Observes the Flutter window, including folding, rotation and Split View.
 private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
   private var sink: FlutterEventSink?
@@ -185,13 +201,17 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     if #available(iOS 27.1, *) {
       registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
         (view: SystemBarLayoutView, _: UITraitCollection) in
-        view.publishLayout()
+        view.setNeedsLayout()
       }
     }
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+  /// The only place the layout is measured. UIKit observes the reserved
+  /// regions read here and lays out again when they change, which they do
+  /// after launch and some time after folding (#6252). Every other trigger
+  /// asks for a layout pass rather than measuring outside one.
   override func layoutSubviews() {
     super.layoutSubviews()
     publishLayout()
@@ -199,18 +219,18 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
 
   override func safeAreaInsetsDidChange() {
     super.safeAreaInsetsDidChange()
-    publishLayout()
+    setNeedsLayout()
   }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    publishLayout()
+    setNeedsLayout()
   }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
     sink = events
     previous = nil
-    publishLayout()
+    setNeedsLayout()
     return nil
   }
 
@@ -224,7 +244,12 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
       send(NSNull())
       return
     }
-    guard sink != nil, let window, let root = superview else { return }
+    guard let window, let root = superview else { return }
+    // Read the regions on every pass, before Flutter listens too, so UIKit
+    // is already observing them when the first value is sent.
+    let occlusions = root.reservedRegions(kind: .occlusion)
+      .filter(\.isActive).map(\.frame)
+    guard sink != nil else { return }
     let edge = traitCollection.verticalBarEdge
     let left = systemBarIsOnTheLeft(
       leading: edge == .leading, direction: traitCollection.layoutDirection)
@@ -241,11 +266,14 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     )
     let column = CGRect(x: left ? 0 : bounds.width - width,
                         y: 0, width: width, height: bounds.height)
-    let occlusions = root.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
-    let reserved = systemBarColumnInsets(
-      height: bounds.height, top: insets.top,
-      obstructions: ([statusFrame].compactMap { $0 } + occlusions)
-        .filter { $0.intersects(column) })
+    let fillsScreen = window.windowScene.map {
+      windowFillsScreen(window.bounds.size, screen: $0.screen.bounds.size)
+    } ?? true
+    let reserved = systemBarRailInsets(
+      in: bounds, column: column, safeTop: insets.top, vertical: vertical,
+      fillsScreen: fillsScreen,
+      statusBarHidden: window.windowScene?.statusBarManager?.isStatusBarHidden ?? false,
+      statusFrame: statusFrame, occlusions: occlusions)
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
       "top": reserved.top, "bottom": reserved.bottom, "width": width,
@@ -281,6 +309,47 @@ func systemBarColumnWidth(
   }
   let extent = left ? frame.maxX - bounds.minX : bounds.maxX - frame.minX
   return extent < bounds.width / 2 ? max(minimum, extent) : minimum
+}
+
+/// Where the rail starts when the bar is vertical but UIKit reports no region
+/// over the rail's column: the height of the status column on the folded Duo,
+/// its tallest. iOS 27.3.1 has left that region out on a device (#6252).
+let systemBarFallbackTop: CGFloat = 174
+
+/// What to keep free at each end of the rail beside a vertical system bar. The
+/// occlusion regions over the rail's column give it; a side status frame is a
+/// second source. Only a source that starts at the top of the column is the
+/// status column itself: the camera's region alone leaves the clock uncovered,
+/// and the status strip a few points tall that the Duo reports across the whole
+/// width is not the column either, so neither can stand in for a missing
+/// region. The fallback is only for a window that fills its screen: a Split
+/// View pane can report a vertical edge while the status column belongs to the
+/// other pane. It is also only for a visible status bar: a photo viewer hides
+/// it beside the rail, and UIKit keeps reporting the edge with no column left
+/// to clear.
+func systemBarRailInsets(
+  in bounds: CGRect, column: CGRect, safeTop: CGFloat, vertical: Bool,
+  fillsScreen: Bool, statusBarHidden: Bool, statusFrame: CGRect?, occlusions: [CGRect]
+) -> (top: CGFloat, bottom: CGFloat) {
+  var sources = occlusions
+  if let frame = statusFrame, frame.width < bounds.width / 2 {
+    sources.append(frame)
+  }
+  let overlapping = sources.filter { $0.intersects(column) }
+  let statusColumnFound = overlapping.contains { $0.minY <= column.minY + 1 }
+  let needsFallback = vertical && fillsScreen && !statusBarHidden && !statusColumnFound
+  return systemBarColumnInsets(
+    height: bounds.height,
+    top: needsFallback ? max(safeTop, systemBarFallbackTop) : safeTop,
+    obstructions: overlapping)
+}
+
+/// Whether a window covers its whole screen, in either orientation. A Split
+/// View or Slide Over window is narrower than the screen it sits on.
+func windowFillsScreen(_ window: CGSize, screen: CGSize) -> Bool {
+  func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 1 }
+  return (near(window.width, screen.width) && near(window.height, screen.height))
+    || (near(window.width, screen.height) && near(window.height, screen.width))
 }
 
 /// What the status area and the camera take from each end of the bar column.

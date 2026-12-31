@@ -186,6 +186,10 @@ details: the same simulation run against what actually happened.
 
 That is where "why was the last stop so hard to hold" gets answered.
 
+To see only the lead you carried, turn off **Settings > Appearance > Dives >
+Show modeled buoyancy on dives**. The weights stay on the dive and can still be
+edited; the buoyancy part, **What if?** and the trim calculator link go.
+
 ## Limits
 
 > [!WARNING]

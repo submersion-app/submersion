@@ -44,6 +44,24 @@ class DiveDetailsAppearanceTiles extends ConsumerWidget {
                 ref.read(settingsProvider.notifier).setShowDiveFigure(value),
           ),
         ),
+        // The modeled part of the Weights and buoyancy card. Its weights
+        // stay: before the two cards merged (#5005) the model could be
+        // hidden alone (issue #6320).
+        ViewOnlyLock(
+          child: SwitchListTile(
+            secondary: const Icon(Icons.waves),
+            title: Text(l10n.settings_appearance_showModeledBuoyancy),
+            subtitle: Text(
+              l10n.settings_appearance_showModeledBuoyancy_subtitle,
+            ),
+            value: ref.watch(
+              settingsProvider.select((s) => s.showModeledBuoyancy),
+            ),
+            onChanged: (value) => ref
+                .read(settingsProvider.notifier)
+                .setShowModeledBuoyancy(value),
+          ),
+        ),
         // Mirrors the arrange sheet reachable from every gear list, so the
         // choice is also findable among a dive's display settings rather than
         // only where the order annoyed the diver (#1486, #1576). It lived in
