@@ -77,7 +77,10 @@ void main() {
     () async {
       final service = FakeHealthExportService();
       final c = await container(service: service);
+      // A dive without coordinates is a wall clock in the device zone.
+      // Weights are absolute instants, including at the one-ms boundary.
       final at = DateTime.utc(2024, 6, 2);
+      final entryInstant = DateTime(2024, 6, 2);
       await addDive('d', at);
       await c
           .read(healthSettingsProvider.notifier)
@@ -89,7 +92,7 @@ void main() {
               DiverWeightEntriesCompanion.insert(
                 id: 'w',
                 diverId: 'a',
-                measuredAt: at.millisecondsSinceEpoch - 1,
+                measuredAt: entryInstant.millisecondsSinceEpoch - 1,
                 weightKg: kg,
                 createdAt: 1,
                 updatedAt: version,
@@ -100,6 +103,7 @@ void main() {
       await weight(70, 1);
       expect((await runHealthAutoExport(c))?.saved, 1);
       final first = service.workouts.values.single;
+      expect(first.start.isAtSameMomentAs(entryInstant), isTrue);
       expect(first.activeKilocalories, closeTo(220.5, 0.001));
       expect((await runHealthAutoExport(c))?.saved, 0);
       await weight(80, 2);
