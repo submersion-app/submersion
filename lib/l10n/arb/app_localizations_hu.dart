@@ -59881,6 +59881,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Minden merülés felszerelésének megjelenítése egy búváron a felszerelés kártyán';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Számított felhajtóerő megjelenítése a merüléseknél';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'A számított felhajtóerő a súlyok alatt jelenik meg';
+
+  @override
   String get settings_appearance_tissueColorScheme => 'Szövetterheltség színei';
 
   @override

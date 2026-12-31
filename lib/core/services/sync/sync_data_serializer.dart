@@ -15181,6 +15181,7 @@ class SyncDataSerializer {
       // v480: the same, for the checklist pause re-check (issue #6075).
       'checklistRecheckMinutes': 10,
       'showDataSourceBadges': true,
+      'showModeledBuoyancy': true,
       'showProfilePanelInTableView': true,
       'showDetailsPaneDives': false,
       'showDetailsPaneSites': false,

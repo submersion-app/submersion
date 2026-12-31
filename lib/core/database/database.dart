@@ -400,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 782;
+  static const int currentSchemaVersion = 792;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2375,10 +2375,15 @@ class AppDatabase extends _$AppDatabase {
     // Synced columns, and the floor moves to it. Numbered 780: main holds
     // 700, and open pull requests claim up to 760.
     780,
+    // v790: diver_settings.show_modeled_buoyancy, whether a dive's page shows
+    // the modeled buoyancy below its weights (issue #6320). Defaulted on, no
+    // backfill; the floor does not move. Numbered 790: main holds 700, and
+    // open PRs claim 701 to 780.
+    790,
 
-    // v782: Local Apple Health body measurements.
-    // #6048 takes v781 and #6045 follows at v782. The floor stays at v780.
-    782,
+    // v792: Local Apple Health body measurements.
+    // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
+    792,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
