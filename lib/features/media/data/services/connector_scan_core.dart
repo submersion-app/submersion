@@ -22,8 +22,9 @@ class ConnectorScanSummary {
   int skippedNoCaptureTime = 0;
 
   /// Albums the scan should have read and did not: the service failed on
-  /// them, or was lost before their turn. An album that is gone (deleted,
-  /// or no longer shared) is not one: nothing of it is missing.
+  /// them, part way through included, or was lost before their turn. An
+  /// album that is gone (deleted, or no longer shared) is not one: nothing
+  /// of it is missing.
   int albumsNotRead = 0;
 
   /// The service failed to list the albums to read, so how many went
@@ -31,8 +32,8 @@ class ConnectorScanSummary {
   bool albumListNotRead = false;
 
   /// The failure that ended the reads early: the service out of reach, the
-  /// sign-in refused, or no list of albums to go on with. Null when they
-  /// ran to the end.
+  /// sign-in refused, no list of albums to go on with, or none of the albums
+  /// chosen read whole. Null when they ran to the end.
   Exception? stoppedBy;
 }
 

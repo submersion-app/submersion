@@ -65,9 +65,11 @@ class ImmichScanService {
   /// reach is made once more, for a connection that only changed networks.
   final Duration albumRetryDelay;
 
-  /// How many albums in a row may go without an answer from a server that
-  /// answers otherwise, before a scan stops waiting for the next.
-  static const int maxUnanswered = 3;
+  /// How many albums in a row may fail before a scan takes it for the
+  /// server's failure, not each album's own: without an answer from a server
+  /// that answers otherwise, or with an error of a server that fails on more
+  /// than its albums.
+  static const int maxFailedInARow = 3;
 
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
   final DiveRepository _diveRepository;
@@ -294,77 +296,106 @@ class ImmichScanService {
         : albumIds;
     await _readAlbums(
       albums,
-      read: (albumId) async {
-        var truncated = false;
-        final found = await _onceMore(
-          () => api.albumAssets(
-            albumId,
-            after: after,
-            before: before,
-            onTruncated: () => truncated = true,
-          ),
-        );
-        if (!truncated) return addAll(found);
+      read: (albumId, onPart) async {
+        // Whether the range was read whole, not up to the page limit.
+        Future<bool> readWhole(DateTime after, DateTime before) async {
+          var whole = true;
+          await _onceMore(
+            () => api.albumAssets(
+              albumId,
+              after: after,
+              before: before,
+              onTruncated: () => whole = false,
+              onPage: (page) {
+                addAll(page);
+                onPart();
+              },
+            ),
+          );
+          return whole;
+        }
+
+        if (await readWhole(after, before)) return;
         // Too busy to read whole over the range within the page limit:
         // read again over the timeline's own bounded searches, which
         // lose nothing past the limit.
         for (final span in searches) {
-          addAll(
-            await _onceMore(
-              () =>
-                  api.albumAssets(albumId, after: span.start, before: span.end),
-            ),
-          );
+          await readWhole(span.start, span.end);
         }
       },
-      serverWorks: () => _works(api),
+      serverFailure: () => _serverFailure(api),
       summary: summary,
       chosen: !readTimeline,
     );
     return byId.values;
   }
 
-  /// Reads each of [albumIds] with [read]. An album gone from the server
-  /// (deleted, or no longer shared) is skipped, and one the server fails on
-  /// is counted in [summary]. A refused key or a server out of reach ends the
-  /// reads there: each album after it would only fail the same way (issue
-  /// #6299).
+  /// Reads each of [albumIds] with [read], which reports each part it gets.
+  /// An album gone from the server (deleted, or no longer shared) is
+  /// skipped, and one the server fails on is counted in [summary], what it
+  /// gave before that kept. A refused key or a lost server ends the reads
+  /// there: each album after it would only fail the same way (issue #6299).
   ///
   /// One album's search can take longer than a request waits, or break on
   /// that album alone, and must not hide every album after it. So a failure
-  /// is the server's only when [serverWorks] is false too, or when
-  /// [maxUnanswered] albums in a row had no answer.
+  /// is the server's only when [serverFailure], which asks it for something
+  /// else, bears that out:
+  /// - no answer: when the server gives none there either, or after
+  ///   [maxFailedInARow] albums whatever it says, as each is a long wait;
+  /// - an error of the server's: when it fails there too, after
+  ///   [maxFailedInARow] albums. Fewer may be those albums' own, on a server
+  ///   whose other endpoint is broken.
   ///
   /// [chosen] albums are all such a scan reads: with none of them readable
   /// it found nothing for a reason the diver must hear, not "0 linked".
   Future<void> _readAlbums(
     List<String> albumIds, {
-    required Future<void> Function(String albumId) read,
-    required Future<bool> Function() serverWorks,
+    required Future<void> Function(String albumId, void Function() onPart) read,
+    required Future<ImmichApiException?> Function() serverFailure,
     required ConnectorScanSummary summary,
     required bool chosen,
   }) async {
     final failures = <ImmichApiException>[];
     var albumsRead = 0;
+    var partlyRead = 0;
+    var gone = 0;
+    // Albums in a row the server gave no answer for, and failed on at all.
     var unanswered = 0;
+    var failed = 0;
+
+    Future<bool> serverLost(ImmichApiException e) async {
+      if (e.kind == ImmichErrorKind.keyRejected) return true;
+      if (unanswered >= maxFailedInARow) return true;
+      final manyFailed = failed >= maxFailedInARow;
+      if (!_outOfReach(e) && !manyFailed) return false;
+      final failure = await serverFailure();
+      return failure != null && (manyFailed || _outOfReach(failure));
+    }
+
     for (final albumId in albumIds) {
+      var gotPart = false;
       try {
-        await read(albumId);
+        await read(albumId, () => gotPart = true);
         albumsRead++;
-        unanswered = 0;
+        unanswered = failed = 0;
       } on ImmichApiException catch (e) {
         failures.add(e);
+        if (gotPart) {
+          partlyRead++;
+          // The search did answer.
+          unanswered = failed = 0;
+        } else if (e.kind == ImmichErrorKind.tooOld) {
+          gone++;
+        }
         unanswered = _outOfReach(e) ? unanswered + 1 : 0;
-        if (e.kind == ImmichErrorKind.keyRejected ||
-            unanswered == maxUnanswered ||
-            _serverFailed(e) && !await serverWorks()) {
+        failed = _serverFailed(e) ? failed + 1 : 0;
+        if (await serverLost(e)) {
           summary.stoppedBy = e;
           break;
         }
       }
     }
     if (failures.isEmpty) return;
-    final gone = failures.where((e) => e.kind == ImmichErrorKind.tooOld).length;
     final unread = albumIds.length - albumsRead - gone;
     summary.albumsNotRead += unread;
     // One line for them all: a library can share a thousand albums.
@@ -375,18 +406,22 @@ class ImmichScanService {
       '${summary.stoppedBy == null ? '' : ', stopped early'}',
     );
     if (!chosen || albumsRead > 0) return;
-    // A refused key or a server out of reach says so itself, and an album
-    // that had no answer is no bad choice.
+    // A refused key or a failing server says so itself: an album it failed
+    // on is no bad choice.
     final failure =
-        summary.stoppedBy ?? failures.where(_outOfReach).firstOrNull;
-    if (failure != null) throw failure;
-    throw const ImmichAlbumsUnreadableException();
+        summary.stoppedBy ??
+        failures.where(_serverFailed).firstOrNull ??
+        const ImmichAlbumsUnreadableException();
+    // What one of them gave before it failed is still worth linking.
+    if (partlyRead == 0) throw failure;
+    summary.stoppedBy = failure;
   }
 
   /// The ids of the shared albums the user sees, read after the timeline,
-  /// whose matches count without them. A list the server refuses (a key
-  /// without `album.read`) or does not have reads as none. One it fails to
-  /// give does too, and [summary] says so.
+  /// whose matches count without them. A list the key may not read (403: it
+  /// lacks `album.read`) or the server does not have reads as none. One it
+  /// fails to give, or refuses the key itself for (401: revoked since the
+  /// timeline was read), does too, and [summary] says so.
   Future<List<String>> _sharedAlbumIds(
     ImmichApiClient api,
     ConnectorScanSummary summary,
@@ -395,8 +430,7 @@ class ImmichScanService {
       return [for (final album in await _onceMore(api.albums)) album.id];
     } on ImmichApiException catch (e) {
       _log.warning('Immich shared albums not read: ${_failureName(e)}');
-      if (e.kind != ImmichErrorKind.keyRejected &&
-          e.kind != ImmichErrorKind.tooOld) {
+      if (e.statusCode != 403 && e.kind != ImmichErrorKind.tooOld) {
         summary
           ..albumListNotRead = true
           ..stoppedBy = e;
@@ -417,14 +451,15 @@ class ImmichScanService {
     return request();
   }
 
-  /// Whether the server gives any working answer, a refusal included (a key
-  /// without `user.read`).
-  Future<bool> _works(ImmichApiClient api) async {
+  /// How the server fails on a request that has nothing to do with albums,
+  /// or null when it works. A refusal is a working answer (a key without
+  /// `user.read`).
+  Future<ImmichApiException?> _serverFailure(ImmichApiClient api) async {
     try {
       await api.me();
-      return true;
+      return null;
     } on ImmichApiException catch (e) {
-      return !_serverFailed(e);
+      return _serverFailed(e) ? e : null;
     }
   }
 

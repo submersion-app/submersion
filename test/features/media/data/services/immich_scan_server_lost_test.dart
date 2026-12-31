@@ -21,13 +21,17 @@ const int _noAnswer = 0;
 
 /// An Immich server with one photo on the timeline and one in each of
 /// [albums], both taken during the dive. [answers] gives an album's reads
-/// their statuses in turn, the last one for every read after it.
+/// their statuses in turn, the last one for every read after it. An album in
+/// [paged] has a second page, with a photo more. One in [busy] never runs out
+/// of pages over a range of months.
 class _Server {
   _Server({
     required this.albums,
     this.answers = const {},
     this.listAnswers = const [200],
     this.userAnswer = _noAnswer,
+    this.paged = const {},
+    this.busy = const {},
   });
 
   final List<String> albums;
@@ -36,8 +40,11 @@ class _Server {
 
   /// What the server answers when asked whether it is there at all.
   final int userAnswer;
+  final Set<String> paged;
+  final Set<String> busy;
 
-  /// Every album read asked for, retries included.
+  /// Every album read asked for, retries and further pages included, but not
+  /// the reads of a [busy] album over months.
   final albumReads = <String>[];
   int listReads = 0;
 
@@ -54,11 +61,23 @@ class _Server {
     if (path != '/api/search/metadata') return http.Response('', 404);
     final body = jsonDecode(request.body) as Map<String, Object?>;
     if (body['albumIds'] case [final String id]) {
+      final range = DateTime.parse(
+        body['takenBefore']! as String,
+      ).difference(DateTime.parse(body['takenAfter']! as String));
+      if (busy.contains(id) && range > const Duration(days: 30)) {
+        return _answer(200, {
+          'assets': {'items': <Object>[], 'nextPage': '2'},
+        });
+      }
+      final first = body['page'] == 1;
       final before = albumReads.where((read) => read == id).length;
       albumReads.add(id);
       return _answer(
         _inTurn(answers[id] ?? const [200], before),
-        _page('in-$id'),
+        _page(
+          first ? 'in-$id' : 'more-in-$id',
+          nextPage: first && paged.contains(id) ? '2' : null,
+        ),
       );
     }
     return _answer(200, _page('mine'));
@@ -72,7 +91,7 @@ class _Server {
     return http.Response(status == 200 ? jsonEncode(body) : '', status);
   }
 
-  static Map<String, Object?> _page(String assetId) => {
+  static Map<String, Object?> _page(String assetId, {String? nextPage}) => {
     'assets': {
       'items': [
         {
@@ -82,7 +101,7 @@ class _Server {
           'localDateTime': '2026-07-01T10:30:00.000Z',
         },
       ],
-      'nextPage': null,
+      'nextPage': nextPage,
     },
   };
 }
@@ -129,9 +148,12 @@ void main() {
   Future<ConnectorScanSummary> scan(
     _Server server, {
     List<String> albumIds = const [],
-  }) => service(
-    server,
-  ).scanDives(account: account, dives: [dive], albumIds: albumIds);
+    List<Dive> moreDives = const [],
+  }) => service(server).scanDives(
+    account: account,
+    dives: [dive, ...moreDives],
+    albumIds: albumIds,
+  );
 
   Matcher unreachable() => isA<ImmichApiException>().having(
     (e) => e.kind,
@@ -242,21 +264,63 @@ void main() {
     expect(summary.stoppedBy, isA<ImmichApiException>());
   });
 
-  test('a server failing on everything ends the reads', () async {
+  test('a server failing on everything ends the reads after three albums in '
+      'a row', () async {
     // Up, but broken: its database is down.
     final server = _Server(
-      albums: ['a', 'b', 'c'],
+      albums: ['a', 'b', 'c', 'd', 'e', 'f'],
       answers: {
-        'b': [500],
+        for (final id in ['b', 'c', 'd', 'e', 'f']) id: [500],
       },
       userAnswer: 500,
     );
 
     final summary = await scan(server);
 
-    expect(server.albumReads, ['a', 'b']);
-    expect(summary.albumsNotRead, 2);
+    expect(server.albumReads, ['a', 'b', 'c', 'd']);
+    expect(summary.albumsNotRead, 5);
     expect(summary.stoppedBy, isA<ImmichApiException>());
+  });
+
+  // The account endpoint failing says nothing of the album search.
+  for (final (name, status, reads) in [
+    ('breaks', 500, ['a', 'bad', 'c']),
+    ('has no answer', _noAnswer, ['a', 'bad', 'bad', 'c']),
+  ]) {
+    test('one album whose search $name, on a server whose account endpoint '
+        'fails too, costs only that album', () async {
+      final server = _Server(
+        albums: ['a', 'bad', 'c'],
+        answers: {
+          'bad': [status],
+        },
+        userAnswer: 500,
+      );
+
+      final summary = await scan(server);
+
+      expect(server.albumReads, reads);
+      expect(summary.albumsNotRead, 1);
+      expect(summary.stoppedBy, isNull);
+      expect(await linked(), {'mine', 'in-a', 'in-c'});
+    });
+  }
+
+  test('albums the server fails on, however many in a row, do not end the '
+      'reads while the rest of it works', () async {
+    final server = _Server(
+      albums: ['b1', 'b2', 'b3', 'b4', 'c'],
+      answers: {
+        for (final id in ['b1', 'b2', 'b3', 'b4']) id: [500],
+      },
+      userAnswer: 200,
+    );
+
+    final summary = await scan(server);
+
+    expect(summary.albumsNotRead, 4);
+    expect(summary.stoppedBy, isNull);
+    expect(await linked(), {'mine', 'in-c'});
   });
 
   test('chosen albums that never answered fail the scan as unreachable, not '
@@ -356,6 +420,25 @@ void main() {
     expectAllRead(summary);
   });
 
+  test('a key revoked before the album list is read leaves the scan '
+      'incomplete', () async {
+    final server = _Server(albums: ['a'], listAnswers: [401]);
+
+    final summary = await scan(server);
+
+    expect(server.listReads, 1);
+    expect(summary.albumListNotRead, isTrue);
+    expect(
+      summary.stoppedBy,
+      isA<ImmichApiException>().having(
+        (e) => e.kind,
+        'kind',
+        ImmichErrorKind.keyRejected,
+      ),
+    );
+    expect(await linked(), {'mine'});
+  });
+
   test('chosen albums: a server lost part way keeps what was read', () async {
     final server = _Server(
       albums: const [],
@@ -368,6 +451,67 @@ void main() {
 
     expect(summary.albumsNotRead, 2);
     expect(await linked(), {'in-a'});
+  });
+
+  test('a chosen album the server fails on fails the scan as the server\'s '
+      'error, not as a bad choice', () async {
+    final server = _Server(
+      albums: const [],
+      answers: {
+        'a': [500],
+      },
+      userAnswer: 500,
+    );
+
+    await expectLater(
+      scan(server, albumIds: ['a']),
+      throwsA(
+        isA<ImmichApiException>().having((e) => e.statusCode, 'status', 500),
+      ),
+    );
+  });
+
+  test('a server lost between two pages of the first chosen album keeps the '
+      'page it gave', () async {
+    final server = _Server(
+      albums: const [],
+      answers: {
+        'a': [200, _noAnswer],
+      },
+      paged: {'a'},
+    );
+
+    final summary = await scan(server, albumIds: ['a', 'b']);
+
+    expect(await linked(), {'in-a'});
+    expect(summary.albumsNotRead, 2);
+    expect(summary.stoppedBy, unreachable());
+  });
+
+  test('a server lost part way through the first chosen album, too busy to '
+      'read whole, keeps the dives read before it', () async {
+    final later = await DiveRepository().createDive(
+      Dive(
+        id: '',
+        dateTime: DateTime.utc(2026, 12, 1, 10),
+        entryTime: DateTime.utc(2026, 12, 1, 10),
+        exitTime: DateTime.utc(2026, 12, 1, 11),
+      ),
+    );
+    final server = _Server(
+      albums: const [],
+      answers: {
+        'a': [200, _noAnswer],
+      },
+      busy: {'a'},
+    );
+
+    final summary = await scan(server, albumIds: ['a'], moreDives: [later]);
+
+    expect(server.albumReads, ['a', 'a', 'a']);
+    expect(await linked(), {'in-a'});
+    expect(summary.albumsNotRead, 1);
+    expect(summary.stoppedBy, unreachable());
   });
 
   test('chosen albums: a server lost before any was read fails the scan as '
@@ -431,6 +575,27 @@ void main() {
 
       expect(await state.lastPollAt(), isNull);
       expect(await linked(), {'mine', 'in-a'});
+    });
+
+    test('a chosen album read only in part links what it gave and fails the '
+        'check, on a server that is up', () async {
+      await state.setAlbumIds(['a']);
+      final server = _Server(
+        albums: const [],
+        answers: {
+          'a': [200, _noAnswer],
+        },
+        paged: {'a'},
+        userAnswer: 200,
+      );
+
+      await expectLater(
+        service(server).poll(account: account, state: state),
+        throwsA(unreachable()),
+      );
+
+      expect(await state.lastPollAt(), isNull);
+      expect(await linked(), {'in-a'});
     });
 
     test('an album list the server fails to give fails the check', () async {
