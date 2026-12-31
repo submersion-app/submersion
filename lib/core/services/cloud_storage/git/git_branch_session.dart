@@ -118,6 +118,7 @@ class GitBranchSession implements GitBranchClient {
   int _appliedLook = 0;
 
   static final Random _random = Random();
+  static final _log = LoggerService.forClass(GitBranchSession);
   static Duration _jitter(int attempt) =>
       Duration(milliseconds: 200 * attempt + _random.nextInt(300));
 
