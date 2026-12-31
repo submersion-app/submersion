@@ -2,6 +2,7 @@ import 'package:submersion/features/dive_energy/data/repositories/dive_energy_re
 import 'package:submersion/features/dive_energy/domain/entities/dive_energy_record.dart';
 import 'package:submersion/features/dive_energy/domain/services/dive_energy_estimator.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
+import 'package:submersion/features/dive_import/domain/services/dive_workout_mapper.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 /// Coordinates estimation with the diver's dated weight history.
@@ -25,7 +26,9 @@ class DiveEnergyService {
     if (duration == null || dive.diverId == null) return null;
     final weight = await _weights.entryAtOrBefore(
       dive.diverId!,
-      dive.effectiveEntryTime,
+      const DiveWorkoutMapper().instantReader(
+        dive.entryLocation ?? dive.site?.location,
+      )(dive.effectiveEntryTime),
     );
     final configuredMet = _estimator is MetEnergyEstimator
         ? _estimator.met

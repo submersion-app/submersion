@@ -4,6 +4,9 @@ import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_energy/data/services/dive_energy_service.dart';
 import 'package:submersion/features/dive_energy/domain/services/dive_energy_estimator.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
+    as sites;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
@@ -60,6 +63,81 @@ void main() {
     entryTime: DateTime(2026, 1, 1, 9),
     exitTime: DateTime(2026, 1, 1, 10),
   );
+
+  for (final east in [true, false]) {
+    test(
+      'estimate and revision use the actual ${east ? "site" : "entry"} instant',
+      () async {
+        const capeTown = sites.GeoPoint(-33.92, 18.42);
+        const newYork = sites.GeoPoint(40.71, -74.01);
+        const site = sites.DiveSite(
+          id: 'site',
+          name: 'Site',
+          location: capeTown,
+        );
+        final entry = east ? null : newYork;
+        final clock = DateTime.utc(2026, 2, 1, 9);
+        final instant = DateTime.utc(2026, 2, 1, east ? 7 : 14);
+        final plan = Dive(
+          id: 'dive-1',
+          diverId: 'diver-1',
+          dateTime: clock.subtract(const Duration(hours: 2)),
+          entryTime: clock,
+          runtime: const Duration(hours: 1),
+          site: site,
+          entryLocation: entry,
+        );
+        await db
+            .into(db.diveSites)
+            .insert(
+              DiveSitesCompanion.insert(
+                id: site.id,
+                name: site.name,
+                latitude: Value(capeTown.latitude),
+                longitude: Value(capeTown.longitude),
+                createdAt: 1,
+                updatedAt: 1,
+              ),
+            );
+        await db
+            .update(db.dives)
+            .write(
+              DivesCompanion(
+                diverId: Value(plan.diverId),
+                siteId: Value(site.id),
+                entryLatitude: Value(entry?.latitude),
+                entryLongitude: Value(entry?.longitude),
+                diveDateTime: Value(plan.dateTime.millisecondsSinceEpoch),
+                entryTime: Value(clock.millisecondsSinceEpoch),
+              ),
+            );
+        Future<DiverWeightEntry> add(DateTime at, double kg) =>
+            weights.createEntry(
+              DiverWeightEntry(
+                id: '',
+                diverId: 'diver-1',
+                measuredAt: at,
+                weightKg: kg,
+                createdAt: at,
+                updatedAt: at,
+              ),
+            );
+        final current = await add(instant, 76);
+        final before = await readDiveExportFacts(db, plan.id);
+        expect(before!.energyRevision, startsWith('weight:${current.id}:'));
+        await add(instant.add(const Duration(hours: 1)), 99);
+        final result = await DiveEnergyService(
+          energy: energy,
+          weights: weights,
+        ).recalculate(plan);
+        expect(result!.inputs['bodyWeightKg'], 76);
+        expect(
+          (await readDiveExportFacts(db, plan.id))!.energyRevision,
+          before.energyRevision,
+        );
+      },
+    );
+  }
 
   test('recalculate writes an estimate using the historical weight', () async {
     final result = await DiveEnergyService(

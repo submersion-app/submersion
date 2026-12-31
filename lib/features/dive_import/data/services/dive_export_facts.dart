@@ -1,6 +1,10 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
+import 'package:submersion/features/dive_import/domain/services/dive_workout_mapper.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
+    show GeoPoint;
 import 'package:submersion/features/dive_import/data/services/health_export_version.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 
@@ -41,11 +45,23 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
   Iterable<String> diveIds,
 ) async {
   final facts = <String, DiveExportFacts>{};
-  for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
+  for (final chunk in seriesIdChunks(diveIds.toSet().toList(), size: 300)) {
     final marks = List.filled(chunk.length, '?').join(', ');
+    // Stored dive clocks are local wall times. Resolve them in a batch
+    // before comparing them with absolute weight measurement timestamps.
+    final clocks = await db
+        .customSelect(
+          '''SELECT d.id, COALESCE(d.entry_time,d.dive_date_time) AS clock,
+         d.entry_latitude, d.entry_longitude, s.latitude, s.longitude
+         FROM dives d $healthExportSiteJoin WHERE d.id IN ($marks)''',
+          variables: [for (final id in chunk) Variable<String>(id)],
+        )
+        .get();
+    if (clocks.isEmpty) continue;
+    final pairs = List.filled(clocks.length, '(?,?)').join(', ');
     final rows = await db
         .customSelect(
-          'SELECT d.id AS id, $healthExportVersionColumns, '
+          'WITH starts(id, instant) AS (VALUES $pairs) SELECT d.id AS id, $healthExportVersionColumns, '
           '''$appleWatchRecordedSql AS watch, d.diver_id AS diver_id,
           CASE
             WHEN EXISTS (SELECT 1 FROM dive_energy_records e WHERE e.dive_id=d.id
@@ -54,16 +70,19 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
               (SELECT 'manual:' || e.updated_at FROM dive_energy_records e
                 WHERE e.dive_id=d.id AND e.provenance='manual'),
               (SELECT 'weight:' || w.id || ':' || w.updated_at FROM diver_weight_entries w
-                WHERE w.diver_id=d.diver_id AND w.measured_at <= COALESCE(d.entry_time,d.dive_date_time)
+                WHERE w.diver_id=d.diver_id AND w.measured_at <= starts.instant
                 ORDER BY w.measured_at DESC LIMIT 1),
               (SELECT 'estimate:' || MAX(e.updated_at) FROM dive_energy_records e
                 WHERE e.dive_id=d.id AND e.provenance='estimated')
             )
           END AS energy_revision '''
-          'FROM dives d $healthExportSiteJoin WHERE d.id IN ($marks)',
+          'FROM dives d JOIN starts ON starts.id = d.id $healthExportSiteJoin',
           variables: [
+            for (final row in clocks) ...[
+              Variable<String>(row.read<String>('id')),
+              Variable<int>(_startMillis(row)),
+            ],
             ...appleWatchVariables,
-            for (final id in chunk) Variable<String>(id),
           ],
           readsFrom: {
             db.dives,
@@ -86,4 +105,19 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
     });
   }
   return facts;
+}
+
+int _startMillis(QueryRow row) {
+  GeoPoint? position(String prefix) {
+    final lat = row.readNullable<double>('${prefix}latitude');
+    final lon = row.readNullable<double>('${prefix}longitude');
+    return lat == null || lon == null ? null : GeoPoint(lat, lon);
+  }
+
+  final read = const DiveWorkoutMapper().instantReader(
+    position('entry_') ?? position(''),
+  );
+  return read(
+    wallClockUtcFromMillis(row.read<int>('clock')),
+  ).millisecondsSinceEpoch;
 }

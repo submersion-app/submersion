@@ -1126,6 +1126,23 @@ class DiveConsolidationService {
       // Apple Health readings (issue #637) move to the target when it has
       // none, so a watch dive joining a download keeps its heart rate.
       await _moveHealthRecord(secondaryDiveIds, targetDiveId, now);
+      // Keep the original provenance and timestamps. For duplicate keys
+      // (including manual overrides) the target wins. Export receipts belong
+      // to their original workouts and must never follow the candidates.
+      for (final source in secondaryDiveIds) {
+        await _db.customUpdate(
+          '''UPDATE dive_energy_records SET dive_id = ?
+             WHERE dive_id = ? AND candidate_key NOT IN (
+               SELECT candidate_key FROM dive_energy_records WHERE dive_id = ?
+             )''',
+          variables: [
+            Variable(targetDiveId),
+            Variable(source),
+            Variable(targetDiveId),
+          ],
+          updates: {_db.diveEnergyRecords},
+        );
+      }
       await _moveTideRecord(secondaryDiveIds, targetDiveId, now);
 
       // Delete secondaries through the tombstone-logging path (this is the

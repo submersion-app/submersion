@@ -33,7 +33,7 @@ class DiveWorkoutMapper {
       return null;
     }
 
-    final toInstant = _instantReader(dive.entryLocation ?? dive.site?.location);
+    final toInstant = instantReader(dive.entryLocation ?? dive.site?.location);
     final start = toInstant(dive.effectiveEntryTime);
     final end = _end(dive, start, toInstant);
     if (end == null) return null;
@@ -84,7 +84,8 @@ class DiveWorkoutMapper {
       dive.importSource != 'appleWatch' &&
       !recordedByAppleWatch;
 
-  DateTime Function(DateTime) _instantReader(GeoPoint? at) {
+  /// Shared by workout export and historical weight selection.
+  DateTime Function(DateTime) instantReader(GeoPoint? at) {
     if (at == null) return deviceInstant;
     return (wallClock) =>
         SiteTimeZone.instantFromWallClock(wallClock, at.latitude, at.longitude);
