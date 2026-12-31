@@ -12,6 +12,8 @@ import 'package:submersion/features/settings/presentation/pages/repair_database_
 import 'package:submersion/features/settings/presentation/providers/repair_database_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+
+import '../../../../helpers/folded_duo_window.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// An import that runs on after its wizard closed.
@@ -309,4 +311,10 @@ void main() {
       });
     }
   }
+
+  testWidgets('keeps clear of the camera beside the page', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await pumpPage(tester, size: foldedDuoLandscape);
+    expectClearOfColumn(tester, button);
+  });
 }

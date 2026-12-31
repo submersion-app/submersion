@@ -81,7 +81,8 @@ Future<PlanBlock?> transmitterKeyProblem(
 /// A block for a key another key of the owner holds, as the repository
 /// refuses it: the same serial, or the same computer channel. An
 /// unconfigured key a download made is no exception here; the agent updates
-/// that key instead.
+/// that key instead. A serial the key already shared with one that is set up,
+/// or on its own item, is no new clash (issue #3367).
 Future<PlanBlock?> transmitterConflict(
   WriteCheck check,
   RecordRepositories r,
@@ -109,12 +110,21 @@ Future<PlanBlock?> transmitterConflict(
       );
     }
   }
+  final hadSerial =
+      normalizeTransmitterSerial(
+        check.document?['transmitter_serial'] as String?,
+      ) ==
+      serial;
+  final item = keyValue(check, 'transmitter_equipment_id');
   final gone = check.soFar.deleted['transmitters'] ?? const <String>{};
   for (final other in await r.transmitters.getForDiver(check.ownerId)) {
     if (other.id == check.id || gone.contains(other.id)) continue;
     final sameSerial =
         serial != null &&
-        normalizeTransmitterSerial(other.transmitterSerial) == serial;
+        normalizeTransmitterSerial(other.transmitterSerial) == serial &&
+        !(hadSerial &&
+            (!other.isDownloadPlaceholder ||
+                other.transmitterEquipmentId == item));
     final sameChannel =
         computer != null &&
         other.diveComputerId == computer &&
@@ -130,13 +140,24 @@ Future<PlanBlock?> transmitterConflict(
   return null;
 }
 
-/// What a key claims in a set: its serial, else its computer channel.
+/// What a key claims in a set: its serial, else its computer channel. A
+/// serial an update leaves as it was is claimed by nothing: the stored key
+/// already keeps others from taking it ([transmitterConflict]), and two keys
+/// that shared one before the set can both be edited in it (issue #3367).
 UniqueClaim? transmitterClaim(WriteCheck check) {
   if (check.kind == ChangeKind.delete) return null;
   final serial = normalizeTransmitterSerial(
     keyValue(check, 'transmitter_serial') as String?,
   );
-  if (serial != null) return UniqueClaim('serial/$serial');
+  if (serial != null) {
+    final kept =
+        check.kind == ChangeKind.update &&
+        normalizeTransmitterSerial(
+              check.document?['transmitter_serial'] as String?,
+            ) ==
+            serial;
+    return kept ? null : UniqueClaim('serial/$serial');
+  }
   final computer = keyValue(check, 'dive_computer_id') as String?;
   if (computer == null) return null;
   return UniqueClaim('channel/$computer/${keyValue(check, 'channel_index')}');

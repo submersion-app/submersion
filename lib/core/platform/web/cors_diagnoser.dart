@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:submersion/core/platform/web/cors_rule_templates.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_config.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
 
 /// Why a browser's connection test failed (issue #4121).
@@ -31,6 +32,10 @@ enum CorsVerdict {
   /// certificate, or cannot reach the host at all.
   tlsOrUnreachable,
 
+  /// Opaque to a private HTTPS host whose server also refuses other sites
+  /// unless told otherwise: either of the two may be the cause.
+  blockedOrUntrusted,
+
   /// The check passed.
   ok,
 
@@ -47,6 +52,9 @@ enum StoreKind {
   genericS3,
   nextcloud,
   genericWebDav,
+
+  /// Gitea or Forgejo.
+  gitea,
 }
 
 /// A verdict with the store it was reached for and the site's origin, which
@@ -71,6 +79,7 @@ class CorsDiagnosis {
     CorsVerdict.blockedByCors ||
     CorsVerdict.methodBlockedByCors ||
     CorsVerdict.writeBlockedByCors ||
+    CorsVerdict.blockedOrUntrusted ||
     CorsVerdict.unknown => true,
     CorsVerdict.forbidden ||
     CorsVerdict.notFound ||
@@ -149,6 +158,45 @@ bool isPrivateHost(String host) {
         (a == 169 && b == 254);
   }
   return false;
+}
+
+/// The origin of the page the app runs in; a test runner has none.
+String browserPageOrigin() =>
+    Uri.base.scheme.startsWith('http') ? Uri.base.origin : Uri.base.toString();
+
+/// Git services on the internet that let every site use their API, so a
+/// failure there is never a missing rule.
+const Set<String> _openGitHosts = {
+  'github.com',
+  'gitlab.com',
+  'codeberg.org',
+  'gitea.com',
+};
+
+/// What an unexplained failure to reach the Git server at [cloneUrl] means,
+/// or null when there is nothing to change on the server (issue #4163).
+///
+/// Gitea and Forgejo refuse other sites until told otherwise. GitLab allows
+/// them, so only its certificate can be in the way.
+CorsDiagnosis? diagnoseGit({
+  required Object error,
+  required Uri cloneUrl,
+  required String origin,
+}) {
+  if (!isOpaqueBrowserFailure(error)) return null;
+  if (_openGitHosts.contains(cloneUrl.host.toLowerCase())) return null;
+  final private = isPrivateHost(cloneUrl.host);
+  final isGitLab = detectGitHost(cloneUrl) == GitHostKind.gitlab;
+  if (isGitLab && !private) return null;
+  return CorsDiagnosis(
+    verdict: isGitLab
+        ? CorsVerdict.tlsOrUnreachable
+        : private
+        ? CorsVerdict.blockedOrUntrusted
+        : CorsVerdict.blockedByCors,
+    kind: StoreKind.gitea,
+    origin: origin,
+  );
 }
 
 /// Classifies a failed connection test from a browser.

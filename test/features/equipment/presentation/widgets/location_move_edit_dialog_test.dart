@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_l
 import 'package:submersion/features/equipment/presentation/widgets/location_move_edit_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -129,5 +130,16 @@ void main() {
 
     expect(held, [null]);
     expect(find.text('Edit move'), findsNothing);
+  });
+
+  testWidgets('every row stays in reach above the keyboard in a short window', (
+    tester,
+  ) async {
+    useFoldedDuoLandscape(tester);
+    await openDialog(tester, pastMove());
+    await showFoldedDuoKeyboard(tester);
+    for (final key in ['place', 'date', 'time', 'note']) {
+      await expectCanReach(tester, find.byKey(ValueKey('location_move_$key')));
+    }
   });
 }

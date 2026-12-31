@@ -49,7 +49,8 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
   /// dive without one has none to switch (issue #6203).
   final bool hasFeatures;
 
-  /// False where no dive or route is drawn: nothing to switch.
+  /// False where there is nothing to switch: no dive or route is drawn, or
+  /// only the one played back, which the lake renderer always draws.
   final bool hasPaths;
 
   /// See [FoldingOverlayBar.insideScrollingPage].

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_sheet_saving.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A widget for capturing hand-drawn signatures
@@ -11,16 +14,14 @@ class SignatureCaptureWidget extends StatefulWidget {
   /// Initial signer name (pre-filled if instructor is known)
   final String? initialSignerName;
 
-  /// Callback when signature is saved
-  final void Function(
+  /// Takes the signature once saved. The sheet closes when it is done, and
+  /// keeps the drawing when it fails.
+  final FutureOr<void> Function(
     List<List<Offset>> strokes,
     String signerName,
     Size canvasSize,
   )?
   onSave;
-
-  /// Callback when cancelled
-  final VoidCallback? onCancel;
 
   /// Stroke color; the theme's signature ink ([signatureInkColor]) when
   /// null, so the pad reads in a dark theme (issue #5656). The colour is for
@@ -40,7 +41,6 @@ class SignatureCaptureWidget extends StatefulWidget {
     super.key,
     this.initialSignerName,
     this.onSave,
-    this.onCancel,
     this.strokeColor,
     this.strokeWidth = 3.0,
     this.backgroundColor,
@@ -51,7 +51,8 @@ class SignatureCaptureWidget extends StatefulWidget {
   State<SignatureCaptureWidget> createState() => _SignatureCaptureWidgetState();
 }
 
-class _SignatureCaptureWidgetState extends State<SignatureCaptureWidget> {
+class _SignatureCaptureWidgetState extends State<SignatureCaptureWidget>
+    with SignatureSheetSaving {
   final List<List<Offset>> _strokes = [];
   List<Offset> _currentStroke = [];
   late final TextEditingController _nameController;
@@ -104,7 +105,7 @@ class _SignatureCaptureWidgetState extends State<SignatureCaptureWidget> {
       return;
     }
 
-    widget.onSave?.call(_strokes, name, _canvasSize);
+    saveThenClose(() => widget.onSave?.call(_strokes, name, _canvasSize));
   }
 
   @override
@@ -113,89 +114,92 @@ class _SignatureCaptureWidgetState extends State<SignatureCaptureWidget> {
     final canvasBackground =
         widget.backgroundColor ?? colorScheme.surfaceContainerHighest;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Signer name field
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: TextField(
-            controller: _nameController,
-            decoration: InputDecoration(
-              labelText: context.l10n.signatures_field_instructorName,
-              hintText: context.l10n.signatures_field_instructorNameHint,
-              prefixIcon: const Icon(Icons.person_outline),
-              border: const OutlineInputBorder(),
-            ),
-            textCapitalization: TextCapitalization.words,
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        // Signature label
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            context.l10n.signatures_instructorSignature,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+    return holdOpenWhileSaving(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Signer name field
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: TextField(
+              controller: _nameController,
+              readOnly: isSaving,
+              decoration: InputDecoration(
+                labelText: context.l10n.signatures_field_instructorName,
+                hintText: context.l10n.signatures_field_instructorNameHint,
+                prefixIcon: const Icon(Icons.person_outline),
+                border: const OutlineInputBorder(),
+              ),
+              textCapitalization: TextCapitalization.words,
             ),
           ),
-        ),
 
-        const SizedBox(height: 8),
+          const SizedBox(height: 8),
 
-        // Signature canvas
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _buildCanvas(context, canvasBackground, colorScheme),
-        ),
-
-        const SizedBox(height: 8),
-
-        // Helper text
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            context.l10n.signatures_drawSignatureHintDetailed,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+          // Signature label
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              context.l10n.signatures_instructorSignature,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
 
-        const SizedBox(height: 16),
+          const SizedBox(height: 8),
 
-        // Action buttons
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              // Clear button
-              OutlinedButton.icon(
-                onPressed: !_hasDrawing ? null : _clear,
-                icon: const Icon(Icons.clear),
-                label: Text(context.l10n.signatures_action_clear),
-              ),
-              const Spacer(),
-              // Cancel button
-              TextButton(
-                onPressed: widget.onCancel,
-                child: Text(context.l10n.common_action_cancel),
-              ),
-              const SizedBox(width: 8),
-              // Save button
-              FilledButton.icon(
-                onPressed: !_hasDrawing ? null : _handleSave,
-                icon: const Icon(Icons.check),
-                label: Text(context.l10n.signatures_action_saveSignature),
-              ),
-            ],
+          // Signature canvas
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _buildCanvas(context, canvasBackground, colorScheme),
           ),
-        ),
-      ],
+
+          const SizedBox(height: 8),
+
+          // Helper text
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: saveHint(
+              context,
+              context.l10n.signatures_drawSignatureHintDetailed,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Action buttons
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                // Clear button
+                OutlinedButton.icon(
+                  onPressed: isSaving || !_hasDrawing ? null : _clear,
+                  icon: const Icon(Icons.clear),
+                  label: Text(context.l10n.signatures_action_clear),
+                ),
+                const Spacer(),
+                // Cancel button
+                TextButton(
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(),
+                  child: Text(context.l10n.common_action_cancel),
+                ),
+                const SizedBox(width: 8),
+                // Save button
+                FilledButton.icon(
+                  onPressed: isSaving || !_hasDrawing ? null : _handleSave,
+                  icon: const Icon(Icons.check),
+                  label: Text(context.l10n.signatures_action_saveSignature),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -221,7 +225,10 @@ class _SignatureCaptureWidgetState extends State<SignatureCaptureWidget> {
             // outer box would report a canvas 2px larger than the space the
             // strokes actually live in.
             _canvasSize = constraints.biggest;
-            return _buildGestureSurface(context);
+            return AbsorbPointer(
+              absorbing: isSaving,
+              child: _buildGestureSurface(context),
+            );
           },
         ),
       ),
@@ -325,7 +332,7 @@ class _SignaturePainter extends CustomPainter {
 /// Full-screen signature capture sheet
 class SignatureCaptureSheet extends StatelessWidget {
   final String? initialSignerName;
-  final void Function(
+  final FutureOr<void> Function(
     List<List<Offset>> strokes,
     String signerName,
     Size canvasSize,
@@ -377,11 +384,7 @@ class SignatureCaptureSheet extends StatelessWidget {
             // Signature capture widget
             SignatureCaptureWidget(
               initialSignerName: initialSignerName,
-              onSave: (strokes, name, canvasSize) {
-                onSave?.call(strokes, name, canvasSize);
-                Navigator.of(context).pop();
-              },
-              onCancel: () => Navigator.of(context).pop(),
+              onSave: onSave,
             ),
 
             const SizedBox(height: 16),
@@ -396,7 +399,7 @@ class SignatureCaptureSheet extends StatelessWidget {
 Future<void> showSignatureCaptureSheet({
   required BuildContext context,
   String? initialSignerName,
-  required void Function(
+  required FutureOr<void> Function(
     List<List<Offset>> strokes,
     String signerName,
     Size canvasSize,

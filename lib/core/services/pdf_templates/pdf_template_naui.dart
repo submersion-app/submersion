@@ -297,6 +297,9 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
     // The dive's gas is its first breathing cylinder's, never a suit
     // inflation bottle's (issue #4243).
     final tank = dive.breathingTanks.firstOrNull;
+    final selfSignature = signatures
+        ?.where((s) => s.isSelfSignature)
+        .firstOrNull;
 
     return pw.Container(
       decoration: pw.BoxDecoration(
@@ -482,7 +485,7 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
                             _buildVerificationLine(
                               l10n.pdf_signerInstructor,
                               signatures
-                                  ?.where((s) => !s.isBuddySignature)
+                                  ?.where((s) => s.isInstructorSignature)
                                   .firstOrNull,
                             ),
                             pw.SizedBox(height: 2),
@@ -498,6 +501,15 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
                                   ?.where((s) => s.isBuddySignature)
                                   .firstOrNull,
                             ),
+                            // Only once the diver signed their own dive
+                            // (issue #6303).
+                            if (selfSignature != null) ...[
+                              pw.SizedBox(height: 2),
+                              _buildVerificationLine(
+                                l10n.pdf_signerDiver,
+                                selfSignature,
+                              ),
+                            ],
                           ],
                         ),
                       ),

@@ -26,20 +26,25 @@ PlanSegment _flat(String id, int seconds, int order) => PlanSegment(
   order: order,
 );
 
-RouteMarker _marker(String after, String label, {bool back = false}) =>
-    RouteMarker(
-      id: '${back ? 'back' : 'at'}-$after',
-      afterSegmentId: after,
-      kind: back ? RouteMarkerKind.turnBack : RouteMarkerKind.junction,
-      label: label,
-    );
+RouteMarker _marker(
+  String after,
+  String label, {
+  bool back = false,
+  PassageInfo next = PassageInfo.empty,
+}) => RouteMarker(
+  id: '${back ? 'back' : 'at'}-$after',
+  afterSegmentId: after,
+  kind: back ? RouteMarkerKind.turnBack : RouteMarkerKind.junction,
+  label: label,
+  next: next,
+);
 
 OverheadDiver _diver(String id) => OverheadDiver(
   buddyId: id,
   name: id,
   volumeLiters: 12,
   startLiters: 9000,
-  floorLiters: 9000 - 8318,
+  floorLiters: 9000 - 7870,
   sacLitersPerMinute: 60,
   stressedSacLitersPerMinute: 60,
 );
@@ -47,12 +52,12 @@ OverheadDiver _diver(String id) => OverheadDiver(
 void main() {
   test('the check finds the longest exit inside a passage swum again', () {
     // In to T0 (50 s), T1 (600 s) and T2 (60 s), then a loop from T2 back
-    // to T0 (1010 s) and a side passage from T0 (2000 s) with a "back to
-    // T2": the return swims the side passage and the loop again. On the
-    // loop the way out is back to T0 (50 s out) until 835 s along it, then
-    // on to T2 (710 s out): longest, 885 s, at 6555 s, between the grid's
-    // 6540 s and 6570 s. Two divers need 2 x 885 L there and hold
-    // 8318 - 6555 L: 7 L short, where both grid points have room.
+    // to T0 (1010 s) against a current of 3.75 m/min and a side passage from
+    // T0 (2000 s) with a "back to T2". At a pace of 15 m/min the loop takes
+    // 606 s the other way, less than by T1 (660 s), so the return swims it
+    // from 5720 s on. On it the way out is back to T0, against the current,
+    // until 475 s along it, then on to T2: longest, 841 s, between two grid
+    // points. Two divers need twice that there, and hold a little less.
     final segments = [
       _flat('a1', 50, 0),
       _flat('a2', 600, 1),
@@ -66,7 +71,11 @@ void main() {
         markers: [
           _marker('a1', 'T0'),
           _marker('a2', 'T1'),
-          _marker('b', 'T2'),
+          _marker(
+            'b',
+            'T2',
+            next: const PassageInfo(currentMetersPerMinute: -3.75),
+          ),
           _marker('c', 'T0'),
           _marker('d', 'T2', back: true),
         ],
@@ -92,7 +101,7 @@ void main() {
       ascentRate: 9,
     );
     expect(route.ignoredMarkers, isEmpty);
-    expect(route.wayInSeconds, 6730);
+    expect(route.wayInSeconds, 3720 + 2000 + 606);
 
     final outcome = const OverheadCalculator().compute(
       route: route,
@@ -105,7 +114,7 @@ void main() {
     );
     final shortfall = outcome.shortfall;
     expect(shortfall, isNotNull);
-    expect(shortfall!.atSeconds, 6555);
+    expect(shortfall!.atSeconds, 6195);
     expect(shortfall.needLiters - shortfall.haveLiters, closeTo(7, 1e-6));
   });
 }
