@@ -1,5 +1,5 @@
 diff --git a/src/mares_iconhd_parser.c b/src/mares_iconhd_parser.c
-index 4942e70..09cad87 100644
+index 4942e70..5ad7cda 100644
 --- a/src/mares_iconhd_parser.c
 +++ b/src/mares_iconhd_parser.c
 @@ -113,6 +113,15 @@
@@ -26,7 +26,7 @@ index 4942e70..09cad87 100644
  
  	if (value) {
  		switch (type) {
-@@ -874,6 +884,28 @@ mares_iconhd_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, unsi
+@@ -874,6 +884,31 @@ mares_iconhd_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, unsi
  		case DC_FIELD_TEMPERATURE_MAXIMUM:
  			*((double *) value) = (signed short) array_uint16_le (p + parser->layout->temperature_max) / 10.0;
  			break;
@@ -34,8 +34,11 @@ index 4942e70..09cad87 100644
 +			// Submersion patch (Mares Genius GF): report the pair the dive
 +			// ran on. A version 0.x header ends before it. Only the Genius
 +			// layout is confirmed by real dives; the other models that share
-+			// the header report no GF until a dive confirms the offset.
++			// the header report no GF until a dive confirms the offset. A
++			// gauge or freedive runs no deco model, whatever its settings.
 +			if (parser->model == GENIUS && parser->logformat == 0 &&
++				parser->mode != GENIUS_GAUGE &&
++				parser->mode != GENIUS_FREEDIVE &&
 +				parser->headersize >= GENIUS_GF_START + 2) {
 +				unsigned int gf = array_uint16_le (p + GENIUS_GF_START);
 +				unsigned int gf_low  = gf & 0x7F;

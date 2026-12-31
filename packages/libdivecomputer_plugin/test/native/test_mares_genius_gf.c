@@ -44,6 +44,11 @@
 #define SIRIUS_PRODUCT "Sirius"
 #define SIRIUS_MODEL   0x2F
 
+/* The dive mode is the low four bits of the settings. */
+#define OFFSET_SETTINGS 0x0C
+#define MODE_GAUGE      4
+#define MODE_FREEDIVE   5
+
 #define OFFSET_MAIN_GF      0x14
 #define OFFSET_ALTERNATE_GF 0x18
 #define OFFSET_END_GF       0x1C
@@ -237,6 +242,31 @@ static void test_older_header_reports_no_gf(void) {
     printf("PASS: test_older_header_reports_no_gf\n");
 }
 
+/* A gauge or freedive runs no deco model, so the GF still in its header is a
+   setting the dive did not use. */
+static void test_modes_without_deco_report_no_gf(void) {
+    static const unsigned char modes[] = {MODE_GAUGE, MODE_FREEDIVE};
+    for (unsigned int i = 0; i < sizeof(modes); i++) {
+        unsigned char *data = copy_dive();
+        data[OFFSET_SETTINGS] =
+            (unsigned char)((data[OFFSET_SETTINGS] & 0xF0) | modes[i]);
+
+        libdc_parsed_dive_t dive;
+        parse(GENIUS_PRODUCT, GENIUS_MODEL, data, sizeof(GENIUS_DIVE), &dive);
+
+        printf("  mode %u: model %u, GF %u/%u\n", modes[i],
+               dive.deco_model_type, dive.gf_low, dive.gf_high);
+        assert(dive.deco_model_type == DC_DECOMODEL_NONE);
+        assert(dive.gf_low == 0);
+        assert(dive.gf_high == 0);
+        assert(dive.sample_count == 4);
+
+        release(&dive);
+        free(data);
+    }
+    printf("PASS: test_modes_without_deco_report_no_gf\n");
+}
+
 /* The other models that share the Genius header are not decoded yet. */
 static void test_other_models_report_no_gf(void) {
     libdc_parsed_dive_t dive;
@@ -259,6 +289,7 @@ int main(void) {
     test_reads_only_the_start_pair();
     test_rejects_an_impossible_pair();
     test_older_header_reports_no_gf();
+    test_modes_without_deco_report_no_gf();
     test_other_models_report_no_gf();
     printf("All Mares Genius gradient factor tests passed.\n");
     return 0;
