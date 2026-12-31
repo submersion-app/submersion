@@ -27,6 +27,7 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_gear_section.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_photos_section.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_shared_dives_section.dart';
@@ -360,6 +361,13 @@ class _BuddyDetailContent extends ConsumerWidget {
               title: context.l10n.equipment_boughtFrom_title(
                 buddy.labelWithSuffix,
               ),
+            ),
+          // And gear sold to them (issue #6254).
+          if (!_creating)
+            GearBoughtFromSection(
+              role: GearContactRole.buyer,
+              buddyId: buddy.id,
+              title: context.l10n.equipment_soldTo_title(buddy.labelWithSuffix),
             ),
 
           // Notes

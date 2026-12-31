@@ -45281,6 +45281,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_seller_clear => '清除卖家';
 
   @override
+  String get attrLabel_buyer => '买家';
+
+  @override
+  String get equipment_detail_groupSale => '出售';
+
+  @override
+  String get equipment_edit_salePriceLabel => '出售价格';
+
+  @override
+  String get equipment_buyer_clear => '清除买家';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return '出售给$name';
+  }
+
+  @override
+  String get equipment_soldHere_title => '在此出售';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return '出售于 $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => '买家';
+
+  @override
+  String get settings_conflict_field_saleCurrency => '出售货币';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return '从$name购买';
   }

@@ -48197,6 +48197,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_seller_clear => 'Limpar vendedor';
 
   @override
+  String get attrLabel_buyer => 'Comprador';
+
+  @override
+  String get equipment_detail_groupSale => 'Venda';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Preço de Venda';
+
+  @override
+  String get equipment_buyer_clear => 'Limpar comprador';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Vendido para $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Vendido aqui';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Vendido $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Vendido para';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Moeda da venda';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Comprado de $name';
   }

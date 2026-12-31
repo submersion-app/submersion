@@ -47912,6 +47912,37 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_seller_clear => 'Verkoper wissen';
 
   @override
+  String get attrLabel_buyer => 'Koper';
+
+  @override
+  String get equipment_detail_groupSale => 'Verkoop';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Verkoopprijs';
+
+  @override
+  String get equipment_buyer_clear => 'Koper wissen';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Verkocht aan $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Hier verkocht';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Verkocht $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Verkocht aan';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Verkoopvaluta';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Gekocht van $name';
   }

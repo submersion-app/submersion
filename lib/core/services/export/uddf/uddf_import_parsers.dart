@@ -1208,6 +1208,13 @@ class UddfImportParsers {
     item['purchaseCurrency'] =
         getElementText(itemElement, 'purchasecurrency') ?? 'USD';
 
+    // What it sold for (issue #6254).
+    final salePrice = getElementText(itemElement, 'saleprice');
+    if (salePrice != null) {
+      item['salePrice'] = double.tryParse(salePrice);
+      item['saleCurrency'] = getElementText(itemElement, 'salecurrency');
+    }
+
     final lastServiceDate = getElementText(itemElement, 'lastservicedate');
     if (lastServiceDate != null) {
       item['lastServiceDate'] = DateTime.tryParse(lastServiceDate);
@@ -1232,13 +1239,28 @@ class UddfImportParsers {
     // The item's tag identity (issue #2651); adopted by the entity
     // importer only into an empty slot.
     item['passportId'] = getElementText(itemElement, 'passportid');
-    // Who gear the diver does not own came from (issue #3326).
-    final borrowedFrom = getElementText(itemElement, 'borrowedfrom');
-    if (borrowedFrom != null && borrowedFrom.isNotEmpty) {
-      item['attributes'] = [
-        {'key': EquipmentAttrKeys.borrowedFrom, 'valueText': borrowedFrom},
-      ];
-    }
+    // Who gear the diver does not own came from (issue #3326), who sold it
+    // to them (issue #5140), and who they sold it to and when (issues #6254
+    // and #5588). An empty one is skipped by the entity importer.
+    final ownershipEnd = DateTime.tryParse(
+      getElementText(itemElement, 'ownershipenddate') ?? '',
+    );
+    final attributes = [
+      for (final (element, key) in const [
+        ('borrowedfrom', EquipmentAttrKeys.borrowedFrom),
+        ('seller', EquipmentAttrKeys.retailer),
+        ('soldto', EquipmentAttrKeys.buyer),
+      ])
+        if (getElementText(itemElement, element) case final name?
+            when name.isNotEmpty)
+          {'key': key, 'valueText': name},
+      if (ownershipEnd != null)
+        {
+          'key': EquipmentAttrKeys.ownershipEndDate,
+          'valueNum': ownershipEnd.millisecondsSinceEpoch,
+        },
+    ];
+    if (attributes.isNotEmpty) item['attributes'] = attributes;
     // The item's service clocks (issue #2651), restored after the item.
     // Absent in a file from before them, so the item keeps its defaults.
     if (UddfServiceClockWriters.parseSchedules(itemElement)

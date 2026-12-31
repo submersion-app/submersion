@@ -74768,6 +74768,60 @@ abstract class AppLocalizations {
   /// **'Clear seller'**
   String get equipment_seller_clear;
 
+  /// Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get attrLabel_buyer;
+
+  /// Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get equipment_detail_groupSale;
+
+  /// Label of the price a gear item was sold for (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Price'**
+  String get equipment_edit_salePriceLabel;
+
+  /// Tooltip on the chip naming a linked buyer; pressing it removes the buyer
+  ///
+  /// In en, this message translates to:
+  /// **'Clear buyer'**
+  String get equipment_buyer_clear;
+
+  /// Heading on a buddy page above the gear sold to that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to {name}'**
+  String equipment_soldTo_title(String name);
+
+  /// Heading on a dive center page above the gear the diver sold to that center
+  ///
+  /// In en, this message translates to:
+  /// **'Sold here'**
+  String get equipment_soldHere_title;
+
+  /// When a gear item was sold, on its row in a buddy's or dive center's Sold to list
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String equipment_rowLabel_sold(String date);
+
+  /// Conflict dialog label for the buddy or dive center a gear item was sold to
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to'**
+  String get settings_conflict_ref_soldTo;
+
+  /// Conflict dialog label for the currency of a gear item's sale price
+  ///
+  /// In en, this message translates to:
+  /// **'Sale currency'**
+  String get settings_conflict_field_saleCurrency;
+
   /// Heading on a buddy page above the gear bought from that buddy
   ///
   /// In en, this message translates to:

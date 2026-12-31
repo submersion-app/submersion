@@ -46082,6 +46082,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_seller_clear => '販売者をクリア';
 
   @override
+  String get attrLabel_buyer => '購入者';
+
+  @override
+  String get equipment_detail_groupSale => '売却';
+
+  @override
+  String get equipment_edit_salePriceLabel => '売却価格';
+
+  @override
+  String get equipment_buyer_clear => '購入者をクリア';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return '$nameに売却';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'ここに売却';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return '売却日$date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => '購入者';
+
+  @override
+  String get settings_conflict_field_saleCurrency => '売却時の通貨';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return '$nameから購入';
   }

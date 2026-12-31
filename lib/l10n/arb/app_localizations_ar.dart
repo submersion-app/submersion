@@ -48997,6 +48997,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_seller_clear => 'مسح البائع';
 
   @override
+  String get attrLabel_buyer => 'المشتري';
+
+  @override
+  String get equipment_detail_groupSale => 'البيع';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'سعر البيع';
+
+  @override
+  String get equipment_buyer_clear => 'مسح المشتري';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'تم البيع إلى $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'تم البيع هنا';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'تاريخ البيع $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'المشتري';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'عملة البيع';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'تم الشراء من $name';
   }
