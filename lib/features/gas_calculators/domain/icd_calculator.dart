@@ -26,10 +26,8 @@ class IcdInputs {
 /// Rebuilds a [GasMix] from the inert-gas fractions used by profile and plan
 /// data. Percentages are normalized to avoid floating-point noise changing an
 /// ICD result at an exact boundary.
-GasMix gasMixFromInertFractions({
-  required double fN2,
-  required double fHe,
-}) => GasMix(o2: _icdPercent(1 - fN2 - fHe), he: _icdPercent(fHe));
+GasMix gasMixFromInertFractions({required double fN2, required double fHe}) =>
+    GasMix(o2: _icdPercent(1 - fN2 - fHe), he: _icdPercent(fHe));
 
 /// The gas delivered by a CCR loop at [ambient] on [setpoint], with the
 /// diluent's inert gases retaining their relative proportions. Returns null
