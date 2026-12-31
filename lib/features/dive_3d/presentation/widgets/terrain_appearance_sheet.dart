@@ -537,12 +537,15 @@ class _LevelRowState extends State<_LevelRow> {
   @override
   void didUpdateWidget(covariant _LevelRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.level != oldWidget.level) _edited = null;
     // Rows are keyed by index, so a deleted row shifts its neighbours up and a
     // unit switch restates every level. Re-seed whenever the value this row
     // represents actually moved; mid-typing it never does, so this cannot
-    // clobber the diver's keystrokes.
-    final wasDisplay = oldWidget.level.depthMeters / oldWidget.unitInMeters;
+    // clobber the diver's keystrokes. The row's own last edit counts as its
+    // value before and after: while the settings load, the sheet is rebuilt
+    // without it, by the keyboard opening for one.
+    final was = _edited ?? oldWidget.level;
+    final wasDisplay = was.depthMeters / oldWidget.unitInMeters;
+    if (widget.level != oldWidget.level) _edited = null;
     if ((wasDisplay - _display).abs() > 1e-9) {
       _controller.text = _formatDisplay(_display);
     }
@@ -603,8 +606,9 @@ class _LevelRowState extends State<_LevelRow> {
 
   /// Puts [next] in the place of this row's level, or removes it when null.
   ///
-  /// The change may run later, on settings that were still loading. A list
-  /// with another level in this place is left alone then: the edit was not
+  /// The change may run later, on settings that were still loading. Rows above
+  /// this one may have been deleted by then, which moved its level up, so it
+  /// looks there too. A list without the level is left alone: the edit was not
   /// meant for it.
   SeascapeAppearance Function(SeascapeAppearance) _replacingLevel(
     SeascapeContourLevel? next,
@@ -613,9 +617,10 @@ class _LevelRowState extends State<_LevelRow> {
     final level = _level;
     return (a) {
       final levels = a.customLevels;
-      if (index >= levels.length || levels[index] != level) return a;
+      final at = levels.lastIndexOf(level, index);
+      if (at < 0) return a;
       return a.copyWith(
-        customLevels: [...levels.take(index), ?next, ...levels.skip(index + 1)],
+        customLevels: [...levels.take(at), ?next, ...levels.skip(at + 1)],
       );
     };
   }
@@ -698,6 +703,9 @@ class _LevelRowState extends State<_LevelRow> {
               // text back over the shifted list on the way out.
               _focusNode.unfocus();
               _write(null);
+              // The focus change arrives after this. With the row's own level
+              // back in the box it saves nothing over an equal one.
+              _controller.text = _formatDisplay(_display);
             },
           ),
         ],
