@@ -37,7 +37,18 @@ jobs:
   precheck:
     name: Compute version and gate
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Which runs start a beta. A manual dispatch does. A completed CI/CD run
+    # does only when it succeeded and was a push to this repository's main.
+    # The trigger's `branches: [main]` filter matches the triggering run's head
+    # branch by name alone, so the event and the repository are tested here
+    # (#6360). scripts/checks/check_workflow_run_guard.py fails CI if this
+    # condition stops naming them.
+    if: >-
+      github.event_name != 'workflow_run' || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main')
     outputs:
       proceed: ${{ steps.gate.outputs.proceed }}
       tag: ${{ steps.version.outputs.tag }}
@@ -55,6 +66,21 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
+
+      # The job condition accepts only a push to main, going by what the event
+      # says about the run. This asks git about the commit itself, before the
+      # version is computed and long before anything is built or signed, as
+      # promote.yml does for the commit a promotion names. A manual dispatch is
+      # left alone: it builds the ref it was started on, on purpose.
+      - name: Verify the commit is on main
+        if: github.event_name == 'workflow_run'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$(git rev-parse HEAD) is not on main. Beta builds only commits main contains."
+            exit 1
+          fi
 
       - name: Compute beta version
         id: version
