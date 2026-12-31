@@ -117,6 +117,24 @@ class _Result extends ConsumerWidget {
       rmvCalculatorProvider.select((s) => s.inputs.avgDepthMeters),
     );
     final sac = result.sacBarPerMin;
+    // Minutes breathed at the surface count at their own pressure, so they
+    // are steps of their own.
+    final surfaced = result.surfaceMinutes > 0;
+    _Step time(String label, double minutes) => _Step(
+      label: label,
+      value:
+          '${formatFixedForDisplay(minutes, 1)} '
+          '${l10n.units_profileMetric_min}',
+    );
+    // Always in bar: the gas used is measured at 1 bar, so only then do the
+    // steps lead to the RMV above.
+    _Step pressure(double meters, double bar) => _Step(
+      label: l10n.gasCalculators_consumption_ambientPressure(
+        formatFixedForDisplay(units.convertDepth(meters), 1),
+        units.depthSymbol,
+      ),
+      value: '${formatFixedForDisplay(bar, 2)} ${PressureUnit.bar.symbol}',
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,26 +204,20 @@ class _Result extends ConsumerWidget {
                         : 0,
                   ),
                 ),
-                _Step(
-                  label: l10n.gasCalculators_consumption_diveTime,
-                  value:
-                      '${formatFixedForDisplay(result.minutes, 1)} '
-                      '${l10n.units_profileMetric_min}',
-                ),
-                _Step(
-                  label: l10n.gasCalculators_consumption_ambientPressure(
-                    formatFixedForDisplay(units.convertDepth(depth ?? 0), 1),
-                    units.depthSymbol,
+                time(l10n.gasCalculators_consumption_diveTime, result.minutes),
+                pressure(depth ?? 0, result.ambientBar),
+                if (surfaced) ...[
+                  time(
+                    l10n.diveLog_tank_label_surfaceBreathing,
+                    result.surfaceMinutes,
                   ),
-                  // Always in bar: the gas used is measured at 1 bar, so only
-                  // then do the steps lead to the RMV above.
-                  value:
-                      '${formatFixedForDisplay(result.ambientBar, 2)} '
-                      '${PressureUnit.bar.symbol}',
-                ),
+                  pressure(0, result.surfaceBar),
+                ],
                 const Divider(),
                 Text(
-                  l10n.gasCalculators_rmv_formula,
+                  surfaced
+                      ? l10n.gasCalculators_rmv_formulaSurface
+                      : l10n.gasCalculators_rmv_formula,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

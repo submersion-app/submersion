@@ -6131,6 +6131,7 @@
   "gasCalculators_rmv_sac": "SAC：{rate}",
   "gasCalculators_rmv_gasUsed": "使用ガス量",
   "gasCalculators_rmv_formula": "RMV = 使用ガス量 ÷（潜水時間 × 環境圧）",
+  "gasCalculators_rmv_formulaSurface": "RMV = 使用ガス量 ÷（潜水時間 × 環境圧 + 水面での時間 × 水面での圧力）",
   "gasCalculators_rmv_useInPlan": "プランで使う",
   "gasCalculators_rmv_useInConsumption": "{rmv}で消費量を計画",
   "gasCalculators_rmv_aboveConsumptionRange": "このRMVは消費量計算の範囲を超えています。",

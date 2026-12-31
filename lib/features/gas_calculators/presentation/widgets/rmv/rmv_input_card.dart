@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/rmv_calculator_providers.dart';
@@ -28,7 +29,13 @@ class RmvInputCard extends ConsumerStatefulWidget {
 
 class _RmvInputCardState extends ConsumerState<RmvInputCard> {
   Future<void> _chooseDive() async {
+    // All read before the list opens: a tablet turned meanwhile leaves the
+    // split view, and this card with it, while the calculator keeps its
+    // figures.
     final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final units = ref.read(unitFormatterProvider);
+    final repository = ref.read(diveRepositoryProvider);
     // The list is this diver's, and so is the notifier it is loaded into.
     final notifier = ref.read(rmvCalculatorProvider.notifier);
     final row = await showDivePickerRowSheet(
@@ -37,18 +44,17 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
       // A plan's pressures come from an assumed RMV, not a measured one.
       loggedOnly: true,
     );
-    if (row == null || !mounted) return;
-    final date = ref.read(unitFormatterProvider).formatDate(row.dateTime);
+    if (row == null) return;
+    final date = units.formatDate(row.dateTime);
     final name = divePickerRowLabel(row);
-    final repository = ref.read(diveRepositoryProvider);
     await notifier.loadDive(
       () => repository.getDiveById(row.id),
       label: name.isEmpty ? date : '$name, $date',
       onFailed: () {
-        if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.common_error_tryAgain)));
+        if (!messenger.mounted) return;
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.common_error_tryAgain)),
+        );
       },
     );
   }
@@ -63,6 +69,7 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
     final notifier = ref.watch(rmvCalculatorProvider.notifier);
     final inputs = state.inputs;
     final depth = inputs.avgDepthMeters;
+    final surfaceMinutes = inputs.surfaceMinutes;
     final noteStyle = textTheme.bodySmall?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -111,7 +118,6 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
                     for (var i = 0; i < inputs.cylinders.length; i++)
                       RmvCylinderFields(index: i),
                     RmvFieldPair(
-                      key: ValueKey(state.timeRevision),
                       first: RmvNumberField(
                         label: l10n.gasCalculators_consumption_diveTime,
                         unit: l10n.units_profileMetric_min,
@@ -134,6 +140,13 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
                     ),
                     if (inputs.surfaceTimeLeftOut)
                       Text(l10n.gasCalculators_rmv_timeNote, style: noteStyle),
+                    if (surfaceMinutes > 0)
+                      Text(
+                        '${l10n.diveLog_tank_label_surfaceBreathing}: '
+                        '${formatFixedForDisplay(surfaceMinutes, 1)} '
+                        '${l10n.units_profileMetric_min}',
+                        style: noteStyle,
+                      ),
                     // Ideal gas gives the same RMV whatever the mix.
                     if (inputs.countsAsAir &&
                         ref.watch(gasModelProvider) == GasModel.real)

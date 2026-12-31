@@ -264,60 +264,59 @@ void main() {
     expect(note, findsOneWidget);
   });
 
-  testWidgets(
-    'dive time takes in the surface minutes of a completed cylinder',
-    (tester) async {
-      final container = await _pump(tester, size: const Size(800, 2400));
-      container
-          .read(rmvCalculatorProvider.notifier)
-          .useDive(
-            _dive().copyWith(
-              tanks: const [
-                DiveTank(
-                  id: 'a',
-                  startPressure: 200,
-                  endPressure: 50,
-                  surfaceBreathingDuration: Duration(minutes: 10),
-                ),
-                DiveTank(
-                  id: 'b',
-                  role: TankRole.stage,
-                  volume: 7,
-                  startPressure: 200,
-                  endPressure: 120,
-                ),
-              ],
-            ),
-            label: '#7',
-          );
-      await tester.pumpAndSettle();
-      expect(_text(tester, 'Dive Time'), '45');
+  testWidgets('surface minutes are shown apart from time and depth', (
+    tester,
+  ) async {
+    final note = find.text('Breathed at the surface: 10.0 min');
+    final container = await _pump(tester, size: const Size(800, 2400));
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(
+          _dive().copyWith(
+            tanks: const [
+              DiveTank(
+                id: 'a',
+                startPressure: 200,
+                endPressure: 50,
+                surfaceBreathingDuration: Duration(minutes: 10),
+              ),
+            ],
+          ),
+          label: '#7',
+        );
+    await tester.pumpAndSettle();
+    await _enter(tester, {'Cylinder Size': '12'});
 
-      final size = _field('Cylinder Size').first;
-      await tester.enterText(size, '12');
-      await tester.pumpAndSettle();
+    expect(_text(tester, 'Dive Time'), '45');
+    expect(_text(tester, 'Average Depth'), '15');
+    expect(note, findsOneWidget);
+    // 1800 L / (45 min x 2.50 bar + 10 min x 1.00 bar) = 14.7 L/min
+    expect(find.text('14.7 L/min'), findsOneWidget);
+    expect(find.text('45.0 min'), findsOneWidget);
+    expect(find.text('2.50 bar'), findsOneWidget);
+    expect(find.text('10.0 min'), findsOneWidget);
+    expect(find.text('1.00 bar'), findsOneWidget);
+    expect(find.textContaining('surface pressure)'), findsOneWidget);
 
-      expect(_text(tester, 'Dive Time'), '55');
-      expect(_text(tester, 'Average Depth'), '12.3');
-      // The field being typed in stays as it is, focus included.
-      final typed = tester.widget<TextField>(size);
-      expect(typed.controller!.text, '12');
-      expect(
-        tester
-            .state<EditableTextState>(
-              find.descendant(of: size, matching: find.byType(EditableText)),
-            )
-            .widget
-            .focusNode
-            .hasFocus,
-        isTrue,
-      );
+    // They stay beside a corrected depth, and go once the cylinder gave none.
+    await _enter(tester, {'Average Depth': '16'});
+    expect(note, findsOneWidget);
+    await _enter(tester, {'End Pressure': '200'});
+    expect(note, findsNothing);
+  });
 
-      // A typed time is the diver's own and keeps its field.
-      await _enter(tester, {'Dive Time': '60'});
-      expect(_text(tester, 'Dive Time'), '60');
-    },
-  );
+  testWidgets('a dive without surface minutes says nothing about them', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _enter(tester, _example);
+
+    expect(find.textContaining('Breathed at the surface'), findsNothing);
+    expect(
+      find.text('RMV = gas used \u00f7 (dive time \u00d7 ambient pressure)'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('offers only dives that were logged', (tester) async {
     final repository = _PickerRepository();

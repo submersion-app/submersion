@@ -144,9 +144,6 @@ class RmvCylinder extends Equatable {
 /// What decides whether a cylinder gave gas, in liters and bar.
 typedef RmvFigures = ({double? volumeLiters, double? startBar, double? endBar});
 
-/// The time under water of a logged dive and its average depth in meters.
-typedef RmvUnderwater = ({int seconds, double avgDepth});
-
 /// Why a logged dive has no RMV at all, whatever figures are filled in.
 enum RmvBlock {
   /// The diver breathes from the loop, not from the cylinders (issue #3673).
@@ -166,20 +163,18 @@ class RmvInputs extends Equatable {
 
   /// Which of [cylinders] the SAC is given in bar of.
   final int referenceIndex;
+
+  /// The time under water and its average depth. The minutes breathed at the
+  /// surface are not part of them (see [surfaceMinutes]), so a corrected time
+  /// or depth is corrected for the time under water alone.
   final double? minutes;
   final double? avgDepthMeters;
-
-  /// What [minutes] and [avgDepthMeters] were worked out from, together with
-  /// the surface minutes of the cylinders that count. It lets the two follow
-  /// a cylinder that starts or stops counting. Null without a dive, and once
-  /// the diver typed a time or depth of their own.
-  final RmvUnderwater? underwater;
 
   /// The surface pressure and water the depth is turned into a pressure with.
   final DiveEnvironment environment;
 
-  /// Whether the time and depth came from a dive whose log holds time at the
-  /// surface, which they leave out.
+  /// Whether the time and depth came from a dive whose profile holds time at
+  /// the surface, which they leave out.
   final bool surfaceTimeLeftOut;
 
   /// Set when the chosen dive has no RMV.
@@ -190,7 +185,6 @@ class RmvInputs extends Equatable {
     this.referenceIndex = 0,
     this.minutes,
     this.avgDepthMeters,
-    this.underwater,
     this.environment = const DiveEnvironment(),
     this.surfaceTimeLeftOut = false,
     this.block,
@@ -231,20 +225,13 @@ class RmvInputs extends Equatable {
             for (final tank in breathing)
               _loggedCylinder(tank, breathing, reference),
           ];
-    // Entered surface minutes count at 0 m, so they need a depth to be weighed
-    // against.
-    final RmvUnderwater? logged = depth != null && seconds > 0
-        ? (seconds: seconds, avgDepth: depth)
-        : null;
-    final basis = _rmvBasis(logged, cylinders);
     return RmvInputs(
       cylinders: cylinders,
       referenceIndex: reference == null
           ? 0
           : breathing.indexWhere((t) => identical(t, reference)).clamp(0, 1000),
-      minutes: basis?.minutes ?? (seconds > 0 ? seconds / 60 : null),
-      avgDepthMeters: basis?.avgDepth ?? depth,
-      underwater: logged,
+      minutes: seconds > 0 ? seconds / 60 : null,
+      avgDepthMeters: depth,
       surfaceTimeLeftOut:
           underwater != null && underwater.seconds < runtimeSeconds,
       environment: dive.environment,
@@ -285,61 +272,44 @@ class RmvInputs extends Equatable {
     return unused ? cylinder(unusedFigures: logged._figures) : logged;
   }
 
-  /// [underwater] with the surface minutes the diver entered on those of
-  /// [cylinders] that [counts] says add gas to the rate, as [Dive] counts them:
-  /// a matched pair's shared time once, and none for a cylinder a transmitter
-  /// logged, whose last reading holds none of that gas.
-  static ({double minutes, double avgDepth})? _basis(
-    RmvUnderwater? underwater,
-    List<RmvCylinder> cylinders,
-    bool Function(RmvCylinder cylinder) counts,
-  ) {
-    if (underwater == null) return null;
+  /// The minutes the diver entered as breathed at the surface that the RMV
+  /// counts, at 0 m and beside [minutes].
+  double get surfaceMinutes => _rmvSurfaceSeconds / 60;
+
+  int get _rmvSurfaceSeconds => _surfaceSeconds((c) => c._countsForRmv);
+
+  /// The surface minutes, in seconds, of those [cylinders] that [counts] says
+  /// add gas to the rate, as [Dive] counts them: a matched pair's shared time
+  /// once, and none for a cylinder a transmitter logged, whose last reading
+  /// holds none of that gas.
+  int _surfaceSeconds(bool Function(RmvCylinder cylinder) counts) {
     final byTank = Map<DiveTank, RmvCylinder>.identity();
     for (final cylinder in cylinders) {
       final tank = cylinder.loggedTank;
       if (tank == null || tank.hasPressureSeries) continue;
       if (cylinder._fell || cylinder.isIncomplete) byTank[tank] = cylinder;
     }
-    return rateBasis(
-      seconds: underwater.seconds,
-      avgDepth: underwater.avgDepth,
-      surfaceSeconds: enteredSurfaceSeconds(
-        byTank.keys.toList(),
-        contributes: (tank) => counts(byTank[tank]!),
-      ),
+    return enteredSurfaceSeconds(
+      byTank.keys.toList(),
+      contributes: (tank) => counts(byTank[tank]!),
     );
   }
 
-  static ({double minutes, double avgDepth})? _rmvBasis(
-    RmvUnderwater? underwater,
-    List<RmvCylinder> cylinders,
-  ) => _basis(underwater, cylinders, (c) => c._countsForRmv);
-
-  /// The time and depth the SAC divides by. It sums the cylinders that relate
-  /// to the reference one, which need not be those of the RMV: back gas without
-  /// a size gives a SAC and no RMV. Null once [underwater] is, and both rates
-  /// then divide by [minutes] and [avgDepthMeters].
-  ({double minutes, double avgDepth})? get _sacBasis => _basis(
-    underwater,
-    cylinders,
+  /// The surface seconds the SAC counts. It sums the cylinders that relate to
+  /// the reference one, which need not be those of the RMV: back gas without a
+  /// size gives a SAC and no RMV.
+  int get _sacSurfaceSeconds => _surfaceSeconds(
     (c) => _barsPerReferenceBar(c, cylinders[referenceIndex]) != null,
   );
 
-  /// Time and depth follow, when the edit changes which surface minutes count.
-  RmvInputs withCylinder(int index, RmvCylinder cylinder) {
-    final edited = [
+  RmvInputs withCylinder(int index, RmvCylinder cylinder) => _with(
+    cylinders: [
       for (var i = 0; i < cylinders.length; i++)
         i == index ? cylinder : cylinders[i],
-    ];
-    final basis = _rmvBasis(underwater, edited);
-    return _with(
-      cylinders: edited,
-      minutes: basis?.minutes ?? minutes,
-      avgDepthMeters: basis?.avgDepth ?? avgDepthMeters,
-      underwater: underwater,
-    );
-  }
+    ],
+    minutes: minutes,
+    avgDepthMeters: avgDepthMeters,
+  );
 
   RmvInputs withMinutes(double? value) =>
       _with(minutes: value, avgDepthMeters: avgDepthMeters);
@@ -351,13 +321,11 @@ class RmvInputs extends Equatable {
     List<RmvCylinder>? cylinders,
     required double? minutes,
     required double? avgDepthMeters,
-    RmvUnderwater? underwater,
   }) => RmvInputs(
     cylinders: cylinders ?? this.cylinders,
     referenceIndex: referenceIndex,
     minutes: minutes,
     avgDepthMeters: avgDepthMeters,
-    underwater: underwater,
     environment: environment,
     surfaceTimeLeftOut: surfaceTimeLeftOut,
     block: block,
@@ -369,7 +337,6 @@ class RmvInputs extends Equatable {
     referenceIndex,
     minutes,
     avgDepthMeters,
-    underwater,
     environment,
     surfaceTimeLeftOut,
     block,
@@ -404,15 +371,23 @@ final class RmvResult extends RmvOutcome {
     required this.litersUsed,
     required this.minutes,
     required this.ambientBar,
+    required this.surfaceMinutes,
+    required this.surfaceBar,
     required this.rmvLitersPerMin,
     required this.sacBarPerMin,
   });
 
   final double litersUsed;
+
+  /// The time under water.
   final double minutes;
 
   /// Absolute pressure at the average depth.
   final double ambientBar;
+
+  /// The time breathed at the surface, and the absolute pressure there.
+  final double surfaceMinutes;
+  final double surfaceBar;
   final double rmvLitersPerMin;
 
   /// In bar of the reference cylinder. Null when nothing says how much that
@@ -421,8 +396,8 @@ final class RmvResult extends RmvOutcome {
 }
 
 /// Works out the RMV: the gas used, divided by the time and by the pressure
-/// at the average depth. For the untouched figures of a logged dive this is
-/// `Dive.rmvFor`.
+/// at the average depth, with the minutes breathed at the surface weighed in
+/// at 0 m. For the figures of a logged dive this is `Dive.rmvFor`.
 RmvOutcome computeRmv(RmvInputs inputs, GasModel model) {
   final block = inputs.block;
   if (block != null) return RmvBlocked(block);
@@ -447,18 +422,28 @@ RmvOutcome computeRmv(RmvInputs inputs, GasModel model) {
     return const RmvIncomplete();
   }
 
-  final ambient = inputs.environment.pressureAtDepth(depth);
+  final environment = inputs.environment;
+  double divisor(int surfaceSeconds) {
+    final basis = rateBasis(
+      seconds: minutes * 60,
+      avgDepth: depth,
+      surfaceSeconds: surfaceSeconds,
+    );
+    return basis.minutes * environment.pressureAtDepth(basis.avgDepth);
+  }
+
+  final surfaceSeconds = inputs._rmvSurfaceSeconds;
   final drop = _referenceDrop(inputs);
-  final (minutes: sacMinutes, avgDepth: sacDepth) =
-      inputs._sacBasis ?? (minutes: minutes, avgDepth: depth);
   return RmvResult(
     litersUsed: liters,
     minutes: minutes,
-    ambientBar: ambient,
-    rmvLitersPerMin: liters / minutes / ambient,
+    ambientBar: environment.pressureAtDepth(depth),
+    surfaceMinutes: surfaceSeconds / 60,
+    surfaceBar: environment.pressureAtDepth(0),
+    rmvLitersPerMin: liters / divisor(surfaceSeconds),
     sacBarPerMin: drop == null
         ? null
-        : drop / sacMinutes / inputs.environment.pressureAtDepth(sacDepth),
+        : drop / divisor(inputs._sacSurfaceSeconds),
   );
 }
 

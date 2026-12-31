@@ -6148,6 +6148,7 @@
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "Gebruikt gas",
   "gasCalculators_rmv_formula": "RMV = gebruikt gas ÷ (duiktijd × omgevingsdruk)",
+  "gasCalculators_rmv_formulaSurface": "RMV = gebruikt gas ÷ (duiktijd × omgevingsdruk + tijd aan de oppervlakte × druk aan de oppervlakte)",
   "gasCalculators_rmv_useInPlan": "Gebruik in plan",
   "gasCalculators_rmv_useInConsumption": "Plan gasverbruik met {rmv}",
   "gasCalculators_rmv_aboveConsumptionRange": "Dit RMV ligt boven het bereik van de verbruikscalculator.",

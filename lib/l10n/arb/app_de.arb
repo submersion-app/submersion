@@ -6300,6 +6300,7 @@
   "gasCalculators_rmv_sac": "Druckverbrauch: {rate}",
   "gasCalculators_rmv_gasUsed": "Verbrauchtes Gas",
   "gasCalculators_rmv_formula": "AMV = verbrauchtes Gas ÷ (Tauchzeit × Umgebungsdruck)",
+  "gasCalculators_rmv_formulaSurface": "AMV = verbrauchtes Gas ÷ (Tauchzeit × Umgebungsdruck + Zeit an der Oberfläche × Oberflächendruck)",
   "gasCalculators_rmv_useInPlan": "In den Plan übernehmen",
   "gasCalculators_rmv_useInConsumption": "Gasverbrauch mit {rmv} planen",
   "gasCalculators_rmv_aboveConsumptionRange": "Dieses AMV liegt über dem Bereich des Verbrauchsrechners.",

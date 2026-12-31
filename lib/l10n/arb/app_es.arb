@@ -6148,6 +6148,7 @@
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "Gas usado",
   "gasCalculators_rmv_formula": "RMV = gas usado ÷ (tiempo de inmersión × presión ambiente)",
+  "gasCalculators_rmv_formulaSurface": "RMV = gas usado ÷ (tiempo de inmersión × presión ambiente + tiempo en superficie × presión en superficie)",
   "gasCalculators_rmv_useInPlan": "Usar en el plan",
   "gasCalculators_rmv_useInConsumption": "Planificar el consumo con {rmv}",
   "gasCalculators_rmv_aboveConsumptionRange": "Este RMV supera el rango de la calculadora de consumo.",

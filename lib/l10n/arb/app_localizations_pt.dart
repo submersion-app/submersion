@@ -21327,6 +21327,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'RMV = gás usado ÷ (tempo de mergulho × pressão ambiente)';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = gás usado ÷ (tempo de mergulho × pressão ambiente + tempo à superfície × pressão à superfície)';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'Usar no plano';
 
   @override

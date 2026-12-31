@@ -5861,6 +5861,7 @@
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "גז שנוצל",
   "gasCalculators_rmv_formula": "RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי)",
+  "gasCalculators_rmv_formulaSurface": "RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי + זמן על פני המים × לחץ על פני המים)",
   "gasCalculators_rmv_useInPlan": "שימוש בתוכנית",
   "gasCalculators_rmv_useInConsumption": "תכנון צריכה עם {rmv}",
   "gasCalculators_rmv_aboveConsumptionRange": "ערך RMV זה גבוה מהטווח של מחשבון הצריכה.",

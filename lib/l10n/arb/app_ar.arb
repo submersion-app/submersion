@@ -6148,6 +6148,7 @@
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "الغاز المستخدم",
   "gasCalculators_rmv_formula": "RMV = الغاز المستخدم ÷ (وقت الغوص × الضغط المحيط)",
+  "gasCalculators_rmv_formulaSurface": "RMV = الغاز المستخدم ÷ (وقت الغوص × الضغط المحيط + الوقت على السطح × الضغط على السطح)",
   "gasCalculators_rmv_useInPlan": "استخدام في الخطة",
   "gasCalculators_rmv_useInConsumption": "تخطيط الاستهلاك بقيمة {rmv}",
   "gasCalculators_rmv_aboveConsumptionRange": "قيمة RMV هذه أعلى من نطاق حاسبة الاستهلاك.",

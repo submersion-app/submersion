@@ -333,7 +333,8 @@ void main() {
     final inputs = sized(RmvInputs.fromDive(dive(null)), 0, 12);
     final result = computeRmv(inputs, GasModel.ideal) as RmvResult;
 
-    expect(inputs.minutes, 55);
+    expect(inputs.minutes, 45);
+    expect(inputs.surfaceMinutes, 10);
     expect(
       result.rmvLitersPerMin,
       closeTo(dive(12).rmvFor(GasModel.ideal)!, 1e-9),
@@ -341,45 +342,88 @@ void main() {
     expect(result.sacBarPerMin, closeTo(dive(12).sac!, 1e-9));
   });
 
-  test('time and depth follow an unused cylinder that is completed', () {
+  test('surface minutes follow an unused cylinder that is completed', () {
     Dive dive(double? volume) => _dive([
       _surfaced(_tank('a', volume: volume), 10),
       _tank('b', role: TankRole.stage, volume: 7, end: 120),
     ]);
     final chosen = RmvInputs.fromDive(dive(null));
-    expect(chosen.minutes, 45);
+    expect(chosen.surfaceMinutes, 0);
 
     final completed = sized(chosen, 0, 12);
     final result = computeRmv(completed, GasModel.ideal) as RmvResult;
-    expect(completed.minutes, 55);
-    expect(completed.avgDepthMeters, closeTo(15 * 45 / 55, 1e-9));
+    expect(completed.surfaceMinutes, 10);
+    // Time and depth stay those under water.
+    expect(completed.minutes, 45);
+    expect(completed.avgDepthMeters, 15);
     expect(
       result.rmvLitersPerMin,
       closeTo(dive(12).rmvFor(GasModel.ideal)!, 1e-9),
     );
 
-    final putBack = sized(completed, 0, null);
-    expect(putBack.minutes, 45);
-    expect(putBack.avgDepthMeters, 15);
+    expect(sized(completed, 0, null).surfaceMinutes, 0);
   });
 
-  test('surface minutes leave a typed time or depth alone', () {
-    final chosen = RmvInputs.fromDive(
-      _dive([
-        _surfaced(_tank('a', volume: null), 10),
+  // The corrected depth or time used to be applied to the minutes breathed at
+  // the surface as well, which made the rate too low.
+  test('a corrected time or depth gives the rates of the corrected dive', () {
+    Dive dive({double depth = 15, int minutes = 45}) => _dive(
+      [
+        _surfaced(_tank('a'), 10),
         _tank('b', role: TankRole.stage, volume: 7, end: 120),
-      ]),
+      ],
+      avgDepth: depth,
+      runtime: Duration(minutes: minutes),
     );
-    final typedTime = sized(chosen.withMinutes(60), 0, 12);
-    final typedDepth = sized(chosen.withAvgDepth(20), 0, 12);
+    final chosen = RmvInputs.fromDive(dive());
+    expect(chosen.minutes, 45);
+    expect(chosen.avgDepthMeters, 15);
 
-    expect(typedTime.minutes, 60);
-    expect(typedTime.avgDepthMeters, 15);
-    expect(typedDepth.minutes, 45);
-    expect(typedDepth.avgDepthMeters, 20);
-    // Both rates then divide by what the diver typed.
-    final result = computeRmv(typedTime, GasModel.ideal) as RmvResult;
-    expect(result.sacBarPerMin! * 60 * 2.5, closeTo(150 + 80 * 7 / 12, 1e-9));
+    for (final (corrected, logged) in [
+      (chosen.withAvgDepth(16), dive(depth: 16)),
+      (chosen.withMinutes(50), dive(minutes: 50)),
+      (chosen.withMinutes(50).withAvgDepth(16), dive(depth: 16, minutes: 50)),
+    ]) {
+      final result = computeRmv(corrected, GasModel.ideal) as RmvResult;
+      expect(
+        result.rmvLitersPerMin,
+        closeTo(logged.rmvFor(GasModel.ideal)!, 1e-9),
+      );
+      expect(result.sacBarPerMin, closeTo(logged.sac!, 1e-9));
+    }
+  });
+
+  test('a time or depth the dive lacks counts its surface minutes too', () {
+    Dive dive({double? depth = 15, Duration? time}) =>
+        _dive([_surfaced(_tank('a'), 10)], avgDepth: depth, runtime: time);
+    const time = Duration(minutes: 45);
+    final expected = dive(time: time).rmvFor(GasModel.ideal)!;
+
+    for (final completed in [
+      RmvInputs.fromDive(dive(depth: null, time: time)).withAvgDepth(15),
+      RmvInputs.fromDive(dive()).withMinutes(45),
+    ]) {
+      final result = computeRmv(completed, GasModel.ideal) as RmvResult;
+      expect(result.rmvLitersPerMin, closeTo(expected, 1e-9));
+    }
+  });
+
+  test('the steps of a dive with surface minutes add up to its RMV', () {
+    final result =
+        computeRmv(
+              RmvInputs.fromDive(_dive([_surfaced(_tank('a'), 10)])),
+              GasModel.ideal,
+            )
+            as RmvResult;
+
+    expect(result.minutes, 45);
+    expect(result.surfaceMinutes, 10);
+    expect(
+      result.litersUsed /
+          (result.minutes * result.ambientBar +
+              result.surfaceMinutes * result.surfaceBar),
+      closeTo(result.rmvLitersPerMin, 1e-9),
+    );
   });
 
   test('swapped pressures are named beside an idle cylinder', () {
@@ -415,8 +459,10 @@ void main() {
 
     final logged = RmvInputs.fromDive(dive(15));
     final fallback = RmvInputs.fromDive(dive(null));
-    expect(logged.minutes, 40);
+    expect(logged.minutes, 30);
+    expect(logged.surfaceMinutes, 10);
     expect(fallback.minutes, logged.minutes);
+    expect(fallback.surfaceMinutes, logged.surfaceMinutes);
     expect(fallback.avgDepthMeters, closeTo(logged.avgDepthMeters!, 1e-9));
   });
 

@@ -20879,6 +20879,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי)';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי + זמן על פני המים × לחץ על פני המים)';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'שימוש בתוכנית';
 
   @override

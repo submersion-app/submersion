@@ -21297,6 +21297,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'AMV = verbrauchtes Gas ÷ (Tauchzeit × Umgebungsdruck)';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'AMV = verbrauchtes Gas ÷ (Tauchzeit × Umgebungsdruck + Zeit an der Oberfläche × Oberflächendruck)';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'In den Plan übernehmen';
 
   @override

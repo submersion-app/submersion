@@ -21207,6 +21207,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'RMV = gebruikt gas ÷ (duiktijd × omgevingsdruk)';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = gebruikt gas ÷ (duiktijd × omgevingsdruk + tijd aan de oppervlakte × druk aan de oppervlakte)';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'Gebruik in plan';
 
   @override

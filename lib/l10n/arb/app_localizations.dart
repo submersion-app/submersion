@@ -33541,6 +33541,12 @@ abstract class AppLocalizations {
   /// **'RMV = gas used ÷ (dive time × ambient pressure)'**
   String get gasCalculators_rmv_formula;
 
+  /// No description provided for @gasCalculators_rmv_formulaSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure + time at the surface × surface pressure)'**
+  String get gasCalculators_rmv_formulaSurface;
+
   /// No description provided for @gasCalculators_rmv_useInPlan.
   ///
   /// In en, this message translates to:

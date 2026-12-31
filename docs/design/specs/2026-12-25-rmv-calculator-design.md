@@ -28,7 +28,8 @@ a rate the diver already knows.
 | Text that is no number | The result clears | Keep the last readable value | A result must not stand beside a figure it does not use |
 | A cylinder with gaps | Passed over beside one that gave gas, as on the detail page; an edit makes it count as missing until the logged figures are back | Always pass it over | A cleared field would halve the RMV |
 | The gas of typed cylinders | Air, with a note while the real gas model is on | A mix to choose per cylinder | Only that model prices gases differently, and a logged dive brings its own mix |
-| Entered surface minutes of a cylinder completed in the calculator | Time and depth follow, until the diver types one of the two | Those of the logged cylinders only | The gas breathed at the surface would count without its time |
+| Entered surface minutes | Counted at 0 m and shown beside the time and depth, for the cylinders that count | Mixed into the time and depth, as `rateBasis` divides by them | A corrected or missing depth would be applied to the minutes at the surface too |
+| Turning a tablet while the dive list is open | The chosen dive is still loaded | Drop it with the card that opened the list | The calculator keeps its figures while the narrow layout shows the list |
 | A dive that loads slowly | Dropped once another dive is chosen, the fields are reset or another diver becomes active | Fill in whichever loads last | The figures would not be those of the latest choice |
 | Working pressure of a logged cylinder (cuft) | Its water volume stays, the capacity shown follows | Keep the capacity | The volume is what the logbook knows |
 | Ambient pressure in the steps | Always in bar | The diver's unit | The gas is measured at 1 bar, so psi would not add up |

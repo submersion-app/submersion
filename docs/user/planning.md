@@ -479,6 +479,9 @@ in your settings the result is a few percent lower.
 
 - A chosen dive gives the same RMV as its detail page. Time at the surface is left
   out of its time and average depth, and every cylinder you breathed counts.
+- Minutes you logged on a cylinder as breathed at the surface count at surface
+  pressure. They are shown below the time and depth, not added to them, so you can
+  correct either one on its own.
 - You can change any figure after choosing a dive.
 - Figures you enter yourself count as air. With the real gas model that matters:
   for trimix or another gas, choose a logged dive, which brings its own mix.

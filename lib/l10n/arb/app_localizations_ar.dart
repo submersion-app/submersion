@@ -21694,6 +21694,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'RMV = الغاز المستخدم ÷ (وقت الغوص × الضغط المحيط)';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = الغاز المستخدم ÷ (وقت الغوص × الضغط المحيط + الوقت على السطح × الضغط على السطح)';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'استخدام في الخطة';
 
   @override

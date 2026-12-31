@@ -13039,6 +13039,7 @@
   },
   "gasCalculators_rmv_gasUsed": "Gas used",
   "gasCalculators_rmv_formula": "RMV = gas used ÷ (dive time × ambient pressure)",
+  "gasCalculators_rmv_formulaSurface": "RMV = gas used ÷ (dive time × ambient pressure + time at the surface × surface pressure)",
   "gasCalculators_rmv_useInPlan": "Use in plan",
   "gasCalculators_rmv_useInConsumption": "Plan gas use with {rmv}",
   "@gasCalculators_rmv_useInConsumption": {

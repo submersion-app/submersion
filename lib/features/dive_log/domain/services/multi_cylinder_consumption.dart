@@ -112,7 +112,7 @@ double? breathedGasLiters(List<DiveTank> breathing, GasModel model) {
 /// [avgDepth], with [surfaceSeconds] of breathing at 0 m added (issue #2930).
 /// The RMV calculator weighs a logged dive by this rule too (issue #6160).
 ({double minutes, double avgDepth}) rateBasis({
-  required int seconds,
+  required num seconds,
   required double avgDepth,
   required int surfaceSeconds,
 }) {

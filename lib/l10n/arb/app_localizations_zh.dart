@@ -20268,6 +20268,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_rmv_formula => 'RMV = 耗气量 ÷（潜水时间 × 环境压力）';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = 耗气量 ÷（潜水时间 × 环境压力 + 水面时间 × 水面压力）';
+
+  @override
   String get gasCalculators_rmv_useInPlan => '用于计划';
 
   @override

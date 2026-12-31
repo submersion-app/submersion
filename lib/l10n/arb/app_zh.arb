@@ -6266,6 +6266,7 @@
   "gasCalculators_rmv_sac": "SAC：{rate}",
   "gasCalculators_rmv_gasUsed": "耗气量",
   "gasCalculators_rmv_formula": "RMV = 耗气量 ÷（潜水时间 × 环境压力）",
+  "gasCalculators_rmv_formulaSurface": "RMV = 耗气量 ÷（潜水时间 × 环境压力 + 水面时间 × 水面压力）",
   "gasCalculators_rmv_useInPlan": "用于计划",
   "gasCalculators_rmv_useInConsumption": "以 {rmv} 计划耗气量",
   "gasCalculators_rmv_aboveConsumptionRange": "此 RMV 超出消耗计算器的范围。",

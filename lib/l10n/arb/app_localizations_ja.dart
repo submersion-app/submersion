@@ -20546,6 +20546,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gasCalculators_rmv_formula => 'RMV = 使用ガス量 ÷（潜水時間 × 環境圧）';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = 使用ガス量 ÷（潜水時間 × 環境圧 + 水面での時間 × 水面での圧力）';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'プランで使う';
 
   @override

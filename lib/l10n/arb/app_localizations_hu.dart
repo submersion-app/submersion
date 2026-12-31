@@ -21255,6 +21255,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'RMV = felhasznált gáz ÷ (merülési idő × környezeti nyomás)';
 
   @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = felhasznált gáz ÷ (merülési idő × környezeti nyomás + felszíni idő × felszíni nyomás)';
+
+  @override
   String get gasCalculators_rmv_useInPlan => 'Használat a tervben';
 
   @override
