@@ -21905,6 +21905,8 @@
   "settings_immich_scan_running": "جارٍ فحص Immich...",
   "settings_immich_scan_summary": "{attached} مرتبطة، {suggested} مقترحة، {skipped} مرتبطة بالفعل",
   "settings_immich_scan_failed": "فشل الفحص الأخير",
+  "settings_immich_scan_incomplete": "الفحص غير مكتمل، عدد الألبومات غير المقروءة: {count}",
+  "settings_immich_scan_incompleteList": "الفحص غير مكتمل: لم تُقرأ الألبومات المشتركة",
   "media_immich_scanTooltip": "فحص Immich بحثا عن الصور",
   "media_scanMenu_tooltip": "البحث عن الصور",
   "media_immich_openInImmich": "فتح في Immich",

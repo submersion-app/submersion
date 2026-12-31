@@ -21905,6 +21905,8 @@
   "settings_immich_scan_running": "Immich vizsgálata...",
   "settings_immich_scan_summary": "{attached} összekapcsolva, {suggested} javasolva, {skipped} már összekapcsolva",
   "settings_immich_scan_failed": "Az utolsó vizsgálat sikertelen volt",
+  "settings_immich_scan_incomplete": "A vizsgálat hiányos: {count, plural, =1{{count} album} other{{count} album}} nem lett beolvasva",
+  "settings_immich_scan_incompleteList": "A vizsgálat hiányos: a megosztott albumok nem lettek beolvasva",
   "media_immich_scanTooltip": "Fotók keresése az Immichben",
   "media_scanMenu_tooltip": "Fotók keresése",
   "media_immich_openInImmich": "Megnyitás az Immichben",

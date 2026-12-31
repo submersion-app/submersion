@@ -75321,6 +75321,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_immich_scan_failed => 'הסריקה האחרונה נכשלה';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אלבומים לא נקראו',
+      one: 'אלבום אחד לא נקרא',
+    );
+    return 'הסריקה לא הושלמה: $_temp0';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'הסריקה לא הושלמה: האלבומים המשותפים לא נקראו';
+
+  @override
   String get media_immich_scanTooltip => 'סרוק את Immich לחיפוש תמונות';
 
   @override
