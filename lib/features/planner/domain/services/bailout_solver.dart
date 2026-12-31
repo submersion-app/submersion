@@ -507,12 +507,7 @@ class BailoutSolver {
           ascentStages: leg.onFinalAscent
               ? config.ascentSetpointStagesFor(plan)
               : const [],
-          bottomSwitchActive: bottomSetpointActive(
-            plan,
-            segment,
-            config: config,
-            onFinalAscent: leg.onFinalAscent,
-          ),
+          onFinalAscent: leg.onFinalAscent,
         )) {
           // Same mode-aware breathing PlanEngine.compute replays authored
           // legs with: a segment can override to PlanMode.oc for a

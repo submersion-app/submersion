@@ -266,6 +266,9 @@ class DivePlan extends Equatable {
   /// threshold. Null/false preserves the legacy depth-based rule.
   final bool setpointSwitchAtBottom;
 
+  /// Authored segment ID, or null to follow the automatically resolved hold.
+  final String? setpointSwitchSegmentId;
+
   /// The setpoints the loop rises to on the ascent, each from its own depth
   /// up (issue #5923); null follows the diver's Settings through
   /// `PlanEngineConfig.ascentSetpointStagesFor`, and an empty list turns
@@ -378,6 +381,7 @@ class DivePlan extends Equatable {
     this.setpointSwitchDepth,
     this.setpointSwitchOff = false,
     this.setpointSwitchAtBottom = false,
+    this.setpointSwitchSegmentId,
     this.ascentSetpointStages,
     this.scrInjectionRate,
     this.scrVo2,
@@ -543,6 +547,8 @@ class DivePlan extends Equatable {
     bool clearSetpointSwitchDepth = false,
     bool? setpointSwitchOff,
     bool? setpointSwitchAtBottom,
+    String? setpointSwitchSegmentId,
+    bool clearSetpointSwitchSegmentId = false,
     List<SetpointStage>? ascentSetpointStages,
     bool clearAscentSetpointStages = false,
     double? scrInjectionRate,
@@ -678,6 +684,9 @@ class DivePlan extends Equatable {
       setpointSwitchOff: setpointSwitchOff ?? this.setpointSwitchOff,
       setpointSwitchAtBottom:
           setpointSwitchAtBottom ?? this.setpointSwitchAtBottom,
+      setpointSwitchSegmentId: clearSetpointSwitchSegmentId
+          ? null
+          : setpointSwitchSegmentId ?? this.setpointSwitchSegmentId,
       ascentSetpointStages: clearAscentSetpointStages
           ? null
           : (ascentSetpointStages ?? this.ascentSetpointStages),
@@ -775,6 +784,7 @@ class DivePlan extends Equatable {
     setpointSwitchDepth,
     setpointSwitchOff,
     setpointSwitchAtBottom,
+    setpointSwitchSegmentId,
     ascentSetpointStages,
     scrInjectionRate,
     scrVo2,

@@ -133,6 +133,9 @@ class DivePlans extends Table {
   BoolColumn get setpointSwitchAtBottom =>
       boolean().withDefault(const Constant(false))();
 
+  /// Authored hold that starts high setpoint, null for automatic bottom.
+  TextColumn get setpointSwitchSegmentId => text().nullable()();
+
   /// The setpoints the loop rises to on the ascent, each from its own depth
   /// up (v670, issue #5923): a JSON list of `{"depthM", "setpointBar"}`.
   /// Null follows the diver's Settings; an empty list turns them off.

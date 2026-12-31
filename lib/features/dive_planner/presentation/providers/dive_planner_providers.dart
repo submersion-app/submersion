@@ -1127,6 +1127,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     bool clearSwitchDepth = false,
     bool? switchOff,
     bool? switchAtBottom,
+    String? switchSegmentId,
+    bool clearSwitchSegment = false,
   }) {
     state = state.copyWith(
       setpointLow: low,
@@ -1137,6 +1139,9 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       clearSetpointSwitchDepth: clearSwitchDepth,
       setpointSwitchOff: switchOff,
       setpointSwitchAtBottom: switchAtBottom,
+      setpointSwitchSegmentId: switchSegmentId,
+      clearSetpointSwitchSegmentId:
+          clearSwitchSegment || switchAtBottom == false,
       isDirty: true,
       updatedAt: DateTime.now(),
     );

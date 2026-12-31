@@ -80,8 +80,10 @@ class CcrSwitchDepthControl extends StatelessWidget {
         PlanChoiceWrap<_SwitchDepthChoice>(
           options: [
             (_SwitchDepthChoice.default_, l10n.divePlanner_label_default),
-            (_SwitchDepthChoice.bottom,
-              l10n.plannerCanvas_ccr_switchDepthBottom),
+            (
+              _SwitchDepthChoice.bottom,
+              l10n.plannerCanvas_ccr_switchDepthBottom,
+            ),
             (_SwitchDepthChoice.off, l10n.divePlanner_label_off),
             (_SwitchDepthChoice.custom, l10n.divePlanner_label_airBreaksCustom),
           ],

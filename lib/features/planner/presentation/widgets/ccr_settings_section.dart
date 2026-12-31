@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/utils/switch_depth_format.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_choice_wrap.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart'
+    show ccrSwitchHolds;
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
+    show resolvedPlanEngineConfigProvider;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -33,6 +42,12 @@ class CcrSettingsSection extends ConsumerWidget {
     final settingsDepth = ref.watch(ccrSetpointSwitchDepthProvider);
     final settingsStages = ref.watch(ccrAscentSetpointStagesProvider);
 
+    final List<PlanSegment> holds = state.setpointSwitchAtBottom
+        ? ccrSwitchHolds(
+            divePlanFromState(state),
+            ref.watch(resolvedPlanEngineConfigProvider),
+          )
+        : const [];
     // Full width, so the controls start at the accordion's left edge rather
     // than being centred by a parent that shrink-wraps them on a phone.
     return Container(
@@ -77,14 +92,61 @@ class CcrSettingsSection extends ConsumerWidget {
               switchAtBottom: true,
               switchOff: false,
             ),
-            onCustom: (meters) =>
-                notifier.updateSetpoints(
-                  switchDepth: meters,
-                  switchOff: false,
-                  switchAtBottom: false,
-                ),
+            onCustom: (meters) => notifier.updateSetpoints(
+              switchDepth: meters,
+              switchOff: false,
+              switchAtBottom: false,
+            ),
           ),
           const SizedBox(height: Spacing.s12),
+          if (state.setpointSwitchAtBottom && !state.setpointSwitchOff) ...[
+            if (holds.isNotEmpty) ...[
+              PlanChoiceWrap<String>(
+                options: [
+                  ('', l10n.divePlanner_label_default),
+                  for (final hold in holds)
+                    (
+                      hold.id,
+                      '#${hold.order + 1} · ${formatSwitchDepth(units, hold.targetDepth)}',
+                    ),
+                ],
+                selected:
+                    holds.any((h) => h.id == state.setpointSwitchSegmentId)
+                    ? state.setpointSwitchSegmentId!
+                    : '',
+                onChanged: (id) => notifier.updateSetpoints(
+                  switchSegmentId: id,
+                  clearSwitchSegment: id.isEmpty,
+                ),
+              ),
+              const SizedBox(height: Spacing.s12),
+            ],
+            PlanNumberField(
+              key: const ValueKey('ccr-return-depth'),
+              label: l10n.diveLog_detail_sacSegments_phaseAscent,
+              semanticsLabel:
+                  '${l10n.diveLog_detail_sacSegments_phaseAscent} · ${l10n.plannerCanvas_ccr_switchDepth}',
+              value: state.setpointSwitchDepth == null
+                  ? null
+                  : units.convertDepth(state.setpointSwitchDepth!),
+              hintValue: units.convertDepth(settingsDepth),
+              suffixText: units.depthSymbol,
+              decimals: 1,
+              min: 0,
+              max: units.convertDepth(100),
+              onChanged: (depth) => notifier.updateSetpoints(
+                switchDepth: depth == null ? null : units.depthToMeters(depth),
+                clearSwitchDepth: depth == null,
+              ),
+            ),
+            TextButton(
+              onPressed: () => notifier.updateSetpoints(clearSwitchDepth: true),
+              child: Text(
+                '${l10n.divePlanner_label_default} · ${formatSwitchDepth(units, settingsDepth)}',
+              ),
+            ),
+            const SizedBox(height: Spacing.s12),
+          ],
           CcrAscentStagesControl(
             stages: state.ascentSetpointStages,
             defaultStages: settingsStages,

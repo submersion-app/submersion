@@ -157,6 +157,9 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'segments': [
     for (final segment in plan.segments)
       {
+        if (plan.setpointSwitchAtBottom &&
+            segment.id == plan.setpointSwitchSegmentId)
+          'switchToHigh': true,
         'targetDepth': segment.targetDepth,
         'durationSeconds': segment.durationSeconds,
         'tankKey': segment.tankId,
@@ -375,6 +378,7 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   }
 
   final segments = <PlanSegment>[];
+  String? switchSegmentId;
   // The segments an overhead plan generated: its returns and exit, rebuilt
   // below when the file's overhead block can rebuild them (issue #5534).
   final generatedIds = <String>{};
@@ -396,6 +400,13 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
     }
     final diveModeOverride = segment['diveModeOverride'];
     final id = _uuid.v4();
+    if (plan['setpointSwitchAtBottom'] == true &&
+        segment['switchToHigh'] == true) {
+      if (switchSegmentId != null) {
+        throw const FormatException('Multiple CCR switch segments');
+      }
+      switchSegmentId = id;
+    }
     if (segment[overheadGeneratedSegmentKey] == true) generatedIds.add(id);
     segments.add(
       PlanSegment(
@@ -426,7 +437,12 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
       if (!generatedIds.contains(s.id)) s,
   ]..sort((a, b) => a.order.compareTo(b.order));
 
-  final imported = _importedPlan(plan, timestamp, breathing.tanks, own);
+  final imported = _importedPlan(
+    plan,
+    timestamp,
+    breathing.tanks,
+    own,
+  ).copyWith(setpointSwitchSegmentId: switchSegmentId);
   // The returns and the exit of an overhead plan are generated again here,
   // as every save does, so the stored plan carries the whole dive (issue
   // #5534). A file with no overhead block this build can read whole cannot

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -90,48 +89,85 @@ domain.DivePlan _planWith(
 void main() {
   const engine = PlanEngine();
 
-  test('bottom mode ignores a shallower descent and returns at its own depth', () {
-    final base = _plan().copyWith(
-      setpointSwitchAtBottom: true,
-      setpointSwitchDepth: 5,
-      segments: [
-        PlanSegment.travel(
-          id: 'shallow-descent',
-          fromDepth: 0,
-          targetDepth: 12,
-          tankId: 'dil',
-          gasMix: _diluent,
-          order: 0,
-          ratePerMinute: 20,
-        ),
-        _hold('shallow', order: 1, minutes: 5),
-        PlanSegment.travel(
-          id: 'deep-descent',
-          fromDepth: 12,
-          targetDepth: 40,
-          tankId: 'dil',
-          gasMix: _diluent,
-          order: 2,
-          ratePerMinute: 20,
-        ),
-        _hold('deep', order: 3, minutes: 10),
-        PlanSegment.travel(
-          id: 'return',
-          fromDepth: 40,
-          targetDepth: 0,
-          tankId: 'dil',
-          gasMix: _diluent,
-          order: 4,
-          ratePerMinute: 10,
-        ),
-      ],
-    );
+  test(
+    'bottom mode ignores a shallower descent and returns at its own depth',
+    () {
+      final base = _plan().copyWith(
+        setpointSwitchAtBottom: true,
+        setpointSwitchDepth: 5,
+        segments: [
+          PlanSegment.travel(
+            id: 'shallow-descent',
+            fromDepth: 0,
+            targetDepth: 12,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 0,
+            ratePerMinute: 20,
+          ),
+          _hold('shallow', order: 1, minutes: 5).copyWith(targetDepth: 12),
+          PlanSegment.travel(
+            id: 'deep-descent',
+            fromDepth: 12,
+            targetDepth: 40,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 2,
+            ratePerMinute: 20,
+          ),
+          _hold('deep', order: 3, minutes: 10),
+          PlanSegment.travel(
+            id: 'return',
+            fromDepth: 40,
+            targetDepth: 0,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 4,
+            ratePerMinute: 10,
+          ),
+        ],
+      );
 
-    final outcome = engine.compute(base);
-    expect(outcome.setpointChanges.map((c) => c.setpointBar), [1.3, 0.7]);
-    expect(outcome.setpointChanges.first.depthMeters, 40);
-    expect(outcome.setpointChanges.last.depthMeters, 5);
-  });
+      final outcome = engine.compute(base);
+      expect(outcome.setpointChanges.map((c) => c.setpointBar), [1.3, 0.7]);
+      expect(outcome.setpointChanges.first.depthMeters, 40);
+      expect(outcome.setpointChanges.last.depthMeters, 5);
+
+      final selected = base.copyWith(setpointSwitchSegmentId: 'shallow');
+      final early = engine.compute(selected);
+      expect(early.setpointChanges.map((c) => c.depthMeters), [12, 5]);
+      expect(early.setpointChanges.map((c) => c.setpointBar), [1.3, 0.7]);
+      final explicit = engine.compute(
+        selected.copyWith(
+          setpointSwitchAtBottom: false,
+          segments: [
+            selected.segments.first.copyWith(setpointBar: 0.7),
+            for (final leg in selected.segments.skip(1).take(3))
+              leg.copyWith(setpointBar: 1.3),
+            selected.segments.last,
+          ],
+        ),
+      );
+      expect(early.runtimeSeconds, explicit.runtimeSeconds);
+      expect(early.cnsEnd, closeTo(explicit.cnsEnd, 1e-9));
+      expect(early.otuTotal, closeTo(explicit.otuTotal, 1e-9));
+      expect(
+        early.tissueTimeline.last.$2.compartments.map((t) => t.currentPN2),
+        explicit.tissueTimeline.last.$2.compartments.map((t) => t.currentPN2),
+      );
+      expect(
+        early.tissueTimeline.last.$2.compartments.map((t) => t.currentPHe),
+        explicit.tissueTimeline.last.$2.compartments.map((t) => t.currentPHe),
+      );
+      expect(
+        ccrSwitchHold(
+          selected.copyWith(setpointSwitchSegmentId: 'removed'),
+          const PlanEngineConfig(),
+        )!.id,
+        'deep',
+      );
+    },
+  );
 
   test('bottom mode matches explicitly segmented setpoint exposure', () {
     final bottom = _plan().copyWith(
@@ -184,8 +220,8 @@ void main() {
     expect(actual.runtimeSeconds, expected.runtimeSeconds);
     expect(actual.cnsEnd, closeTo(expected.cnsEnd, 1e-9));
     expect(actual.otuTotal, closeTo(expected.otuTotal, 1e-9));
-    final actualTissues = actual.tissueTimeline.last.$2 as BuhlmannState;
-    final expectedTissues = expected.tissueTimeline.last.$2 as BuhlmannState;
+    final actualTissues = actual.tissueTimeline.last.$2;
+    final expectedTissues = expected.tissueTimeline.last.$2;
     for (var i = 0; i < actualTissues.compartments.length; i++) {
       expect(
         actualTissues.compartments[i].currentPN2,

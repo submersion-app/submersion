@@ -519,6 +519,14 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_setpointSwitchDepth,
     FieldKind.depth,
   ),
+  'setpointSwitchAtBottom': ConflictField(
+    (l) => l.plannerCanvas_ccr_switchDepthBottom,
+    FieldKind.boolean,
+  ),
+  'setpointSwitchSegmentId': ConflictField(
+    (l) => l.settings_conflict_field_divePlanSegments_type,
+    FieldKind.opaque,
+  ),
   'setpointSwitchOff': ConflictField(
     (l) => l.settings_conflict_field_setpointSwitchOff,
     FieldKind.boolean,

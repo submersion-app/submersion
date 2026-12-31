@@ -8,5 +8,10 @@ extension CcrBottomSetpointMigrations on AppDatabase {
       'setpoint_switch_at_bottom',
       'INTEGER NOT NULL DEFAULT 0',
     );
+    await _addColumnIfMissing(
+      'dive_plans',
+      'setpoint_switch_segment_id',
+      'TEXT',
+    );
   }
 }

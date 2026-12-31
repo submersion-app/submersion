@@ -197,18 +197,26 @@ void main() {
       },
     );
 
-    test('bottom setpoint switch round-trips independently of ascent depth', () async {
-      await repository.savePlan(
-        _fullPlan().copyWith(
-          setpointSwitchDepth: 5.0,
-          setpointSwitchAtBottom: true,
-        ),
-      );
-      final loaded = await repository.getPlan('plan-1');
-      expect(loaded!.setpointSwitchAtBottom, isTrue);
-      expect(loaded.setpointSwitchDepth, 5.0);
-      expect(loaded.setpointSwitchOff, isFalse);
-    });
+    test(
+      'bottom setpoint switch round-trips independently of ascent depth',
+      () async {
+        await repository.savePlan(
+          _fullPlan().copyWith(
+            setpointSwitchDepth: 5.0,
+            setpointSwitchAtBottom: true,
+            setpointSwitchSegmentId: 'seg-2',
+          ),
+        );
+        final loaded = await repository.getPlan('plan-1');
+        expect(loaded!.setpointSwitchAtBottom, isTrue);
+        expect(loaded.setpointSwitchSegmentId, 'seg-2');
+        final duplicate = (await repository.duplicatePlan(loaded.id))!;
+        expect(duplicate.setpointSwitchSegmentId, duplicate.segments.last.id);
+        expect(duplicate.setpointSwitchSegmentId, isNot('seg-2'));
+        expect(loaded.setpointSwitchDepth, 5.0);
+        expect(loaded.setpointSwitchOff, isFalse);
+      },
+    );
 
     test('summaries return saved numbers without children', () async {
       await repository.savePlan(

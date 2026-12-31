@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:submersion/core/utils/switch_depth_format.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -123,6 +124,7 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     'ccrSetpointHigh': l10n.plannerCanvas_ccr_setpointHigh,
     'ccrSetpointSwitch': l10n.plannerCanvas_ccr_switchDepth,
     'bottomSegment': l10n.plannerCanvas_ccr_switchDepthBottom,
+    'switchReturn': l10n.diveLog_detail_sacSegments_phaseAscent,
     'scrInjection': l10n.plannerCanvas_scr_injectionRate,
     'scrVo2': l10n.plannerCanvas_scr_vo2,
     'pscrVo2': l10n.plannerCanvas_pscr_vo2,
@@ -460,6 +462,10 @@ List<PlanSlateSetting> planSlateSettings(
     );
   }
   if (plan.mode == PlanMode.ccr) {
+    final bottomMode = plan.setpointSwitchAtBottom && !plan.setpointSwitchOff;
+    final hold = bottomMode
+        ? ccrSwitchHold(plan, config.resolvedFor(plan))
+        : null;
     rows.addAll([
       PlanSlateSetting(
         setting('ccrDiluentModPpO2', 'CCR diluent MOD ppO2'),
@@ -476,12 +482,21 @@ List<PlanSlateSetting> planSlateSettings(
       ),
       PlanSlateSetting(
         setting('ccrSetpointSwitch', 'CCR setpoint switch'),
-        plan.setpointSwitchAtBottom
-            ? setting('bottomSegment', 'At bottom segment')
+        bottomMode
+            ? [
+                setting('bottomSegment', 'At bottom segment'),
+                if (hold != null)
+                  '#${hold.order + 1} · ${formatSwitchDepth(units, hold.targetDepth)}',
+              ].join(' ')
             : plan.setpointSwitchOff
             ? setting('off', 'Off')
             : units.formatDepth(config.setpointSwitchDepthFor(plan)),
       ),
+      if (bottomMode)
+        PlanSlateSetting(
+          setting('switchReturn', 'Ascent'),
+          formatSwitchDepth(units, config.setpointSwitchDepthFor(plan)),
+        ),
       for (final stage in config.ascentSetpointStagesFor(plan))
         PlanSlateSetting(
           setting('ascentStages', 'Ascent setpoint switches'),
