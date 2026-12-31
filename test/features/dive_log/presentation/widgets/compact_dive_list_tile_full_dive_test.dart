@@ -11,6 +11,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/trip_group_collapse_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
@@ -226,5 +227,78 @@ void main() {
     container.read(logChanged.notifier).state++;
     await tester.pumpAndSettle();
     expect(loads, 1);
+  });
+
+  // Collapsing every trip leaves no row to report that nothing is shown, so
+  // the list has to see that for itself (issue #6240).
+  testWidgets('no full dives load for an optional stat while every trip is '
+      'collapsed', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 800);
+    addTearDown(tester.view.reset);
+    var loads = 0;
+    final logChanged = StateProvider<int>((ref) => 0);
+    final compact = CardViewConfig.defaultCompact();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...await getBaseOverrides(),
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.compact),
+          diveListGroupingEnabledProvider.overrideWithValue(true),
+          tripDiveCountsProvider.overrideWith((ref) async => {'t1': 1}),
+          highlightedDiveIdProvider.overrideWith((ref) => null),
+          paginatedDiveListProvider.overrideWith(
+            (ref) => _PaginatedNotifier([
+              DiveSummary(
+                id: dive.id,
+                dateTime: dive.dateTime,
+                tripId: 't1',
+                tripName: 'Red Sea',
+                sortTimestamp: 0,
+              ),
+            ]),
+          ),
+          allDivesForTableProvider.overrideWith((ref) {
+            ref.watch(logChanged);
+            loads++;
+            return AsyncValue.data([dive]);
+          }),
+          compactCardConfigProvider.overrideWith(
+            (ref) => _CompactConfigNotifier(
+              compact.copyWith(
+                slots: [
+                  ...compact.slots,
+                  const CardSlotConfig(
+                    slotId: CardViewConfig.stat3SlotId,
+                    field: DiveField.boatName,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        locale: const Locale('en'),
+        child: const DiveListContent(showAppBar: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Blue Marlin'), findsOneWidget);
+    expect(loads, 1);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveListContent)),
+    );
+    container.read(collapsedTripIdsProvider.notifier).collapseAll(['t1']);
+    await tester.pumpAndSettle();
+    expect(find.byType(CompactDiveListTile), findsNothing);
+
+    container.read(logChanged.notifier).state++;
+    await tester.pumpAndSettle();
+    expect(loads, 1);
+
+    // Open again, the stat has its value back.
+    container.read(collapsedTripIdsProvider.notifier).expandAll();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Blue Marlin'), findsOneWidget);
   });
 }

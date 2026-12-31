@@ -2403,28 +2403,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         watchDiveTypeListVisibilityPredicate(ref);
     final diveTypeIdOrder = watchDiveTypeIdOrder(ref);
 
-    // Load full Dive objects when the active card shows a field DiveSummary
-    // does not carry. A compact slot can name any field too (#3229).
-    final cardConfig = ref.watch(
-      ref.watch(diveListViewModeProvider) == ListViewMode.compact
-          ? compactCardConfigProvider
-          : detailedCardConfigProvider,
-    );
-    final needsFullDive = [
-      for (final slot in cardConfig.slots)
-        if (!CardViewConfig.optionalSlotIds.contains(slot.slotId)) slot.field,
-      ...cardConfig.optionalFields.take(_optionalStatsShown),
-      ...cardConfig.extraFields,
-    ].any((f) => !DiveField.summaryFields.contains(f));
-    final Map<String, Dive> fullDiveLookup;
-    if (needsFullDive) {
-      final divesAsync = ref.watch(allDivesForTableProvider);
-      final fullDives = divesAsync.whenOrNull(data: (d) => d) ?? [];
-      fullDiveLookup = {for (final d in fullDives) d.id: d};
-    } else {
-      fullDiveLookup = {};
-    }
-
     // Trip grouping (#1193). Disabled unless the toggle is on, the sort is
     // chronological and the view mode is a card mode; see
     // [diveListGroupingEnabledProvider].
@@ -2453,6 +2431,31 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     // shift-range never sweeps up rows folded inside a collapsed trip.
     final visibleDives = visibleDivesOf(sections);
     final navStops = diveListNavStops(sections);
+
+    // Load full Dive objects when the active card shows a field DiveSummary
+    // does not carry. A compact slot can name any field too (#3229).
+    final cardConfig = ref.watch(
+      ref.watch(diveListViewModeProvider) == ListViewMode.compact
+          ? compactCardConfigProvider
+          : detailedCardConfigProvider,
+    );
+    final needsFullDive = [
+      for (final slot in cardConfig.slots)
+        if (!CardViewConfig.optionalSlotIds.contains(slot.slotId)) slot.field,
+      // With every trip collapsed no row is left to report that it shows
+      // none, so the last count no longer holds.
+      if (visibleDives.isNotEmpty)
+        ...cardConfig.optionalFields.take(_optionalStatsShown),
+      ...cardConfig.extraFields,
+    ].any((f) => !DiveField.summaryFields.contains(f));
+    final Map<String, Dive> fullDiveLookup;
+    if (needsFullDive) {
+      final divesAsync = ref.watch(allDivesForTableProvider);
+      final fullDives = divesAsync.whenOrNull(data: (d) => d) ?? [];
+      fullDiveLookup = {for (final d in fullDives) d.id: d};
+    } else {
+      fullDiveLookup = {};
+    }
 
     // One closure over every per-build value, shared by all the sliver
     // builders below. Hoisting these to fields would risk a row reading a
