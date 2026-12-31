@@ -32,12 +32,15 @@ is dragged to survives a restart.
    window that shows 500, a pull to the left moves the divider at once. A pull
    to the right cannot move it and leaves the wanted width alone. The width is
    measured from where the drag began, so a hand that wobbles at the limit, or
-   goes back to the start, leaves it alone too.
+   goes back to the start, leaves it alone too. So does a pull to the right
+   while the window itself gets smaller.
 3. **The divider stays under the pointer.** With a double click to wait for, a
    drag only starts after its slop. `DragStartBehavior.down` adds that
    distance to the first movement.
 4. **A mouse drag starts after 4 px.** Flutter's own distance for a mouse is
-   1 px, which turned a double click with a slight twitch into a resize.
+   1 px, which turned a double click with a slight twitch into a resize. No
+   drag starts without its distance, so scrolling on a trackpad with the
+   pointer over the divider leaves the width alone.
 
 ## Out of scope
 

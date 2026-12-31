@@ -54,9 +54,9 @@ class _MasterPaneResizeHandleState
   }
 
   /// Measures from where the drag began, not from the last movement. The
-  /// window may be too small for the wanted width, and a drag that leaves the
-  /// divider where it was, a wobble at the limit included, has to leave the
-  /// wanted width alone too.
+  /// window may be too small for the wanted width, or become so during the
+  /// drag. A drag that ends where the wanted width would put the divider in
+  /// this window, a wobble at the limit included, leaves that width alone.
   void _update(double delta) {
     final drag = _drag;
     if (drag == null) return;
@@ -71,7 +71,8 @@ class _MasterPaneResizeHandleState
       kMasterPaneMinWidth,
       widget.maxWidth,
     );
-    drag.notifier.resize(next == drag.shown ? drag.wanted : next);
+    final shownIfKept = drag.wanted.clamp(kMasterPaneMinWidth, widget.maxWidth);
+    drag.notifier.resize(next == shownIfKept ? drag.wanted : next);
   }
 
   void _end() {
@@ -124,6 +125,10 @@ class _MasterPaneResizeHandleState
                     // Counting from the press keeps the divider under the
                     // pointer although the drag waits for its slop.
                     ..dragStartBehavior = DragStartBehavior.down
+                    // Also with no other gesture left to compete with, as
+                    // for a trackpad scrolling over the divider: its slight
+                    // sideways drift is not a drag.
+                    ..onlyAcceptDragOnThreshold = true
                     ..gestureSettings = gestureSettings,
                 ),
             DoubleTapGestureRecognizer:

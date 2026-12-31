@@ -398,6 +398,76 @@ void main() {
       expect(prefs.get(kMasterPaneWidthKey), 520);
     });
 
+    testWidgets('a window that shrinks mid-drag keeps the wanted width', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester, width: 1400);
+      final prefs = await storedWidth(700);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 700);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(handle),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(10, 0));
+      tester.view.physicalSize = const Size(1100, 800);
+      await tester.pumpAndSettle();
+      await gesture.moveBy(const Offset(10, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Pulled to the right only, so the list never got narrower by hand.
+      expect(_masterPaneWidth(tester), 692);
+      expect(prefs.get(kMasterPaneWidthKey), 700);
+    });
+
+    testWidgets('scrolling on a trackpad over the divider leaves the width', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(500);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final center = tester.getCenter(handle);
+      final gesture = await tester.createGesture(
+        kind: PointerDeviceKind.trackpad,
+      );
+      await gesture.panZoomStart(center);
+      for (var i = 1; i <= 10; i++) {
+        // Down a list, with the slight drift of a hand.
+        await gesture.panZoomUpdate(center, pan: Offset(i * 0.6, i * -20));
+      }
+      await gesture.panZoomEnd();
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), 500);
+      expect(prefs.get(kMasterPaneWidthKey), 500);
+    });
+
+    testWidgets('a mouse sliding down the divider leaves the width', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(500);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(handle),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0.3, 20));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), 500);
+    });
+
     testWidgets('a double click puts the default back', (tester) async {
       _setDesktopViewport(tester);
       final prefs = await storedWidth(600);
