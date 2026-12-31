@@ -98,15 +98,17 @@ class ConnectorRelinkFinder {
       for (final diveId in _divesOf(match)) {
         for (final (item, itemCapture)
             in attached[diveId] ?? const <(MediaItem, Capture)>[]) {
-          var likeness = matchCaptures(capture, itemCapture);
-          if (likeness == CaptureMatch.possible &&
-              capture.name != null &&
-              itemCapture.name == null) {
-            likeness = matchCaptures(
-              capture,
-              await (named[item.id] ??= _withGalleryName(item, itemCapture)),
-            );
-          }
+          // Not only where the two could be one without it: the row may be
+          // dated on another time zone's clock, or cropped, and then the
+          // name alone says so.
+          final likeness = matchCaptures(
+            capture,
+            capture.name != null &&
+                    itemCapture.name == null &&
+                    sameMoment(capture, itemCapture)
+                ? await (named[item.id] ??= _withGalleryName(item, itemCapture))
+                : itemCapture,
+          );
           if (likeness == CaptureMatch.none) continue;
           final onConnector =
               item.sourceType == MediaSourceType.serviceConnector;

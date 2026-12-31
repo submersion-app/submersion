@@ -282,6 +282,48 @@ void main() {
       },
     );
 
+    // Its original may be on the way to the store, or be there with the
+    // stamp not synced yet, under the extension of a row without a name.
+    for (final (title, stamps, name) in [
+      ('stays without one in a library with a media store', null, ''),
+      (
+        'and while only its thumbnail has arrived there',
+        const MediaCompanion(remoteThumbUploadedAt: Value(1782900000000)),
+        '',
+      ),
+      (
+        'takes it once the store has the compressed copy instead',
+        const MediaCompanion(
+          remoteThumbUploadedAt: Value(1782900000000),
+          remoteCompressedUploadedAt: Value(1782900000000),
+        ),
+        'IMG_1.HEIC',
+      ),
+    ]) {
+      test(title, () async {
+        await db
+            .into(db.mediaStores)
+            .insert(
+              MediaStoresCompanion.insert(
+                id: 'store-1',
+                providerType: 's3',
+                displayHint: 'dive-media @ s3.example.com',
+                createdAt: taken.millisecondsSinceEpoch,
+                updatedAt: taken.millisecondsSinceEpoch,
+              ),
+            );
+        await nameless(name: '');
+        if (stamps != null) await db.update(db.media).write(stamps);
+        final item = (await media.getMediaById('m1'))!;
+
+        expect(await service().apply([onto(item)], account: account), 1);
+
+        final after = (await media.getMediaById('m1'))!;
+        expect(after.remoteAssetId, 'a1');
+        expect(after.originalFilename, name);
+      });
+    }
+
     test('is relinked all the same when the server has none', () async {
       final item = await nameless(name: '');
 

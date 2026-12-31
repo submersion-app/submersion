@@ -100,8 +100,9 @@ class ConnectorLinkRepository {
   /// Only where the row's bytes come from changes, so its species, people,
   /// caption, tags and place on the profile stay with it.
   ///
-  /// A row without a file name gets the asset's: nothing else tells a
-  /// gallery scan later that the photo it found is this one.
+  /// A row without a file name gets the asset's, where the media store cannot
+  /// have its original ([_nameNameless]): nothing else tells a gallery scan
+  /// later that the photo it found is this one.
   ///
   /// A row that no longer points where it did when the diver was asked
   /// (relinked meanwhile, or gone) is left alone, and so are one whose asset
@@ -120,6 +121,7 @@ class ConnectorLinkRepository {
       final moved = <String>{};
       // Read once: no index finds a row by its asset.
       final linked = await _linkedAssetIds();
+      final hasStore = await _hasMediaStore();
       for (final write in writes) {
         if (linked.contains(write.remoteAssetId)) continue;
         final item = write.item;
@@ -155,7 +157,7 @@ class ConnectorLinkRepository {
                   ),
                 );
         if (written == 0) continue;
-        await _nameNameless(item.id, write.fileName);
+        await _nameNameless(item.id, write.fileName, hasStore: hasStore);
         await _sync.markRecordPending(
           entityType: 'media',
           recordId: item.id,
@@ -171,19 +173,43 @@ class ConnectorLinkRepository {
     return moved;
   }
 
-  /// Gives the row [id] the name [fileName] when it has none. Not while the
-  /// media store has its original: that is found by the extension of the
+  /// Gives the row [id] the name [fileName] when it has none. Not when the
+  /// media store may have its original: that is found by the extension of the
   /// row's name (`StoreKeys.objectKey`), so a name would lose it.
-  Future<void> _nameNameless(String id, String? fileName) async {
+  ///
+  /// In a library that has a store ([hasStore]), a row without the stamp of
+  /// an original tells nothing: the upload may be running, or be another
+  /// device's whose stamp has not synced yet. Only the stamp of a compressed
+  /// copy, found without the name, says that no original goes there.
+  Future<void> _nameNameless(
+    String id,
+    String? fileName, {
+    required bool hasStore,
+  }) async {
     if (fileName == null || fileName.trim().isEmpty) return;
-    await (_db.update(_db.media)..where(
-          (m) =>
+    await (_db.update(_db.media)..where((m) {
+          final nameless =
               m.id.equals(id) &
               (m.originalFilename.isNull() |
                   m.originalFilename.trim().equals('')) &
-              m.remoteUploadedAt.isNull(),
-        ))
+              m.remoteUploadedAt.isNull();
+          return hasStore
+              ? nameless & m.remoteCompressedUploadedAt.isNotNull()
+              : nameless;
+        }))
         .write(MediaCompanion(originalFilename: Value(fileName)));
+  }
+
+  /// Whether the library keeps its photos in a media store, attached on this
+  /// device or not: the roster of stores syncs.
+  Future<bool> _hasMediaStore() async {
+    final id = _db.mediaStores.id;
+    final rows =
+        await (_db.selectOnly(_db.mediaStores)
+              ..addColumns([id])
+              ..limit(1))
+            .get();
+    return rows.isNotEmpty;
   }
 
   /// The assets connector rows link, under any account: a shared asset is

@@ -113,6 +113,7 @@ void main() {
     int? failing,
     bool lost = false,
     Map<String, String> galleryNames = const {},
+    List<String>? lookedUp,
   }) => ImmichScanService(
     clientFor: (_) async => ImmichApiClient(
       'https://photos.example.com',
@@ -126,7 +127,10 @@ void main() {
       ),
     ),
     relinkFinder: ConnectorRelinkFinder(
-      galleryNameOf: (item) async => galleryNames[item.platformAssetId],
+      galleryNameOf: (item) async {
+        lookedUp?.add(item.id);
+        return galleryNames[item.platformAssetId];
+      },
     ),
     mediaRepository: media,
     diveRepository: dives,
@@ -521,12 +525,34 @@ void main() {
 
   // An Apple photo is stored without its name.
   group('a gallery photo without a name, looked up in the library', () {
-    Future<ConnectorScanSummary> scanNamed(String? name) async {
+    late List<String> lookedUp;
+    setUp(() => lookedUp = []);
+
+    Future<ConnectorScanSummary> scanNamed(
+      String? name, {
+      DateTime? takenAt,
+      int? width,
+      int? height,
+    }) async {
       final d = await dive();
-      final row = await attach(d.id, name: '');
+      final row = await attach(
+        d.id,
+        name: '',
+        takenAt: takenAt,
+        width: width,
+        height: height,
+      );
       return service(
-        [_asset('a1', '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG')],
+        [
+          _asset(
+            'a1',
+            '2026-07-01T10:30:00.000Z',
+            name: 'IMG_1.JPG',
+            exif: const {'exifImageWidth': 4000, 'exifImageHeight': 3000},
+          ),
+        ],
         galleryNames: {row.platformAssetId!: ?name},
+        lookedUp: lookedUp,
       ).scanDives(account: account, dives: [d]);
     }
 
@@ -546,6 +572,56 @@ void main() {
       final summary = await scanNamed(null);
       expect(summary.attached, 0);
       expect(summary.relinks.single.certain, isFalse);
+    });
+
+    // Without the name neither tells the two apart from another photo.
+    for (final (title, :takenAt, :width, :height) in [
+      (
+        'attached on a phone back in its own time zone',
+        takenAt: DateTime.utc(2026, 7, 1, 9, 30),
+        width: 4000,
+        height: 3000,
+      ),
+      (
+        'cropped before it was attached',
+        takenAt: DateTime.utc(2026, 7, 1, 10, 30),
+        width: 3000,
+        height: 2000,
+      ),
+      (
+        'cropped, and attached in another time zone',
+        takenAt: DateTime.utc(2026, 7, 1, 5),
+        width: 3000,
+        height: 2000,
+      ),
+    ]) {
+      Future<ConnectorScanSummary> scanThis(String? name) =>
+          scanNamed(name, takenAt: takenAt, width: width, height: height);
+
+      test('$title, is left to check under the name the server has', () async {
+        final summary = await scanThis('IMG_1.JPG');
+        expect(summary.attached, 0);
+        expect(summary.relinks.single.certain, isFalse);
+        expect(summary.relinks.single.several, isFalse);
+      });
+
+      test('$title, is another photo under another name, or none', () async {
+        for (final name in ['IMG_2.JPG', null]) {
+          final summary = await scanThis(name);
+          expect(summary.attached, 1);
+          expect(summary.relinks, isEmpty);
+          await db.delete(db.media).go();
+        }
+      });
+    }
+
+    test('is not looked up for a photo of another moment', () async {
+      final summary = await scanNamed(
+        'IMG_1.JPG',
+        takenAt: DateTime.utc(2026, 7, 1, 10, 37, 12),
+      );
+      expect(summary.attached, 1);
+      expect(lookedUp, isEmpty);
     });
   });
 

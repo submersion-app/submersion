@@ -68,9 +68,7 @@ CaptureMatch matchCaptures(Capture a, Capture b) {
   if (nameA != null && nameB != null && nameA != nameB) {
     return CaptureMatch.none;
   }
-  // Under a second apart: a library keeps whole seconds, a server fractions.
-  final sameSecond =
-      a.takenAt.difference(b.takenAt).abs() < const Duration(seconds: 1);
+  final sameSecond = _underASecond(a.takenAt.difference(b.takenAt));
   final sizesDiffer = _sizesDiffer(a, b);
   if (nameA == null || nameB == null) {
     return sameSecond && !sizesDiffer
@@ -89,6 +87,19 @@ CaptureMatch matchLibraryCapture(Capture stored, Capture asset) {
   return matchCaptures(stored, shift == null ? asset : asset._movedBy(shift));
 }
 
+/// Whether [a] and [b] are both photos or both videos of one second, give or
+/// take a time zone. A name one of them lacks is then worth looking up,
+/// whatever their sizes: a phone stores a photo on the clock it is on at the
+/// import, in the size it was cropped to.
+bool sameMoment(Capture a, Capture b) {
+  if (a.isVideo != b.isVideo) return false;
+  final apart = a.takenAt.difference(b.takenAt);
+  return _underASecond(apart) || _zoneShift(apart) != null;
+}
+
+/// A library keeps whole seconds, a server fractions.
+bool _underASecond(Duration apart) => apart.abs() < const Duration(seconds: 1);
+
 /// The time zone shift that [apart] is to within a second, or null. Zones
 /// lie whole quarters of an hour apart, 26 hours at most.
 Duration? _zoneShift(Duration apart) {
@@ -96,7 +107,7 @@ Duration? _zoneShift(Duration apart) {
   final quarters = (apart.inMilliseconds / quarter.inMilliseconds).round();
   if (quarters == 0 || quarters.abs() > 26 * 4) return null;
   final shift = quarter * quarters;
-  return (apart - shift).abs() < const Duration(seconds: 1) ? shift : null;
+  return _underASecond(apart - shift) ? shift : null;
 }
 
 /// [item] as a capture. A row that kept no name is known by its file's.

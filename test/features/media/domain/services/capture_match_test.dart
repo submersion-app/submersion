@@ -173,6 +173,33 @@ void main() {
     });
   });
 
+  group('sameMoment', () {
+    for (final (title, other, expected) in [
+      ('the same second', _capture(), true),
+      (
+        'the same second under another name and size',
+        _capture(name: 'IMG_2.JPG', width: 20, height: 10),
+        true,
+      ),
+      (
+        'a time zone apart',
+        _capture(takenAt: _taken.add(const Duration(hours: -5, minutes: -30))),
+        true,
+      ),
+      (
+        'five minutes apart',
+        _capture(takenAt: _taken.add(const Duration(minutes: 5))),
+        false,
+      ),
+      ('a photo and a video', _capture(isVideo: true), false),
+    ]) {
+      test('$title: $expected, either way round', () {
+        expect(sameMoment(_capture(width: 40, height: 30), other), expected);
+        expect(sameMoment(other, _capture(width: 40, height: 30)), expected);
+      });
+    }
+  });
+
   group('captureOf', () {
     MediaItem item({String? name, String? localPath, String? filePath}) =>
         MediaItem(
