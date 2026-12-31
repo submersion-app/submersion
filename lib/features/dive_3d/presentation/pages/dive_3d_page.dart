@@ -504,7 +504,7 @@ class _Dive3dPageState extends ConsumerState<Dive3dPage>
     );
     showModalBottomSheet<void>(
       context: context,
-      builder: (context) => Padding(
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,

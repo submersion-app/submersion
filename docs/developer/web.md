@@ -299,7 +299,8 @@ serially too, while each directory passes on its own. Without
 `--allow-skips` it fails on any skipped test.
 
 The tests under `test/web/sync/` and `test/web/view_only/` that talk to a
-store skip, saying so, without the `MINIO_*` defines. To run them locally against MinIO:
+store skip, saying so, without the `MINIO_*` defines, and the Git round trip
+without the `GIT_API_*` ones. To run them locally against MinIO:
 
 ```bash
 docker run -d --name minio -p 9000:9000 \
@@ -336,6 +337,23 @@ scripts/web/test_web.sh \
   --dart-define=MINIO_SECRET_KEY=minioadmin \
   --dart-define=MINIO_READ_ACCESS_KEY=submersion-reader \
   --dart-define=MINIO_READ_SECRET_KEY=submersion-reader
+```
+
+For the Git round trip, start the servers (each command prints its token) and
+add the defines to the `test_web.sh` call. The images CI pins are in the
+`web-tests` job of `ci.yaml`:
+
+```bash
+scripts/testing/start_git_host.sh gitea 3000 "$GITEA_IMAGE" '*'
+scripts/testing/start_git_host.sh forgejo 3001 "$FORGEJO_IMAGE" '*'
+scripts/testing/start_git_host.sh gitea-nocors 3002 "$GITEA_IMAGE"
+#  --dart-define=GIT_API_GITEA_URL=http://localhost:3000/check/logs
+#  --dart-define=GIT_API_GITEA_TOKEN=<the first token>
+#  --dart-define=GIT_API_FORGEJO_URL=http://localhost:3001/check/logs
+#  --dart-define=GIT_API_FORGEJO_TOKEN=<the second token>
+#  --dart-define=GIT_API_GITEA_READ_TOKEN=<a read:repository token, see ci.yaml>
+#  --dart-define=GIT_API_FORGEJO_READ_TOKEN=<the same on Forgejo>
+#  --dart-define=GIT_API_NOCORS_URL=http://localhost:3002/check/logs
 ```
 
 The seeder is a Flutter test run as a tool, like `tool/demo_data/`,

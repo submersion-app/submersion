@@ -11,7 +11,6 @@ import 'package:submersion/features/signatures/presentation/widgets/signature_ca
 import 'package:submersion/features/signatures/presentation/widgets/signature_display_widget.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/fill_last_column.dart';
-import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_buddies_sitting.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_signatures_sitting.dart';
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
@@ -24,9 +23,9 @@ import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();
 
-/// The Signatures content: buddy signatures plus the optional
-/// course-instructor signature card. The same content in the normal section
-/// flow and beside Buddies.
+/// The Signatures content: the diver's and their buddies' signatures, plus
+/// the optional course-instructor signature card. The same content in the
+/// normal section flow and beside Buddies.
 ///
 /// Beside Buddies the row hands it the taller card's height (issue #4583).
 /// A single card is returned bare so that it grows to fill that height; two
@@ -54,12 +53,13 @@ class DiveSignaturesSection extends ConsumerWidget {
     return null;
   }
 
-  /// Whether the buddies' signatures draw anything for dive [diveId], as
-  /// the closed card in [session] (or the locked page, without one) draws
-  /// them.
+  /// Whether the card of the diver and their buddies draws anything for
+  /// [dive], as the closed card in [session] (or the locked page, without
+  /// one) draws it; with [open], as the open card does.
   ///
-  /// The buddy card draws nothing for a dive without buddies, or when
-  /// either of its reads fails. It draws a placeholder while the buddies
+  /// It has the diver's row for a dive with a buddy or a course, for one
+  /// the diver signed, and always while open (issue #6303). It draws
+  /// nothing when one of its reads fails, and a placeholder while they
   /// first load, so it counts as shown until then. A reload keeps the last
   /// answer: `value` holds it through one driven by a dependency, where
   /// `valueOrNull` reads as loading and the placeholder would flicker in
@@ -67,30 +67,41 @@ class DiveSignaturesSection extends ConsumerWidget {
   /// would draw nothing takes no gap (issue #5539).
   ///
   /// Watches providers, so call it from a widget's `build`.
-  static bool watchBuddiesShow(
+  static bool watchSignersShow(
     WidgetRef ref,
-    String diveId,
+    Dive dive,
     EditSession<Dive>? session, {
     bool open = false,
   }) {
     final heldBuddies = _held(session, diveBuddiesList, open: open);
     final heldSignatures = _held(session, diveSignaturesList, open: open);
+    // Null for a read that failed; one still loading counts as having some.
+    bool? hasRows<T>(AsyncValue<List<T>> async) =>
+        async.hasError ? null : async.value?.isNotEmpty ?? true;
     final hasBuddies = heldBuddies != null
         ? heldBuddies.isNotEmpty
-        : ref.watch(
-            buddiesForDiveProvider(diveId).select(
-              (async) => !async.hasError && (async.value?.isNotEmpty ?? true),
-            ),
-          );
-    final signaturesFailed =
+        : ref.watch(buddiesForDiveProvider(dive.id).select(hasRows));
+    final buddySignaturesFailed =
         heldSignatures == null &&
         ref.watch(
           buddySignaturesForDiveProvider(
-            diveId,
+            dive.id,
           ).select((async) => async.hasError),
         );
-    return hasBuddies && !signaturesFailed;
+    final signedByDiver = heldSignatures != null
+        ? heldSignatures.any((s) => s.isSelfSignature)
+        : ref.watch(selfSignaturesForDiveProvider(dive.id).select(hasRows));
+    if (hasBuddies == null || signedByDiver == null || buddySignaturesFailed) {
+      return false;
+    }
+    return hasBuddies || signedByDiver || _showsUnsignedDiver(dive, open);
   }
+
+  /// Whether a dive without buddies shows the diver's row before they have
+  /// signed: a training dive's card is on the page anyway, and the open card
+  /// is where they sign.
+  static bool _showsUnsignedDiver(Dive dive, bool open) =>
+      open || dive.courseIds.isNotEmpty;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,27 +110,51 @@ class DiveSignaturesSection extends ConsumerWidget {
     final open = editing != null;
     final heldBuddies = _held(session, diveBuddiesList, open: open);
     final heldSignatures = _held(session, diveSignaturesList, open: open);
-    final buddies = _withoutPencil(
-      editing != null,
+    final signers = _withoutPencil(
+      open,
       BuddySignaturesSection(
         diveId: dive.id,
+        diveOwnerId: dive.diverId,
+        showUnsignedDiver: _showsUnsignedDiver(dive, open),
         buddies: heldBuddies,
         signatures: heldSignatures?.where((s) => s.isBuddySignature).toList(),
+        selfSignatures: heldSignatures
+            ?.where((s) => s.isSelfSignature)
+            .toList(),
         onCaptured: editing == null
             ? null
-            : (bwr, strokes, size) =>
-                  _captureForBuddy(editing, bwr, strokes, size),
+            : (bwr, strokes, size) => _hold(
+                editing,
+                strokes,
+                size,
+                type: SignatureType.buddy,
+                signerName: bwr.buddy.name,
+                signerId: bwr.buddy.id,
+                role: bwr.primaryRole.id,
+              ),
+        onSelfCaptured: editing == null
+            ? null
+            : (signerName, strokes, size) => _hold(
+                editing,
+                strokes,
+                size,
+                type: SignatureType.self,
+                signerName: signerName,
+              ),
+        onSelfDeleted: editing == null
+            ? null
+            : () => removeSelfSignatures(editing),
       ),
     );
-    if (dive.courseIds.isEmpty) return buddies;
+    if (dive.courseIds.isEmpty) return signers;
 
-    // When the buddy card draws nothing its gap must go with it, or the
+    // When the signers' card draws nothing its gap must go with it, or the
     // instructor's card starts a card gap down.
-    final buddiesShow = watchBuddiesShow(ref, dive.id, session, open: open);
-    // The card's pencil goes on the first title row shown: the buddies'
+    final signersShow = watchSignersShow(ref, dive, session, open: open);
+    // The card's pencil goes on the first title row shown: the signers'
     // when they show, else the training signature's.
     final training = _withoutPencil(
-      editing != null || buddiesShow,
+      open || signersShow,
       _TrainingSignatureCard(
         dive: dive,
         held: heldSignatures == null
@@ -132,10 +167,10 @@ class DiveSignaturesSection extends ConsumerWidget {
         editing: editing,
       ),
     );
-    if (!buddiesShow) return training;
+    if (!signersShow) return training;
     return FillLastColumn(
       children: [
-        buddies,
+        signers,
         const SizedBox(height: CardSpacing.gap),
         training,
       ],
@@ -153,34 +188,51 @@ class DiveSignaturesSection extends ConsumerWidget {
 Widget _withoutPencil(bool without, Widget child) =>
     without ? RecordCardFrameScope(data: null, child: child) : child;
 
-/// Renders a buddy's drawn signature and holds it in [session] until Save.
-Future<void> _captureForBuddy(
+/// Renders a drawn signature and holds it in [session] until Save. The
+/// sheet it was drawn on waits for this, and shows when it fails; the
+/// sitting's own Save waits for it too.
+///
+/// The strokes are in the canvas's own coordinates, so the PNG is rendered
+/// at that exact [size]. A hardcoded size cropped every signature drawn on a
+/// canvas wider than it (issue #1358).
+Future<void> _hold(
   EditSession<Dive> session,
-  BuddyWithRole bwr,
   List<List<Offset>> strokes,
-  Size size,
-) async {
-  final png = await SignatureStorageService.strokesToPng(
-    strokes: strokes,
-    width: size.width,
-    height: size.height,
-    strokeColor: const Color(0xFF000000),
-    strokeWidth: 3.0,
-  );
-  if (session.isDisposed || session.isFrozen) return;
-  addCapturedSignature(
-    session,
-    Signature(
-      id: _uuid.v4(),
-      diveId: session.stored.id,
-      imageData: png,
-      signerId: bwr.buddy.id,
-      signerName: bwr.buddy.name,
-      signedAt: DateTime.now(),
-      type: SignatureType.buddy,
-      role: bwr.primaryRole.id,
-    ),
-  );
+  Size size, {
+  required SignatureType type,
+  required String signerName,
+  String? signerId,
+  String? role,
+  Color? backgroundColor,
+}) {
+  Future<void> renderAndAdd() async {
+    final png = await SignatureStorageService.strokesToPng(
+      strokes: strokes,
+      width: size.width,
+      height: size.height,
+      strokeColor: const Color(0xFF000000),
+      strokeWidth: 3.0,
+      backgroundColor: backgroundColor,
+    );
+    if (session.isDisposed || session.isFrozen) return;
+    addCapturedSignature(
+      session,
+      Signature(
+        id: _uuid.v4(),
+        diveId: session.stored.id,
+        imageData: png,
+        signerId: signerId,
+        signerName: signerName,
+        signedAt: DateTime.now(),
+        type: type,
+        role: role,
+      ),
+    );
+  }
+
+  final work = renderAndAdd();
+  session.track(work);
+  return work;
 }
 
 /// The course instructor's signature on a training dive.
@@ -342,32 +394,15 @@ class _TrainingSignatureCard extends ConsumerWidget {
     showSignatureCaptureSheet(
       context: context,
       initialSignerName: instructorName,
-      onSave: (strokes, signerName, canvasSize) async {
-        // The strokes are in the capture canvas's own coordinates, so the
-        // PNG is rendered at that exact size. A hardcoded size cropped
-        // every signature drawn on a canvas wider than it (issue #1358).
-        final png = await SignatureStorageService.strokesToPng(
-          strokes: strokes,
-          width: canvasSize.width,
-          height: canvasSize.height,
-          strokeColor: const Color(0xFF000000),
-          strokeWidth: 3.0,
-          backgroundColor: Colors.white,
-        );
-        if (session.isDisposed || session.isFrozen) return;
-        addCapturedSignature(
-          session,
-          Signature(
-            id: _uuid.v4(),
-            diveId: session.stored.id,
-            imageData: png,
-            signerId: instructorId,
-            signerName: signerName,
-            signedAt: DateTime.now(),
-            type: SignatureType.instructor,
-          ),
-        );
-      },
+      onSave: (strokes, signerName, canvasSize) => _hold(
+        session,
+        strokes,
+        canvasSize,
+        type: SignatureType.instructor,
+        signerName: signerName,
+        signerId: instructorId,
+        backgroundColor: Colors.white,
+      ),
     );
   }
 }

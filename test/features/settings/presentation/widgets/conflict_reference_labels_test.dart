@@ -180,6 +180,8 @@ void main() {
         ('fillCardId', 'equipment', 'Fill card'),
         ('sellerBuddyId', 'buddies', 'Sold by'),
         ('sellerDiveCenterId', 'diveCenters', 'Sold by'),
+        ('buyerBuddyId', 'buddies', 'Sold to'),
+        ('buyerDiveCenterId', 'diveCenters', 'Sold to'),
         ('linkedDiverId', 'divers', 'Same person as'),
       ]) {
         expect(

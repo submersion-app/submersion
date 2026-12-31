@@ -20,6 +20,8 @@ void main() {
       // inside the site (issue #4121).
       expect(caps.backupRestore, isTrue);
       expect(caps.demoMode, isTrue);
+      // Through each host's own API (issue #4163).
+      expect(caps.cloudGit, isTrue);
       for (final (name, value) in [
         ('diveComputerDownload', caps.diveComputerDownload),
         ('nfc', caps.nfc),
@@ -37,7 +39,6 @@ void main() {
         ('customDatabaseFolder', caps.customDatabaseFolder),
         ('revealInFileManager', caps.revealInFileManager),
         ('cloudICloud', caps.cloudICloud),
-        ('cloudGit', caps.cloudGit),
         // SSI's pages let no other site's script read them (issue #5659).
         ('ssiSiteFill', caps.ssiSiteFill),
       ]) {

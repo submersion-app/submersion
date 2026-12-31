@@ -8,8 +8,8 @@ import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
-/// The dive's signatures, the instructor's and its buddies', edited on the
-/// Signatures card.
+/// The dive's signatures, the instructor's, its buddies' and the diver's own,
+/// edited on the Signatures card.
 ///
 /// A signature captured in the sitting is held with its image, under an id
 /// no stored signature has, and written at Save; a loaded one missing then
@@ -46,6 +46,13 @@ final diveSignaturesList = SittingList<Dive, Signature>(
           role: signature.role ?? '',
           signedAt: signature.signedAt,
         );
+      } else if (signature.isSelfSignature) {
+        await service.saveSelfSignature(
+          diveId: dive.id,
+          imageBytes: bytes,
+          signerName: signature.signerName,
+          signedAt: signature.signedAt,
+        );
       } else {
         await service.saveSignature(
           diveId: dive.id,
@@ -64,18 +71,33 @@ final diveSignaturesList = SittingList<Dive, Signature>(
 );
 
 /// Adds [signature], just captured, to the sitting. A capture replaces the
-/// one held before it for the same signer: the training signature, or the
-/// same buddy's.
+/// one held before it for the same signer: the training signature, the same
+/// buddy's, or the diver's own.
 void addCapturedSignature(EditSession<Dive> session, Signature signature) {
   final current = diveSignaturesList.current(session);
   if (current == null) return;
-  bool sameSigner(Signature s) => signature.isBuddySignature
-      ? s.isBuddySignature && s.signerId == signature.signerId
-      : s.isInstructorSignature;
+  bool sameSigner(Signature s) => switch (signature.type) {
+    SignatureType.buddy =>
+      s.isBuddySignature && s.signerId == signature.signerId,
+    SignatureType.self => s.isSelfSignature,
+    SignatureType.instructor || null => s.isInstructorSignature,
+  };
   diveSignaturesList.set(session, [
     for (final s in current)
       if (!sameSigner(s)) s,
     signature,
+  ]);
+}
+
+/// Deletes the diver's own signature in the sitting, every one of them when
+/// a merge or a sync left the dive with more than the one shown (issue
+/// #6303).
+void removeSelfSignatures(EditSession<Dive> session) {
+  final current = diveSignaturesList.current(session);
+  if (current == null) return;
+  diveSignaturesList.set(session, [
+    for (final s in current)
+      if (!s.isSelfSignature) s,
   ]);
 }
 

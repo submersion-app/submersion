@@ -76,6 +76,11 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/test_concurrency.sh`: the number of parallel test
   isolates, shared by the runner and the pre-push hook.
 - `scripts/testing/pre_push_hook_test.sh`: tests for `hooks/pre-push`.
+- `scripts/testing/git_host_api_check.py`: checks that a Git host's API does
+  what Git sync in a browser needs, against an empty throwaway repository.
+- `scripts/testing/start_git_host.sh`: starts a throwaway Gitea or Forgejo
+  with an empty repository and prints a token for it, for the Git host check
+  and the browser suite (issue #4163).
 - `scripts/testing/test_slots.sh`: the queue that lets only a few pre-push
   hooks on one machine run their tests at once.
 - `scripts/testing/test_slots_test.sh`: tests for that queue.
@@ -103,6 +108,9 @@ Preparing a CI runner, or fixing a build output before it ships.
   the macOS App.framework so older dyld can resolve it.
 - `scripts/ci/pull_image.py`: pulls a pinned Docker Hub image through a
   mirror first, with retries.
+- `scripts/ci/merge_only_push.py`: tells CI when a pull request push only
+  merges main into a head that was already built, and main has changed no
+  native build input since, so its native builds skip.
 
 ## release/
 
