@@ -104,7 +104,8 @@ Preparing a CI runner, or fixing a build output before it ships.
 - `scripts/ci/pull_image.py`: pulls a pinned Docker Hub image through a
   mirror first, with retries.
 - `scripts/ci/merge_only_push.py`: tells CI when a pull request push only
-  merges main into a head that was already built, so its native builds skip.
+  merges main into a head that was already built, and main has changed no
+  native build input since, so its native builds skip.
 
 ## release/
 

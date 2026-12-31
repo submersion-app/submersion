@@ -70,7 +70,9 @@ class Repo:
         return self.run("rev-parse", "HEAD").stdout.strip()
 
     def write(self, name, content):
-        with open(os.path.join(self.path, name), "w", encoding="utf-8") as handle:
+        path = os.path.join(self.path, *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
             handle.write(content)
 
     def commit(self, name, content):
@@ -186,12 +188,115 @@ class MergeChainTest(RepoTestCase):
         self.assertEqual(self.chain("0" * 40), [])
 
 
+class SharedWithRunningJobsTest(unittest.TestCase):
+    def test_dart_sources_tests_and_docs_are_shared(self):
+        for path in (
+            "lib/features/buddies/buddy.dart",
+            "lib/l10n/arb/app_en.arb",
+            "test/features/buddies/buddy_test.dart",
+            "integration_test/app_test.dart",
+            "docs/developer/testing.md",
+            "README.md",
+            "ios/README.md",
+        ):
+            self.assertTrue(mop.shared_with_running_jobs(path), path)
+
+    def test_the_platforms_that_still_build_are_shared(self):
+        for path in ("android/app/build.gradle", "linux/CMakeLists.txt", "web/index.html"):
+            self.assertTrue(mop.shared_with_running_jobs(path), path)
+
+    def test_native_inputs_are_not_shared(self):
+        for path in (
+            "ios/Podfile",
+            "macos/Runner/AppDelegate.swift",
+            "windows/runner/main.cpp",
+            "pubspec.yaml",
+            "pubspec.lock",
+            "packages/submersion_transcoder/darwin/Classes/Transcoder.swift",
+            "packages/submersion_vision/lib/vision.dart",
+            "assets/species/pack.json",
+            "shaders/water.frag",
+            "scripts/ci/pull_image.py",
+            "tool/build_catalogue.dart",
+            ".github/workflows/ci.yaml",
+            ".github/flutter-version.txt",
+        ):
+            self.assertFalse(mop.shared_with_running_jobs(path), path)
+
+    def test_an_unfamiliar_path_is_not_shared(self):
+        self.assertFalse(mop.shared_with_running_jobs("brand_new_folder/thing.txt"))
+        self.assertFalse(mop.shared_with_running_jobs("library/not_lib.dart"))
+
+
+class MainChangesTest(RepoTestCase):
+    def changes(self, built, main_refs=None):
+        refs = MAIN if main_refs is None else main_refs
+        return mop.main_changes(self.repo.git, built, refs)
+
+    def test_lists_what_main_changed_since_the_head_last_met_it(self):
+        before = self.repo.head()
+        self.repo.advance_main("lib/a.dart", "a\n")
+        self.repo.advance_main("ios/Podfile", "pod\n")
+        self.assertEqual(self.changes(before), ["ios/Podfile", "lib/a.dart"])
+
+    def test_what_the_head_already_merged_is_not_listed(self):
+        self.repo.advance_main("ios/Podfile", "pod\n")
+        merged = self.repo.merge_main()
+        self.repo.advance_main("lib/b.dart", "b\n")
+        self.assertEqual(self.changes(merged), ["lib/b.dart"])
+
+    def test_the_branch_own_changes_are_not_listed(self):
+        self.repo.commit("macos/Runner/Info.plist", "plist\n")
+        self.repo.advance_main("lib/a.dart", "a\n")
+        self.assertEqual(self.changes(self.repo.head()), ["lib/a.dart"])
+
+    def test_a_file_main_moved_lists_both_paths(self):
+        before = self.repo.head()
+        self.repo.run("checkout", "-q", "main")
+        self.repo.run("mv", "base.txt", "moved.md")
+        self.repo.run("commit", "-q", "-m", "move base")
+        self.repo.run("checkout", "-q", "feature")
+        self.assertEqual(self.changes(before), ["base.txt", "moved.md"])
+
+    def test_a_path_with_unusual_characters_is_listed_as_it_is(self):
+        before = self.repo.head()
+        self.repo.advance_main("lib/caf\u00e9 notes.dart", "x\n")
+        self.assertEqual(self.changes(before), ["lib/caf\u00e9 notes.dart"])
+
+    def test_every_main_ref_adds_to_the_list(self):
+        before = self.repo.head()
+        self.repo.advance_main("lib/a.dart", "a\n")
+        older = self.repo.run("rev-parse", "main").stdout.strip()
+        self.repo.advance_main("ios/Podfile", "pod\n")
+        self.assertEqual(self.changes(before, [older]), ["lib/a.dart"])
+        self.assertEqual(self.changes(before, [older, "main"]), ["ios/Podfile", "lib/a.dart"])
+
+    def test_an_unknown_main_ref_is_passed_over(self):
+        before = self.repo.head()
+        self.repo.advance_main("lib/a.dart", "a\n")
+        self.assertEqual(self.changes(before, ["nowhere", "main"]), ["lib/a.dart"])
+
+    def test_no_known_main_ref_is_none(self):
+        self.assertIsNone(self.changes(self.repo.head(), ["nowhere"]))
+
+    def test_main_unchanged_since_then_is_an_empty_list(self):
+        self.assertEqual(self.changes(self.repo.head()), [])
+
+    def test_a_failed_diff_is_none(self):
+        def git(*args):
+            if args[0] == "diff":
+                return subprocess.CompletedProcess(args, 128, "", "bad object")
+            return self.repo.git(*args)
+
+        self.assertIsNone(mop.main_changes(git, self.repo.head(), MAIN))
+
+
 def job(name, conclusion):
     return {"name": name, "conclusion": conclusion}
 
 
 def passing_jobs(**overrides):
-    names = list(mop.SKIPPED_BUILD_JOBS) + [mop.MACOS_INTEGRATION_JOB, "Build Linux"]
+    names = list(mop.SKIPPED_BUILD_JOBS) + ["Build Linux"]
     return [job(name, overrides.get(name, "success")) for name in names]
 
 
@@ -359,7 +464,7 @@ class MainTest(RepoTestCase):
     def setUp(self):
         super().setUp()
         self.before = self.repo.head()
-        self.repo.advance_main("main1.txt", "one\n")
+        self.repo.advance_main("lib/main1.dart", "one\n")
         self.merged = self.repo.merge_main()
         handle, self.output = tempfile.mkstemp(dir=os.path.dirname(self.repo.path))
         os.close(handle)
@@ -386,7 +491,7 @@ class MainTest(RepoTestCase):
     def test_a_merge_of_main_onto_a_built_head_is_merge_only(self):
         api = FakeApi([ci_run(1, self.before)], {1: passing_jobs()})
         output, log = self.run_main(api)
-        self.assertEqual(output, "merge_only=true\n")
+        self.assertEqual(output, "merge_only=true\nreused_run_id=1\n")
         self.assertIn("::notice title=", log)
         self.assertIn(self.before[:9], log)
         self.assertIn("/actions/runs/1", log)
@@ -404,7 +509,7 @@ class MainTest(RepoTestCase):
         self.assertEqual(output, "merge_only=false\n")
 
     def test_a_trimmed_run_in_between_is_passed_over_for_the_built_one(self):
-        self.repo.advance_main("main2.txt", "two\n")
+        self.repo.advance_main("lib/main2.dart", "two\n")
         second = self.repo.merge_main()
         trimmed = passing_jobs(**{name: "skipped" for name in mop.SKIPPED_BUILD_JOBS})
         api = FakeApi(
@@ -412,8 +517,86 @@ class MainTest(RepoTestCase):
             {1: passing_jobs(), 2: trimmed},
         )
         output, log = self.run_main(api, HEAD_SHA=second)
-        self.assertEqual(output, "merge_only=true\n")
+        self.assertEqual(output, "merge_only=true\nreused_run_id=1\n")
         self.assertIn("/actions/runs/1", log)
+
+    def test_main_changing_a_native_input_runs_the_builds(self):
+        self.repo.advance_main("ios/Podfile", "pod\n")
+        second = self.repo.merge_main()
+        api = FakeApi(
+            [ci_run(1, self.before), ci_run(2, self.merged)],
+            {1: passing_jobs(), 2: passing_jobs()},
+        )
+        output, log = self.run_main(api, HEAD_SHA=second)
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertIn("ios/Podfile", log)
+        self.assertNotIn("::notice", log)
+        self.assertEqual(api.paths, [])
+
+    def test_main_changing_the_dependency_lock_runs_the_builds(self):
+        self.repo.advance_main("pubspec.lock", "packages:\n")
+        second = self.repo.merge_main()
+        api = FakeApi([ci_run(2, self.merged)], {2: passing_jobs()})
+        output, log = self.run_main(api, HEAD_SHA=second)
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertIn("pubspec.lock", log)
+
+    def test_an_unfamiliar_path_on_main_runs_the_builds(self):
+        self.repo.advance_main("brand_new_folder/thing.txt", "x\n")
+        second = self.repo.merge_main()
+        api = FakeApi([ci_run(2, self.merged)], {2: passing_jobs()})
+        output, _ = self.run_main(api, HEAD_SHA=second)
+        self.assertEqual(output, "merge_only=false\n")
+
+    def test_main_changes_shared_with_the_running_jobs_are_merge_only(self):
+        for name in ("lib/a.dart", "test/a_test.dart", "docs/a.md", "android/a.gradle"):
+            self.repo.advance_main(name, "x\n")
+        second = self.repo.merge_main()
+        api = FakeApi([ci_run(2, self.merged)], {2: passing_jobs()})
+        output, log = self.run_main(api, HEAD_SHA=second)
+        self.assertEqual(output, "merge_only=true\nreused_run_id=2\n")
+        self.assertIn("/actions/runs/2", log)
+
+    def test_a_native_change_merged_since_the_built_head_still_counts(self):
+        # before was built; the merge that brought ios/Podfile never finished
+        # its builds; a later merge brings only Dart. The last native build
+        # predates the Podfile change, so this push is built.
+        self.repo.advance_main("ios/Podfile", "pod\n")
+        unbuilt = self.repo.merge_main()
+        self.repo.advance_main("lib/later.dart", "x\n")
+        latest = self.repo.merge_main()
+        cancelled = passing_jobs(**{name: "cancelled" for name in mop.SKIPPED_BUILD_JOBS})
+        api = FakeApi(
+            [ci_run(1, self.before), ci_run(2, self.merged), ci_run(3, unbuilt)],
+            {1: passing_jobs(), 2: passing_jobs(), 3: cancelled},
+        )
+        output, log = self.run_main(api, HEAD_SHA=latest)
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertIn("ios/Podfile", log)
+
+    def test_many_blocking_paths_are_summarised(self):
+        for name in ("ios/a", "ios/b", "macos/c", "windows/d", "pubspec.yaml"):
+            self.repo.advance_main(name, "x\n")
+        second = self.repo.merge_main()
+        output, log = self.run_main(FakeApi(), HEAD_SHA=second)
+        self.assertEqual(output, "merge_only=false\n")
+        self.assertIn("ios/a", log)
+        self.assertIn("and 2 more", log)
+        self.assertNotIn("windows/d", log)
+
+    def test_no_known_main_to_compare_with_runs_the_builds(self):
+        def git(*args):
+            if args[0] == "diff":
+                return subprocess.CompletedProcess(args, 128, "", "bad object")
+            return self.repo.git(*args)
+
+        api = FakeApi([ci_run(1, self.before)], {1: passing_jobs()})
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            mop.main(self.env(), api, git)
+        with open(self.output, encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), "merge_only=false\n")
+        self.assertEqual(api.paths, [])
 
     def test_an_ordinary_push_asks_the_api_nothing(self):
         api = FakeApi([ci_run(1, self.before)], {1: passing_jobs()})
@@ -421,15 +604,16 @@ class MainTest(RepoTestCase):
         self.assertEqual(output, "merge_only=false\n")
         self.assertEqual(api.paths, [])
 
-    def test_macos_native_changes_also_need_the_integration_test(self):
-        jobs = passing_jobs(**{mop.MACOS_INTEGRATION_JOB: "skipped"})
-        api = FakeApi([ci_run(1, self.before)], {1: jobs})
-        output, _ = self.run_main(api, MACOS_NATIVE="true")
+    def test_a_pull_request_the_macos_integration_tests_cover_is_always_built(self):
+        api = FakeApi([ci_run(1, self.before)], {1: passing_jobs()})
+        output, log = self.run_main(api, MACOS_NATIVE="true")
         self.assertEqual(output, "merge_only=false\n")
+        self.assertIn("macOS integration tests", log)
+        self.assertEqual(api.paths, [])
         with open(self.output, "w", encoding="utf-8"):
             pass
         output, _ = self.run_main(api, MACOS_NATIVE="false")
-        self.assertEqual(output, "merge_only=true\n")
+        self.assertEqual(output, "merge_only=true\nreused_run_id=1\n")
 
     def test_an_api_error_runs_the_builds(self):
         output, log = self.run_main(FakeApi(error=OSError("rate limited")))
@@ -487,8 +671,7 @@ class WorkflowWiringTest(unittest.TestCase):
         for block in self.job_blocks().values():
             if self.CONDITION in block:
                 skippable.add(re.search(r"^    name: (.+)$", block, re.MULTILINE).group(1))
-        expected = set(mop.SKIPPED_BUILD_JOBS) | {mop.MACOS_INTEGRATION_JOB}
-        self.assertEqual(skippable, expected)
+        self.assertEqual(skippable, set(mop.SKIPPED_BUILD_JOBS))
 
     def test_each_skippable_job_needs_the_changes_job(self):
         # Without it the output reads as empty and the job never skips.
@@ -503,6 +686,19 @@ class WorkflowWiringTest(unittest.TestCase):
         changes = self.job_blocks()["changes"]
         self.assertIn("merge_only: ${{ steps.merge-only.outputs.merge_only }}", changes)
         self.assertIn("scripts/ci/merge_only_push.py", changes)
+
+    def test_the_reused_run_reaches_the_artifact_links_workflow(self):
+        # The changes job uploads the run id under this name; the links
+        # workflow downloads it by the same name and reads the same file.
+        changes = self.job_blocks()["changes"]
+        self.assertIn("steps.merge-only.outputs.reused_run_id", changes)
+        self.assertIn("name: reused-builds-run\n", changes)
+        self.assertIn("path: reused-builds-run.txt\n", changes)
+        path = os.path.join(_ROOT, ".github", "workflows", "artifact-links.yml")
+        with open(path, encoding="utf-8") as handle:
+            links = handle.read()
+        self.assertIn("name: reused-builds-run\n", links)
+        self.assertIn("reused-builds-run.txt", links)
 
 
 if __name__ == "__main__":

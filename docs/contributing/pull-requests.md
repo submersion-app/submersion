@@ -289,9 +289,20 @@ current, set it to act only when a pull request shows a conflict, and not on
 every merge to `main`.
 
 CI skips the iOS, macOS and Windows builds for a push that only merges `main`
-into a commit whose builds already passed, so such a push no longer takes a
-macOS runner. It still runs every other job. Put `[full-ci]` in a commit
-message or the pull request title to run those builds anyway.
+into a commit whose builds already passed, so such a push usually takes no
+macOS runner. It still runs every other job. The builds do run when:
+
+- `main` has changed something only they compile since that commit was built:
+  `ios/`, `macos/`, `windows/`, `pubspec.yaml`, `pubspec.lock`, a plugin under
+  `packages/`, assets, shaders, build scripts or the workflows. Changes to
+  Dart sources, tests and docs do not count, because analyze, the tests and
+  the Android, Linux and web builds check the same combination.
+- the pull request changes code the macOS integration tests cover.
+- the merge needed a conflict resolved or carries a hand edit.
+- `[full-ci]` is in a commit message or the pull request title.
+
+When the builds are skipped, the build artifacts comment keeps the macOS and
+Windows downloads from the commit that was built, marked with that commit.
 
 ## Review Process
 
