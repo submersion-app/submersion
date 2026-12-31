@@ -7216,6 +7216,8 @@
   "plannerCanvas_ccr_setpointLow": "Setpoint laag (bar)",
   "plannerCanvas_ccr_switchDepth": "Setpoint-wisseldiepte",
   "plannerCanvas_ccr_switchDepthOffNote": "Geen wissel op diepte: de hele duik laag setpoint",
+  "plannerCanvas_ccr_switchDepthBottom": "Bij het bodemsegment",
+  "plannerCanvas_ccr_switchDepthBottomNote": "Schakel hoog aan het begin van het bodemsegment; schakel tijdens de opstijging op de gekozen diepte terug naar laag",
   "plannerCanvas_pscr_ratio": "pSCR-verhouding",
   "plannerCanvas_pscr_ratio_hint": "Groter = meer vers gas, kleinere O₂-daling",
   "plannerCanvas_scr_injectionRate": "Injectiedebiet",

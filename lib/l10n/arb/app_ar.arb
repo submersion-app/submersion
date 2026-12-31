@@ -7216,6 +7216,8 @@
   "plannerCanvas_ccr_setpointLow": "نقطة الضبط الدنيا (bar)",
   "plannerCanvas_ccr_switchDepth": "عمق تبديل نقطة الضبط",
   "plannerCanvas_ccr_switchDepthOffNote": "لا تبديل حسب العمق: نقطة الضبط المنخفضة طوال الغوصة",
+  "plannerCanvas_ccr_switchDepthBottom": "عند مقطع القاع",
+  "plannerCanvas_ccr_switchDepthBottomNote": "التبديل إلى العالي عند بداية مقطع القاع؛ العودة إلى المنخفض عند العمق المحدد أثناء الصعود",
   "plannerCanvas_pscr_ratio": "نسبة pSCR",
   "plannerCanvas_pscr_ratio_hint": "أكبر = غاز طازج أكثر وانخفاض أقل في الأكسجين",
   "plannerCanvas_scr_injectionRate": "معدل الحقن",

@@ -24815,6 +24815,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs mélység szerinti váltás: végig alacsony setpoint';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'Az aljzati szakasznál';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'Váltás magasra az aljzati szakasz kezdetén; visszaváltás alacsonyra a kiválasztott mélységen emelkedéskor';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'pSCR arány';
 
   @override

@@ -741,9 +741,56 @@ double setpointAt(
     onFinalAscent: onFinalAscent,
   );
   if (staged != null) return staged;
+  if (plan.setpointSwitchAtBottom &&
+      !plan.setpointSwitchOff &&
+      segment != null &&
+      !onFinalAscent &&
+      modeFor(plan, segment) == domain.PlanMode.ccr) {
+    return bottomSetpointActive(
+          plan,
+          segment,
+          config: config,
+          onFinalAscent: onFinalAscent,
+        )
+        ? config.setpointHighFor(plan)
+        : config.setpointLowFor(plan);
+  }
   return depth > config.setpointSwitchDepthFor(plan)
       ? config.setpointHighFor(plan)
       : config.setpointLowFor(plan);
+}
+
+/// Whether the authored leg is at or after the selected bottom leg. This uses
+/// the same resolved segment chain as the planner, including multilevel and
+/// rate-split profiles.
+bool bottomSetpointActive(
+  domain.DivePlan plan,
+  PlanSegment? segment, {
+  required PlanEngineConfig config,
+  required bool onFinalAscent,
+}) {
+  if (!plan.setpointSwitchAtBottom ||
+      plan.setpointSwitchOff ||
+      segment == null ||
+      onFinalAscent ||
+      modeFor(plan, segment) != domain.PlanMode.ccr) {
+    return false;
+  }
+  final authored = List<PlanSegment>.from(plan.segments)
+    ..sort((a, b) => a.order.compareTo(b.order));
+  final segments = expandRateSplitSegments(
+    authored,
+    plan,
+    descentRate: config.descentRate,
+    ascentRate: config.ascentRate,
+  );
+  final legs = const SegmentChain().resolve(segments);
+  final bottom = const SegmentChain().bottomLegIndex(
+    legs,
+    descentRate: config.descentRate,
+  );
+  final current = legs.indexWhere((leg) => leg.segment.id == segment.id);
+  return bottom != null && current >= bottom;
 }
 
 /// The setpoint of [plan]'s ascent stage in force at [depth] (#5923), or null
@@ -1740,6 +1787,12 @@ class PlanEngine {
     ascentStages: leg.onFinalAscent
         ? config.ascentSetpointStagesFor(plan)
         : const [],
+    bottomSwitchActive: bottomSetpointActive(
+      plan,
+      leg.segment,
+      config: config,
+      onFinalAscent: leg.onFinalAscent,
+    ),
   );
 
   /// The diver-authored segment a resolved leg came from, or null for a leg

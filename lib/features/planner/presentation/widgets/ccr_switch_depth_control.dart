@@ -6,11 +6,12 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-enum _SwitchDepthChoice { default_, off, custom }
+enum _SwitchDepthChoice { default_, bottom, off, custom }
 
-/// Default/Off/Custom control for a plan's CCR setpoint switch depth (issue
-/// #3793). "Default" follows the diver's Settings depth, "Off" never switches
-/// by depth (the low setpoint throughout) regardless of Settings, and
+/// Default/Bottom/Off/Custom control for a plan's CCR setpoint switch depth
+/// (issue #3793, #6259). "Default" follows the diver's Settings depth,
+/// "Bottom" switches high at the resolved bottom segment and uses the depth
+/// for the independent ascent return, "Off" never switches by depth, and
 /// "Custom" gives the plan its own depth, any value from 0.
 ///
 /// All depths this control receives and reports are meters; it shows them in
@@ -21,10 +22,12 @@ class CcrSwitchDepthControl extends StatelessWidget {
     required this.title,
     required this.depth,
     required this.switchOff,
+    required this.switchAtBottom,
     required this.defaultDepth,
     required this.units,
     required this.onDefault,
     required this.onOff,
+    required this.onBottom,
     required this.onCustom,
   });
 
@@ -36,6 +39,7 @@ class CcrSwitchDepthControl extends StatelessWidget {
 
   /// True = this plan never switches by depth.
   final bool switchOff;
+  final bool switchAtBottom;
 
   /// The diver's Settings switch depth in meters.
   final double defaultDepth;
@@ -47,12 +51,14 @@ class CcrSwitchDepthControl extends StatelessWidget {
 
   /// Sets [switchOff] for this plan, keeping the stored depth.
   final VoidCallback onOff;
+  final VoidCallback onBottom;
 
   /// Clears [switchOff] and writes a plan depth in meters.
   final ValueChanged<double> onCustom;
 
   _SwitchDepthChoice get _choice {
     if (switchOff) return _SwitchDepthChoice.off;
+    if (switchAtBottom) return _SwitchDepthChoice.bottom;
     if (depth != null) return _SwitchDepthChoice.custom;
     return _SwitchDepthChoice.default_;
   }
@@ -74,6 +80,8 @@ class CcrSwitchDepthControl extends StatelessWidget {
         PlanChoiceWrap<_SwitchDepthChoice>(
           options: [
             (_SwitchDepthChoice.default_, l10n.divePlanner_label_default),
+            (_SwitchDepthChoice.bottom,
+              l10n.plannerCanvas_ccr_switchDepthBottom),
             (_SwitchDepthChoice.off, l10n.divePlanner_label_off),
             (_SwitchDepthChoice.custom, l10n.divePlanner_label_airBreaksCustom),
           ],
@@ -85,6 +93,8 @@ class CcrSwitchDepthControl extends StatelessWidget {
                 onDefault();
               case _SwitchDepthChoice.off:
                 onOff();
+              case _SwitchDepthChoice.bottom:
+                onBottom();
               case _SwitchDepthChoice.custom:
                 onCustom(depth ?? defaultDepth);
             }
@@ -98,6 +108,10 @@ class CcrSwitchDepthControl extends StatelessWidget {
           ),
           _SwitchDepthChoice.off => Text(
             l10n.plannerCanvas_ccr_switchDepthOffNote,
+            style: hintStyle,
+          ),
+          _SwitchDepthChoice.bottom => Text(
+            l10n.plannerCanvas_ccr_switchDepthBottomNote,
             style: hintStyle,
           ),
           _SwitchDepthChoice.custom => PlanNumberField(

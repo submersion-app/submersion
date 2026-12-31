@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 790;
+  static const int currentSchemaVersion = 796;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2379,6 +2379,9 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Numbered 790: main holds 700, and
     // open PRs claim 701 to 780.
     790,
+    // v796: dive_plans.setpoint_switch_at_bottom, an additive per-plan CCR
+    // switch mode (issue #6259). Default false preserves legacy behaviour.
+    796,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

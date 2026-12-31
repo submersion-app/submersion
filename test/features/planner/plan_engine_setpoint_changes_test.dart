@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -16,6 +17,7 @@ DiveTank _tank(String id, GasMix gas, TankRole role) =>
 domain.DivePlan _plan({
   domain.PlanMode mode = domain.PlanMode.ccr,
   bool switchOff = false,
+  bool switchAtBottom = false,
   double? bottomSetpoint,
 }) => domain.DivePlan(
   id: 'sp',
@@ -28,6 +30,7 @@ domain.DivePlan _plan({
   setpointHigh: 1.3,
   setpointSwitchDepth: 10,
   setpointSwitchOff: switchOff,
+  setpointSwitchAtBottom: switchAtBottom,
   tanks: [
     _tank('dil', _diluent, TankRole.diluent),
     _tank('o2', const GasMix(o2: 100), TankRole.oxygenSupply),
@@ -86,6 +89,114 @@ domain.DivePlan _planWith(
 
 void main() {
   const engine = PlanEngine();
+
+  test('bottom mode ignores a shallower descent and returns at its own depth', () {
+    final base = _plan().copyWith(
+      setpointSwitchAtBottom: true,
+      setpointSwitchDepth: 5,
+      segments: [
+        PlanSegment.travel(
+          id: 'shallow-descent',
+          fromDepth: 0,
+          targetDepth: 12,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 0,
+          ratePerMinute: 20,
+        ),
+        _hold('shallow', order: 1, minutes: 5),
+        PlanSegment.travel(
+          id: 'deep-descent',
+          fromDepth: 12,
+          targetDepth: 40,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 2,
+          ratePerMinute: 20,
+        ),
+        _hold('deep', order: 3, minutes: 10),
+        PlanSegment.travel(
+          id: 'return',
+          fromDepth: 40,
+          targetDepth: 0,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 4,
+          ratePerMinute: 10,
+        ),
+      ],
+    );
+
+    final outcome = engine.compute(base);
+    expect(outcome.setpointChanges.map((c) => c.setpointBar), [1.3, 0.7]);
+    expect(outcome.setpointChanges.first.depthMeters, 40);
+    expect(outcome.setpointChanges.last.depthMeters, 5);
+  });
+
+  test('bottom mode matches explicitly segmented setpoint exposure', () {
+    final bottom = _plan().copyWith(
+      setpointSwitchAtBottom: true,
+      setpointSwitchDepth: 5,
+      segments: [
+        _plan().segments.first,
+        _hold('bottom', order: 1, minutes: 20),
+        PlanSegment.travel(
+          id: 'ascent',
+          fromDepth: 40,
+          targetDepth: 0,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 2,
+          ratePerMinute: 10,
+        ),
+      ],
+    );
+    final explicit = bottom.copyWith(
+      setpointSwitchAtBottom: false,
+      segments: [
+        bottom.segments[0].copyWith(setpointBar: 0.7),
+        bottom.segments[1].copyWith(setpointBar: 1.3),
+        PlanSegment.travel(
+          id: 'ascent-high',
+          fromDepth: 40,
+          targetDepth: 5,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 2,
+          ratePerMinute: 10,
+          setpointBar: 1.3,
+        ),
+        PlanSegment.travel(
+          id: 'ascent-low',
+          fromDepth: 5,
+          targetDepth: 0,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 3,
+          ratePerMinute: 10,
+          setpointBar: 0.7,
+        ),
+      ],
+    );
+
+    final actual = engine.compute(bottom);
+    final expected = engine.compute(explicit);
+    expect(actual.runtimeSeconds, expected.runtimeSeconds);
+    expect(actual.cnsEnd, closeTo(expected.cnsEnd, 1e-9));
+    expect(actual.otuTotal, closeTo(expected.otuTotal, 1e-9));
+    final actualTissues = actual.tissueTimeline.last.$2 as BuhlmannState;
+    final expectedTissues = expected.tissueTimeline.last.$2 as BuhlmannState;
+    for (var i = 0; i < actualTissues.compartments.length; i++) {
+      expect(
+        actualTissues.compartments[i].currentPN2,
+        closeTo(expectedTissues.compartments[i].currentPN2, 1e-6),
+      );
+      expect(
+        actualTissues.compartments[i].currentPHe,
+        closeTo(expectedTissues.compartments[i].currentPHe, 1e-6),
+      );
+    }
+  });
 
   test('the switch depth changes the setpoint going down and coming up', () {
     final outcome = engine.compute(_plan());

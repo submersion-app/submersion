@@ -61,15 +61,28 @@ class CcrSettingsSection extends ConsumerWidget {
             title: l10n.plannerCanvas_ccr_switchDepth,
             depth: state.setpointSwitchDepth,
             switchOff: state.setpointSwitchOff,
+            switchAtBottom: state.setpointSwitchAtBottom,
             defaultDepth: settingsDepth,
             units: units,
             onDefault: () => notifier.updateSetpoints(
               clearSwitchDepth: true,
               switchOff: false,
+              switchAtBottom: false,
             ),
-            onOff: () => notifier.updateSetpoints(switchOff: true),
+            onOff: () => notifier.updateSetpoints(
+              switchOff: true,
+              switchAtBottom: false,
+            ),
+            onBottom: () => notifier.updateSetpoints(
+              switchAtBottom: true,
+              switchOff: false,
+            ),
             onCustom: (meters) =>
-                notifier.updateSetpoints(switchDepth: meters, switchOff: false),
+                notifier.updateSetpoints(
+                  switchDepth: meters,
+                  switchOff: false,
+                  switchAtBottom: false,
+                ),
           ),
           const SizedBox(height: Spacing.s12),
           CcrAscentStagesControl(

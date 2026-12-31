@@ -34,6 +34,7 @@ List<DecoSegment> splitAtSetpointSwitch(
   DecoSegment stretch, {
   required double switchDepth,
   List<SetpointStage> ascentStages = const [],
+  bool bottomSwitchActive = false,
 }) {
   if (modeFor(plan, segment) != domain.PlanMode.ccr ||
       segment.setpointBar != null) {
@@ -51,7 +52,8 @@ List<DecoSegment> splitAtSetpointSwitch(
   final stages = SetpointStage.normalize(ascentStages);
   final firstStage = stages.isEmpty ? null : stages.first.depthMeters;
   final cuts = <double>{
-    if ((firstStage == null || switchDepth > firstStage) &&
+    if (!bottomSwitchActive &&
+        (firstStage == null || switchDepth > firstStage) &&
         crossed(switchDepth))
       switchDepth,
     for (final stage in stages)

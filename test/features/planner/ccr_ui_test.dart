@@ -422,6 +422,27 @@ void main() {
     expect(find.text('12m'), findsOneWidget);
   });
 
+  testWidgets('bottom segment selects an independent low-to-high trigger', (
+    tester,
+  ) async {
+    final container = await pumpSection(tester, settings: settingsWithCcr);
+    final depth = control(2);
+
+    await tester.tap(choice(depth, 'At bottom segment'));
+    await tester.pumpAndSettle();
+    final state = container.read(divePlanNotifierProvider);
+    expect(state.setpointSwitchAtBottom, isTrue);
+    expect(state.setpointSwitchOff, isFalse);
+    expect(state.setpointSwitchDepth, isNull);
+    expect(
+      find.text(
+        'Switch high at the start of the bottom segment; return low at the '
+        'selected depth on ascent',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('switch depth Custom edits in feet and stores meters', (
     tester,
   ) async {

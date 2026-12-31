@@ -24980,6 +24980,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pas de bascule selon la profondeur : setpoint bas en permanence';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'Au segment du fond';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'Passer au setpoint haut au début du segment du fond ; revenir au bas à la profondeur choisie pendant la remontée';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'Ratio pSCR';
 
   @override

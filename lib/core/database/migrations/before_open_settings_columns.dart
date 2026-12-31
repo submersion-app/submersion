@@ -148,5 +148,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
     await _assertShowModeledBuoyancyColumn();
+
+    // v796 backstop: per-plan CCR low-to-high switch at the resolved bottom
+    // segment (issue #6259).
+    await _assertCcrBottomSetpointColumn();
   }
 }

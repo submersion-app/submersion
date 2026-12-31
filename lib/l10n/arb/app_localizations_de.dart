@@ -24895,6 +24895,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Wechsel nach Tiefe: durchgehend niedriger Setpoint';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'Am Grundsegment';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'Am Anfang des Grundsegments auf hoch wechseln; beim Aufstieg in der gewählten Tiefe auf niedrig zurückwechseln';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'pSCR-Verhältnis';
 
   @override

@@ -125,6 +125,7 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'setpointHigh': plan.setpointHigh,
   'setpointSwitchDepth': plan.setpointSwitchDepth,
   if (plan.setpointSwitchOff) 'setpointSwitchOff': true,
+  if (plan.setpointSwitchAtBottom) 'setpointSwitchAtBottom': true,
   // Absent follows Settings; an empty list turns the stages off (#5923).
   if (plan.ascentSetpointStages case final stages?)
     'ascentSetpointStages': [for (final stage in stages) stage.toJson()],
@@ -513,6 +514,7 @@ domain.DivePlan _importedPlan(
     // Tolerant read: anything but a literal true (a hand-edited 1 or
     // "true") is the default, never a failed import.
     setpointSwitchOff: plan['setpointSwitchOff'] == true,
+    setpointSwitchAtBottom: plan['setpointSwitchAtBottom'] == true,
     // Tolerant read: a malformed entry is dropped, a value that is not a
     // list follows Settings.
     ascentSetpointStages: SetpointStage.listFromJsonValue(

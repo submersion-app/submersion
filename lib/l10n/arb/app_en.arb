@@ -16003,6 +16003,8 @@
   "plannerCanvas_ccr_setpointLow": "Setpoint low (bar)",
   "plannerCanvas_ccr_switchDepth": "Setpoint switch depth",
   "plannerCanvas_ccr_switchDepthOffNote": "No switch by depth: low setpoint throughout",
+  "plannerCanvas_ccr_switchDepthBottom": "At bottom segment",
+  "plannerCanvas_ccr_switchDepthBottomNote": "Switch high at the start of the bottom segment; return low at the selected depth on ascent",
   "plannerCanvas_pscr_ratio": "pSCR ratio",
   "plannerCanvas_pscr_ratio_hint": "Larger adds more fresh gas and lowers the O₂ drop",
   "plannerCanvas_scr_injectionRate": "Injection rate",

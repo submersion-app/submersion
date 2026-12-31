@@ -24779,6 +24779,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen wissel op diepte: de hele duik laag setpoint';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'Bij het bodemsegment';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'Schakel hoog aan het begin van het bodemsegment; schakel tijdens de opstijging op de gekozen diepte terug naar laag';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'pSCR-verhouding';
 
   @override

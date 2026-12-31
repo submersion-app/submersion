@@ -969,6 +969,7 @@ class DivePlanRepository {
       setpointHigh: Value(plan.setpointHigh),
       setpointSwitchDepth: Value(plan.setpointSwitchDepth),
       setpointSwitchOff: Value(plan.setpointSwitchOff),
+      setpointSwitchAtBottom: Value(plan.setpointSwitchAtBottom),
       ascentSetpointStages: Value(
         plan.ascentSetpointStages == null
             ? null
@@ -1185,6 +1186,7 @@ class DivePlanRepository {
       setpointHigh: row.setpointHigh,
       setpointSwitchDepth: row.setpointSwitchDepth,
       setpointSwitchOff: row.setpointSwitchOff,
+      setpointSwitchAtBottom: row.setpointSwitchAtBottom,
       ascentSetpointStages: SetpointStage.listFromJson(
         row.ascentSetpointStages,
       ),

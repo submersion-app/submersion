@@ -35,6 +35,7 @@ domain.DivePlan _plan() {
     setpointLow: 0.7,
     setpointHigh: 1.4,
     setpointSwitchDepth: 12.0,
+    setpointSwitchAtBottom: true,
     deviationDepthDelta: 6.0,
     deviationTimeMinutes: 10,
     turnPressureRule: domain.TurnPressureRule.thirds,
@@ -107,6 +108,7 @@ void main() {
     expect(restored.reservePressure, original.reservePressure);
     expect(restored.setpointHigh, original.setpointHigh);
     expect(restored.setpointSwitchDepth, original.setpointSwitchDepth);
+    expect(restored.setpointSwitchAtBottom, isTrue);
     expect(restored.deviationDepthDelta, original.deviationDepthDelta);
     expect(restored.deviationTimeMinutes, original.deviationTimeMinutes);
     expect(restored.turnPressureRule, original.turnPressureRule);

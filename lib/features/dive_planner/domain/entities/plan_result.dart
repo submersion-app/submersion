@@ -583,6 +583,10 @@ class DivePlanState extends Equatable {
   /// switching back to a custom depth restores it.
   final bool setpointSwitchOff;
 
+  /// Switch to the high setpoint when the resolved bottom segment begins;
+  /// the switch depth remains the independent ascent return threshold.
+  final bool setpointSwitchAtBottom;
+
   /// The setpoints the loop rises to on the ascent, each from its own depth
   /// up (issue #5923); null follows the diver's Settings through
   /// `PlanEngineConfig.ascentSetpointStagesFor`, and an empty list turns
@@ -765,6 +769,7 @@ class DivePlanState extends Equatable {
     this.setpointHigh,
     this.setpointSwitchDepth,
     this.setpointSwitchOff = false,
+    this.setpointSwitchAtBottom = false,
     this.ascentSetpointStages,
     this.scrInjectionRate,
     this.scrVo2,
@@ -890,6 +895,7 @@ class DivePlanState extends Equatable {
     double? setpointSwitchDepth,
     bool clearSetpointSwitchDepth = false,
     bool? setpointSwitchOff,
+    bool? setpointSwitchAtBottom,
     List<SetpointStage>? ascentSetpointStages,
     bool clearAscentSetpointStages = false,
     double? scrInjectionRate,
@@ -1037,6 +1043,8 @@ class DivePlanState extends Equatable {
           ? null
           : (setpointSwitchDepth ?? this.setpointSwitchDepth),
       setpointSwitchOff: setpointSwitchOff ?? this.setpointSwitchOff,
+      setpointSwitchAtBottom:
+          setpointSwitchAtBottom ?? this.setpointSwitchAtBottom,
       ascentSetpointStages: clearAscentSetpointStages
           ? null
           : (ascentSetpointStages ?? this.ascentSetpointStages),
@@ -1158,6 +1166,7 @@ class DivePlanState extends Equatable {
     setpointHigh,
     setpointSwitchDepth,
     setpointSwitchOff,
+    setpointSwitchAtBottom,
     ascentSetpointStages,
     scrInjectionRate,
     scrVo2,

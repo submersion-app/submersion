@@ -7216,6 +7216,8 @@
   "plannerCanvas_ccr_setpointLow": "Setpoint baixo (bar)",
   "plannerCanvas_ccr_switchDepth": "Profundidade de troca do setpoint",
   "plannerCanvas_ccr_switchDepthOffNote": "Sem troca por profundidade: setpoint baixo durante todo o mergulho",
+  "plannerCanvas_ccr_switchDepthBottom": "No segmento de fundo",
+  "plannerCanvas_ccr_switchDepthBottomNote": "Mudar para alto no início do segmento de fundo; voltar para baixo na profundidade escolhida durante a subida",
   "plannerCanvas_pscr_ratio": "Razão pSCR",
   "plannerCanvas_pscr_ratio_hint": "Maior = mais gás fresco, menor queda de O₂",
   "plannerCanvas_scr_injectionRate": "Taxa de injeção",

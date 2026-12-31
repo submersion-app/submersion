@@ -25384,6 +25384,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تبديل حسب العمق: نقطة الضبط المنخفضة طوال الغوصة';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'عند مقطع القاع';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'التبديل إلى العالي عند بداية مقطع القاع؛ العودة إلى المنخفض عند العمق المحدد أثناء الصعود';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'نسبة pSCR';
 
   @override

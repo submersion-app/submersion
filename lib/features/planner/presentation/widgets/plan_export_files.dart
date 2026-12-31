@@ -122,6 +122,7 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     'ccrSetpointLow': l10n.plannerCanvas_ccr_setpointLow,
     'ccrSetpointHigh': l10n.plannerCanvas_ccr_setpointHigh,
     'ccrSetpointSwitch': l10n.plannerCanvas_ccr_switchDepth,
+    'bottomSegment': l10n.plannerCanvas_ccr_switchDepthBottom,
     'scrInjection': l10n.plannerCanvas_scr_injectionRate,
     'scrVo2': l10n.plannerCanvas_scr_vo2,
     'pscrVo2': l10n.plannerCanvas_pscr_vo2,
@@ -475,7 +476,9 @@ List<PlanSlateSetting> planSlateSettings(
       ),
       PlanSlateSetting(
         setting('ccrSetpointSwitch', 'CCR setpoint switch'),
-        plan.setpointSwitchOff
+        plan.setpointSwitchAtBottom
+            ? setting('bottomSegment', 'At bottom segment')
+            : plan.setpointSwitchOff
             ? setting('off', 'Off')
             : units.formatDepth(config.setpointSwitchDepthFor(plan)),
       ),
