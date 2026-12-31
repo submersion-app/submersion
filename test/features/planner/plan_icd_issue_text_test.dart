@@ -34,6 +34,28 @@ Future<String> _message(
 }
 
 void main() {
+  testWidgets('a rise exactly at one fifth of the helium drop shows caution', (
+    tester,
+  ) async {
+    final message = await _message(
+      tester,
+      const PlanIssue(
+        type: PlanIssueType.icdRuleOfFifths,
+        severity: PlanIssueSeverity.warning,
+        message: 'fallback',
+        atRuntime: 60,
+        atDepth: 12,
+        gasMix: GasMix(o2: 60),
+        fromGasMix: GasMix(o2: 20, he: 50),
+        icdHeliumDecreasePercent: 50,
+        value: 10,
+        threshold: 10,
+      ),
+    );
+    expect(message, contains('ICD rule-of-fifths caution:'));
+    expect(message, contains('nitrogen +10.0%, helium −50.0%'));
+  });
+
   testWidgets('ICD warning uses localized text and the selected depth units', (
     tester,
   ) async {

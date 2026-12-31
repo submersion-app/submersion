@@ -5,6 +5,27 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 
 void main() {
   group('PlanIssue', () {
+    test('ICD equality distinguishes the source gas and helium decrease', () {
+      PlanIssue warning({
+        GasMix from = const GasMix(o2: 20, he: 50),
+        double drop = 50,
+      }) => PlanIssue(
+        type: PlanIssueType.icdRuleOfFifths,
+        severity: PlanIssueSeverity.warning,
+        message: 'ICD',
+        gasMix: const GasMix(o2: 60),
+        fromGasMix: from,
+        icdHeliumDecreasePercent: drop,
+      );
+
+      expect(warning(), equals(warning()));
+      expect(
+        warning(),
+        isNot(equals(warning(from: const GasMix(o2: 18, he: 50)))),
+      );
+      expect(warning(), isNot(equals(warning(drop: 45))));
+    });
+
     test('equality tracks all props', () {
       const a = PlanIssue(
         type: PlanIssueType.ppO2High,
@@ -27,7 +48,7 @@ void main() {
         threshold: 1.4,
       );
       expect(a, equals(b));
-      expect(a.props, hasLength(11));
+      expect(a.props, hasLength(13));
       // The donor and partner an overhead shortfall names (#5534) take part
       // in equality.
       expect(

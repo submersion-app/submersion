@@ -21,6 +21,28 @@ PlanScheduleRow _row({
 );
 
 void main() {
+  test('a loop row without ppO2 uses the recorded gas for the switch', () {
+    final issue = bailoutIcdRuleOfFifthsAdvisories(
+      loopRows: [_row(runtime: 60, depth: 12, o2: .20, he: .50)],
+      bailoutRows: [_row(runtime: 120, depth: 12, o2: .60, he: 0)],
+      environment: DiveEnvironment.standard,
+    ).single;
+    expect(issue.fromGasMix?.he, 50);
+    expect(issue.value, 10);
+    expect(issue.threshold, 10);
+  });
+
+  test('a pure oxygen loop has no inert gas to redistribute at bailout', () {
+    expect(
+      bailoutIcdRuleOfFifthsAdvisories(
+        loopRows: [_row(runtime: 60, depth: 3, o2: 1, he: 0, ppO2: 1.3)],
+        bailoutRows: [_row(runtime: 120, depth: 3, o2: .21, he: 0)],
+        environment: DiveEnvironment.standard,
+      ),
+      isEmpty,
+    );
+  });
+
   test('compares the first bailout gas with the inspired loop mix', () {
     final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
     final bailout = _row(
