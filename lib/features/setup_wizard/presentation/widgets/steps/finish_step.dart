@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/setup_wizard/data/setup_apply_service.dart';
 import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart';
 import 'package:submersion/features/setup_wizard/presentation/providers/setup_wizard_providers.dart';
@@ -90,11 +91,12 @@ class _FinishStepState extends ConsumerState<FinishStep> {
           l10n.setup_finish_feature_diveComputer,
           kSetupFinishFeatureRoutes[0],
         ),
-      (
-        Icons.file_upload,
-        l10n.setup_finish_feature_import,
-        kSetupFinishFeatureRoutes[1],
-      ),
+      if (!ref.watch(viewOnlyProvider))
+        (
+          Icons.file_upload,
+          l10n.setup_finish_feature_import,
+          kSetupFinishFeatureRoutes[1],
+        ),
       (
         Icons.insights,
         l10n.setup_finish_feature_insights,

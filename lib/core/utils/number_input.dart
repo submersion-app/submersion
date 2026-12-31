@@ -24,6 +24,42 @@ import 'package:submersion/core/utils/locale_number_symbols.dart';
 /// render with a seeding one: the two differ on trailing zeros, which is
 /// information in a rendered reading and noise in an editable field.
 
+/// [text] with the full-width digits, separators, signs and ideographic
+/// space a Japanese or Chinese IME types (`１２．５` for 12.5, #4833)
+/// turned into their ASCII forms. No intl locale uses these forms, so reading
+/// them changes nothing for anyone else.
+///
+/// Only the full-width set is folded, not every set [asciiDigits] knows: intl
+/// reads Arabic-Indic and Persian digits itself under ar_EG and fa, and
+/// rejects ASCII digits there.
+String _foldFullWidth(String text) => String.fromCharCodes(
+  text.runes.map(
+    (rune) => switch (rune) {
+      >= 0xFF10 && <= 0xFF19 => rune - 0xFF10 + 0x30,
+      0xFF0E => 0x2E, // ．
+      0xFF0C => 0x2C, // ，
+      0xFF0B => 0x2B, // ＋
+      0xFF0D => 0x2D, // －
+      0x3000 => 0x20, // ideographic space
+      _ => rune,
+    },
+  ),
+);
+
+/// Whether [text] contains a decimal separator: the active locale's own (such
+/// as U+066B under ar_EG), or a '.' or ',' in either width, which
+/// [smartParseUserDecimal] may read as one.
+///
+/// Tells a typed "23.0" from a typed "23" where both parse to the same value,
+/// for a field that treats a whole number differently from a decimal one.
+bool typedDecimalSeparator(String text) {
+  final folded = _foldFullWidth(text);
+  final decimalSep = localeNumberFormat().symbols.DECIMAL_SEP;
+  return folded.contains('.') ||
+      folded.contains(',') ||
+      folded.contains(decimalSep);
+}
+
 /// The number [text] represents in the active locale, or null when [text] is
 /// blank or cannot be read as a finite number.
 ///
@@ -31,7 +67,7 @@ import 'package:submersion/core/utils/locale_number_symbols.dart';
 /// "no value", while unreadable text means the diver typed something that needs
 /// correcting, and silently storing null there is data loss.
 double? parseUserDecimal(String text) {
-  final trimmed = text.trim();
+  final trimmed = _foldFullWidth(text).trim();
   if (trimmed.isEmpty) return null;
   if (!_groupingIsWellFormed(trimmed)) return null;
   try {
@@ -60,11 +96,16 @@ double? parseUserDecimal(String text) {
 double? smartParseUserDecimal(String text) {
   final direct = parseUserDecimal(text);
   if (direct != null) return direct;
-  final trimmed = text.trim();
-  if (trimmed.isEmpty) return null;
+  final corrected = _withLocaleSeparator(text);
+  return corrected == null ? null : parseUserDecimal(corrected);
+}
 
-  final symbols = localeNumberFormat().symbols;
-  final decimalSep = symbols.DECIMAL_SEP;
+/// [text] with its one wrong decimal separator replaced by the active locale's
+/// own, or null when it holds no unambiguously wrong one. See
+/// [smartParseUserDecimal] for what makes it unambiguous.
+String? _withLocaleSeparator(String text) {
+  final trimmed = _foldFullWidth(text).trim();
+  final decimalSep = localeNumberFormat().symbols.DECIMAL_SEP;
   final otherSep = decimalSep == ',' ? '.' : ',';
   // Already uses the locale's own decimal separator and still failed to
   // parse (e.g. two separators, or non-digit noise) -- genuinely unreadable.
@@ -75,7 +116,7 @@ double? smartParseUserDecimal(String text) {
   final fractionDigits = trimmed.length - sepIndex - 1;
   if (fractionDigits == 3) return null; // the one genuinely ambiguous shape
 
-  return parseUserDecimal(trimmed.replaceFirst(otherSep, decimalSep));
+  return trimmed.replaceFirst(otherSep, decimalSep);
 }
 
 /// Whether any grouping separators in [text] sit where grouping could actually
@@ -127,6 +168,25 @@ int? parseUserInt(String text) {
   final value = parseUserDecimal(text);
   if (value == null || value != value.roundToDouble()) return null;
   return value.toInt();
+}
+
+/// The text a field should show when it is handed [seeded], the text of its
+/// new value, while it holds [typed].
+///
+/// A field that is handed back every number it reports has to keep what the
+/// diver typed when that already means the new value. Showing [seeded] whenever
+/// the two strings differ takes the separator away from a diver who has
+/// backspaced 1.3 to "1." and is about to type a 5, which then makes 15
+/// (#6173).
+///
+/// A wrong decimal separator is still corrected in the kept text. Left alone,
+/// "0.75" under a comma locale becomes 755 with one more digit, because
+/// "0.755" reads as grouping.
+String reseededText(String typed, String seeded) {
+  final value = smartParseUserDecimal(typed);
+  if (value == null || value != smartParseUserDecimal(seeded)) return seeded;
+  if (parseUserDecimal(typed) != null) return typed;
+  return _withLocaleSeparator(typed) ?? seeded;
 }
 
 /// [parseUserInt], with [smartParseUserDecimal]'s correction of one

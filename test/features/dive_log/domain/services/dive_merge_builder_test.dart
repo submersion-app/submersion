@@ -245,6 +245,29 @@ void main() {
       expect(merged.maxDepth, 30.5);
     });
 
+    test('a part with no bottom time adds nothing, not its runtime '
+        '(issue #5184)', () {
+      final a = dive(
+        'a',
+        entry: DateTime.utc(2026, 7, 1, 9),
+      ).copyWith(bottomTime: const Duration(minutes: 25));
+      // 30 min of runtime, no profile and no bottom time: unknown, so it
+      // must not count its ascent and stops as bottom time.
+      final b = dive('b', entry: DateTime.utc(2026, 7, 1, 10));
+      final merged = builder.build([a, b]).mergedDive;
+      expect(merged.bottomTime, const Duration(minutes: 25));
+    });
+
+    test('bottom time is unset when no part has one, whatever the '
+        'runtimes', () {
+      final merged = builder.build([
+        dive('a', entry: DateTime.utc(2026, 7, 1, 9)),
+        dive('b', entry: DateTime.utc(2026, 7, 1, 10)),
+      ]).mergedDive;
+      expect(merged.runtime, isNotNull);
+      expect(merged.bottomTime, isNull);
+    });
+
     test('diverRoleId is adopted from the first dive that has one', () {
       final a = dive('a', entry: DateTime.utc(2026, 7, 1, 9));
       final b = dive(
@@ -330,6 +353,37 @@ void main() {
   });
 
   group('build - metadata', () {
+    test("weather conditions: every dive's conditions are kept (#5578)", () {
+      final a = dive(
+        'a',
+        entry: DateTime.utc(2026, 7, 1, 9),
+      ).copyWith(weatherConditions: {WeatherCondition.fog});
+      final b = dive('b', entry: DateTime.utc(2026, 7, 1, 10));
+      final c = dive('c', entry: DateTime.utc(2026, 7, 1, 11)).copyWith(
+        weatherConditions: {WeatherCondition.storm, WeatherCondition.fog},
+      );
+      expect(builder.build([c, a, b]).mergedDive.weatherConditions, {
+        WeatherCondition.fog,
+        WeatherCondition.storm,
+      });
+    });
+
+    test('exposure protection: first non-null wins (#5144)', () {
+      final a = dive('a', entry: DateTime.utc(2026, 7, 1, 9));
+      final b = dive(
+        'b',
+        entry: DateTime.utc(2026, 7, 1, 10),
+      ).copyWith(exposureProtection: ExposureProtection.semiDry);
+      final c = dive(
+        'c',
+        entry: DateTime.utc(2026, 7, 1, 11),
+      ).copyWith(exposureProtection: ExposureProtection.drysuit);
+      expect(
+        builder.build([c, a, b]).mergedDive.exposureProtection,
+        ExposureProtection.semiDry,
+      );
+    });
+
     test('boat fields and surface conditions: first non-null wins (#3229)', () {
       final a = dive(
         'a',
@@ -615,6 +669,98 @@ void main() {
     });
   });
 
+  group('build - sighting times (issue #5092)', () {
+    final a = dive('a', entry: DateTime.utc(2026, 7, 1, 9));
+    final b = dive('b', entry: DateTime.utc(2026, 7, 1, 9, 40));
+
+    int? timeOf(DiveMergeResult result, String speciesId) => result
+        .mergedSightings
+        .firstWhere((s) => s.speciesId == speciesId)
+        .seenAtSeconds;
+
+    test("a later dive's time shifts by its offset from the merged start", () {
+      final result = builder.build(
+        [a, b],
+        sightingsByDive: {
+          'b': [
+            const MarineSighting(
+              id: 's1',
+              speciesId: 'ray',
+              speciesName: 'Eagle Ray',
+              seenAtSeconds: 120,
+            ),
+          ],
+        },
+      );
+      expect(timeOf(result, 'ray'), 40 * 60 + 120);
+    });
+
+    test('one species on both dives keeps the earlier time', () {
+      final result = builder.build(
+        [a, b],
+        sightingsByDive: {
+          'a': [
+            const MarineSighting(
+              id: 's1',
+              speciesId: 'ray',
+              speciesName: 'Eagle Ray',
+              seenAtSeconds: 900,
+            ),
+          ],
+          'b': [
+            const MarineSighting(
+              id: 's2',
+              speciesId: 'ray',
+              speciesName: 'Eagle Ray',
+              seenAtSeconds: 60,
+            ),
+          ],
+        },
+      );
+      expect(timeOf(result, 'ray'), 900);
+    });
+
+    test('one species on both dives keeps whichever time exists', () {
+      final result = builder.build(
+        [a, b],
+        sightingsByDive: {
+          'a': [
+            const MarineSighting(
+              id: 's1',
+              speciesId: 'ray',
+              speciesName: 'Eagle Ray',
+            ),
+          ],
+          'b': [
+            const MarineSighting(
+              id: 's2',
+              speciesId: 'ray',
+              speciesName: 'Eagle Ray',
+              seenAtSeconds: 60,
+            ),
+          ],
+        },
+      );
+      expect(timeOf(result, 'ray'), 40 * 60 + 60);
+    });
+
+    test('a sighting with no time stays without one', () {
+      final result = builder.build(
+        [a, b],
+        sightingsByDive: {
+          'b': [
+            const MarineSighting(
+              id: 's1',
+              speciesId: 'ray',
+              speciesName: 'Eagle Ray',
+            ),
+          ],
+        },
+      );
+      expect(timeOf(result, 'ray'), isNull);
+    });
+  });
+
   group('build - preview profile', () {
     // A plateau profile: 0-depth at both ends, [depth] in between, sampled
     // every [cadence] seconds.
@@ -741,6 +887,26 @@ void main() {
       ).copyWith(visibilityMinMeters: 6, visibilityMaxMeters: 12);
       final merged = builder.build([a, b]).mergedDive;
       expect(merged.visibilityRange, const VisibilityRange(maxM: 2));
+    });
+  });
+
+  group('build - swell (issue #5197)', () {
+    Dive at(String id, int hour) =>
+        dive(id, entry: DateTime.utc(2026, 7, 1, hour), runtimeMin: 20);
+
+    test('a height from any source wins over an earlier range', () {
+      final a = at('a', 9).copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+      final b = at('b', 10).copyWith(swellHeight: 0.8);
+      final merged = builder.build([a, b]).mergedDive;
+      expect(merged.swellHeight, 0.8);
+      expect(merged.swellRange, isNull);
+    });
+
+    test('the range comes whole from one source', () {
+      final a = at('a', 9).copyWith(swellMaxMeters: 0.1);
+      final b = at('b', 10).copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+      final merged = builder.build([a, b]).mergedDive;
+      expect(merged.swellRange, const VisibilityRange(maxM: 0.1));
     });
   });
 }

@@ -35,7 +35,9 @@ offerAddToDive(
   messenger.hideCurrentSnackBar();
   return messenger.showSnackBar(
     SnackBar(
-      content: Text(l10n.media_people_addToDiveOffer(choice.buddy.name)),
+      content: Text(
+        l10n.media_people_addToDiveOffer(choice.buddy.labelWithSuffix),
+      ),
       persist: false,
       action: SnackBarAction(
         label: l10n.media_people_addToDiveAction,

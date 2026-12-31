@@ -382,6 +382,21 @@ void main() {
       expect(profile[1].computerRmv, isNull);
     });
 
+    test('maps the trim angle (absent stays null) (#5098)', () {
+      final parsed = makeParsedDive(
+        fingerprint: 'trim1',
+        samples: [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 3.0, trim: -13.0),
+          pigeon.ProfileSample(timeSeconds: 10, depthMeters: 4.0),
+        ],
+      );
+
+      final profile = parsedDiveToDownloaded(parsed).profile;
+
+      expect(profile[0].trim, -13.0);
+      expect(profile[1].trim, isNull);
+    });
+
     test('carries heading into domain ProfileSample', () {
       final parsed = makeParsedDive(
         fingerprint: 'heading-test',
@@ -1070,6 +1085,21 @@ void main() {
       );
       expect(neg.exitLatitude, isNull);
       expect(neg.exitLongitude, isNull);
+    });
+
+    test('rejects a pair outside the globe, keeping the other fix', () {
+      for (final (lat, lon) in [(95.0, 10.0), (10.0, 200.0), (-90.5, 0.5)]) {
+        final d = parsedDiveToDownloaded(
+          makeParsedDive(
+            entryLatitude: lat,
+            entryLongitude: lon,
+            exitLatitude: -90.0,
+            exitLongitude: 180.0,
+          ),
+        );
+        expect((d.entryLatitude, d.entryLongitude), (null, null));
+        expect((d.exitLatitude, d.exitLongitude), (-90.0, 180.0));
+      }
     });
   });
 }

@@ -6,7 +6,6 @@ import 'package:submersion/features/weather/data/repositories/weather_repository
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
-import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// HTTP client provider (allows injection for testing)
 final weatherHttpClientProvider = Provider<http.Client>((ref) {
@@ -43,25 +42,17 @@ final bulkConditionsServiceProvider = Provider<BulkConditionsService>((ref) {
   );
 });
 
-/// State for manual weather fetch operations on the edit page
-enum WeatherFetchStatus { idle, loading, success, error }
-
-/// Provider for manual weather fetch state
-final weatherFetchStatusProvider = StateProvider<WeatherFetchStatus>(
-  (ref) => WeatherFetchStatus.idle,
-);
-
-/// Provider for fetching weather data manually (returns WeatherData without saving)
-final fetchWeatherProvider =
-    FutureProvider.family<
-      WeatherData?,
-      ({double latitude, double longitude, DateTime date, DateTime entryTime})
-    >((ref, params) async {
-      final service = ref.watch(weatherServiceProvider);
-      return service.fetchWeather(
-        latitude: params.latitude,
-        longitude: params.longitude,
-        date: params.date,
-        entryTime: params.entryTime,
-      );
+/// How many of an import's dives a conditions fetch could fill, kept live
+/// for the import summary's row (#5336). Keyed by the sorted, comma-joined
+/// dive ids (`importedDivesFindingsKey`) so equal id sets share one
+/// subscription; an empty key counts nothing.
+///
+/// Scoped by dive ids alone, not by diver: an import can save dives to
+/// several profiles, and the row offers to fill every one of them.
+final importedDivesMissingConditionsCountProvider = StreamProvider.autoDispose
+    .family<int, String>((ref, key) {
+      if (key.isEmpty) return Stream.value(0);
+      return ref
+          .watch(bulkConditionsServiceProvider)
+          .watchCandidateCount(diveIds: key.split(',').toSet());
     });

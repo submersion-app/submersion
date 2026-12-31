@@ -16,6 +16,20 @@ import Foundation
 ///         - bookmarkRef: a session-local key to release the resource later
 ///         - filePath: the resolved file path
 ///         - stale: whether the bookmark needs to be re-created
+///         - refreshedBookmark: when stale, a fresh bookmark minted while
+///           access is held, for the Dart side to store in place of the old
+///           one (absent when not stale or minting failed)
+///
+///   - readBookmarkBytes(bookmarkBlob: FlutterStandardTypedData) -> Dictionary
+///       Resolves, reads and releases in one call, and returns:
+///         - bytes: the file's contents
+///         - refreshedBookmark: as for resolveBookmark
+///       A failed read's error details say what went wrong and where the file
+///       was: see BookmarkFacts.
+///
+///   - checkBookmark(bookmarkBlob: FlutterStandardTypedData) -> Void
+///       Opens and closes the file without reading it, and without mounting
+///       its volume. Fails as readBookmarkBytes does.
 ///
 ///   - releaseBookmark(bookmarkRef: String) -> Void
 ///       Stops the security-scoped resource access for the given session ref.
@@ -135,6 +149,19 @@ class LocalMediaHandler: NSObject {
                 return
             }
             readBookmarkBytes(blob: blob.data, result: result)
+        case "checkBookmark":
+            guard let args = call.arguments as? [String: Any],
+                let blob = args["bookmarkBlob"] as? FlutterStandardTypedData
+            else {
+                result(
+                    FlutterError(
+                        code: "INVALID_ARGS",
+                        message: "bookmarkBlob required",
+                        details: nil
+                    ))
+                return
+            }
+            checkBookmark(blob: blob.data, result: result)
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -171,6 +198,23 @@ class LocalMediaHandler: NSObject {
         }
     }
 
+    /// A fresh bookmark for [url] when the one it resolved from was [stale]
+    /// (the file moved, or its folder was renamed), for the Dart side to
+    /// store in place of the old one (issue #5502). Minted while
+    /// security-scoped access to [url] is held, with the same options as
+    /// createBookmark. Nil when the bookmark was not stale, or when minting
+    /// fails: the stale one still resolves, so a refresh is best-effort.
+    private static func refreshed(_ url: URL, stale: Bool) -> FlutterStandardTypedData? {
+        guard stale,
+            let data = try? url.bookmarkData(
+                options: .minimalBookmark,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+        else { return nil }
+        return FlutterStandardTypedData(bytes: data)
+    }
+
     /// Resolves a bookmark and starts security-scoped access.
     ///
     /// Off the platform thread for the same reason as readBookmarkBytes:
@@ -198,7 +242,16 @@ class LocalMediaHandler: NSObject {
                     return
                 }
                 let ref = UUID().uuidString
-                let isStale = stale
+                // Off the main thread: minting touches the location too.
+                var reply: [String: Any] = [
+                    "bookmarkRef": ref,
+                    "filePath": url.path,
+                    "stale": stale,
+                ]
+                if let fresh = Self.refreshed(url, stale: stale) {
+                    reply["refreshedBookmark"] = fresh
+                }
+                let answer = reply
                 DispatchQueue.main.async {
                     guard let self else {
                         // The handler went away mid-resolve, so nothing will
@@ -213,11 +266,7 @@ class LocalMediaHandler: NSObject {
                         return
                     }
                     self.active[ref] = url
-                    result([
-                        "bookmarkRef": ref,
-                        "filePath": url.path,
-                        "stale": isStale,
-                    ])
+                    result(answer)
                 }
             } catch {
                 DispatchQueue.main.async {
@@ -274,21 +323,83 @@ class LocalMediaHandler: NSObject {
                     return
                 }
                 defer { url.stopAccessingSecurityScopedResource() }
-                let data = try Data(contentsOf: url)
+                // Minted before the read, so a read that fails still hands
+                // the fresh bookmark back (in the error's details).
+                let fresh = Self.refreshed(url, stale: stale)
+                let data: Data
+                do {
+                    data = try Data(contentsOf: url)
+                } catch {
+                    var facts = BookmarkFacts.details(of: error, blob: blob)
+                    facts["refreshedBookmark"] = fresh
+                    let details = facts
+                    DispatchQueue.main.async {
+                        result(
+                            FlutterError(
+                                code: "READ_FAILED",
+                                message:
+                                    "Could not read bookmark bytes: \(error.localizedDescription)",
+                                details: details
+                            ))
+                    }
+                    return
+                }
+                var reply: [String: Any] = ["bytes": FlutterStandardTypedData(bytes: data)]
+                if let fresh {
+                    reply["refreshedBookmark"] = fresh
+                }
+                let answer = reply
                 DispatchQueue.main.async {
-                    result(FlutterStandardTypedData(bytes: data))
+                    result(answer)
                 }
             } catch {
+                let details = BookmarkFacts.details(of: error, blob: blob)
                 DispatchQueue.main.async {
                     result(
                         FlutterError(
                             code: "READ_FAILED",
                             message:
                                 "Could not read bookmark bytes: \(error.localizedDescription)",
-                            details: nil
+                            details: details
                         ))
                 }
             }
+        }
+    }
+
+    /// Whether a linked file is there and may be read, without reading it
+    /// (issue #5589): for a grid tile, which must neither load a whole file
+    /// nor mount a network share. Fails as readBookmarkBytes does.
+    private func checkBookmark(blob: Data, result: @escaping FlutterResult) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            var stale = false
+            let answer: FlutterError?
+            do {
+                let url = try URL(
+                    resolvingBookmarkData: blob,
+                    options: .withoutMounting,
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &stale
+                )
+                if url.startAccessingSecurityScopedResource() {
+                    defer { url.stopAccessingSecurityScopedResource() }
+                    try BookmarkFacts.open(url)
+                    answer = nil
+                } else {
+                    answer = FlutterError(
+                        code: "ACCESS_DENIED",
+                        message: "Security-scoped resource access denied",
+                        details: nil
+                    )
+                }
+            } catch {
+                answer = FlutterError(
+                    code: "READ_FAILED",
+                    message: "Could not open bookmark: \(error.localizedDescription)",
+                    details: BookmarkFacts.details(of: error, blob: blob)
+                )
+            }
+            DispatchQueue.main.async { result(answer) }
         }
     }
 }

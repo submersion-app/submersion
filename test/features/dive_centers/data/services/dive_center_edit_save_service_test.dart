@@ -107,6 +107,10 @@ void main() {
       sql: "UPDATE dive_centers SET phone = '+20 1'",
       kept: (c) => c.phone == '+20 1',
     ),
+    'WhatsApp number': (
+      sql: "UPDATE dive_centers SET whatsapp = '+20 2'",
+      kept: (c) => c.whatsapp == '+20 2',
+    ),
     'email': (
       sql: "UPDATE dive_centers SET email = 'hi@reef.example'",
       kept: (c) => c.email == 'hi@reef.example',
@@ -126,6 +130,12 @@ void main() {
     'fill hours': (
       sql: 'UPDATE dive_centers SET fill_opens_at = 480, fill_closes_at = 1020',
       kept: (c) => c.fillOpensAt == 480 && c.fillClosesAt == 1020,
+    ),
+    'opening hours': (
+      sql:
+          'UPDATE dive_centers SET opening_hours = '
+          '\'{"v":1,"alwaysOpen":true}\'',
+      kept: (c) => c.openingHours?.alwaysOpen ?? false,
     ),
     'closed': (
       sql: 'UPDATE dive_centers SET is_permanently_closed = 1',
@@ -191,5 +201,77 @@ void main() {
   test('unchanged returns null and writes nothing', () async {
     expect(await save(EditSession(await stored())), isNull);
     expect(await operations(), isEmpty);
+  });
+
+  /// A new dive centre's sitting (issue #4527, phase 3, plan 11).
+  group('create', () {
+    DiveCenter fresh({String id = 'n1'}) => DiveCenter(
+      id: id,
+      diverId: 'me',
+      name: 'Blue Planet',
+      city: 'Hurghada',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('creates the centre with its id, as one History entry', () async {
+      final created = await service.create(
+        center: fresh(),
+        changedCardIds: const ['header'],
+      );
+
+      expect(created.id, 'n1');
+      expect((await centers.getDiveCenterById('n1'))?.city, 'Hurghada');
+      final ops = await operations();
+      expect(ops, hasLength(1));
+      expect(ops.single['source'], 'manual');
+      expect(ops.single['label'], 'record_edit:dive_centers:n1:header');
+    });
+
+    test('held writes run after the row, in the same entry', () async {
+      DiveCenter? seen;
+      await service.create(
+        center: fresh(),
+        changedCardIds: const ['header'],
+        alsoWrite: () async => seen = await centers.getDiveCenterById('n1'),
+      );
+
+      expect(seen?.name, 'Blue Planet');
+      expect(await operations(), hasLength(1));
+    });
+
+    test('a held write that throws leaves nothing', () async {
+      await expectLater(
+        service.create(
+          center: fresh(),
+          changedCardIds: const ['header'],
+          alsoWrite: () async => throw StateError('refused'),
+        ),
+        throwsStateError,
+      );
+
+      expect(await centers.getDiveCenterById('n1'), isNull);
+      expect(await operations(), isEmpty);
+    });
+
+    test('an empty id or one already stored is refused', () async {
+      await expectLater(
+        service.create(
+          center: fresh(id: ''),
+          changedCardIds: const [],
+        ),
+        throwsStateError,
+      );
+      await expectLater(
+        service.create(
+          center: fresh(id: 'dc1'),
+          changedCardIds: const [],
+        ),
+        throwsStateError,
+      );
+
+      expect((await stored()).name, 'Reef Divers');
+      expect(await operations(), isEmpty);
+    });
   });
 }

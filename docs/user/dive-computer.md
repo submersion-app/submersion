@@ -1,6 +1,6 @@
 # Dive computers
 
-Download your dives straight from a dive computer over Bluetooth or USB. Submersion reads the full profile (depth, temperature, tank pressure, gas mixes, decompression data, and more) and turns each recorded dive into a log entry.
+Download your dives straight from a dive computer over Bluetooth or USB. Submersion reads the full profile (depth, temperature, cylinder pressure, gas mixes, decompression data, and more) and turns each recorded dive into a log entry.
 
 > [!NOTE]
 > **Where to find it:** Tap the **+** button on the **Dives** list and choose **Import from Computer**, or open **Transfer** in the main navigation. Transfer lists your **Known Computers** and offers **Connect New Computer** and, on iOS, **Import from Apple Watch**.
@@ -31,7 +31,7 @@ When you scan, Submersion shows a **Bluetooth** tab and a **USB Cable** tab. The
 Garmin watches are not downloaded over Bluetooth or USB pairing. Their dives come in through one of these instead:
 
 - **FIT files:** **Transfer** > **File Import**, then choose `.fit` files exported from Garmin Connect or copied from the watch.
-- **Cable (desktop):** with the watch plugged in, **Transfer** > **File Import** shows **Import from Garmin Device**, which reads the watch's `GARMIN/Activity` folder.
+- **Cable (desktop):** with the watch plugged in, **Transfer** > **File Import** shows **Import from Garmin Device**, which reads the watch's `GARMIN/Activity` folder. New dives with GPS are [linked to your nearest site](#matching-dives-to-sites), as after any download.
 - **Garmin Connect:** **Transfer** > **Cloud** > **Garmin** signs in to your account and imports dives directly.
 
 A dive that comes with its FIT file is filed under the model that recorded it:
@@ -111,7 +111,9 @@ Re-downloading a dive from a computer that is already one of the dive's sources 
 
 ### Matching dives to sites
 
-If your downloaded dives carry GPS coordinates (see **Surface GPS** below), the import summary offers a **Match sites** step. It looks at the newly imported dives that have a position but no [dive site](dive-sites.md) yet, ranks your existing sites by distance, and proposes the nearest one, assigning a clear match automatically or suggesting candidates for you to confirm. Dives without GPS are not affected; you assign their sites by hand. You can also run this review any time from the **Dives** list's overflow menu with **Match Dives to Sites**.
+Right after a download, each new dive that has no site yet is linked to the nearest of **your own** sites, when one lies within the matching distance of your **Auto site matching** level (100 m for **Strict**, the default). The position comes from the dive computer's GPS when it recorded one. Otherwise, on a phone, Submersion uses the phone's own location while you download, but only for the newest dive of the download, only when it ended in the last 3 hours, and only when the phone knows its position at least that precisely: download at the water's edge and the dive you just made gets its site. The first download asks for the location permission. If you decline, downloads do not ask again, and you can allow it later in your phone's settings; if you allow it for one time only, the next download asks again. On Android, a second prompt may ask you to turn on Google's Location Accuracy; if you decline that one, Submersion reads the phone's GPS directly and does not ask again. The summary lists the dives it linked, to which sites and how far away, with **Undo**, which also takes back the water type, entry and exit and dive types the site filled in. A dive that already has a site is never changed, and sites from the built-in database are never linked on their own. Turn this off, or stop it from using the phone's location, in **Settings > Data > Advanced > Import options**. See [Dive sites](dive-sites.md#linking-a-download-to-your-nearest-site).
+
+If your downloaded dives carry GPS coordinates (see **Surface GPS** below), the import summary offers a **Match sites** step. It looks at the newly imported dives that have a position but no [dive site](dive-sites.md) yet, ranks your existing sites by distance, and proposes the nearest one, assigning a clear match automatically or suggesting candidates for you to confirm. Dives without GPS are not affected; you assign their sites by hand. When the dives went to another diver profile, the step is in that profile's row under **By profile**, and matches that profile's sites. You can also run this review any time from the **Dives** list's overflow menu with **Match Dives to Sites**.
 
 ### Which diver the dives belong to
 
@@ -128,7 +130,7 @@ Tap any saved computer to open its detail page. It shows the model, serial numbe
 - **Download Dives**: pull new dives from this computer, over the connection this device used for it last.
 - **View Dives from This Computer**: open the [Dives](dive-logging.md) list filtered to this computer.
 - **Re-import all dives**: force a full re-download (shown once a download history exists).
-- **Re-parse all dives**: rebuild the dives from the raw data Submersion kept from each download, without connecting to the computer. Useful after an update that reads more from your model.
+- **Re-parse all dives**: rebuild the dives from the raw data Submersion kept from each download, without connecting to the computer. Useful after an update that reads more from your model. On a rebreather dive every open-circuit cylinder becomes a **Bailout**, except one whose role you set yourself. A role set before v1.8.9 stays only if it differs from what an earlier import gave that cylinder.
 - **Merge with another computer**: when the same physical computer ended up as two entries (for example, after a reinstall, or one entry from a file import and one from a Bluetooth download), fold one into the other. A banner offers **Merge** when two entries share a serial number. The kept entry gets both entries' connections.
 - Mark it as a favorite with the star, **Edit** its name and notes, or **Delete** it.
 
@@ -142,13 +144,30 @@ One computer can reach Submersion in several ways: over Bluetooth or USB, from a
 
 Shearwater serial numbers show in the 8-character form the computer itself shows (for example `A1B2C3D4`). A download used to store them as a long decimal number, which is why a Shearwater Cloud import and a Bluetooth download could create two entries for one Perdix. Existing entries are converted when you open this version.
 
+### Sidemount on a computer without a sidemount mode
+
+Some air-integrated computers, such as the Scubapro Galileo G2 HUD, have no sidemount mode. Sidemount divers using one often give the two transmitters two different gases, for example Air on transmitter 1 and EAN22 on transmitter 2, and switch gas on the computer each time they change cylinders. The computer then follows the cylinder they are breathing from, but the dive arrives in Submersion as two back-gas cylinders, the second one on a gas that was never in it.
+
+Turn on **Sidemount with a stand-in gas** on the computer's page to fix this:
+
+- **Real gas is on** says which transmitter's gas is the one you breathed: **Transmitter 1** (the default) or **Transmitter 2**.
+- **Transmitter 1 is** says which side that cylinder was on: **Left** (the default) or **Right**.
+
+From then on, every download and re-parse from that computer fixes a dive that has exactly two open-circuit cylinders with transmitter readings from it, whose mixes are within 3 percentage points of each other in oxygen and in helium. A gas set up on the computer but never read by a transmitter does not count. The stand-in cylinder takes the real gas, and the two become **Sidemount Left** and **Sidemount Right**. Pressures and the gas switches you made on the computer stay as they were, and now read as cylinder changes on one gas, so decompression, oxygen exposure, SAC per cylinder and statistics all use the gas you breathed. A dive with a real deco gas (Air and EAN50, say) or only one cylinder is left as the computer logged it, and so is any gas or role you set by hand. A download that fills in a planned dive also keeps the computer's gases; re-parse that dive, or use **Make sidemount pair**.
+
+When you save the setting, Submersion offers to fix the dives already downloaded from that computer, and **Apply to past dives** under the setting offers it again later. The fix is one entry in the [change log](change-log.md), so you can undo it there.
+
+For a single dive from anywhere, such as a file import, open the dive's **Cylinders** card and tap **Make sidemount pair**. It appears when two of the dive's cylinders have close mixes, and asks which one holds the real gas and which is on the left.
+
+Turning the setting off changes nothing at once: new downloads keep the computer's gases again, and a dive the setting fixed goes back to the computer's version the next time you re-parse it. A dive you fixed with **Make sidemount pair** keeps your change.
+
 ## Using more than one computer
 
 Many divers wear two computers for redundancy, or switch between a primary and a backup. Submersion handles this in two ways.
 
 **Separate computers, separate records.** Pair as many computers as you like. Each keeps its own dive count, fingerprint, and download history.
 
-**One dive, multiple computers.** When you download the *same* dive from a second computer, choose **Consolidate** at the duplicate review to attach it to the existing dive as an additional data source rather than creating a duplicate. A consolidated dive keeps everything each computer recorded: profiles, tanks and transmitter pressure curves, events, and per-computer statistics.
+**One dive, multiple computers.** When you download the *same* dive from a second computer, choose **Consolidate** at the duplicate review to attach it to the existing dive as an additional data source rather than creating a duplicate. A consolidated dive keeps everything each computer recorded: profiles, cylinders and transmitter pressure curves, events, and per-computer statistics.
 
 - The **dive profile** chart can overlay each computer's depth (and ceiling, temperature, and other traces) with per-computer toggles in its **SOURCES** bar. The primary computer draws as a solid line; others as dashed lines.
 - The dive's **Data Sources** section compares the computers side by side.

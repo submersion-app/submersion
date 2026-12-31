@@ -152,4 +152,21 @@ extension PreDiveMigrations on AppDatabase {
       'ALTER TABLE pre_dive_session_items ADD COLUMN overdue_services TEXT',
     );
   }
+
+  /// v480: the diver's two answers at a pause re-check (issue #6075).
+  /// Nullable, no backfill, idempotent; called from the rung and the
+  /// beforeOpen backstop.
+  Future<void> _assertSessionItemRecheckColumns() async {
+    const table = 'pre_dive_session_items';
+    await _addColumnIfMissing(table, 'reconfirmed_at', 'INTEGER');
+    await _addColumnIfMissing(table, 'recheck_failed_at', 'INTEGER');
+  }
+
+  /// v480: how long a pause must be before the re-check (issue #6075).
+  /// Idempotent; called from the rung and the beforeOpen backstop.
+  Future<void> _assertChecklistRecheckMinutesColumn() => _addColumnIfMissing(
+    'diver_settings',
+    'checklist_recheck_minutes',
+    'INTEGER NOT NULL DEFAULT 10',
+  );
 }

@@ -9,8 +9,9 @@ import 'package:submersion/features/dive_log/domain/services/multi_cylinder_cons
 /// is air in practice, the same as the back gas. Dropping that switch would
 /// leave the diver on the previous gas (a deco mix, say) and understate deco,
 /// the unsafe direction. So a switch to a suit bottle moves to the breathing
-/// cylinder on the same mix, the SAC reference cylinder first when it
-/// matches, and is dropped only when no breathing cylinder holds that mix.
+/// cylinder on the same mix, a surface supply hose (issue #5753) or else the
+/// SAC reference cylinder first when it matches, and is dropped only when no
+/// breathing cylinder holds that mix.
 /// The stored switch is never rewritten: this is how calculations read it.
 ///
 /// A switch to a breathing cylinder, or to a cylinder not in the list, is
@@ -83,7 +84,11 @@ class _Targets {
   /// Where each suit inflation bottle's switches land, worked out once per
   /// bottle rather than once per switch.
   final Map<String, String?> _resolved = {};
-  late final DiveTank? _reference = sacReferenceTankOf(_breathing);
+
+  /// The hose when the dive has one, as the dive's main supply (issue
+  /// #5753), else the SAC reference.
+  late final DiveTank? _reference =
+      surfaceSupplyTankOf(_breathing) ?? sacReferenceTankOf(_breathing);
 
   /// The cylinder of the dive with [id], if any.
   DiveTank? tankById(String id) => _byId[id];

@@ -11,6 +11,7 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_service.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
+import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_recovery_code_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -85,6 +86,13 @@ class _FakeBackupService extends BackupService {
     failed: 0,
   );
   int reencryptCalls = 0;
+  int historyReads = 0;
+
+  @override
+  Future<List<BackupRecord>> getValidatedBackupHistory() async {
+    historyReads++;
+    return const [];
+  }
 
   @override
   Future<({int reencrypted, int skipped, int failed})>
@@ -154,6 +162,12 @@ void main() {
     'full enable flow flips to on state then offers and runs re-encrypt',
     (tester) async {
       final fakes = await _pump(tester, enabled: false);
+      // The open Backups page holds the history (issue #6194).
+      ProviderScope.containerOf(
+        tester.element(find.byType(BackupEncryptionSection)),
+      ).listen(backupHistoryProvider, (_, _) {});
+      await tester.pumpAndSettle();
+      expect(fakes.svc.historyReads, 1);
       await tester.tap(find.text('Encrypt backups'));
       await tester.pumpAndSettle();
 
@@ -176,6 +190,8 @@ void main() {
 
       expect(fakes.svc.reencryptCalls, 1);
       expect(find.text('Re-encrypted 2 backups'), findsOneWidget);
+      // Every rewritten backup has a new file name and path.
+      expect(fakes.svc.historyReads, 2);
       // Section rebuilt into the on state.
       expect(find.text('Change password'), findsOneWidget);
     },

@@ -57,7 +57,10 @@ repository stays small enough that hosts never warn about it in normal use.
 ## Decisions made with the maintainer
 
 1. **Any Git host**, not GitHub only. This rules out host REST APIs as the
-   transport; Submersion speaks the Git smart HTTP protocol itself.
+   transport; Submersion speaks the Git smart HTTP protocol itself. The web
+   app is the exception: a browser cannot reach that protocol, so there it
+   uses the APIs of GitHub, GitLab, Gitea and Forgejo
+   ([design](2026-12-23-git-sync-in-browser-design.md), issue #4163).
 2. **Submersion's own minimal Git client, in pure Dart.** Research
    (2026-10-18) found no existing package that fits:
    - `git2dart` (libgit2) ships Android libraries without 16 KB page

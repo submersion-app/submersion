@@ -7,6 +7,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_legend
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 /// Issue #2552: the toggle names the ceiling the way the legend does, so the
 /// row that switches "Ceiling (calc)" off is recognisably the same line.
 class _StubSettingsNotifier extends StateNotifier<AppSettings>
@@ -33,6 +35,7 @@ Widget _dialog({
           labelCeilingAsCalculated: labelCeilingAsCalculated,
           overlays: overlays,
         ),
+        cylinderNamer: testCylinderNamer(),
         anchorOffset: const Offset(300, 0),
         anchorSize: const Size(40, 40),
       ),

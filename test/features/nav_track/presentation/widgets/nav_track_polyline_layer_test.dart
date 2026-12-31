@@ -8,6 +8,8 @@ import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_polyline_layer.dart';
 
+import '../../../../helpers/map_track_finders.dart';
+
 NavTrack _route({GeoPoint? anchor, List<NavTrackPoint> points = const []}) =>
     NavTrack(
       id: 'r1',
@@ -112,7 +114,8 @@ void main() {
       ),
     );
 
-    expect(find.byType(PolylineLayer), findsOneWidget);
+    expect(trackLineLayers(), findsOneWidget);
+    expect(trackUnderlayLayers(), findsOneWidget);
     expect(find.byType(MarkerLayer), findsOneWidget);
   });
 
@@ -149,7 +152,7 @@ void main() {
       );
 
       final polylines = tester
-          .widget<PolylineLayer>(find.byType(PolylineLayer))
+          .widget<PolylineLayer>(trackLineLayers())
           .polylines;
       // Only the one pre-fix segment (north 0 -> 5): none of its points
       // reach as far north as the re-descended run (north >= 400).

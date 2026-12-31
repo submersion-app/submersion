@@ -50,6 +50,30 @@ class ScannedRanges extends Equatable {
     return ScannedRanges._(List.unmodifiable(merged));
   }
 
+  /// What these and [other] both cover (issue #5887): a video scanned for
+  /// fish and for divers alike.
+  ScannedRanges intersection(ScannedRanges other) {
+    final both = <ScannedStretch>[];
+    for (final a in stretches) {
+      for (final b in other.stretches) {
+        final start = math.max(a.startMs, b.startMs);
+        final end = math.min(a.endMs, b.endMs);
+        if (start < end) both.add((startMs: start, endMs: end));
+      }
+    }
+    return ScannedRanges.of(both);
+  }
+
+  /// The first moment after [ms] where a stretch starts or ends: where
+  /// [covers] changes. Null when it never changes after [ms].
+  int? nextChangeAfter(int ms) {
+    for (final s in stretches) {
+      if (s.startMs > ms) return s.startMs;
+      if (s.endMs > ms) return s.endMs;
+    }
+    return null;
+  }
+
   /// Whether the moment [ms] is scanned.
   bool covers(int ms) => stretches.any((s) => s.startMs <= ms && ms < s.endMs);
 

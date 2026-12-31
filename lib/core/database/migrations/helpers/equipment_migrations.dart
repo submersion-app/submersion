@@ -42,7 +42,7 @@ extension EquipmentMigrations on AppDatabase {
   /// foreign keys on it checks that clause at the next DML on the junction
   /// and fails with "no such table". Older rungs' minimal-fixture tests hold
   /// a junction without its parents, and the beforeOpen backstop re-runs
-  /// this on every open, so a real database always gets both columns.
+  /// this on a full pass, so a real database always gets both columns.
   Future<void> _assertGearProvenanceColumns() async {
     final tables = (await customSelect(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
@@ -212,7 +212,7 @@ extension EquipmentMigrations on AppDatabase {
   /// beforeOpen, which runs after this. Leaves updated_at and the HLC alone:
   /// each device makes this change itself, and a newer stamp would let this
   /// upgrade outrank what another device has changed since. One-time, so not
-  /// in the beforeOpen backstop, which would undo a later Hide on every open.
+  /// in the beforeOpen backstop, which would undo a later Hide on a full pass.
   Future<void> _turnDiverFigureOnForEveryone() async {
     await _assertEquipmentSetShowFigureColumn();
     await _assertShowDiveFigureColumn();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
@@ -160,7 +161,9 @@ void main() {
             diveId: dive.id,
             sourceId: 'src-b',
           )).overrideWith((ref) async => null),
-          weeklyOtuProvider(dive.id).overrideWith((ref) async => 0.0),
+          otuRunProvider(
+            dive.id,
+          ).overrideWith((ref) async => const OtuRun.singleDay(0)),
           // The chart reported index 4 of the series it draws (pointsA).
           profileTrackingIndexProvider(dive.id).overrideWith((ref) => 4),
           computersForDiveProvider(dive.id).overrideWith(

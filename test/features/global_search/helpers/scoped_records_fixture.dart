@@ -133,7 +133,7 @@ Future<void> seedScopedRecords(
             diverId: diverId,
             name: 'Course $id',
             agency: 'padi',
-            startDate: now,
+            startDate: Value(now),
             createdAt: now,
             updatedAt: now,
           ),
@@ -182,7 +182,7 @@ Future<void> seedScopedRecords(
         .insert(
           DocumentsCompanion.insert(
             id: id,
-            diverId: diverId,
+            diverId: Value(diverId),
             type: 'insurance',
             title: Value('Doc $id'),
             createdAt: now,

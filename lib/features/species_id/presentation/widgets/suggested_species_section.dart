@@ -12,18 +12,28 @@ import 'package:submersion/features/media/presentation/editing/photo_sitting_sho
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
+import 'package:submersion/features/species_id/presentation/providers/identification_crop_memo.dart';
+import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/recorded_nearby_line.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// A candidate's name as shown: the catalogue's translation when it is a
-/// catalogue species, else its English common name.
-String candidateDisplayName(AppLocalizations l10n, PackCandidate candidate) {
+/// catalogue species, else the pack's name for it in the app's language
+/// (issue #5448), else its English common name. A widget passes
+/// `packNamesNow(ref)` as [names].
+String candidateDisplayName(
+  AppLocalizations l10n,
+  PackCandidate candidate,
+  PackNames names,
+) {
   final catalogId = candidate.catalogId;
   return catalogId == null
-      ? candidate.commonName
+      ? localizedCandidateName(candidate, names, l10n.localeName)
       : localizedSpeciesName(l10n, catalogId, candidate.commonName);
 }
 
@@ -44,6 +54,30 @@ List<SpeciesSuggestion> suggestionsShown(
   return [
     for (final s in suggestions)
       if (!shown.any((t) => candidateMatches(s.top.candidate, t))) s,
+  ];
+}
+
+/// [stored] with the animals accepted as a species the open [sitting] holds
+/// as changed to another (issue #5884) accepted as the new one, as Save
+/// would leave them: the label's pill names the new species at once.
+List<MediaIdentification> decisionsRenamedAsHeld(
+  WidgetRef ref,
+  String mediaId,
+  EditSession<PhotoRecord>? sitting,
+  List<MediaIdentification> stored,
+) {
+  final renames = {
+    for (final chip in speciesChipsShown(ref, mediaId, sitting))
+      for (final from in chip.changedFromAll) from: chip.speciesId,
+  };
+  if (renames.isEmpty) return stored;
+  return [
+    for (final i in stored)
+      if (i.decision == IdentificationDecision.accepted &&
+          renames[i.decidedSpeciesId] != null)
+        i.copyWith(decidedSpeciesId: renames[i.decidedSpeciesId])
+      else
+        i,
   ];
 }
 
@@ -176,7 +210,6 @@ class SuggestedSpeciesSection extends ConsumerWidget {
               key: ValueKey('media_suggested_row_${s.top.candidate.gbifKey}'),
               item: item,
               suggestion: s,
-              percent: percent.format(s.score),
               enabled: !ended,
               sitting: sitting,
             ),
@@ -204,14 +237,12 @@ class _SuggestionRow extends ConsumerWidget {
     super.key,
     required this.item,
     required this.suggestion,
-    required this.percent,
     required this.enabled,
     required this.sitting,
   });
 
   final MediaItem item;
   final SpeciesSuggestion suggestion;
-  final String percent;
   final bool enabled;
   final EditSession<PhotoRecord> sitting;
 
@@ -220,7 +251,7 @@ class _SuggestionRow extends ConsumerWidget {
     final l10n = context.l10n;
     final candidate = suggestion.top.candidate;
     final key = candidate.gbifKey;
-    final name = candidateDisplayName(l10n, candidate);
+    final name = candidateDisplayName(l10n, candidate, packNamesNow(ref));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -242,18 +273,30 @@ class _SuggestionRow extends ConsumerWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              // One fish swimming out of a video and back is two tracks,
-              // so a video shows no count (issue #4675).
-              suggestion.count > 1 && !item.isVideo
-                  ? l10n.media_species_suggestedCount(name, suggestion.count)
-                  : name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  // One fish swimming out of a video and back is two
+                  // tracks, so a video shows no count (issue #4675).
+                  suggestion.count > 1 && !item.isVideo
+                      ? l10n.media_species_suggestedCount(
+                          name,
+                          suggestion.count,
+                        )
+                      : name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                RecordedNearbyLine(
+                  request: nearbyRequestForMedia(item),
+                  gbifKeys: {key},
+                  catalogId: candidate.catalogId,
+                ),
+              ],
             ),
           ),
-          Text(percent, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(width: 4),
           TextButton(
             key: ValueKey('media_suggested_add_$key'),
             onPressed: enabled
@@ -313,9 +356,6 @@ class SuggestionCropView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final percent = NumberFormat.percentPattern(
-      Localizations.localeOf(context).toString(),
-    );
     final ended = sitting.isDisposed;
     return ListView(
       shrinkWrap: true,
@@ -344,35 +384,51 @@ class SuggestionCropView extends ConsumerWidget {
               'media_suggested_candidate_${alternative.candidate.gbifKey}',
             ),
             contentPadding: EdgeInsets.zero,
-            title: Text(candidateDisplayName(l10n, alternative.candidate)),
-            subtitle: Text(alternative.candidate.scientificName),
+            title: Text(
+              candidateDisplayName(
+                l10n,
+                alternative.candidate,
+                packNamesNow(ref),
+              ),
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(alternative.candidate.scientificName),
+                RecordedNearbyLine(
+                  request: nearbyRequestForMedia(item),
+                  gbifKeys: {alternative.candidate.gbifKey},
+                  catalogId: alternative.candidate.catalogId,
+                ),
+              ],
+            ),
+            // A fixed width, so a long translation of Add cannot squeeze
+            // the species name (issue #2717).
             trailing: SizedBox(
               width: 120,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(percent.format(alternative.score)),
-                  TextButton(
-                    onPressed: ended
-                        ? null
-                        : () {
-                            // Started before the pop: it reads what it
-                            // needs at once, and outlives this view.
-                            unawaited(
-                              addSuggestedSpecies(
-                                context,
-                                ref,
-                                item,
-                                [alternative.candidate],
-                                sitting,
-                                claimTrackId: trackId,
-                              ),
-                            );
-                            Navigator.of(context).pop();
-                          },
-                    child: Text(l10n.media_species_add),
-                  ),
-                ],
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: ended
+                      ? null
+                      : () {
+                          // Started before the pop: it reads what it
+                          // needs at once, and outlives this view.
+                          unawaited(
+                            addSuggestedSpecies(
+                              context,
+                              ref,
+                              item,
+                              [alternative.candidate],
+                              sitting,
+                              claimTrackId: trackId,
+                            ),
+                          );
+                          Navigator.of(context).pop();
+                        },
+                  child: Text(l10n.media_species_add),
+                ),
               ),
             ),
           ),
@@ -446,19 +502,42 @@ class IdentificationCrop extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final file = ref
-        .watch(identificationCropFileProvider((mediaId, identificationId)))
-        .value;
+    final key = (mediaId, identificationId);
+    final read = ref.watch(identificationCropProvider(key));
+    // Drawn through the memo (issue #5996): a tile scrolling back paints
+    // the crop it drew lately while it is read again, and the same picture
+    // read again keeps its image provider, so it is not decoded anew.
+    final memo = ref.watch(identificationCropMemoProvider);
     final placeholder = _Placeholder(showReason: showReason);
-    if (file == null) return placeholder;
-    return Image.file(file, fit: fit, errorBuilder: (_, _, _) => placeholder);
+    if (read.isLoading && !read.hasValue) {
+      // Still being read: the placeholder's background and size, never
+      // "not on this device" for a crop that is about to show (issue #5024).
+      final loading = _Placeholder(showReason: showReason, loading: true);
+      final remembered = memo.remembered(key);
+      // A remembered picture that no longer draws (its file gone, the crop
+      // moved to the logbook, and the decoded image out of the cache) says
+      // nothing either until the read is back.
+      return remembered == null ? loading : _image(remembered, loading);
+    }
+    final crop = read.value;
+    if (crop == null) {
+      memo.forget(key);
+      return placeholder;
+    }
+    return _image(memo.providerFor(key, crop), placeholder);
   }
+
+  Widget _image(ImageProvider provider, Widget placeholder) =>
+      Image(image: provider, fit: fit, errorBuilder: (_, _, _) => placeholder);
 }
 
 class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.showReason});
+  const _Placeholder({required this.showReason, this.loading = false});
 
   final bool showReason;
+
+  /// The crop is still being read: the same size, with nothing said yet.
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -466,24 +545,31 @@ class _Placeholder extends StatelessWidget {
     return ColoredBox(
       color: scheme.surfaceContainerHighest,
       child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.image_not_supported_outlined,
-                color: scheme.onSurfaceVariant,
-              ),
-              if (showReason) ...[
-                const SizedBox(height: 8),
-                Text(
-                  context.l10n.media_species_cropUnavailable,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: scheme.onSurfaceVariant),
+        child: Visibility(
+          // Kept to size while loading, but neither seen nor read out.
+          visible: !loading,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.image_not_supported_outlined,
+                  color: scheme.onSurfaceVariant,
                 ),
+                if (showReason) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    context.l10n.media_species_cropUnavailable,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -3,9 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
@@ -17,6 +16,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_m
 import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/marine_life/presentation/species_tally_label.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/gbif_occurrence_layer.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_layers_button.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_legend.dart';
@@ -229,7 +229,11 @@ class _SpeciesMapPageState extends ConsumerState<SpeciesMapPage>
               size: siteSpeciesMarkerSize(pin.speciesCount) + 6,
               label: l10n.speciesMap_semantics_sitePin(
                 pin.siteName,
-                pin.speciesCount,
+                speciesTallyLabel(
+                  l10n,
+                  species: pin.speciesCount,
+                  groups: pin.groupCount,
+                ),
               ),
               siteId: pin.siteId,
               child: SiteSpeciesMarker(
@@ -430,14 +434,7 @@ class _SpeciesMapPageState extends ConsumerState<SpeciesMapPage>
               },
             ),
             children: [
-              TileLayer(
-                urlTemplate: ref.watch(mapTileUrlProvider),
-                userAgentPackageName: 'app.submersion',
-                maxZoom: ref.watch(mapTileMaxZoomProvider),
-                tileProvider: TileCacheService.instance.tileProviderFor(
-                  urlTemplate: ref.watch(mapTileUrlProvider),
-                ),
-              ),
+              const SubmersionMapLayers(overlays: MapOverlayScope.all),
               if (speciesId != null) GbifOccurrenceLayer(speciesId: speciesId),
               WorldWrappedMarkerClusterLayer(
                 options: MarkerClusterLayerOptions(

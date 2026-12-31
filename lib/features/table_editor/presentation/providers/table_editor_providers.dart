@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/query/presentation/providers/narrow_by_ids.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -278,6 +279,8 @@ final tableEditorDiveEntityProvider =
           defaultWeightType: weightType.value ?? WeightType.belt,
           gasModel: ref.watch(settingsProvider.select((s) => s.gasModel)),
           diveTypeLabel: (id) => diveTypeLabel(l10n, id, typesById: typesById),
+          l10n: l10n,
+          roleRanks: ref.watch(diveRoleRanksProvider),
         ),
       );
     });

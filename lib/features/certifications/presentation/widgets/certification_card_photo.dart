@@ -16,10 +16,15 @@ class CertificationCardPhoto extends StatelessWidget {
   /// Optional widget pinned to the top-right corner, used for expiry status.
   final Widget? badge;
 
-  /// Lines rendered in the scrim along the bottom edge, first line emphasised.
+  /// Lines rendered in the scrim along the bottom edge, the first one
+  /// emphasised unless [emphasizeFirstLine] is false.
   ///
   /// An empty list suppresses the strip entirely.
   final List<String> infoLines;
+
+  /// Whether the first of [infoLines] is a headline, set larger and bolder.
+  /// False for a strip of peers, such as a card back's list of numbers.
+  final bool emphasizeFirstLine;
 
   /// Corner radius of this photo; [borderRadius] unless a smaller rendering,
   /// such as a list thumbnail, needs a tighter corner.
@@ -46,6 +51,7 @@ class CertificationCardPhoto extends StatelessWidget {
     required this.bytes,
     this.badge,
     this.infoLines = const [],
+    this.emphasizeFirstLine = true,
     this.radius = borderRadius,
     this.showShadow = true,
   });
@@ -117,6 +123,13 @@ class CertificationCardPhoto extends StatelessWidget {
     );
   }
 
+  static TextStyle _lineStyle(bool headline) => TextStyle(
+    color: headline ? Colors.white : Colors.white.withValues(alpha: 0.85),
+    fontSize: headline ? 15 : 12,
+    fontWeight: headline ? FontWeight.w600 : FontWeight.w400,
+    letterSpacing: headline ? 0.3 : 0.8,
+  );
+
   Widget _buildInfoStrip() {
     return Positioned(
       left: 0,
@@ -139,14 +152,7 @@ class CertificationCardPhoto extends StatelessWidget {
               if (i > 0) const SizedBox(height: 2),
               Text(
                 infoLines[i],
-                style: TextStyle(
-                  color: i == 0
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.85),
-                  fontSize: i == 0 ? 15 : 12,
-                  fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w400,
-                  letterSpacing: i == 0 ? 0.3 : 0.8,
-                ),
+                style: _lineStyle(i == 0 && emphasizeFirstLine),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

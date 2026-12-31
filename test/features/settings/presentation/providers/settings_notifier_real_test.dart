@@ -4,10 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
 import 'package:submersion/core/presentation/startup_theme.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -306,16 +308,17 @@ void main() {
       container.read(settingsProvider.notifier);
       await waitForInit();
 
-      expect(
-        container.read(settingsProvider).siteMatchSensitivity,
-        SiteMatchSensitivity.balanced,
-      );
-      await container
-          .read(settingsProvider.notifier)
-          .setSiteMatchSensitivity(SiteMatchSensitivity.strict);
+      // Strict for a new diver since issue #5967.
       expect(
         container.read(settingsProvider).siteMatchSensitivity,
         SiteMatchSensitivity.strict,
+      );
+      await container
+          .read(settingsProvider.notifier)
+          .setSiteMatchSensitivity(SiteMatchSensitivity.relaxed);
+      expect(
+        container.read(settingsProvider).siteMatchSensitivity,
+        SiteMatchSensitivity.relaxed,
       );
     });
 
@@ -365,6 +368,32 @@ void main() {
         DistanceUnit.kilometers,
       );
       expect(container.read(settingsProvider).unitPreset, UnitPreset.metric);
+    });
+
+    test('setPreferredCurrencyCodes normalises and keeps the order '
+        '(issue #4997)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+
+      expect(
+        container.read(preferredCurrencyCodesProvider),
+        kDefaultPreferredCurrencyCodes,
+      );
+
+      await container.read(settingsProvider.notifier).setPreferredCurrencyCodes(
+        [' brl', 'EUR', 'brl', 'nope'],
+      );
+      expect(container.read(settingsProvider).preferredCurrencyCodes, [
+        'BRL',
+        'EUR',
+      ]);
+      expect(container.read(preferredCurrencyCodesProvider), ['BRL', 'EUR']);
+
+      // An empty list is a real choice, not a reset to the defaults.
+      await container
+          .read(settingsProvider.notifier)
+          .setPreferredCurrencyCodes(const []);
+      expect(container.read(preferredCurrencyCodesProvider), isEmpty);
     });
 
     test('setDefaultCurrency accepts a code outside the presets', () async {
@@ -775,6 +804,108 @@ void main() {
         expect(s.ccrDiluentModPpO2, 1.5);
       },
     );
+
+    test('setCcrPpO2Limits writes the switch depth with the setpoints, '
+        'clamped to 0-100 m to the millimeter (#3793)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+
+      final notifier = container.read(settingsProvider.notifier);
+      expect(container.read(settingsProvider).ccrSetpointSwitchDepth, 10.0);
+
+      await notifier.setCcrPpO2Limits(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        diluentModPpO2: 1.6,
+        setpointSwitchDepth: 6.0004,
+      );
+      var s = container.read(settingsProvider);
+      expect(s.ccrSetpointSwitchDepth, 6.0);
+      expect(s.ccrSetpointHigh, 1.3);
+
+      await notifier.setCcrPpO2Limits(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        diluentModPpO2: 1.6,
+        setpointSwitchDepth: 150,
+      );
+      expect(container.read(settingsProvider).ccrSetpointSwitchDepth, 100.0);
+
+      await notifier.setCcrPpO2Limits(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        diluentModPpO2: 1.6,
+        setpointSwitchDepth: -4,
+      );
+      expect(container.read(settingsProvider).ccrSetpointSwitchDepth, 0.0);
+
+      await notifier.setCcrPpO2Limits(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        diluentModPpO2: 1.6,
+        setpointSwitchDepth: 12.2604,
+      );
+      s = container.read(settingsProvider);
+      expect(s.ccrSetpointSwitchDepth, 12.26);
+    });
+
+    test('setCcrPpO2Limits without a switch depth keeps the stored one '
+        '(#3793)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+
+      final notifier = container.read(settingsProvider.notifier);
+      await notifier.setCcrPpO2Limits(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        diluentModPpO2: 1.6,
+        setpointSwitchDepth: 18.0,
+      );
+      await notifier.setCcrPpO2Limits(
+        setpointLow: 0.8,
+        setpointHigh: 1.4,
+        diluentModPpO2: 1.5,
+      );
+      final s = container.read(settingsProvider);
+      expect(s.ccrSetpointLow, 0.8);
+      expect(s.ccrSetpointHigh, 1.4);
+      expect(s.ccrSetpointSwitchDepth, 18.0);
+      expect(container.read(ccrSetpointSwitchDepthProvider), 18.0);
+    });
+
+    test('ascent setpoint stages are stored on the grid (#5923)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+
+      final notifier = container.read(settingsProvider.notifier);
+      expect(container.read(ccrAscentSetpointStagesProvider), isEmpty);
+      await notifier.setCcrAscentSetpointStages(const [
+        SetpointStage(depthMeters: 6.0004, setpointBar: 1.54),
+        SetpointStage(depthMeters: 21, setpointBar: 1.9),
+        SetpointStage(depthMeters: 6, setpointBar: 1.6),
+      ]);
+      // Deepest first, held to 0.5-1.6 bar on a 0.1 grid, one per depth.
+      expect(container.read(ccrAscentSetpointStagesProvider), const [
+        SetpointStage(depthMeters: 21, setpointBar: 1.6),
+        SetpointStage(depthMeters: 6, setpointBar: 1.6),
+      ]);
+
+      await notifier.setCcrAscentSetpointStages(const []);
+      expect(container.read(settingsProvider).ccrAscentSetpointStages, isEmpty);
+    });
+
+    test('the switch depth ranges and grid helper (#3793)', () {
+      expect(SettingsNotifier.ccrSwitchDepthSliderMin, 3.0);
+      expect(SettingsNotifier.ccrSwitchDepthSliderMax, 30.0);
+      expect(SettingsNotifier.ccrSwitchDepthInputMin, 0.0);
+      expect(SettingsNotifier.ccrSwitchDepthInputMax, 100.0);
+      expect(SettingsNotifier.ccrSwitchDepthOnGrid(10.0004), 10.0);
+      expect(SettingsNotifier.ccrSwitchDepthOnGrid(10.0006), 10.001);
+      // A depth typed in feet survives: 30 ft is 9.144 m.
+      expect(SettingsNotifier.ccrSwitchDepthOnGrid(9.144), 9.144);
+      expect(SettingsNotifier.ccrSwitchDepthOnGrid(-1), 0.0);
+      expect(SettingsNotifier.ccrSwitchDepthOnGrid(101), 100.0);
+    });
 
     test('the individual ppO2 setters clamp to the same picker grid', () async {
       container.read(settingsProvider.notifier);

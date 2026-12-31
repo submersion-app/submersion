@@ -34,11 +34,16 @@ String webdavNaturalKey(WebDavConfig config) =>
 /// token is excluded, so a new token does not mint a new account.
 String gitNaturalKey(GitConfig config) => '${config.repoUrl}|${config.branch}';
 
+/// Server URL plus Immich user id: two users on one server stay separate
+/// accounts, and a new API key does not mint a new account.
+String immichNaturalKey(String serverUrl, String userId) =>
+    '$serverUrl|$userId';
+
 /// Natural key for a kind that can only have one instance per library.
 ///
 /// Null for [AccountKind.s3], [AccountKind.webdav] and [AccountKind.git]
 /// (instance kinds: use [s3NaturalKey], [webdavNaturalKey] and
-/// [gitNaturalKey]) and for
+/// [gitNaturalKey]), [AccountKind.immich] (use [immichNaturalKey]) and
 /// [AccountKind.adobeLightroom], whose ids are preserved from the v107
 /// migration because Lightroom scan state and suggestion rows key on them.
 String? naturalKeyForKind(AccountKind kind) => switch (kind) {
@@ -48,6 +53,7 @@ String? naturalKeyForKind(AccountKind kind) => switch (kind) {
   AccountKind.s3 ||
   AccountKind.webdav ||
   AccountKind.git ||
+  AccountKind.immich ||
   AccountKind.adobeLightroom => null,
 };
 

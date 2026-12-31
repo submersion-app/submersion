@@ -469,7 +469,7 @@ extension RungsV96ToV148 on AppDatabase {
     // which seeded bottom_time from the total-time `duration`). onUpgrade
     // only -- a deterministic local recompute, never beforeOpen, so a
     // profile-less dive a user deliberately left with bottom_time==runtime
-    // is not re-touched on every open.
+    // is not re-touched on a full pass.
     if (from < 132) {
       await _backfillBottomTimeFromProfile();
     }

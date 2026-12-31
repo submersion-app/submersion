@@ -47,7 +47,9 @@ BackupRecord? backupRecordFromCloudFile(
     // Stable across listings, so a pinned (adopted) row keeps its identity.
     id: '$cloudBackupIdPrefix${file.id}',
     filename: name,
-    timestamp: backupTimestampFromName(name) ?? file.modifiedTime,
+    // Local, like the name's own timestamp: providers report modified times
+    // in UTC, and every screen formats the timestamp as a local clock.
+    timestamp: backupTimestampFromName(name) ?? file.modifiedTime.toLocal(),
     sizeBytes: file.sizeBytes ?? 0,
     location: BackupLocation.cloud,
     cloudFileId: file.id,

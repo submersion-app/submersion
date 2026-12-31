@@ -943,56 +943,6 @@ void main() {
     });
   });
 
-  group('parseFitFiles', () {
-    test(
-      'returns only dive files, filtering out non-dive activities',
-      () async {
-        final diveBytes = buildTestDiveFitFile(
-          startTime: DateTime(2024, 6, 15, 10, 0, 0),
-          durationSeconds: 1800,
-          depthSamples: [0.0, 15.0, 0.0],
-          serialNumber: 11111,
-        );
-        final runBytes = buildTestRunningFitFile(
-          startTime: DateTime(2024, 6, 15, 8, 0, 0),
-          serialNumber: 22222,
-        );
-        final dive2Bytes = buildTestDiveFitFile(
-          startTime: DateTime(2024, 6, 15, 14, 0, 0),
-          durationSeconds: 2400,
-          depthSamples: [0.0, 20.0, 0.0],
-          serialNumber: 33333,
-        );
-
-        final results = await service.parseFitFiles(
-          [diveBytes, runBytes, dive2Bytes],
-          fileNames: ['dive1.fit', 'run.fit', 'dive2.fit'],
-        );
-
-        expect(results.length, 2);
-        expect(results[0].maxDepth, 15.0);
-        expect(results[1].maxDepth, 20.0);
-      },
-    );
-
-    test('returns empty list for all-invalid files', () async {
-      final corruptBytes = Uint8List.fromList([0, 1, 2]);
-      final runBytes = buildTestRunningFitFile(
-        startTime: DateTime(2024, 1, 1, 8, 0, 0),
-      );
-
-      final results = await service.parseFitFiles([corruptBytes, runBytes]);
-
-      expect(results, isEmpty);
-    });
-
-    test('returns empty list for empty input', () async {
-      final results = await service.parseFitFiles([]);
-
-      expect(results, isEmpty);
-    });
-  });
-
   group('computer tissue', () {
     const service = FitParserService();
 

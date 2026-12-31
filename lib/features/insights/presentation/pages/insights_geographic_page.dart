@@ -26,6 +26,8 @@ class InsightsGeographicPage extends ConsumerWidget {
           const SizedBox(height: 16),
           _buildRegionsSection(context, ref),
           const SizedBox(height: 16),
+          _buildBodiesOfWaterSection(context, ref),
+          const SizedBox(height: 16),
           _buildTripsSection(context, ref),
         ],
       ),
@@ -129,6 +131,48 @@ class InsightsGeographicPage extends ConsumerWidget {
         error: (_, _) => StatEmptyState(
           icon: Icons.error_outline,
           message: context.l10n.insights_geographic_regions_error,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBodiesOfWaterSection(BuildContext context, WidgetRef ref) {
+    final watersAsync = ref.watch(bodiesOfWaterProvider);
+
+    return StatSectionCard(
+      title: context.l10n.insights_geographic_waters_title,
+      subtitle: context.l10n.insights_geographic_waters_subtitle,
+      child: watersAsync.when(
+        data: (data) {
+          final summary = data.isNotEmpty
+              ? context.l10n.insights_geographic_waters_summary(
+                  data.length,
+                  data.first.name,
+                  data.first.count,
+                )
+              : context.l10n.insights_geographic_waters_empty;
+          return Semantics(
+            label: summary,
+            child: ExpandableRankingList(
+              items: data,
+              countLabel: context.l10n.insights_ranking_countLabel_dives,
+              onItemTap: (item) => openFilteredChartDives(
+                context,
+                ref,
+                chart: context.l10n.insights_geographic_waters_title,
+                row: item.name,
+                narrow: (scope) => bodyOfWaterDivesFilter(scope, item.name),
+              ),
+            ),
+          );
+        },
+        loading: () => const SizedBox(
+          height: 200,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (_, _) => StatEmptyState(
+          icon: Icons.error_outline,
+          message: context.l10n.insights_geographic_waters_error,
         ),
       ),
     );

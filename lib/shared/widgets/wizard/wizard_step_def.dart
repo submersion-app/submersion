@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart' show AsyncCallback, VoidCallback;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
 /// Defines a single step in the unified import wizard.
 ///
 /// Each step declares:
@@ -15,8 +17,14 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 /// - An optional [onBeforeAdvance] callback that the wizard invokes just
 ///   before transitioning to the next step (e.g. to persist pending state).
 class WizardStepDef {
-  /// Short label displayed in the wizard step indicator.
+  /// Short label displayed in the wizard step indicator, in English. Also
+  /// the step's name in logs and tests.
   final String label;
+
+  /// The label in the diver's language. A step built without a
+  /// [BuildContext], as an import adapter builds its steps, gives this so the
+  /// wizard can translate the label when it draws the indicator (issue #5945).
+  final String Function(AppLocalizations l10n)? localizedLabel;
 
   /// Optional icon shown in the step indicator alongside [label].
   final IconData? icon;
@@ -62,6 +70,7 @@ class WizardStepDef {
 
   const WizardStepDef({
     required this.label,
+    this.localizedLabel,
     this.icon,
     required this.builder,
     required this.canAdvance,
@@ -72,4 +81,8 @@ class WizardStepDef {
     this.hideBottomBar = false,
     this.hiddenWhen,
   });
+
+  /// The label to show: [localizedLabel] in [l10n]'s language when given,
+  /// otherwise [label].
+  String labelFor(AppLocalizations l10n) => localizedLabel?.call(l10n) ?? label;
 }

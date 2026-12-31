@@ -4,9 +4,11 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_compare_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../helpers/mock_providers.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_database.dart';
 
@@ -37,6 +39,9 @@ void main() {
     // Seed two saved plans through the notifier + repository.
     final seedContainer = ProviderContainer(
       overrides: [
+        currentDiverIdProvider.overrideWith(
+          (ref) => MockCurrentDiverIdNotifier(),
+        ),
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
       ],
     );
@@ -57,6 +62,9 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          currentDiverIdProvider.overrideWith(
+            (ref) => MockCurrentDiverIdNotifier(),
+          ),
           settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
         ],
         child: PlanComparePage(planIds: [firstId, secondId]),
@@ -81,6 +89,9 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          currentDiverIdProvider.overrideWith(
+            (ref) => MockCurrentDiverIdNotifier(),
+          ),
           settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
         ],
         child: const PlanComparePage(planIds: ['missing-1', 'missing-2']),

@@ -91,6 +91,27 @@ class _FakeBackupDatabaseAdapter implements BackupDatabaseAdapter {
   String? get databaseKeyHex => null;
 }
 
+/// Lists the readable database files in [dir] while an upload runs.
+class _PlaintextWatchingCloud extends FakeCloudStorageProvider {
+  _PlaintextWatchingCloud(this.dir);
+
+  final Directory dir;
+  List<String>? plaintextDuringUpload;
+
+  @override
+  Future<UploadResult> uploadFileFromPath(
+    String sourcePath,
+    String filename, {
+    String? folderId,
+  }) {
+    plaintextDuringUpload = [
+      for (final file in dir.listSync().whereType<File>())
+        if (p.extension(file.path) == '.db') p.basename(file.path),
+    ];
+    return super.uploadFileFromPath(sourcePath, filename, folderId: folderId);
+  }
+}
+
 class _NoteRecordingAdapter extends _FakeBackupDatabaseAdapter {
   String? lastNote;
   String? lastPath;
@@ -209,6 +230,21 @@ void main() {
     // the local artifact.
     final cloudBytes = await cloud.downloadFile(files.single.id);
     expect(cloudBytes, equals(localBytes));
+  });
+
+  test('backup encryption ON: no readable copy is left while the encrypted '
+      'one uploads (issue #6088)', () async {
+    await enableBackupEncryption();
+    await preferences.setCloudBackupEnabled(true);
+    final watching = _PlaintextWatchingCloud(_isolatedTempDir);
+    cloud = watching;
+
+    final record = await buildService().performBackup();
+
+    // iOS can end a background run at any point of its upload, and the
+    // cleanup at the end of the run then never happens.
+    expect(watching.plaintextDuringUpload, isEmpty);
+    expect(record.cloudFileId, isNotNull);
   });
 
   test('backup encryption ON: a device locked for sync encryption still '

@@ -55,6 +55,7 @@ Future<void> _warmKnownSitesImpl(
   SwissBathy3dSource source, {
   bool Function()? isCancelled,
   void Function(String lakeName, int index, int total)? onLakeStart,
+  bool Function(GeoPoint site)? skipSite,
 }) async {
   final knownSiteLocations = source._knownSiteLocations;
   if (knownSiteLocations == null) return;
@@ -71,6 +72,7 @@ Future<void> _warmKnownSitesImpl(
   final tilesByLake = <String, Map<String, ({int tileE, int tileN})>>{};
   final lakesByName = <String, SwissLakeLevel>{};
   for (final site in sites) {
+    if (skipSite?.call(site) ?? false) continue;
     try {
       final lv95 = Lv95Transform.fromWgs84(site.latitude, site.longitude);
       final tileE = (lv95.easting / SwissBathy3dSource.tileSizeMeters).floor();

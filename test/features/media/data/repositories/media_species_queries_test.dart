@@ -1,6 +1,10 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'species_photo_fixtures.dart';
@@ -188,6 +192,33 @@ void main() {
       },
     );
 
+    test('a photo with two depth rows for its dive is listed once, with '
+        'the newest (issue #5787)', () async {
+      final db = DatabaseService.instance.database;
+      for (final (id, depth, at) in [('e1', 12.0, 1000), ('e2', 14.0, 2000)]) {
+        await db
+            .into(db.mediaEnrichment)
+            .insert(
+              MediaEnrichmentCompanion.insert(
+                id: id,
+                mediaId: 'p4',
+                diveId: 'd2',
+                depthMeters: Value(depth),
+                createdAt: at,
+              ),
+            );
+      }
+
+      final groups = await repository.getTagCandidatesForSpecies(
+        'sp_whale_shark',
+        diverId: 'diver-a',
+      );
+
+      final d2 = groups.firstWhere((g) => g.diveId == 'd2');
+      expect(d2.items.map((m) => m.id).toList(), ['p4']);
+      expect(d2.items.single.enrichment?.depthMeters, 14.0);
+    });
+
     test('is empty for a species never sighted', () async {
       await insertTestSpecies(id: 'c9', name: 'Nobody');
       expect(await repository.getTagCandidatesForSpecies('c9'), isEmpty);
@@ -210,18 +241,37 @@ void main() {
   });
 
   test(
-    'getPhotoCountsBySpeciesForDive counts distinct photos per species',
+    'getMediaCountsBySpeciesForDive counts distinct photos per species',
     () async {
       await repository.addTag(mediaId: 'p1', speciesId: 'sp_whale_shark');
       await repository.addTag(mediaId: 'p2', speciesId: 'sp_whale_shark');
       await repository.addTag(mediaId: 'p2', speciesId: 'sp_green_sea_turtle');
       await repository.addTag(mediaId: 'p4', speciesId: 'sp_whale_shark');
 
-      final counts = await repository.getPhotoCountsBySpeciesForDive('d1');
+      final counts = await repository.getMediaCountsBySpeciesForDive('d1');
 
-      expect(counts, {'sp_whale_shark': 2, 'sp_green_sea_turtle': 1});
+      expect(counts, {
+        'sp_whale_shark': const SpeciesMediaCount(photos: 2),
+        'sp_green_sea_turtle': const SpeciesMediaCount(photos: 1),
+      });
     },
   );
+
+  test('getMediaCountsBySpeciesForDive counts videos apart from photos '
+      '(issue #5177)', () async {
+    await insertTestMedia(id: 'v1', diveId: 'd1', fileType: 'video');
+    await insertTestMedia(id: 'v2', diveId: 'd1', fileType: 'video');
+    await repository.addTag(mediaId: 'p1', speciesId: 'sp_whale_shark');
+    await repository.addTag(mediaId: 'v1', speciesId: 'sp_whale_shark');
+    await repository.addTag(mediaId: 'v2', speciesId: 'sp_green_sea_turtle');
+
+    final counts = await repository.getMediaCountsBySpeciesForDive('d1');
+
+    expect(counts, {
+      'sp_whale_shark': const SpeciesMediaCount(photos: 1, videos: 1),
+      'sp_green_sea_turtle': const SpeciesMediaCount(videos: 1),
+    });
+  });
 
   test(
     'getCoverMediaBySpecies picks the newest tagged photo per species',

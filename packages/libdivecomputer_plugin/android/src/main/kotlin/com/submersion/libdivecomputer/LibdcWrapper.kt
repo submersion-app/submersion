@@ -35,6 +35,9 @@ object LibdcWrapper {
     // [product, model] the device reported during the last run (issue #422).
     external fun nativeDownloadSessionReportedDevice(sessionPtr: Long): Array<String>?
     external fun nativeDownloadSessionFree(sessionPtr: Long)
+    // End a newest-first download once its dives reach
+    // cutoffSeconds, wall-clock seconds (issue #5820).
+    external fun nativeDownloadSessionSetCutoff(sessionPtr: Long, cutoffSeconds: Long)
     // infoOut receives three slots after the run: device serial, firmware
     // version, and the clock sync status code (libdc_clock_sync_status_t).
     external fun nativeDownloadRun(

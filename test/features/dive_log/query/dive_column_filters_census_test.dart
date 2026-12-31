@@ -34,6 +34,9 @@ void main() {
           expect(res.field?.type, FieldType.text, reason: '$column');
         case DiveColumnFilterKind.enumValue:
           expect(res.field?.type, FieldType.enumName, reason: '$column');
+        case DiveColumnFilterKind.enumSet:
+          expect(res.field?.type, FieldType.enumName, reason: '$column');
+          expect(res.field?.setMemberSql, isNotNull, reason: '$column');
         case DiveColumnFilterKind.boolean:
           expect(res.field?.type, FieldType.bool, reason: '$column');
         case DiveColumnFilterKind.headerOnly:

@@ -6,10 +6,12 @@ import 'package:submersion/shared/widgets/section_tabs/section_tab.dart';
 /// tab; the tabs keep their long-standing addresses (issue #3437).
 const String kTrainingLocation = '/training';
 
-/// The two tabs the Training screen hosts, in their on-screen order.
+/// The tabs the Training screen hosts, in their on-screen order: the diver's
+/// records first, then the Reference topics such as hand signals (#5864).
 enum TrainingTab implements SectionTab {
   certifications('/certifications', 'certifications'),
-  courses('/courses', 'courses');
+  courses('/courses', 'courses'),
+  reference('/reference', 'reference');
 
   const TrainingTab(this.path, this.featureId);
 
@@ -20,8 +22,8 @@ enum TrainingTab implements SectionTab {
   final String featureId;
 }
 
-/// The page key both tab addresses build the Training host under, so moving
-/// between `/certifications` and `/courses` keeps the host (see
+/// The page key every tab address builds the Training host under, so moving
+/// between `/certifications`, `/courses` and `/reference` keeps the host (see
 /// [sectionTabsHostPage]).
 const ValueKey<String> kTrainingHostPageKey = ValueKey<String>('training-host');
 

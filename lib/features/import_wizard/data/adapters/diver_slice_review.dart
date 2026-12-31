@@ -27,13 +27,11 @@ class DiverSliceReview {
     Map<ImportEntityType, Map<int, DuplicateAction>> duplicateActions,
   ) {
     return DiverSliceReview(
-      bundle: ImportBundle(
-        source: bundle.source,
+      bundle: bundle.copyWith(
         groups: {
           for (final MapEntry(key: type, value: group) in bundle.groups.entries)
             type: _sliceGroup(slice, _uiType(type), group),
         },
-        nextDiveNumberByTarget: bundle.nextDiveNumberByTarget,
       ),
       selections: {
         for (final MapEntry(key: type, value: indices) in selections.entries)
@@ -110,6 +108,11 @@ UddfEntityImportResult addSliceResult(
     diveIdByIndex: {
       ...total.diveIdByIndex,
       ...slice.toGlobalMap(ui.ImportEntityType.dives, result.diveIdByIndex),
+    },
+    siteIdByUddfId: {...total.siteIdByUddfId, ...result.siteIdByUddfId},
+    equipmentIdByUddfId: {
+      ...total.equipmentIdByUddfId,
+      ...result.equipmentIdByUddfId,
     },
     restoredDataSources: total.restoredDataSources + result.restoredDataSources,
   );

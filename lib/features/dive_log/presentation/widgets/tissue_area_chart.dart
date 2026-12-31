@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_bubble.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -37,9 +38,6 @@ class TissueAreaChart extends StatefulWidget {
   /// The value is the compartment index (0-based).
   final ValueChanged<int?>? onCompartmentHoverChanged;
 
-  /// When true, the chart fills its parent's height instead of using [height].
-  final bool flexible;
-
   /// Index of the compartment to highlight as "leading" (0-based).
   /// In expanded mode, this compartment's line is drawn thicker and on top.
   final int? leadingCompartmentIndex;
@@ -55,7 +53,6 @@ class TissueAreaChart extends StatefulWidget {
     this.selectedIndex,
     this.height = 72,
     this.isExpanded = false,
-    this.flexible = false,
     this.leadingCompartmentIndex,
     this.hoveredCompartmentIndex,
     this.onHoverIndexChanged,
@@ -136,28 +133,13 @@ class _TissueAreaChartState extends State<TissueAreaChart> {
 
     final overlay = OverlayEntry(
       builder: (context) {
-        final theme = Theme.of(context);
         return UnconstrainedBox(
           child: CompositedTransformFollower(
             link: _layerLink,
             targetAnchor: Alignment.topLeft,
             followerAnchor: Alignment.bottomCenter,
             offset: Offset(cellCenterX, -4),
-            child: Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(6),
-              color: theme.colorScheme.inverseSurface,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onInverseSurface,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ),
+            child: TissueTooltipBubble(message: message),
           ),
         );
       },
@@ -190,7 +172,7 @@ class _TissueAreaChartState extends State<TissueAreaChart> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: SizedBox(
-              height: widget.flexible ? null : widget.height,
+              height: widget.height,
               width: double.infinity,
               child: CustomPaint(
                 painter: _TissueAreaChartPainter(

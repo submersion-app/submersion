@@ -214,7 +214,7 @@ final spatialGeometryProvider = FutureProvider.autoDispose
       // Terrain appearance and the depth unit shape the geometry (contour
       // levels, ramp colors, wall threshold).
       final appearance = ref.watch(
-        settingsProvider.select((s) => s.seascapeAppearance),
+        settingsProvider.select((s) => s.seascapeAppearance.forGeometry),
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
 

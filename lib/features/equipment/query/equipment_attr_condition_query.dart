@@ -1,4 +1,5 @@
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
 
 /// One curated attribute condition at equipment level: an item of one of
@@ -35,5 +36,16 @@ QueryNode equipmentAttrConditionNode(EquipmentAttrCondition cond) {
           c('valueNum', QueryOp.lte, NumberValue(cond.max!, null)),
       ]),
     ),
+    // The curated row a dependent key needs, such as a DIN connection for a
+    // DIN thread (issue #5808).
+    if (EquipmentAttributeCatalog.defFor(cond.key)?.shownWhen case final dep?)
+      ScopedNode(
+        FieldPath(['attributes']),
+        AndNode([
+          c('key', QueryOp.eq, StringValue(dep.key)),
+          c('custom', QueryOp.eq, const BoolValue(false)),
+          c('valueText', QueryOp.eq, StringValue(dep.value)),
+        ]),
+      ),
   ]);
 }

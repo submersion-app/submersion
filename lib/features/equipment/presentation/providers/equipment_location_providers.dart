@@ -36,11 +36,12 @@ final allEquipmentLocationsByIdProvider =
     });
 
 /// Item id to its current place. Items with no moves, a cleared location or
-/// a deleted place are absent.
+/// a deleted place are absent, and so is a rental (issue #5838): the map
+/// follows an item's status as well as its moves.
 final currentEquipmentLocationsProvider =
     FutureProvider<Map<String, EquipmentLocation>>((ref) async {
       final moves = ref.watch(equipmentLocationMoveRepositoryProvider);
-      ref.invalidateSelfWhen(moves.watchChanges());
+      ref.invalidateSelfWhen(moves.watchCurrentLocationChanges());
       final places = await ref.watch(allEquipmentLocationsByIdProvider.future);
       final current = await moves.getCurrentLocationIds();
       return {

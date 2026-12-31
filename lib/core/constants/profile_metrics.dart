@@ -165,6 +165,15 @@ enum ProfileRightAxisMetric {
     color: Color(0xFFFF7043),
     unitSuffix: null, // Uses unit formatter (L/min or cuft/min)
     category: ProfileMetricCategory.gasAnalysis,
+  ),
+  // The computer's own pitch, as a Halcyon Symbios logs it (issue #5098).
+  // Its colour is the diver's palette's.
+  trim(
+    displayName: 'Trim',
+    shortName: 'Trim',
+    color: Color(0xFF8D6E63),
+    unitSuffix: '°',
+    category: ProfileMetricCategory.other,
   );
 
   final String displayName;
@@ -232,9 +241,14 @@ enum MetricDataSource {
       value == 0 ? MetricDataSource.computer : MetricDataSource.calculated;
 }
 
+/// The lines with a DC/Calc switch that a dive computer may have recorded,
+/// besides the deco stops (#5299).
+enum ComputerMetric { ndl, tts, cns, gtr }
+
 ///
 /// When a user prefers `computer` but no computer data exists for that metric,
-/// the actual source falls back to `calculated`.
+/// the actual source falls back to `calculated`. Deco stops do so
+/// only when the computer's stops are unknown.
 typedef MetricSourceInfo = ({
   MetricDataSource ndlActual,
   MetricDataSource ceilingActual,

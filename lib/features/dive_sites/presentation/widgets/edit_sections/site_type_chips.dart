@@ -7,8 +7,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/form_overline.dart';
 
 /// The site types as multi-select chips, under their overline with its
-/// "manage types" link (issue #1765), as the site page's header block edits
-/// them.
+/// "manage types" link (issue #1765), as the site page's Location card edits
+/// them (issue #5693).
 class SiteTypeChips extends StatelessWidget {
   const SiteTypeChips({
     super.key,

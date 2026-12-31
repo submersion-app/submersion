@@ -5,6 +5,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/import_wizard/data/adapters/import_photo_linker.dart';
+import 'package:submersion/features/import_wizard/data/adapters/owner_media_attacher.dart';
 import 'package:submersion/features/import_wizard/data/adapters/resolved_photo_attachment.dart';
 import 'package:submersion/features/media/data/services/local_file_link_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -141,4 +142,101 @@ void main() {
       ).called(1);
     },
   );
+
+  group('linkResolvedOwner (#5944)', () {
+    void stubOwnerLink(MediaItem? Function() result) {
+      when(
+        service.linkFileForOwner(
+          path: anyNamed('path'),
+          siteId: anyNamed('siteId'),
+          equipmentId: anyNamed('equipmentId'),
+          linkedPaths: anyNamed('linkedPaths'),
+          caption: anyNamed('caption'),
+        ),
+      ).thenAnswer((_) async => result());
+    }
+
+    setUp(() {
+      when(service.linkedPathsForSite(any)).thenAnswer((_) async => <String>{});
+      when(
+        service.linkedPathsForEquipment(any),
+      ).thenAnswer((_) async => <String>{});
+    });
+
+    test('links a site picture to its site with its caption', () async {
+      stubOwnerLink(() => _item('m'));
+
+      await linker.linkResolvedOwner(
+        OwnerMediaAttachment(
+          file: File('/photos/reef.jpg'),
+          siteId: 'site-1',
+          caption: 'Map',
+        ),
+      );
+
+      verify(
+        service.linkFileForOwner(
+          path: '/photos/reef.jpg',
+          siteId: 'site-1',
+          equipmentId: null,
+          linkedPaths: anyNamed('linkedPaths'),
+          caption: 'Map',
+        ),
+      ).called(1);
+      verify(service.linkedPathsForSite('site-1')).called(1);
+      verifyNever(service.linkedPathsForEquipment(any));
+      expect(linker.alreadyLinked, 0);
+    });
+
+    test('links a gear file to its item', () async {
+      stubOwnerLink(() => _item('m'));
+
+      await linker.linkResolvedOwner(
+        OwnerMediaAttachment(
+          file: File('/photos/manual.pdf'),
+          equipmentId: 'gear-1',
+        ),
+      );
+
+      verify(
+        service.linkFileForOwner(
+          path: '/photos/manual.pdf',
+          siteId: null,
+          equipmentId: 'gear-1',
+          linkedPaths: anyNamed('linkedPaths'),
+          caption: null,
+        ),
+      ).called(1);
+      verify(service.linkedPathsForEquipment('gear-1')).called(1);
+      verifyNever(service.linkedPathsForSite(any));
+    });
+
+    test('looks up each owner\'s linked paths once, keeping site and gear '
+        'apart', () async {
+      stubOwnerLink(() => _item('m'));
+
+      for (final name in ['a.jpg', 'b.jpg']) {
+        await linker.linkResolvedOwner(
+          OwnerMediaAttachment(file: File('/photos/$name'), siteId: 'same'),
+        );
+      }
+      // An item whose id happens to equal a site's is a different owner.
+      await linker.linkResolvedOwner(
+        OwnerMediaAttachment(file: File('/photos/c.pdf'), equipmentId: 'same'),
+      );
+
+      verify(service.linkedPathsForSite('same')).called(1);
+      verify(service.linkedPathsForEquipment('same')).called(1);
+    });
+
+    test('counts a file already on its owner as already linked', () async {
+      stubOwnerLink(() => null);
+
+      await linker.linkResolvedOwner(
+        OwnerMediaAttachment(file: File('/photos/reef.jpg'), siteId: 'site-1'),
+      );
+
+      expect(linker.alreadyLinked, 1);
+    });
+  });
 }

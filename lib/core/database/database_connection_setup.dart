@@ -12,9 +12,9 @@ import 'package:submersion/core/database/sqlcipher_setup.dart';
 /// fails instantly rather than waiting for the microseconds-to-milliseconds
 /// the holder actually needs. That is not hypothetical here -- the main
 /// database is opened from two isolates (the UI isolate and the Workmanager
-/// headless isolate), and `beforeOpen` re-asserts schema and re-seeds the
-/// built-in reference data on EVERY open, so both isolates write the moment
-/// they connect.
+/// headless isolate), and `beforeOpen` re-seeds the built-in reference data on
+/// EVERY open (and re-asserts the schema when it has to), so both isolates
+/// write the moment they connect.
 ///
 /// Five seconds is a deliberate middle: comfortably longer than the open-time
 /// re-assert an overlapping isolate is doing, and short enough that a lock
@@ -73,7 +73,7 @@ void applyConnectionBasics(CommonDatabase db, {String? keyHex}) {
 /// Why WAL: in the default rollback-journal (`DELETE`) mode a reader blocks a
 /// writer and a writer blocks everything. The main database is opened from two
 /// isolates (the UI isolate and the Workmanager headless isolate) and
-/// `beforeOpen` re-asserts schema and re-seeds reference data on EVERY open,
+/// `beforeOpen` re-seeds the built-in reference data on EVERY open,
 /// so both write the moment they connect. Under WAL readers and a writer no
 /// longer exclude each other, which removes most of that contention instead of
 /// waiting it out with [kDatabaseBusyTimeout].

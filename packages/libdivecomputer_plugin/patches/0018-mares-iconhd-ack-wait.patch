@@ -1,0 +1,58 @@
+diff --git a/src/mares_iconhd.c b/src/mares_iconhd.c
+index b700c80..35905e6 100644
+--- a/src/mares_iconhd.c
++++ b/src/mares_iconhd.c
+@@ -82,6 +82,12 @@
+ 
+ #define MAXPACKET 244
+ 
++// Submersion patch (Mares ACK wait): the most bytes that are not the ACK a
++// packet skips before it gives up. Twice the largest reply (a 4096 byte
++// packet and its two framing bytes), so a whole stale reply still fits, and
++// about 0.8 s of continuous noise at 115200 baud.
++#define MAXGARBAGE 8192
++
+ #define FIXED    0
+ #define VARIABLE 1
+ 
+@@ -258,7 +264,20 @@ mares_iconhd_packet_fixed (mares_iconhd_device_t *device,
+ 	}
+ 
+ 	// Receive the header byte.
++	//
++	// Submersion patch (Mares ACK wait): upstream skipped bytes that are not
++	// the ACK for as long as they kept arriving, warned about every one, and
++	// never looked for a cancel, so a port that kept sending other bytes
++	// (line noise, an IR cable in bright light, the wrong port of a probe)
++	// held the download here for good (issue #5879). The wait now ends on a
++	// cancel, gives up after MAXGARBAGE bytes so the transfer can purge and
++	// retry, and warns once per packet. See
++	// packages/libdivecomputer_plugin/patches/0018-mares-iconhd-ack-wait.patch.
++	unsigned int ngarbage = 0;
+ 	while (1) {
++		if (device_is_cancelled (abstract))
++			return DC_STATUS_CANCELLED;
++
+ 		unsigned char header[1] = {0};
+ 		status = dc_iostream_read (device->iostream, header, sizeof (header), NULL);
+ 		if (status != DC_STATUS_SUCCESS) {
+@@ -269,9 +288,18 @@ mares_iconhd_packet_fixed (mares_iconhd_device_t *device,
+ 		if (header[0] == ACK)
+ 			break;
+ 
+-		WARNING (abstract->context, "Unexpected packet header byte (%02x).", header[0]);
++		if (ngarbage == 0)
++			WARNING (abstract->context, "Unexpected packet header byte (%02x).", header[0]);
++
++		if (++ngarbage >= MAXGARBAGE) {
++			ERROR (abstract->context, "No packet header after %u unexpected bytes.", ngarbage);
++			return DC_STATUS_PROTOCOL;
++		}
+ 	}
+ 
++	if (ngarbage > 1)
++		WARNING (abstract->context, "Skipped %u unexpected bytes before the packet header.", ngarbage);
++
+ 	// Send the command payload to the dive computer.
+ 	if (size && transport != DC_TRANSPORT_BLE) {
+ 		status = dc_iostream_write (device->iostream, data, size, NULL);

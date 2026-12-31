@@ -59,6 +59,20 @@ String tripDivesJoinSql({
       'ON $diveAlias.trip_id = $homes.home_id$extraOn';
 }
 
+/// Joins each trip (alias [tripAlias]) to every trip whose own rows it
+/// counts, as `trips` (alias [homeAlias]): itself and its valid side trips.
+/// The rows a trip holds besides dives (its wishes, its itinerary days) join
+/// on `[homeAlias].id`, so a larger trip counts its side trips' as its dive
+/// figures count their dives (issue #5886).
+String tripHomesJoinSql({
+  required String tripAlias,
+  required String homeAlias,
+}) {
+  final map = '${homeAlias}_map';
+  return 'JOIN $_tripDiveHomesSql $map ON $map.owner_id = $tripAlias.id '
+      'JOIN trips $homeAlias ON $homeAlias.id = $map.home_id';
+}
+
 /// The trips (alias `t`) a comparison across trips samples for [diverId]:
 /// those the profile can see that are not valid side trips of a trip it can
 /// also see, so no dive counts twice and the sample matches the Trips list.

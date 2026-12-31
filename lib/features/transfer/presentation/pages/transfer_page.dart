@@ -14,6 +14,7 @@ import 'package:submersion/features/settings/presentation/providers/csv_unit_mod
 import 'package:submersion/features/settings/presentation/providers/export_providers.dart';
 import 'package:submersion/features/transfer/presentation/widgets/cloud_section_content.dart';
 import 'package:submersion/features/transfer/presentation/widgets/computers_section_content.dart';
+import 'package:submersion/features/transfer/presentation/widgets/nav_consoles_section_content.dart';
 import 'package:submersion/features/transfer/presentation/widgets/csv_export_dialog.dart';
 import 'package:submersion/features/transfer/presentation/widgets/inventory_report_sheet.dart';
 import 'package:submersion/features/transfer/presentation/widgets/pdf_export_dialog.dart';
@@ -78,6 +79,8 @@ class TransferPage extends ConsumerWidget {
         return _ExportSectionContent(ref: ref);
       case 'computers':
         return const ComputersSectionContent();
+      case 'navConsoles':
+        return const NavConsolesSectionContent();
       case 'cloud':
         return const CloudSectionContent();
       default:
@@ -156,6 +159,8 @@ class _TransferSectionDetailPage extends ConsumerWidget {
         return _ExportSectionContent(ref: ref);
       case 'computers':
         return const ComputersSectionContent();
+      case 'navConsoles':
+        return const NavConsolesSectionContent();
       case 'cloud':
         return const CloudSectionContent();
       default:

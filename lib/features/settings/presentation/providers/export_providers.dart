@@ -33,6 +33,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_template_factory.dart
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/dive_sightings_hydration.dart';
+import 'package:submersion/features/dive_log/data/services/dive_surface_interval_hydration.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
@@ -135,18 +136,6 @@ class ExportState {
       importPhase: importPhase ?? this.importPhase,
       currentItem: currentItem ?? this.currentItem,
       totalItems: totalItems ?? this.totalItems,
-    );
-  }
-
-  /// Reset progress tracking (call when starting a new operation)
-  ExportState resetProgress() {
-    return ExportState(
-      status: status,
-      message: message,
-      filePath: filePath,
-      importPhase: null,
-      currentItem: 0,
-      totalItems: 0,
     );
   }
 }
@@ -653,12 +642,19 @@ class ExportNotifier extends StateNotifier<ExportState>
   }) async {
     // The detailed logbook prints marine life, which the dive list does not
     // load (issue #4337 follow-up).
-    final exported = exportOptions.template == PdfTemplate.detailed
+    final withSightings = exportOptions.template == PdfTemplate.detailed
         ? await hydrateMarineSightings(
             dives,
             repository: _ref.read(speciesRepositoryProvider),
           )
         : dives;
+    // A dive carries only a stored surface interval; the templates that
+    // print one show the gap the dive page shows (issue #5999 follow-up).
+    // Read from the database itself, as the dive-list export does: the gap
+    // is measured across the whole log, not the dives handed in.
+    final exported = exportOptions.template.printsSurfaceInterval
+        ? await hydrateSurfaceIntervals(withSightings)
+        : withSightings;
     // Load signatures for all dives
     state = state.copyWith(
       message: _l10n.settings_export_progress_loadingSignatures,
@@ -764,6 +760,7 @@ class ExportNotifier extends StateNotifier<ExportState>
       profiles: profiles,
       diverPhoto: diverPhoto,
       includeVerificationAreas: exportOptions.includeVerificationAreas,
+      printCenterStamps: exportOptions.printCenterStamps,
       diveTypesById: await _diveTypesById(),
       // The diver's own roles print by name (#1221).
       diveRolesById: await diveRoleMapOrEmpty(
@@ -826,6 +823,10 @@ class ExportNotifier extends StateNotifier<ExportState>
         siteClassification.customSiteTypes,
         (type) => type.id,
       );
+      // The diver's site type to dive type mapping (issue #2026).
+      final siteTypeDiveTypeLinks = await _ref.read(
+        siteTypeDiveTypeLinksProvider.future,
+      );
       // Each site's own features (issue #2200), read for every exported
       // site in one query rather than one query per site.
       final siteFeaturesBySite = await _ref
@@ -882,6 +883,7 @@ class ExportNotifier extends StateNotifier<ExportState>
         diveTags: relations.diveTags,
         customDiveTypes: customDiveTypes,
         customSiteTypes: customSiteTypes,
+        siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
         siteTypeIdsBySite: siteClassification.typeIdsBySite,
         siteTagIdsBySite: siteClassification.tagIdsBySite,
         siteFeaturesBySite: siteFeaturesBySite,
@@ -1586,6 +1588,10 @@ class ExportNotifier extends StateNotifier<ExportState>
         siteClassification.customSiteTypes,
         (type) => type.id,
       );
+      // The diver's site type to dive type mapping (issue #2026).
+      final siteTypeDiveTypeLinks = await _ref.read(
+        siteTypeDiveTypeLinksProvider.future,
+      );
       // Each site's own features (issue #2200), read for every exported
       // site in one query rather than one query per site.
       final siteFeaturesBySite = await _ref
@@ -1642,6 +1648,7 @@ class ExportNotifier extends StateNotifier<ExportState>
         diveTags: relations.diveTags,
         customDiveTypes: customDiveTypes,
         customSiteTypes: customSiteTypes,
+        siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
         siteTypeIdsBySite: siteClassification.typeIdsBySite,
         siteTagIdsBySite: siteClassification.tagIdsBySite,
         siteFeaturesBySite: siteFeaturesBySite,

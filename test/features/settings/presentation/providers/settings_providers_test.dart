@@ -50,6 +50,25 @@ void main() {
       expect(updated.applyDefaultTankToImports, true);
     });
 
+    // Issue #5569: on by default, so nothing changes until a diver turns
+    // the suggestion off.
+    test('has suggestRegulatorFromLastDive true as default', () {
+      const settings = AppSettings();
+      expect(settings.suggestRegulatorFromLastDive, true);
+    });
+
+    test('copyWith updates suggestRegulatorFromLastDive', () {
+      const settings = AppSettings();
+      final updated = settings.copyWith(suggestRegulatorFromLastDive: false);
+      expect(updated.suggestRegulatorFromLastDive, false);
+      expect(
+        updated
+            .copyWith(defaultTankPreset: 'hp100')
+            .suggestRegulatorFromLastDive,
+        false,
+      );
+    });
+
     test('copyWith can clear defaultTankPreset', () {
       const settings = AppSettings(defaultTankPreset: 'hp100');
       final updated = settings.copyWith(clearDefaultTankPreset: true);
@@ -77,13 +96,18 @@ void main() {
   });
 
   group('AppSettings diveDetailSections', () {
-    test('defaults to all sections visible', () {
+    test('defaults to every section as it starts', () {
       const settings = AppSettings();
       expect(
         settings.diveDetailSections.length,
         DiveDetailSectionId.values.length,
       );
-      expect(settings.diveDetailSections.every((s) => s.visible), true);
+      expect(
+        settings.diveDetailSections.every(
+          (s) => s.visible == s.id.visibleByDefault,
+        ),
+        true,
+      );
     });
 
     test('copyWith updates diveDetailSections', () {
@@ -117,7 +141,12 @@ void main() {
         updated.diveDetailSections.length,
         DiveDetailSectionId.values.length,
       );
-      expect(updated.diveDetailSections.every((s) => s.visible), true);
+      expect(
+        updated.diveDetailSections.every(
+          (s) => s.visible == s.id.visibleByDefault,
+        ),
+        true,
+      );
     });
 
     test('copyWith preserves diveDetailSections when not specified', () {
@@ -171,7 +200,12 @@ void main() {
           updated.diveDetailSections.length,
           DiveDetailSectionId.values.length,
         );
-        expect(updated.diveDetailSections.every((s) => s.visible), true);
+        expect(
+          updated.diveDetailSections.every(
+            (s) => s.visible == s.id.visibleByDefault,
+          ),
+          true,
+        );
       },
     );
 

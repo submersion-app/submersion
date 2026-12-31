@@ -270,28 +270,34 @@ void main() {
       );
     });
 
-    test('a video needs a ready player off Linux and off a connector', () {
+    test('a video needs a ready player', () {
       const size = Size(16, 9);
+      expect(canPlaceSpot(video(), videoReady: true, imageSize: size), isTrue);
       expect(
-        canPlaceSpot(video(), videoReady: true, imageSize: size, linux: false),
-        isTrue,
-      );
-      expect(
-        canPlaceSpot(video(), videoReady: false, imageSize: size, linux: false),
+        canPlaceSpot(video(), videoReady: false, imageSize: size),
         isFalse,
       );
+      // A Lightroom video is only its poster here: it has no player.
       expect(
-        canPlaceSpot(video(), videoReady: true, imageSize: size, linux: true),
+        canPlaceSpot(
+          video(source: MediaSourceType.serviceConnector),
+          videoReady: false,
+          imageSize: size,
+        ),
         isFalse,
       );
+    });
+
+    // An Immich video streams with the account's key: its player is as
+    // ready as any other.
+    test('a photo service video that plays here can take a spot', () {
       expect(
         canPlaceSpot(
           video(source: MediaSourceType.serviceConnector),
           videoReady: true,
-          imageSize: size,
-          linux: false,
+          imageSize: const Size(16, 9),
         ),
-        isFalse,
+        isTrue,
       );
     });
   });

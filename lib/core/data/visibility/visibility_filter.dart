@@ -23,22 +23,91 @@ class VisibilityFilter {
     String? diverId,
   ) {
     if (diverId == null) return;
+    query.where((t) => _tripVisibleTo(db, t, diverId));
+  }
+
+  /// The [applyToTrips] predicate over [trips].
+  static Expression<bool> _tripVisibleTo(
+    AppDatabase db,
+    $TripsTable trips,
+    String diverId,
+  ) {
     final hides = db.tripHides;
     final shares = db.tripShares;
-    query.where(
-      (t) =>
-          (t.diverId.equals(diverId) |
-              t.isShared.equals(true) |
-              t.id.isInQuery(
-                db.selectOnly(shares)
-                  ..addColumns([shares.tripId])
-                  ..where(shares.diverId.equals(diverId)),
-              )) &
-          t.id.isNotInQuery(
-            db.selectOnly(hides)
-              ..addColumns([hides.tripId])
-              ..where(hides.diverId.equals(diverId)),
-          ),
+    return (trips.diverId.equals(diverId) |
+            trips.isShared.equals(true) |
+            trips.id.isInQuery(
+              db.selectOnly(shares)
+                ..addColumns([shares.tripId])
+                ..where(shares.diverId.equals(diverId)),
+            )) &
+        trips.id.isNotInQuery(
+          db.selectOnly(hides)
+            ..addColumns([hides.tripId])
+            ..where(hides.diverId.equals(diverId)),
+        );
+  }
+
+  /// A row of [media] that sits on a trip itself, with no dive (issue
+  /// #1746), passes only where one of its trips is visible to [diverId] by
+  /// the [applyToTrips] rule; every other row passes. Every reader that
+  /// treats a row with no dive as the whole library's adds it, so a private
+  /// or hidden trip's photos stay out of another profile's views. The
+  /// owners are `media_owner_links` rows (issue #5272). True for a null
+  /// [diverId].
+  static Expression<bool> tripMediaVisibleTo(
+    AppDatabase db,
+    $MediaTable media,
+    String? diverId,
+  ) {
+    if (diverId == null) return const Constant(true);
+    final l = db.mediaOwnerLinks;
+    Expression<bool> link(Expression<bool> Function() where) => existsQuery(
+      db.selectOnly(l)
+        ..addColumns([l.id])
+        ..where(l.mediaId.equalsExp(media.id) & where()),
+    );
+    return link(() => l.tripId.isNotNull()).not() |
+        link(() => l.diveId.isNotNull()) |
+        link(() => visibleTripIds(db, l.tripId, diverId));
+  }
+
+  /// [tripMediaVisibleTo] for raw SQL, over the media row [mediaAlias] and
+  /// the viewer named by [viewer] (`?`, or a numbered placeholder). [viewer]
+  /// appears once, so a `?` placeholder needs one variable. Parenthesised,
+  /// with no conjunction.
+  static String tripMediaVisibleSql(String mediaAlias, String viewer) =>
+      '(NOT EXISTS (SELECT 1 FROM media_owner_links vtl '
+      'WHERE vtl.media_id = $mediaAlias.id AND vtl.trip_id IS NOT NULL) '
+      'OR EXISTS (SELECT 1 FROM media_owner_links vdl '
+      'WHERE vdl.media_id = $mediaAlias.id AND vdl.dive_id IS NOT NULL) '
+      'OR EXISTS (SELECT 1 FROM media_owner_links vtl '
+      'WHERE vtl.media_id = $mediaAlias.id AND vtl.trip_id IN '
+      '(SELECT vt.id FROM trips vt '
+      'JOIN (SELECT $viewer AS v) vv '
+      'WHERE ${ownerOrSharedSql('vt', 'vv.v')} '
+      'AND vt.id NOT IN (SELECT trip_id FROM trip_hides '
+      'WHERE diver_id = vv.v))))';
+
+  /// [column], a trip id on another table, names a trip that exists and
+  /// that [diverId] may see by the [applyToTrips] rule; any trip that exists
+  /// for a null [diverId]. A subquery, so the caller needs no join through
+  /// `trips`: the Library limits the photos on a trip itself with it (issue
+  /// #1746), as [visibleEquipmentIds] does gear photos.
+  static Expression<bool> visibleTripIds(
+    AppDatabase db,
+    Expression<String> column,
+    String? diverId,
+  ) {
+    final trips = db.trips;
+    return column.isInQuery(
+      db.selectOnly(trips)
+        ..addColumns([trips.id])
+        ..where(
+          diverId == null
+              ? const Constant(true)
+              : _tripVisibleTo(db, trips, diverId),
+        ),
     );
   }
 
@@ -141,11 +210,18 @@ class VisibilityFilter {
     }
     return SqlFragment(
       whereClause:
-          ' $conjunction ($tableAlias.diver_id = ? OR $tableAlias.id IN '
-          '(SELECT equipment_id FROM equipment_shares WHERE diver_id = ?))',
+          ' $conjunction ${equipmentOwnerOrSharedSql(tableAlias, '?')}',
       variables: [Variable.withString(diverId), Variable.withString(diverId)],
     );
   }
+
+  /// The owner-or-shared rule of [equipmentSqlFragment], with the viewer
+  /// named by any SQL expression [viewer]: `?`, or a numbered placeholder
+  /// such as `?5` in a query that numbers its variables (issue #5233).
+  /// [viewer] appears twice. Parenthesised, with no conjunction.
+  static String equipmentOwnerOrSharedSql(String tableAlias, String viewer) =>
+      '($tableAlias.diver_id = $viewer OR $tableAlias.id IN '
+      '(SELECT equipment_id FROM equipment_shares WHERE diver_id = $viewer))';
 
   /// The owner-or-shared half of [sqlFragment] for `trips`, with the viewer
   /// named by any SQL expression [viewer]: `?`, or a column such as a hide's

@@ -9,10 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/dense_site_list_tile.dart';
@@ -42,6 +44,7 @@ import 'package:submersion/features/divers/presentation/providers/item_shares_pr
 import 'package:submersion/core/services/database_service.dart';
 
 import '../../../../helpers/list_create_router.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/selection_contract.dart';
@@ -115,6 +118,24 @@ Future<List<Override>> _buildPhoneOverrides({
   ];
 }
 
+/// The phone list over [read], the one read every sort and filter of the
+/// sites narrows.
+Future<List<Override>> _buildSourceOverrides(
+  Future<List<SiteWithDiveCount>> Function() read,
+) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  return [
+    sharedPreferencesProvider.overrideWithValue(prefs),
+    settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+    currentDiverIdProvider.overrideWith((ref) => MockCurrentDiverIdNotifier()),
+    sitesWithCountsProvider.overrideWith((ref) => read()),
+    siteListNotifierProvider.overrideWith((ref) => _MockSiteListNotifier()),
+    siteListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+    highlightedSiteIdProvider.overrideWith((ref) => null),
+  ];
+}
+
 class _MockSiteListNotifier extends StateNotifier<AsyncValue<List<DiveSite>>>
     implements SiteListNotifier {
   _MockSiteListNotifier() : super(const AsyncValue.data(<DiveSite>[]));
@@ -124,6 +145,64 @@ class _MockSiteListNotifier extends StateNotifier<AsyncValue<List<DiveSite>>>
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets('a few sites that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    var reads = 0;
+    final overrides = await _buildSourceOverrides(() async {
+      reads++;
+      return [
+        _makeSite(id: 's1', name: 'Alpha Site'),
+        _makeSite(id: 's2', name: 'Bravo Site'),
+        // Added behind the list's back: only a fresh read shows it.
+        if (reads > 1) _makeSite(id: 's3', name: 'Charlie Site'),
+      ];
+    });
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: const SiteListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+
+    await tester.fling(find.text('Alpha Site'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(reads, 2);
+    expect(find.text('Charlie Site'), findsOneWidget);
+  });
+
+  testWidgets('Retry reads the sites again after a failed read', (
+    tester,
+  ) async {
+    var reads = 0;
+    final overrides = await _buildSourceOverrides(() async {
+      reads++;
+      // An Error, which Riverpod does not retry by itself.
+      if (reads == 1) throw StateError('read failed');
+      return [_makeSite(id: 's1', name: 'Alpha Site')];
+    });
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: const SiteListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Site'), findsNothing);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(reads, 2);
+    expect(find.text('Alpha Site'), findsOneWidget);
+  });
+
   // A selection made outside the list (the map, a deep link, the detail
   // pane's previous and next) brings its row into view (#3301).
   testWidgets('scrolls to a site selected from outside the list', (
@@ -289,7 +368,7 @@ void main() {
     }
     expect(find.text('3 selected'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.merge_type));
+    await tapSelectionAction(tester, 'merge');
     await tester.pumpAndSettle();
     expect(find.text('Complete Merge'), findsOneWidget);
     await tester.tap(find.text('Complete Merge'));
@@ -496,7 +575,7 @@ void main() {
       // Every entry carries its icon, as in the full app bar's menu.
       expect(
         find.ancestor(
-          of: find.byIcon(Icons.download),
+          of: find.byIcon(kSiteCatalogueIcon),
           matching: find.byType(PopupMenuItem<String>),
         ),
         findsOneWidget,
@@ -1747,7 +1826,84 @@ void main() {
       // Beside an open form it reads as the form's submit button, but it only
       // reopens the create form, so nothing gets saved (issue #3192).
       expect(find.text('Add Your First Site'), findsNothing);
-      expect(find.text('Import'), findsOneWidget);
+      expect(find.text('Site catalogue'), findsOneWidget);
+    });
+
+    testWidgets('offers the site catalogue in a view-only browser too, '
+        'where nothing can be added', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await pumpEmpty(tester, isFormOpen: false);
+
+      expect(find.text('Add Your First Site'), findsNothing);
+      expect(find.text('Site catalogue'), findsOneWidget);
+    });
+  });
+
+  group('the menu\'s way into the site catalogue', () {
+    // The list has the menu twice: in its own app bar, and in the compact
+    // bar it draws inside a page that has one already.
+    Future<void> pumpList(WidgetTester tester, {bool ownAppBar = true}) async {
+      _setMobileTestSurfaceSize(tester);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => ownAppBar
+                ? const SiteListContent(showAppBar: true)
+                : const Scaffold(body: SiteListContent(showAppBar: false)),
+          ),
+          GoRoute(
+            path: '/sites/catalogue',
+            builder: (_, _) => const Scaffold(body: Text('the catalogue')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        testAppRouter(
+          router: router,
+          locale: const Locale('en'),
+          overrides: await _buildPhoneOverrides(
+            sites: [_makeSite(id: 's1', name: 'Salt Pier')],
+            viewMode: ListViewMode.detailed,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is named for the catalogue and opens the browser', (
+      tester,
+    ) async {
+      await pumpList(tester);
+
+      expect(find.text('Import'), findsNothing);
+      await tester.tap(find.text('Site catalogue'));
+      await tester.pumpAndSettle();
+      expect(find.text('the catalogue'), findsOneWidget);
+    });
+
+    testWidgets('opens the browser from the compact bar\'s menu too', (
+      tester,
+    ) async {
+      await pumpList(tester, ownAppBar: false);
+
+      await tester.tap(find.text('Site catalogue'));
+      await tester.pumpAndSettle();
+      expect(find.text('the catalogue'), findsOneWidget);
+    });
+
+    testWidgets('stays in a view-only browser, where the entries that '
+        'change the logbook go', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await pumpList(tester);
+
+      expect(find.text('Site catalogue'), findsOneWidget);
+      expect(find.text('Fill in missing location details'), findsNothing);
     });
   });
 
@@ -1785,7 +1941,7 @@ void main() {
 
     expect(find.byKey(kSearchBuiltInSitesRowKey), findsOneWidget);
     expect(
-      find.text('Search built-in sites for "thistlegorm"'),
+      find.text('Search the site catalogue for "thistlegorm"'),
       findsOneWidget,
     );
   });

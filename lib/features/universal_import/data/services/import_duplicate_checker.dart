@@ -257,8 +257,12 @@ class ImportDuplicateChecker {
       existingName: existing.name,
       existingFields: {
         'Name': existing.name,
-        'Start Date': _dateFormatter.format(existing.startDate),
-        'End Date': _dateFormatter.format(existing.endDate),
+        'Start Date': existing.startDate == null
+            ? null
+            : _dateFormatter.format(existing.startDate!),
+        'End Date': existing.endDate == null
+            ? null
+            : _dateFormatter.format(existing.endDate!),
         'Location': existing.location,
       },
       incomingFields: {

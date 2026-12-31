@@ -18,6 +18,9 @@ class DiveNumberingDialog extends ConsumerStatefulWidget {
 }
 
 class _DiveNumberingDialogState extends ConsumerState<DiveNumberingDialog> {
+  /// How many gaps the dialog lists before summarizing the rest.
+  static const _shownGaps = 10;
+
   bool _isRenumbering = false;
   int _startFrom = 1;
 
@@ -43,9 +46,16 @@ class _DiveNumberingDialogState extends ConsumerState<DiveNumberingDialog> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    context.l10n.diveLog_numbering_title,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  // Shrinks a translation too long for a narrow dialog (#5811).
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        context.l10n.diveLog_numbering_title,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -196,35 +206,60 @@ class _DiveNumberingDialogState extends ConsumerState<DiveNumberingDialog> {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
-          children: gaps.take(10).map((gap) {
-            return Semantics(
-              label:
-                  '${gap.description}, ${context.l10n.diveLog_numbering_missingCount(gap.count)}',
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    ExcludeSemantics(
-                      child: Icon(
-                        Icons.space_bar,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.error,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ...gaps.take(_shownGaps).map((gap) {
+              final description = gap.missingStart == gap.missingEnd
+                  ? context.l10n.diveLog_numbering_missingDive(gap.missingStart)
+                  : context.l10n.diveLog_numbering_missingDives(
+                      gap.missingStart,
+                      gap.missingEnd,
+                    );
+              return Semantics(
+                label:
+                    '$description, ${context.l10n.diveLog_numbering_missingCount(gap.count)}',
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          Icons.space_bar,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(gap.description),
-                    const Spacer(),
-                    Text(
-                      context.l10n.diveLog_numbering_missingCount(gap.count),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      const SizedBox(width: 8),
+                      // Wraps rather than overflowing once dive numbers run
+                      // to five digits on a phone (#5811).
+                      Expanded(child: Text(description)),
+                      const SizedBox(width: 8),
+                      Text(
+                        context.l10n.diveLog_numbering_missingCount(gap.count),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+            // A large log can have many gaps; say how many are not listed
+            // rather than hiding them silently (#5811).
+            if (gaps.length > _shownGaps)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  context.l10n.diveLog_numbering_moreGaps(
+                    gaps.length - _shownGaps,
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            );
-          }).toList(),
+          ],
         ),
       ),
     );

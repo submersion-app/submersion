@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/providers/view_config_
 import 'package:submersion/features/dive_log/presentation/table/dive_field_adapter.dart';
 import 'package:submersion/features/dive_log/presentation/table/dive_table_menus.dart';
 import 'package:submersion/features/dive_log/query/dive_column_filter_edits.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_unit_prefs_provider.dart';
 import 'package:submersion/features/dive_log/query/dive_cell_filter_options.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
@@ -84,6 +86,8 @@ class DiveTableView extends ConsumerWidget {
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
         surfaceIntervals: intervals,
+        l10n: context.l10n,
+        roleRanks: ref.watch(diveRoleRanksProvider),
       ),
       config: config.toEntityConfig(),
       units: units,

@@ -6,20 +6,25 @@ import 'package:submersion/core/database/database.dart'
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_buddy_ops.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_entry_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_link_rules.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_notes_rules.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_weather_fields.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_rules.dart'
     show foreignSlotLinks;
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
+import 'package:submersion/features/agent_access/data/writes/families/service_ledger_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
-import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/annotation_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart'
     show DiveGearPreview;
 import 'package:submersion/features/dive_log/data/repositories/dive_site_snap.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_dive_edit_service.dart';
+import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/media/data/services/dive_media_enricher.dart';
@@ -27,7 +32,6 @@ import 'package:submersion/features/media/domain/services/dive_media_clock.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
-import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
@@ -82,6 +86,9 @@ class DiveWrites extends WritableEntry {
     'dive_operator': _text,
     'boat_name': _text,
     'boat_captain': _text,
+    // What the dive cost on its own (issue #5286).
+    'cost': const FieldCodec.number(min: 0, max: 1000000, nullable: true),
+    'cost_currency': currencyCodec,
     'dive_master': _text,
     'buddy': _text,
     'current_direction': FieldCodec.enumName(
@@ -92,13 +99,17 @@ class DiveWrites extends WritableEntry {
       CurrentStrength.values,
       nullable: true,
     ),
-    'swell_height_m': const FieldCodec.number(min: 0, max: 30, nullable: true),
+    for (final key in swellKeys)
+      key: const FieldCodec.number(min: 0, max: 30, nullable: true),
     'surface_conditions': _text,
     'entry_method': FieldCodec.enumName(EntryMethod.values, nullable: true),
     'exit_method': FieldCodec.enumName(EntryMethod.values, nullable: true),
     'water_type': FieldCodec.enumName(WaterType.values, nullable: true),
     'altitude_m': const FieldCodec.number(min: -500, max: 6000, nullable: true),
     'weather_description': _text,
+    // The weather a conditions fetch writes (fetch_conditions), which a
+    // diver can also enter by hand in the editor.
+    ...weatherFields,
     'buddy_roles': const FieldCodec.idLists(),
     'dive_number': const FieldCodec.integer(
       min: 1,
@@ -119,6 +130,7 @@ class DiveWrites extends WritableEntry {
     ),
     for (final key in measuredVisibilityKeys)
       key: const FieldCodec.number(min: 0, max: 200, nullable: true),
+    coverKey: coverCodec,
   };
 
   @override
@@ -131,27 +143,12 @@ class DiveWrites extends WritableEntry {
     'courses': RelationSpec(refEntity: 'courses'),
     'roles': RelationSpec(refEntity: 'dive_roles'),
     'trip': RelationSpec(refEntity: 'trips', single: true),
+    'center': RelationSpec(refEntity: 'centers', single: true),
   };
 
   @override
   String get note =>
-      'buddy_roles names every buddy on the dive, each with its role ids '
-      '(an empty list is Buddy), and replaces the list; buddies adds or '
-      'removes buddies as Buddy. A dive put on a trip, or moved to another '
-      'day on one, stretches the trip to cover it. A dive with an exit_time '
-      'has the runtime its timestamps give: setting exit_time sets runtime_s, '
-      'and a runtime_s that disagrees with the exit is refused. bottom_time_s '
-      'stands alone. surface_interval_s reads as the stored interval, else '
-      'the gap from the previous dive\'s exit, as the app shows it; a write '
-      'stores it, and null clears it back to that gap. A dive holds one '
-      'visibility: a band (visibility), a measurement (visibility_m) or a '
-      'range (visibility_min_m, '
-      'visibility_max_m, either end open), and setting one clears the '
-      'others. A create without dive_number takes the next free number. '
-      'media_time_offset_s is the seconds added to each photo\'s capture '
-      'time before it is placed on the dive: negative when the camera\'s '
-      'clock ran ahead of the dive computer, 0 for none. Media pinned with '
-      'manual_elapsed_s stays where it was pinned.';
+      '$diveWritesNote $coverKey takes ${AgentCover.dive.rule}, in an update';
 
   @override
   Set<String> get requiredOnCreate => const {'date_time'};
@@ -163,6 +160,7 @@ class DiveWrites extends WritableEntry {
     'visibility',
     'exit_time',
     ...measuredVisibilityKeys,
+    ...swellKeys,
   };
 
   @override
@@ -188,6 +186,7 @@ class DiveWrites extends WritableEntry {
       'courses' => _ids('dive_courses', 'course_id', id),
       'roles' => (await _roles(id)).toSet(),
       'trip' => {?(await _row(id))?.tripId},
+      'center' => {?(await _row(id))?.diveCenterId},
       _ => const {},
     };
   }
@@ -211,8 +210,12 @@ class DiveWrites extends WritableEntry {
     final entered =
         diveNumberProblem(check.values, check.document) ??
         diveTimesProblem(check.values, check.document) ??
-        visibilityProblem(check.values, check.document);
+        shapesProblem(check.values, check.document);
     if (entered != null) return entered;
+    final cover = await coverProblem(_r, AgentCover.dive, check);
+    if (cover != null) return cover;
+    final notes = await annotationLinksProblem(_annotations, check);
+    if (notes != null) return notes;
     if (check.values.containsKey('buddy_roles')) {
       if (check.relations['buddies'] case final delta? when !delta.isEmpty) {
         return const PlanBlock(
@@ -274,7 +277,7 @@ class DiveWrites extends WritableEntry {
     RecordUpdate update,
     Map<String, Object?> document,
   ) async {
-    final fields = <String, Object?>{};
+    final fields = weatherEffects(update.values, document);
     final relations = <String, Set<String>>{};
     final siteId = update.relations['site']?.add.firstOrNull;
     final row = siteId == null ? null : await _row(id);
@@ -314,7 +317,7 @@ class DiveWrites extends WritableEntry {
       if (gained.isNotEmpty) relations['gear'] = gained;
       if (dropped.isNotEmpty) lost['gear'] = dropped;
     }
-    for (final key in visibilityCleared(update.values)) {
+    for (final key in shapesCleared(update.values)) {
       if (document[key] != null && !update.values.containsKey(key)) {
         fields[key] = null;
       }
@@ -391,8 +394,16 @@ class DiveWrites extends WritableEntry {
         ? 0
         : await countRows(
             'media',
-            '"dive_id" = ?1 AND "equipment_id" IS NULL '
-                'AND "site_id" IN (${marksFrom2(sites.length)})',
+            // On this dive and one of the sites, and on nothing else (issue
+            // #5272).
+            'EXISTS (SELECT 1 FROM media_owner_links l WHERE l.media_id = '
+                'media.id AND l.dive_id = ?1) AND EXISTS (SELECT 1 FROM '
+                'media_owner_links l WHERE l.media_id = media.id AND '
+                'l.site_id IN (${marksFrom2(sites.length)})) AND NOT EXISTS '
+                '(SELECT 1 FROM media_owner_links l WHERE l.media_id = '
+                'media.id AND (l.dive_id IS NULL OR l.dive_id <> ?1) AND '
+                '(l.site_id IS NULL OR l.site_id NOT IN '
+                '(${marksFrom2(sites.length)})))',
             id,
             sites,
           );
@@ -437,49 +448,56 @@ class DiveWrites extends WritableEntry {
   @override
   Future<String> create(String diverId, Map<String, Object?> v) async {
     final dive = await _r.dives.createDive(
-      domain.Dive(
-        id: '',
-        diverId: diverId,
-        diveNumber:
-            v['dive_number'] as int? ??
-            await _r.dives.getNextDiveNumber(diverId: diverId),
-        dateTime: v['date_time']! as DateTime,
-        exitTime: v['exit_time'] as DateTime?,
-        runtime: _seconds(v['runtime_s']),
-        bottomTime: _seconds(v['bottom_time_s']),
-        surfaceInterval: _seconds(v['surface_interval_s']),
-        visibilityMeters: v['visibility_m'] as double?,
-        visibilityMinMeters: v['visibility_min_m'] as double?,
-        visibilityMaxMeters: v['visibility_max_m'] as double?,
-        name: v['name'] as String?,
-        notes: v['notes'] as String? ?? '',
-        maxDepth: v['max_depth_m'] as double?,
-        avgDepth: v['avg_depth_m'] as double?,
-        waterTemp: v['water_temp_c'] as double?,
-        airTemp: v['air_temp_c'] as double?,
-        visibility: _enum(Visibility.values, v['visibility']),
-        rating: v['rating'] as int?,
-        isFavorite: v['is_favorite'] as bool? ?? false,
-        excludedFromStats: v['excluded_from_stats'] as bool? ?? false,
-        excludedFromGasStats: v['excluded_from_gas_stats'] as bool? ?? false,
-        mediaTimeOffsetSeconds: v['media_time_offset_s'] as int? ?? 0,
-        diveOperator: v['dive_operator'] as String?,
-        boatName: v['boat_name'] as String?,
-        boatCaptain: v['boat_captain'] as String?,
-        diveMaster: v['dive_master'] as String?,
-        buddy: v['buddy'] as String?,
-        currentDirection: _enum(
-          CurrentDirection.values,
-          v['current_direction'],
+      withCreatedWeather(
+        domain.Dive(
+          id: '',
+          diverId: diverId,
+          diveNumber:
+              v['dive_number'] as int? ??
+              await _r.dives.getNextDiveNumber(diverId: diverId),
+          dateTime: v['date_time']! as DateTime,
+          exitTime: v['exit_time'] as DateTime?,
+          runtime: _seconds(v['runtime_s']),
+          bottomTime: _seconds(v['bottom_time_s']),
+          surfaceInterval: _seconds(v['surface_interval_s']),
+          visibilityMeters: v['visibility_m'] as double?,
+          visibilityMinMeters: v['visibility_min_m'] as double?,
+          visibilityMaxMeters: v['visibility_max_m'] as double?,
+          name: v['name'] as String?,
+          notes: v['notes'] as String? ?? '',
+          maxDepth: v['max_depth_m'] as double?,
+          avgDepth: v['avg_depth_m'] as double?,
+          waterTemp: v['water_temp_c'] as double?,
+          airTemp: v['air_temp_c'] as double?,
+          visibility: _enum(Visibility.values, v['visibility']),
+          rating: v['rating'] as int?,
+          isFavorite: v['is_favorite'] as bool? ?? false,
+          excludedFromStats: v['excluded_from_stats'] as bool? ?? false,
+          excludedFromGasStats: v['excluded_from_gas_stats'] as bool? ?? false,
+          mediaTimeOffsetSeconds: v['media_time_offset_s'] as int? ?? 0,
+          diveOperator: v['dive_operator'] as String?,
+          boatName: v['boat_name'] as String?,
+          boatCaptain: v['boat_captain'] as String?,
+          cost: (v['cost'] as num?)?.toDouble(),
+          costCurrency: v['cost_currency'] as String?,
+          diveMaster: v['dive_master'] as String?,
+          buddy: v['buddy'] as String?,
+          currentDirection: _enum(
+            CurrentDirection.values,
+            v['current_direction'],
+          ),
+          currentStrength: _enum(CurrentStrength.values, v['current_strength']),
+          swellHeight: v['swell_height_m'] as double?,
+          swellMinMeters: v['swell_min_m'] as double?,
+          swellMaxMeters: v['swell_max_m'] as double?,
+          surfaceConditions: v['surface_conditions'] as String?,
+          entryMethod: _enum(EntryMethod.values, v['entry_method']),
+          exitMethod: _enum(EntryMethod.values, v['exit_method']),
+          waterType: _enum(WaterType.values, v['water_type']),
+          altitude: v['altitude_m'] as double?,
+          weatherDescription: v['weather_description'] as String?,
         ),
-        currentStrength: _enum(CurrentStrength.values, v['current_strength']),
-        swellHeight: v['swell_height_m'] as double?,
-        surfaceConditions: v['surface_conditions'] as String?,
-        entryMethod: _enum(EntryMethod.values, v['entry_method']),
-        exitMethod: _enum(EntryMethod.values, v['exit_method']),
-        waterType: _enum(WaterType.values, v['water_type']),
-        altitude: v['altitude_m'] as double?,
-        weatherDescription: v['weather_description'] as String?,
+        v,
       ),
     );
     return dive.id;
@@ -493,10 +511,13 @@ class DiveWrites extends WritableEntry {
       await _moveTo(id, moved);
     }
     final trip = update.relations['trip'];
-    final base = _scalars(update.values, await _runtimeFromExit(id, update));
-    final scalars = trip == null
-        ? base
-        : base.copyWith(tripId: Value(trip.add.firstOrNull));
+    final center = update.relations['center'];
+    final values = withWeatherEffects(update.values, await _row(id));
+    final base = _scalars(values, await _runtimeFromExit(id, update));
+    final scalars = base.copyWith(
+      tripId: trip == null ? null : Value(trip.add.firstOrNull),
+      diveCenterId: center == null ? null : Value(center.add.firstOrNull),
+    );
     final ops = await _ops(id, update.relations);
     if (scalars.toColumns(false).isNotEmpty || ops.isNotEmpty) {
       await _edits.apply(
@@ -519,11 +540,12 @@ class DiveWrites extends WritableEntry {
       ).enrichMissingForDive(id);
     }
     if (update.values.containsKey('buddy_roles')) {
-      await setBuddyRoles(_r, id, update.values['buddy_roles']);
+      await setBuddyRoles(_r, id, update.values['buddy_roles'], ownerId);
     }
     if (await _tripsStretched(id, update) > 0) {
       await _r.trips.stretchToCoverDives([id]);
     }
+    await writeCover(_r, AgentCover.dive, id, update.values);
   }
 
   /// How many trips this change makes stretch: a dive put on a trip, or
@@ -545,7 +567,7 @@ class DiveWrites extends WritableEntry {
       // A revert restores the rows, and its media needs the blobs still there.
       _r.dives.bulkDeleteDives([id], holdRemoteMedia: true);
 
-  /// The clock moves as a shift, so entry and exit keep their place in it.
+  /// The clock moves as the editor's Save moves it ([moveDiveClockTo]).
   Future<void> _moveTo(String id, DateTime when) async {
     final times = await _r.dives.getDiveTimesSnapshot([id]);
     if (times.isEmpty) {
@@ -555,10 +577,8 @@ class DiveWrites extends WritableEntry {
         details: {'id': id},
       );
     }
-    final offset = Duration(
-      milliseconds: when.millisecondsSinceEpoch - times.single.diveDateTime,
-    );
-    await _r.dives.bulkShiftDiveTimes([id], offset);
+    final dives = _r.dives;
+    await moveDiveClockTo(id, when, shiftDiveRows: dives.bulkShiftDiveTimes);
   }
 
   /// The runtime a named exit gives the dive, measured from its entry as
@@ -581,14 +601,14 @@ class DiveWrites extends WritableEntry {
   DivesCompanion _scalars(Map<String, Object?> v, int? runtimeFromExit) {
     // Visibility shapes contradict each other, so the one named clears the
     // rest, as bulk edit and the editor never leave two.
-    final cleared = visibilityCleared(v);
+    final cleared = shapesCleared(v);
     Value<T> field<T>(String key) => v.containsKey(key)
         ? Value(v[key] as T)
         : cleared.contains(key)
         ? Value(null as T)
         : const Value.absent();
     final exit = v['exit_time'] as DateTime?;
-    return DivesCompanion(
+    final scalars = DivesCompanion(
       diveNumber: field('dive_number'),
       exitTime: v.containsKey('exit_time')
           ? Value(exit?.millisecondsSinceEpoch)
@@ -615,11 +635,17 @@ class DiveWrites extends WritableEntry {
       diveOperator: field('dive_operator'),
       boatName: field('boat_name'),
       boatCaptain: field('boat_captain'),
+      cost: v.containsKey('cost')
+          ? Value((v['cost'] as num?)?.toDouble())
+          : const Value.absent(),
+      costCurrency: field('cost_currency'),
       diveMaster: field('dive_master'),
       buddy: field('buddy'),
       currentDirection: field('current_direction'),
       currentStrength: field('current_strength'),
       swellHeight: field('swell_height_m'),
+      swellMinMeters: field('swell_min_m'),
+      swellMaxMeters: field('swell_max_m'),
       surfaceConditions: field('surface_conditions'),
       entryMethod: field('entry_method'),
       exitMethod: field('exit_method'),
@@ -627,6 +653,7 @@ class DiveWrites extends WritableEntry {
       altitude: field('altitude_m'),
       weatherDescription: field('weather_description'),
     );
+    return withUpdatedWeather(scalars, v);
   }
 
   Future<List<BulkCollectionOp>> _ops(
@@ -707,7 +734,7 @@ class DiveWrites extends WritableEntry {
         case 'site':
           ops.add(SiteOp(siteId: delta.add.isEmpty ? null : delta.add.first));
         case 'buddies':
-          ops.addAll(await _buddyOps(delta));
+          ops.addAll(await buddyOps(_r, delta));
       }
     }
     return ops;
@@ -725,42 +752,6 @@ class DiveWrites extends WritableEntry {
           if (!delta.remove.contains(role)) role,
         ...delta.add,
       ]);
-
-  Future<List<BuddiesOp>> _buddyOps(RelationDelta delta) async {
-    final role = await _buddyRole();
-    Future<List<BuddyWithRole>> withRole(Set<String> ids) async => [
-      for (final id in ids)
-        BuddyWithRole(buddy: await _buddy(id), roles: [role]),
-    ];
-    return [
-      if (delta.add.isNotEmpty)
-        BuddiesOp(
-          mode: BulkCollectionMode.add,
-          buddies: await withRole(delta.add),
-          overwriteRole: false,
-        ),
-      if (delta.remove.isNotEmpty)
-        BuddiesOp(
-          mode: BulkCollectionMode.remove,
-          buddies: await withRole(delta.remove),
-        ),
-    ];
-  }
-
-  Future<Buddy> _buddy(String id) async {
-    final buddy = await _r.buddies.getBuddyById(id);
-    if (buddy != null) return buddy;
-    throw AgentToolException(
-      AgentToolErrorCode.writeRefused,
-      'Buddy $id no longer exists.',
-      details: {'id': id},
-    );
-  }
-
-  Future<DiveRole> _buddyRole() async {
-    final roles = await _r.diveRoles.getAllDiveRoles();
-    return roles.firstWhere((role) => role.id == DiveRole.buddyId);
-  }
 }
 
 /// A year: a gap longer than that is no surface interval anyone plans from.

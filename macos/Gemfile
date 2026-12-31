@@ -3,8 +3,11 @@ source "https://rubygems.org"
 gem "fastlane"
 gem "cocoapods", "~> 1.16"
 
-# Security floor: 7.2.3.1 fixes CVE-2026-33169, CVE-2026-33170 and
-# CVE-2026-33176. cocoapods-core pulls activesupport in, and without this the
-# resolver prefers minitest 6 and connection_pool 3, which hold activesupport
-# on the vulnerable 7.2.3.
-gem "activesupport", ">= 7.2.3.1"
+# Security: activesupport 8.0.5.2 fixes CVE-2026-126080, and no 7.2 release
+# does. It comes in only through cocoapods-core, whose latest release (1.17.0)
+# still requires activesupport < 8. Its master branch already allows < 8.1
+# (CocoaPods/Core#790), but no release does, so replace that requirement here.
+# Stay on 8.0: upstream left 8.1 out as untested. When a cocoapods-core release
+# allows 8.0, turn this into a plain `gem "activesupport", ">= 8.0.5.2"`
+# (#4783). Needs Bundler 4.1 or later.
+override "activesupport", version: "~> 8.0.5.2"

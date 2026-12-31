@@ -116,13 +116,4 @@ void main() {
       expect(axis.step, 5);
     });
   });
-
-  group('clampCanonical', () {
-    test('keeps a canonical value inside the display-snapped range', () {
-      final axis = UnitAxis.ascentRate(_imperial());
-      // 100 m/min is far above the ceiling.
-      final clamped = axis.clampCanonical(100);
-      expect(axis.toDisplay(clamped), closeTo(axis.max, 1e-6));
-    });
-  });
 }

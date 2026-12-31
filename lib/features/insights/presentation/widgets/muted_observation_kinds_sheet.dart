@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/insights/domain/observations/observation_rule_id.dart';
 import 'package:submersion/features/insights/presentation/formatters/observation_sentence.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -64,13 +65,15 @@ class _MutedKindsSheet extends ConsumerWidget {
                   for (final rule in rules)
                     ListTile(
                       title: Text(observationRuleLabel(rule, l10n)),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.visibility_outlined),
-                        tooltip: l10n.insights_observations_unmute,
-                        onPressed: () => ref
-                            .read(settingsProvider.notifier)
-                            .setObservationRuleMuted(rule, false),
-                      ),
+                      trailing: offersLogbookChanges
+                          ? IconButton(
+                              icon: const Icon(Icons.visibility_outlined),
+                              tooltip: l10n.insights_observations_unmute,
+                              onPressed: () => ref
+                                  .read(settingsProvider.notifier)
+                                  .setObservationRuleMuted(rule, false),
+                            )
+                          : null,
                     ),
                 ],
               ),

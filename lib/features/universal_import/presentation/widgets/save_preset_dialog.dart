@@ -5,6 +5,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/universal_import/data/csv/presets/csv_preset.dart';
 import 'package:submersion/features/universal_import/data/models/field_mapping.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Dialog for saving the current CSV field mapping as a reusable preset.
 ///
@@ -158,7 +159,12 @@ class _SavePresetDialogState extends State<SavePresetDialog> {
                   max: 0.9,
                   divisions: 6,
                   label: '${(_matchThreshold * 100).round()}%',
-                  onChanged: (v) => setState(() => _matchThreshold = v),
+                  onChanged: AppHaptics.of(context).slider(
+                    (v) => setState(() => _matchThreshold = v),
+                    min: 0.3,
+                    max: 0.9,
+                    stepped: true,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(

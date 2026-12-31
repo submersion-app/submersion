@@ -39,14 +39,13 @@ mixin _DiveDetailPageBars
       ),
       actions: [
         DiveNavButtons(diveId: diveId, onNavigate: _navigateToDive),
-        // Favourite is a field of the header card, so a locked page shows
-        // it as a state only, at every width (issue #4527).
-        if (dive.isFavorite)
-          Icon(
-            Icons.favorite,
-            color: Colors.red,
-            semanticLabel: context.l10n.enum_diveField_isFavorite,
-          ),
+        // The favourite saves at once from the locked bar, at every width
+        // (issue #5298); a sitting sets it on the header card instead.
+        DiveFavoriteButton(
+          diveId: dive.id,
+          isFavorite: dive.isFavorite,
+          compact: compactActions,
+        ),
         // History beside the lock where the bar has room (issue #4527),
         // else the menu's first item.
         if (!compactActions) historyButton(dive),

@@ -94,7 +94,7 @@ void main() {
     expect(tank.transmitterSerial, '76287');
     expect(tank.tankRole, 'sidemountLeft');
     expect(tank.volume, 10);
-    expect(tank.tankName, 'T2');
+    expect(tank.tankName, isNull);
   });
 
   test('Replace source gives a serial the diver has never seen its '

@@ -52,9 +52,9 @@ class DiveDerivedMetricsRows extends Table {
   RealColumn get sacChangePct => real().nullable()();
   IntColumn get runtimeS => integer().nullable()();
 
-  /// Seconds underwater, surface runs at the ends of the recording left out,
-  /// that whole-dive SAC and RMV divide by. Null when there is nothing to
-  /// leave out (issue #2930).
+  /// Seconds underwater, surface runs at the ends of the recording and in the
+  /// middle of the dive left out, that whole-dive SAC and RMV divide by. Null
+  /// when the profile has no sample underwater (issues #2930, #5308).
   IntColumn get gasUseS => integer().nullable()();
 
   /// Mean depth in metres over `gas_use_s`, where whole-dive SAC and RMV take
@@ -70,6 +70,17 @@ class DiveDerivedMetricsRows extends Table {
   /// ascent: a switch logged on the surface, or a pressure still falling
   /// there. Null when nothing stretched it (issue #2930).
   IntColumn get surfaceBreathedUntilS => integer().nullable()();
+
+  /// Celsius: the water the dive was spent in, the time-weighted median of
+  /// the readings underwater once the sensor settled. The Warmest dive record
+  /// ranks by it. Null when the profile has no reading underwater (issue
+  /// #5579).
+  RealColumn get inWaterTempC => real().nullable()();
+
+  /// Celsius: the coldest plausible reading in the profile, the Min Temp a
+  /// dive page shows when the dive stores no water temperature. The Coldest
+  /// dive record falls back to it (issue #5663).
+  RealColumn get profileMinTempC => real().nullable()();
 
   /// `UnsupportedReason.name` when a metric could not be derived.
   TextColumn get unsupportedReason => text().nullable()();

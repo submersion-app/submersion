@@ -1,0 +1,6 @@
+{
+  "nominatim": {
+    "enabled": true,
+    "baseUrl": "https://nominatim.openstreetmap.org"
+  }
+}

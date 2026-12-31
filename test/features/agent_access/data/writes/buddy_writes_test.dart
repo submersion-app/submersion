@@ -2,7 +2,12 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/writes/families/buddy_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart'
+    as domain;
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -66,6 +71,7 @@ void main() {
       'phone': '+1 777',
       'country': 'Malta',
       'social_handle': '@ana',
+      'name_suffix': 'Egypt',
       'notes': 'Rescue diver',
       'is_favorite': true,
       'excluded_from_rankings': true,
@@ -93,6 +99,57 @@ void main() {
     await writes.delete('b1', kDiverA);
 
     expect(await h.one('buddies', 'b1'), isNull);
+  });
+
+  group('name suffix (issue #5795)', () {
+    test('create stores the suffix apart from the name', () async {
+      final id = await writes.create(kDiverB, {
+        'name': 'Test Buddy',
+        'name_suffix': 'Egypt',
+      });
+
+      final doc = (await h.one('buddies', id, diverId: kDiverB))!;
+      expect(doc['name'], 'Test Buddy');
+      expect(doc['name_suffix'], 'Egypt');
+    });
+
+    test('null clears the suffix', () async {
+      await writes.update(
+        'b1',
+        kDiverA,
+        const RecordUpdate(values: {'name_suffix': 'Egypt'}),
+      );
+      await writes.update(
+        'b1',
+        kDiverA,
+        const RecordUpdate(values: {'name_suffix': null}),
+      );
+
+      expect((await h.one('buddies', 'b1'))!['name_suffix'], isNull);
+    });
+
+    test('a suffix over 60 characters is refused', () {
+      final codec = writes.fields['name_suffix']!;
+      expect(codec.parse('x' * 60), 'x' * 60);
+      expect(() => codec.parse('x' * 61), throwsA(isA<FieldRefusal>()));
+    });
+
+    test('a dive\'s buddy entry carries the suffix', () {
+      final entry = diveBuddyDocument(
+        domain.BuddyWithRole(
+          buddy: domain.Buddy(
+            id: 'b1',
+            name: 'Test Buddy',
+            nameSuffix: 'Egypt',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+          roles: [DiveRole.builtInBuddy()],
+        ),
+      );
+      expect(entry['name'], 'Test Buddy');
+      expect(entry['name_suffix'], 'Egypt');
+    });
   });
 
   group('country (issue #4457)', () {

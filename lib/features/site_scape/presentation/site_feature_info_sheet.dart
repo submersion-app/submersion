@@ -32,7 +32,7 @@ Future<void> showSiteFeatureInfoSheet(
     context: context,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: Column(
           key: const ValueKey('siteFeatureInfoSheet'),

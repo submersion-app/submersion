@@ -118,6 +118,7 @@ class DivelogsImportAdapter extends UniversalAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Sign In',
+      localizedLabel: (l10n) => l10n.importWizard_step_signIn,
       icon: Icons.login,
       builder: (context) => DivelogsSignInStep(
         onSignedIn: setSession,
@@ -129,6 +130,7 @@ class DivelogsImportAdapter extends UniversalAdapter {
     ),
     WizardStepDef(
       label: 'Fetch',
+      localizedLabel: (l10n) => l10n.importWizard_step_fetch,
       icon: Icons.cloud_download,
       builder: (context) => DivelogsFetchStep(
         client: client,

@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Picks the two optional, finer-grained deco ppO2 layers (issue #3580):
 /// per-O2-band limits instead of the single "Deco" ppO2, and an explicit
@@ -275,7 +276,12 @@ class _PpO2DecoBandsDialogState extends State<PpO2DecoBandsDialog> {
             max: max,
             divisions: divisions,
             label: valueText,
-            onChanged: enabled ? onChanged : null,
+            onChanged: AppHaptics.of(context).slider(
+              enabled ? onChanged : null,
+              min: min,
+              max: max,
+              stepped: true,
+            ),
           ),
         ],
       ),

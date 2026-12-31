@@ -12,6 +12,8 @@ void main() {
     // of the dives that take it (issue #3958) and no sensor summary.
     const derivedOnlySweeps = {
       'lib/features/dive_sites/data/repositories/site_repository_impl.dart': 1,
+      // The same water type, set on many sites at once (issue #1973).
+      'lib/features/dive_sites/data/services/bulk_site_edit_service.dart': 1,
     };
     int count(String text, String call) => call.allMatches(text).length;
     final offenders = <String>[];

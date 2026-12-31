@@ -4,6 +4,8 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_grouping_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
@@ -100,14 +102,56 @@ void main() {
     );
   });
 
+  test('the buddy picker reads its own saved order', () {
+    saved(
+      const ListArrangements(
+        buddySort: 'name:ascending',
+        buddyPickerSort: 'lastDive:descending',
+      ),
+    );
+    expect(
+      container.read(buddyPickerSortProvider),
+      const SortState(
+        field: BuddySortField.lastDive,
+        direction: SortDirection.descending,
+      ),
+    );
+    expect(container.read(buddySortProvider).field, BuddySortField.name);
+  });
+
+  test('an unknown picker order falls back to dive count', () {
+    saved(const ListArrangements(buddyPickerSort: 'bogus:descending'));
+    expect(
+      container.read(buddyPickerSortProvider),
+      const SortState(
+        field: BuddySortField.diveCount,
+        direction: SortDirection.descending,
+      ),
+    );
+  });
+
+  test('the picker order follows a diver switch', () {
+    saved(const ListArrangements(buddyPickerSort: 'lastDive:descending'));
+    expect(
+      container.read(buddyPickerSortProvider).field,
+      BuddySortField.lastDive,
+    );
+    settings.state = const AppSettings(
+      listArrangements: ListArrangements(buddyPickerSort: 'name:descending'),
+    );
+    expect(container.read(buddyPickerSortProvider).field, BuddySortField.name);
+  });
+
   test('each grouping provider reads its saved value', () {
     saved(
       const ListArrangements(
         siteGroupBy: 'water',
         certificationGroupBy: 'agency',
+        buddyGroupBy: 'tag',
       ),
     );
     expect(container.read(siteGroupByProvider), SiteGroupBy.water);
+    expect(container.read(buddyGroupByProvider), BuddyGroupBy.tag);
     expect(
       container.read(certificationGroupByProvider),
       CertificationGroupBy.agency,
@@ -123,6 +167,7 @@ void main() {
       ),
     );
     expect(container.read(siteGroupByProvider), SiteGroupBy.none);
+    expect(container.read(buddyGroupByProvider), BuddyGroupBy.none);
     expect(
       container.read(certificationGroupByProvider),
       CertificationGroupBy.status,

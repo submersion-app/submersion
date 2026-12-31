@@ -5,17 +5,22 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
+import 'package:submersion/features/universal_import/data/services/dive_computer_descriptor_index.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/parsed_dive_profile_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_filename_parser.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_gf99_aligner.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_supply_gases.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_unlisted_tanks.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_value_mapper.dart';
 
 /// Converts [ShearwaterRawDive] objects into `Map<String, dynamic>` entity maps
@@ -29,7 +34,86 @@ class ShearwaterDiveMapper {
   /// Produces a dive entity map from metadata only (no profile data).
   ///
   /// This is the fallback when FFI parsing fails or binary log data is absent.
-  static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) {
+  static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) =>
+      _withNamedSupplyGases(_exportedDive(rawDive));
+
+  /// Produces a dive entity map on a device with no decoder: the metadata,
+  /// and the raw log under [UndecodedDiveLog.mapKey] for a device that has
+  /// one (issue #4165).
+  ///
+  /// A log from a computer the app does not know keeps nothing, because
+  /// nothing could decode it, and is added to [warnings] as [mapDive] does.
+  /// So does one that is cut short: it would decode to part of the dive.
+  static Map<String, dynamic> mapUndecodedDive(
+    ShearwaterRawDive rawDive, {
+    List<ImportWarning>? warnings,
+  }) {
+    final metadata = mapDiveMetadata(rawDive);
+    final log = rawDive.decompressedLogData;
+    if (log == null || log.isEmpty) return metadata;
+    if (rawDive.logCutShort) {
+      warnings?.add(_damagedLog);
+      return metadata;
+    }
+
+    final name = _decoderName(rawDive);
+    final computer = name == null
+        ? null
+        : DiveComputerDescriptorIndex.bundled
+              .resolve('${name.$1} ${name.$2}')
+              .firstOrNull;
+    if (computer == null) {
+      warnings?.add(_unknownComputer);
+      return metadata;
+    }
+    return {
+      ...metadata,
+      UndecodedDiveLog.mapKey: UndecodedDiveLog(computer: computer, bytes: log),
+    };
+  }
+
+  /// The vendor and product libdivecomputer knows [rawDive]'s computer by, or
+  /// null when its file name names none the app knows.
+  static (String, String)? _decoderName(ShearwaterRawDive rawDive) {
+    final fileName = rawDive.fileName;
+    if (fileName == null) return null;
+    final model = ShearwaterFilenameParser.parse(fileName).model;
+    return model == null ? null : ShearwaterFilenameParser.vendorProduct(model);
+  }
+
+  /// The manufacturer, as libdivecomputer names it.
+  static const _vendor = 'Shearwater';
+
+  static const _unknownComputer = ImportWarning(
+    severity: ImportWarningSeverity.warning,
+    code: ImportWarningCode.profileUnreadable,
+    message: 'Could not determine dive computer model for profile parsing',
+    entityType: ImportEntityType.dives,
+  );
+
+  static const _damagedLog = ImportWarning(
+    severity: ImportWarningSeverity.warning,
+    code: ImportWarningCode.profileUnreadable,
+    message: 'The dive computer log is damaged: it ends before the dive does',
+    entityType: ImportEntityType.dives,
+  );
+
+  /// [dive] with a rebreather's oxygen and diluent cylinders read by their
+  /// transmitter names, for a dive no raw log speaks for: every row of the
+  /// export carries the first gas profile (#5933). With a raw log,
+  /// [mergeWithParsedDive] decides instead, from the dive mode it reports.
+  static Map<String, dynamic> _withNamedSupplyGases(
+    Map<String, dynamic> dive,
+  ) => {
+    ...dive,
+    'tanks': withSupplyGases(
+      dive['tanks'] as List<Map<String, dynamic>>,
+      onTheLoop: _onTheLoop(dive['diveMode'] as DiveMode?),
+    ),
+  };
+
+  /// The dive as the export records it, tanks as listed.
+  static Map<String, dynamic> _exportedDive(ShearwaterRawDive rawDive) {
     final isImperial = _isImperial(rawDive);
     final filenameInfo = rawDive.fileName != null
         ? ShearwaterFilenameParser.parse(rawDive.fileName!)
@@ -116,32 +200,19 @@ class ShearwaterDiveMapper {
     ShearwaterRawDive rawDive, {
     List<ImportWarning>? warnings,
   }) async {
-    final baseMap = mapDiveMetadata(rawDive);
+    final baseMap = _exportedDive(rawDive);
+    // Every way out without a parsed raw log is the metadata-only dive.
+    final metadataOnly = _withNamedSupplyGases(baseMap);
 
     final logData = rawDive.decompressedLogData;
     if (logData == null || logData.isEmpty) {
-      return baseMap;
+      return metadataOnly;
     }
 
-    final filenameInfo = rawDive.fileName != null
-        ? ShearwaterFilenameParser.parse(rawDive.fileName!)
-        : const ShearwaterFilenameInfo();
-
-    final vendorProduct = filenameInfo.model != null
-        ? ShearwaterFilenameParser.vendorProduct(filenameInfo.model!)
-        : null;
-
+    final vendorProduct = _decoderName(rawDive);
     if (vendorProduct == null) {
-      warnings?.add(
-        const ImportWarning(
-          severity: ImportWarningSeverity.warning,
-          code: ImportWarningCode.profileUnreadable,
-          message:
-              'Could not determine dive computer model for profile parsing',
-          entityType: ImportEntityType.dives,
-        ),
-      );
-      return baseMap;
+      warnings?.add(_unknownComputer);
+      return metadataOnly;
     }
 
     try {
@@ -167,7 +238,7 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     } catch (e) {
       warnings?.add(
         ImportWarning(
@@ -177,13 +248,16 @@ class ShearwaterDiveMapper {
           entityType: ImportEntityType.dives,
         ),
       );
-      return baseMap;
+      return metadataOnly;
     }
   }
 
   /// Parse [TankProfileData] JSON into tank entity maps.
   ///
-  /// Only active tanks (where `DiveTransmitter.IsOn == true`) are included.
+  /// A tank is included when its transmitter is on, or when it records a
+  /// pressure whatever the transmitter says (issue #6188). The rest are the
+  /// computer's unused slots. The list is in slot order, and a tank whose
+  /// transmitter is not on carries [transmitterOffKey].
   /// Pressures are converted from PSI to bar (rounded to int).
   static List<Map<String, dynamic>> mapTanks(ShearwaterRawDive rawDive) {
     final tankData =
@@ -196,7 +270,11 @@ class ShearwaterDiveMapper {
       final tank = raw as Map<String, dynamic>;
       final transmitter = tank['DiveTransmitter'] as Map<String, dynamic>?;
 
-      if (transmitter == null || transmitter['IsOn'] != true) continue;
+      final start = _parsePsiPressure(tank['StartPressurePSI']);
+      final end = _parsePsiPressure(tank['EndPressurePSI']);
+      final hasPressure = (start ?? 0) > 0 || (end ?? 0) > 0;
+      final isOn = transmitter?['IsOn'] == true;
+      if (!isOn && !hasPressure) continue;
 
       final gasProfile = tank['GasProfile'] as Map<String, dynamic>?;
       final o2 = _toDouble(gasProfile?['O2Percent']) ?? 21.0;
@@ -204,9 +282,10 @@ class ShearwaterDiveMapper {
 
       results.add({
         'gasMix': GasMix(o2: o2, he: he),
-        'startPressure': _parsePsiPressure(tank['StartPressurePSI']),
-        'endPressure': _parsePsiPressure(tank['EndPressurePSI']),
-        'name': transmitter['Name'] as String? ?? '',
+        'startPressure': start,
+        'endPressure': end,
+        'name': transmitter?['Name'] as String? ?? '',
+        if (!isOn) ...{transmitterOffKey: true, droppedByOlderImportsKey: true},
       });
     }
 
@@ -373,6 +452,9 @@ class ShearwaterDiveMapper {
     return DiveMode.oc;
   }
 
+  static bool _onTheLoop(DiveMode? mode) =>
+      mode == DiveMode.ccr || mode == DiveMode.scr;
+
   static String _buildNotes(ShearwaterRawDive rawDive) {
     final userNotes = rawDive.notes;
     final extraNotes = ShearwaterValueMapper.buildExtraNotes(
@@ -462,7 +544,13 @@ class ShearwaterDiveMapper {
     // Look up the libdivecomputer model number. For now, pass 0 as a
     // placeholder -- the native side resolves by vendor + product name.
     final api = pigeon.DiveComputerHostApi();
-    return api.parseRawDiveData(vendor, product, 0, data);
+    try {
+      return await api.parseRawDiveData(vendor, product, 0, data);
+    } on UnsupportedError catch (e) {
+      // A browser has no decoder to call, and its message codec cannot write
+      // the model number either, which fails first and says so this way.
+      throw MissingPluginException(e.message);
+    }
   }
 
   /// Merges parsed profile and deco data into the base metadata map.
@@ -510,9 +598,23 @@ class ShearwaterDiveMapper {
     // The export names the tanks but not their transmitters; the raw log
     // knows each transmitter's serial (#4388).
     final metaTanks = merged['tanks'] as List<Map<String, dynamic>>?;
+    // Paired with the raw log's tanks, a rebreather's oxygen and diluent
+    // cylinders take the gas their usage tag gives them, not the first gas
+    // profile the export stores on every row (#5933).
     if (metaTanks != null && metaTanks.isNotEmpty) {
-      merged['tanks'] = withTransmitterSerials(metaTanks, parsed.tanks);
+      merged['tanks'] = withSupplyGases(
+        pairedWithLoggedTanks(metaTanks, parsed.tanks),
+        parsed: parsed,
+        onTheLoop: _onTheLoop(merged['diveMode'] as DiveMode?),
+      );
     }
+
+    // A cylinder the raw log read and the export left out (#6188).
+    merged['tanks'] = withUnlistedTanks(
+      merged['tanks'] as List<Map<String, dynamic>>? ?? const [],
+      parsed,
+      vendor: _vendor,
+    );
 
     // Build profile samples with all available sensor data, then add the
     // GF99 the export logs alongside (libdivecomputer does not report it).
@@ -520,6 +622,18 @@ class ShearwaterDiveMapper {
       ParsedDiveProfileMapper.samples(parsed),
       gf99Samples,
     );
+    // libdivecomputer numbers the tanks that read a pressure, the export
+    // lists every switched-on transmitter (#5931).
+    final listedTanks = merged['tanks'] as List<Map<String, dynamic>>?;
+    if (listedTanks != null && listedTanks.isNotEmpty) {
+      merged['profile'] = readingsOnListedTanks(
+        merged['profile'] as List<Map<String, dynamic>>,
+        listedTanks,
+        parsed.tanks,
+      );
+      // A resync takes the copy an older import left there (#5931).
+      merged['tanks'] = withReadingsMovedOff(listedTanks, parsed.tanks);
+    }
 
     // Gas switches live only in the parsed samples, and a deco bottle without
     // a transmitter is missing from the metadata's tank list (#2608).

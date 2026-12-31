@@ -3,6 +3,7 @@ import 'package:intl/date_symbols.dart';
 
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/text/ascii_digits.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -205,8 +206,8 @@ const kDivePlainWords = PlainWordReading(
 ///
 /// Year, month and weekday compare the text `strftime` returns: a string bind
 /// compares as a number only against a bare column (see
-/// `kDiveNumberTextSearch`), so a cast here would match nothing. The gas `CASE`
-/// mirrors `GasMix.isTrimix`, `isNitrox` and `isAir`.
+/// `kDiveNumberTextSearch`), so a cast here would match nothing. The gas words
+/// read `diveGasClassSql`, the twin of `DiveGasClass.of`.
 List<TextSearchExpansion> diveWordExpansions({
   required String entryMethodSql,
   required String waterTypeSql,
@@ -244,14 +245,9 @@ List<TextSearchExpansion> diveWordExpansions({
     values: diveFavouriteTerms,
   ),
   TextSearchExpansion(
-    sql:
-        // A suit inflation bottle is not the dive's gas (issue #4243): an
-        // air argon bottle must not make a trimix dive an air dive.
-        'EXISTS (SELECT 1 FROM dive_tanks tgm WHERE tgm.dive_id = {r}.id '
-        "AND ${breathingTankSql('tgm')} "
-        "AND CASE WHEN tgm.he_percent > 0 THEN 'trimix' "
-        "WHEN tgm.o2_percent > 22 THEN 'nitrox' "
-        "WHEN tgm.o2_percent >= 20 THEN 'air' END IN ({values}))",
+    // The dive's gas class from its bottom gas (issue #5510), the `gas`
+    // field's own SQL, so `nitrox` finds the dives Insights counts as Nitrox.
+    sql: "${diveGasClassSql('{r}')} IN ({values})",
     values: diveGasTerms,
   ),
   TextSearchExpansion(

@@ -58,8 +58,13 @@ class ComputePlanTool implements AgentTool {
       'columns the printed slate shows; travel between stops has no row of '
       'its own, so a stop row lists it in folded_travel and its '
       'duration_min covers that travel as well as duration_s at the stop; '
-      'an ascent row is labelled with the depth it reaches, but its '
-      'ppo2_bar and end_m are taken at its deeper end, the leg\'s worst), '
+      'ppo2_bar and end_m are read at one depth of the row: the depth it is '
+      'labelled with, or its deeper end on the travel the planner adds to '
+      'reach the first stop or the surface; ppo2_peak_bar is the highest '
+      'inspired ppO2 anywhere on the row, folded_travel included, so check '
+      'O2 limits against that; '
+      'setpoint_change marks the row on which a closed loop changes '
+      'setpoint), '
       'stops, runtime, NDL and TTS at the bottom (ndl_at_bottom_s is null '
       'and in_deco_at_bottom true once the bottom is in deco), gas use per '
       'tank (litres_used is the dive itself; problem_solving_litres is the '
@@ -91,10 +96,14 @@ class ComputePlanTool implements AgentTool {
       'also gives its log_state (planned, logged_as_planned or dived) and '
       'linked_dive_id; a dived dive keeps its planned schedule, and the '
       'dives after it carry in what the log says it left. A recalled '
-      'dive\'s resolved_inputs compute it again as dives, with '
+      'dive whose replays_as_dives is true has resolved_inputs that '
+      'compute it again as dives, with '
       'follow_dive_id set to followed_dive_id when followed_dive_in_log; '
       'once a dive is dived, the dives after it compute again only as '
-      'planned. A saved plan\'s settings this tool does not take (stop '
+      'planned. A cave or overhead plan (replays_as_dives false) has '
+      'overhead settings this tool does not take: as dives it ascends '
+      'directly instead of flying its way out, so recall it by plan_id '
+      'or series_id. A saved plan\'s settings this tool does not take (stop '
       'minimums, deco ppO2 bands, max O2 depth, setpoints, a segment\'s '
       'mode override) still compute '
       'the recall but are not in resolved_inputs; read them from the '
@@ -111,7 +120,8 @@ class ComputePlanTool implements AgentTool {
         'type': 'string',
         'description':
             'Whose planner Settings to compute with; omitted means the '
-            'active profile, or for a recalled series its own diver.',
+            'active profile, or for a recalled plan or series its own '
+            'diver.',
       },
       'plan_id': {
         'type': 'string',

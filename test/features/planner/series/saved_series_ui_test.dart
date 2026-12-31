@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/planner/data/repositories/dive_plan_series_r
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
+import 'package:submersion/features/planner/presentation/planner_navigation.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_list.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -192,6 +194,100 @@ void main() {
 
       expect(find.text('Save this series?'), findsNothing);
       expect(find.byType(PlanCanvasPage), findsNothing);
+    });
+
+    // Opened from a dive, the router builds the planning shell around the
+    // planner alone: its Navigator holds no page under the planner, though
+    // the dive is right there in the router's stack.
+    group('pushed from a dive into the planning shell', () {
+      Future<void> pumpFromDive(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1400, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final router = GoRouter(
+          initialLocation: '/dives',
+          routes: [
+            ShellRoute(
+              builder: (_, _, child) => Scaffold(body: child),
+              routes: [
+                ShellRoute(
+                  pageBuilder: (context, state, child) =>
+                      NoTransitionPage(key: state.pageKey, child: child),
+                  routes: [
+                    GoRoute(
+                      path: '/planning',
+                      builder: (_, _) => const Text('HUB'),
+                      routes: [
+                        GoRoute(
+                          path: 'dive-planner',
+                          builder: (_, _) => const PlanCanvasPage(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: '/dives',
+                  builder: (_, _) => const Text('LIST'),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, _) => TextButton(
+                        onPressed: () => openDivePlanner(context),
+                        child: const Text('PLAN'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          testAppRouter(
+            router: router,
+            overrides: overrides(),
+            locale: const Locale('en'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        router.push('/dives/d1');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('PLAN'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('Back returns to the dive', (tester) async {
+        await pumpFromDive(tester);
+        expect(find.byType(PlanCanvasPage), findsOneWidget);
+
+        await back(tester);
+
+        expect(find.byType(PlanCanvasPage), findsNothing);
+        expect(find.text('PLAN'), findsOneWidget);
+      });
+
+      testWidgets('an unsaved series asks first; Cancel stays, Discard '
+          'returns to the dive rather than the hub', (tester) async {
+        await pumpFromDive(tester);
+        await addSeriesDive(tester);
+
+        await back(tester);
+        expect(find.text('Save this series?'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(PlanCanvasPage), findsOneWidget);
+
+        await back(tester);
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PlanCanvasPage), findsNothing);
+        expect(find.text('HUB'), findsNothing);
+        expect(find.text('PLAN'), findsOneWidget);
+      });
     });
   });
 }

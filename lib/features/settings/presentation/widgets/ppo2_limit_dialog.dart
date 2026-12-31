@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Picks the two ppO2 ceilings (working and maximum) that drive MOD, gas
 /// planning and the oxygen toxicity warnings. Kept to the values a dive
@@ -177,7 +178,9 @@ class _PpO2LimitDialogState extends State<PpO2LimitDialog> {
           max: _ceiling,
           divisions: divisions,
           label: '${formatRoundedForInput(value, 1)} bar',
-          onChanged: onChanged,
+          onChanged: AppHaptics.of(
+            context,
+          ).slider(onChanged, min: min, max: _ceiling, stepped: true),
         ),
       ],
     );

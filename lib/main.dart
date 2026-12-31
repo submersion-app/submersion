@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/app.dart';
 import 'package:submersion/core/bootstrap/app_bootstrap.dart';
 import 'package:submersion/core/bootstrap/bootstrap_shared.dart';
+import 'package:submersion/core/bootstrap/pop_out_bootstrap.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/root_overrides.dart';
 import 'package:submersion/core/services/global_error_handler.dart';
@@ -21,7 +23,24 @@ void main() {
   // Run startup inside a guarded zone so an uncaught async error during
   // initialization is logged instead of vanishing silently (issue #318
   // hardening: the app previously installed no global error capture at all).
-  runZonedGuarded(bootstrapApp, logUncaughtZoneError);
+  runZonedGuarded(() async {
+    // First: an isolated run must not touch the release app's data. When its
+    // folder cannot be set up it stops here rather than fall back to that
+    // data, and shows why in the window as well as the console.
+    final DataIsolationReport? dataIsolation;
+    try {
+      dataIsolation = await installDataIsolation();
+    } on DataIsolationException catch (e) {
+      debugPrint('$e');
+      runApp(ErrorWidget(e));
+      return showFailedPopOut();
+    }
+    // A desktop pop-out window (issue #5078) is another engine running this
+    // same entry point; it starts its own viewer instead of the app.
+    final popOut = await readPopOutLaunch();
+    if (popOut != null) return runPopOutApp(popOut);
+    return bootstrapApp(dataIsolation: dataIsolation);
+  }, logUncaughtZoneError);
 }
 // coverage:ignore-end
 

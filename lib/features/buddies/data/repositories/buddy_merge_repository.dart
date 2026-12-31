@@ -8,6 +8,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_card_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_country_columns.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_merge_course_instructors.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_merge_snapshot.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -17,6 +19,8 @@ import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dar
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/media/data/repositories/media_people_buddy_merge.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 
@@ -48,6 +52,7 @@ class BuddyMergeRepository {
       diverId: row.diverId,
       linkedDiverId: row.linkedDiverId,
       name: row.name,
+      nameSuffix: row.nameSuffix,
       email: row.email,
       phone: row.phone,
       country: row.country,
@@ -193,7 +198,10 @@ class BuddyMergeRepository {
       // Document id -> the duplicate buddy it was filed under (#2613).
       final documentOwners = <String, String>{};
       var mediaPeople = const MediaPeopleMergeSnapshot();
+      var affiliations = const BuddyAffiliationMergeSnapshot();
+      var courseInstructors = const CourseInstructorMergeSnapshot();
       var placeLinks = const <String, String>{};
+      final contactLinks = <GearContactRole, Map<String, SellerLinkSnapshot>>{};
 
       await _db.transaction(() async {
         // Update survivor with merged fields. Its country code is read
@@ -380,6 +388,24 @@ class BuddyMergeRepository {
           ),
         );
 
+        // Their group memberships and tag links move to the survivor (issue
+        // #5814), before the delete, whose cascade would drop them
+        // untombstoned.
+        affiliations = await repointBuddyAffiliationsForMerge(
+          _db,
+          _syncRepository,
+          fromBuddyIds: duplicateIds,
+          toBuddyId: survivorId,
+          now: now,
+        );
+        // Their course instructor links move to the survivor (#5728).
+        courseInstructors = await repointCourseInstructorsForMerge(
+          _db,
+          _syncRepository,
+          fromBuddyIds: duplicateIds,
+          toBuddyId: survivorId,
+          now: now,
+        );
         // Their people tags move to the survivor, and albums filtered on a
         // duplicate follow (issue #1745). Before the delete, whose cascade
         // would drop the tags untombstoned.
@@ -408,6 +434,17 @@ class BuddyMergeRepository {
           toBuddyId: survivorId,
           now: now,
         );
+        // So does the gear they sold or bought (issues #5140, #6254).
+        for (final role in GearContactRole.values) {
+          contactLinks[role] = await repointEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            fromBuddyIds: duplicateIds,
+            toBuddyId: survivorId,
+            now: now,
+            role: role,
+          );
+        }
 
         // Delete duplicate buddy rows (CASCADE cleans remaining junction rows)
         for (final duplicateId in duplicateIds) {
@@ -460,7 +497,10 @@ class BuddyMergeRepository {
           roleDiveIds: roleDiveIds,
           documentOriginalBuddyIds: documentOwners,
           mediaPeople: mediaPeople,
+          affiliations: affiliations,
+          courseInstructors: courseInstructors,
           placeOriginalBuddyIds: placeLinks,
+          gearContactOriginals: contactLinks,
         ),
       );
     } catch (e, stackTrace) {
@@ -507,6 +547,7 @@ class BuddyMergeRepository {
                   diverId: Value(buddy.diverId),
                   linkedDiverId: Value(buddy.linkedDiverId),
                   name: Value(buddy.name),
+                  nameSuffix: Value(buddy.nameSuffix),
                   email: Value(buddy.email),
                   phone: Value(buddy.phone),
                   country: Value(buddy.country),
@@ -597,6 +638,34 @@ class BuddyMergeRepository {
           snapshot.placeOriginalBuddyIds,
           now: now,
         );
+        // 4d. Gear sellers and buyers back on the re-created buddies (issues
+        // #5140, #6254).
+        for (final MapEntry(key: role, value: previous)
+            in snapshot.gearContactOriginals.entries) {
+          await restoreEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            previous,
+            now: now,
+            role: role,
+          );
+        }
+
+        // 5. Group memberships and tag links back to the re-created buddies
+        // (issue #5814).
+        await undoBuddyAffiliationMerge(
+          _db,
+          _syncRepository,
+          snapshot.affiliations,
+          now: now,
+        );
+        // Course instructor links back (#5728).
+        await undoCourseInstructorMerge(
+          _db,
+          _syncRepository,
+          snapshot.courseInstructors,
+          now: now,
+        );
 
         // 5a. People tags back to the re-created buddies (issue #1745).
         await undoMediaPeopleMerge(
@@ -610,6 +679,7 @@ class BuddyMergeRepository {
         await DocumentRepository().restoreOwners(
           DocumentOwnerKind.buddy,
           snapshot.documentOriginalBuddyIds,
+          movedTo: snapshot.originalSurvivor.id,
         );
 
         // 6. Restore certification buddy-owner links (issue #553). The deleted
@@ -672,6 +742,8 @@ class BuddyMergeRepository {
         await documents.deleteForOwners(DocumentOwnerKind.buddy, ids);
         // Their people tags too (issue #1745).
         await MediaPeopleRepository().deleteForBuddies(ids);
+        // Their group memberships and tag links (issue #5814), tombstoned.
+        await tombstoneBuddyAffiliations(_db, _syncRepository, ids);
         // Their gear places stay, without the link (issue #3790).
         await clearEquipmentLocationBuddyLinks(
           _db,
@@ -679,6 +751,16 @@ class BuddyMergeRepository {
           ids,
           now: DateTime.now().millisecondsSinceEpoch,
         );
+        // Gear they sold or bought keeps their name (issues #5140, #6254).
+        for (final role in GearContactRole.values) {
+          await clearEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            ids,
+            now: DateTime.now().millisecondsSinceEpoch,
+            role: role,
+          );
+        }
         for (final certs in certsByBuddy.values) {
           for (final cert in certs) {
             await (_db.delete(
@@ -734,6 +816,7 @@ class BuddyMergeRepository {
         diverId: Value(buddy.diverId),
         linkedDiverId: Value(buddy.linkedDiverId),
         name: Value(buddy.name),
+        nameSuffix: Value(domain.Buddy.normalizeNameSuffix(buddy.nameSuffix)),
         email: Value(buddy.email),
         phone: Value(buddy.phone),
         country: country.country,

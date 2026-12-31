@@ -91,9 +91,12 @@ void main() {
     expect(h.sync.refreshStateCalls, 0);
   });
 
-  testWidgets('a sign-in during a sync leaves its status alone', (
+  testWidgets('a sign-in during a sync still refreshes what sync knows', (
     tester,
   ) async {
+    // refreshState keeps a running sync's status (issue #5812, covered in
+    // sync_refresh_mid_sync_test), so the sign-in no longer skips it: a sync
+    // that then fails on the old grant would leave isAuthenticated stale.
     h.sync = FakeSyncNotifier(const SyncState(status: SyncStatus.syncing));
     final group = accountGroup();
     final host = await h.pumpHost(tester, group: group);
@@ -102,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     await done;
 
-    expect(h.sync.refreshStateCalls, 0);
+    expect(h.sync.refreshStateCalls, 1);
   });
 
   testWidgets('another account leaves a failed sync on the card', (

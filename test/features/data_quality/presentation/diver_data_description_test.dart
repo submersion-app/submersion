@@ -63,4 +63,18 @@ void main() {
       'a favorite · a site · a trip · a dive center · a course',
     );
   });
+
+  test('names groups beside species (issue #5692)', () {
+    expect(
+      describeDiverData(const DiverDataSummary(groups: 1), l10n),
+      '1 group',
+    );
+    expect(
+      describeDiverData(
+        const DiverDataSummary(sightings: 3, groups: 1, hasNotes: true),
+        l10n,
+      ),
+      '3 species, 1 group · notes',
+    );
+  });
 }

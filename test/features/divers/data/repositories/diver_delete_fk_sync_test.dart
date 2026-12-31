@@ -197,6 +197,58 @@ void main() {
     );
   });
 
+  test(
+    'a fill card another profile filled from is handed over to it',
+    () async {
+      // The card was shared with Bob and is no longer; his dive still names it
+      // (issue #6093), as a cylinder or a regulator would keep it.
+      await insertDiver('diver-a');
+      await insertDiver('diver-b');
+      const stale = 1000;
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: 'card-a',
+              name: 'Nitrox card',
+              type: 'fillCard',
+              diverId: const Value('diver-a'),
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: 'dive-b',
+              diverId: const Value('diver-b'),
+              diveDateTime: stale,
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(id: 'tank-b', diveId: 'dive-b').copyWith(
+              fillCardId: const Value('card-a'),
+              fillCardFills: const Value(2),
+            ),
+          );
+
+      await repository.deleteDiverWithReassignment('diver-a');
+
+      final row = await db
+          .customSelect(
+            'SELECT t.fill_card_fills, e.diver_id FROM dive_tanks t '
+            'JOIN equipment e ON e.id = t.fill_card_id',
+          )
+          .getSingle();
+      expect(row.data, {'fill_card_fills': 2, 'diver_id': 'diver-b'});
+    },
+  );
+
   test("a profile's tank keeps its links to gear handed over to it", () async {
     // Bob's cylinder carries Alice's gear on both tank links, so deleting
     // Alice hands that gear to Bob (issue #2852) and the links stay.

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/cloud_storage/s3/s3_api_client.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// S3-backed media object store.
 ///
@@ -18,7 +19,12 @@ import 'package:submersion/core/services/media_store/media_streaming.dart';
 /// multipart with per-part resume state (design spec section 8.2), and
 /// downloads above [downloadChunkBytes] stream Range chunks to disk so
 /// memory stays bounded for arbitrarily large media.
-class S3MediaObjectStore implements MediaObjectStore, DirectLinkStore {
+class S3MediaObjectStore
+    implements
+        MediaObjectStore,
+        DirectLinkStore,
+        NamedLinkStore,
+        ResumableDownloadStore {
   S3MediaObjectStore({
     required S3ApiClient client,
     required String keyPrefix,
@@ -65,6 +71,15 @@ class S3MediaObjectStore implements MediaObjectStore, DirectLinkStore {
     );
     return DirectLink(url: url, expiresAt: issuedAt.add(kS3PresignLifetime));
   }
+
+  /// A presigned link that saves the object as [fileName] (issue #4169).
+  @override
+  Future<Uri> namedLink(String key, {required String fileName}) async =>
+      _client.presignGet(
+        _wire(key),
+        expiresIn: kS3PresignLifetime,
+        downloadName: fileName,
+      );
 
   @override
   Future<StoreObjectInfo?> head(String key) async {
@@ -376,6 +391,60 @@ class S3MediaObjectStore implements MediaObjectStore, DirectLinkStore {
     } on CloudStorageException catch (e) {
       throw _map('get', key, e);
     }
+  }
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    await appendRanges(
+      key: key,
+      partial: partial,
+      total: total,
+      chunkBytes: downloadChunkBytes,
+      readRange: (start, end) async {
+        try {
+          final range = await _client.getObjectRange(
+            _wire(key),
+            start: start,
+            endInclusive: end,
+          );
+          if (isWholeObject(
+            range.bytes.length,
+            wanted: end - start + 1,
+            total: total,
+          )) {
+            throw WholeObjectAnswer(range.bytes);
+          }
+          return cutRangeAnswer(
+            range.bytes,
+            start: start,
+            endInclusive: end,
+            total: total,
+          );
+        } on CloudStorageException catch (e) {
+          throw _map('get', key, e);
+        }
+      },
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
   }
 
   @override

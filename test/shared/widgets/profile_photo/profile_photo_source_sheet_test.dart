@@ -157,4 +157,96 @@ void main() {
 
     debugDefaultTargetPlatformOverride = null;
   });
+
+  // Issue #5790: the phone's library is the system photo picker, which
+  // cannot reach Downloads, Drive or the Files app.
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('on ${platform.name} the sheet offers the file browser', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        ProfilePhotoSource? chosen;
+        await tester.pumpWidget(
+          testApp(
+            locale: const Locale('en'),
+            child: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  chosen = await showProfilePhotoSourceSheet(
+                    context: context,
+                    hasPhoto: false,
+                    allowContacts: false,
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('Choose from Library'), findsOneWidget);
+        await tester.tap(find.text('Choose from Files'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(chosen, ProfilePhotoSource.files);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  testWidgets('on desktop the one file chooser is not offered twice', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      await _open(tester, hasPhoto: false, allowContacts: false);
+      expect(find.text('Choose File'), findsOneWidget);
+      expect(find.text('Choose from Files'), findsNothing);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('every choice fits a small phone, scrolled to', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(375, 667);
+      addTearDown(tester.view.reset);
+      ProfilePhotoSource? chosen;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async => chosen = await showProfilePhotoSourceSheet(
+                context: context,
+                hasPhoto: true,
+                allowContacts: true,
+                allowTagged: true,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(find.text('Remove Photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove Photo'));
+      await tester.pumpAndSettle();
+      expect(chosen, ProfilePhotoSource.remove);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }

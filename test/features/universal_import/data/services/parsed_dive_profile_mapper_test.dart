@@ -28,6 +28,86 @@ void main() {
       expect(maps[1].containsKey('aveloGasRemaining'), isFalse);
       expect(maps[1].containsKey('computerRmv'), isFalse);
     });
+
+    test('carries trim under its own key (#5098)', () {
+      final maps = ParsedDiveProfileMapper.samples(
+        _dive(const [], [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 3.0, trim: -13.0),
+          pigeon.ProfileSample(timeSeconds: 10, depthMeters: 4.0),
+        ]),
+      );
+
+      expect(maps[0]['trim'], -13.0);
+      expect(maps[1].containsKey('trim'), isFalse);
+    });
+  });
+
+  group('ParsedDiveProfileMapper.samples tank pressures (#5931)', () {
+    test('carries every transmitter a sample reports, not only the last', () {
+      final maps = ParsedDiveProfileMapper.samples(
+        _dive(const [], [
+          // Both transmitters; the pair holds only the last one (tank 1).
+          pigeon.ProfileSample(
+            timeSeconds: 0,
+            depthMeters: 3.0,
+            pressureBar: 195.0,
+            tankIndex: 1,
+            tankPressuresBar: [180.0, 195.0],
+          ),
+          // Only the second transmitter reported in this sample.
+          pigeon.ProfileSample(
+            timeSeconds: 10,
+            depthMeters: 4.0,
+            pressureBar: 194.0,
+            tankIndex: 1,
+            tankPressuresBar: [null, 194.0],
+          ),
+          // A source without the per-tank list falls back to the pair.
+          pigeon.ProfileSample(
+            timeSeconds: 20,
+            depthMeters: 5.0,
+            pressureBar: 170.0,
+            tankIndex: 0,
+          ),
+          // No tank index on the pair: the reading belongs to tank 0.
+          pigeon.ProfileSample(
+            timeSeconds: 30,
+            depthMeters: 5.0,
+            pressureBar: 169.0,
+          ),
+          pigeon.ProfileSample(timeSeconds: 40, depthMeters: 5.0),
+        ]),
+      );
+
+      expect(maps[0]['allTankPressures'], [
+        {'pressure': 180.0, 'tankIndex': 0},
+        {'pressure': 195.0, 'tankIndex': 1},
+      ]);
+      expect(maps[1]['allTankPressures'], [
+        {'pressure': 194.0, 'tankIndex': 1},
+      ]);
+      expect(maps[2]['allTankPressures'], [
+        {'pressure': 170.0, 'tankIndex': 0},
+      ]);
+      expect(maps[3]['allTankPressures'], [
+        {'pressure': 169.0, 'tankIndex': 0},
+      ]);
+      expect(maps[4].containsKey('allTankPressures'), isFalse);
+    });
+
+    test('leaves the key out when the per-tank list holds no reading', () {
+      final maps = ParsedDiveProfileMapper.samples(
+        _dive(const [], [
+          pigeon.ProfileSample(
+            timeSeconds: 0,
+            depthMeters: 3.0,
+            tankPressuresBar: [null, null],
+          ),
+        ]),
+      );
+
+      expect(maps[0].containsKey('allTankPressures'), isFalse);
+    });
   });
 
   group('ParsedDiveProfileMapper.gasSwitches', () {
@@ -267,6 +347,91 @@ void main() {
 
       expect(result.gasSwitches, isEmpty);
       expect(result.tanks, same(listed));
+    });
+
+    test('a switch to oxygen does not land on the loop oxygen supply '
+        '(#5933)', () {
+      final result = _gasSwitches(
+        _dive(mixes, [
+          _sample(0, 0.0, 0),
+          _sample(2400, 6.0, 2),
+        ], diveMode: 'ccr'),
+        [
+          tank(21.0, 35.0),
+          {...tank(100.0), 'role': TankRole.oxygenSupply.name},
+        ],
+      );
+
+      // The open-circuit oxygen gets a cylinder of its own.
+      expect(result.gasSwitches, [
+        {'timestamp': 2400, 'depth': 6.0, 'tankIndex': 2},
+      ]);
+      expect(result.tanks, hasLength(3));
+      expect((result.tanks[2]['gasMix'] as GasMix).o2, 100.0);
+    });
+
+    group('a loop diluent and an open-circuit gas of the same mix '
+        '(#5933)', () {
+      // Open-circuit air, the diluent, and a bailout with the diluent's mix.
+      final ccrMixes = [
+        pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0),
+        pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 45.0, usage: 2),
+        pigeon.GasMix(index: 2, o2Percent: 18.0, hePercent: 45.0),
+      ];
+      // On the loop, then bailed out to the open-circuit 18/45.
+      final ccrDive = _dive(ccrMixes, [
+        _sample(0, 0.0, 1),
+        _sample(1800, 40.0, 2),
+      ], diveMode: 'ccr');
+
+      test('the bailout keeps its switch, to a cylinder of its own', () {
+        final result = _gasSwitches(ccrDive, [
+          {...tank(18.0, 45.0), 'role': TankRole.diluent.name},
+          {...tank(100.0), 'role': TankRole.oxygenSupply.name},
+        ]);
+
+        expect(result.gasSwitches, [
+          {'timestamp': 1800, 'depth': 40.0, 'tankIndex': 2},
+        ]);
+        expect(result.tanks, hasLength(3));
+        expect(result.tanks[2]['gasMix'], const GasMix(o2: 18.0, he: 45.0));
+      });
+
+      test('the diluent lands on the diluent cylinder, not on an earlier '
+          'bailout transmitter', () {
+        final result = _gasSwitches(ccrDive, [
+          {...tank(18.0, 45.0), 'role': TankRole.bailout.name},
+          {...tank(18.0, 45.0), 'role': TankRole.diluent.name},
+        ]);
+
+        // The loop starts on the diluent cylinder (1) and bails out to the
+        // listed bailout transmitter (0).
+        expect(result.gasSwitches, [
+          {'timestamp': 1800, 'depth': 40.0, 'tankIndex': 0},
+        ]);
+        expect(result.tanks, hasLength(2));
+      });
+
+      test('without a diluent tag the mix alone decides', () {
+        final result = _gasSwitches(
+          _dive(
+            [
+              pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
+              pigeon.GasMix(index: 1, o2Percent: 21.0, hePercent: 0.0),
+            ],
+            [_sample(0, 0.0, 0), _sample(1800, 40.0, 1)],
+            diveMode: 'ccr',
+          ),
+          [
+            {...tank(18.0, 45.0), 'role': TankRole.diluent.name},
+          ],
+        );
+
+        expect(result.gasSwitches, [
+          {'timestamp': 1800, 'depth': 40.0, 'tankIndex': 1},
+        ]);
+        expect(result.tanks, hasLength(2));
+      });
     });
 
     test('samples without a usable gas index neither switch nor reset '

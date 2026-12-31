@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_markers.dart';
 
@@ -41,6 +42,20 @@ void main() {
     );
 
     expect(find.text('23'), findsOneWidget);
+  });
+
+  testWidgets('a groups-only site marker has an icon and no number '
+      '(issue #5692)', (tester) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: const Center(
+          child: SiteSpeciesMarker(speciesCount: 0, selected: false),
+        ),
+      ),
+    );
+
+    expect(find.text('0'), findsNothing);
+    expect(find.byIcon(MdiIcons.fish), findsOneWidget);
   });
 
   testWidgets('logged marker shows its count on a filled circle', (

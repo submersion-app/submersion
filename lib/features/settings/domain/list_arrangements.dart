@@ -20,12 +20,18 @@ class ListArrangements {
   final String? tripSort;
   final String? courseSort;
   final String? buddySort;
+
+  /// The Select Buddies sheet's order (issue #6026), apart from [buddySort].
+  final String? buddyPickerSort;
   final String? diveCenterSort;
   final String? siteSort;
   final String? certificationSort;
   final String? equipmentSort;
   final String? siteGroupBy;
   final String? certificationGroupBy;
+
+  /// The Buddies list's grouping (issue #5814), a `BuddyGroupBy` name.
+  final String? buddyGroupBy;
   final String? equipmentArrangement;
   final bool? equipmentGroupByLocation;
 
@@ -43,12 +49,14 @@ class ListArrangements {
     this.tripSort,
     this.courseSort,
     this.buddySort,
+    this.buddyPickerSort,
     this.diveCenterSort,
     this.siteSort,
     this.certificationSort,
     this.equipmentSort,
     this.siteGroupBy,
     this.certificationGroupBy,
+    this.buddyGroupBy,
     this.equipmentArrangement,
     this.equipmentGroupByLocation,
     this.equipmentCollapsedGroups,
@@ -66,12 +74,14 @@ class ListArrangements {
     String? tripSort,
     String? courseSort,
     String? buddySort,
+    String? buddyPickerSort,
     String? diveCenterSort,
     String? siteSort,
     String? certificationSort,
     String? equipmentSort,
     String? siteGroupBy,
     String? certificationGroupBy,
+    String? buddyGroupBy,
     String? equipmentArrangement,
     bool? equipmentGroupByLocation,
     String? equipmentCollapsedGroups,
@@ -83,12 +93,14 @@ class ListArrangements {
       tripSort: tripSort ?? this.tripSort,
       courseSort: courseSort ?? this.courseSort,
       buddySort: buddySort ?? this.buddySort,
+      buddyPickerSort: buddyPickerSort ?? this.buddyPickerSort,
       diveCenterSort: diveCenterSort ?? this.diveCenterSort,
       siteSort: siteSort ?? this.siteSort,
       certificationSort: certificationSort ?? this.certificationSort,
       equipmentSort: equipmentSort ?? this.equipmentSort,
       siteGroupBy: siteGroupBy ?? this.siteGroupBy,
       certificationGroupBy: certificationGroupBy ?? this.certificationGroupBy,
+      buddyGroupBy: buddyGroupBy ?? this.buddyGroupBy,
       equipmentArrangement: equipmentArrangement ?? this.equipmentArrangement,
       equipmentGroupByLocation:
           equipmentGroupByLocation ?? this.equipmentGroupByLocation,
@@ -105,12 +117,14 @@ class ListArrangements {
     tripSort,
     courseSort,
     buddySort,
+    buddyPickerSort,
     diveCenterSort,
     siteSort,
     certificationSort,
     equipmentSort,
     siteGroupBy,
     certificationGroupBy,
+    buddyGroupBy,
     equipmentArrangement,
     equipmentGroupByLocation,
     equipmentCollapsedGroups,

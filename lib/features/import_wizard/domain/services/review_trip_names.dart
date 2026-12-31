@@ -118,7 +118,9 @@ Trip? _tripOf(
   // existing trips is settled by their real ids, as the save settles it.
   final tied = [
     for (final t in candidates)
-      if (t.startDate.isAtSameMomentAs(trip.startDate) &&
+      // Both dated: tripForDiveDate placed the dive in [trip] by its days.
+      if (t.startDate != null &&
+          t.startDate!.isAtSameMomentAs(trip.startDate!) &&
           tripForDiveDate(date, [t]) != null)
         t,
   ];
@@ -163,6 +165,7 @@ _ProfileTrips _profileTrips({
           now: now,
           start: trips.items[j].sourceTrip!.start,
           end: trips.items[j].sourceTrip!.end,
+          undated: trips.items[j].sourceTrip!.undated,
         ),
   };
   // A merged trip links to its match; an imported one to the new trip.
@@ -198,19 +201,25 @@ bool _savedWithTrip(
 };
 
 /// A trip as the importer saves it and reads it back: a missing date is
-/// [now], and dates are read back in local time, whatever zone the source
-/// gave them in, so a UTC end instant ends on its local day.
+/// [now], unless the trip is [undated] (exported with no dates, issue
+/// #5287) and has none, and dates are read back in local time, whatever
+/// zone the source gave them in, so a UTC end instant ends on its local day.
 Trip _trip(
   String id,
   String name, {
   required DateTime now,
   DateTime? start,
   DateTime? end,
+  bool undated = false,
 }) => Trip(
   id: id,
   name: name,
-  startDate: _asReadBack(start ?? now),
-  endDate: _asReadBack(end ?? now),
+  startDate: undated && (start == null || end == null)
+      ? null
+      : _asReadBack(start ?? now),
+  endDate: undated && (start == null || end == null)
+      ? null
+      : _asReadBack(end ?? now),
   createdAt: now,
   updatedAt: now,
 );

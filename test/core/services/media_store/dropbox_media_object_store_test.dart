@@ -310,4 +310,53 @@ void main() {
     expect(again.url, Uri.parse('https://dl.example/2'));
     expect((await store.directLink('k')).url, again.url);
   });
+
+  group('readRange', () {
+    DropboxMediaObjectStore storeWith(MockClient http) =>
+        DropboxMediaObjectStore(
+          client: DropboxApiClient(
+            getAccessToken: () async => 't',
+            onAccessTokenRejected: () {},
+            httpClient: http,
+          ),
+        );
+
+    test('asks for the range and returns its bytes', () async {
+      String? asked;
+      final store = storeWith(
+        MockClient((request) async {
+          asked = request.headers['Range'];
+          return http.Response.bytes(
+            [2, 3, 4],
+            206,
+            headers: {'content-range': 'bytes 2-4/10'},
+          );
+        }),
+      );
+      expect(await store.readRange('k', start: 2, endInclusive: 4), [2, 3, 4]);
+      expect(asked, 'bytes=2-4');
+    });
+
+    test('a file that is not there is notFound', () async {
+      final store = storeWith(
+        MockClient(
+          (_) async => http.Response(
+            jsonEncode({'error_summary': 'path/not_found/..'}),
+            409,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+      await expectLater(
+        store.readRange('k', start: 0, endInclusive: 1),
+        throwsA(
+          isA<MediaStoreException>().having(
+            (e) => e.kind,
+            'kind',
+            MediaStoreErrorKind.notFound,
+          ),
+        ),
+      );
+    });
+  });
 }

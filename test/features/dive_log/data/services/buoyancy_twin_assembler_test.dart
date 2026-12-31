@@ -218,6 +218,35 @@ void main() {
       );
     });
 
+    test('a hose dive is modelled without the hose (#5753)', () {
+      // A surface supply hose holds no water and weighs nothing on the
+      // diver: the dive keeps its line, from the bailout cylinder alone.
+      final hose = tank(
+        'h',
+      ).copyWith(role: TankRole.surfaceSupply, presetName: null);
+      final dive = diveWith(tanks: [hose, tank('b')], equipment: [wetsuit]);
+      expect(BuoyancyTwinAssembler.isModelable(dive), isTrue);
+      final input = BuoyancyTwinAssembler.assemble(
+        dive: dive,
+        tankPressures: const {},
+        model: emptyModel(),
+        bodyWeightKg: null,
+      );
+      expect(input!.tanks.map((t) => t.id), ['b']);
+    });
+
+    test('false for a hose alone with no suit (#5753)', () {
+      // A hose is no cylinder: with no suit there is nothing to model, as
+      // for a dive with no tanks.
+      final hose = tank(
+        'h',
+      ).copyWith(role: TankRole.surfaceSupply, presetName: null);
+      expect(
+        BuoyancyTwinAssembler.isModelable(diveWith(tanks: [hose])),
+        isFalse,
+      );
+    });
+
     test('true with an exposure suit and no tank', () {
       expect(
         BuoyancyTwinAssembler.isModelable(diveWith(equipment: [wetsuit])),
@@ -644,6 +673,32 @@ void main() {
         model,
       ).staticTerms.singleWhere((t) => t.label == 'bmi');
       expect(term.kg, closeTo(-80 * 0.2 * 5.4 / 100, 1e-9));
+    });
+  });
+
+  group('BuoyancyTwinAssembler.composeRigTerms gear identity (#5028)', () {
+    test('each gear term names its item and carries its prior', () {
+      const hood = EquipmentItem(
+        id: 'hood1',
+        name: 'Hood',
+        type: EquipmentType.hood,
+      );
+      final rig = BuoyancyTwinAssembler.composeRigTerms(
+        items: const [wetsuit, hood],
+        tanks: const [],
+        model: emptyModel(),
+        waterType: WaterType.salt,
+        bodyWeightKg: 80,
+      );
+      final term = rig.staticTerms.singleWhere((t) => t.itemId == 'hood1');
+      expect(term.priorKg, isNotNull);
+      expect(term.priorKg, closeTo(0.3, 0.5));
+      // The suit is modelled apart, and body and water terms are no item's.
+      expect(rig.staticTerms.where((t) => t.itemId == 'suit1'), isEmpty);
+      expect(
+        rig.staticTerms.singleWhere((t) => t.label == 'water').itemId,
+        isNull,
+      );
     });
   });
 

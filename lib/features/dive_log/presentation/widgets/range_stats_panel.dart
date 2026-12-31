@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/range_gas_consumption.dart';
@@ -131,6 +132,8 @@ class RangeStatsPanel extends ConsumerWidget {
                 HeaderInfoButton(
                   title: context.l10n.diveLog_rangeStats_title,
                   height: 40,
+                  // Clear of the close button after it (issue #5242).
+                  endGap: Spacing.s16,
                   content: (context) {
                     final display = ref.read(gasConsumptionDisplayProvider);
                     return rangeStatsInfo(

@@ -365,13 +365,13 @@ void main() {
           tankId: 'n2',
           diveId: 'd8',
           entryTime: at(12, 9),
-          tankOrder: 0,
+          tankNumber: 1,
         ),
         TripUnlinkedTank(
           tankId: 'n1',
           diveId: 'd7',
           entryTime: at(10, 9),
-          tankOrder: 0,
+          tankNumber: 1,
         ),
       ],
     );

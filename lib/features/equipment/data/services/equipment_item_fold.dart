@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -9,8 +12,9 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
-import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 /// A child table whose rows carry their own id and name an item in
 /// [column]. [unique] are the other columns of a unique key that includes
@@ -68,6 +72,12 @@ const List<_IdChild> _idChildren = [
     unique: ['diver_id'],
   ),
   (
+    table: 'media_equipment',
+    column: 'equipment_id',
+    entity: 'mediaEquipment',
+    unique: ['media_id'],
+  ),
+  (
     table: 'trip_equipment',
     column: 'equipment_id',
     entity: 'tripEquipment',
@@ -98,6 +108,17 @@ const List<_IdChild> _idChildren = [
     entity: 'equipment',
     unique: [],
   ),
+  // The transmitter a configuration's cylinder names (issue #5323): SET
+  // NULL on delete, so without the move the configuration would lose it. A
+  // configuration names a transmitter once: where it already names the
+  // surviving item, the folded one's cylinder drops its link instead (see
+  // [EquipmentItemFold._moveIdChild]), and keeps the cylinder.
+  (
+    table: 'cylinder_config_items',
+    column: 'transmitter_equipment_id',
+    entity: 'cylinderConfigItems',
+    unique: ['config_id'],
+  ),
 ];
 
 /// A junction keyed by ([left], equipment_id), synced under the record id
@@ -127,7 +148,7 @@ const List<_JunctionChild> _viaChildren = [
 /// Everything the diver kept on the item moves: service records and
 /// schedules, check-ins, location history, ownership events, incidents,
 /// parts, tags, shares, trip packing, attributes, equipment sets, dive plan
-/// gear, documents and media. A link the surviving item already has (the
+/// gear, configuration cylinders' transmitters, documents and media. A link the surviving item already has (the
 /// same tag, share, trip or attribute) is dropped, tombstoned. Fields the
 /// surviving item leaves blank take the folded item's values, and both sets
 /// of notes are kept. What is left (derived findings, device-local markers)
@@ -137,16 +158,13 @@ class EquipmentItemFold {
   EquipmentItemFold({
     SyncRepository? syncRepository,
     EquipmentRepository? equipmentRepository,
-    MediaRepository? mediaRepository,
   }) : _syncRepository = syncRepository ?? SyncRepository(),
-       _equipmentRepository = equipmentRepository,
-       _mediaRepository = mediaRepository;
+       _equipmentRepository = equipmentRepository;
 
   static final _log = LoggerService.forClass(EquipmentItemFold);
 
   final SyncRepository _syncRepository;
   final EquipmentRepository? _equipmentRepository;
-  final MediaRepository? _mediaRepository;
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -189,16 +207,20 @@ class EquipmentItemFold {
         fromId,
       ], intoId);
     });
-    final mediaIds = [
-      for (final r in await (_db.select(
-        _db.media,
-      )..where((t) => t.equipmentId.equals(fromId))).get())
-        r.id,
-    ];
-    await (_mediaRepository ?? MediaRepository()).linkMediaToEquipment(
-      mediaIds,
-      intoId,
-    );
+    // The photos and papers filed under the folded item move to the
+    // survivor; their links to it cascade with its delete (issue #5272).
+    // Moved, not linked twice: a check-in photo belongs to one item for
+    // good, so it takes the survivor only once it is off the folded item.
+    final links = MediaOwnerLinkRepository();
+    final fromRef = MediaOwnerRef(MediaOwnerKind.equipment, fromId);
+    final intoRef = MediaOwnerRef(MediaOwnerKind.equipment, intoId);
+    await _db.transaction(() async {
+      for (final mediaId in await links.mediaIdsOf(fromRef)) {
+        await links.unlink(mediaId, fromRef, notify: false);
+        await links.link(mediaId, intoRef, notify: false);
+      }
+    });
+    SyncEventBus.notifyLocalChange();
     await (_equipmentRepository ?? EquipmentRepository()).deleteEquipment(
       fromId,
     );
@@ -236,6 +258,28 @@ class EquipmentItemFold {
   ) async {
     bool blank(String? v) => v == null || v.trim().isEmpty;
     final takePrice = into.purchasePrice == null && from.purchasePrice != null;
+    // The seller travels with its name: only when the survivor records no
+    // seller, so its retailer row is the one that moves here (issue #5140).
+    final takeSeller =
+        into.sellerBuddyId == null &&
+        into.sellerDiveCenterId == null &&
+        (from.sellerBuddyId != null || from.sellerDiveCenterId != null) &&
+        !await _hasName(into.id, GearContactRole.seller);
+    // Only two Sold items have a sale to share (issue #6254). The price goes
+    // with its currency and the buyer with its name, each only when the
+    // survivor records none; what is not taken is dropped here, so the
+    // folded buyer's name never moves onto gear that names another, or none.
+    final bothSold = _isSold(into) && _isSold(from);
+    final takeSalePrice =
+        bothSold && into.salePrice == null && from.salePrice != null;
+    final takeBuyer =
+        bothSold &&
+        into.buyerBuddyId == null &&
+        into.buyerDiveCenterId == null &&
+        !await _hasName(into.id, GearContactRole.buyer);
+    if (!takeBuyer) {
+      await clearEquipmentSale(_db, _syncRepository, [from.id]);
+    }
     final notes = _mergedNotes(into.notes, from.notes);
     final fill = EquipmentCompanion(
       brand: blank(into.brand) && !blank(from.brand)
@@ -264,6 +308,22 @@ class EquipmentItemFold {
       coverMediaId: into.coverMediaId == null && from.coverMediaId != null
           ? Value(from.coverMediaId)
           : const Value.absent(),
+      sellerBuddyId: takeSeller
+          ? Value(from.sellerBuddyId)
+          : const Value.absent(),
+      sellerDiveCenterId: takeSeller
+          ? Value(from.sellerDiveCenterId)
+          : const Value.absent(),
+      salePrice: takeSalePrice ? Value(from.salePrice) : const Value.absent(),
+      saleCurrency: takeSalePrice
+          ? Value(from.saleCurrency)
+          : const Value.absent(),
+      buyerBuddyId: takeBuyer && from.buyerBuddyId != null
+          ? Value(from.buyerBuddyId)
+          : const Value.absent(),
+      buyerDiveCenterId: takeBuyer && from.buyerDiveCenterId != null
+          ? Value(from.buyerDiveCenterId)
+          : const Value.absent(),
     );
     if (fill == const EquipmentCompanion()) return;
     await (_db.update(_db.equipment)..where((t) => t.id.equals(into.id))).write(
@@ -275,6 +335,19 @@ class EquipmentItemFold {
       localUpdatedAt: now,
     );
   }
+
+  static bool _isSold(EquipmentData row) =>
+      row.status == EquipmentStatus.sold.name;
+
+  Future<bool> _hasName(String id, GearContactRole role) async =>
+      await (_db.select(_db.equipmentAttributes)..where(
+            (t) =>
+                t.equipmentId.equals(id) &
+                t.attrKey.equals(role.attrKey) &
+                t.isCustom.equals(false),
+          ))
+          .getSingleOrNull() !=
+      null;
 
   static String _mergedNotes(String into, String from) {
     final kept = into.trim();
@@ -313,6 +386,23 @@ class EquipmentItemFold {
         );
         await _syncRepository.markRecordPending(
           entityType: 'equipment',
+          recordId: id,
+          localUpdatedAt: now,
+        );
+        continue;
+      }
+      // A configuration cylinder is the diver's, not a link: one whose
+      // configuration already names the survivor keeps the cylinder and
+      // drops the transmitter, staged, so it is never named twice.
+      if (child.table == 'cylinder_config_items' &&
+          await _survivorHas(child, row, intoId)) {
+        await _db.customStatement(
+          'UPDATE cylinder_config_items SET transmitter_equipment_id = NULL, '
+          'updated_at = ? WHERE id = ?',
+          [now, id],
+        );
+        await _syncRepository.markRecordPending(
+          entityType: child.entity,
           recordId: id,
           localUpdatedAt: now,
         );

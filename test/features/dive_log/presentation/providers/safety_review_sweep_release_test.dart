@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_memo.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_sweep.dart';
@@ -100,6 +101,7 @@ void main() {
 
   bool holds(ProviderContainer container, String diveId) =>
       container.exists(profileAnalysisProvider(diveId)) ||
+      container.exists(profileAnalysisMemoProvider(diveId)) ||
       container.exists(analysisDiveProvider(diveId)) ||
       container.exists(safetyReviewProvider(diveId));
 

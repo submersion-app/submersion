@@ -86,6 +86,10 @@ void main() {
     expect(tool().inputSchema['required'], ['entity']);
   });
 
+  test('says which number a diver calls a cylinder by (issue #5806)', () {
+    expect(tool().description, contains('number is the N in "Cylinder N"'));
+  });
+
   test('the entity enum leaves the query roots out', () {
     final properties = tool().inputSchema['properties'] as Map;
     final entities = (properties['entity'] as Map)['enum'] as List;

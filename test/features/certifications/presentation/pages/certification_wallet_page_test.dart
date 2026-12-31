@@ -9,6 +9,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
@@ -27,6 +28,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// Serves the wallet's read with no database and no ticks.
@@ -84,13 +86,13 @@ Widget _buildTestWidget({required List<Override> overrides}) {
       ),
       GoRoute(
         path: '/certifications/:id',
-        builder: (context, state) =>
-            Scaffold(body: Text('detail-${state.pathParameters['id']}')),
-      ),
-      GoRoute(
-        path: '/certifications/:id/edit',
-        builder: (context, state) =>
-            Scaffold(body: Text('edit-${state.pathParameters['id']}')),
+        builder: (context, state) => Scaffold(
+          body: Text(
+            state.uri.queryParameters['mode'] == 'edit'
+                ? 'unlocked-${state.pathParameters['id']}'
+                : 'detail-${state.pathParameters['id']}',
+          ),
+        ),
       ),
     ],
   );
@@ -253,8 +255,10 @@ void main() {
       expect(find.text('detail-cert-1'), findsOneWidget);
     });
 
-    testWidgets('the options sheet\'s "Edit" navigates to the certification '
-        'edit route', (tester) async {
+    // A card has no lock to tap, so its Edit opens the certification
+    // unlocked (issue #4527, plan 12, Question 3).
+    testWidgets('the options sheet\'s "Edit" opens the certification '
+        'unlocked', (tester) async {
       await tester.pumpWidget(
         _buildTestWidget(
           overrides: baseOverrides(certifications: [_makeCert(id: 'cert-1')]),
@@ -267,7 +271,21 @@ void main() {
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
 
-      expect(find.text('edit-cert-1'), findsOneWidget);
+      expect(find.text('unlocked-cert-1'), findsOneWidget);
+    });
+
+    testWidgets('in a view-only browser the options sheet has no edit '
+        '(issue #4165)', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await tester.pumpWidget(_buildTestWidget(overrides: baseOverrides()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('View Details'), findsOneWidget);
+      expect(find.text('Edit'), findsNothing);
     });
 
     testWidgets('long-pressing a card opens the same options sheet', (

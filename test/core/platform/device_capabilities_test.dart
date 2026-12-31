@@ -20,6 +20,8 @@ void main() {
       // inside the site (issue #4121).
       expect(caps.backupRestore, isTrue);
       expect(caps.demoMode, isTrue);
+      // Through each host's own API (issue #4163).
+      expect(caps.cloudGit, isTrue);
       for (final (name, value) in [
         ('diveComputerDownload', caps.diveComputerDownload),
         ('nfc', caps.nfc),
@@ -31,14 +33,14 @@ void main() {
         ('databaseEncryption', caps.databaseEncryption),
         ('backgroundTasks', caps.backgroundTasks),
         ('offlineMapTiles', caps.offlineMapTiles),
-        ('sqliteImport', caps.sqliteImport),
         ('agentAccess', caps.agentAccess),
         ('autoUpdate', caps.autoUpdate),
         ('ocrImport', caps.ocrImport),
         ('customDatabaseFolder', caps.customDatabaseFolder),
         ('revealInFileManager', caps.revealInFileManager),
         ('cloudICloud', caps.cloudICloud),
-        ('cloudGit', caps.cloudGit),
+        // SSI's pages let no other site's script read them (issue #5659).
+        ('ssiSiteFill', caps.ssiSiteFill),
       ]) {
         expect(value, isFalse, reason: name);
       }
@@ -60,6 +62,7 @@ void main() {
       // and Linux reads paper logs through Tesseract.
       expect(caps.nearby, isTrue);
       expect(caps.ocrImport, isTrue);
+      expect(caps.ssiSiteFill, isTrue);
       expect(caps.nfc, mobile);
       expect(caps.healthImport, mobile);
       expect(caps.devicePhotoLibrary, mobile || HostPlatform.isMacOS);

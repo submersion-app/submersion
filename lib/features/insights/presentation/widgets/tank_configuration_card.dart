@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/features/insights/presentation/widgets/stat_section_c
 import 'package:submersion/features/insights/presentation/widgets/twin_set_review_note.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
 /// Dives by how their tanks were carried, on the Gas page (issue #3421).
@@ -35,16 +37,12 @@ class TankConfigurationCard extends ConsumerWidget {
     final statsAsync = ref.watch(tankConfigurationStatsProvider);
     return StatSectionCard(
       title: l10n.insights_gas_tankConfig_title,
-      info: (context) => termsInfo(
-        context.l10n,
-        infoUnits(context),
-        title: context.l10n.insights_gas_tankConfig_title,
-        summary: context.l10n.info_insights_tankConfig_summary,
-        terms: const [
-          DiveTerm.twinBackmount,
-          DiveTerm.sidemount,
-          DiveTerm.stage,
-        ],
+      // whenOrNull matches the child's when, so a reload or an error (which
+      // keep the old value) shows no rows and the sheet describes none.
+      info: (context) => _info(
+        context,
+        statsAsync.whenOrNull(data: (stats) => stats) ??
+            TankConfigurationStats.empty,
       ),
       subtitle: l10n.insights_gas_tankConfig_subtitle,
       child: statsAsync.when(
@@ -71,6 +69,44 @@ class TankConfigurationCard extends ConsumerWidget {
           message: l10n.insights_gas_tankConfig_error,
         ),
       ),
+    );
+  }
+
+  /// The sheet's terms, plus how Deco gas and Multi-gas are counted while
+  /// either row is on the card: one reads roles and the other what was
+  /// breathed, so their counts can differ on the same dives. Sidemount
+  /// rebreather, read from the dive's equipment rather than its cylinders,
+  /// is explained while its row shows (issue #5785).
+  static InfoContent _info(BuildContext context, TankConfigurationStats stats) {
+    final l10n = context.l10n;
+    bool shows(TankConfigurationExtra extra) =>
+        (stats.extraCounts[extra] ?? 0) > 0;
+    return InfoContent(
+      title: l10n.insights_gas_tankConfig_title,
+      summary: l10n.info_insights_tankConfig_summary,
+      terms: [
+        ...diveTermEntries(l10n, infoUnits(context), const [
+          DiveTerm.twinBackmount,
+          DiveTerm.sidemount,
+          DiveTerm.stage,
+        ]),
+        if ((stats.baseCounts[TankBaseConfiguration.sidemountRebreather] ?? 0) >
+            0)
+          InfoEntry(
+            term: l10n.insights_gas_tankConfig_sidemountRebreather,
+            body: l10n.info_insights_tankConfig_sidemountRebreatherBody,
+          ),
+        if (shows(TankConfigurationExtra.decoGas))
+          InfoEntry(
+            term: l10n.insights_gas_tankConfig_decoGas,
+            body: l10n.info_insights_tankConfig_decoGasBody,
+          ),
+        if (shows(TankConfigurationExtra.multiGas))
+          InfoEntry(
+            term: l10n.insights_gas_tankConfig_multiGas,
+            body: l10n.info_insights_tankConfig_multiGasBody,
+          ),
+      ],
     );
   }
 
@@ -105,6 +141,8 @@ class TankConfigurationCard extends ConsumerWidget {
         barColor: color,
         formatCount: countAndShare,
         countWidth: _countWidth,
+        // Sidemount rebreather and its translations run to two lines.
+        labelMaxLines: 2,
         scaleTo: stats.totalDives,
         onRowTap: (index) => openFilteredChartDives(
           context,
@@ -117,7 +155,7 @@ class TankConfigurationCard extends ConsumerWidget {
     }
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: Spacing.s4),
       child: Text(
         text,
         style: theme.textTheme.labelMedium?.copyWith(
@@ -125,6 +163,8 @@ class TankConfigurationCard extends ConsumerWidget {
         ),
       ),
     );
+
+    final showExtras = stats.extraCounts.values.any((n) => n > 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,8 +176,8 @@ class TankConfigurationCard extends ConsumerWidget {
           theme.colorScheme.primary,
           tankConfigDivesFilter,
         ),
-        if (stats.extraCounts.values.any((n) => n > 0)) ...[
-          const SizedBox(height: 12),
+        if (showExtras) ...[
+          const SizedBox(height: Spacing.s12),
           heading(l10n.insights_gas_tankConfig_extrasHeading),
           bars(
             stats.extraCounts,
@@ -146,7 +186,7 @@ class TankConfigurationCard extends ConsumerWidget {
             tankExtraDivesFilter,
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         const TwinSetReviewNote(),
         Text(
           l10n.insights_gas_tankConfig_note,

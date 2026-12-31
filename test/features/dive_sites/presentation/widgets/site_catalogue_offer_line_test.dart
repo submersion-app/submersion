@@ -263,4 +263,36 @@ void main() {
 
     expect(find.text('Review'), findsNothing);
   });
+
+  testWidgets('the site page line shows an update (issue #5218)', (
+    tester,
+  ) async {
+    const updated = CataloguePair(
+      site: _linkedSite,
+      record: _record,
+      kind: CataloguePairKind.linked,
+      fields: {},
+      distanceMeters: 0,
+      updates: {
+        CatalogueGapField.depth: (
+          was: [null, 30.0],
+          now: [null, 32.0],
+          yours: [null, 30.0],
+          startTicked: true,
+        ),
+      },
+    );
+    await pump(tester, _linkedSite, pairs: [updated]);
+    expect(
+      find.text('The built-in catalogue has updated details for this site.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fill in (1)'));
+    await tester.pumpAndSettle();
+    final request = service.applied.single.single;
+    expect(request.updates, {CatalogueGapField.depth});
+    expect(request.settleUnticked, isTrue);
+  });
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/tracks/presentation/widgets/track_list_card.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 
 /// A track entry looks and reacts like a dive entry (#4101): the shared
@@ -56,7 +57,7 @@ void main() {
     final colors = await pump(tester, highlighted: false);
     final expected = RecordCardColors.forFill(scheme, null);
 
-    expect(find.byType(RecordListCard), findsOneWidget);
+    expect(find.byType(EntityListItem), findsOneWidget);
     expect(cardColor(tester), isNull);
     expect(textColor(tester, 'Wreck dive'), expected.primaryText);
     expect(textColor(tester, 'r1.csv'), expected.secondaryText);
@@ -141,7 +142,7 @@ void main() {
       // The card's own InkWell: the tile inside has no tap of its own.
       return tester.getSemantics(
         find.descendant(
-          of: find.byType(RecordListCard),
+          of: find.byType(EntityListItem),
           matching: find.byWidgetPredicate(
             (w) => w is InkWell && w.onTap != null,
           ),

@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/explore/data/recent_query_repository.dart';
 import 'package:submersion/features/explore/presentation/providers/explore_gate_providers.dart';
@@ -84,11 +85,12 @@ class DiveSearchSuggestions extends ConsumerWidget {
                     onApply: onSaved,
                   ),
                 ),
-                TextButton(
-                  key: kDiveSearchManageSavedKey,
-                  onPressed: () => context.push('/saved-queries'),
-                  child: Text(l10n.diveLog_search_manageSaved),
-                ),
+                if (offersLogbookChanges)
+                  TextButton(
+                    key: kDiveSearchManageSavedKey,
+                    onPressed: () => context.push('/saved-queries'),
+                    child: Text(l10n.diveLog_search_manageSaved),
+                  ),
               ],
             ),
             if (recents.isNotEmpty) ...[

@@ -27,10 +27,10 @@ void main() {
   });
 
   group('DiveRoleRepository', () {
-    test('getAllDiveRoles returns 9 built-ins ordered built-in-first '
+    test('getAllDiveRoles returns 10 built-ins ordered built-in-first '
         'by sortOrder', () async {
       final roles = await repository.getAllDiveRoles();
-      expect(roles.length, 9);
+      expect(roles.length, 10);
       expect(roles.first.id, DiveRole.buddyId);
       expect(roles.map((r) => r.id).toList(), DiveRole.builtInIds);
       expect(roles.every((r) => r.isBuiltIn), isTrue);
@@ -49,7 +49,7 @@ void main() {
       expect(created.id.length, 36); // uuid v4
 
       final roles = await repository.getAllDiveRoles(diverId: diverId);
-      expect(roles.length, 10);
+      expect(roles.length, 11);
       expect(roles.last.id, created.id);
     });
 
@@ -57,7 +57,7 @@ void main() {
       final diverId = await _insertDiver();
       await repository.createDiveRole(name: 'Scooter Pilot', diverId: diverId);
       final roles = await repository.getAllDiveRoles(diverId: 'other-diver');
-      expect(roles.length, 9);
+      expect(roles.length, 10);
     });
 
     test('renameDiveRole renames a custom role and keeps its id', () async {

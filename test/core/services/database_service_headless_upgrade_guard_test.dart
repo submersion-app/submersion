@@ -137,5 +137,22 @@ void main() {
       expect(await openHeadlessDatabase(), isTrue);
       expect(DatabaseService.instance.databaseOrNull, isNotNull);
     });
+
+    test('leaves the full open pass to the app', () async {
+      await seedDatabaseFile();
+      final file = DatabaseService.openRaw(dbPath);
+      file.execute('UPDATE open_check SET stamp = NULL');
+      file.close();
+
+      await openHeadlessDatabase();
+      expect(DatabaseService.instance.database.ranFullPass, isFalse);
+      await DatabaseService.instance.close(strict: true);
+      DatabaseService.instance.resetForTesting();
+
+      await DatabaseService.instance.initialize(
+        locationService: _FakeLocation(dbPath),
+      );
+      expect(DatabaseService.instance.database.ranFullPass, isTrue);
+    });
   });
 }

@@ -8,11 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/ocr_import/domain/models/ocr_result.dart';
 import 'package:submersion/features/ocr_import/domain/services/ocr_engine.dart';
 import 'package:submersion/features/ocr_import/presentation/pages/ocr_scan_page.dart';
+import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/features/ocr_import/presentation/providers/ocr_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -39,10 +41,11 @@ void main() {
   late String photoPath;
 
   late FilePickerPlatform originalPicker;
+  late MockFilePickerPlatform picker;
 
   setUp(() async {
     tmpDir = await Directory.systemTemp.createTemp('ocr_scan_test');
-    final file = File('${tmpDir.path}/page.jpg');
+    final file = File(p.join(tmpDir.path, 'page.jpg'));
     await file.writeAsBytes([0xFF, 0xD8, 0xFF, 0xE0]);
     photoPath = file.path;
 
@@ -51,8 +54,9 @@ void main() {
     // register in unit tests. The desktop pick path therefore has to be
     // stubbed rather than left to the default.
     originalPicker = FilePickerPlatform.instance;
-    FilePickerPlatform.instance = MockFilePickerPlatform()
+    picker = MockFilePickerPlatform()
       ..pickFilesResult = [FakePlatformFile(photoPath)];
+    FilePickerPlatform.instance = picker;
   });
 
   tearDown(() async {
@@ -123,6 +127,9 @@ void main() {
           sitesProvider.overrideWith((ref) async => []),
         ],
         child: MaterialApp.router(
+          // The assertions read English labels, so the host's locale must
+          // not pick another translation.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
@@ -169,9 +176,12 @@ void main() {
     await pumpScanPage(tester, engine: FakeEngine(padiTrainingMetric()));
     expect(find.text('Choose Photo'), findsOneWidget);
     expect(find.text('Take Photo'), findsNothing);
+    expect(find.text('Choose File'), findsNothing);
   });
 
-  testWidgets('mobile layout shows camera and gallery buttons', (tester) async {
+  testWidgets('mobile layout shows camera, gallery and file buttons', (
+    tester,
+  ) async {
     await pumpScanPage(
       tester,
       engine: FakeEngine(padiTrainingMetric()),
@@ -179,6 +189,35 @@ void main() {
     );
     expect(find.text('Take Photo'), findsOneWidget);
     expect(find.text('Choose Photo'), findsOneWidget);
+    expect(find.text('Choose File'), findsOneWidget);
+  });
+
+  // Issue #5790: a phone's gallery is the system photo picker, which cannot
+  // reach a page scan saved to Downloads, Drive or the Files app.
+  testWidgets('a phone scans a page picked from the file browser', (
+    tester,
+  ) async {
+    final sources = <ImageSource>[];
+    final harness = await pumpScanPage(
+      tester,
+      engine: FakeEngine(padiTrainingMetric()),
+      mobileLayout: true,
+      pickImage: (source) async {
+        sources.add(source);
+        return null;
+      },
+    );
+
+    await tapAndProcess(tester, 'Choose File');
+
+    expect(sources, isEmpty, reason: 'image_picker is never opened');
+    expect(picker.lastPickType, FileType.custom);
+    // The page goes to the native recognizer, which reads no TIFF on
+    // Android, so none is offered.
+    expect(picker.lastPickAllowedExtensions, kPlatformImageFileExtensions);
+    expect(harness.pushedExtras, hasLength(1));
+    final prefill = harness.pushedExtras.single! as DivePrefill;
+    expect(prefill.photoPath, photoPath);
   });
 
   testWidgets('successful scan navigates with a populated prefill', (
@@ -280,5 +319,25 @@ void main() {
       find.text('The photo could not be opened. Try another one.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a file browser that fails says so and stays on the page', (
+    tester,
+  ) async {
+    picker.pickFileError = PlatformException(code: 'unknown_path');
+    final harness = await pumpScanPage(
+      tester,
+      engine: FakeEngine(padiTrainingMetric()),
+      mobileLayout: true,
+    );
+
+    await tapAndProcess(tester, 'Choose File');
+
+    expect(harness.pushedExtras, isEmpty);
+    expect(
+      find.text('The photo could not be opened. Try another one.'),
+      findsOneWidget,
+    );
+    expect(find.text('Choose File'), findsOneWidget);
   });
 }

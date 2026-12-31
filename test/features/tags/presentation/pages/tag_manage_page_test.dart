@@ -1650,6 +1650,8 @@ void main() {
         'Use for sites',
         'Use for media',
         'Use for documents',
+        'Use for dive centers',
+        'Use for buddies',
       ]) {
         final box = find.widgetWithText(CheckboxListTile, label);
         await tester.ensureVisible(box);

@@ -1,9 +1,12 @@
+import 'package:submersion/core/services/export/uddf/uddf_certification_union.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_tag_scopes.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
+import 'package:submersion/features/universal_import/data/services/merged_currency_rows.dart';
 import 'package:submersion/features/universal_import/data/services/payload_ref_keys.dart';
 
 /// One parsed file's payload plus its batch identity.
@@ -90,6 +93,13 @@ class PayloadMerger {
   /// attaches a record only through its equipment's id, drops the record.
   static final _serviceRecordRefFields = serviceRecordRefTypes.keys.toList();
 
+  /// Equipment set fields naming the gear and the sets a set holds.
+  static const _equipmentSetRefFields = ['equipmentRefs', 'includedSetRefs'];
+
+  /// Media fields naming the site or the gear a picture belongs to, where a
+  /// dive picture names its dive by `_diveIndex` (#5944).
+  static const _mediaOwnerRefFields = ['_siteRef', '_equipmentRef'];
+
   /// Rewrites the string reference [fields] of every map in [item]'s
   /// [key] list through [rewrite], copying rather than mutating the
   /// nested maps. A null reference stays null; a map without the list is
@@ -143,6 +153,8 @@ class PayloadMerger {
     // across files by design, like dive type slugs, so the same id in two
     // files is the same type and is not namespaced.
     final customSiteTypes = <String, Map<String, dynamic>>{};
+    // Keyed by (site type, dive type): the first file's choice wins.
+    final siteTypeDiveTypes = <String, Map<String, dynamic>>{};
     final serviceKinds = <String, Map<String, dynamic>>{};
     // Certification currency (issue #2267). Rules key on their own id, like
     // dive roles. Prefs and events name a certification by its uddfId, which
@@ -154,8 +166,15 @@ class PayloadMerger {
     // The species catalogue (issue #4578). Kept whole from every file: the
     // importer matches each species by name, so a repeat links to the first.
     final species = <Map<String, dynamic>>[];
+    // The logbook's own diver (#5944), from the first file that names one:
+    // one import fills one profile.
+    Map<String, dynamic>? diverProfile;
 
     for (final input in inputs) {
+      if (input.payload.metadata[ImportPayload.diverProfileKey]
+          case final Map<String, dynamic> profile when diverProfile == null) {
+        diverProfile = profile;
+      }
       warnings.addAll(input.payload.warnings);
       for (final original in input.payload.sourceDivers) {
         final diver = original.copyWith(
@@ -181,6 +200,17 @@ class PayloadMerger {
       for (final type in siteTypes is List ? siteTypes : const []) {
         if (type is Map<String, dynamic> && type['id'] is String) {
           customSiteTypes.putIfAbsent(type['id'] as String, () => type);
+        }
+      }
+      final links = input.payload.metadata[ImportPayload.siteTypeDiveTypesKey];
+      for (final link in links is List ? links : const []) {
+        if (link is Map<String, dynamic> &&
+            link['siteTypeId'] is String &&
+            link['diveTypeId'] is String) {
+          siteTypeDiveTypes.putIfAbsent(
+            '${link['siteTypeId']}\u0000${link['diveTypeId']}',
+            () => link,
+          );
         }
       }
       final kinds = input.payload.metadata[ImportPayload.serviceKindsKey];
@@ -267,6 +297,7 @@ class PayloadMerger {
     }
 
     _rewriteAliases(entities, aliases);
+    String survivorOf(String ref) => aliases[ref] ?? ref;
 
     return ImportPayload(
       entities: entities,
@@ -279,15 +310,26 @@ class PayloadMerger {
           ImportPayload.customDiveRolesKey: customDiveRoles.values.toList(),
         if (customSiteTypes.isNotEmpty)
           ImportPayload.customSiteTypesKey: customSiteTypes.values.toList(),
+        if (siteTypeDiveTypes.isNotEmpty)
+          ImportPayload.siteTypeDiveTypesKey: siteTypeDiveTypes.values.toList(),
         if (serviceKinds.isNotEmpty)
           ImportPayload.serviceKindsKey: serviceKinds.values.toList(),
         if (currencyRules.isNotEmpty)
           ImportPayload.currencyRulesKey: currencyRules.values.toList(),
         if (currencyPrefs.isNotEmpty)
-          ImportPayload.currencyPrefsKey: currencyPrefs,
+          ImportPayload.currencyPrefsKey: currencyRowsOfSurvivors(
+            currencyPrefs,
+            identityField: 'ruleId',
+            resolve: survivorOf,
+          ),
         if (currencyEvents.isNotEmpty)
-          ImportPayload.currencyEventsKey: currencyEvents,
+          ImportPayload.currencyEventsKey: currencyRowsOfSurvivors(
+            currencyEvents,
+            identityField: 'id',
+            resolve: survivorOf,
+          ),
         if (species.isNotEmpty) ImportPayload.speciesKey: species,
+        ImportPayload.diverProfileKey: ?diverProfile,
       },
     );
   }
@@ -400,13 +442,22 @@ class PayloadMerger {
       }
     }
 
+    if (type == ImportEntityType.media) {
+      for (final field in _mediaOwnerRefFields) {
+        final ref = item[field];
+        if (ref is String && ref.isNotEmpty) item[field] = '$fileId:$ref';
+      }
+    }
+
     if (type == ImportEntityType.equipmentSets) {
-      final refs = item['equipmentRefs'];
-      if (refs is List) {
-        item['equipmentRefs'] = [
-          for (final ref in refs)
-            if (ref is String && ref.isNotEmpty) '$fileId:$ref' else ref,
-        ];
+      for (final field in _equipmentSetRefFields) {
+        final refs = item[field];
+        if (refs is List) {
+          item[field] = [
+            for (final ref in refs)
+              if (ref is String && ref.isNotEmpty) '$fileId:$ref' else ref,
+          ];
+        }
       }
     }
 
@@ -440,6 +491,7 @@ class PayloadMerger {
         if (first != null) {
           _unionTagScopes(type, first, item);
           _unionRefLists(type, first, item);
+          _unionBuddyCards(type, first, item);
           _enrich(first, item);
           continue;
         }
@@ -501,6 +553,7 @@ class PayloadMerger {
       }
       _unionTagScopes(type, survivor.item, item);
       _unionRefLists(type, survivor.item, item);
+      _unionBuddyCards(type, survivor.item, item);
       _enrich(survivor.item, item);
       if (sourceId != null) survivor.sourceIds.add(sourceId);
       // A dive names its types by id (the slug), not by uddfId (#1834).
@@ -512,6 +565,11 @@ class PayloadMerger {
           : survivor.item['uddfId'];
       if (foldedId is String && survivorId is String) {
         aliases[foldedId] = survivorId;
+      } else if (type == ImportEntityType.certifications &&
+          foldedId is String) {
+        // A card from the standard UDDF place has no id. It takes the folded
+        // one's, which that file's courses and currency rows name (#6150).
+        survivor.item['uddfId'] = foldedId;
       }
     }
   }
@@ -582,18 +640,38 @@ class PayloadMerger {
     }
   }
 
+  /// Gives a folded buddy the cards of both files (issue #6150). [_enrich]
+  /// only fills a missing field, so it would keep the first file's alone.
+  static void _unionBuddyCards(
+    ImportEntityType type,
+    Map<String, dynamic> survivor,
+    Map<String, dynamic> item,
+  ) {
+    if (type != ImportEntityType.buddies) return;
+    List<Map<String, dynamic>> cardsOf(Map<String, dynamic> buddy) => [
+      if (buddy['certifications'] case final List<dynamic> cards)
+        ...cards.whereType<Map<String, dynamic>>(),
+    ];
+    final cards = unionCertificationCards(cardsOf(survivor), cardsOf(item));
+    if (cards.isNotEmpty) survivor['certifications'] = cards;
+  }
+
   /// Fills [survivor]'s missing or empty fields from [item], leaving its
   /// identity and file attribution alone.
   static void _enrich(
     Map<String, dynamic> survivor,
     Map<String, dynamic> item,
   ) {
+    // Read before filling: an amount taken from [item] brings its currency.
+    final before = {...survivor};
+    currenciesReplacedBy(before, item).forEach(survivor.remove);
     for (final entry in item.entries) {
       if (entry.key == 'uddfId' ||
           entry.key == '_sourceFile' ||
           entry.key == '_sourceFileId') {
         continue;
       }
+      if (splitsPriceFromCurrency(before, item, entry.key)) continue;
       final existing = survivor[entry.key];
       if (existing == null || (existing is String && existing.isEmpty)) {
         if (entry.value != null) survivor[entry.key] = entry.value;
@@ -636,10 +714,7 @@ class PayloadMerger {
             : typeValue?.toString().toLowerCase() ?? 'other';
         return '$name|$typeStr';
       case ImportEntityType.certifications:
-        final agency = item['agency'];
-        final agencyStr = agency is String
-            ? agency.toLowerCase()
-            : agency?.toString().toLowerCase() ?? '';
+        final agencyStr = certificationAgencyKey(item['agency']);
         // A card belongs to one diver (#1893): two divers holding the same
         // card keep one each, while one diver's card in two files folds.
         final diver = item[SourceDiver.mapKey];
@@ -749,12 +824,23 @@ class PayloadMerger {
     }
 
     for (final set in entities[ImportEntityType.equipmentSets] ?? const []) {
-      final refs = set['equipmentRefs'];
-      if (refs is List) {
-        set['equipmentRefs'] = [
-          for (final ref in refs)
-            if (ref is String) resolve(ref) else ref,
-        ];
+      for (final field in _equipmentSetRefFields) {
+        final refs = set[field];
+        if (refs is List) {
+          set[field] = [
+            for (final ref in refs)
+              if (ref is String) resolve(ref) else ref,
+          ];
+        }
+      }
+    }
+
+    // A picture of a site or a piece of gear follows its owner when that
+    // folds (#5944).
+    for (final picture in entities[ImportEntityType.media] ?? const []) {
+      for (final field in _mediaOwnerRefFields) {
+        final ref = picture[field];
+        if (ref is String) picture[field] = resolve(ref);
       }
     }
 

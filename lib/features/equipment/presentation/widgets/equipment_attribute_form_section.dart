@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/constants/focal_length.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_inputs.dart';
@@ -11,6 +13,7 @@ import 'package:submersion/features/equipment/figure/domain/figure_zone.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_color_field.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_number_attribute_field.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_value_estimate_line.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 
@@ -18,8 +21,8 @@ import 'package:submersion/shared/widgets/app_date_picker.dart';
 /// keyed by attrKey in [values]; edits emit whole EquipmentAttribute objects
 /// through [onChanged]; emptied inputs call [onCleared] (unset = no row).
 ///
-/// The edit page mounts one instance per group, so the physical specs and the
-/// purchase record land in their own blocks of the form.
+/// The Details editor mounts one instance per group, so the physical specs
+/// and the purchase record land in their own blocks of it.
 class EquipmentAttributeFormSection extends StatelessWidget {
   final EquipmentType type;
   final Map<String, EquipmentAttribute> values;
@@ -30,6 +33,23 @@ class EquipmentAttributeFormSection extends StatelessWidget {
   /// Which catalog group to render. Defaults to the physical specification.
   final AttributeGroup group;
 
+  /// Estimates to offer under empty fields, by key (issue #5145).
+  final Map<String, GearValueEstimate> estimateOffers;
+
+  /// For a field whose value is an estimate, the model it came from.
+  final Map<String, String> estimatedFrom;
+
+  /// Takes an offered estimate.
+  final void Function(GearValueEstimate estimate)? onUseEstimate;
+
+  /// Widgets drawn in place of the plain field for these keys, such as the
+  /// Seller field for `retailer` (issue #5140), so the order holds.
+  final Map<String, Widget> fieldOverrides;
+
+  /// Fields left out: a regulator set's, which its first stage has (issue
+  /// #5807).
+  final Set<String> hiddenKeys;
+
   const EquipmentAttributeFormSection({
     super.key,
     required this.type,
@@ -38,6 +58,11 @@ class EquipmentAttributeFormSection extends StatelessWidget {
     required this.onChanged,
     required this.onCleared,
     this.group = AttributeGroup.spec,
+    this.estimateOffers = const {},
+    this.estimatedFrom = const {},
+    this.onUseEstimate,
+    this.fieldOverrides = const {},
+    this.hiddenKeys = const {},
   });
 
   EquipmentAttribute _base(String key) =>
@@ -45,9 +70,17 @@ class EquipmentAttributeFormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defs = EquipmentAttributeCatalog.attributesFor(
-      type,
-    ).where((d) => d.group == group).toList();
+    // A field that depends on another, such as the DIN thread on a DIN
+    // connection (issue #5808), follows the values being edited: switching
+    // away hides it, switching back shows the value still held.
+    final defs = EquipmentAttributeCatalog.attributesFor(type)
+        .where(
+          (d) =>
+              d.group == group &&
+              !hiddenKeys.contains(d.key) &&
+              attributeDependencyMet(d, (k) => values[k]?.valueText),
+        )
+        .toList();
     // The spots this item can be moved to on the figure, from the values
     // being edited: a computer's mount, say, decides whether there is a
     // choice at all (issue #4493).
@@ -59,7 +92,17 @@ class EquipmentAttributeFormSection extends StatelessWidget {
       children: [
         for (final def in defs)
           if (def.key != EquipmentAttrKeys.figurePosition) ...[
-            _buildField(context, def),
+            fieldOverrides[def.key] ?? _buildField(context, def),
+            if (onUseEstimate case final use?
+                when estimateOffers.containsKey(def.key) ||
+                    estimatedFrom.containsKey(def.key))
+              GearValueEstimateLine(
+                attrKey: def.key,
+                units: units,
+                offer: estimateOffers[def.key],
+                estimatedFrom: estimatedFrom[def.key],
+                onUse: use,
+              ),
             const SizedBox(height: 16),
           ] else if (positions.isNotEmpty) ...[
             _buildFigurePositionField(context, def, positions),
@@ -242,9 +285,14 @@ class EquipmentAttributeFormSection extends StatelessWidget {
         );
 
       case AttributeKind.choice:
+        // A stored value this type does not list (an SPG's `naked` mount
+        // kept through a change to a computer, issue #1808, or an imported
+        // word) shows as no value: the dropdown asserts on a value it has
+        // no item for.
+        final chosen = current?.valueText;
         return DropdownButtonFormField<String?>(
           key: fieldKey,
-          initialValue: current?.valueText,
+          initialValue: def.choiceKeys.contains(chosen) ? chosen : null,
           decoration: InputDecoration(labelText: label),
           items: [
             DropdownMenuItem<String?>(
@@ -291,26 +339,27 @@ class EquipmentAttributeFormSection extends StatelessWidget {
       case AttributeKind.date:
         final date = current?.valueNum == null
             ? null
-            : DateTime.fromMillisecondsSinceEpoch(current!.valueNum!.toInt());
+            : def.dateOfNumber(current!.valueNum!);
         return InkWell(
           key: fieldKey,
           onTap: () async {
-            // Catalog date attributes (last visual inspection / hydro test)
-            // record past events, so cap at today. Clamp initialDate too: a
-            // stored future date would otherwise trip showDatePicker's
-            // initialDate <= lastDate assertion.
+            // Most catalog dates (last visual inspection / hydro test) record
+            // past events, so cap at today; an expiry is ahead. Clamp
+            // initialDate too: a stored date past the cap would otherwise
+            // trip showDatePicker's initialDate <= lastDate assertion.
             final now = DateTime.now();
+            final last = def.allowsFutureDate ? DateTime(now.year + 30) : now;
             final picked = await showAppDatePicker(
               context: context,
-              initialDate: (date == null || date.isAfter(now)) ? now : date,
+              initialDate: date == null
+                  ? now
+                  : (date.isAfter(last) ? last : date),
               firstDate: DateTime(1970),
-              lastDate: now,
+              lastDate: last,
             );
             if (picked != null) {
               onChanged(
-                _base(
-                  def.key,
-                ).copyWith(valueNum: picked.millisecondsSinceEpoch.toDouble()),
+                _base(def.key).copyWith(valueNum: def.numberOfDate(picked)),
               );
             }
           },

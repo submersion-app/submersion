@@ -166,7 +166,7 @@ void main() {
     );
 
     expect(result.tripDateStretches, hasLength(1));
-    final start = (await trips.getTripById('trip'))!.startDate;
+    final start = (await trips.getTripById('trip'))!.startDate!;
     expect((start.month, start.day), (11, 17));
     expect(await operations(), hasLength(1));
   });

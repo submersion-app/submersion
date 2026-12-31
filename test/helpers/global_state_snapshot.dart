@@ -11,9 +11,11 @@ import 'package:permission_handler_platform_interface/permission_handler_platfor
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/onnx_vision_engine.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
@@ -27,7 +29,7 @@ const _watchedChannels = [
 
 /// The process-wide state a test file may replace, recorded at one moment.
 ///
-/// A generated test bundle (scripts/bundle_tests.py, issue #2500) takes one
+/// A generated test bundle (scripts/testing/bundle_tests.py, issue #2500) takes one
 /// before each file's tests and checks after them that the file put back
 /// everything it changed. It is the runtime counterpart of
 /// `test/architecture/test_global_state_restored_test.dart`, which catches
@@ -58,6 +60,9 @@ class GlobalStateSnapshot {
       'GoogleFonts.config.allowRuntimeFetching':
           GoogleFonts.config.allowRuntimeFetching,
       'DemoModeGate.instance.isActive': DemoModeGate.instance.isActive,
+      'ViewOnlyMode.instance.isActive': ViewOnlyMode.instance.isActive,
+      'OnnxVisionEngine.debugLibraryLoadsOverride':
+          OnnxVisionEngine.debugLibraryLoadsOverride,
       'canShareFiles': canShareFiles,
       'debugPrint': debugPrint,
       'FlutterError.onError': FlutterError.onError,

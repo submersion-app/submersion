@@ -1,5 +1,3 @@
-import 'package:uuid/uuid.dart';
-
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
@@ -70,8 +68,6 @@ class PlanCalculatorService {
   /// Equation of state used to convert cylinder pressure to gas volume,
   /// sourced from `gasModelProvider` (issue #828).
   final GasModel gasModel;
-
-  final _uuid = const Uuid();
 
   PlanCalculatorService({
     this.gfLow = 30,
@@ -424,7 +420,8 @@ class PlanCalculatorService {
             PlanWarning(
               type: PlanWarningType.gasOut,
               severity: PlanWarningSeverity.critical,
-              message: 'Tank ${tank.name ?? tank.gasMix.name} will be empty',
+              message:
+                  'Cylinder ${tank.name ?? tank.gasMix.name} will be empty',
               value: remainingPressure,
             ),
           );
@@ -435,7 +432,7 @@ class PlanCalculatorService {
               type: PlanWarningType.gasLow,
               severity: PlanWarningSeverity.alert,
               message:
-                  'Tank ${tank.name ?? tank.gasMix.name} below ${reservePressure.toStringAsFixed(0)} bar reserve',
+                  'Cylinder ${tank.name ?? tank.gasMix.name} below ${reservePressure.toStringAsFixed(0)} bar reserve',
               value: remainingPressure,
               threshold: reservePressure,
             ),
@@ -576,167 +573,6 @@ class PlanCalculatorService {
       arrivalRuntime += stop.durationSeconds;
       return decoStop;
     }).toList();
-  }
-
-  /// Apply surface interval off-gassing to tissue state.
-  ///
-  /// [startState] - Tissue state at end of previous dive.
-  /// [interval] - Surface interval duration.
-  /// Returns new tissue state after off-gassing.
-  List<TissueCompartment> calculateSurfaceInterval({
-    required List<TissueCompartment> startState,
-    required Duration interval,
-    DiveEnvironment environment = DiveEnvironment.standard,
-  }) {
-    final algorithm = BuhlmannAlgorithm(
-      gfLow: gfLow / 100.0,
-      gfHigh: gfHigh / 100.0,
-      environment: environment,
-    );
-
-    algorithm.setCompartments(startState);
-
-    // Simulate breathing air at surface
-    algorithm.calculateSegment(
-      depthMeters: 0,
-      durationSeconds: interval.inSeconds,
-      fN2: airN2Fraction,
-      fHe: 0.0,
-    );
-
-    return algorithm.compartments;
-  }
-
-  /// Generate profile points from segments for charting.
-  ///
-  /// Returns a list of profile points suitable for visualization.
-  List<DiveProfilePoint> generateProfilePoints(List<PlanSegment> segments) {
-    final points = <DiveProfilePoint>[];
-    int timestamp = 0;
-
-    for (final leg in const SegmentChain().resolve(segments)) {
-      // Add start point
-      points.add(DiveProfilePoint(timestamp: timestamp, depth: leg.startDepth));
-
-      // Add intermediate points for depth changes
-      if (leg.isDepthChange) {
-        // Add points at regular intervals for smooth visualization
-        const intervalSeconds = 10;
-        final numIntervals = leg.durationSeconds ~/ intervalSeconds;
-
-        for (int i = 1; i < numIntervals; i++) {
-          final progress = i / numIntervals;
-          final depth =
-              leg.startDepth + (leg.endDepth - leg.startDepth) * progress;
-          points.add(
-            DiveProfilePoint(
-              timestamp: timestamp + (intervalSeconds * i),
-              depth: depth,
-            ),
-          );
-        }
-      }
-
-      timestamp += leg.durationSeconds;
-
-      // Add end point
-      points.add(DiveProfilePoint(timestamp: timestamp, depth: leg.endDepth));
-    }
-
-    return points;
-  }
-
-  /// Create a simple rectangular dive plan.
-  ///
-  /// [maxDepth] - Target depth in meters.
-  /// [bottomTime] - Bottom time in minutes.
-  /// [tank] - Tank to use for the dive.
-  /// Returns list of segments for descent, bottom, and ascent.
-  List<PlanSegment> createSimplePlan({
-    required double maxDepth,
-    required int bottomTimeMinutes,
-    required DiveTank tank,
-  }) {
-    final segments = <PlanSegment>[];
-
-    // Descent
-    segments.add(
-      PlanSegment.travel(
-        id: _uuid.v4(),
-        fromDepth: 0,
-        targetDepth: maxDepth,
-        ratePerMinute: defaultDescentRate,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 0,
-      ),
-    );
-
-    // Bottom
-    segments.add(
-      PlanSegment.hold(
-        id: _uuid.v4(),
-        depth: maxDepth,
-        durationMinutes: bottomTimeMinutes,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 1,
-      ),
-    );
-
-    // Safety stop (if needed). The hold at 5 m resolves to a stop rather
-    // than a bottom because nothing after it goes deeper.
-    if (maxDepth > 10) {
-      segments.add(
-        PlanSegment.travel(
-          id: _uuid.v4(),
-          fromDepth: maxDepth,
-          targetDepth: 5.0,
-          ratePerMinute: defaultAscentRate,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 2,
-        ),
-      );
-
-      segments.add(
-        PlanSegment.hold(
-          id: _uuid.v4(),
-          depth: 5.0,
-          durationMinutes: 3,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 3,
-        ),
-      );
-
-      segments.add(
-        PlanSegment.travel(
-          id: _uuid.v4(),
-          fromDepth: 5.0,
-          targetDepth: 0.0,
-          ratePerMinute: defaultAscentRate,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 4,
-        ),
-      );
-    } else {
-      // Direct ascent for shallow dives
-      segments.add(
-        PlanSegment.travel(
-          id: _uuid.v4(),
-          fromDepth: maxDepth,
-          targetDepth: 0.0,
-          ratePerMinute: defaultAscentRate,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 2,
-        ),
-      );
-    }
-
-    return segments;
   }
 }
 

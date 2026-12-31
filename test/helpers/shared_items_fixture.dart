@@ -40,8 +40,8 @@ Future<void> seedTrip(
       TripsCompanion.insert(
         id: id,
         name: name ?? 'Trip $id',
-        startDate: kSharedTs,
-        endDate: kSharedTs,
+        startDate: const Value(kSharedTs),
+        endDate: const Value(kSharedTs),
         createdAt: kSharedTs,
         updatedAt: kSharedTs,
         diverId: Value(owner),

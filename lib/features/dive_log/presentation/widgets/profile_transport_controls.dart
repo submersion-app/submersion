@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_play
 import 'package:submersion/features/dive_log/presentation/providers/profile_review_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/profile_time_domain.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The slider's hover overlay radius, and so the distance its track is inset
 /// from each side of the slider box (the overlay is wider than the thumb).
@@ -134,9 +135,11 @@ class _ProfileTransportControlsState
                 ),
                 child: Slider(
                   value: playback.progress.clamp(0.0, 1.0),
-                  onChanged: enabled
-                      ? (v) => _seek(playback.timestampAtProgress(v))
-                      : null,
+                  onChanged: AppHaptics.of(context).slider(
+                    enabled
+                        ? (v) => _seek(playback.timestampAtProgress(v))
+                        : null,
+                  ),
                 ),
               ),
             ],

@@ -19,6 +19,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -111,20 +112,25 @@ void main() {
     }
   }
 
-  Future<void> seed(WidgetTester tester, String name, {String? cardId}) =>
-      tester.runAsync(
-        () => buddies.createBuddy(
-          Buddy(
-            id: '',
-            diverId: 'me',
-            name: name,
-            cardId: cardId,
-            cardDiveCount: 100,
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-          ),
-        ),
-      );
+  Future<void> seed(
+    WidgetTester tester,
+    String name, {
+    String? cardId,
+    String? suffix,
+  }) => tester.runAsync(
+    () => buddies.createBuddy(
+      Buddy(
+        id: '',
+        diverId: 'me',
+        name: name,
+        nameSuffix: suffix,
+        cardId: cardId,
+        cardDiveCount: 100,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    ),
+  );
 
   testWidgets('new card shows Add <name> as a buddy and its fields', (
     tester,
@@ -145,6 +151,17 @@ void main() {
     expect(find.text('Update Sam R'), findsOneWidget);
     expect(find.text('118 (was 100)'), findsOneWidget);
     expect(find.text('Update buddy'), findsOneWidget);
+  });
+
+  testWidgets('a recognised buddy is named with its suffix, before and after '
+      'the update (issue #5795)', (tester) async {
+    await seed(tester, 'Sam R', cardId: 'diver-sam', suffix: 'Egypt');
+    await pump(tester, const BuddyCardDecoded(_sam));
+    expect(find.text('Update Sam R (Egypt)'), findsOneWidget);
+
+    await tester.tap(find.text('Update buddy'));
+    await settle(tester);
+    expect(find.text('Sam Rivera (Egypt) updated'), findsOneWidget);
   });
 
   testWidgets('possible match offers Update and Add as new buddy', (
@@ -247,6 +264,13 @@ void main() {
     await settle(tester);
     expect(find.text('The buddy could not be saved.'), findsOneWidget);
     expect(find.text('Add buddy'), findsOneWidget);
+  });
+
+  testWidgets('keeps clear of the camera beside the page', (tester) async {
+    await pump(tester, const BuddyCardDecoded(_sam));
+    useFoldedDuoLandscape(tester);
+    await settle(tester);
+    expectClearOfColumn(tester, find.byType(Card).first);
   });
 }
 

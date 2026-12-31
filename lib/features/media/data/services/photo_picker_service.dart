@@ -60,6 +60,13 @@ class AssetInfo {
   /// Height in pixels.
   final int height;
 
+  /// Clockwise rotation in degrees (0, 90, 180 or 270) the platform applies
+  /// when it shows the asset. [width] and [height] are as stored, with no
+  /// rotation, because the matching tiers compare them against dimensions
+  /// recorded that way; a quarter turn here means the asset is shown with
+  /// the two swapped. 0 where the source does not say.
+  final int orientation;
+
   /// Duration in seconds (for videos only).
   final int? durationSeconds;
 
@@ -102,6 +109,7 @@ class AssetInfo {
     required this.createDateTime,
     required this.width,
     required this.height,
+    this.orientation = 0,
     this.durationSeconds,
     this.latitude,
     this.longitude,
@@ -121,6 +129,7 @@ class AssetInfo {
     DateTime? createDateTime,
     int? width,
     int? height,
+    int? orientation,
     int? durationSeconds,
     double? latitude,
     double? longitude,
@@ -134,6 +143,7 @@ class AssetInfo {
     createDateTime: createDateTime ?? this.createDateTime,
     width: width ?? this.width,
     height: height ?? this.height,
+    orientation: orientation ?? this.orientation,
     durationSeconds: durationSeconds ?? this.durationSeconds,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,

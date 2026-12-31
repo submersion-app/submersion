@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/twin_set_candidates.dart';
@@ -28,6 +29,8 @@ class TwinSetReviewNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // It only asks to change the cylinders.
+    if (!offersLogbookChanges) return const SizedBox.shrink();
     final async = ref.watch(twinSetCandidatesProvider);
     if (async.isReloading || async.hasError) return const SizedBox.shrink();
     final candidates = async.value;

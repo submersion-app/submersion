@@ -21,6 +21,11 @@ class Species extends Table {
   TextColumn get description => text().nullable()();
   TextColumn get photoPath => text().nullable()();
   BoolColumn get isBuiltIn => boolean().withDefault(const Constant(false))();
+
+  /// v540 (issue #5692): the entry stands for a kind of animal ("Turtle")
+  /// rather than one species. A group has no scientific name and is left
+  /// out of species counts.
+  BoolColumn get isGroup => boolean().withDefault(const Constant(false))();
   TextColumn get hlc => text().nullable()();
 
   @override
@@ -41,6 +46,12 @@ class Sightings extends Table {
   /// every sighting from before v350 is NULL, an exact [count]; `seen`
   /// gives no number, and the four REEF groups give a range.
   TextColumn get abundance => text().nullable()();
+
+  /// v402 (issue #5092): when in the dive the diver saw the species, in
+  /// seconds from the dive start (the profile's time axis). Null means no
+  /// time, which every sighting from before v402 has. Its depth is read
+  /// from the profile, never stored.
+  IntColumn get seenAtSeconds => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

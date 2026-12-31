@@ -15,11 +15,13 @@ void main() {
       },
       {
         TankBaseConfiguration.rebreather: 'Rebreather',
+        TankBaseConfiguration.sidemountRebreather: 'Sidemount rebreather',
+        TankBaseConfiguration.surfaceSupply: 'Surface supply',
         TankBaseConfiguration.sidemount: 'Sidemount',
         TankBaseConfiguration.twinBackmount: 'Twin backmount',
         TankBaseConfiguration.singleBackmount: 'Single backmount',
         TankBaseConfiguration.other: 'Other',
-        TankBaseConfiguration.noTanks: 'No tanks logged',
+        TankBaseConfiguration.noTanks: 'No cylinders logged',
       },
     );
   });

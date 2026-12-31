@@ -74,7 +74,9 @@ void main() {
           await _ownerOf(doc.id),
           const DocumentOwner(DocumentOwnerKind.site, 's1'),
         );
-        await repo.restoreOwners(DocumentOwnerKind.site, moved);
+        // The undo names the survivor, so the document leaves it again
+        // (issue #5272: a document can be under both).
+        await repo.restoreOwners(DocumentOwnerKind.site, moved, movedTo: 's1');
         expect(
           await _ownerOf(doc.id),
           const DocumentOwner(DocumentOwnerKind.site, 's2'),

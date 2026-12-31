@@ -75,6 +75,21 @@ class InMemoryNearbyCarrier implements NearbyCarrier {
   @override
   final bool canAdvertise;
 
+  @override
+  bool get isFindable => canAdvertise && _findable;
+
+  @override
+  Stream<bool> get findableChanges => _findableChanges.stream;
+
+  bool _findable = true;
+  final _findableChanges = StreamController<bool>.broadcast();
+
+  /// As a start that failed for this device's own reasons, or worked, would.
+  void setFindable(bool findable) {
+    _findable = findable;
+    _findableChanges.add(findable);
+  }
+
   bool _advertising = false;
   NearbyAvailability _state = NearbyAvailability.ready;
   bool _scanning = false;

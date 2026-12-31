@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/track_color_legend.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../helpers/mock_providers.dart';
@@ -72,6 +74,42 @@ void main() {
         matching: find.byType(ColoredBox),
       ),
       findsNWidgets(kTrackColorBuckets),
+    );
+  });
+
+  testWidgets('paints every swatch the full height of the ramp', (
+    tester,
+  ) async {
+    // Regression: unstretched in their Row, the swatches laid out 0 px tall,
+    // so the legend showed no colours at all.
+    await _pump(tester, mode: TrackColorMode.speed);
+    final swatches = find.descendant(
+      of: find.byKey(const ValueKey('track-legend-ramp')),
+      matching: find.byType(ColoredBox),
+    );
+    for (final swatch in swatches.evaluate()) {
+      expect((swatch.renderObject! as RenderBox).size.height, 10);
+    }
+  });
+
+  testWidgets('outlines the ramp in the dark edge the map lines have', (
+    tester,
+  ) async {
+    // The light ends of the ramps fade into a light card without it.
+    await _pump(tester, mode: TrackColorMode.speed);
+    final edge = tester.widget<DecoratedBox>(
+      find.byKey(const ValueKey('track-legend-ramp-edge')),
+    );
+    expect(edge.position, DecorationPosition.foreground);
+    final border = (edge.decoration as BoxDecoration).border! as Border;
+    expect(border.top.color, MapTrackColors.casing);
+    expect(border.top.width, MapTrackStyle.edgeWidth);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('track-legend-ramp-edge')),
+        matching: find.byKey(const ValueKey('track-legend-ramp')),
+      ),
+      findsOneWidget,
     );
   });
 

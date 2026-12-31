@@ -62,9 +62,10 @@ Widget _buildRoutedTestWidget({
   required Widget child,
   double width = 1200,
   List<dynamic>? overrides,
+  String initialLocation = '/test',
 }) {
   final router = GoRouter(
-    initialLocation: '/test',
+    initialLocation: initialLocation,
     routes: [
       GoRoute(
         path: '/test',
@@ -190,6 +191,29 @@ void main() {
         // MasterDetailScaffold renders the summary in the detail pane
         expect(find.text('Summary'), findsOneWidget);
         expect(find.text('Table Content'), findsOneWidget);
+      });
+
+      testWidgets('the title returns an open record to the summary (#5330)', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _buildRoutedTestWidget(
+            width: 1200,
+            initialLocation: '/test?selected=d1',
+            overrides: [
+              tableDetailsPaneProvider('dives').overrideWith((_) => true),
+            ],
+            child: _buildLayout(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Detail d1'), findsOneWidget);
+
+        await tester.tap(find.text('Dives'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Summary'), findsOneWidget);
+        expect(find.text('Detail d1'), findsNothing);
       });
     });
 

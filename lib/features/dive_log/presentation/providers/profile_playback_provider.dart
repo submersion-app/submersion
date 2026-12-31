@@ -202,14 +202,6 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     state = state.copyWith(currentTimestamp: state.minTimestamp);
   }
 
-  /// Jump to the end of the dive
-  void skipToEnd() {
-    if (!state.isActive) return;
-    pause(); // Stop playing when jumping to end
-    _fractional = state.maxTimestamp.toDouble();
-    state = state.copyWith(currentTimestamp: state.maxTimestamp);
-  }
-
   /// Seek to a specific timestamp
   void seekTo(int timestamp) {
     if (!state.isActive) return;
@@ -232,11 +224,6 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
   /// Set the playback speed (dive-seconds per wall-second)
   void setSpeed(double speed) {
     state = state.copyWith(playbackSpeed: speed.clamp(1.0, 120.0));
-  }
-
-  /// Set the step increment in seconds
-  void setStepIncrement(int seconds) {
-    state = state.copyWith(stepIncrement: seconds.clamp(1, 60));
   }
 
   void _tick() {

@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/presentation/mission/mission_leg_edi
 import 'package:submersion/features/planner/presentation/mission/mission_units.dart';
 import 'package:submersion/features/planner/presentation/providers/mission_issues_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The route of a DPV mission, in place of the segment list while a mission
 /// is on: one row per leg, and below them the profile the legs generate.
@@ -88,6 +89,9 @@ class MissionLegList extends ConsumerWidget {
               ],
             ),
             ReorderableListView.builder(
+              onReorderStart: AppHaptics.of(context).reorderLifted,
+              onReorderEnd: AppHaptics.of(context).reorderDropped,
+
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: mission.legs.length,

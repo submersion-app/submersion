@@ -92,6 +92,20 @@ void main() {
     },
   );
 
+  test('a kept Apple folder still says this run fell back', () async {
+    await preferences.setBackupLocation('/icloud/dir');
+    BackupBookmarkService.debugSupportedOverride = true;
+
+    final lease = await BackupService.resolveBackupTargetLeased(
+      preferences,
+      keepUnresolvedBookmark: true,
+    );
+
+    expect(lease.target, isA<FilesystemBackupTarget>());
+    expect(lease.fellBack, isTrue);
+    expect(preferences.getSettings().backupLocation, '/icloud/dir');
+  });
+
   test(
     'filesystem location -> FilesystemBackupTarget (delegates to existing resolver)',
     () async {

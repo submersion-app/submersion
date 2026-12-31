@@ -6,13 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 
 /// The #1288 self-heal registers computers named by file-imported dives with a
 /// raw INSERT OR IGNORE, bypassing createComputer and therefore the gear-twin
 /// hook there. It needs its own mint. Since #3676 a computer never exists
 /// without its Equipment item (deleting the item deletes the computer), so a
-/// computer that lost its item, here by a raw delete, gets it back on the
-/// next open from the device gear heal.
+/// computer that lost its item, here by a raw delete, gets it back from the
+/// device gear heal at the next open that owes repairs (#6053). Raw writes do
+/// not mark them as owed, as an import or a sync does, so the test does.
 void main() {
   late Directory tempDir;
   late File dbFile;
@@ -28,8 +30,8 @@ void main() {
     if (await tempDir.exists()) await tempDir.delete(recursive: true);
   });
 
-  test('the heal mints a twin, and a computer that lost it gets it back on '
-      'the next open (#3676)', () async {
+  test('the heal mints a twin, and a computer that lost it gets it back at '
+      'the next open that owes repairs (#3676)', () async {
     final t = DateTime.now().millisecondsSinceEpoch;
 
     // Open once to create the schema, and seed a file-imported dive that names
@@ -41,6 +43,7 @@ void main() {
       "VALUES ('dive1', 'Perdix 2', 1, ?, ?)",
       [t, t],
     );
+    await OpenCheckStore.setRepairsOwed(first, true);
     await first.close();
 
     // Reopen: beforeOpen runs the heal against that dive.
@@ -65,6 +68,7 @@ void main() {
     await second.customStatement('DELETE FROM equipment WHERE id = ?', [
       twinId,
     ]);
+    await OpenCheckStore.setRepairsOwed(second, true);
     await second.close();
 
     // Reopen: the device gear heal gives the computer its item back. No

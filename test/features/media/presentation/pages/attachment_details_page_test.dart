@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show UpdateKind, Value;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/database_service.dart';
@@ -41,7 +41,10 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   Future<MediaItem> stored(WidgetTester tester) async =>
-      (await tester.runAsync(() => MediaRepository().getMediaById('doc2')))!;
+      (await databaseCall<MediaItem?>(
+        tester,
+        () => MediaRepository().getMediaById('doc2'),
+      ))!;
 
   Future<void> pumpPage(
     WidgetTester tester, {
@@ -67,7 +70,8 @@ void main() {
 
   Future<void> removeDocument(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.delete(db.media)..where((t) => t.id.equals('doc2'))).go(),
     );
     await settleViewer(tester, rounds: 10);
@@ -90,7 +94,7 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('locked: the name, the details read only, Open and Share', (
+  testViewer('locked: the name, the details read only, Open and Share', (
     tester,
   ) async {
     await pumpPage(tester);
@@ -102,7 +106,7 @@ void main() {
     expect(find.byKey(unlockKey), findsOneWidget);
   });
 
-  testWidgets('unlocked: the details change in place, held until Save', (
+  testViewer('unlocked: the details change in place, held until Save', (
     tester,
   ) async {
     await pumpPage(tester);
@@ -122,7 +126,7 @@ void main() {
   });
 
   // Review Focus 3: a way out the bar does not hold still asks.
-  testWidgets('Back with held changes asks first', (tester) async {
+  testViewer('Back with held changes asks first', (tester) async {
     await pumpPage(tester);
     await tester.tap(find.byKey(unlockKey));
     await settleViewer(tester);
@@ -134,7 +138,7 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
   });
 
-  testWidgets('Open is not offered where it would be Share', (tester) async {
+  testViewer('Open is not offered where it would be Share', (tester) async {
     await pumpPage(tester, showOpen: false);
 
     expect(find.text('Open'), findsNothing);
@@ -143,7 +147,7 @@ void main() {
 
   // A pick keeps the field it was made in, so a keyboard keeps its place;
   // a value set from outside (Cancel) still shows.
-  testWidgets('a pick keeps its field, and Cancel puts the stored details '
+  testViewer('a pick keeps its field, and Cancel puts the stored details '
       'back', (tester) async {
     await pumpPage(tester);
     await unlock(tester);
@@ -162,7 +166,7 @@ void main() {
   });
 
   // A pick made while Save runs would be dropped: the fields wait.
-  testWidgets('the fields wait while Save runs', (tester) async {
+  testViewer('the fields wait while Save runs', (tester) async {
     final release = Completer<void>();
     await pumpPage(
       tester,
@@ -185,7 +189,7 @@ void main() {
 
   // The save itself finds the document gone (deleted or unlinked while it
   // ran): the sitting ends unsaved and the page closes, saying so once.
-  testWidgets('a save that finds the document gone closes the page', (
+  testViewer('a save that finds the document gone closes the page', (
     tester,
   ) async {
     await pumpPage(
@@ -211,7 +215,7 @@ void main() {
   // The document goes after the save wrote but before it finished: the
   // sitting ends as a save, so the page says the document was removed as
   // it closes, rather than closing without a word.
-  testWidgets('a document removed while a save finishes closes the page and '
+  testViewer('a document removed while a save finishes closes the page and '
       'says so', (tester) async {
     final release = Completer<void>();
     await pumpPage(
@@ -239,7 +243,7 @@ void main() {
 
   // Review Focus 1 on this page: the document goes while unlocked.
   // The page closes once its document is gone, saying so once.
-  testWidgets('a document removed while unlocked ends the sitting in '
+  testViewer('a document removed while unlocked ends the sitting in '
       'document words, and the page closes', (tester) async {
     await pumpPage(tester, pushed: true);
     await unlock(tester);
@@ -254,7 +258,7 @@ void main() {
     expect(find.text('This document was removed.'), findsNothing);
   });
 
-  testWidgets('a document removed while locked closes the page and says so', (
+  testViewer('a document removed while locked closes the page and says so', (
     tester,
   ) async {
     await pumpPage(tester, pushed: true);
@@ -269,9 +273,14 @@ void main() {
   /// dive still uses: the row stays, its site link cleared.
   Future<void> unlinkFromSite(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
-        const MediaCompanion(siteId: Value(null)),
+    await databaseCall(
+      tester,
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc2' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);
@@ -279,7 +288,7 @@ void main() {
   }
 
   // Left the site, kept for a dive: no longer the site's attachment.
-  testWidgets('a document unlinked from the site closes the page', (
+  testViewer('a document unlinked from the site closes the page', (
     tester,
   ) async {
     await pumpPage(tester, pushed: true);
@@ -290,7 +299,7 @@ void main() {
     expect(find.text('This document was removed.'), findsOneWidget);
   });
 
-  testWidgets('a document unlinked while unlocked ends the sitting unsaved '
+  testViewer('a document unlinked while unlocked ends the sitting unsaved '
       'and closes the page', (tester) async {
     await pumpPage(tester, pushed: true);
     await unlock(tester);
@@ -303,14 +312,15 @@ void main() {
       find.text('This document was removed. Your changes were not saved.'),
       findsOneWidget,
     );
-    final stored = await tester.runAsync(
+    final stored = await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('doc2'),
     );
     expect(stored!.siteCategory, isNull);
   });
 
   // The page closes itself, whatever is open above it.
-  testWidgets('a removed document closes the page under a dialog', (
+  testViewer('a removed document closes the page under a dialog', (
     tester,
   ) async {
     await pumpPage(tester, pushed: true);
@@ -330,7 +340,7 @@ void main() {
 
   // Opened on a document already gone (a stale item while a sync lands):
   // the row is already read as missing when the page starts to follow it.
-  testWidgets('a page opened on a document already removed closes', (
+  testViewer('a page opened on a document already removed closes', (
     tester,
   ) async {
     final item = await stored(tester);
@@ -364,7 +374,7 @@ void main() {
     expect(find.text('This document was removed.'), findsOneWidget);
   });
 
-  testWidgets('a browser closes the page too', (tester) async {
+  testViewer('a browser closes the page too', (tester) async {
     await pumpPage(tester, pushed: true, browser: true);
 
     await removeDocument(tester);
@@ -374,23 +384,30 @@ void main() {
   });
 
   // A browser follows the stored details too, though it never unlocks.
-  testWidgets('a browser shows details changed elsewhere', (tester) async {
+  testViewer('a browser shows details changed elsewhere', (tester) async {
     await pumpPage(tester, browser: true);
     expect(find.text('Uncategorized'), findsOneWidget);
 
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
         const MediaCompanion(siteCategory: Value('siteMap')),
       ),
     );
-    await settleViewer(tester, rounds: 10);
 
-    expect(find.text('Site map'), findsOneWidget);
+    // The page hears of the change only once its debounce has run, so wait
+    // for the change itself rather than for a time (issue #6079).
+    await settleViewerUntil(
+      tester,
+      () => find.text('Site map').evaluate().isNotEmpty,
+      reason: 'the page shows the stored category',
+    );
+    expect(find.text('Uncategorized'), findsNothing);
   });
 
   // Review Focus 5: a browser changes no media.
-  testWidgets('a browser reads only', (tester) async {
+  testViewer('a browser reads only', (tester) async {
     await pumpPage(tester, browser: true);
 
     expect(find.byKey(unlockKey), findsNothing);
@@ -414,6 +431,8 @@ class _SlowSave extends Fake implements PhotoEditSaveService {
     bool alsoWriteIsAChange = false,
     ({String? id})? diveAtStart,
     String? siteAtStart,
+    String? equipmentAtStart,
+    String? diveCenterAtStart,
   }) async {
     await release;
     return null;
@@ -433,5 +452,7 @@ class _GoneSave extends Fake implements PhotoEditSaveService {
     bool alsoWriteIsAChange = false,
     ({String? id})? diveAtStart,
     String? siteAtStart,
+    String? equipmentAtStart,
+    String? diveCenterAtStart,
   }) async => throw PhotoGoneError(mediaId);
 }

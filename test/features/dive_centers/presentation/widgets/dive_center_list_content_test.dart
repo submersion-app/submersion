@@ -55,6 +55,12 @@ class _MockDCListNotifier extends StateNotifier<AsyncValue<List<DiveCenter>>>
     state = AsyncValue.data(centers);
   }
 
+  /// How often the list was pulled to refresh.
+  int refreshes = 0;
+
+  @override
+  Future<void> refresh() async => refreshes++;
+
   /// Ids bulk delete actually asked to remove.
   final deleted = <String>[];
 
@@ -149,6 +155,37 @@ Future<List<Override>> _buildPhoneOverrides({
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets(
+    'a few dive centers that fit the screen can be pulled to refresh',
+    (tester) async {
+      final overrides = await _buildPhoneOverrides(
+        centers: [
+          _makeCenter(id: 'dc1', name: 'Alpha Divers'),
+          _makeCenter(id: 'dc2', name: 'Bravo Divers'),
+        ],
+      );
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: const DiveCenterListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final notifier =
+          ProviderScope.containerOf(
+                tester.element(find.byType(DiveCenterListContent)),
+              ).read(diveCenterListNotifierProvider.notifier)
+              as _MockDCListNotifier;
+
+      await tester.fling(find.text('Alpha Divers'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(notifier.refreshes, 1);
+    },
+  );
+
   // A selection made outside the list (the map, a deep link, the detail
   // pane's previous and next) brings its row into view (#3301).
   testWidgets('scrolls to a dive center selected from outside the list', (

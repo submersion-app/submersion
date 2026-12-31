@@ -30,7 +30,10 @@ final class VideoScanner {
   }
 
   /// `{width, height, durationMs, frames: [{ms, boxes: [{x, y, width,
-  /// height, score}]}]}`. Throws `notForeground` when [stillWanted] turns
+  /// height, score}], people?}], peopleFailure?}`; a frame's `people` is
+  /// absent where the people detector did not run (issue #5887). `animals`
+  /// false runs no animal detector (each frame's boxes are empty); `people`
+  /// true runs the people detector on each sampled frame. Throws `notForeground` when [stillWanted] turns
   /// false (the app left the foreground) and `decodeFailed` when the reader
   /// fails: a chunk cut short is never returned as if it were whole.
   func detect(_ args: [String: Any], stillWanted: () -> Bool) throws -> [String: Any] {
@@ -40,6 +43,10 @@ final class VideoScanner {
           let interval = (args["sampleIntervalMs"] as? NSNumber)?.intValue, interval > 0 else {
       throw VisionError.badArguments("path, startMs, endMs or sampleIntervalMs")
     }
+    // Which detectors run on each sampled frame (issue #5887): the animals
+    // unless told not to, the people only when asked.
+    let wantsAnimals = args["animals"] as? Bool ?? true
+    let wantsPeople = args["people"] as? Bool ?? false
     let asset = AVURLAsset(url: URL(fileURLWithPath: path))
     guard let track = asset.tracks(withMediaType: .video).first else {
       throw VisionError.decodeFailed("no video track")
@@ -95,13 +102,21 @@ final class VideoScanner {
         guard ms >= next, let pixels = CMSampleBufferGetImageBuffer(sample) else { return .skip }
         while next <= ms { next += interval }
         guard let image = frameImage(pixels, orientation: orientation) else { return .skip }
-        let boxes = try pipeline.detectBoxes(in: image)
-        return .frame([
+        let boxes = wantsAnimals ? try pipeline.detectBoxes(in: image) : []
+        var frame: [String: Any] = [
           "ms": ms,
           "boxes": boxes.map { box -> [String: Any] in
             ["x": box.x, "y": box.y, "width": box.w, "height": box.h, "score": Double(box.score)]
           },
-        ])
+        ]
+        // The people on the same frame, when asked (issue #5887); absent
+        // where the people detector did not run.
+        if wantsPeople, let people = pipeline.detectPeople(in: image) {
+          frame["people"] = people.map { box -> [String: Any] in
+            ["x": box.x, "y": box.y, "width": box.w, "height": box.h, "score": Double(box.score)]
+          }
+        }
+        return .frame(frame)
       }
       switch step {
       case .frame(let frame): frames.append(frame)
@@ -120,18 +135,75 @@ final class VideoScanner {
       throw VisionError.decodeFailed(reader.error?.localizedDescription ?? "reader stopped early")
     }
     reply["frames"] = frames
+    if let failure = pipeline.peopleFailure { reply["peopleFailure"] = failure }
     return reply
   }
 
+  /// Frames of pass 2 decoded side by side (issue #6256). Two already
+  /// bring most of the gain, and each lane holds one full-size frame, so a
+  /// phone gets no more.
+  #if os(iOS)
+  private static let embedLanes = 2
+  #else
+  private static let embedLanes = 3
+  #endif
+
+  /// One animal of pass 2: where it is in the frame at [ms].
+  private struct Moment {
+    let ms: Int
+    let x: Double, y: Double, w: Double, h: Double
+
+    /// Nil when a value is missing.
+    init?(_ values: [String: Any]) {
+      func number(_ key: String) -> NSNumber? { values[key] as? NSNumber }
+      guard let ms = number("ms"), let x = number("x"), let y = number("y"),
+            let w = number("width"), let h = number("height") else { return nil }
+      self.ms = ms.intValue
+      (self.x, self.y, self.w, self.h) = (x.doubleValue, y.doubleValue, w.doubleValue, h.doubleValue)
+    }
+  }
+
   /// One entry per moment: NSNull, or `{pixelWidth, pixelHeight, crop,
-  /// embedding}`. Stops when [stillWanted] turns false, and throws when no
-  /// frame at all could be read, so the caller does not count the chunk.
-  func embed(_ args: [String: Any], stillWanted: () -> Bool) throws -> [Any] {
-    guard let path = args["path"] as? String, let moments = args["moments"] as? [[String: Any]] else {
+  /// embedding}`. Throws `notForeground` when [stillWanted] turns false,
+  /// and `decodeFailed` when no frame at all could be read, so the caller
+  /// does not count the chunk.
+  ///
+  /// Each frame is decoded once and its animals cropped on a lane of its
+  /// own, while this thread runs the classifier. A lane hands over only
+  /// the crops: a generator does not give its next frame while the last
+  /// one is still held.
+  func embed(_ args: [String: Any], stillWanted: @escaping () -> Bool) throws -> [Any] {
+    guard let path = args["path"] as? String, let raw = args["moments"] as? [[String: Any]] else {
       throw VisionError.badArguments("path or moments")
     }
-    let asset = AVURLAsset(url: URL(fileURLWithPath: path))
-    let generator = AVAssetImageGenerator(asset: asset)
+    let settings = try pipeline.loadedSettings()
+    let moments = raw.map(Moment.init)
+    let replies = try DecodeLanes.nameMoments(
+      at: moments.map { $0?.ms }, lanes: Self.embedLanes, stillWanted: stillWanted,
+      makeWorker: {
+        let generator = Self.frameGenerator(path: path)
+        return { ms, asked -> [VisionPipeline.PreparedCrop?]? in
+          guard let image = try? generator.copyCGImage(
+            at: CMTime(value: CMTimeValue(ms), timescale: 1000), actualTime: nil) else {
+            return nil
+          }
+          return try asked.map { k in
+            guard let m = moments[k] else { return nil }
+            return try VisionPipeline.prepareCrop(
+              image, x: m.x, y: m.y, w: m.w, h: m.h, moment: true, settings: settings)
+          }
+        }
+      },
+      name: { try pipeline.embed($0) })
+    // Typed, so a missing reply is an NSNull and not a wrapped optional.
+    return replies.map { reply -> Any in
+      if let reply = reply { return reply }
+      return NSNull()
+    }
+  }
+
+  private static func frameGenerator(path: String) -> AVAssetImageGenerator {
+    let generator = AVAssetImageGenerator(asset: AVURLAsset(url: URL(fileURLWithPath: path)))
     // Upright, as the player shows it, so the boxes from pass 1 fit.
     generator.appliesPreferredTrackTransform = true
     // A moment's time is its frame's, rounded to the millisecond: a time
@@ -139,31 +211,8 @@ final class VideoScanner {
     // not the one before it, or none before the first).
     generator.requestedTimeToleranceBefore = .zero
     generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 1000)
-    generator.maximumSize = CGSize(width: Self.embedSide, height: Self.embedSide)
-    var unread = 0
-    let crops = try moments.map { moment -> Any in
-      if !stillWanted() { throw VisionError.notForeground }
-      return try autoreleasepool {
-        guard let ms = (moment["ms"] as? NSNumber)?.intValue,
-              let x = (moment["x"] as? NSNumber)?.doubleValue,
-              let y = (moment["y"] as? NSNumber)?.doubleValue,
-              let w = (moment["width"] as? NSNumber)?.doubleValue,
-              let h = (moment["height"] as? NSNumber)?.doubleValue else {
-          return NSNull()
-        }
-        guard let image = try? generator.copyCGImage(
-          at: CMTime(value: CMTimeValue(ms), timescale: 1000), actualTime: nil) else {
-          unread += 1
-          return NSNull()
-        }
-        // Nil for a crop too small to read: that fish is simply not named.
-        return try pipeline.cropAndEmbed(image, x: x, y: y, w: w, h: h) ?? NSNull()
-      }
-    }
-    if !moments.isEmpty, unread == moments.count {
-      throw VisionError.decodeFailed("no frame could be read")
-    }
-    return crops
+    generator.maximumSize = CGSize(width: embedSide, height: embedSide)
+    return generator
   }
 
   private enum Step {

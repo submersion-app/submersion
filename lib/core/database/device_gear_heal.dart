@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/core/database/table_columns.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 /// What one [ensureDeviceGearLinks] pass changed.
 typedef DeviceGearHealResult = ({
@@ -12,6 +13,9 @@ typedef DeviceGearHealResult = ({
   int computerItemsMinted,
   int transmittersLinked,
   int transmitterItemsMinted,
+
+  /// Devices whose own step threw, which are still without their item.
+  int devicesFailed,
 });
 
 /// The chain key every transmitter item minted from a serial uses, so the
@@ -82,7 +86,7 @@ Future<bool> _heldByOtherType(
 ///      canonical serial for transmitters), any status except `wanted`
 ///   4. a new item at the live chain id
 ///
-/// Safe to run on every open and after every sync: a linked device is never
+/// Safe to run on a full pass and after every sync: a linked device is never
 /// touched, so a second pass changes nothing.
 ///
 /// Every row it writes is left with a NULL hlc, unlike the v175 backfill, so
@@ -103,6 +107,7 @@ Future<DeviceGearHealResult> ensureDeviceGearLinks(
       computerItemsMinted: 0,
       transmittersLinked: 0,
       transmitterItemsMinted: 0,
+      devicesFailed: 0,
     );
   }
   final computers = await _healComputers(db);
@@ -112,6 +117,7 @@ Future<DeviceGearHealResult> ensureDeviceGearLinks(
     computerItemsMinted: computers.minted,
     transmittersLinked: transmitters.linked,
     transmitterItemsMinted: transmitters.minted,
+    devicesFailed: computers.failed + transmitters.failed,
   );
 }
 
@@ -131,7 +137,7 @@ const _mintColumns = {
   'updated_at',
 };
 
-Future<({int linked, int minted})> _healComputers(
+Future<({int linked, int minted, int failed})> _healComputers(
   DatabaseConnectionUser db,
 ) async {
   final cols = await tableColumnNames(db, 'dive_computers');
@@ -144,7 +150,7 @@ Future<({int linked, int minted})> _healComputers(
     'serial_number',
     'equipment_id',
   })) {
-    return (linked: 0, minted: 0);
+    return (linked: 0, minted: 0, failed: 0);
   }
   final unlinked = await db
       .customSelect(
@@ -158,6 +164,7 @@ Future<({int linked, int minted})> _healComputers(
       .get();
   var linked = 0;
   var minted = 0;
+  var failed = 0;
   for (final row in unlinked) {
     // One row's failure (a dangling diver, say) skips that row only: the
     // heal runs inside the v316 migration and beforeOpen, and must never
@@ -169,6 +176,7 @@ Future<({int linked, int minted})> _healComputers(
       linked += healed.linked;
       minted += healed.minted;
     } catch (e, st) {
+      failed++;
       developer.log(
         'Device gear heal skipped computer ${row.read<String>('id')}',
         error: e,
@@ -176,7 +184,7 @@ Future<({int linked, int minted})> _healComputers(
       );
     }
   }
-  return (linked: linked, minted: minted);
+  return (linked: linked, minted: minted, failed: failed);
 }
 
 Future<({int linked, int minted})> _healComputer(
@@ -315,7 +323,7 @@ Future<void> _linkComputerDives(
   }
 }
 
-Future<({int linked, int minted})> _healTransmitters(
+Future<({int linked, int minted, int failed})> _healTransmitters(
   DatabaseConnectionUser db,
 ) async {
   final cols = await tableColumnNames(db, 'transmitters');
@@ -326,7 +334,7 @@ Future<({int linked, int minted})> _healTransmitters(
     'label',
     'transmitter_equipment_id',
   })) {
-    return (linked: 0, minted: 0);
+    return (linked: 0, minted: 0, failed: 0);
   }
   final unlinked = await db
       .customSelect(
@@ -338,6 +346,7 @@ Future<({int linked, int minted})> _healTransmitters(
       .get();
   var linked = 0;
   var minted = 0;
+  var failed = 0;
   for (final row in unlinked) {
     // Per row, in its own transaction, as for computers.
     try {
@@ -345,6 +354,7 @@ Future<({int linked, int minted})> _healTransmitters(
       linked += healed.linked;
       minted += healed.minted;
     } catch (e, st) {
+      failed++;
       developer.log(
         'Device gear heal skipped transmitter row ${row.read<String>('id')}',
         error: e,
@@ -352,7 +362,7 @@ Future<({int linked, int minted})> _healTransmitters(
       );
     }
   }
-  return (linked: linked, minted: minted);
+  return (linked: linked, minted: minted, failed: failed);
 }
 
 Future<({int linked, int minted})> _healTransmitter(
@@ -412,8 +422,8 @@ Future<({int linked, int minted})> _healTransmitter(
 }
 
 /// Puts a just-minted transmitter item on the dives of [diverId] whose tanks
-/// carry [serial] (canonical, so trimmed), as a minted computer item joins
-/// its computer's dives.
+/// carry [serial] (canonical), as a minted computer item joins its
+/// computer's dives.
 Future<void> _linkTransmitterDives(
   DatabaseConnectionUser db,
   String serial,
@@ -433,13 +443,19 @@ Future<void> _linkTransmitterDives(
     'INSERT OR IGNORE INTO dive_equipment (dive_id, equipment_id) '
     'SELECT DISTINCT dt.dive_id, ? FROM dive_tanks dt '
     'JOIN dives d ON d.id = dt.dive_id '
-    'WHERE TRIM(dt.transmitter_serial) = ? AND d.diver_id IS ?',
+    'WHERE ${canonicalTransmitterSerialSql('dt.transmitter_serial')} = ? '
+    'AND d.diver_id IS ?',
     [itemId, serial, diverId],
   );
 }
 
 /// The one Transmitter item of [diverId] whose canonical serial is [serial],
 /// any status except `wanted`; null when none or several match.
+///
+/// When none has it as its serial number, the one item that has it as its
+/// Identifier and no serial number: a diver who added the transmitter by hand
+/// often wrote the number there (issue #3367). The caller gives that item the
+/// serial with [fillBlankItemSerial].
 Future<String?> matchTransmitterItem(
   DatabaseConnectionUser db, {
   required String serial,
@@ -457,6 +473,40 @@ Future<String?> matchTransmitterItem(
     for (final r in rows)
       if (normalizeTransmitterSerial(r.read<String?>('serial_number')) ==
           serial)
+        r.read<String>('id'),
+  ];
+  if (hits.isNotEmpty) return hits.length == 1 ? hits.single : null;
+  return _transmitterItemByIdentifier(db, serial: serial, diverId: diverId);
+}
+
+Future<String?> _transmitterItemByIdentifier(
+  DatabaseConnectionUser db, {
+  required String serial,
+  required String? diverId,
+}) async {
+  // A mid-ladder database may not have the attributes table yet.
+  if (!(await tableColumnNames(
+    db,
+    'equipment_attributes',
+  )).containsAll({'equipment_id', 'attr_key', 'is_custom', 'value_text'})) {
+    return null;
+  }
+  final rows = await db
+      .customSelect(
+        'SELECT e.id AS id, a.value_text AS identifier FROM equipment e '
+        'JOIN equipment_attributes a ON a.equipment_id = e.id '
+        "WHERE e.type = 'transmitter' AND e.status != 'wanted' "
+        "AND e.diver_id IS ? AND TRIM(COALESCE(e.serial_number, '')) = '' "
+        'AND a.attr_key = ? AND a.is_custom = 0',
+        variables: [
+          Variable<String>(diverId),
+          const Variable<String>(EquipmentAttrKeys.identifier),
+        ],
+      )
+      .get();
+  final hits = [
+    for (final r in rows)
+      if (normalizeTransmitterSerial(r.read<String?>('identifier')) == serial)
         r.read<String>('id'),
   ];
   return hits.length == 1 ? hits.single : null;
