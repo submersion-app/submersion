@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -283,6 +284,120 @@ void main() {
       expect(prefs.get(kMasterPaneWidthKey), _masterPaneWidth(tester));
     });
 
+    testWidgets('a wobble while pulling at the limit keeps the wanted width', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester, width: 1100);
+      final prefs = await storedWidth(700);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 692);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(handle),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(30, 0));
+      await gesture.moveBy(const Offset(30, 0));
+      await gesture.moveBy(const Offset(-1, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), 692);
+      expect(prefs.get(kMasterPaneWidthKey), 700);
+    });
+
+    testWidgets('a drag back to where it began keeps the wanted width', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester, width: 1100);
+      final prefs = await storedWidth(700);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(handle),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(-30, 0));
+      await tester.pump();
+      expect(_masterPaneWidth(tester), 662);
+      await gesture.moveBy(const Offset(30, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), 692);
+      expect(prefs.get(kMasterPaneWidthKey), 700);
+    });
+
+    testWidgets('a width is stored when the divider goes away mid-drag', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(null);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await gesture.moveBy(const Offset(60, 0));
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+      expect(_masterPaneWidth(tester), 560);
+
+      // Too narrow for a split view, so the divider is gone.
+      tester.view.physicalSize = const Size(1000, 800);
+      await tester.pumpAndSettle();
+      expect(handle, findsNothing);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(prefs.get(kMasterPaneWidthKey), 560);
+    });
+
+    testWidgets('a double click with an unsteady mouse puts the default back', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(600);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      for (var click = 0; click < 2; click++) {
+        final gesture = await tester.startGesture(
+          tester.getCenter(handle),
+          kind: PointerDeviceKind.mouse,
+        );
+        await gesture.moveBy(const Offset(3, 0));
+        await gesture.up();
+        await tester.pump(const Duration(milliseconds: 100));
+        if (click == 0) expect(_masterPaneWidth(tester), 600);
+      }
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), kMasterPaneWidth);
+      expect(prefs.containsKey(kMasterPaneWidthKey), isFalse);
+    });
+
+    testWidgets('a mouse drag loses none of its distance', (tester) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(500);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(handle),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(const Offset(1, 0));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), 520);
+      expect(prefs.get(kMasterPaneWidthKey), 520);
+    });
+
     testWidgets('a double click puts the default back', (tester) async {
       _setDesktopViewport(tester);
       final prefs = await storedWidth(600);
@@ -297,6 +412,24 @@ void main() {
 
       expect(_masterPaneWidth(tester), kMasterPaneWidth);
       expect(prefs.containsKey(kMasterPaneWidthKey), isFalse);
+    });
+
+    testWidgets('a screen reader can move the divider', (tester) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(500);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final divider = find.semantics.byLabel('Resize master pane');
+      tester.semantics.scrollRight(scrollable: divider);
+      await tester.pumpAndSettle();
+      final widened = _masterPaneWidth(tester);
+      expect(widened, greaterThan(500));
+      expect(prefs.get(kMasterPaneWidthKey), widened);
+
+      tester.semantics.scrollLeft(scrollable: divider);
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), closeTo(500, 0.001));
     });
 
     testWidgets('a screen reader can put the default back', (tester) async {

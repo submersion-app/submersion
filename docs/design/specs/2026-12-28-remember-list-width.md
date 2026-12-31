@@ -13,7 +13,9 @@ is dragged to survives a restart.
   stores it in SharedPreferences (`master_pane_width`), so it stays on the
   device and out of sync. Without storage behind it (most widget tests) it
   starts at the default.
-- It is stored when a drag ends, not while the divider moves.
+- It is stored when a drag ends, not while the divider moves. A divider that
+  goes away mid-drag (the window became too narrow, the page changed) stores
+  it as well.
 - The notifier holds the width the diver wants, the layout shows as much of it
   as the window has room for. Making the window small and large again brings
   the wanted width back.
@@ -28,10 +30,14 @@ is dragged to survives a restart.
    same as a named action on the divider.
 2. **A drag starts from the width on screen.** With a wanted width of 700 in a
    window that shows 500, a pull to the left moves the divider at once. A pull
-   to the right cannot move it and leaves the wanted width alone.
+   to the right cannot move it and leaves the wanted width alone. The width is
+   measured from where the drag began, so a hand that wobbles at the limit, or
+   goes back to the start, leaves it alone too.
 3. **The divider stays under the pointer.** With a double click to wait for, a
    drag only starts after its slop. `DragStartBehavior.down` adds that
    distance to the first movement.
+4. **A mouse drag starts after 4 px.** Flutter's own distance for a mouse is
+   1 px, which turned a double click with a slight twitch into a resize.
 
 ## Out of scope
 

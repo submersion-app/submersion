@@ -1,7 +1,5 @@
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +12,7 @@ import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.d
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_route_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
+import 'package:submersion/shared/widgets/master_detail/master_pane_resize_handle.dart';
 import 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -25,9 +24,6 @@ export 'package:submersion/shared/widgets/master_detail/master_pane_width_provid
 /// available width when computing the resize maximum so the detail pane
 /// always keeps a usable minimum width.
 const double _kDetailPaneReservedWidth = 400;
-
-/// Width of the draggable divider between the master and detail panes.
-const double _kResizeHandleWidth = 8;
 
 /// A create button that [MasterDetailScaffold] re-targets at its create
 /// handler instead of wrapping in its own tap and semantics layer, so the
@@ -477,7 +473,7 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
           final maxWidth =
               (constraints.maxWidth -
                       _kDetailPaneReservedWidth -
-                      _kResizeHandleWidth)
+                      kMasterPaneResizeHandleWidth)
                   .clamp(kMasterPaneMinWidth, kMasterPaneMaxWidth);
           final width = ref
               .watch(masterPaneWidthProvider)
@@ -524,24 +520,7 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
                 ),
               ),
               // Draggable divider
-              _ResizeHandle(
-                onDrag: (delta) {
-                  // From the width on screen, not the wanted one, which may
-                  // be wider than this window has room for. A drag that
-                  // cannot move the divider leaves the wanted width alone.
-                  final shown = ref
-                      .read(masterPaneWidthProvider)
-                      .clamp(kMasterPaneMinWidth, maxWidth);
-                  final next = (shown + delta).clamp(
-                    kMasterPaneMinWidth,
-                    maxWidth,
-                  );
-                  if (next == shown) return;
-                  ref.read(masterPaneWidthProvider.notifier).resize(next);
-                },
-                onDragEnd: ref.read(masterPaneWidthProvider.notifier).save,
-                onReset: ref.read(masterPaneWidthProvider.notifier).reset,
-              ),
+              MasterPaneResizeHandle(maxWidth: maxWidth),
               // Detail pane (or map view)
               Expanded(
                 child: widget.mapBuilder != null && _isMapView
@@ -589,50 +568,6 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
       child: GestureDetector(
         onTap: handler,
         child: AbsorbPointer(child: fab),
-      ),
-    );
-  }
-}
-
-/// Draggable divider between the master and detail panes. A double click
-/// puts the default width back.
-class _ResizeHandle extends StatelessWidget {
-  final ValueChanged<double> onDrag;
-  final VoidCallback onDragEnd;
-  final VoidCallback onReset;
-
-  const _ResizeHandle({
-    required this.onDrag,
-    required this.onDragEnd,
-    required this.onReset,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: context.l10n.accessibility_label_resizeMasterPane,
-      // A double click is not something a screen reader can offer.
-      customSemanticsActions: {
-        CustomSemanticsAction(
-          label: context.l10n.accessibility_label_resetMasterPaneWidth,
-        ): onReset,
-      },
-      child: MouseRegion(
-        cursor: SystemMouseCursors.resizeColumn,
-        child: GestureDetector(
-          key: const Key('master-detail-resize-handle'),
-          behavior: HitTestBehavior.opaque,
-          // The double click makes the drag wait for its slop; counting from
-          // the press keeps the divider under the pointer all the same.
-          dragStartBehavior: DragStartBehavior.down,
-          onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
-          onHorizontalDragEnd: (_) => onDragEnd(),
-          onDoubleTap: onReset,
-          child: const SizedBox(
-            width: _kResizeHandleWidth,
-            child: Center(child: VerticalDivider(width: 1, thickness: 1)),
-          ),
-        ),
       ),
     );
   }
