@@ -132,6 +132,20 @@ void main() {
     expect(await daemon.adapter(), isNotNull);
   });
 
+  // The stand-in's own promise. While the bus still listed a daemon that had
+  // hung up, a call to it was never answered (issue #6279).
+  test('a stopped daemon is off the bus at once', () async {
+    final fake = await FakeBluez.start();
+    final bus = fake.openBus();
+    addTearDown(bus.close);
+    for (var round = 0; round < 20; round++) {
+      expect(await bus.nameHasOwner('org.bluez'), isTrue);
+      await fake.stopDaemon();
+      expect(await bus.nameHasOwner('org.bluez'), isFalse);
+      await fake.startDaemon();
+    }
+  });
+
   test('registering hands the daemon the whole tree, and unregistering '
       'withdraws it', () async {
     final fake = await FakeBluez.start();

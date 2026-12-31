@@ -20,11 +20,13 @@ void main() {
     final b = await device('B');
     await pairNearbyTestDevices(a, b);
     await foregroundNearbyTestDevices([a, b]);
+    await nearbySynced(a, b);
     expect(a.engine.recordedAcks, hasLength(1));
 
     a.now = a.now.subtract(back);
     await a.manager.refresh();
     await settleNearby();
+    await nearbySynced(a, b, sessions: 2);
     expect(a.engine.recordedAcks, hasLength(2));
   });
 
@@ -42,6 +44,7 @@ void main() {
     a.now = a.now.subtract(back);
     await a.manager.refresh();
     await settleNearby();
+    await nearbySynced(a, b);
     expect(a.engine.recordedAcks, hasLength(1));
   });
 
