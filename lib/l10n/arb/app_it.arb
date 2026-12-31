@@ -22091,6 +22091,8 @@
   "lakeMap_measure_straight": "Linea retta: {distance}",
   "lakeMap_measure_difference": "Differenza di profondità: {depth}",
   "lakeMap_measure_sectionBed": "{distance} ({bed} lungo il fondale)",
+  "lakeMap_measure_heading": "Rotta: {heading} (nord geografico)",
+  "lakeMap_measure_headingsTrueNorth": "Rotte rispetto al nord geografico",
   "lakeMap_sources_title": "Fonti dei dati",
   "lakeMap_sources_show": "Mostra le fonti dei dati",
   "lakeMap_sources_licence": "Licenza: {licence}",

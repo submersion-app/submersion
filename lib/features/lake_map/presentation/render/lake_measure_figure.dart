@@ -12,12 +12,12 @@ typedef LakeSectionLabels = ({String level, String? straight, String? drop});
 
 /// The labels of every section of [profile]: how far it is level, how far
 /// straight, and how much deeper (or, with an arrow up, shallower) its end is
-/// than the point before.
+/// than the first point of the line (issue #6371).
 List<LakeSectionLabels> lakeSectionLabels(
   LakeProfile profile,
   UnitFormatter units,
 ) {
-  final straight = profile.straightSections, drops = profile.drops;
+  final straight = profile.straightSections, drops = profile.dropsFromStart;
   return [
     for (final (i, level) in profile.sections.indexed)
       (

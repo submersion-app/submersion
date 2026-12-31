@@ -77590,6 +77590,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Rumo: $heading (norte geográfico)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Rumos a partir do norte geográfico';
+
+  @override
   String get lakeMap_sources_title => 'Fontes de dados';
 
   @override

@@ -77165,6 +77165,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Koers: $heading (geografisch noorden)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Koersen vanaf het geografische noorden';
+
+  @override
   String get lakeMap_sources_title => 'Gegevensbronnen';
 
   @override

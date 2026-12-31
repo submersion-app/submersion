@@ -22216,6 +22216,8 @@
   "lakeMap_measure_straight": "Direkte Linie: {distance}",
   "lakeMap_measure_difference": "Tiefenunterschied: {depth}",
   "lakeMap_measure_sectionBed": "{distance} (am Grund {bed})",
+  "lakeMap_measure_heading": "Kurs: {heading} (geografisch Nord)",
+  "lakeMap_measure_headingsTrueNorth": "Kurse ab geografisch Nord",
   "lakeMap_sources_title": "Datenquellen",
   "lakeMap_sources_show": "Zeigt die Datenquellen",
   "lakeMap_sources_licence": "Lizenz: {licence}",

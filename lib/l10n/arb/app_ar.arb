@@ -22091,6 +22091,8 @@
   "lakeMap_measure_straight": "خط مستقيم: {distance}",
   "lakeMap_measure_difference": "فرق العمق: {depth}",
   "lakeMap_measure_sectionBed": "{distance} ({bed} على امتداد القاع)",
+  "lakeMap_measure_heading": "الاتجاه: {heading} (الشمال الجغرافي)",
+  "lakeMap_measure_headingsTrueNorth": "الاتجاهات نسبةً إلى الشمال الجغرافي",
   "lakeMap_sources_title": "مصادر البيانات",
   "lakeMap_sources_show": "يعرض مصادر البيانات",
   "lakeMap_sources_licence": "الترخيص: {licence}",

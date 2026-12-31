@@ -77630,6 +77630,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Rotta: $heading (nord geografico)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Rotte rispetto al nord geografico';
+
+  @override
   String get lakeMap_sources_title => 'Fonti dei dati';
 
   @override

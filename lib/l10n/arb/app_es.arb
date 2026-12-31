@@ -22091,6 +22091,8 @@
   "lakeMap_measure_straight": "Línea recta: {distance}",
   "lakeMap_measure_difference": "Diferencia de profundidad: {depth}",
   "lakeMap_measure_sectionBed": "{distance} ({bed} por el fondo)",
+  "lakeMap_measure_heading": "Rumbo: {heading} (norte geográfico)",
+  "lakeMap_measure_headingsTrueNorth": "Rumbos desde el norte geográfico",
   "lakeMap_sources_title": "Fuentes de datos",
   "lakeMap_sources_show": "Muestra las fuentes de datos",
   "lakeMap_sources_licence": "Licencia: {licence}",

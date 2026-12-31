@@ -74338,6 +74338,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return '方位: $heading（真北基準）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '方位は真北基準';
+
+  @override
   String get lakeMap_sources_title => 'データソース';
 
   @override

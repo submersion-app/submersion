@@ -77121,6 +77121,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Irány: $heading (földrajzi észak)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Irányok a földrajzi északtól';
+
+  @override
   String get lakeMap_sources_title => 'Adatforrások';
 
   @override

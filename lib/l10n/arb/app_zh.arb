@@ -22091,6 +22091,8 @@
   "lakeMap_measure_straight": "直线距离：{distance}",
   "lakeMap_measure_difference": "深度差：{depth}",
   "lakeMap_measure_sectionBed": "{distance}（沿水底 {bed}）",
+  "lakeMap_measure_heading": "航向：{heading}（真北）",
+  "lakeMap_measure_headingsTrueNorth": "航向以真北为准",
   "lakeMap_sources_title": "数据来源",
   "lakeMap_sources_show": "显示数据来源",
   "lakeMap_sources_licence": "许可：{licence}",

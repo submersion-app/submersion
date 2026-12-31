@@ -22091,6 +22091,8 @@
   "lakeMap_measure_straight": "Egyenes vonalban: {distance}",
   "lakeMap_measure_difference": "Mélységkülönbség: {depth}",
   "lakeMap_measure_sectionBed": "{distance} (a fenék mentén {bed})",
+  "lakeMap_measure_heading": "Irány: {heading} (földrajzi észak)",
+  "lakeMap_measure_headingsTrueNorth": "Irányok a földrajzi északtól",
   "lakeMap_sources_title": "Adatforrások",
   "lakeMap_sources_show": "Megjeleníti az adatforrásokat",
   "lakeMap_sources_licence": "Licenc: {licence}",

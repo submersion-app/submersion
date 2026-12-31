@@ -84,6 +84,57 @@ void main() {
     expect(chart, findsOneWidget);
   });
 
+  LakeSpot at(double longitude, double latitude) =>
+      LakeSpot(longitude: longitude, latitude: latitude, elevationMeters: -5);
+
+  testWidgets('says where a single section heads', (tester) async {
+    for (final (locale, text) in const [
+      (Locale('en'), 'Heading: 090° E (true north)'),
+      (Locale('de'), 'Kurs: 090° O (geografisch Nord)'),
+    ]) {
+      await pump(tester, locale: locale);
+      tools.measure.value = LakeMeasure([at(9, 47), at(9.01, 47)]);
+      tools.profile.value = slope([0, 300]);
+      await tester.pump();
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
+  testWidgets('says where each of several sections heads', (tester) async {
+    await pump(tester);
+    tools.measure.value = LakeMeasure([
+      at(9, 47),
+      at(9, 47.01),
+      at(9, 47.01),
+      at(9, 47),
+    ]);
+    tools.profile.value = slope([0, 90, 210, 300]);
+    await tester.pump();
+    expect(find.text('Headings from true north'), findsOneWidget);
+    expect(
+      find.text('1–2: 90 m (90 m along the bottom) · 000° N'),
+      findsOneWidget,
+    );
+    // Two points on the same place: no heading.
+    expect(find.text('2–3: 120 m (121 m along the bottom)'), findsOneWidget);
+    expect(
+      find.text('3–4: 90 m (90 m along the bottom) · 180° S'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('points on one place have no heading at all', (tester) async {
+    await pump(tester);
+    for (final stops in const [
+      [0.0, 300.0],
+      [0.0, 100.0, 300.0],
+    ]) {
+      measure(stops);
+      await tester.pump();
+      expect(find.textContaining('Heading'), findsNothing);
+    }
+  });
+
   testWidgets('long distances still tell the ways apart', (tester) async {
     await pump(tester);
     measure([0, 1234]);
@@ -175,7 +226,7 @@ void main() {
         tester.widget<CustomPaint>(chart).painter! as LakeProfilePainter;
     expect(painter.labels, [
       (level: '120 m', straight: '124 m', drop: '↓ 30.0m'),
-      (level: '180 m', straight: '187 m', drop: '↑ 50.0m'),
+      (level: '180 m', straight: '187 m', drop: '↑ 20.0m'),
     ]);
   });
 

@@ -76041,6 +76041,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'כיוון: $heading (צפון גאוגרפי)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => 'כיוונים ביחס לצפון הגאוגרפי';
+
+  @override
   String get lakeMap_sources_title => 'מקורות הנתונים';
 
   @override

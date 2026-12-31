@@ -25,20 +25,40 @@ void main() {
     ];
   }
 
-  test('an arrow says deeper or shallower, and level ground has none', () {
+  test('an arrow says deeper or shallower than the first point, and none is '
+      'level with it', () {
     final labels = lakeSectionLabels(
       const LakeProfile(
         stops: [0, 100, 200, 300],
         samples: [
           (distance: 0, elevation: -50),
           (distance: 100, elevation: -60),
-          (distance: 200, elevation: -60.01),
+          (distance: 200, elevation: -50.01),
           (distance: 300, elevation: -40),
         ],
       ),
       const UnitFormatter(AppSettings()),
     );
-    expect(labels.map((l) => l.drop), ['↓ 10.0m', '0.0m', '↑ 20.0m']);
+    expect(labels.map((l) => l.drop), ['↓ 10.0m', '0.0m', '↑ 10.0m']);
+  });
+
+  test('the differences add up from the first point, the straight ways do '
+      'not', () {
+    LakeProfile of(double? first) => LakeProfile(
+      stops: const [0, 40, 100],
+      samples: [
+        (distance: 0, elevation: first),
+        (distance: 40, elevation: -12),
+        (distance: 100, elevation: -20),
+      ],
+    );
+    const units = UnitFormatter(AppSettings());
+    expect(lakeSectionLabels(of(-5), units), [
+      (level: '40 m', straight: '41 m', drop: '↓ 7.0m'),
+      (level: '60 m', straight: '61 m', drop: '↓ 15.0m'),
+    ]);
+    // Without a depth at the first point there is nothing to compare with.
+    expect(lakeSectionLabels(of(null), units).map((l) => l.drop), [null, null]);
   });
 
   test('labels give way to each other, and stay inside', () {

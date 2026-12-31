@@ -44711,6 +44711,10 @@
       }
     }
   },
+  "lakeMap_measure_heading": "Heading: {heading} (true north)",
+  "@lakeMap_measure_heading": {"description": "Lake map measurement with one section: its compass heading, e.g. 042° NE, relative to true (not magnetic) north", "placeholders": {"heading": {"type": "String"}}},
+  "lakeMap_measure_headingsTrueNorth": "Headings from true north",
+  "@lakeMap_measure_headingsTrueNorth": {"description": "Lake map measurement with several sections: says that the headings listed after it are relative to true (not magnetic) north"},
   "lakeMap_sources_title": "Data sources",
   "@lakeMap_sources_title": {"description": "Lake map: title of the sheet listing the sources of the depth data on screen"},
   "lakeMap_sources_show": "Shows the data sources",

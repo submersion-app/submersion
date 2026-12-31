@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/localized_bearing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
@@ -177,6 +178,7 @@ class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
                   _Details(
                     profile: profile,
                     bedSections: bedSections,
+                    headings: measure.headings,
                     units: units,
                   ),
                   LakeProfileChart(
@@ -246,13 +248,15 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// What the cross-section does not say: how deep the line goes and, for more
-/// than one section, how long each is along the bottom. In one line that
-/// scrolls: a long measurement must not push the terrain off the screen.
+/// What the cross-section does not say: how deep the line goes, where each
+/// section heads and, for more than one, how long each is along the bottom. In
+/// one line that scrolls: a long measurement must not push the terrain off the
+/// screen.
 class _Details extends StatelessWidget {
   const _Details({
     required this.profile,
     required this.bedSections,
+    required this.headings,
     required this.units,
   });
 
@@ -260,15 +264,24 @@ class _Details extends StatelessWidget {
 
   /// How long each section of [profile] is along the bottom.
   final List<double?> bedSections;
+
+  /// Where each section heads, degrees from true north.
+  final List<double?> headings;
   final UnitFormatter units;
 
   @override
   Widget build(BuildContext context) {
     final deepest = profile.greatestDepth;
     final sections = profile.sections;
+    final l10n = context.l10n;
     final texts = [
       if (deepest != null)
-        context.l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
+        l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
+      if (headings case [final only?])
+        l10n.lakeMap_measure_heading(localizedBearing(l10n, only)),
+      // Said once for all the sections after it.
+      if (headings.length > 1 && headings.nonNulls.isNotEmpty)
+        l10n.lakeMap_measure_headingsTrueNorth,
       if (sections.length > 1)
         for (final (i, meters) in sections.indexed)
           _section(context, i, meters, bedSections[i]),
@@ -291,7 +304,17 @@ class _Details extends StatelessWidget {
   }
 
   String _section(BuildContext context, int i, double level, double? bed) {
+    final l10n = context.l10n;
     final distance = units.formatGeoDistance(level, decimals: 2);
-    return '${i + 1}–${i + 2}: ${bed == null ? distance : context.l10n.lakeMap_measure_sectionBed(distance, units.formatGeoDistance(bed, decimals: 2))}';
+    final length = bed == null
+        ? distance
+        : l10n.lakeMap_measure_sectionBed(
+            distance,
+            units.formatGeoDistance(bed, decimals: 2),
+          );
+    return [
+      '${i + 1}–${i + 2}: $length',
+      if (headings[i] case final heading?) localizedBearing(l10n, heading),
+    ].join(' · ');
   }
 }

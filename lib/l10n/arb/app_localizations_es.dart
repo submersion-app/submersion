@@ -77650,6 +77650,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Rumbo: $heading (norte geográfico)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Rumbos desde el norte geográfico';
+
+  @override
   String get lakeMap_sources_title => 'Fuentes de datos';
 
   @override
