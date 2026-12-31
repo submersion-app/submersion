@@ -73733,6 +73733,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_immich_suggestions_title => 'Immich からの候補';
 
   @override
+  String get media_immichRelink_title => 'すでにログにある写真';
+
+  @override
+  String get media_immichRelink_intro =>
+      'これらの写真は Immich サーバーにもあります。再リンクしても生物、人物、キャプションはそのまま残り、今後は Immich から読み込まれます。';
+
+  @override
+  String get media_immichRelink_certain => '名前と時刻が同じ';
+
+  @override
+  String get media_immichRelink_check => '確認が必要';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'Immich では: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => '名前またはサイズが異なります';
+
+  @override
+  String get media_immichRelink_several => '複数の候補があります';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '$count件を再リンク';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Immich に再リンク: $count件';
+  }
+
+  @override
   String get settings_immich_albums_title => 'スキャンするアルバム';
 
   @override

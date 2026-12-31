@@ -72121,6 +72121,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_immich_suggestions_title => '来自 Immich 的建议';
 
   @override
+  String get media_immichRelink_title => '已在日志中';
+
+  @override
+  String get media_immichRelink_intro =>
+      '这些照片也在您的 Immich 服务器上。重新关联后，照片会保留其物种、人物和说明，今后将从 Immich 读取。';
+
+  @override
+  String get media_immichRelink_certain => '名称和时间相同';
+
+  @override
+  String get media_immichRelink_check => '请检查这些';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return '在 Immich 中：$time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => '名称或尺寸不同';
+
+  @override
+  String get media_immichRelink_several => '有多个匹配项';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '重新关联 $count 张';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return '已重新关联到 Immich：$count 张';
+  }
+
+  @override
   String get settings_immich_albums_title => '要扫描的相册';
 
   @override

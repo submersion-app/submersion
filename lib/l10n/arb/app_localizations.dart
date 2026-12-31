@@ -119309,6 +119309,60 @@ abstract class AppLocalizations {
   /// **'Suggested from Immich'**
   String get media_immich_suggestions_title;
 
+  /// Title of the page listing photos an Immich scan found on their dives already, attached from the gallery or a file
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your log'**
+  String get media_immichRelink_title;
+
+  /// Explains the page: relinking changes only where the photo is read from
+  ///
+  /// In en, this message translates to:
+  /// **'These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.'**
+  String get media_immichRelink_intro;
+
+  /// Heading over photos whose file name and capture time match the server's copy
+  ///
+  /// In en, this message translates to:
+  /// **'Same name and time'**
+  String get media_immichRelink_certain;
+
+  /// Heading over photos whose match the diver should look at before relinking
+  ///
+  /// In en, this message translates to:
+  /// **'Check these'**
+  String get media_immichRelink_check;
+
+  /// What to check: the capture time the server has, when it is another one
+  ///
+  /// In en, this message translates to:
+  /// **'On Immich: {time}'**
+  String media_immichRelink_otherTime(String time);
+
+  /// What to check: the capture time matches, but the file name is missing or the picture size differs
+  ///
+  /// In en, this message translates to:
+  /// **'Name or size differs'**
+  String get media_immichRelink_timeOnly;
+
+  /// What to check: the photo or the server's copy matches more than one
+  ///
+  /// In en, this message translates to:
+  /// **'More than one match'**
+  String get media_immichRelink_several;
+
+  /// Button that relinks the ticked photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Relink {count}'**
+  String media_immichRelink_apply(int count);
+
+  /// Snackbar after relinking: how many photos and videos moved
+  ///
+  /// In en, this message translates to:
+  /// **'Relinked to Immich: {count}'**
+  String media_immichRelink_done(int count);
+
   /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
   ///
   /// In en, this message translates to:

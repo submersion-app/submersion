@@ -76487,6 +76487,40 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_immich_suggestions_title => 'Javaslatok az Immichből';
 
   @override
+  String get media_immichRelink_title => 'Már a naplóban van';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Ezek a fotók az Immich-kiszolgálón is megvannak. Az újracsatolt fotó megtartja a fajait, a személyeit és a feliratát, és ezentúl az Immichből töltődik be.';
+
+  @override
+  String get media_immichRelink_certain => 'Azonos név és időpont';
+
+  @override
+  String get media_immichRelink_check => 'Ellenőrizd ezeket';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'Az Immichben: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'A név vagy a méret eltér';
+
+  @override
+  String get media_immichRelink_several => 'Több találat';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '$count újracsatolása';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Újracsatolva az Immichhez: $count';
+  }
+
+  @override
   String get settings_immich_albums_title => 'Átnézendő albumok';
 
   @override
