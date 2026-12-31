@@ -194,7 +194,7 @@ void main() {
         Transmitter(
           id: 'typed',
           diverId: 'diver-1',
-          transmitterSerial: '076287',
+          transmitterSerial: '76278',
           label: 'Back gas tx',
           volumeL: 10,
           transmitterEquipmentId: 'tx-gear',

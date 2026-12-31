@@ -168,21 +168,23 @@ class _LakeSourceEntryState extends ConsumerState<_LakeSourceEntry> {
             leading: const Icon(Icons.edit_note),
             title: Text(changes, style: theme.textTheme.bodySmall),
           ),
-        ListTile(
-          key: ValueKey('lakeSourceDataset_${source.id}'),
-          leading: const Icon(Icons.dataset_outlined),
-          title: Text(
-            l10n.lakeMap_sources_dataset,
-            style: theme.textTheme.bodyMedium,
+        // A source the app has no entry for is named without a link.
+        if (source.url.hasScheme)
+          ListTile(
+            key: ValueKey('lakeSourceDataset_${source.id}'),
+            leading: const Icon(Icons.dataset_outlined),
+            title: Text(
+              l10n.lakeMap_sources_dataset,
+              style: theme.textTheme.bodyMedium,
+            ),
+            subtitle: Text(
+              _displayUrl(source.url),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => _open(source.url),
           ),
-          subtitle: Text(
-            _displayUrl(source.url),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: const Icon(Icons.open_in_new, size: 18),
-          onTap: () => _open(source.url),
-        ),
         if (_linkFailed)
           Padding(
             key: ValueKey('lakeSourceLinkFailed_${source.id}'),

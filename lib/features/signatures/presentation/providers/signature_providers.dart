@@ -13,6 +13,7 @@ final signatureForDiveProvider = FutureProvider.family<Signature?, String>((
   diveId,
 ) async {
   final service = ref.watch(signatureStorageServiceProvider);
+  ref.invalidateSelfWhen(service.watchSignatureChanges());
   return service.getSignatureForDive(diveId);
 });
 
@@ -20,5 +21,14 @@ final signatureForDiveProvider = FutureProvider.family<Signature?, String>((
 final buddySignaturesForDiveProvider =
     FutureProvider.family<List<Signature>, String>((ref, diveId) async {
       final service = ref.watch(signatureStorageServiceProvider);
+      ref.invalidateSelfWhen(service.watchSignatureChanges());
       return service.getBuddySignaturesForDive(diveId);
+    });
+
+/// The diver's own signatures on a dive (issue #6303), newest first.
+final selfSignaturesForDiveProvider =
+    FutureProvider.family<List<Signature>, String>((ref, diveId) async {
+      final service = ref.watch(signatureStorageServiceProvider);
+      ref.invalidateSelfWhen(service.watchSignatureChanges());
+      return service.getSelfSignaturesForDive(diveId);
     });

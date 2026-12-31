@@ -41,4 +41,16 @@ void main() {
       }
     });
   });
+
+  group('imageryFinerThan', () {
+    test('a tile above the imagery cap has a finer picture below it', () {
+      expect(imageryFinerThan(const TileId(13, 1, 1), maxZoom: 19), isTrue);
+      expect(imageryFinerThan(const TileId(18, 1, 1), maxZoom: 19), isTrue);
+    });
+
+    test('at the cap and below it the children share its picture', () {
+      expect(imageryFinerThan(const TileId(13, 1, 1), maxZoom: 13), isFalse);
+      expect(imageryFinerThan(const TileId(15, 1, 1), maxZoom: 13), isFalse);
+    });
+  });
 }

@@ -1479,7 +1479,7 @@ class SyncService {
   SyncResult _runFailure(Object e, StackTrace stackTrace) {
     switch (e) {
       case TimeoutException():
-        _log.warning('Sync timed out');
+        _log.warning('Sync timed out: $e');
         return SyncResult(
           status: SyncResultStatus.networkError,
           message: _l10n.settings_cloudSync_result_timedOut,
@@ -4456,6 +4456,10 @@ class SyncService {
       // item outlives its seller, whose name stays in `retailer`.
       (field: 'sellerBuddyId', parent: 'buddies', nullable: true),
       (field: 'sellerDiveCenterId', parent: 'diveCenters', nullable: true),
+      // v780: who bought it (issue #6254), the same way; the name stays in
+      // `buyer`.
+      (field: 'buyerBuddyId', parent: 'buddies', nullable: true),
+      (field: 'buyerDiveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'diveTanks': [
       (field: 'diveId', parent: 'dives', nullable: false),

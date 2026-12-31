@@ -39,17 +39,37 @@ void main() {
       }
     });
 
-    test('a date already there stays, from Retired to Sold', () {
+    test('a date already there stays, from Sold or Lost to Retired', () {
       final kept = endOn(gone);
-      expect(
-        ownershipEndAfterStatus(
-          kept,
+      for (final from in [EquipmentStatus.sold, EquipmentStatus.lost]) {
+        expect(
+          ownershipEndAfterStatus(
+            kept,
+            EquipmentStatus.retired,
+            from: from,
+            now: today,
+          ),
+          same(kept),
+          reason: from.name,
+        );
+      }
+    });
+
+    // The day it was retired is not the day it sold (issue #6254).
+    test('Retired or Lost gear that is sold is dated today', () {
+      for (final from in [EquipmentStatus.retired, EquipmentStatus.lost]) {
+        final end = ownershipEndAfterStatus(
+          endOn(gone),
           EquipmentStatus.sold,
-          from: EquipmentStatus.retired,
+          from: from,
           now: today,
-        ),
-        same(kept),
-      );
+        );
+        expect(
+          end?.valueNum,
+          today.millisecondsSinceEpoch.toDouble(),
+          reason: from.name,
+        );
+      }
     });
 
     test('a date left on gear still owned is stale and gives way to today', () {
@@ -108,7 +128,7 @@ void main() {
       expect(
         withOwnershipEndAfterStatus(
           kept,
-          EquipmentStatus.sold,
+          EquipmentStatus.lost,
           from: EquipmentStatus.retired,
           now: today,
         ),

@@ -105,7 +105,9 @@ class _NoFlyPageState extends ConsumerState<NoFlyPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.safetySettings_noFlyHeader)),
-      body: content,
+      // The widget's link opens it over the shell, so nothing above it keeps
+      // the sides clear of a cutout or camera (issue #6253).
+      body: SafeArea(top: false, bottom: false, child: content),
     );
   }
 }

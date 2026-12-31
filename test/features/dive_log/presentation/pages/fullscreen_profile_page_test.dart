@@ -671,17 +671,31 @@ void main() {
   }, variant: TargetPlatformVariant.mobile());
 
   // The page allows portrait, so the header must fit the narrowest phones.
-  // The folded iPhone Duo keeps its outer display in portrait and reserves
-  // a column on the right for its vertical bars.
-  for (final (name, size, rightInset) in [
-    ('a 320 pt phone', const Size(320, 568), 0.0),
-    ('an iPhone mini', const Size(375, 812), 0.0),
-    ('the folded iPhone Duo', const Size(466, 678), 95.0),
+  // The folded iPhone Duo also reserves a column at one side for its
+  // vertical bars, and follows rotation (#6253).
+  for (final (name, size, padding) in [
+    ('a 320 pt phone', const Size(320, 568), FakeViewPadding.zero),
+    ('an iPhone mini', const Size(375, 812), FakeViewPadding.zero),
+    (
+      'the folded iPhone Duo',
+      const Size(466, 678),
+      const FakeViewPadding(right: 95),
+    ),
+    (
+      'the folded iPhone Duo in landscape, bars on the left',
+      const Size(678, 466),
+      const FakeViewPadding(left: 95),
+    ),
+    (
+      'the folded iPhone Duo in landscape, bars on the right',
+      const Size(678, 466),
+      const FakeViewPadding(right: 95),
+    ),
   ]) {
-    testWidgets('the header fits in portrait on $name', (tester) async {
+    testWidgets('the header fits on $name', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1.0;
-      tester.view.padding = FakeViewPadding(right: rightInset);
+      tester.view.padding = padding;
       tester.view.viewPadding = tester.view.padding;
       addTearDown(tester.view.reset);
 

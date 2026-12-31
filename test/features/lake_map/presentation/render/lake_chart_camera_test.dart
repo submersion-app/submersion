@@ -106,6 +106,19 @@ void main() {
     expect(spot(c, at).$1, closeTo(before.$1, 1e-3));
   });
 
+  test('a pinch that moves keeps the spot under the fingers', () {
+    const from = Offset(320, 90), moved = Offset(-35, 60);
+    final c = chart();
+    final before = spot(c, from);
+    // The focus is already where the fingers went when the update arrives.
+    c
+      ..zoomFocus = from + moved
+      ..handleScaleUpdate(2, moved);
+    final after = spot(c, from + moved);
+    expect(after.$1, closeTo(before.$1, 1e-3));
+    expect(after.$2, closeTo(before.$2, 1e-3));
+  });
+
   test('zooms no closer than its limit and no farther than the bounds', () {
     final c = chart()
       ..bounds = (minX: -1e4, maxX: 1e4, minZ: -1e4, maxZ: 1e4, maxY: 3000);
@@ -208,6 +221,15 @@ void main() {
   group('the chart of a lake', () {
     final frame = LocalFrame(9.05, 47.05);
     const box = LakeBbox(west: 9, south: 47, east: 9.1, north: 47.1);
+
+    test('a ceiling of its own limits how far the chart zooms out', () {
+      final free = lakeChartCamera(frame, box, aspect: 1);
+      final capped = lakeChartCamera(frame, box, aspect: 1, ceiling: 3000);
+      expect(free.bounds!.maxY, greaterThan(3000));
+      expect(capped.bounds!.maxY, 3000);
+      // A start that would lie above it is brought down to it.
+      expect(capped.position.y, lessThanOrEqualTo(3000));
+    });
 
     test('starts over the site, or shows all of the lake', () {
       final site = lakeChartCamera(

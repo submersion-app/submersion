@@ -50,6 +50,7 @@ void main() {
           return inLake ? lakeWater() : null;
         }),
         lakeSitesProvider.overrideWith((ref, id) async => [harbour]),
+        sitesProvider.overrideWith((ref) async => [harbour]),
         siteActivePathSourceProvider.overrideWith(
           (ref, request) async => hasPath && request == pathRef
               ? (path: path, anchorPoint: anchor, hasLinkedRoute: false)
@@ -63,7 +64,7 @@ void main() {
 
   test('shows the lake around the position with the diver\'s sites', () async {
     final overlay = await container().read(subject.overlay.future);
-    expect(overlay!.water.id, 'ch-test');
+    expect(overlay!.water?.id, 'ch-test');
     expect(overlay.center, entry);
     expect(overlay.sites, [harbour]);
     expect(overlay.features, isEmpty);
@@ -71,8 +72,11 @@ void main() {
     expect(subject.siteId, isNull);
   });
 
-  test('a position in no lake, or an unreadable pack, has none', () async {
-    expect(await container(inLake: false).read(subject.overlay.future), isNull);
+  test('a position in no lake has the overlay of a place at sea, and an '
+      'unreadable pack no lake', () async {
+    final atSea = await container(inLake: false).read(subject.overlay.future);
+    expect(atSea!.water, isNull);
+    expect(atSea.center, entry);
     expect(
       await container(
         unreadable: true,
@@ -96,6 +100,22 @@ void main() {
       await container(hasPath: false).read(subject.activePath.future),
       isNull,
     );
+  });
+
+  test('a held path is drawn as it was, at once and in the same '
+      'place', () async {
+    final c = container();
+    final drawn = await c.read(subject.activePath.future);
+    for (final held in [HeldLakePath(drawn), const HeldLakePath(null)]) {
+      final holding = LakePositionSubject(entry, path: pathRef, held: held);
+      final shown = container(
+        anchor: const GeoPoint(47.07, 9.07),
+      ).read(holding.activePath);
+      expect(shown.hasValue, isTrue);
+      expect(shown.value, same(held.path));
+      expect(holding.place, subject.place);
+      expect(holding, isNot(subject));
+    }
   });
 
   testWidgets('a retry reads failed sites again', (tester) async {
@@ -133,7 +153,7 @@ void main() {
     await settle();
     expect(overlay.hasError, isTrue);
     failing = false;
-    subject.retry(page, waterId: 'ch-test');
+    subject.retry(page);
     await settle();
     expect(overlay.hasError, isFalse, reason: '${overlay.error}');
     expect(overlay.value, isNotNull);

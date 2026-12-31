@@ -30,8 +30,7 @@ import 'package:submersion/features/nav_track/presentation/providers/nav_track_p
 import 'package:submersion/features/site_scape/presentation/folding_overlay_bar.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
-import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground_choice.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -52,10 +51,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   seascape was one kilometres-wide grid, but the inner detail grid and
 ///   zoom now read it fine, and the standalone scene lacked the detail
 ///   levels, markers and features (#3219).
-///   A site in a lake of the lake pack (issue #5327) goes there directly:
-///   the pane draws it with the lake renderer, whatever the seascape has.
+///   A site in a lake of the lake pack (issue #5327), or one at sea with
+///   a sea terrain (issue #6236), goes there directly: the pane draws it
+///   with the lake renderer, whatever the seascape has.
 /// - no site, or one with no coordinates, but a start in a lake of the lake
-///   pack -> the lake renderer around that start (issue #6203).
+///   pack or on a sea terrain -> the lake renderer around that start (issue
+///   #6203).
 /// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_DiveSeascapeStandalone], this page's original
 ///   self-contained implementation (own terrain fetch centered on the
@@ -82,9 +83,9 @@ class SpatialSitePage extends ConsumerWidget {
     }
     final dive = diveAsync.valueOrNull;
     final siteId = dive?.site?.id;
-    final ownView = siteId == null
-        ? _DiveSeascapeStandalone(diveId: diveId)
-        : _DiveAtSite(diveId: diveId, siteId: siteId);
+    Widget ownView([ScenePlayer? player]) => siteId == null
+        ? _DiveSeascapeStandalone(diveId: diveId, player: player)
+        : _DiveAtSite(diveId: diveId, siteId: siteId, player: player);
     if (dive?.site?.location == null) {
       // No site to place the dive at: its own start may still lie in a lake
       // of the lake pack (issue #6203).
@@ -95,17 +96,20 @@ class SpatialSitePage extends ConsumerWidget {
         fallback: ownView,
       );
     }
-    return ownView;
+    return ownView();
   }
 }
 
 /// The 3D page of a dive with a site: [SiteTerrainPane] when it has anything
 /// to show there, the standalone view otherwise.
 class _DiveAtSite extends ConsumerWidget {
-  const _DiveAtSite({required this.diveId, required this.siteId});
+  const _DiveAtSite({required this.diveId, required this.siteId, this.player});
 
   final String diveId;
   final String siteId;
+
+  /// See [_DiveSeascapeStandalone.player].
+  final ScenePlayer? player;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,26 +120,20 @@ class _DiveAtSite extends ConsumerWidget {
         playbackContext: DivePlaybackContext(diveId),
       ),
     );
-    // A device that cannot draw the lake keeps the rule below: the pane
-    // would fall back to a seascape that may have no data for the dive.
-    if (ref.watch(lakeMapOfferedProvider) &&
-        !ref.watch(lakeRendererUnsupportedProvider)) {
-      final lakeAsync = ref.watch(siteLakeProvider(siteId));
-      if (!lakeAsync.hasSettled) {
-        return Scaffold(
-          appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
-          body: const Center(child: CircularProgressIndicator()),
-        );
-      }
-      // The value kept through a reload (its site or the pack changed):
-      // valueOrNull is null then, and the lake would give way to the
-      // seascape until the reload ends.
-      final lake = lakeAsync.value;
-      // A lake whose terrain could not be loaded keeps the rule below too.
-      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-        return pane;
-      }
+    // A site the lake renderer draws (in a lake of the lake pack, or at sea
+    // on the terrain of its place; see [siteSceneGroundProvider]) goes to
+    // the pane directly, so the seascape below would be built only to be
+    // dropped. A device that cannot draw it, or a terrain that could not be
+    // loaded, keeps the rule below: the pane would fall back to a seascape
+    // that may have no data for the dive.
+    final groundAsync = ref.watch(siteSceneGroundProvider(siteId));
+    if (!groundAsync.hasValue) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
+    if (groundAsync.value != null) return pane;
     // A site that cannot render terrain (no coordinates, or no bathymetry
     // reachable) would leave SiteTerrainPane showing only a message, with
     // no path or timeline at all; the standalone view still shows the
@@ -155,7 +153,7 @@ class _DiveAtSite extends ConsumerWidget {
       );
     }
     if (siteSceneAsync.valueOrNull is! SiteSeascapeReady) {
-      return _DiveSeascapeStandalone(diveId: diveId);
+      return _DiveSeascapeStandalone(diveId: diveId, player: player);
     }
     return pane;
   }
@@ -164,7 +162,11 @@ class _DiveAtSite extends ConsumerWidget {
 class _DiveSeascapeStandalone extends ConsumerStatefulWidget {
   final String diveId;
 
-  const _DiveSeascapeStandalone({required this.diveId});
+  /// The timeline shared with the lake view this one takes over from; null
+  /// for one of its own.
+  final ScenePlayer? player;
+
+  const _DiveSeascapeStandalone({required this.diveId, this.player});
 
   @override
   ConsumerState<_DiveSeascapeStandalone> createState() =>
@@ -176,21 +178,19 @@ class _DiveSeascapeStandaloneState
     with SingleTickerProviderStateMixin {
   final ValueNotifier<double> _position = ValueNotifier(0);
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
-  late final ScenePlayer _player;
+  ScenePlayer? _ownPlayer;
 
-  @override
-  void initState() {
-    super.initState();
-    _player = ScenePlayer(
-      vsync: this,
-      duration: const Duration(seconds: 45),
-      position: _position,
-    );
-  }
+  ScenePlayer get _player =>
+      widget.player ??
+      (_ownPlayer ??= ScenePlayer(
+        vsync: this,
+        duration: const Duration(seconds: 45),
+        position: _position,
+      ));
 
   @override
   void dispose() {
-    _player.dispose();
+    _ownPlayer?.dispose();
     _position.dispose();
     _hoverPick.dispose();
     super.dispose();
@@ -269,7 +269,7 @@ class _DiveSeascapeStandaloneState
                           final grid = result.grid;
                           return Dive3dInteractiveViewport(
                             scene: scene,
-                            scrubPosition: _position,
+                            scrubPosition: _player.position,
                             visibleOverlays: visible,
                             drag: ref.watch(terrainDragProvider),
                             contourLabels: result.contourLabels,

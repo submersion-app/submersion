@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/services/name_suffix_split.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_edit_fields.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_tagged_photo_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/contact_import_support.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
@@ -22,16 +25,17 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 /// The star is the page's own: it saves at once and is no part of the
 /// sitting, so Discard leaves it (issue #6081). Only a new buddy's waits for
 /// Save, there being no buddy to put it on before.
-class BuddyHeaderCardEditor extends StatefulWidget {
+class BuddyHeaderCardEditor extends ConsumerStatefulWidget {
   const BuddyHeaderCardEditor({super.key, required this.session});
 
   final EditSession<Buddy> session;
 
   @override
-  State<BuddyHeaderCardEditor> createState() => _BuddyHeaderCardEditorState();
+  ConsumerState<BuddyHeaderCardEditor> createState() =>
+      _BuddyHeaderCardEditorState();
 }
 
-class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
+class _BuddyHeaderCardEditorState extends ConsumerState<BuddyHeaderCardEditor> {
   EditSession<Buddy> get _session => widget.session;
 
   late final _name = FieldTextBinding<Buddy, String>(
@@ -62,12 +66,31 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
     _session.set(buddyNameSuffixField, split.suffix);
   }
 
+  /// Photos the buddy is tagged in, to choose among (issue #6282). A new
+  /// buddy has none.
+  bool get _hasTaggedPhotos =>
+      ref
+          .read(buddyTaggedPhotosProvider(_session.stored.id))
+          .value
+          ?.isNotEmpty ??
+      false;
+
+  Future<TaggedPhoto?> _pickTaggedPhoto(BuildContext context) {
+    final typed = _session.valueOf(buddyNameField).trim();
+    return showBuddyTaggedPhotoSheet(
+      context,
+      buddyId: _session.stored.id,
+      name: typed.isEmpty ? _session.stored.name : typed,
+    );
+  }
+
   Future<void> _pickPhoto() async {
     final result = await pickProfilePhoto(
       context: context,
       hasPhoto: _session.valueOf(buddyPhotoField) != null,
       allowContacts: isContactImportSupported,
       contactPhotoLoader: loadContactPhoto,
+      taggedPhotoLoader: _hasTaggedPhotos ? _pickTaggedPhoto : null,
     );
     if (result == null || _session.isDisposed) return;
     _session.set(buddyPhotoField, result.removed ? null : result.bytes);
@@ -77,6 +100,9 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // Kept loaded while the editor shows, so the photo sheet knows at once
+    // whether to offer them.
+    ref.watch(buddyTaggedPhotosProvider(_session.stored.id));
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {

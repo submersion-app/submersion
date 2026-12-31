@@ -287,7 +287,7 @@ void main() {
         await settle(tester);
         expect(finder, findsOneWidget);
         final now = tester.widget<LakeTerrainView>(finder);
-        expect(now.water.asset.sha256, 'c' * 64);
+        expect(now.terrain.revision, startsWith('c' * 12));
         // The new archive's own report does count, the same status included.
         now.onStatus!(status);
         await settle(tester);
@@ -476,6 +476,31 @@ void main() {
       await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
       expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
       expect(find.byType(ScenePlayerBar), findsOneWidget);
+    });
+
+    testWidgets('has no switch for its path, which is always drawn', (
+      tester,
+    ) async {
+      await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
+      expect(find.widgetWithText(FilterChip, 'Markers'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsNothing);
+    });
+
+    testWidgets('the site on its own still has one for its dives', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          ownLake: true,
+          extraOverrides: await lakeOverrides(inLake: true),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsOneWidget);
     });
 
     testWidgets('names the device of a recorded one', (tester) async {

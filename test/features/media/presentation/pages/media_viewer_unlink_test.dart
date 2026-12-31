@@ -82,9 +82,10 @@ void main() {
       .id;
 
   Future<bool> stored(WidgetTester tester, String id) async =>
-      (await tester.runAsync(() => MediaRepository().getMediaById(id))) != null;
+      (await databaseCall(tester, () => MediaRepository().getMediaById(id))) !=
+      null;
 
-  testWidgets('no unlink while locked; unlocking offers it', (tester) async {
+  testViewer('no unlink while locked; unlocking offers it', (tester) async {
     await open(tester);
     expect(unlinkAction(), findsNothing);
 
@@ -94,25 +95,25 @@ void main() {
     expect(find.byTooltip(l10n.media_viewer_unlinkFromDive), findsOneWidget);
   });
 
-  testWidgets('no unlink without a scope', (tester) async {
+  testViewer('no unlink without a scope', (tester) async {
     await open(tester, scope: null);
     await tapUnlock(tester);
     expect(unlinkAction(), findsNothing);
   });
 
-  testWidgets('no dive-scoped unlink on a photo with no dive', (tester) async {
+  testViewer('no dive-scoped unlink on a photo with no dive', (tester) async {
     await open(tester, ids: ['lib'], initial: 'lib');
     await tapUnlock(tester);
     expect(unlinkAction(), findsNothing);
   });
 
-  testWidgets('the browser build offers no unlink', (tester) async {
+  testViewer('the browser build offers no unlink', (tester) async {
     await open(tester, browser: true);
     expect(unlinkAction(), findsNothing);
     expect(find.byKey(const ValueKey('viewer_unlock')), findsNothing);
   });
 
-  testWidgets('the question speaks of one item', (tester) async {
+  testViewer('the question speaks of one item', (tester) async {
     await open(tester);
     await tapUnlock(tester);
     await tester.tap(unlinkAction());
@@ -121,7 +122,7 @@ void main() {
     expect(find.text(l10n.media_viewer_unlinkConfirmDiveBody), findsOneWidget);
   });
 
-  testWidgets('cancelling the question holds nothing', (tester) async {
+  testViewer('cancelling the question holds nothing', (tester) async {
     await open(tester);
     await tapUnlock(tester);
     await tester.tap(unlinkAction());
@@ -134,7 +135,7 @@ void main() {
     expect(canSave(tester), isFalse);
   });
 
-  testWidgets('confirming holds the unlink: the strip, quiet actions, Save', (
+  testViewer('confirming holds the unlink: the strip, quiet actions, Save', (
     tester,
   ) async {
     await open(tester);
@@ -151,7 +152,7 @@ void main() {
     expect(await stored(tester, 'p2'), isTrue, reason: 'held until Save');
   });
 
-  testWidgets('a held unlink opens the info sheet read-only', (tester) async {
+  testViewer('a held unlink opens the info sheet read-only', (tester) async {
     await open(tester);
     await tapUnlock(tester);
     await holdUnlink(tester);
@@ -165,7 +166,7 @@ void main() {
     );
   });
 
-  testWidgets('a held unlink stops species suggestions opening the sheet', (
+  testViewer('a held unlink stops species suggestions opening the sheet', (
     tester,
   ) async {
     await open(tester);
@@ -179,7 +180,7 @@ void main() {
     expect(chips().onSuggestionTap, isNull);
   });
 
-  testWidgets('holding and undoing keep the pager, not rebuild it', (
+  testViewer('holding and undoing keep the pager, not rebuild it', (
     tester,
   ) async {
     await open(tester);
@@ -194,7 +195,7 @@ void main() {
     expect(tester.state(find.byType(PhotoViewGallery)), same(pager));
   });
 
-  testWidgets('on a phone the strip clears the mini profile', (tester) async {
+  testViewer('on a phone the strip clears the mini profile', (tester) async {
     // Placed two minutes into its dive, so the mini profile shows.
     await tester.runAsync(
       () => db.customStatement(
@@ -229,7 +230,7 @@ void main() {
     );
   });
 
-  testWidgets('Undo drops the hold', (tester) async {
+  testViewer('Undo drops the hold', (tester) async {
     await open(tester);
     await tapUnlock(tester);
     await holdUnlink(tester);
@@ -242,11 +243,11 @@ void main() {
     expect(unlinkAction(), findsOneWidget);
   });
 
-  testWidgets('discarding a held unlink keeps the photo', (tester) async {
+  testViewer('discarding a held unlink keeps the photo', (tester) async {
     await open(tester);
     await tapUnlock(tester);
     await holdUnlink(tester);
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
 
     await tester.tap(find.text('Cancel'));
     await settleViewer(tester);
@@ -256,10 +257,10 @@ void main() {
     expect(strip(), findsNothing);
     expect(find.byType(RecordEditBar), findsNothing);
     expect(await stored(tester, 'p2'), isTrue);
-    expect(await tester.runAsync(() => eventCount(db)), mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
-  testWidgets('a gear photo moved to another item meanwhile is not unlinked', (
+  testViewer('a gear photo moved to another item meanwhile is not unlinked', (
     tester,
   ) async {
     final gear = (await tester.runAsync(() async {
@@ -288,7 +289,8 @@ void main() {
     await settleViewer(tester);
     await tester.tap(find.widgetWithText(TextButton, 'Remove'));
     await settleViewer(tester);
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => db.customStatement(
         'UPDATE media SET equipment_id = ? WHERE id = ?',
         [gear.bcd, 'lib'],
@@ -299,14 +301,15 @@ void main() {
     await save(tester);
 
     expect(coordinator.deleted, isEmpty);
-    final kept = (await tester.runAsync(
+    final kept = (await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('lib'),
     ))!;
     expect(kept.equipmentId, gear.bcd);
   });
 
   group('after Save', () {
-    testWidgets('the next item shows', (tester) async {
+    testViewer('the next item shows', (tester) async {
       await open(tester, scope: ViewerUnlinkScope.library);
       await tapUnlock(tester);
       await holdUnlink(tester);
@@ -318,7 +321,7 @@ void main() {
       expect(find.text('2 / 2'), findsOneWidget);
     });
 
-    testWidgets('the last item falls back to the one before', (tester) async {
+    testViewer('the last item falls back to the one before', (tester) async {
       await open(tester, initial: 'p3', scope: ViewerUnlinkScope.library);
       await tapUnlock(tester);
       await holdUnlink(tester);
@@ -329,7 +332,7 @@ void main() {
       expect(find.text('2 / 2'), findsOneWidget);
     });
 
-    testWidgets('an only item closes the viewer', (tester) async {
+    testViewer('an only item closes the viewer', (tester) async {
       final items = await tester.runAsync(() => storedMedia(['lib']));
       await pumpViewerApp(
         tester,
@@ -357,7 +360,7 @@ void main() {
       expect(await stored(tester, 'lib'), isFalse);
     });
 
-    testWidgets('no gone message after its own unlink', (tester) async {
+    testViewer('no gone message after its own unlink', (tester) async {
       await open(tester, scope: ViewerUnlinkScope.library);
       await tapUnlock(tester);
       await holdUnlink(tester);
@@ -368,7 +371,7 @@ void main() {
       expect(find.text(l10n.media_viewer_photoGoneWhileEditing), findsNothing);
     });
 
-    testWidgets('the next video gets a page of its own, not the last one\'s', (
+    testViewer('the next video gets a page of its own, not the last one\'s', (
       tester,
     ) async {
       await tester.runAsync(() async {
@@ -404,7 +407,7 @@ void main() {
       expect(after, isNot(same(before)), reason: "v1's player must not carry");
     });
 
-    testWidgets('a video unlinks too', (tester) async {
+    testViewer('a video unlinks too', (tester) async {
       await tester.runAsync(
         () => insertTestMedia(
           id: 'v1',
