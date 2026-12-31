@@ -20,11 +20,115 @@ class RunnerTests: XCTestCase {
     }
   }
 
+  private let rightColumn = CGRect(x: 382, y: 0, width: 84, height: 678)
+
+  private func railInsets(
+    vertical: Bool = true, fillsScreen: Bool = true, statusBarHidden: Bool = false,
+    safeTop: CGFloat = 0, statusFrame: CGRect? = nil, occlusions: [CGRect] = [],
+    in area: CGRect? = nil
+  ) -> (top: CGFloat, bottom: CGFloat) {
+    systemBarRailInsets(
+      in: area ?? bounds, column: rightColumn, safeTop: safeTop, vertical: vertical,
+      fillsScreen: fillsScreen, statusBarHidden: statusBarHidden,
+      statusFrame: statusFrame, occlusions: occlusions)
+  }
+
+  // A Split View pane can report a vertical edge whose status column sits
+  // in the other pane, so nothing needs to be cleared above its rail.
+  func testASplitViewPaneWithoutTheStatusColumnKeepsTheSafeAreaTop() {
+    XCTAssertEqual(railInsets(fillsScreen: false, safeTop: 12).top, 12)
+  }
+
+  // The photo and video viewers hide the status bar beside the rail. UIKit
+  // keeps reporting the vertical edge, and unfolded it reports no regions.
+  func testAHiddenStatusBarLeavesNothingToFallBackFrom() {
+    XCTAssertEqual(railInsets(statusBarHidden: true).top, 0)
+  }
+
+  // Without a reserved region nothing else is sure to lay the rail out again
+  // when a viewer hides the status bar or gives it back.
+  @MainActor
+  func testHidingOrShowingTheStatusBarRefreshesTheRail() throws {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let root = scenes.flatMap(\.windows).compactMap(\.rootViewController).first
+    let controller = try XCTUnwrap(root as? RunnerViewController)
+    let refresh = controller.onStatusBarUpdate
+    defer { controller.onStatusBarUpdate = refresh }
+    XCTAssertNotNil(refresh)
+    var refreshes = 0
+    controller.onStatusBarUpdate = { refreshes += 1 }
+
+    controller.setNeedsStatusBarAppearanceUpdate()
+
+    XCTAssertEqual(refreshes, 1)
+  }
+
+  func testAHiddenStatusBarStillLeavesTheCameraToClear() {
+    let camera = CGRect(x: 382, y: 0, width: 84, height: 82)
+    XCTAssertEqual(railInsets(statusBarHidden: true, occlusions: [camera]).top, 82)
+  }
+
+  func testTheRailStartsBelowTheStatusColumnRegion() {
+    let camera = CGRect(x: 399.67, y: 29.33, width: 37, height: 37)
+    let column = CGRect(x: 382, y: 0, width: 84, height: 150)
+    XCTAssertEqual(railInsets(occlusions: [camera, column]).top, 150)
+  }
+
+  // Issue #6252: the Duo reports a 2 pt status strip across the whole width.
+  func testAFullWidthStatusStripDoesNotStandInForAMissingRegion() {
+    let strip = CGRect(x: 0, y: 0, width: 466, height: 2)
+    XCTAssertEqual(railInsets(statusFrame: strip).top, systemBarFallbackTop)
+  }
+
+  func testTheCameraAloneDoesNotStandInForTheStatusColumn() {
+    let camera = CGRect(x: 399.67, y: 29.33, width: 37, height: 37)
+    XCTAssertEqual(railInsets(occlusions: [camera]).top, systemBarFallbackTop)
+  }
+
+  func testARegionLeftOverFromTheOtherDisplayFallsBack() {
+    let stale = CGRect(x: 0, y: 0, width: 82, height: 144)
+    XCTAssertEqual(railInsets(occlusions: [stale]).top, systemBarFallbackTop)
+  }
+
+  func testASideStatusFrameInTheColumnSetsTheTop() {
+    let side = CGRect(x: 394, y: 0, width: 72, height: 136)
+    XCTAssertEqual(railInsets(statusFrame: side).top, 136)
+  }
+
+  func testAHorizontalBarKeepsTheSafeAreaTop() {
+    XCTAssertEqual(railInsets(vertical: false, safeTop: 82).top, 82)
+  }
+
+  // Folded and turned clockwise, the camera is at the foot of the column.
+  func testACameraAtTheBottomEndsTheRailWithoutMovingItsTop() {
+    let camera = CGRect(x: 382, y: 596, width: 84, height: 82)
+    let hidden = railInsets(statusBarHidden: true, occlusions: [camera])
+    XCTAssertEqual(hidden.top, 0)
+    XCTAssertEqual(hidden.bottom, 82)
+
+    let visible = railInsets(occlusions: [camera])
+    XCTAssertEqual(visible.top, systemBarFallbackTop)
+    XCTAssertEqual(visible.bottom, 82)
+  }
+
+  func testTheRailTopNeverPassesTheBottomOfTheWindow() {
+    let short = CGRect(x: 0, y: 0, width: 466, height: 100)
+    XCTAssertEqual(railInsets(in: short).top, 100)
+  }
+
   func testTheSystemBarKeepsItsSideInARightToLeftLanguage() {
     XCTAssertTrue(systemBarIsOnTheLeft(leading: true, direction: .leftToRight))
     XCTAssertFalse(systemBarIsOnTheLeft(leading: false, direction: .leftToRight))
     XCTAssertFalse(systemBarIsOnTheLeft(leading: true, direction: .rightToLeft))
     XCTAssertTrue(systemBarIsOnTheLeft(leading: false, direction: .rightToLeft))
+  }
+
+  func testASplitViewPaneDoesNotFillItsScreen() {
+    let screen = CGSize(width: 951, height: 669)
+    XCTAssertTrue(windowFillsScreen(screen, screen: screen))
+    XCTAssertTrue(windowFillsScreen(CGSize(width: 669, height: 951), screen: screen))
+    XCTAssertFalse(windowFillsScreen(CGSize(width: 470, height: 669), screen: screen))
+    XCTAssertFalse(windowFillsScreen(CGSize(width: 669, height: 470), screen: screen))
   }
 
   /// The folded iPhone Duo has its camera at the top of the bar column in
