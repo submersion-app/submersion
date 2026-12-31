@@ -1,5 +1,10 @@
+import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
+import 'package:submersion/features/dive_centers/data/repositories/dive_center_price_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_group_repository.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certifications/data/repositories/certification_currency_repository.dart';
@@ -43,7 +48,10 @@ import 'package:submersion/features/equipment/data/repositories/service_kind_rep
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_smart_album_repository.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
@@ -61,6 +69,8 @@ import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tank_presets/data/repositories/tank_preset_repository.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cylinder_repository.dart';
@@ -87,7 +97,11 @@ class RecordRepositories {
   final Future<String?> Function()? activeDiverId;
 
   late final buddies = BuddyRepository();
+  late final buddyGroups = BuddyGroupRepository();
+  late final buddyTags = TagLinkRepository(TagScope.buddies);
   late final centerGearNotes = DiveCenterGearNoteRepository();
+  late final centerPrices = DiveCenterPriceRepository();
+  late final centerTags = TagLinkRepository(TagScope.centers);
   late final centers = DiveCenterRepository();
   late final certifications = CertificationRepository();
   late final checklistTemplates = ChecklistTemplateRepository();
@@ -125,7 +139,12 @@ class RecordRepositories {
   late final itemShares = ItemSharesRepository();
   late final profileHides = ProfileHidesRepository();
   late final itineraryDays = ItineraryDayRepository();
+  late final siteWishes = TripSiteWishRepository();
+  late final tripCourses = TripCourseRepository();
+  late final tripCosts = TripCostRepository();
   late final liveaboard = LiveaboardDetailsRepository();
+  late final covers = CoverPhotoRepository();
+  late final gearPhotos = GearPhotoRepository();
   late final media = MediaRepository();
   late final navTracks = NavTrackRepository();
   late final preDiveSessions = PreDiveSessionRepository();
@@ -143,6 +162,7 @@ class RecordRepositories {
   late final sites = SiteRepository();
   late final smartAlbums = MediaSmartAlbumRepository();
   late final species = SpeciesRepository();
+  late final speciesCovers = SpeciesCoverRepository();
   late final tags = TagRepository();
   late final tankPresets = TankPresetRepository();
   late final transmitters = TransmitterRepository();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
@@ -28,7 +29,13 @@ import 'package:submersion/features/universal_import/presentation/providers/univ
 /// real one over the current test database; only the parsed payload, the
 /// active diver and the settings are supplied. Every item the review does
 /// not flag is selected, and each flagged duplicate gets [duplicateAction].
-/// [onReview] sees the bundle the Review step would show.
+/// [onReview] sees the bundle the Review step would show, and [adjust]
+/// returns it as the diver changed it there.
+///
+/// [state] adjusts the import state the payload is loaded into (a Garmin
+/// download's files and pending marker, say), [overrides] adds providers,
+/// and [selectNothing] leaves every item unselected, as a diver who skipped
+/// them all would.
 ///
 /// [diver] must already exist in the database. Call from a testWidgets body
 /// after setUpTestDatabase.
@@ -38,6 +45,11 @@ Future<UnifiedImportResult> importThroughWizard(
   required Diver diver,
   DuplicateAction duplicateAction = DuplicateAction.skip,
   void Function(ImportBundle reviewed)? onReview,
+  ImportBundle Function(ImportBundle reviewed)? adjust,
+  AppSettings settings = const AppSettings(),
+  UniversalImportState Function(UniversalImportState state)? state,
+  List<Override> overrides = const [],
+  bool selectNothing = false,
 }) async {
   late UniversalAdapter adapter;
   await tester.pumpWidget(
@@ -47,9 +59,9 @@ Future<UnifiedImportResult> importThroughWizard(
       key: UniqueKey(),
       overrides: [
         universalImportNotifierProvider.overrideWith(
-          (ref) => _PayloadImportNotifier(ref, payload),
+          (ref) => _PayloadImportNotifier(ref, payload, state),
         ),
-        settingsProvider.overrideWith((ref) => _DefaultSettings()),
+        settingsProvider.overrideWith((ref) => _FixedSettings(settings)),
         currentDiverProvider.overrideWith((ref) async => diver),
         // The review's duplicate check reads the diver's gear, tags and dive
         // centers through these; the other libraries stay empty.
@@ -67,6 +79,7 @@ Future<UnifiedImportResult> importThroughWizard(
         ),
         certificationMetadataProvider.overrideWith((ref) async => []),
         diveTypesProvider.overrideWith((ref) async => []),
+        ...overrides,
       ],
       child: MaterialApp(
         home: Consumer(
@@ -81,14 +94,16 @@ Future<UnifiedImportResult> importThroughWizard(
   await tester.pumpAndSettle();
 
   final result = await tester.runAsync(() async {
-    final bundle = await adapter.checkDuplicates(await adapter.buildBundle());
-    onReview?.call(bundle);
+    final reviewed = await adapter.checkDuplicates(await adapter.buildBundle());
+    onReview?.call(reviewed);
+    final bundle = adjust?.call(reviewed) ?? reviewed;
     final selections = <ImportEntityType, Set<int>>{};
     final actions = <ImportEntityType, Map<int, DuplicateAction>>{};
     for (final MapEntry(key: type, value: group) in bundle.groups.entries) {
       selections[type] = {
-        for (var i = 0; i < group.items.length; i++)
-          if (!group.duplicateIndices.contains(i)) i,
+        if (!selectNothing)
+          for (var i = 0; i < group.items.length; i++)
+            if (!group.duplicateIndices.contains(i)) i,
       };
       actions[type] = {
         for (final i in group.duplicateIndices) i: duplicateAction,
@@ -100,14 +115,19 @@ Future<UnifiedImportResult> importThroughWizard(
 }
 
 class _PayloadImportNotifier extends UniversalImportNotifier {
-  _PayloadImportNotifier(super.ref, ImportPayload payload) {
-    state = state.copyWith(payload: payload);
+  _PayloadImportNotifier(
+    super.ref,
+    ImportPayload payload,
+    UniversalImportState Function(UniversalImportState state)? adjust,
+  ) {
+    final loaded = state.copyWith(payload: payload);
+    state = adjust == null ? loaded : adjust(loaded);
   }
 }
 
-class _DefaultSettings extends StateNotifier<AppSettings>
+class _FixedSettings extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _DefaultSettings() : super(const AppSettings());
+  _FixedSettings(super.settings);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

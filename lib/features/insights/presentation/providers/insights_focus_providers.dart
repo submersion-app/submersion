@@ -129,12 +129,12 @@ final focusFactorRowsProvider = FutureProvider<List<FocusFactorRow>>((
   final filter = ref.watch(insightsFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   final diverId = ref.watch(currentDiverIdProvider);
-  final scale = ref.watch(settingsProvider.select((s) => s.visibilityScale));
+  final scales = ref.watch(settingsProvider.select((s) => s.visibilityScales));
   await awaitInsightsFilterCaches(ref);
   return repository.getFocusFactorRows(
     diverId: diverId,
     filter: filter,
-    visibilityScale: scale,
+    visibilityScales: scales,
   );
 });
 

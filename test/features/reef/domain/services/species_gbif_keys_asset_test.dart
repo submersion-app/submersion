@@ -22,11 +22,29 @@ void main() {
 
     test('resolves the large majority of the catalog', () {
       final resolved = (keys['speciesKeys'] as Map).length;
+      // GBIF has no key for a group, which is no one species (issue #5692).
+      final species = catalog.where((s) => s['isGroup'] != true).length;
       expect(
         resolved,
-        greaterThan((catalog.length * 0.9).floor()),
+        greaterThan((species * 0.9).floor()),
         reason: 'Too few species resolved to GBIF keys; regenerate the asset',
       );
+    });
+
+    test('maps the Mediterranean species added in catalog version 4', () {
+      // Issues #5274, #4330 and #4334: without a key a species never shows
+      // as recorded nearby, and the 90% floor above would not notice.
+      final speciesKeys = keys['speciesKeys'] as Map<String, dynamic>;
+      expect(speciesKeys['2334574'], 'sp_red_scorpionfish');
+      expect(speciesKeys['2393905'], 'sp_mediterranean_parrotfish');
+      expect(speciesKeys['5210979'], 'sp_two_banded_seabream');
+    });
+
+    test('maps the bowmouth guitarfish added in catalog version 5', () {
+      // Issue #5974: GBIF accepts Rhina ancylostoma, and the catalog's
+      // ancylostomus has to land on that same species key.
+      final speciesKeys = keys['speciesKeys'] as Map<String, dynamic>;
+      expect(speciesKeys['5963013'], 'sp_bowmouth_guitarfish');
     });
 
     test('taxon whitelist is non-empty and plausible', () {

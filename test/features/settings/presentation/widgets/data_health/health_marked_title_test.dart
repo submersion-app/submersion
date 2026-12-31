@@ -94,4 +94,20 @@ void main() {
     );
     expect(find.byType(HealthSymbol), findsNothing);
   });
+
+  testWidgets('a mark over several subjects takes a finding about any', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      backup([finding(HealthReason.backupExtraCopyMissing, subjectId: 'x')]),
+      const HealthMarkedTitle(
+        title: Text('Photo sources'),
+        feature: DataFeature.backup,
+        reasons: {HealthReason.backupExtraCopyMissing},
+        subjectIds: {'x', 'y'},
+      ),
+    );
+    expect(find.byType(HealthSymbol), findsOneWidget);
+  });
 }

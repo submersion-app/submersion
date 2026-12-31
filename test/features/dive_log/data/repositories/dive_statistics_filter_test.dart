@@ -130,4 +130,38 @@ void main() {
       expect(stats.totalDives, 1);
     },
   );
+
+  test('each top site carries the date of its latest dive', () async {
+    await db
+        .into(db.diveSites)
+        .insert(
+          DiveSitesCompanion(
+            id: const Value('salt'),
+            name: const Value('Salt Pier'),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    for (final (id, date) in [
+      ('a', DateTime.utc(2026, 3, 2, 9)),
+      ('b', DateTime.utc(2026, 5, 9, 14)),
+    ]) {
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion(
+              id: Value(id),
+              siteId: const Value('salt'),
+              diveDateTime: Value(date.millisecondsSinceEpoch),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+    }
+
+    final stats = await repo.getStatistics();
+
+    expect(stats.topSites.single.diveCount, 2);
+    expect(stats.topSites.single.lastDiveDate, DateTime.utc(2026, 5, 9, 14));
+  });
 }

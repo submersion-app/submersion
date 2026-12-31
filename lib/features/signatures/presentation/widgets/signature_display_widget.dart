@@ -3,16 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_delete_dialog.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Heading for a saved signature: a buddy's signature is titled as one, and an
-/// instructor's (or a legacy untyped one) as an instructor's (issue #3034).
+/// Heading for a saved signature: a buddy's signature is titled as one, the
+/// diver's own as theirs (issue #6303), and an instructor's (or a legacy
+/// untyped one) as an instructor's (issue #3034).
 String _signatureTitle(BuildContext context, Signature signature) =>
-    signature.isBuddySignature
-    ? context.l10n.signatures_buddySignature
-    : context.l10n.signatures_instructorSignature;
+    switch (signature.type) {
+      SignatureType.buddy => context.l10n.signatures_buddySignature,
+      SignatureType.self => context.l10n.signatures_diverSignature,
+      SignatureType.instructor ||
+      null => context.l10n.signatures_instructorSignature,
+    };
 
-/// Widget to display a saved instructor or buddy signature
+/// Widget to display a saved signature
 class SignatureDisplayWidget extends ConsumerWidget {
   final Signature signature;
   final VoidCallback? onTap;
@@ -70,7 +76,11 @@ class SignatureDisplayWidget extends ConsumerWidget {
                     if (showDeleteButton)
                       IconButton(
                         icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _confirmDelete(context),
+                        onPressed: () => confirmDeleteSignature(
+                          context,
+                          signerName: signature.signerName,
+                          onDelete: () => onDelete?.call(),
+                        ),
                         tooltip: context.l10n.signatures_action_deleteSignature,
                       ),
                   ],
@@ -136,9 +146,8 @@ class SignatureDisplayWidget extends ConsumerWidget {
       );
     }
 
-    return Image.memory(
-      signature.imageData!,
-      fit: BoxFit.contain,
+    return SignatureInkImage(
+      bytes: signature.imageData!,
       errorBuilder: (ctx, error, stackTrace) {
         return Center(
           child: Icon(
@@ -154,34 +163,6 @@ class SignatureDisplayWidget extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => SignatureFullViewDialog(signature: signature),
-    );
-  }
-
-  void _confirmDelete(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.signatures_deleteDialog_title),
-        content: Text(
-          context.l10n.signatures_deleteDialog_message(signature.signerName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.common_action_cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              onDelete?.call();
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(context.l10n.common_action_delete),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -310,9 +291,8 @@ class SignatureFullViewDialog extends ConsumerWidget {
     return InteractiveViewer(
       minScale: 0.5,
       maxScale: 3.0,
-      child: Image.memory(
-        signature.imageData!,
-        fit: BoxFit.contain,
+      child: SignatureInkImage(
+        bytes: signature.imageData!,
         errorBuilder: (ctx, error, stackTrace) {
           return Center(
             child: Icon(

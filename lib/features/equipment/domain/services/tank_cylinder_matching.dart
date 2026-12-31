@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/twin_pair_specs.dart';
 
@@ -89,6 +90,8 @@ bool _specMatches({
 /// record one. A suit inflation tank matches only suit inflation cylinders,
 /// and any other tank only cylinders that are not.
 bool cylinderMatchesTank(EquipmentItem item, DiveTank tank) {
+  // A surface supply hose is no cylinder (issue #5753).
+  if (!tank.role.isCylinder) return false;
   if (item.isSuitInflationCylinder != _isSuitTank(tank)) return false;
   return _specMatches(
     volumeL: item.volumeL,
@@ -122,12 +125,24 @@ bool pairMatchesTank(EquipmentItem a, EquipmentItem b, DiveTank tank) {
 /// sidemount dive with two leaves the other proposed; a twin set covers one
 /// tank with both its cylinders. Tanks already linked to a gear item, and
 /// tanks with no volume, are left out: there is nothing to create or nothing
-/// to prefill.
+/// to prefill. So is a tank whose transmitter serial is in [rentalSerials],
+/// the canonical serials of the transmitters the diver moves between rented
+/// cylinders (issue #5838): a rented tank is no cylinder of theirs.
 List<CylinderProposal> proposeCylinders(
   List<TankRef> tanks, {
   required List<EquipmentItem> owned,
   required List<(EquipmentItem, EquipmentItem)> ownedPairs,
+  Set<String> rentalSerials = const {},
 }) {
+  if (rentalSerials.isNotEmpty) {
+    tanks = [
+      for (final ref in tanks)
+        if (!rentalSerials.contains(
+          normalizeTransmitterSerial(ref.tank.transmitterSerial),
+        ))
+          ref,
+    ];
+  }
   final byDive = <String, List<TankRef>>{};
   for (final ref in tanks) {
     byDive.putIfAbsent(ref.diveId, () => []).add(ref);
@@ -141,6 +156,8 @@ List<CylinderProposal> proposeCylinders(
     final tank = ref.tank;
     final volume = tank.volume;
     if (tank.equipmentId != null || volume == null || volume <= 0) continue;
+    // A surface supply hose is no cylinder to own (issue #5753).
+    if (!tank.role.isCylinder) continue;
     if (covered.contains(ref)) continue;
     final group = groups.where((g) => _sameRow(g.first.tank, tank));
     if (group.isEmpty) {

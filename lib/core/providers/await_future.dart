@@ -23,4 +23,22 @@ extension AwaitFuture on ProviderContainer {
       subscription.close();
     }
   }
+
+  /// [awaitFuture] for a provider that may be held without a listener, and
+  /// must not answer from before a change it missed.
+  ///
+  /// Such a provider only notes a change (`invalidateSelfWhen`), and catches
+  /// up a microtask after something listens to it again. [awaitFuture] would
+  /// get the old value by then: its future is already complete. This lets the
+  /// catch-up run first. A provider that missed nothing is not run again.
+  Future<T> awaitCaughtUpFuture<T>(ProviderListenable<Future<T>> future) async {
+    final subscription = listen(future, (_, _) {});
+    try {
+      // Queued behind the catch-up, which listening has just queued.
+      await Future<void>.microtask(() {});
+      return await subscription.read();
+    } finally {
+      subscription.close();
+    }
+  }
 }

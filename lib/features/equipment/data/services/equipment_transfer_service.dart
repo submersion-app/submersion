@@ -109,8 +109,8 @@ class EquipmentTransferService {
   /// The units of [diverId]'s gear another profile needs, each with its
   /// heir: the profile holding the unit's earliest share, else the owner of
   /// the most recent other-profile dive that uses any item of the unit
-  /// through its gear list or a tank's cylinder or regulator. A unit with
-  /// neither is not kept. Read-only, so safe inside a transaction.
+  /// through its gear list or a tank's cylinder, regulator or fill card. A
+  /// unit with neither is not kept. Read-only, so safe inside a transaction.
   Future<List<KeptUnit>> keptUnitsForDiver(String diverId) async {
     final graph = await loadGraph();
     final owned = [
@@ -154,11 +154,13 @@ class EquipmentTransferService {
           'SELECT dive_id FROM dive_equipment WHERE equipment_id IN ($marks) '
           'UNION SELECT dive_id FROM dive_tanks '
           'WHERE equipment_id IN ($marks) '
+          'OR fill_card_id IN ($marks) '
           'OR ${tankNamesAnyRegulatorSql('dive_tanks', marks)}) '
           'ORDER BY COALESCE(d.entry_time, d.dive_date_time) DESC, d.id ASC '
           'LIMIT 1',
           variables: [
             Variable.withString(deleted),
+            ...ids,
             ...ids,
             ...ids,
             ...ids,
@@ -248,6 +250,7 @@ class EquipmentTransferService {
           keepAccess: keepAccess,
           moveRegistry: moveRegistry,
           now: now,
+          movedBefore: total.movedTransmitterIds,
         );
       }
       return total;
@@ -258,7 +261,8 @@ class EquipmentTransferService {
   }
 
   /// Moves [unit] from [fromDiverId] to [toDiverId]. Runs inside the
-  /// caller's transaction and notifies nobody.
+  /// caller's transaction and notifies nobody. [movedBefore] are the
+  /// transmitters the same hand-over moved with earlier units.
   Future<EquipmentTransferResult> transferUnitInTransaction({
     required Set<String> unit,
     required String fromDiverId,
@@ -266,6 +270,7 @@ class EquipmentTransferService {
     required bool keepAccess,
     required bool moveRegistry,
     required int now,
+    Iterable<String> movedBefore = const [],
   }) async {
     if (unit.isEmpty || fromDiverId == toDiverId) {
       return const EquipmentTransferResult();
@@ -312,18 +317,28 @@ class EquipmentTransferService {
       now: now,
     );
     final registry = moveRegistry
-        ? await _moveRegistry(ids, from: fromDiverId, to: toDiverId, now: now)
+        ? await _moveRegistry(
+            ids,
+            from: fromDiverId,
+            to: toDiverId,
+            now: now,
+            movedBefore: movedBefore.toSet(),
+          )
         : const EquipmentTransferResult();
     return EquipmentTransferResult(itemsMoved: ids.length) + registry;
   }
 
   /// Moves the unit's dive computers and transmitters, leaving a
-  /// transmitter that clashes with one the target already has.
+  /// transmitter that clashes with one the target already has. Two that move
+  /// together may share a serial, as they did under [from] (a diver can hold
+  /// 076287 beside a download's 76287, issue #3367): only their channels are
+  /// checked against each other.
   Future<EquipmentTransferResult> _moveRegistry(
     List<String> unitIds, {
     required String from,
     required String to,
     required int now,
+    required Set<String> movedBefore,
   }) async {
     final computers = await _linkedComputers(unitIds, from);
     for (final c in computers) {
@@ -334,7 +349,10 @@ class EquipmentTransferService {
       );
       await _markPending('diveComputers', c.id, now);
     }
-    final targetKeys = await _transmitterKeysOf(to);
+    final targetKeys = [
+      for (final key in await _transmitterKeysOf(to))
+        movedBefore.contains(key.id) ? _withoutSerial(key) : key,
+    ];
     final moved = <String>[];
     var kept = 0;
     for (final t in await _linkedTransmitters(unitIds, from)) {
@@ -358,7 +376,7 @@ class EquipmentTransferService {
         TransmittersCompanion(diverId: Value(to), updatedAt: Value(now)),
       );
       await _markPending('transmitters', t.id, now);
-      targetKeys.add(key);
+      targetKeys.add(_withoutSerial(key));
       moved.add(t.id);
     }
     return EquipmentTransferResult(
@@ -405,8 +423,6 @@ class EquipmentTransferService {
     return rows;
   }
 
-  /// A growable list: [_moveRegistry] adds each moved transmitter so two
-  /// moving transmitters are checked against each other too.
   Future<List<TransmitterKey>> _transmitterKeysOf(String diverId) async => [
     for (final r in await (_db.select(
       _db.transmitters,
@@ -419,6 +435,13 @@ class EquipmentTransferService {
     serial: r.transmitterSerial,
     diveComputerId: r.diveComputerId,
     channelIndex: r.channelIndex,
+  );
+
+  TransmitterKey _withoutSerial(TransmitterKey key) => (
+    id: key.id,
+    serial: null,
+    diveComputerId: key.diveComputerId,
+    channelIndex: key.channelIndex,
   );
 
   /// The new owner's share rows go (it owns the items now). The old owner

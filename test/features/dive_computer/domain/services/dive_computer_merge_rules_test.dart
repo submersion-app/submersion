@@ -17,6 +17,9 @@ DiveComputer _computer({
   int diveCount = 0,
   bool isFavorite = false,
   bool autoDownloadDisabled = false,
+  bool sidemountStandIn = false,
+  int standInRealSlot = 0,
+  int standInLeftSlot = 0,
   String notes = '',
   String? equipmentId,
 }) {
@@ -36,6 +39,9 @@ DiveComputer _computer({
     diveCount: diveCount,
     isFavorite: isFavorite,
     autoDownloadDisabled: autoDownloadDisabled,
+    sidemountStandIn: sidemountStandIn,
+    standInRealSlot: standInRealSlot,
+    standInLeftSlot: standInLeftSlot,
     notes: notes,
     equipmentId: equipmentId,
     createdAt: now,
@@ -166,6 +172,37 @@ void main() {
         expect(merged.autoDownloadDisabled, isTrue);
       },
     );
+
+    test('keeps the sidemount stand-in setting from any record, with the '
+        'picks of the first record that has it on (issue #5484)', () {
+      final merged = mergedDiveComputer(_computer(id: 'a'), [
+        _computer(
+          id: 'b',
+          sidemountStandIn: true,
+          standInRealSlot: 1,
+          standInLeftSlot: 1,
+        ),
+        _computer(id: 'c', sidemountStandIn: true),
+      ]);
+
+      expect(merged.standInSetting, (realSlot: 1, leftSlot: 1));
+    });
+
+    test('a survivor with the setting on keeps its own picks', () {
+      final merged = mergedDiveComputer(
+        _computer(id: 'a', sidemountStandIn: true),
+        [
+          _computer(
+            id: 'b',
+            sidemountStandIn: true,
+            standInRealSlot: 1,
+            standInLeftSlot: 1,
+          ),
+        ],
+      );
+
+      expect(merged.standInSetting, (realSlot: 0, leftSlot: 0));
+    });
 
     test('keeps the survivor identity and fills its blank fields', () {
       final survivor = _computer(

@@ -9,6 +9,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/cylinder_proposal_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -53,9 +55,15 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  Future<List<int>> diveCounts(List<EquipmentItem> owned) async {
+  Future<List<int>> diveCounts(
+    List<EquipmentItem> owned, {
+    List<Transmitter> transmitters = const [],
+  }) async {
     final container = ProviderContainer(
-      overrides: [activeEquipmentProvider.overrideWith((ref) async => owned)],
+      overrides: [
+        activeEquipmentProvider.overrideWith((ref) async => owned),
+        transmittersProvider.overrideWith((ref) async => transmitters),
+      ],
     );
     addTearDown(container.dispose);
     final proposals = await container.read(
@@ -66,6 +74,24 @@ void main() {
 
   test('unmatched tanks of the imported dives make one proposal', () async {
     expect(await diveCounts(const []), [2]);
+  });
+
+  test('a tank on a transmitter used on rental cylinders is not proposed '
+      '(issue #5838)', () async {
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t-a'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('4A21F')),
+    );
+    final rentalTx = Transmitter(
+      id: 'k1',
+      transmitterSerial: '4A21F',
+      label: 'Back gas tx',
+      onRentalCylinders: true,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    expect(await diveCounts(const []), [2]);
+    expect(await diveCounts(const [], transmitters: [rentalTx]), [1]);
   });
 
   test('an owned cylinder of that size leaves nothing to propose', () async {

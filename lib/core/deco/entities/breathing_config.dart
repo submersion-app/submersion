@@ -46,23 +46,34 @@ class OpenCircuit extends BreathingConfig {
 /// the setpoint's O2, split by the diluent's N2:He ratio. Shallower than
 /// the setpoint the loop is effectively pure O2 (the O2 pressure is capped
 /// by the available alveolar pressure).
+///
+/// With [atLeastDiluent] the O2 pressure is also never below what the
+/// diluent alone gives, where the loop then loads as open circuit on the
+/// diluent: a controller can add O2 but not take it out.
 class ClosedCircuit extends BreathingConfig {
   const ClosedCircuit({
     required this.setpoint,
     required this.diluentFO2,
     this.diluentFHe = 0.0,
+    this.atLeastDiluent = false,
   });
 
   final double setpoint;
   final double diluentFO2;
   final double diluentFHe;
 
+  /// Whether the diluent's own O2 bounds the setpoint from below.
+  final bool atLeastDiluent;
+
   double get diluentFN2 => 1.0 - diluentFO2 - diluentFHe;
 
   @override
   InspiredGas inspiredAt(double ambientPressureBar) {
     final pAlv = math.max(ambientPressureBar - waterVaporPressure, 0.0);
-    final pO2 = math.min(setpoint, pAlv);
+    final held = atLeastDiluent
+        ? math.max(setpoint, pAlv * diluentFO2)
+        : setpoint;
+    final pO2 = math.min(held, pAlv);
     final pInert = math.max(pAlv - pO2, 0.0);
     final inertFraction = diluentFN2 + diluentFHe;
     if (inertFraction <= 0) {

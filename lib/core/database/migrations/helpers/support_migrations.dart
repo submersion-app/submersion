@@ -15,6 +15,12 @@ extension SupportMigrations on AppDatabase {
     await addColumnIfStillMissing(this, table, column, ddl);
   }
 
+  /// v385: packing a piece of gear into a bag (issue #4945).
+  Future<void> _assertTripEquipmentBagColumn() async {
+    await _addColumnIfMissing('trip_equipment', 'bag_equipment_id', 'TEXT');
+    await _addColumnIfMissing('trip_equipment', 'bag_hlc', 'TEXT');
+  }
+
   /// True when [table] exists in this database right now.
   Future<bool> _tableExists(String table) async {
     final rows = await customSelect(
@@ -92,7 +98,7 @@ extension SupportMigrations on AppDatabase {
   }) async {
     // A freshly created database (_onCreate) builds the current schema
     // directly, with section_id and no category/section column at all --
-    // this function still runs from the beforeOpen backstop on every open,
+    // this function still runs from the beforeOpen backstop on a full pass,
     // so it must recognize "already migrated, nothing to backfill" rather
     // than querying a column that was never there.
     if (!await _columnExists(itemsTable, textColumn)) return;

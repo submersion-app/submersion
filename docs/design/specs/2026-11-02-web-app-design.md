@@ -32,7 +32,7 @@ later, safe for a single public copy to serve every user.
 | --- | --- | --- |
 | 1 | What is it | The full app running in the browser, not a reduced viewer |
 | 2 | Reads or writes | Both, from the first release. The browser is a full sync peer with its own device identity |
-| 3 | Backends | S3-compatible, Dropbox, Google Drive and WebDAV. iCloud has no browser API. Git is hidden on the web in this release: the only hosts a browser can reach are self-hosted Gitea or Forgejo, and the port is the most disk-bound of the five. S3 is the owner's daily backend and is verified end to end first |
+| 3 | Backends | S3-compatible, Dropbox, Google Drive and WebDAV. iCloud has no browser API. Git was hidden on the web in the first release, and issue #4163 added it through the hosts' own APIs ([design](2026-12-23-git-sync-in-browser-design.md)). The reasons at the time: the only hosts a browser can reach are self-hosted Gitea or Forgejo, and the port is the most disk-bound of the five. S3 is the owner's daily backend and is verified end to end first |
 | 4 | Hosting | Self-hosted only in this release. A hosted copy under submersion.app is a follow-up |
 | 5 | Delivery | Everything in one release and one pull request. The owner accepts the review-size and rebase cost; the branch is rebased on main often |
 | 6 | Media | The browser never attaches, relinks or removes media. It shows what it can reach read-only; items stored on another device show a placeholder |
@@ -152,11 +152,11 @@ fact decides each backend's fate.
 | Dropbox | Works as is. The app already uses the PKCE flow with a pasted code and no redirect address, and Dropbox's API answers browser requests | Signs in to Dropbox in a new tab, copies the code, pastes it |
 | Google Drive | Works with a Google client id of type "Web application" whose authorised JavaScript origin is the site's address. The desktop and Android client ids and the compiled-in secret do not apply. Only a client from Submersion's own Cloud project sees the library the installed apps sync (decision 19) | On Submersion's own site, signs in. On a copy hosted elsewhere, creates a client id in their own Google Cloud project once and pastes it on the connect screen, for a Drive library that site starts. The hosting guide walks through it |
 | WebDAV | Works once the server allows cross-origin requests. Nextcloud and ownCloud need headers added at the reverse proxy; plain Apache and nginx WebDAV need a header block | Adds the header block the diagnoser prints |
-| Git | Hidden in this release. GitHub, GitLab and Bitbucket refuse browser requests to git's smart HTTP endpoints, so only a self-hosted Gitea or Forgejo with CORS enabled could work, and the backend spools packs to temp files and classifies socket-level errors a browser never raises. A follow-up | Chooses another backend. The connect screen names Git as unavailable in a browser, with the reason |
+| Git | GitHub, GitLab, Gitea and Forgejo, through each host's REST API, since they refuse browser requests to git's smart HTTP endpoints (issue #4163, [design](2026-12-23-git-sync-in-browser-design.md)). Hidden in the first release | Nothing for GitHub, GitLab and Codeberg. A self-hosted Gitea or Forgejo needs its `[cors]` section turned on. Any other host needs the installed app |
 | iCloud Drive | Unavailable. There is no browser API | The connect screen says so and names the alternatives |
 
-The connect screen lists iCloud and Git as unavailable on the web, each with
-its one-line reason, before the user types anything.
+The connect screen lists iCloud as unavailable on the web, with its one-line
+reason, before the user types anything.
 
 Google Drive deserves one more note. A web client id receives access tokens
 that last about an hour and no refresh token; renewing one goes through
@@ -204,7 +204,7 @@ first run enters the wizard at that step with the web additions below. My
 call: one flow to maintain, and native keeps its wizard unchanged.
 
 1. **Which store holds your dives?** The backend tiles the existing sync
-   settings already show, with iCloud and Git marked unavailable and the
+   settings already show, with iCloud marked unavailable and the
    Google Drive sign-in note.
 2. **Credentials**, using the existing per-backend configuration widgets
    from Settings, with the web additions: the Google client id field, and
@@ -438,7 +438,7 @@ format and shared with every other device.
 
 | Source | Shown | Why |
 | --- | --- | --- |
-| `mediaStore` | Yes: thumbnails for every row, photo originals and renditions in full, and videos streamed (issue #4162, `docs/design/specs/2026-11-08-web-store-video-playback-design.md`); a document keeps its thumbnail | The media store lives in the sync backend the browser is connected to. A page has no disk, so a browser's store resolver downloads each tier into memory and keeps it in a bounded in-page cache; a document needs a file to render, so its full bytes are not downloaded, and a video streams to the player from a signed link or through the media stream worker rather than into memory |
+| `mediaStore` | Yes: thumbnails for every row, photo originals and renditions in full, and videos streamed (issue #4162, `docs/design/specs/2026-11-08-web-store-video-playback-design.md`); a document keeps its thumbnail | The media store lives in the sync backend the browser is connected to. A page has no disk, so a browser's store resolver downloads each tier into memory and keeps it in a bounded in-page cache; a document needs a file to render, so its full bytes are not downloaded, and a video streams to the player from a signed link or through the media stream worker rather than into memory. Share downloads the stored original (issue #4169, `docs/design/specs/2026-12-23-web-media-share-design.md`) |
 | `networkUrl`, `manifestEntry` | Yes, when the host allows browser requests | Plain HTTP fetches |
 | `serviceConnector` (Lightroom, Immich) | Yes, when the connector's host allows browser requests and the account is signed in on this device | Same as native, over fetch |
 | `localFile`, `platformGallery` | Placeholder: "Stored on another device" | The path or asset only exists there |
@@ -620,9 +620,8 @@ several sync-layer changes since. Worth reading there:
 - **Shareable read-only links.** A scoped export of selected dives to a
   public-read object and a credential-free URL that renders it. The old spec
   designed this; it waits for the hosted copy.
-- **Git on the web**, for self-hosted Gitea and Forgejo with CORS enabled:
-  the pack spool moves to OPFS and the transport learns browser failure
-  shapes.
+- **Git on the web.** Done in issue #4163, through the hosts' own APIs
+  instead of the pack transport first planned here.
 - **A published container image** on GitHub Packages, once the organisation
   allows the workflow token to publish and the owner has made the package
   public after its first push.

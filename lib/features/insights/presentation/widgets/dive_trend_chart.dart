@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/presentation/localizations/week_start_material_localizations.dart';
 import 'package:submersion/core/presentation/widgets/chart_zoom_controls.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
@@ -333,6 +334,12 @@ class _DiveTrendChartState extends State<DiveTrendChart> {
       viewport: _viewport,
       onViewportChanged: (vp) => setState(() => _viewport = vp),
       onNavigationEnd: _reportRange,
+      plotInsets: (
+        left: trendChartPlotInsets.left + _yAxisNameSize,
+        right: trendChartPlotInsets.right,
+        top: trendChartPlotInsets.top,
+        bottom: trendChartPlotInsets.bottom,
+      ),
       child: chart,
     );
   }

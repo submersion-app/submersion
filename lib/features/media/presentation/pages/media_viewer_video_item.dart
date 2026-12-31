@@ -38,6 +38,10 @@ class _VideoItem extends ConsumerStatefulWidget {
   final void Function(String mediaId, VideoPlayerController? controller)
   onControllerChanged;
 
+  /// The viewer's sound: this page's player plays at it and follows each
+  /// change, and M toggles it (issue #4817).
+  final ViewerAudio audio;
+
   /// The viewer's people tag mode (issue #1745).
   final PeopleTagSession people;
 
@@ -50,7 +54,11 @@ class _VideoItem extends ConsumerStatefulWidget {
   /// outside fullscreen; the fish labels keep above it (issue #4762).
   final double controlsInset;
 
+  /// The species the viewer follows (issue #5084), marked on the bar.
+  final String? focusSpeciesId;
+
   const _VideoItem({
+    super.key,
     required this.item,
     required this.isCurrent,
     required this.showOverlay,
@@ -58,10 +66,12 @@ class _VideoItem extends ConsumerStatefulWidget {
     required this.onSetOverlay,
     required this.onHoldChanged,
     required this.onControllerChanged,
+    required this.audio,
     required this.people,
     this.identificationsEditable = true,
     this.hideIdentifications = false,
     this.controlsInset = 0,
+    this.focusSpeciesId,
   });
 
   @override
@@ -92,13 +102,23 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
   String? _error;
   final FocusNode _focusNode = FocusNode();
 
+  /// Whether the load under way streams an original, which may be slow to
+  /// start: the loading state then offers the smaller copy.
+  bool _streamingOriginal = false;
+
   /// Bumped whenever a load starts or the page leaves the screen, so a load
   /// that finishes after its page moved on knows to release its player.
   int _loadGeneration = 0;
 
+  /// Where the video was, and whether it played, when the diver switched to
+  /// its other version (issue #6158). Held until a player opens there, over
+  /// a version that fails on the way.
+  ({Duration at, bool play})? _resume;
+
   @override
   void initState() {
     super.initState();
+    widget.audio.addListener(_applyAudio);
     // A neighbour built ahead holds no native player: only the page on
     // screen gets a decoder and texture, as before neighbours stayed built
     // (#1175 is the memory budget this protects).
@@ -108,9 +128,16 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
   @override
   void didUpdateWidget(covariant _VideoItem oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // One sound for the viewer's whole life: the page owns it, so the
+    // listener added in initState stays on the right one.
+    assert(
+      identical(oldWidget.audio, widget.audio),
+      'a video page keeps the ViewerAudio it was built with',
+    );
     if (!oldWidget.isCurrent && widget.isCurrent) {
       _initializeVideo();
     } else if (oldWidget.isCurrent && !widget.isCurrent) {
+      _resume = null;
       _release();
     }
   }
@@ -128,6 +155,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     _controller = null;
     _isInitialized = false;
     _isLoading = true;
+    _streamingOriginal = false;
     _error = null;
     _opener?.dispose();
     _opener = null;
@@ -136,8 +164,35 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     _releaseController(controller, widget.item.id);
   }
 
+  /// Gives the live player the viewer's sound: after the sound changes, and
+  /// when a player is handed over. The opener sets it before any play; this
+  /// catches a change made while the player was still being readied.
+  void _applyAudio() {
+    final controller = _controller;
+    if (controller == null ||
+        controller.value.volume == widget.audio.effectiveVolume) {
+      return;
+    }
+    unawaited(
+      widget.audio.applyTo(controller).catchError((Object e) {
+        _log.warning('Video ${widget.item.id} volume change failed', error: e);
+      }),
+    );
+  }
+
   /// Handle keyboard events for video playback
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    // M mutes or unmutes, in tag mode too: it does not move the frame. A
+    // chord with Ctrl, Cmd or Alt is some other shortcut's to take.
+    final keyboard = HardwareKeyboard.instance;
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.keyM &&
+        !keyboard.isControlPressed &&
+        !keyboard.isMetaPressed &&
+        !keyboard.isAltPressed) {
+      widget.audio.toggleMute();
+      return KeyEventResult.handled;
+    }
     // In people tag mode the video stays on the frame its boxes are drawn
     // on (issue #1745), so Space does not play it.
     if (event is KeyDownEvent &&
@@ -149,12 +204,118 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     return KeyEventResult.ignored;
   }
 
+  /// Switches this video to its other [version] (issue #6158): the player
+  /// is let go and one opens on that version where this one was. The
+  /// viewer's loading state covers a download.
+  void _switchVersion(VideoVersion version) {
+    // Picked from a menu, which can outlive the page it opened over.
+    if (!mounted || !widget.isCurrent) return;
+    final value = _controller?.value;
+    if (value != null) {
+      // A player that failed, and is being opened again, says it is at the
+      // start; its opener knows where it was.
+      _resume = value.hasError
+          ? _opener?.lastSeen
+          : (at: value.position, play: value.isPlaying);
+    }
+    final mediaId = widget.item.id;
+    // No version is open from here on. Left at the original, it would have
+    // the smaller copy's file resolve to the original again.
+    ref.read(openVideoVersionProvider(mediaId).notifier).state = null;
+    ref.read(chosenVideoVersionProvider(mediaId).notifier).state = version;
+    _release();
+    // Letting the player go gave up the keyboard; the next one takes it.
+    _focusTaken = false;
+    setState(() {});
+    _initializeVideo();
+  }
+
+  /// Gives up on an original still opening, or still downloading from
+  /// [original]. The choice comes first: the playback waiting on that
+  /// download is then no longer wanted, and does not take its end for a
+  /// failure.
+  void _playSmallerInstead(Uri? original) {
+    _switchVersion(VideoVersion.smaller);
+    if (original != null) {
+      ref.read(networkVideoCacheProvider).cancel(original);
+    }
+  }
+
+  /// The original did not play and the smaller copy does instead. Said only
+  /// when the diver picked the original by hand, and the choice goes back,
+  /// so picking it again tries again.
+  void _originalFailed() {
+    final chosen = chosenVideoVersionProvider(widget.item.id);
+    final byHand = ref.read(chosen) == VideoVersion.original;
+    ref.read(chosen.notifier).state = VideoVersion.smaller;
+    if (!byHand) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        key: const ValueKey('video_original_failed'),
+        // Brief: it must never sit over the next page.
+        persist: false,
+        content: Text(context.l10n.media_quality_originalFailed),
+      ),
+    );
+  }
+
+  /// A downloaded original failed while it played: the smaller copy plays
+  /// on from where it was, as a stream's does.
+  void _onOriginalFileFailed(VideoPlayerController? _) {
+    _log.warning('Video ${widget.item.id} original failed while it played');
+    _originalFailed();
+    _switchVersion(VideoVersion.smaller);
+  }
+
+  /// Notes which version the player has open, for the button and for what
+  /// else reads this video's file.
+  void _setOpenVersion(VideoVersion version) {
+    final mediaId = widget.item.id;
+    ref.read(openVideoVersionProvider(mediaId).notifier).state = version;
+    if (version == VideoVersion.smaller &&
+        ref.read(chosenVideoVersionProvider(mediaId)) ==
+            VideoVersion.original) {
+      _originalFailed();
+    }
+  }
+
+  static VideoVersion _versionOf(ServedTier? tier) =>
+      tier == ServedTier.original
+      ? VideoVersion.original
+      : VideoVersion.smaller;
+
+  /// Moves [controller] to where the version before it was. A seek the
+  /// player refuses leaves it at the start.
+  Future<void> _seekToResume(VideoPlayerController controller) async {
+    final resume = _resume;
+    if (resume == null) return;
+    // Not taken for a new open and moved to a sighting (issue #5084).
+    markDiverMoved(controller);
+    try {
+      await controller.seekTo(resume.at);
+    } on Object catch (e) {
+      _log.warning('Video ${widget.item.id} did not resume', error: e);
+    }
+  }
+
+  /// Whether a player that opens in place of one that played may play on:
+  /// what stops a video had no player to stop while this one loaded. In
+  /// people tag mode it stays on its frame (issue #1745), and in the
+  /// background it stays silent. "Pick white" needs a player to begin, so
+  /// it never waits through a load.
+  bool get _mayPlayByItself =>
+      !widget.people.active &&
+      WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused;
+
   Future<void> _initializeVideo() async {
     final generation = ++_loadGeneration;
     // Gone, or swiped away and released while this load was in flight.
     bool stale() => !mounted || generation != _loadGeneration;
     final mediaId = widget.item.id;
     _resolvedFor = widget.item;
+    // Whether the file being opened is a downloaded original, which has the
+    // smaller copy to fall back on (a stream has it in its opener).
+    var openingOriginalFile = false;
     try {
       final playback = await ref.read(
         videoPlaybackProvider(widget.item).future,
@@ -170,13 +331,32 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         return;
       }
       _playbackPath = playback is FilePlayback ? playback.path : null;
+      openingOriginalFile =
+          playback is FilePlayback &&
+          isOriginalCopy(widget.item, playback.path);
+      if (playback is StreamPlayback &&
+          playback.candidates.length > 1 &&
+          playback.candidates.first.tier == ServedTier.original &&
+          widget.item.sourceType == MediaSourceType.serviceConnector) {
+        setState(() => _streamingOriginal = true);
+      }
       // The opener releases every player that fails to start, so a throw
       // below leaves no native decoder or texture behind.
       final opener = VideoPlaybackOpener(
         playback,
         release: (controller) => _releaseController(controller, mediaId),
+        // Read at each open, a reopen included: never a moment of sound
+        // while the viewer is muted.
+        volume: () => widget.audio.effectiveVolume,
+        // A file linked through a bookmark is read through it for as long
+        // as it plays (issue #5492).
+        lease: ref.read(videoFileLeaseProvider),
       );
+      // Held before it opens: leaving the video ends a stream still loading.
+      _opener?.dispose();
+      _opener = opener;
       final controller = await opener.open();
+      if (!stale()) await _seekToResume(controller);
 
       if (stale()) {
         _releaseController(controller, mediaId);
@@ -184,28 +364,48 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         return;
       }
 
-      _opener?.dispose();
-      _opener = opener;
       setState(() {
         _controller = controller;
         _isInitialized = true;
         _isLoading = false;
       });
+      // As for a reopen: any toggle since the opener set its volume.
+      _applyAudio();
       // Ownership has moved to _controller; dispose() owns it from here.
       widget.onControllerChanged(mediaId, controller);
-      opener.watch(controller, onReplaced: _onReplaced);
+      _setOpenVersion(
+        openingOriginalFile
+            ? VideoVersion.original
+            : _versionOf(opener.playing?.tier),
+      );
+      final resume = _resume;
+      _resume = null;
+      // After the page follows the player, so its controls' clock starts.
+      if ((resume?.play ?? false) && _mayPlayByItself) {
+        unawaited(controller.play());
+      }
+      opener.watch(
+        controller,
+        onReplaced: openingOriginalFile ? _onOriginalFileFailed : _onReplaced,
+        followFile: openingOriginalFile,
+      );
     } catch (e, stackTrace) {
+      // Left while it loaded, which ends the load too.
+      if (stale()) return;
       _log.warning(
         'Video $mediaId failed to load',
         error: e,
         stackTrace: stackTrace,
       );
-      if (!stale()) {
-        setState(() {
-          _error = 'failedToLoadVideo';
-          _isLoading = false;
-        });
+      if (openingOriginalFile) {
+        _originalFailed();
+        unawaited(_initializeVideo());
+        return;
       }
+      setState(() {
+        _error = 'failedToLoadVideo';
+        _isLoading = false;
+      });
     }
   }
 
@@ -226,12 +426,22 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       });
       return;
     }
+    // A place the diver chose by hand carries over, so the fresh player is
+    // not taken for a new open and moved to a sighting (issue #5084).
+    final previous = _controller;
+    if (previous != null && diverMoved(previous)) markDiverMoved(next);
     setState(() => _controller = next);
+    // It took the viewer's sound when it opened; a toggle since, while it
+    // seeked and resumed, reached only the failed player.
+    _applyAudio();
     widget.onControllerChanged(mediaId, next);
+    // The original may have led to the smaller copy.
+    _setOpenVersion(_versionOf(_opener?.playing?.tier));
   }
 
   @override
   void dispose() {
+    widget.audio.removeListener(_applyAudio);
     final controller = _controller;
     _opener?.dispose();
     if (controller != null) {
@@ -254,6 +464,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       if (wasPlaying) {
         controller.pause();
       } else {
+        // Playing is the diver's choice too: a sighting lookup that lands
+        // after a quick play and pause leaves the video there (#5084).
+        markDiverMoved(controller);
         controller.play();
       }
     });
@@ -281,6 +494,17 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
 
   @override
   Widget build(BuildContext context) {
+    // Watched on every build, not only where the button shows: this page is
+    // what keeps the choice alive while the overlay is hidden, tag mode is
+    // on, or the page sits next to the current one (the viewer's galleries
+    // keep a neighbour built with allowImplicitScrolling). Paged further
+    // away, the page is disposed and the default applies again.
+    ref.watch(chosenVideoVersionProvider(widget.item.id));
+    // Not while off screen, where no player is open: this page then lets go
+    // of it, which clears it.
+    final playingVersion = widget.isCurrent
+        ? ref.watch(openVideoVersionProvider(widget.item.id))
+        : null;
     final resolved = _resolvedFor;
     if (widget.isCurrent && resolved != null) {
       ref.listen(videoPlaybackProvider(resolved), (_, _) {});
@@ -293,13 +517,28 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     }
 
     if (_isLoading) {
+      // A shared album's original downloads whole before it plays. One still
+      // on its way while the smaller copy loads is not what is waited for.
+      final item = resolved ?? widget.item;
+      final original =
+          hasPlayableOriginal(item) &&
+              ref.watch(playVersionProvider(item)).value ==
+                  VideoVersion.original
+          ? networkVideoUrl(item, original: true)
+          : null;
+      if (original != null || _streamingOriginal) {
+        return OriginalDownloadView(
+          url: original,
+          onPlaySmaller: () => _playSmallerInstead(original),
+        );
+      }
       return const Center(
         child: CircularProgressIndicator(color: Colors.white54),
       );
     }
 
     if (_error != null) {
-      return Center(
+      final message = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -311,6 +550,17 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
             ),
           ],
         ),
+      );
+      // A connector video that did not stream still shows its poster.
+      if (widget.item.sourceType != MediaSourceType.serviceConnector) {
+        return message;
+      }
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          MediaItemView(item: widget.item, fit: BoxFit.contain),
+          message,
+        ],
       );
     }
 
@@ -342,6 +592,18 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     final controlsInset = widget.fullscreen
         ? (showBar ? barBottom + VideoControlsBar.height : 0.0)
         : widget.controlsInset;
+
+    // Asked as the video comes on screen; nothing waits on the answer.
+    final sizes = widget.isCurrent
+        ? ref.watch(videoVersionSizesProvider(widget.item))
+        : null;
+    // Offered until the server says that there is one version after all: a
+    // slow one would otherwise keep the button away.
+    final offersVersions =
+        sizes != null &&
+        (sizes.hasValue
+            ? sizes.value?.offersChoice ?? false
+            : ref.watch(videoHasVersionsProvider(widget.item)).value ?? false);
 
     return Focus(
       focusNode: _focusNode,
@@ -382,11 +644,15 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
             item: widget.item,
             people: widget.people,
             showOverlay: widget.showOverlay,
+            diverLayerBuilt:
+                marineLifeLabelsShown &&
+                widget.isCurrent &&
+                !widget.hideIdentifications,
           ),
 
           // Name pills and dots on the fish (issue #4675). Out of tag mode
           // and white-point picking, which take the taps.
-          if (marineLifeIdEnabled &&
+          if (marineLifeLabelsShown &&
               widget.isCurrent &&
               !widget.people.active &&
               !widget.hideIdentifications)
@@ -397,6 +663,38 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
                 sitting: widget.people.sitting,
                 editable: widget.identificationsEditable,
                 bottomInset: controlsInset,
+              ),
+            ),
+
+          // Dots and names on the divers the scan follows (issue #5887),
+          // playing and paused, under the same conditions as the fish's.
+          if (marineLifeLabelsShown &&
+              widget.isCurrent &&
+              !widget.people.active &&
+              !widget.hideIdentifications)
+            Positioned.fill(
+              child: VideoDiverLayer(
+                playback: controller,
+                item: widget.item,
+                sitting: widget.people.sitting,
+                editable: widget.identificationsEditable,
+                bottomInset: controlsInset,
+                // Paused by a dot as by a tap on the video: the controls
+                // come back.
+                pause: () async {
+                  await controller.pause();
+                  if (mounted) widget.onSetOverlay(true);
+                },
+                onTapDot: (track, box, at) => widget.people.onNameDiver?.call(
+                  widget.item,
+                  FaceBox(
+                    x: box.x,
+                    y: box.y,
+                    width: box.width,
+                    height: box.height,
+                  ),
+                  at,
+                ),
               ),
             ),
 
@@ -442,6 +740,27 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
                     ),
             ),
 
+          // Which version of a server video plays (issue #6158). Hidden with
+          // the controls, and in tag mode.
+          if ((!widget.fullscreen || widget.showOverlay) &&
+              !widget.people.active &&
+              playingVersion != null &&
+              offersVersions)
+            // Below the viewer's top bar (close, lock, info, share), which
+            // draws over this page.
+            Positioned(
+              top:
+                  MediaQuery.paddingOf(context).top +
+                  kToolbarHeight +
+                  Spacing.s16,
+              right: Spacing.s16,
+              child: VideoQualityButton(
+                playing: playingVersion,
+                originalBytes: sizes.value?.original,
+                onPick: _switchVersion,
+              ),
+            ),
+
           // Fullscreen's controls bar, at the bottom edge.
           if (showBar)
             Positioned(
@@ -451,6 +770,8 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
               child: VideoControlsBar(
                 controller: controller,
                 mediaId: widget.item.id,
+                audio: widget.audio,
+                speciesId: widget.focusSpeciesId,
                 // The controls hide 3 s after a reveal: hold them up while
                 // scrubbing or under the mouse, so the bar is not pulled from
                 // under the pointer, then restart the clock only if the video

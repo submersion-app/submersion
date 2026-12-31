@@ -49,6 +49,9 @@ class FakeApplePeripheralManager extends UniversalBlePeripheralPlatform {
   /// The next add fails after power-on, as `didAdd` reporting an error does.
   bool failNextAdd = false;
 
+  /// Every start fails with this until it is cleared.
+  Object? failStart;
+
   /// Runs once the service is hosted, before the add reports back.
   Future<void> Function()? afterAdd;
 
@@ -124,6 +127,7 @@ class FakeApplePeripheralManager extends UniversalBlePeripheralPlatform {
     ManufacturerData? manufacturerData,
     PeripheralPlatformConfig? platformConfig,
   }) async {
+    if (failStart case final error?) throw error;
     advertising = state == PeripheralReadinessState.ready;
   }
 
@@ -186,6 +190,22 @@ class FakeAppleCentral extends UniversalBlePlatform {
       <({String characteristic, Completer<Uint8List> answer})>[];
 
   int get outstandingReads => _outstanding.length;
+
+  /// What the scan under way looks for; null while none is.
+  ScanFilter? scanningFor;
+
+  @override
+  Future<AvailabilityState> getBluetoothAvailabilityState() async =>
+      AvailabilityState.poweredOn;
+
+  @override
+  Future<void> startScan({
+    ScanFilter? scanFilter,
+    PlatformConfig? platformConfig,
+  }) async => scanningFor = scanFilter;
+
+  @override
+  Future<void> stopScan() async => scanningFor = null;
 
   /// The peer rings: a one-byte notification on whatever is subscribed.
   void peerRings(String deviceId) {
@@ -283,4 +303,38 @@ class FakeAppleCentral extends UniversalBlePlatform {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The plugin's scanner on Linux when its one start fails (3.1.0): it fails a
+/// completer nobody listens to, and every later call waits on that one, which
+/// from another guarded zone never answers.
+class FailedLinuxScanner extends FakeAppleCentral {
+  FailedLinuxScanner({required super.serviceUuid});
+
+  Completer<void>? _start;
+  int calls = 0;
+
+  Future<void> _ensureStarted() async {
+    calls++;
+    if (_start case final start?) return start.future;
+    final error = StateError('Bluetooth adapter unavailable');
+    (_start = Completer<void>()).completeError(error);
+    await pumpEventQueue(times: 1);
+    throw error;
+  }
+
+  @override
+  Future<AvailabilityState> getBluetoothAvailabilityState() async {
+    await _ensureStarted();
+    return AvailabilityState.poweredOn;
+  }
+
+  @override
+  Future<void> startScan({
+    ScanFilter? scanFilter,
+    PlatformConfig? platformConfig,
+  }) => _ensureStarted();
+
+  @override
+  Future<void> stopScan() => _ensureStarted();
 }

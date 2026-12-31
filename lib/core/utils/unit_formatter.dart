@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
-import 'package:submersion/core/deco/altitude_calculator.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_formatter.dart'
     as coords;
@@ -166,13 +165,15 @@ class UnitFormatter {
   /// distance unit (issue #2030): kilometres -> m under 1 km else km; miles ->
   /// ft under 1 mile else mi. Unit symbols are latin (m/km/ft/mi),
   /// consistent with [formatDepth].
-  String formatGeoDistance(double meters) {
+  ///
+  /// [decimals] is for less than 10 km or mi; from there on one fewer.
+  String formatGeoDistance(double meters, {int decimals = 1}) {
     if (settings.distanceUnit == DistanceUnit.kilometers) {
       if (meters < 1000) return '${meters.round()} m';
       final km = meters / 1000;
       final text = km < 10
-          ? formatFixedForDisplay(km, 1)
-          : km.round().toString();
+          ? formatFixedForDisplay(km, decimals)
+          : formatFixedForDisplay(km, decimals - 1);
       return '$text km';
     }
     final miles = DistanceUnit.kilometers.convert(
@@ -184,8 +185,8 @@ class UnitFormatter {
       return '${feet.round()} ft';
     }
     final text = miles < 10
-        ? formatFixedForDisplay(miles, 1)
-        : miles.round().toString();
+        ? formatFixedForDisplay(miles, decimals)
+        : formatFixedForDisplay(miles, decimals - 1);
     return '$text mi';
   }
 
@@ -321,14 +322,19 @@ class UnitFormatter {
   /// Imperial shows rated gas capacity, rounded to [cuftDecimals]. A tenth of
   /// a cubic foot is below the accuracy of the ideal-gas fallback, so whole
   /// numbers are the default there. [cuftDecimals] does not affect metric.
+  ///
+  /// [literDecimals], when given, replaces [tankVolumeLiterDecimals] for
+  /// metric, so two volumes that read alike can be told apart. It does not
+  /// affect imperial.
   String formatTankVolume(
     double? volumeLiters,
     double? workingPressureBar, {
     double? ratedCapacityCuft,
     int cuftDecimals = 0,
+    int? literDecimals,
   }) {
     if (volumeLiters == null) return '--';
-    return '${_formatTankVolumeValue(volumeLiters, workingPressureBar, ratedCapacityCuft: ratedCapacityCuft, cuftDecimals: cuftDecimals)} ${settings.volumeUnit.symbol}';
+    return '${_formatTankVolumeValue(volumeLiters, workingPressureBar, ratedCapacityCuft: ratedCapacityCuft, cuftDecimals: cuftDecimals, literDecimals: literDecimals)} ${settings.volumeUnit.symbol}';
   }
 
   /// [formatTankVolume] without the trailing unit symbol or the leading "~"
@@ -346,6 +352,7 @@ class UnitFormatter {
     double? workingPressureBar, {
     double? ratedCapacityCuft,
     int cuftDecimals = 0,
+    int? literDecimals,
   }) {
     if (settings.volumeUnit == VolumeUnit.cubicFeet) {
       // Try to use manufacturer's rated cuft, either passed directly
@@ -377,7 +384,9 @@ class UnitFormatter {
     // For liters, show the physical volume the cylinder is named by
     return localiseDecimalText(
       _trimTrailingZeros(
-        volumeLiters.toStringAsFixed(tankVolumeLiterDecimals(volumeLiters)),
+        volumeLiters.toStringAsFixed(
+          literDecimals ?? tankVolumeLiterDecimals(volumeLiters),
+        ),
       ),
     );
   }
@@ -427,6 +436,18 @@ class UnitFormatter {
   /// step at RMV precision is 0.28 L/min, about 4% of a low-flow nozzle, and
   /// 1.3 L/min of VO2 would retype as about 1.42 (issue #4660).
   int get loopFlowDecimals => rmvDecimals + 1;
+
+  /// Decimals a CCR cylinder's loop pressure rate is shown with: one place
+  /// finer than SAC, since a small O2 bottle drops about 0.33 bar/min and a
+  /// diluent less, which SAC's precision would round to 0.3 and 0.0 (issue
+  /// #1908).
+  int get loopPressureRateDecimals => sacDecimals + 1;
+
+  /// A CCR cylinder's loop use in bar/min, in the pressure unit: "1.20
+  /// bar/min" or "17.4 psi/min".
+  String formatLoopPressureRate(double barPerMin) =>
+      '${formatFixedForDisplay(convertSac(barPerMin), loopPressureRateDecimals)} '
+      '$sacSymbol';
 
   /// "1.5 bar/min" or "21 psi/min".
   String formatSac(double barPerMin) =>
@@ -528,15 +549,6 @@ class UnitFormatter {
   /// its unit: for a range that names its unit once.
   String formatAltitudeNumber(double meters) =>
       NumberFormat('#,##0').format(convertAltitude(meters).round());
-
-  /// Format altitude with altitude group label
-  String formatAltitudeWithGroup(double? value, {int decimals = 0}) {
-    if (value == null) return '--';
-    final altitudeStr = formatAltitude(value, decimals: decimals);
-    final group = AltitudeGroup.fromAltitude(value);
-    if (group == AltitudeGroup.seaLevel) return altitudeStr;
-    return '$altitudeStr (${group.displayName})';
-  }
 
   /// Format barometric pressure
   String formatBarometricPressure(double? bar, {int decimals = 3}) {
@@ -824,7 +836,8 @@ class UnitFormatter {
 
   /// Format date range for display
   /// Example: "Jan 15 - Jan 20, 2024"
-  /// Pass [l10n] to localize the "Until"/"From" connector words.
+  /// Pass [l10n] to localize an open end ("From Jan 15", "Jan 15から"); the
+  /// language decides where the date sits in it (#4833).
   String formatDateRange(
     DateTime? start,
     DateTime? end, {
@@ -832,12 +845,12 @@ class UnitFormatter {
   }) {
     if (start == null && end == null) return '--';
     if (start == null) {
-      final connector = l10n?.formatter_connector_until ?? 'Until';
-      return '$connector ${formatDate(end)}';
+      final date = formatDate(end);
+      return l10n?.formatter_dateRange_until(date) ?? 'Until $date';
     }
     if (end == null) {
-      final connector = l10n?.formatter_connector_from ?? 'From';
-      return '$connector ${formatDate(start)}';
+      final date = formatDate(start);
+      return l10n?.formatter_dateRange_from(date) ?? 'From $date';
     }
 
     // Same year - abbreviate start date
@@ -849,7 +862,4 @@ class UnitFormatter {
 
   /// Get the time format pattern for direct use
   String get timePattern => settings.timeFormat.pattern;
-
-  /// Get the date format pattern for direct use
-  String get datePattern => settings.dateFormat.pattern;
 }

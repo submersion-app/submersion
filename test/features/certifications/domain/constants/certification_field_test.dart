@@ -353,6 +353,31 @@ void main() {
       );
     });
 
+    test('an inactive card shows its state, not its expiry (#5601)', () {
+      final archived = Certification(
+        id: 'cert-archived',
+        name: 'Old Licence',
+        agency: CertificationAgency.padi.name,
+        expiryDate: DateTime(2020, 1, 1),
+        isArchived: true,
+        createdAt: DateTime(2019, 1, 1),
+        updatedAt: DateTime(2019, 1, 1),
+      );
+      final active = archived.copyWith(id: 'cert-active', isArchived: false);
+      final withState = CertificationFieldAdapter.withCatalog(
+        CertificationCatalog.builtInOnly,
+        inactiveStatus: (c) => c.isArchived ? 'Archived' : null,
+      );
+      expect(
+        withState.extractValue(CertificationField.expiryStatus, archived),
+        'Archived',
+      );
+      expect(
+        withState.extractValue(CertificationField.expiryStatus, active),
+        'Expired',
+      );
+    });
+
     test('returns empty string for notes when default', () {
       final noNotesCert = Certification(
         id: 'cert-no-notes',

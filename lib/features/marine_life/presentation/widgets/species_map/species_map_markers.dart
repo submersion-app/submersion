@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
+import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -13,7 +14,9 @@ double siteSpeciesMarkerSize(int speciesCount) {
   return (32 + 8 * math.log(count) / math.ln2).clamp(32, 52).toDouble();
 }
 
-/// A site on the places view, labelled with the species logged there.
+/// A site on the places view, labelled with the species logged there. A site
+/// with only groups of animals (issue #5692) has no species to count, so its
+/// circle holds a fish and no number.
 class SiteSpeciesMarker extends StatelessWidget {
   final int speciesCount;
   final bool selected;
@@ -32,7 +35,7 @@ class SiteSpeciesMarker extends StatelessWidget {
       fill: scheme.primary,
       foreground: scheme.onPrimary,
       selected: selected,
-      label: '$speciesCount',
+      label: speciesCount == 0 ? null : '$speciesCount',
     );
   }
 }
@@ -97,7 +100,9 @@ class _FilledCircle extends StatelessWidget {
   final Color fill;
   final Color foreground;
   final bool selected;
-  final String label;
+
+  /// The number inside; a fish when null.
+  final String? label;
 
   const _FilledCircle({
     required this.size,
@@ -110,6 +115,7 @@ class _FilledCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final label = this.label;
     final diameter = selected ? size + 6 : size;
     return Center(
       child: Container(
@@ -128,14 +134,16 @@ class _FilledCircle extends StatelessWidget {
         child: FittedBox(
           child: Padding(
             padding: const EdgeInsets.all(4),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: foreground,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
-            ),
+            child: label == null
+                ? Icon(MdiIcons.fish, size: 16, color: foreground)
+                : Text(
+                    label,
+                    style: TextStyle(
+                      color: foreground,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
           ),
         ),
       ),

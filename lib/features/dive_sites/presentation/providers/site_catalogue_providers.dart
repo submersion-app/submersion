@@ -1,12 +1,14 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
+import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_adoption_service.dart';
 import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue.dart';
+import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
@@ -16,6 +18,12 @@ final siteCatalogueProvider = Provider<SiteCatalogue>(
   (ref) => LocalSiteCatalogue(),
 );
 
+/// The catalogue as the catalogue browser reads it. Tests override this
+/// with a fake.
+final siteCatalogueBrowseProvider = Provider<SiteCatalogueBrowse>(
+  (ref) => LocalSiteCatalogueBrowse(),
+);
+
 /// Goes up by one each time the bundled catalogue is imported.
 ///
 /// The catalogue's tables are in the local cache database, which has no
@@ -23,6 +31,15 @@ final siteCatalogueProvider = Provider<SiteCatalogue>(
 /// per app update. A provider that reads the catalogue watches this so it
 /// reads again when the first import of a session lands.
 final siteCatalogueRevisionProvider = StateProvider<int>((ref) => 0);
+
+/// When the site catalogue this device holds was generated (issue #5218),
+/// read again when an import lands. Null before an import or when the file
+/// did not say: an undated catalogue offers no update and writes nothing
+/// to what the diver saw.
+final siteCatalogueDateProvider = FutureProvider<DateTime?>((ref) {
+  ref.watch(siteCatalogueRevisionProvider);
+  return ref.watch(siteCatalogueProvider).generatedAt();
+});
 
 /// The importer, one per app run so overlapping calls share a run.
 final siteCatalogueImporterProvider = Provider<SiteCatalogueImporter>(
@@ -100,10 +117,11 @@ final catalogueAdoptionServiceProvider = Provider<CatalogueAdoptionService>((
     // geocoder names it for their other sites.
     loadSeas: SeaAreaService.load,
     placeNameLanguage: () => ref.read(placeNameLanguageProvider),
+    catalogueDate: () => ref.read(siteCatalogueProvider).generatedAt(),
   );
 });
 
-/// Finds a dive's area from the dives logged around it.
+/// Finds a dive's area from the sites of its trip.
 // no-tick: a repository; callers ask it once, when the site picker opens.
 final siteAreaAnchorRepositoryProvider = Provider<SiteAreaAnchorRepository>(
   (ref) => SiteAreaAnchorRepository(),

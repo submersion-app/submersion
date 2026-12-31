@@ -18,16 +18,14 @@ import 'package:submersion/features/dive_log/domain/services/profile_sample_dedu
 import 'package:submersion/features/dive_log/domain/services/profile_series_merge.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_row_decoder.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_live_edits.dart';
 
-/// The identity columns of one `dive_profile_series` row, read without its
-/// blob by [ProfileSeriesRepository.getIdentitiesForDive].
-typedef ProfileSeriesIdentity = ({
-  String id,
-  String? computerId,
-  String? sourceId,
-  bool isPrimary,
-  bool? isEdit,
-});
+// The identity of one `dive_profile_series` row (read without its blob by
+// [ProfileSeriesRepository.getIdentitiesForDive]) and the rule naming the
+// live edits among them live in the domain, so code below the database
+// layer can use them without importing this repository.
+export 'package:submersion/features/dive_log/domain/services/profile_live_edits.dart'
+    show ProfileSeriesIdentity;
 
 /// Every read and write of `dive_profile_series`. The only production code
 /// that encodes or decodes profile samples, apart from the migration packer.
@@ -407,6 +405,43 @@ class ProfileSeriesRepository {
     return [for (final e in indexed) samples[e.$2]];
   }
 
+  /// Latest selection of a recording being replaced within a source.
+  Future<int?> latestActivation(String diveId, Set<String> ids) async {
+    if (ids.isEmpty) return null;
+    final table = _db.diveProfileSeries;
+    final rows =
+        await (_db.selectOnly(table)
+              ..addColumns([table.id, table.activatedAt])
+              ..where(table.diveId.equals(diveId)))
+            .get();
+    return rows
+        .where((r) => ids.contains(r.read(table.id)))
+        .map((r) => r.read(table.activatedAt))
+        .nonNulls
+        .maxOrNull;
+  }
+
+  /// Compare decoded samples so an older codec or backfilled hash can still
+  /// match an existing history revision.
+  Future<bool> anySeriesMatches(
+    Set<String> ids,
+    List<ProfileSample> samples,
+  ) async {
+    if (ids.isEmpty) return false;
+    final normalized = dedupeExactSamples(_sortedByTimestamp(samples));
+    for (final id in ids) {
+      final existing = await getSeriesById(id);
+      if (existing != null &&
+          const ListEquality<ProfileSample>().equals(
+            existing.samples,
+            normalized,
+          )) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Every series of [diveId], decoded, oldest start first and then by id
   /// so the order is stable. [primaryOnly] keeps only `is_primary` rows.
   Future<List<ProfileSeries>> getSeriesForDive(
@@ -526,6 +561,16 @@ class ProfileSeriesRepository {
     value: false,
     now: now,
   );
+
+  /// Demotes the selected live rows, retaining their samples and lineage.
+  Future<int> demoteSeries(Set<String> ids) async {
+    if (ids.isEmpty) return 0;
+    return _setPrimary(
+      (table) => table.id.isIn(ids) & table.isPrimary.equals(true),
+      value: false,
+      now: null,
+    );
+  }
 
   /// Sets `is_primary` on the series [sourceId] or [computerId] own.
   ///
@@ -737,26 +782,26 @@ class ProfileSeriesRepository {
   Future<Set<String>> liveEditIds(String diveId) async =>
       liveEditIdsOf(await getIdentitiesForDive(diveId));
 
+  /// [liveEditIds] for each of [diveIds] that has a live edit, read in
+  /// chunks without the blobs: a backup asks it of every dive it writes.
+  Future<Map<String, Set<String>>> liveEditIdsForDives(
+    List<String> diveIds,
+  ) async {
+    final out = <String, Set<String>>{};
+    for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
+      for (final MapEntry(key: diveId, value: series)
+          in (await _identitiesByDive(chunk)).entries) {
+        final editIds = liveEditIdsOf(series);
+        if (editIds.isNotEmpty) out[diveId] = editIds;
+      }
+    }
+    return out;
+  }
+
   /// [liveEditIds] over [series] already read by [getIdentitiesForDive], for
   /// a caller that needs the identities as well (a re-parse, issue #4367).
-  static Set<String> liveEditIdsOf(List<ProfileSeriesIdentity> series) {
-    // A marked edit demoted beneath says the live series is the original
-    // the diver re-activated over it, not an edit (issue #4386).
-    bool editByShape(ProfileSeriesIdentity live) =>
-        live.computerId == null &&
-        series.any(
-          (s) =>
-              !s.isPrimary &&
-              s.isEdit != true &&
-              (live.sourceId == null ||
-                  s.sourceId == null ||
-                  s.sourceId == live.sourceId),
-        );
-    return {
-      for (final live in series)
-        if (live.isPrimary && (live.isEdit ?? editByShape(live))) live.id,
-    };
-  }
+  static Set<String> liveEditIdsOf(List<ProfileSeriesIdentity> series) =>
+      profileLiveEditIds(series);
 
   /// The unmarked live series of [series] that have no computer and stand
   /// beside another live series of their source that has none either and is

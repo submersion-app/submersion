@@ -168,6 +168,7 @@ void main() {
       );
 
       expect(result.updatedExistingDiveIds, ['existing-dive']);
+      expect(result.mergedOrReplacedDiveIds, ['existing-dive']);
       // The fold keeps the target's own header, so the notes have to land
       // on the target rather than on the download that is folded away.
       verify(
@@ -191,7 +192,7 @@ void main() {
           ),
         ).thenThrow(const UnreadableSeriesException(['series-1']));
 
-        await adapter.performImport(
+        final result = await adapter.performImport(
           bundle,
           {
             ImportEntityType.dives: {0},
@@ -201,6 +202,8 @@ void main() {
           },
         );
 
+        // A refused fold merged nothing, so no existing dive gets the tags.
+        expect(result.mergedOrReplacedDiveIds, isEmpty);
         // The download survives as its own dive, so the notes belong on it.
         verify(
           mockDiveRepo.fillNotesIfEmpty('new-dive-id', 'Drift along the wall'),
@@ -224,6 +227,7 @@ void main() {
       );
 
       expect(result.updatedExistingDiveIds, ['existing-dive']);
+      expect(result.mergedOrReplacedDiveIds, ['existing-dive']);
       verify(
         mockDiveRepo.fillNotesIfEmpty('existing-dive', 'Drift along the wall'),
       ).called(1);

@@ -14,6 +14,7 @@ PlannedLink planLink(String name, String roleId, BuddyNameMatcher matcher) =>
         target: ExistingBuddyTarget(
           buddyId: candidate.id,
           name: candidate.name,
+          nameSuffix: candidate.nameSuffix,
         ),
         roleId: roleId,
         tieCount: tieCount,

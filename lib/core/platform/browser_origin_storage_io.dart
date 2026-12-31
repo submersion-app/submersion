@@ -14,6 +14,9 @@ abstract final class BrowserOriginStorage {
   /// A native build has no other tabs to tell.
   static void announceLibraryChanged() {}
 
+  /// A native build has no other tabs to tell.
+  static void announceDatabaseStopped() {}
+
   /// A native build has no other tabs to hear from.
   static void Function() onReloadAskedElsewhere(void Function() listener) =>
       () {};

@@ -1,20 +1,26 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import '../../../../helpers/fake_path_provider.dart';
+import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/mock_file_picker_platform.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -215,11 +221,9 @@ void main() {
     test('toggleCategory cannot deselect the last remaining category', () {
       final notifier = container.read(logFilterNotifierProvider.notifier);
       // Remove all categories except one.
-      notifier.toggleCategory(LogCategory.app);
-      notifier.toggleCategory(LogCategory.bluetooth);
-      notifier.toggleCategory(LogCategory.serial);
-      notifier.toggleCategory(LogCategory.libdc);
-      notifier.toggleCategory(LogCategory.media);
+      for (final category in LogCategory.values) {
+        if (category != LogCategory.database) notifier.toggleCategory(category);
+      }
       // Only database remains; attempt to remove it.
       notifier.toggleCategory(LogCategory.database);
       final state = container.read(logFilterNotifierProvider);
@@ -877,7 +881,7 @@ void main() {
     test('bundles the media report as a second file when given one', () async {
       final tempDir = Directory.systemTemp.createTempSync('share_log_test_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
-      final shareTemp = Directory('${tempDir.path}/tmp')..createSync();
+      final shareTemp = Directory(p.join(tempDir.path, 'tmp'))..createSync();
       useFakePathProvider(_FakePathProvider(shareTemp.path));
       final service = LogFileService(logDirectory: tempDir.path);
       await service.initialize();
@@ -902,7 +906,7 @@ void main() {
     test('shares a header-prefixed, redacted copy of the log', () async {
       final tempDir = Directory.systemTemp.createTempSync('share_log_test_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
-      final shareTemp = Directory('${tempDir.path}/tmp')..createSync();
+      final shareTemp = Directory(p.join(tempDir.path, 'tmp'))..createSync();
       useFakePathProvider(_FakePathProvider(shareTemp.path));
       final service = LogFileService(logDirectory: tempDir.path);
       await service.initialize();
@@ -920,6 +924,127 @@ void main() {
     });
   });
 
+  /// Issue #3606: share_plus takes no files on Linux, so Share saves the log
+  /// and the media report to a folder.
+  group('shareLogFile where the share sheet takes no files', () {
+    late Directory tempDir;
+    late Directory target;
+    late LogFileService service;
+    late MockFilePickerPlatform picker;
+    late FilePickerPlatform originalPicker;
+
+    setUp(() async {
+      tempDir = Directory.systemTemp.createTempSync('share_log_save_');
+      final shareTemp = Directory(p.join(tempDir.path, 'tmp'))..createSync();
+      target = Directory(p.join(tempDir.path, 'to'))..createSync();
+      useFakePathProvider(_FakePathProvider(shareTemp.path));
+      service = LogFileService(logDirectory: tempDir.path);
+      await service.initialize();
+      await service.writeLine(_entry(message: 'a line').toLogLine());
+      originalPicker = FilePickerPlatform.instance;
+      picker = MockFilePickerPlatform();
+      FilePickerPlatform.instance = picker;
+      debugCanShareFiles = false;
+    });
+    tearDown(() {
+      applyGlobalTestDefaults();
+      FilePickerPlatform.instance = originalPicker;
+      tempDir.deleteSync(recursive: true);
+    });
+
+    test('both files are saved to the picked folder', () async {
+      picker.directoryPathResult = target.path;
+      final saved = await shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+        mediaReport: 'Submersion media health report',
+      );
+      expect(saved, isTrue);
+      expect(target.listSync(), hasLength(2));
+      expect(
+        File(
+          p.join(target.path, 'submersion-media-report.txt'),
+        ).readAsStringSync(),
+        'Submersion media health report',
+      );
+      expect(picker.lastDirectoryDialogTitle, 'Save Debug Logs');
+    });
+
+    test('an export made while the picker is open does not change the one '
+        'being saved', () async {
+      final firstPick = Completer<void>();
+      final firstTarget = Directory(p.join(tempDir.path, 'first'))
+        ..createSync();
+      picker
+        ..directoryPathResult = firstTarget.path
+        ..directoryPickGate = firstPick.future;
+      final first = shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+        mediaReport: 'first report',
+      );
+      while (picker.directoryPicks < 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      await service.writeLine(_entry(message: 'a later line').toLogLine());
+      // Written, then its picker cancelled.
+      picker
+        ..directoryPickGate = null
+        ..directoryPathResult = null;
+      await shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+        mediaReport: 'second report',
+      );
+      picker.directoryPathResult = firstTarget.path;
+      firstPick.complete();
+      expect(await first, isTrue);
+
+      final saved = [
+        for (final f in firstTarget.listSync()) File(f.path).readAsStringSync(),
+      ];
+      expect(saved, hasLength(2));
+      expect(saved, contains('first report'));
+      expect(saved.join(), isNot(contains('a later line')));
+      // The snapshots are gone once saved.
+      expect(Directory(p.join(tempDir.path, 'tmp')).listSync(), isEmpty);
+    });
+
+    test('the log is saved in demo mode too', () async {
+      DemoModeGate.instance.debugActive = true;
+      picker.directoryPathResult = target.path;
+      final saved = await shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+      );
+      expect(saved, isTrue);
+      expect(target.listSync(), hasLength(1));
+    });
+
+    test('cancelling the folder picker saves nothing', () async {
+      final saved = await shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+      );
+      expect(saved, isFalse);
+      expect(picker.directoryPicks, 1);
+      expect(target.listSync(), isEmpty);
+    });
+
+    test('a folder that cannot be written throws', () async {
+      picker.directoryPathResult = p.join(tempDir.path, 'missing');
+      await expectLater(
+        shareLogFile(service, _l10n, environment: _environment),
+        throwsA(isA<FileSystemException>()),
+      );
+    });
+  });
+
   // -------------------------------------------------------------------------
   group('buildLogExportBytes (#1826)', () {
     late Directory tempDir;
@@ -927,7 +1052,7 @@ void main() {
 
     setUp(() {
       tempDir = Directory.systemTemp.createTempSync('export_bytes_test_');
-      file = File('${tempDir.path}/submersion.log');
+      file = File(p.join(tempDir.path, 'submersion.log'));
     });
 
     tearDown(() => tempDir.deleteSync(recursive: true));

@@ -7,6 +7,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   auto_updater_windows
   connectivity_plus
   desktop_drop
+  desktop_multi_window
   desktop_webview_window
   file_selector_windows
   flutter_secure_storage_windows
@@ -14,6 +15,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   geolocator_windows
   libdivecomputer_plugin
   local_auth_windows
+  media_kit_video
   objectbox_flutter_libs
   permission_handler_windows
   printing
@@ -21,6 +23,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   share_plus
   submersion_ocr
   submersion_transcoder
+  submersion_vision
   universal_ble
   url_launcher_windows
   video_player_win

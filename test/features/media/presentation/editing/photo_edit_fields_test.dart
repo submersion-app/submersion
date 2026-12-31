@@ -13,6 +13,7 @@ import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.d
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/helpers/media_time_choice.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 final _at = DateTime.utc(2026, 11, 1);
 
@@ -166,6 +167,26 @@ void main() {
     expect(shown.enrichment?.elapsedSeconds, 200);
     expect(shown.enrichment?.depthMeters, closeTo(20.0, 0.01));
     expect(shown.enrichment?.isManual, isTrue);
+  });
+
+  // Issue #5272: opened from its second dive, a photo's held time is on
+  // that dive, the one its enrichment is for, not its first.
+  test('photoShownItem keeps the dive in view, not the first dive', () {
+    final record = _record();
+    final session = EditSession<PhotoRecord>(
+      record.copyWith(
+        item: record.item.copyWith(
+          owners: const MediaOwners([
+            MediaOwnerRef(MediaOwnerKind.dive, 'd0'),
+            MediaOwnerRef(MediaOwnerKind.dive, 'd1'),
+          ]),
+        ),
+      ),
+    );
+
+    applyTimeChoice(session, const MediaTimePinned(200));
+
+    expect(photoShownItem(session, _profile).enrichment?.diveId, 'd1');
   });
 
   test('photoShownItem for a shift: not manual', () {

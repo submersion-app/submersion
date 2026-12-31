@@ -1,8 +1,10 @@
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart' show DiveProfileEvent;
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_summary_document.dart';
 import 'package:submersion/features/agent_access/data/documents/media_document.dart';
+import 'package:submersion/features/agent_access/data/documents/trip_documents.dart';
 import 'package:submersion/features/agent_access/data/records/record_entity.dart';
 import 'package:submersion/features/agent_access/data/records/record_reader.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -16,12 +18,24 @@ import 'package:submersion/features/dive_log/domain/entities/dive_custom_field.d
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 
-/// A tank read as a record of its own: the tank entity does not name its dive.
-typedef _DiveTankRow = ({String diveId, DiveTank tank});
+/// A tank read as a record of its own: the tank entity does not name its dive,
+/// and its number counts the dive's other cylinders.
+typedef _DiveTankRow = ({String diveId, DiveTank tank, int number});
+
+/// Every tank of [dive] in its stored order, each with its number on the
+/// dive's page.
+List<_DiveTankRow> _numberedTanks(Dive dive) {
+  final numbers = dive.tanks.numbersInGasOrder;
+  return [
+    for (final tank in dive.tanks)
+      (diveId: dive.id, tank: tank, number: numbers[tank.id]!),
+  ];
+}
 
 /// A custom field read as a record of its own, likewise.
 typedef _DiveFieldRow = ({String diveId, DiveCustomField field});
@@ -36,11 +50,24 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
     scope: rootScope(QuerySubject.dives),
     load: (ids, load) => _loadDives(r, ids, load),
     document: diveDocument,
+    extraFields: (ids, _) async {
+      final lines = await r.tripCosts.getForDives(ids);
+      return {
+        for (final id in ids)
+          id: {
+            'package_cost': switch (lines[id]) {
+              final line? => divePackageCostDocument(line),
+              null => null,
+            },
+          },
+      };
+    },
     summaryKeys: const [],
     summarize: (ids, _) => _diveSummaries(r, ids),
     blocks: {
       'tanks': (dive, _) async => [
-        for (final t in dive.tanks) diveTankDocument(t),
+        for (final (diveId: _, :tank, :number) in _numberedTanks(dive))
+          diveTankDocument(tank, number: number),
       ],
       'buddies': (dive, _) async => [
         for (final b in await r.buddies.getBuddiesForDive(dive.id))
@@ -109,10 +136,18 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
     idOf: (row) => row.tank.id,
     byDive: (ids) async => {
       for (final dive in await r.dives.getDivesByIdsWithoutSamples(ids))
-        dive.id: [for (final tank in dive.tanks) (diveId: dive.id, tank: tank)],
+        dive.id: _numberedTanks(dive),
     },
-    document: (row) => diveTankDocument(row.tank, diveId: row.diveId),
-    summaryKeys: const ['dive_id', 'name', 'volume_l', 'o2_fraction', 'role'],
+    document: (row) =>
+        diveTankDocument(row.tank, diveId: row.diveId, number: row.number),
+    summaryKeys: const [
+      'dive_id',
+      'number',
+      'name',
+      'volume_l',
+      'o2_fraction',
+      'role',
+    ],
   ),
   _diveChild<DiveWeight>(
     r,
@@ -208,13 +243,22 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
   ),
 ];
 
-/// As `MediaLibraryRepository`: a row on a dive follows the dive, and a row
-/// on no dive is the library's, which every profile browses.
+/// As `MediaLibraryRepository`: a row on a dive follows the dive, a row on
+/// a trip itself follows its trip (issue #1746), and any other row on no
+/// dive is the library's, which every profile browses.
 QueryScope mediaScope(String diverId, String alias) {
-  final onDive = _viaDive(diverId, alias)!;
+  // A photo names its dives in owner links (issue #5272): it shows when it
+  // is on no dive, or on one of the diver's.
+  final onDive = _viaDive(diverId, 'mdl')!;
   return (
-    sql: '($alias.dive_id IS NULL OR ${onDive.sql})',
-    params: onDive.params,
+    sql:
+        '(NOT EXISTS (SELECT 1 FROM media_owner_links mdl '
+        'WHERE mdl.media_id = $alias.id AND mdl.dive_id IS NOT NULL) '
+        'OR EXISTS (SELECT 1 FROM media_owner_links mdl '
+        'WHERE mdl.media_id = $alias.id AND mdl.dive_id IS NOT NULL '
+        'AND ${onDive.sql})) '
+        'AND ${VisibilityFilter.tripMediaVisibleSql(alias, '?')}',
+    params: [...onDive.params, diverId],
   );
 }
 

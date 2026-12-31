@@ -48,4 +48,8 @@ enum QuerySubject {
   /// The diver's own per-dive roles (#4409), a relation target of dives
   /// (`dives.myRole`). Last, so no earlier subject's index moves.
   diveRoles,
+
+  /// The diver's buddy groups (#5814), a relation target of buddies
+  /// (`buddies.groups`). Last, so no earlier subject's index moves.
+  buddyGroups,
 }

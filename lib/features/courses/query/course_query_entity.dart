@@ -46,17 +46,52 @@ final courseQueryEntity = QueryEntity(
     _date('startDate', 'start_date'),
     _date('completionDate', 'completion_date'),
     _text('location', 'location'),
-    _text('instructorName', 'instructor_name'),
+    // Any instructor's name (issue #5728); a course with no entries yet, as
+    // an older version wrote it, has only its single-instructor column.
+    const QueryField(
+      key: 'instructorName',
+      type: FieldType.text,
+      sql:
+          'CASE WHEN EXISTS (SELECT 1 FROM course_instructors x '
+          'WHERE x.course_id = {r}.id) '
+          'THEN (SELECT group_concat(ci.name, char(10)) '
+          'FROM course_instructors ci WHERE ci.course_id = {r}.id) '
+          'ELSE {r}.instructor_name END',
+      emptySql:
+          "(CASE WHEN EXISTS (SELECT 1 FROM course_instructors x "
+          "WHERE x.course_id = {r}.id) "
+          "THEN NOT EXISTS (SELECT 1 FROM course_instructors ci "
+          "WHERE ci.course_id = {r}.id AND TRIM(COALESCE(ci.name, '')) != '') "
+          "ELSE ({r}.instructor_name IS NULL "
+          "OR TRIM({r}.instructor_name) = '') END)",
+      labelKey: 'query_courses_instructorName',
+      // `=`, `!=` and `in` ask about each instructor, not the joined names.
+      setMemberSql:
+          'SELECT ci.name AS value FROM course_instructors ci '
+          'WHERE ci.course_id = {r}.id AND ci.name IS NOT NULL '
+          'UNION ALL SELECT {r}.instructor_name AS value '
+          'WHERE {r}.instructor_name IS NOT NULL AND NOT EXISTS '
+          '(SELECT 1 FROM course_instructors x WHERE x.course_id = {r}.id)',
+      tables: ['course_instructors'],
+    ),
     _text('notes', 'notes'),
   ],
   relations: const [
+    // Any instructor linked to a buddy (issue #5728), or the single one of a
+    // course with no entries yet.
     QueryRelation(
       key: 'instructor',
       target: QuerySubject.buddies,
-      shape: RelationShape.fk,
-      joinSql: '{to}.id = {from}.instructor_id',
-      isMany: false,
+      shape: RelationShape.junction,
+      joinSql:
+          '({to}.id IN (SELECT ci.buddy_id FROM course_instructors ci '
+          'WHERE ci.course_id = {from}.id) '
+          'OR ({to}.id = {from}.instructor_id AND NOT EXISTS '
+          '(SELECT 1 FROM course_instructors x '
+          'WHERE x.course_id = {from}.id)))',
+      isMany: true,
       labelKey: 'query_courses_instructor',
+      tables: ['course_instructors'],
     ),
     // certifications.course_id is the truth since v288 (#2515);
     // courses.certification_id is only a representative.

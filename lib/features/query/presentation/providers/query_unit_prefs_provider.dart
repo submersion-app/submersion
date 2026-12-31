@@ -10,6 +10,7 @@ UnitPrefs unitPrefsFromSettings(UnitFormatterSettings settings) => UnitPrefs(
   pressure: settings.pressureUnit,
   weight: settings.weightUnit,
   volume: settings.volumeUnit,
+  altitude: settings.altitudeUnit,
 );
 
 /// The parser grounds bare numbers and the printer renders them in these

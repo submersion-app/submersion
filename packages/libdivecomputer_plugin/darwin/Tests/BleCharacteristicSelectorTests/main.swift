@@ -394,6 +394,49 @@ do {
     expect(result?.serviceIndex == 1, "cressi: Cressi service is preferred")
 }
 
+// Issue #5394: Divesoft's own service (0xFCEF, the 16-bit UUID the Bluetooth
+// SIG assigned to Divesoft s.r.o.) is preferred, as in Subsurface. A service
+// elsewhere with the higher raw score must not take the link.
+do {
+    let plainService = "0000cccc-0000-1000-8000-00805f9b34fb"
+    let plainWrite = "0000ccc1-0000-1000-8000-00805f9b34fb"
+    let plainNotify = "0000ccc2-0000-1000-8000-00805f9b34fb"
+    let divesoftService = "0000FCEF-0000-1000-8000-00805F9B34FB"
+    let divesoftWrite = "0000FCE1-0000-1000-8000-00805F9B34FB"
+    let divesoftIndicate = "0000FCE2-0000-1000-8000-00805F9B34FB"
+    let services = [
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: plainService),
+            characteristics: [
+                char(plainWrite, [.writeWithoutResponse, .write]),
+                char(plainNotify, [.notify, .indicate]),
+            ]
+        ),
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: divesoftService),
+            characteristics: [
+                char(divesoftWrite, [.write]),
+                char(divesoftIndicate, [.indicate]),
+            ]
+        ),
+    ]
+    let result = resolve(services, BleCharacteristicSelector.select(services: services))
+    expect(result?.serviceIndex == 1, "divesoft: Divesoft service is preferred")
+
+    // CoreBluetooth reports a SIG-assigned service in its 16-bit form, which
+    // is what a real Freedom+ presents, so the preference must match it too.
+    let reported = [
+        services[0],
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: "FCEF"),
+            characteristics: services[1].characteristics
+        ),
+    ]
+    let reportedResult = resolve(reported, BleCharacteristicSelector.select(services: reported))
+    expect(reportedResult?.serviceIndex == 1,
+           "divesoft: the 16-bit form CoreBluetooth reports is preferred too")
+}
+
 // Read-poll tier (issue #1454). The Seac Tablet's only data characteristic can
 // be read and written but cannot notify or indicate (libdivecomputer 415778c),
 // so the host must read it for every packet.

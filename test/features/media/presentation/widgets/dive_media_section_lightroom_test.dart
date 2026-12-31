@@ -81,11 +81,19 @@ void main() {
     });
   }
 
+  Future<void> openAddMenu(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.add_photo_alternate));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   testWidgets('shows the Lightroom scan action when connected and taps it '
       'safely for a missing dive', (tester) async {
     await pump(tester, withAccount: account);
 
-    final button = find.byTooltip('Scan Lightroom');
+    // The scan sits in the add menu.
+    await openAddMenu(tester);
+    final button = find.text('Scan Lightroom');
     expect(button, findsOneWidget);
 
     // The dive id does not exist: _scanLightroom loads null and returns
@@ -98,23 +106,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a scan that finishes after the page has closed is quiet', (
+    tester,
+  ) async {
+    await pump(tester, withAccount: account);
+    await openAddMenu(tester);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Scan Lightroom'));
+      // The page goes away while the scan is still running, as when CI is
+      // slow or the diver leaves; its snackbar messenger is disposed.
+      await tester.pumpWidget(const SizedBox());
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('hides the Lightroom scan action when not connected', (
     tester,
   ) async {
     await pump(tester);
-    expect(find.byTooltip('Scan Lightroom'), findsNothing);
+    await openAddMenu(tester);
+    expect(find.text('Scan gallery for photos'), findsOneWidget);
+    expect(find.text('Scan Lightroom'), findsNothing);
   });
 
   testWidgets('hides the Lightroom scan action from a card without a '
       'sitting, even when connected', (tester) async {
     await pump(tester, withAccount: account, open: false);
-    expect(find.byTooltip('Scan Lightroom'), findsNothing);
+    expect(find.text('Scan Lightroom'), findsNothing);
   });
 
   testWidgets('hides the Lightroom scan action when lightroomUiEnabled is '
       'false even if connected (pending Adobe review)', (tester) async {
     lightroomUiEnabled = false;
     await pump(tester, withAccount: account);
-    expect(find.byTooltip('Scan Lightroom'), findsNothing);
+    await openAddMenu(tester);
+    expect(find.text('Scan gallery for photos'), findsOneWidget);
+    expect(find.text('Scan Lightroom'), findsNothing);
   });
 }

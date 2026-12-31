@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
@@ -233,7 +235,15 @@ void main() {
     expect(await pendingCount(db, 'mediaSpecies', 'ms1'), 1);
     final shared = await media.getMediaById('shared');
     expect((shared?.siteId, shared?.diveId), ('s1', 'd1'));
-    expect(await pendingCount(db, 'media', 'shared'), 1);
+    // The site link comes back as its own record (issue #5272).
+    expect(
+      await pendingCount(
+        db,
+        'mediaOwnerLinks',
+        mediaOwnerLinkId('shared', 'site', 's1'),
+      ),
+      1,
+    );
   });
 
   group('remote blob deletes', () {
@@ -335,7 +345,7 @@ class _FailingCoordinator extends MediaDeletionCoordinator {
   @override
   Future<void> deleteMediaItems(
     List<MediaItem> items, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool holdRemoteDelete = false,
   }) async => throw StateError('media store unavailable');
 }

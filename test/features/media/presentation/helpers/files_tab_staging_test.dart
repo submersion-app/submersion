@@ -90,6 +90,40 @@ void main() {
       expect(state.extractedCount, 3);
     });
 
+    test('marks a folder scan, and a hand pick as not one', () async {
+      final container = _container();
+
+      await stageFilesForReview(
+        container,
+        [_path('10.jpg')],
+        folderPaths: {_path('10.jpg')},
+      );
+      expect(container.read(filesTabNotifierProvider).folderPaths, {
+        _path('10.jpg'),
+      });
+
+      await stageFilesForReview(container, [_path('10.jpg')]);
+      expect(container.read(filesTabNotifierProvider).folderPaths, isEmpty);
+    });
+
+    test('carries each pick\'s library asset onto its file (#5400)', () async {
+      final container = _container();
+
+      await stageFilesForReview(
+        container,
+        [_path('10.jpg'), _path('23.jpg')],
+        galleryAssetIds: {_path('10.jpg'): '42'},
+      );
+
+      final state = container.read(filesTabNotifierProvider);
+      expect(
+        {for (final f in state.files) f.sourcePath: f.galleryAssetId},
+        {_path('10.jpg'): '42', _path('23.jpg'): null},
+      );
+      // The matcher's groups hold the same files, asset and all.
+      expect(state.match.matched['dive-1']!.single.galleryAssetId, '42');
+    });
+
     test('a site session stages every file flat, with no matching', () async {
       final container = _container();
 

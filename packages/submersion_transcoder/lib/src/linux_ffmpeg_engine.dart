@@ -1,24 +1,35 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:submersion_transcoder/src/ffmpeg_codec_list.dart';
 import 'package:submersion_transcoder/src/process_runner.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
 import 'package:submersion_transcoder/src/transcode_target.dart';
 import 'package:submersion_transcoder/src/video_probe.dart';
 
 /// System-ffmpeg engine (spec section 10, Linux): shells out to ffmpeg and
-/// ffprobe found on PATH. Zero vendored binaries; absence means unavailable
-/// and the caller uploads originals.
+/// ffprobe found on PATH. Zero vendored binaries; absence, or an ffmpeg built
+/// without [_videoEncoder], means unavailable and the caller uploads
+/// originals.
 class LinuxFfmpegEngine implements TranscodeEngine {
   LinuxFfmpegEngine({TranscoderProcessRunner? runner})
     : _runner = runner ?? SystemProcessRunner();
 
   final TranscoderProcessRunner _runner;
 
+  /// The H.264 encoder [transcode] asks for. Not every ffmpeg has it:
+  /// Fedora's own `ffmpeg-free` does not.
+  static const _videoEncoder = 'libx264';
+
   @override
   Future<bool> isAvailable() async {
-    final ffmpeg = await _runner.run('ffmpeg', const ['-version']);
+    // Listing the encoders also shows that ffmpeg runs.
+    final ffmpeg = await _runner.run('ffmpeg', const [
+      '-hide_banner',
+      '-encoders',
+    ]);
     if (ffmpeg.exitCode != 0) return false;
+    if (!ffmpegLists(ffmpeg.stdout, _videoEncoder)) return false;
     final ffprobe = await _runner.run('ffprobe', const ['-version']);
     return ffprobe.exitCode == 0;
   }
@@ -101,7 +112,7 @@ class LinuxFfmpegEngine implements TranscodeEngine {
         '-i',
         source.path,
         '-c:v',
-        'libx264',
+        _videoEncoder,
         '-b:v',
         '${target.videoBitrateKbps}k',
         '-vf',

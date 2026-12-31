@@ -100,8 +100,8 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: stale,
-          endDate: stale,
+          startDate: const Value(stale),
+          endDate: const Value(stale),
           diverId: const Value('diver-a'),
           isShared: Value(isShared),
           createdAt: stale,
@@ -290,8 +290,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip-b',
               name: 'Their trip',
-              startDate: stale,
-              endDate: stale,
+              startDate: const Value(stale),
+              endDate: const Value(stale),
               createdAt: stale,
               updatedAt: stale,
               diverId: const Value('diver-b'),
@@ -367,6 +367,45 @@ void main() {
           'insightObservationDismissals',
           'dis-a',
         ),
+      ];
+    },
+    'species covers and practice': () async {
+      await db
+          .into(db.species)
+          .insert(
+            SpeciesCompanion.insert(
+              id: 'sp-a',
+              commonName: 'Grouper',
+              category: 'fish',
+            ),
+          );
+      await db
+          .into(db.speciesCovers)
+          .insert(
+            SpeciesCoversCompanion.insert(
+              id: 'cover-a',
+              diverId: 'diver-a',
+              speciesId: 'sp-a',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.speciesPractice)
+          .insert(
+            SpeciesPracticeCompanion.insert(
+              id: 'practice-a',
+              diverId: 'diver-a',
+              speciesId: 'sp-a',
+              box: 2,
+              dueAt: stale,
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      return [
+        ('species_covers', 'speciesCovers', 'cover-a'),
+        ('species_practice', 'speciesPractice', 'practice-a'),
       ];
     },
     'gear with its service, component, check-in and finding rows': () async {
@@ -463,6 +502,16 @@ void main() {
               createdAt: stale,
             ),
           );
+      // A photo on no dive survives the delete; its link to the gear goes
+      // (issue #5046).
+      await db.customStatement(
+        'INSERT INTO media (id, file_path, file_type, created_at, updated_at) '
+        "VALUES ('loose-photo', '', 'photo', 1, 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO media_equipment (id, media_id, equipment_id, created_at) '
+        "VALUES ('megear-a', 'loose-photo', 'reg-a', 1)",
+      );
       return [
         ('equipment', 'equipment', 'reg-a'),
         ('equipment', 'equipment', 'hose-a'),
@@ -472,6 +521,7 @@ void main() {
         ('equipment_observations', 'equipmentObservations', 'obs-a'),
         ('equipment_findings', 'equipmentFindings', 'find-a'),
         ('equipment_tags', 'equipmentTags', 'eqtag-a'),
+        ('media_equipment', 'mediaEquipment', 'megear-a'),
         ('tags', 'tags', 'tag-gear'),
       ];
     },
@@ -634,6 +684,120 @@ void main() {
         ('dive_centers', 'diveCenters', 'center-a'),
         ('dive_center_gear_notes', 'diveCenterGearNotes', 'note-a'),
       ];
+    },
+    'a dive center with its prices and tag links': () async {
+      await insertCenter('center-a');
+      await db
+          .into(db.diveCenterPrices)
+          .insert(
+            DiveCenterPricesCompanion.insert(
+              id: 'price-a',
+              diveCenterId: 'center-a',
+              kind: 'singleDive',
+              unit: 'perDive',
+              amount: 45,
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.tags)
+          .insert(
+            TagsCompanion.insert(
+              id: 'tag-other',
+              name: 'Avoid',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.diveCenterTags)
+          .insert(
+            DiveCenterTagsCompanion.insert(
+              id: 'link-a',
+              diveCenterId: 'center-a',
+              tagId: 'tag-other',
+              createdAt: stale,
+            ),
+          );
+      return [
+        ('dive_centers', 'diveCenters', 'center-a'),
+        ('dive_center_prices', 'diveCenterPrices', 'price-a'),
+        ('dive_center_tags', 'diveCenterTags', 'link-a'),
+      ];
+    },
+    'a trip and its cost lines': () async {
+      await insertTrip('trip-a');
+      await db
+          .into(db.tripCosts)
+          .insert(
+            TripCostsCompanion.insert(
+              id: 'cost-a',
+              tripId: 'trip-a',
+              diverId: 'diver-a',
+              kind: 'divePackage',
+              unitAmount: 400,
+              status: 'paid',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      // The line's dive belongs to no profile, so the diver's own dives do
+      // not take the link with them.
+      await insertDive('dive-kept', null);
+      await db
+          .into(db.tripCostDives)
+          .insert(
+            TripCostDivesCompanion.insert(
+              id: 'cost-dive-a',
+              tripCostId: 'cost-a',
+              diveId: 'dive-kept',
+              createdAt: stale,
+            ),
+          );
+      return [
+        ('trips', 'trips', 'trip-a'),
+        ('trip_costs', 'tripCosts', 'cost-a'),
+        ('trip_cost_dives', 'tripCostDives', 'cost-dive-a'),
+      ];
+    },
+    "a course on another diver's trip": () async {
+      await db
+          .into(db.trips)
+          .insert(
+            TripsCompanion.insert(
+              id: 'trip-b',
+              diverId: const Value('diver-b'),
+              name: 'Red Sea',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.courses)
+          .insert(
+            CoursesCompanion.insert(
+              id: 'course-a',
+              diverId: 'diver-a',
+              name: 'Rescue',
+              agency: 'padi',
+              startDate: const Value(stale),
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.tripCourses)
+          .insert(
+            TripCoursesCompanion.insert(
+              id: 'link-a',
+              tripId: 'trip-b',
+              courseId: 'course-a',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      return [('trip_courses', 'tripCourses', 'link-a')];
     },
     'a tag': () async {
       await db

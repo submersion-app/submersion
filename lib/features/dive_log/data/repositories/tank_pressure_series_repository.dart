@@ -380,6 +380,21 @@ class TankPressureSeriesRepository {
   Future<List<String>> deleteForTank(String diveId, String tankId) =>
       _delete((t) => t.diveId.equals(diveId) & t.tankId.equals(tankId));
 
+  /// Deletes the series [sourceId] recorded on any of [tankIds], leaving
+  /// every other source's series on those tanks. Empty input is a no-op.
+  Future<List<String>> deleteForTanksFromSource(
+    String diveId,
+    Set<String> tankIds,
+    String sourceId,
+  ) => tankIds.isEmpty
+      ? Future.value(const [])
+      : _delete(
+          (t) =>
+              t.diveId.equals(diveId) &
+              t.tankId.isIn(tankIds) &
+              t.sourceId.equals(sourceId),
+        );
+
   /// Deletes the series [computerId] contributed; a null [computerId]
   /// matches the null-computer (manual or primary-source) rows only.
   Future<List<String>> deleteOwnedByComputer(

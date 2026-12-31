@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 
+import 'package:submersion/features/cylinder_configs/presentation/providers/cylinder_config_providers.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -37,8 +38,10 @@ final transmitterGearLinkerProvider = Provider<TransmitterGearLinker>(
 );
 
 /// The registry of [diverId] (the active diver when null or empty, issue
-/// #2050) as a matcher. Read at import time, not at provider build time, so an
-/// entry saved a moment ago applies to the very next download or re-parse.
+/// #2050) as a matcher, with the diver's cylinder configurations that name
+/// transmitters (issue #5323). Read at import time, not at provider build
+/// time, so an entry or configuration saved a moment ago applies to the very
+/// next download or re-parse.
 Future<TransmitterMatcher> loadTransmitterMatcher(
   Ref ref, {
   String? diverId,
@@ -49,7 +52,13 @@ Future<TransmitterMatcher> loadTransmitterMatcher(
   final entries = await ref
       .read(transmitterRepositoryProvider)
       .getForDiver(target);
-  return TransmitterMatcher.fromEntries(entries);
+  final configurations = await ref
+      .read(cylinderConfigRepositoryProvider)
+      .getAllConfigs(diverId: target, includeItems: true);
+  return TransmitterMatcher.fromEntries(
+    entries,
+    configurations: configurations,
+  );
 }
 
 /// The registry keys behind one Transmitter item (issue #3676), for its

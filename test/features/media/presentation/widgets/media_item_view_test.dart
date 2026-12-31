@@ -385,6 +385,29 @@ void main() {
       expect(find.text('Choose photo again'), findsOneWidget);
     });
 
+    testWidgets('they fit a small phone with large text', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final resolver = _StubResolver(limited, MediaSourceType.platformGallery);
+      await tester.pumpWidget(
+        _wrap(
+          resolver: resolver,
+          child: MediaItemView(item: _item(), showAccessActions: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final message = tester.getRect(find.text('Not in your allowed photos'));
+      final button = tester.getRect(find.text('Allow full access'));
+      expect(button.top, greaterThan(message.bottom));
+      expect(button.top - message.bottom, lessThan(60), reason: 'together');
+    });
+
     testWidgets('a grid tile shows the placeholder alone', (tester) async {
       final resolver = _StubResolver(limited, MediaSourceType.platformGallery);
       await tester.pumpWidget(

@@ -19,6 +19,13 @@ void main() {
   }) => formatRightAxisTick(m, value, units, tickStep: step);
 
   group('formatRightAxisTick', () {
+    // Issue #5098: trim reads by its sign, head up above flat.
+    test('signs trim ticks either side of flat', () {
+      expect(tick(ProfileRightAxisMetric.trim, 10, step: 10), '+10');
+      expect(tick(ProfileRightAxisMetric.trim, -10, step: 10), '-10');
+      expect(tick(ProfileRightAxisMetric.trim, 0, step: 10), '0');
+    });
+
     // Issue #3055: a 3 C temperature range spread over eleven depth-grid
     // ticks printed 31, 31, 31, 30, 30, 30, 30, 29 ... at whole degrees.
     test('gives adjacent temperature ticks distinct labels', () {
@@ -51,7 +58,7 @@ void main() {
         ProfileRightAxisMetric.pressure: '13',
         ProfileRightAxisMetric.heartRate: '13',
         ProfileRightAxisMetric.sac: '12.5',
-        ProfileRightAxisMetric.ascentRate: '13',
+        ProfileRightAxisMetric.ascentRate: '+13',
         ProfileRightAxisMetric.ndl: '0',
         ProfileRightAxisMetric.ppO2: '12.5',
         ProfileRightAxisMetric.ppN2: '12.5',
@@ -69,6 +76,7 @@ void main() {
         ProfileRightAxisMetric.aveloBuoyancy: '+12.5',
         ProfileRightAxisMetric.aveloGasRemaining: '13',
         ProfileRightAxisMetric.computerRmv: '12.5',
+        ProfileRightAxisMetric.trim: '+13',
       };
       expect(expected.keys, containsAll(ProfileRightAxisMetric.values));
       for (final MapEntry(key: m, value: label) in expected.entries) {
@@ -95,6 +103,14 @@ void main() {
       addTearDown(() => Intl.defaultLocale = previous);
       Intl.defaultLocale = 'de';
       expect(tick(ProfileRightAxisMetric.temperature, 30.7, step: 0.3), '30,7');
+    });
+
+    // Ascent rate (issue #5069) reads by its sign like the bars it labels:
+    // ascents above zero, descents below.
+    test('ascent rate ticks carry a + sign above zero', () {
+      expect(tick(ProfileRightAxisMetric.ascentRate, 9, step: 3), '+9');
+      expect(tick(ProfileRightAxisMetric.ascentRate, 0, step: 3), '0');
+      expect(tick(ProfileRightAxisMetric.ascentRate, -9, step: 3), '-9');
     });
 
     test('measures the step in display units', () {

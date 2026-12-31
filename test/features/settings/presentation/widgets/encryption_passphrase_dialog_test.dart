@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/sync/crypto/sync_encryption_service.dart';
 import 'package:submersion/features/settings/presentation/widgets/encryption_passphrase_dialog.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/test_app.dart';
 
 void main() {
@@ -291,6 +292,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('kaboom'), findsOneWidget);
+    });
+
+    testWidgets('every field stays in reach above the keyboard on a folded '
+        'iPhone Duo held sideways', (tester) async {
+      useFoldedDuoLandscape(tester);
+      await openChange(tester, (_, _) async {}, <Object?>[]);
+      await showFoldedDuoKeyboard(tester);
+      for (final label in [
+        'Current passphrase',
+        'New passphrase',
+        'Confirm passphrase',
+      ]) {
+        await expectCanReach(tester, fieldFor(label));
+      }
     });
 
     testWidgets('cancel returns false', (tester) async {

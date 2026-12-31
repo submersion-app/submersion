@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 import '../../helpers/test_database.dart';
 
@@ -215,6 +216,27 @@ void main() {
       expect(await linkOf('c2'), diveComputerGearId('c2'));
     });
 
+    for (final kept in [false, true]) {
+      test('a computer download keeps an item marked Not owned, kept with the '
+          'diver\'s gear: $kept (#3326)', () async {
+        // Marking a rented computer must not grow a second item for it on the
+        // next download.
+        await item('rental', status: 'rental');
+        await (db.update(db.equipment)..where((t) => t.id.equals('rental')))
+            .write(EquipmentCompanion(isActive: Value(kept)));
+        await computer('c1');
+
+        await ensureDeviceGearLinks(db);
+
+        expect(await linkOf('c1'), 'rental');
+        final stored = await db.select(db.equipment).getSingle();
+        expect(
+          (stored.id, stored.status, stored.isActive),
+          ('rental', 'rental', kept),
+        );
+      });
+    }
+
     test(
       'an item already linked to another computer is not adopted by name',
       () async {
@@ -309,6 +331,30 @@ void main() {
   });
 
   group('transmitters', () {
+    for (final kept in [false, true]) {
+      test('a transmitter item marked Not owned is matched, kept with the '
+          'diver\'s gear: $kept (#3326)', () async {
+        await item(
+          'rental-tx',
+          type: 'transmitter',
+          serial: '4A21F',
+          status: 'rental',
+        );
+        await (db.update(db.equipment)..where((t) => t.id.equals('rental-tx')))
+            .write(EquipmentCompanion(isActive: Value(kept)));
+        await transmitter('tx1', serial: '4A21F');
+
+        await ensureDeviceGearLinks(db);
+
+        expect(await itemOfTransmitter('tx1'), 'rental-tx');
+        final stored = await db.select(db.equipment).getSingle();
+        expect(
+          (stored.id, stored.status, stored.isActive),
+          ('rental-tx', 'rental', kept),
+        );
+      });
+    }
+
     test('a row with no item adopts the one same-serial item, through '
         'normalization', () async {
       await item('tx-gear', type: 'transmitter', serial: ' 4A21F ');
@@ -317,6 +363,30 @@ void main() {
       await ensureDeviceGearLinks(db);
 
       expect(await itemOfTransmitter('tx1'), 'tx-gear');
+    });
+
+    test('a row with no item adopts the one item with its serial in the '
+        'Identifier, and fills in the serial number (#3367)', () async {
+      await item('tx-gear', type: 'transmitter');
+      await db
+          .into(db.equipmentAttributes)
+          .insert(
+            EquipmentAttributesCompanion.insert(
+              id: 'attr',
+              equipmentId: 'tx-gear',
+              attrKey: EquipmentAttrKeys.identifier,
+              valueText: const Value('076287'),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+      await transmitter('tx1', serial: '76287');
+
+      await ensureDeviceGearLinks(db);
+
+      expect(await itemOfTransmitter('tx1'), 'tx-gear');
+      final adopted = await db.select(db.equipment).getSingle();
+      expect(adopted.serialNumber, '76287');
     });
 
     test(

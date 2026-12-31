@@ -174,8 +174,6 @@ class TankPresets {
 
   /// All available presets grouped by category
   static const List<TankPreset> aluminum = [al100, al80, al63, al40];
-  static const List<TankPreset> hpSteel = [hp120, hp100, hp80];
-  static const List<TankPreset> lpSteel = [lp85];
   static const List<TankPreset> metric = [steel15, steel12, steel10];
   static const List<TankPreset> stage = [al40Stage, al30Stage];
 

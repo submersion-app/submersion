@@ -153,7 +153,7 @@ void main() {
       expect(stored.unsupportedReason, UnsupportedReason.gaugeMode);
     });
 
-    test('is cleared when the rebuilt dive has no surface tail', () async {
+    test('follows the rebuilt dive when its surface tail is gone', () async {
       await insertDive('d1');
       await withMerged(tail).ensureCurrent('d1');
       final noTail = [
@@ -161,9 +161,11 @@ void main() {
           if (p.timestamp <= 30 * 60) p,
       ];
       await withMerged(noTail).ensureCurrent('d1', force: true);
+      // The whole recording is the window now (#5308): the rate reads the
+      // samples, not the computer's summary.
       final stored = await repo().getMetrics('d1');
-      expect(stored!.gasUseSeconds, isNull);
-      expect(stored.gasUseAvgDepthMeters, isNull);
+      expect(stored!.gasUseSeconds, 30 * 60);
+      expect(stored.gasUseAvgDepthMeters, isNotNull);
     });
 
     test('a repository bound to its own database must name its reader', () {
@@ -329,6 +331,87 @@ void main() {
       await insertConditions('d1', waterType: '', siteId: 's1');
 
       expect(await environmentOf('d1'), DiveEnvironment.standard);
+    });
+
+    // Issue #5040: a site's altitude is read through, not copied.
+    Future<void> insertSiteAt(String id, double altitude) => db
+        .into(db.diveSites)
+        .insert(
+          DiveSitesCompanion(
+            id: Value(id),
+            name: const Value('Lake'),
+            altitude: Value(altitude),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+
+    test('falls back to the site altitude', () async {
+      await insertSiteAt('s1', 2000);
+      await insertConditions('d1', siteId: 's1');
+
+      expect(
+        await environmentOf('d1'),
+        DiveEnvironment.forConditions(altitudeMeters: 2000),
+      );
+    });
+
+    test('a site altitude edit makes the dives taking it stale', () async {
+      await insertSiteAt('s1', 2000);
+      await insertConditions('d1', siteId: 's1');
+      final r = repo();
+      await r.ensureCurrent('d1');
+      expect(await r.staleDiveIds(), isEmpty);
+
+      await (db.update(db.diveSites)..where((t) => t.id.equals('s1'))).write(
+        const DiveSitesCompanion(altitude: Value(2400)),
+      );
+
+      expect(await r.staleDiveIds(), ['d1']);
+    });
+
+    // The stamp is a sum: salt to fresh moves the water term by +1, and
+    // 450.0 to 449.9 m must not move the altitude term by -1 and cancel it.
+    test('a site edit changing water and altitude together makes the dives '
+        'taking them stale', () async {
+      await db
+          .into(db.diveSites)
+          .insert(
+            DiveSitesCompanion(
+              id: const Value('s1'),
+              name: const Value('Lake'),
+              waterType: const Value('salt'),
+              altitude: const Value(450.0),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+      await insertConditions('d1', siteId: 's1');
+      final r = repo();
+      await r.ensureCurrent('d1');
+      expect(await r.staleDiveIds(), isEmpty);
+
+      await (db.update(db.diveSites)..where((t) => t.id.equals('s1'))).write(
+        const DiveSitesCompanion(
+          waterType: Value('fresh'),
+          altitude: Value(449.9),
+        ),
+      );
+
+      expect(await r.staleDiveIds(), ['d1']);
+    });
+
+    test('a site altitude edit leaves a dive with its own alone', () async {
+      await insertSiteAt('s1', 2000);
+      await insertConditions('d1', altitude: 300, siteId: 's1');
+      final r = repo();
+      await r.ensureCurrent('d1');
+
+      await (db.update(db.diveSites)..where((t) => t.id.equals('s1'))).write(
+        const DiveSitesCompanion(altitude: Value(2400)),
+      );
+
+      expect(await r.staleDiveIds(), isEmpty);
     });
 
     test('the dive\'s water type wins over its site\'s', () async {
@@ -774,4 +857,72 @@ void main() {
       expect(tankIds, isEmpty);
     },
   );
+
+  group('in-water temperature (issue #5579)', () {
+    DerivedMetricsRepository withMerged(List<DiveProfilePoint> merged) =>
+        DerivedMetricsRepository(
+          runner: (input) async => DiveDerivedMetrics(
+            diveId: input.diveId,
+            engineVersion: DerivedMetricsService.version,
+            sourceUpdatedAt: input.sourceUpdatedAt,
+            computedAt: input.computedAtMs,
+            unsupportedReason: UnsupportedReason.gaugeMode,
+          ),
+          mergedProfile: (_) async => merged,
+        );
+
+    test('is read from the merged profile and stored', () async {
+      await insertDive('d1');
+      // 29 C at entry, then 40 minutes in a 35 C layer.
+      final merged = [
+        const DiveProfilePoint(timestamp: 0, depth: 0, temperature: 29),
+        const DiveProfilePoint(timestamp: 60, depth: 20, temperature: 35),
+        const DiveProfilePoint(timestamp: 2460, depth: 20),
+        const DiveProfilePoint(timestamp: 2520, depth: 0),
+      ];
+
+      final metrics = await withMerged(merged).ensureCurrent('d1');
+
+      expect(metrics!.inWaterTemperature, 35);
+      final stored = await repo().getMetrics('d1');
+      expect(stored!.inWaterTemperature, 35);
+      final row = await db.select(db.diveDerivedMetricsRows).getSingle();
+      expect(row.inWaterTempC, 35);
+    });
+
+    test('the profile minimum is stored beside it (issue #5663)', () async {
+      await insertDive('d1');
+      final merged = [
+        const DiveProfilePoint(timestamp: 0, depth: 0, temperature: 29),
+        const DiveProfilePoint(timestamp: 60, depth: 20, temperature: 35),
+        const DiveProfilePoint(timestamp: 2460, depth: 20),
+        const DiveProfilePoint(timestamp: 2520, depth: 0),
+      ];
+
+      final metrics = await withMerged(merged).ensureCurrent('d1');
+
+      // The coldest reading, surface included, as the dive page's Min Temp
+      // reads it.
+      expect(metrics!.profileMinTemperature, 29);
+      final stored = await repo().getMetrics('d1');
+      expect(stored!.profileMinTemperature, 29);
+      final row = await db.select(db.diveDerivedMetricsRows).getSingle();
+      expect(row.profileMinTempC, 29);
+    });
+
+    test('is null for a profile with no temperature', () async {
+      await insertDive('d1');
+      final merged = [
+        const DiveProfilePoint(timestamp: 0, depth: 0),
+        const DiveProfilePoint(timestamp: 600, depth: 12),
+        const DiveProfilePoint(timestamp: 1200, depth: 0),
+      ];
+
+      await withMerged(merged).ensureCurrent('d1');
+
+      final row = await db.select(db.diveDerivedMetricsRows).getSingle();
+      expect(row.inWaterTempC, isNull);
+      expect(row.profileMinTempC, isNull);
+    });
+  });
 }

@@ -334,23 +334,6 @@ void main() {
     });
   });
 
-  group('DiverStats.formattedBottomTime', () {
-    test('formats minutes-only when under an hour', () {
-      const s = DiverStats(diveCount: 0, totalBottomTimeSeconds: 1800);
-      expect(s.formattedBottomTime, equals('30m'));
-    });
-
-    test('formats "Xh Ym" when at least an hour', () {
-      const s = DiverStats(diveCount: 0, totalBottomTimeSeconds: 3725);
-      expect(s.formattedBottomTime, equals('1h 2m'));
-    });
-
-    test('handles zero seconds', () {
-      const s = DiverStats(diveCount: 0, totalBottomTimeSeconds: 0);
-      expect(s.formattedBottomTime, equals('0m'));
-    });
-  });
-
   group('CurrentDiverIdNotifier', () {
     test(
       'setCurrentDiver updates state and persists to SharedPreferences',

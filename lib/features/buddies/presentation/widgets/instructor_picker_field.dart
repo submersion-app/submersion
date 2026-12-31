@@ -100,9 +100,11 @@ class _InstructorPickerFieldState extends ConsumerState<InstructorPickerField> {
         ),
         ...ordered.map((buddy) {
           final cert = instructorCert(buddy.id);
+          // With the suffix, to tell same-named buddies apart (#5795); the
+          // pick hands over the buddy, whose bare name the card stores.
           final label = cert == null
-              ? buddy.name
-              : '${buddy.name} (${_instructorCertLabel(cert, context.l10n, context.certificationCatalog)})';
+              ? buddy.labelWithSuffix
+              : '${buddy.labelWithSuffix} (${_instructorCertLabel(cert, context.l10n, context.certificationCatalog)})';
           return DropdownMenuItem(
             value: buddy.id,
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

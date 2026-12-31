@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/problem_report/data/problem_report_pref_keys.dart';
+
 /// Saves every app-wide preference on entering demo mode and puts them back
 /// on exit.
 ///
@@ -11,17 +13,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// display choices), and demo mode would otherwise change some of them, for
 /// example when the selected diver is repaired to the demo diver. Restoring
 /// the whole set is simpler and safer than tracking which keys demo mode
-/// touched: after exit every preference reads exactly as it did before entry.
+/// touched: after exit every other preference reads exactly as it did before entry.
 class PrefsSnapshot {
   PrefsSnapshot._();
 
   static const _version = 1;
 
+  /// Left as they are: a report sent from demo mode is as real as any other,
+  /// and only this device holds what follows or removes it.
+  static const _kept = {problemReportPrefKey, problemReportDamagedPrefKey};
+
   /// Every preference as text, which a browser keeps in local storage
   /// (issue #4121) and [capture] writes to a file.
   static String encode(SharedPreferences prefs) {
     final values = <String, Object?>{};
-    for (final key in prefs.getKeys()) {
+    for (final key in prefs.getKeys().difference(_kept)) {
       final value = prefs.get(key);
       final type = switch (value) {
         bool() => 'bool',
@@ -62,7 +68,7 @@ class PrefsSnapshot {
     String encoded,
   ) async {
     final entries = _decode(encoded);
-    for (final key in prefs.getKeys().toList()) {
+    for (final key in prefs.getKeys().difference(_kept)) {
       if (!entries.containsKey(key)) await prefs.remove(key);
     }
     for (final MapEntry(:key, :value) in entries.entries) {

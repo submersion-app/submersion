@@ -137,8 +137,10 @@ void main() {
 
       final rows = await db
           .customSelect(
+            // A photo names its dive in an owner link (issue #5272).
             'SELECT m.taken_at - d.dive_date_time AS gap FROM media m '
-            'JOIN dives d ON d.id = m.dive_id',
+            'JOIN media_owner_links l ON l.media_id = m.id '
+            'JOIN dives d ON d.id = l.dive_id',
           )
           .get();
       expect(rows, isNotEmpty);

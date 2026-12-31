@@ -65,11 +65,6 @@ class EquipmentSet extends Equatable {
   /// Number of items in this set
   int get itemCount => equipmentIds.length;
 
-  /// Check if set contains a specific equipment item
-  bool containsEquipment(String equipmentId) {
-    return equipmentIds.contains(equipmentId);
-  }
-
   EquipmentSet copyWith({
     String? id,
     String? diverId,

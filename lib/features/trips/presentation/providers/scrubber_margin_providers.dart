@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/dive_sensor_summary_service.dart';
 import 'package:submersion/features/equipment/domain/services/service_due_engine.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/equipment/presentation/providers/dive_sensor_summary_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_exposure_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -39,7 +40,8 @@ final tripHistoryRepositoryProvider = Provider<TripHistoryRepository>(
 /// start), the diver's own overrides on the trip, and the medians of recent
 /// history (see [computeScrubberMargin]). The margin is that clock
 /// projected onto the trip, so a unit whose clock was removed or paused has
-/// none, whatever its rated duration (#2606). Empty for an unknown trip or
+/// none, whatever its rated duration (#2606). Nor has one the diver does not
+/// own (#3326): its clocks are stored but not theirs to keep. Empty for an unknown trip or
 /// one with no such rebreather on it. A provider, never a stored finding.
 final tripScrubberMarginsProvider =
     FutureProvider.family<List<ScrubberMargin>, String>((ref, tripId) async {
@@ -67,16 +69,22 @@ final tripScrubberMarginsProvider =
 
       final trip = await ref.watch(tripByIdProvider(tripId).future);
       if (trip == null) return const [];
+      // The margin is measured as of the trip's start; a trip with no dates
+      // has none yet (issue #5287).
+      final start = trip.startDate, end = trip.endDate;
+      if (start == null || end == null) return const [];
       final onTrip = await ref.watch(tripGearIdsProvider(tripId).future);
       if (onTrip.isEmpty) return const [];
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
-      final rebreathers = gearOnTrip(
-        await equipment.getActiveEquipment(diverId: diverId),
-        onTrip,
-      ).where((e) => e.type == EquipmentType.rebreather).toList();
+      final rebreathers =
+          gearOnTrip(
+                await equipment.getActiveEquipment(diverId: diverId),
+                onTrip,
+              )
+              .where((e) => e.type == EquipmentType.rebreather && !e.isRental)
+              .toList();
       if (rebreathers.isEmpty) return const [];
 
-      final start = trip.startDate;
       final kinds = await ref
           .watch(serviceKindRepositoryProvider)
           .getAllKinds();
@@ -85,8 +93,8 @@ final tripScrubberMarginsProvider =
           .firstOrNull;
       final days = await itinerary.getByTripId(trip.id);
       final diveDays = tripDiveDayCount(
-        start: trip.startDate,
-        end: trip.endDate,
+        start: start,
+        end: end,
         itinerary: days,
       );
       final history = ref.watch(tripHistoryRepositoryProvider);
@@ -123,12 +131,13 @@ final tripScrubberMarginsProvider =
         // diver's correction of history wins, as it does on the clock).
         // Deliberate; do not filter by anchorSetAt or created_at here.
         final clockBaseline = clock.anchorDate;
+        final baselineAsOfStart =
+            clockBaseline != null && _onOrBeforeDay(clockBaseline, start)
+            ? clockBaseline
+            : null;
         final baseline = clockAnchorFromServices(
           serviceKindId: scrubberRepackKindId,
-          baseline:
-              clockBaseline != null && _onOrBeforeDay(clockBaseline, start)
-              ? clockBaseline
-              : null,
+          baseline: baselineAsOfStart,
           baselineSetAt: clock.anchorSetAt,
           records: repacks,
         );
@@ -148,9 +157,16 @@ final tripScrubberMarginsProvider =
             baseline ??
             asOfStart(item.purchaseDate) ??
             asOfStart(item.createdAt);
-        final repackFrom = countFrom == null
-            ? null
-            : asDiveWallClockDate(countFrom);
+        // A repack that states its time of day counts from that time; any
+        // other start counts its whole day (issue #5851), as on the clock.
+        final repackFrom =
+            clockUsageStartFromServices(
+              serviceKindId: scrubberRepackKindId,
+              baseline: baselineAsOfStart,
+              baselineSetAt: clock.anchorSetAt,
+              records: repacks,
+            ) ??
+            (countFrom == null ? null : usageCountsFrom(countFrom));
         final loopDives = [
           for (final s in inputs?.samples ?? const [])
             if ((s.diveMode == DiveMode.ccr || s.diveMode == DiveMode.scr) &&

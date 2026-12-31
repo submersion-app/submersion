@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/view_field_config.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 
@@ -14,10 +15,19 @@ class DiveFieldAdapter extends EntityFieldAdapter<Dive, DiveField> {
     this.gasModel = GasModel.real,
     this.diveTypeLabel,
     this.surfaceIntervals = const {},
+    this.l10n,
+    this.roleRanks = const {},
   });
 
   final GasModel gasModel;
   final String Function(String id)? diveTypeLabel;
+
+  /// Names the gas columns in the app language (issue #5744).
+  final AppLocalizations? l10n;
+
+  /// `diveRoleRanksProvider`'s map: the Buddy and Dive Master columns list
+  /// people in the diver's role order (issue #5938).
+  final Map<String, int> roleRanks;
 
   /// `diveSurfaceIntervalsProvider`'s map (stored, else computed). A dive
   /// missing from it (still loading, or the read failed) shows its stored
@@ -43,6 +53,8 @@ class DiveFieldAdapter extends EntityFieldAdapter<Dive, DiveField> {
       entity,
       gasModel: gasModel,
       diveTypeLabel: diveTypeLabel,
+      l10n: l10n,
+      roleRanks: roleRanks,
     );
   }
 

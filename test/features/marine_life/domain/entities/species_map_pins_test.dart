@@ -21,6 +21,7 @@ void main() {
         siteName: 'Blue Holes',
         latitude: 7.2,
         speciesCount: 4,
+        groupCount: 2,
       );
 
       expect(moved.siteId, 's1');
@@ -28,6 +29,7 @@ void main() {
       expect(moved.latitude, 7.2);
       expect(moved.longitude, 134.2);
       expect(moved.speciesCount, 4);
+      expect(moved.groupCount, 2);
       expect(moved.sightingCount, 20);
       expect(
         pin.copyWith(siteId: 's2', longitude: 1, sightingCount: 1),

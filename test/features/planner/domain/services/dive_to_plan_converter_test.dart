@@ -568,6 +568,173 @@ void main() {
     });
   });
 
+  // A plan never holds a surface supply hose (issue #5753): it plans the
+  // hose's gas on a stand-in cylinder, the size a new plan starts with.
+  group('a surface supply hose', () {
+    const hose = DiveTank(
+      id: 'hose',
+      gasMix: GasMix(o2: 32),
+      role: TankRole.surfaceSupply,
+      order: 0,
+    );
+    // Carried and not breathed: no pressure drop, no switch.
+    const bailout = DiveTank(
+      id: 'bail',
+      volume: 5.7,
+      startPressure: 200,
+      endPressure: 200,
+      gasMix: GasMix(o2: 50),
+      role: TankRole.bailout,
+      order: 1,
+    );
+
+    test('plans the hose\'s gas on a back gas stand-in', () {
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose]),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      final standIn = result.tanks.single;
+      expect(standIn.role, TankRole.backGas);
+      // Sized to the dive, never below a new plan's cylinder.
+      expect(standIn.volume, greaterThanOrEqualTo(11.1));
+      expect(standIn.gasMix, const GasMix(o2: 32));
+      expect(result.segments.map((s) => s.tankId).toSet(), {standIn.id});
+    });
+
+    test('an unused bailout stays out: the hose\'s gas starts the plan', () {
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose, bailout]),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.role), [TankRole.backGas]);
+      expect(result.segments.map((s) => s.gasMix).toSet(), {
+        const GasMix(o2: 32),
+      });
+    });
+
+    test('a bailout listed first still does not start the plan', () {
+      final result = converter.convert(
+        dive: _dive(
+          profile: _squareProfile(),
+          tanks: [bailout.copyWith(order: 0), hose.copyWith(order: 1)],
+        ),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.id), ['hose']);
+      expect(result.segments.map((s) => s.gasMix).toSet(), {
+        const GasMix(o2: 32),
+      });
+    });
+
+    test('the stand-in is a new plan\'s cylinder, not the open plan\'s', () {
+      // The What-if passes the planner's open plan as its defaults.
+      final open = _defaults().copyWith(
+        tanks: const [
+          DiveTank(
+            id: 'dil',
+            volume: 3,
+            startPressure: 200,
+            gasMix: GasMix(o2: 21),
+            role: TankRole.diluent,
+          ),
+        ],
+      );
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose]),
+        profile: _squareProfile(),
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: open,
+      );
+
+      expect(result.tanks.single.volume, isNot(3));
+      expect(result.tanks.single.volume, greaterThanOrEqualTo(11.1));
+    });
+
+    test('a long hose dive\'s stand-in never runs short', () {
+      // 100 minutes at 8 m: the hose's gas came from the surface, so the
+      // plan must not warn that it runs out. The dive as logged fits in the
+      // stand-in's first third, leaving the reserve and a longer replan.
+      final profile = _squareProfile(
+        descentSeconds: 60,
+        bottomSeconds: 5880,
+        depth: 8,
+        ascentSeconds: 60,
+      );
+      final result = converter.convert(
+        dive: _dive(profile: profile, tanks: const [hose]),
+        profile: profile,
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults().copyWith(sacRate: 18),
+      );
+
+      final standIn = result.tanks.single;
+      final capacity = standIn.volume! * standIn.startPressure!;
+      // 18 L/min at about 1.8 bar for 100 minutes.
+      expect(capacity, greaterThanOrEqualTo(3 * 18 * 1.8 * 100));
+    });
+
+    test('a short shallow hose dive keeps a new plan\'s cylinder', () {
+      final profile = _squareProfile(
+        descentSeconds: 30,
+        bottomSeconds: 600,
+        depth: 5,
+        ascentSeconds: 30,
+      );
+      final result = converter.convert(
+        dive: _dive(profile: profile, tanks: const [hose]),
+        profile: profile,
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults().copyWith(sacRate: 15),
+      );
+
+      expect(result.tanks.single.volume, 11.1);
+    });
+
+    test('a recorded switch to the bailout still moves to it', () {
+      final result = converter.convert(
+        dive: _dive(profile: _squareProfile(), tanks: const [hose, bailout]),
+        profile: _squareProfile(),
+        gasSwitches: [
+          GasSwitch(
+            id: 'g1',
+            diveId: 'dive-1',
+            timestamp: 600,
+            tankId: 'bail',
+            createdAt: DateTime(2026),
+          ),
+        ],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults(),
+      );
+
+      expect(result.tanks.map((t) => t.id), containsAll(['bail']));
+      expect(result.segments.first.gasMix, const GasMix(o2: 32));
+      expect(result.segments.last.gasMix, const GasMix(o2: 50));
+    });
+  });
+
   // A plan holds breathing gas only (issue #4243).
   group('a suit inflation bottle', () {
     const suit = DiveTank(

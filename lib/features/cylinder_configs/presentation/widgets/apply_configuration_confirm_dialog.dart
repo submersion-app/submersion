@@ -1,5 +1,7 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/services/cylinder_config_applier.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -68,8 +70,8 @@ class ApplyConfigurationConfirmDialog extends StatelessWidget {
       if (change.gas case final gas?)
         line(
           l10n.cylinderConfigs_fieldGasMix,
-          GasMix(o2: gas.from.o2, he: gas.from.he).name,
-          GasMix(o2: gas.to.o2, he: gas.to.he).name,
+          GasMix(o2: gas.from.o2, he: gas.from.he).localizedName(l10n),
+          GasMix(o2: gas.to.o2, he: gas.to.he).localizedName(l10n),
         ),
       if (change.volumeL case final volume?)
         line(
@@ -100,6 +102,8 @@ class ApplyConfigurationConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    int numberOf(OverwriteTank change) =>
+        tanks.indexWhere((t) => t.id == change.tankId) + 1;
 
     return AlertDialog(
       title: Text(l10n.cylinderConfigs_overwriteTitle),
@@ -109,11 +113,11 @@ class ApplyConfigurationConfirmDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.cylinderConfigs_overwriteBody(configName)),
-            for (final change in overwrites) ...[
+            for (final change in overwrites.sortedBy<num>(numberOf)) ...[
               const SizedBox(height: 12),
               Text(
                 l10n.cylinderConfigs_overwriteTank(
-                  tanks.indexWhere((t) => t.id == change.tankId) + 1,
+                  numberOf(change),
                   change.tankRole.localizedName(l10n),
                 ),
                 style: theme.textTheme.titleSmall,

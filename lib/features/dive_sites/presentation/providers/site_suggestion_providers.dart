@@ -2,6 +2,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/matching/match_thresholds.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -9,19 +11,28 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
-/// Builds a [SiteMatchingService] for [diverId] from the app's providers.
+/// Builds a [SiteMatchingService] for [diverId] from the app's providers,
+/// with the active profile's thresholds unless [thresholds] gives another's.
 /// The review notifier and the per-dive suggestion share it, so a widget
 /// test can override one provider to fake the whole matching pipeline.
 final siteMatchingServiceFactoryProvider =
-    Provider<SiteMatchingService Function(String? diverId)>((ref) {
-      return (diverId) => SiteMatchingService(
+    Provider<
+      SiteMatchingService Function(
+        String? diverId, {
+        MatchThresholds? thresholds,
+      })
+    >((ref) {
+      return (diverId, {thresholds}) => SiteMatchingService(
         siteRepository: ref.read(siteRepositoryProvider),
         catalogue: ref.read(siteCatalogueProvider),
         adoption: ref.read(catalogueAdoptionServiceProvider),
         diveRepository: ref.read(diveRepositoryProvider),
         mediaRepository: ref.read(mediaRepositoryProvider),
         diverId: diverId,
-        thresholds: ref.read(settingsProvider).siteMatchSensitivity.thresholds,
+        thresholds:
+            thresholds ??
+            ref.read(settingsProvider).siteMatchSensitivity.thresholds,
+        phonePoints: ref.read(downloadPhonePointsProvider),
         fetchElevation: (point) => ref
             .read(elevationServiceProvider)
             .fetchElevation(

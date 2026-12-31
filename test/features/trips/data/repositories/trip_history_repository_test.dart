@@ -25,8 +25,8 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: start.millisecondsSinceEpoch,
-          endDate: end.millisecondsSinceEpoch,
+          startDate: Value(start.millisecondsSinceEpoch),
+          endDate: Value(end.millisecondsSinceEpoch),
           createdAt: 1,
           updatedAt: 1,
         ),
@@ -323,8 +323,8 @@ void main() {
             TripsCompanion.insert(
               id: 'shared',
               name: 'shared',
-              startDate: DateTime(2025, 1, 1).millisecondsSinceEpoch,
-              endDate: DateTime(2025, 1, 3).millisecondsSinceEpoch,
+              startDate: Value(DateTime(2025, 1, 1).millisecondsSinceEpoch),
+              endDate: Value(DateTime(2025, 1, 3).millisecondsSinceEpoch),
               createdAt: 1,
               updatedAt: 1,
             ).copyWith(diverId: const Value('me'), isShared: const Value(true)),

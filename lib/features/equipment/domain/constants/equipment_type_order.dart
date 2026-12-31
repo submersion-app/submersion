@@ -40,6 +40,8 @@ const List<EquipmentType> kHeadToToeTypeOrder = [
   EquipmentType.drysuit,
   // The vest (#3108) is the outermost torso layer when worn as an ice vest.
   EquipmentType.vest,
+  // Shorts (#5548) cover the hips, below the torso layers.
+  EquipmentType.shorts,
   EquipmentType.tank,
   EquipmentType.rebreather,
   EquipmentType.regulator,
@@ -90,6 +92,7 @@ const List<EquipmentType> kHeadToToeTypeOrder = [
   // computers, lights and transmitters alike.
   EquipmentType.o2Cell,
   EquipmentType.battery,
+  EquipmentType.fillCard,
   EquipmentType.other,
 ];
 
@@ -108,6 +111,8 @@ const List<EquipmentType> kDressingTypeOrder = [
   EquipmentType.drysuit,
   // An ice vest (#3108) goes on over the suit, before the boots and hood.
   EquipmentType.vest,
+  // Shorts (#5548) go on with the vest: over a rash guard or a suit.
+  EquipmentType.shorts,
   EquipmentType.boots,
   EquipmentType.hood,
   EquipmentType.weights,
@@ -159,6 +164,7 @@ const List<EquipmentType> kDressingTypeOrder = [
   // computers, lights and transmitters alike.
   EquipmentType.o2Cell,
   EquipmentType.battery,
+  EquipmentType.fillCard,
   EquipmentType.other,
 ];
 
@@ -193,6 +199,7 @@ const List<EquipmentType> kCanonicalTypeOrder = [
   EquipmentType.wetsuit,
   EquipmentType.drysuit,
   EquipmentType.vest,
+  EquipmentType.shorts,
   EquipmentType.hood,
   EquipmentType.gloves,
   EquipmentType.boots,
@@ -230,6 +237,7 @@ const List<EquipmentType> kCanonicalTypeOrder = [
   // another item rather than being gear a diver wears.
   EquipmentType.o2Cell,
   EquipmentType.battery,
+  EquipmentType.fillCard,
   EquipmentType.other,
 ];
 

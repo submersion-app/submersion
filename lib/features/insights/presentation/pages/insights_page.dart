@@ -13,6 +13,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_conditi
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_gas_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_observations_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_focus_page.dart';
@@ -57,6 +58,8 @@ class InsightsPage extends ConsumerWidget {
     switch (categoryId) {
       case 'overview':
         return const InsightsOverviewPage(embedded: true);
+      case 'map':
+        return const InsightsMapPage(embedded: true);
       case 'gas':
         return const InsightsGasPage(embedded: true);
       case 'progression':

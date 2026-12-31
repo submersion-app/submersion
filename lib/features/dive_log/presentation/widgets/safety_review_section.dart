@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/info/safety_review_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/collapsible_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_highlight.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_text.dart';
@@ -48,7 +49,16 @@ class SafetyReviewSection extends ConsumerStatefulWidget {
   /// and with no sitting given, the findings read only.
   final EditSession<Dive>? editing;
 
-  const SafetyReviewSection({required this.diveId, this.editing, super.key});
+  /// The card's margin; null takes the theme's, as on the dive page. A host
+  /// that lines the card up with its own content passes [EdgeInsets.zero].
+  final EdgeInsetsGeometry? margin;
+
+  const SafetyReviewSection({
+    required this.diveId,
+    this.editing,
+    this.margin,
+    super.key,
+  });
 
   @override
   ConsumerState<SafetyReviewSection> createState() =>
@@ -96,6 +106,7 @@ class _SafetyReviewSectionState extends ConsumerState<SafetyReviewSection> {
     );
 
     return CollapsibleSection(
+      margin: widget.margin,
       title: l10n.safetyReview_sectionTitle,
       icon: Icons.health_and_safety_outlined,
       trailing: Text(
@@ -196,12 +207,7 @@ class _SafetyReviewSectionState extends ConsumerState<SafetyReviewSection> {
   }
 
   void _toggleSelected(SafetyFinding finding) {
-    final notifier = ref.read(
-      selectedSafetyFindingProvider(widget.diveId).notifier,
-    );
-    final wasSelected = notifier.state?.id == finding.id;
-    notifier.state = wasSelected ? null : finding;
-    if (wasSelected) return;
+    if (!toggleSafetyFinding(ref, widget.diveId, finding)) return;
     // Bring the profile chart (fixed near the top of the page) into view so
     // the highlight is visible immediately. Works for both the master-detail
     // retained controller and a standalone page's internal controller.

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
 typedef AsyncPathResolver = Future<String> Function();
@@ -17,7 +18,10 @@ typedef AsyncPathResolver = Future<String> Function();
 /// three guarantees, so they share one implementation rather than two that
 /// can drift.
 class LiveDatabaseCopier {
-  static final _log = LoggerService.forClass(LiveDatabaseCopier);
+  static final _log = LoggerService.forClass(
+    LiveDatabaseCopier,
+    category: LogCategory.backup,
+  );
 
   /// Takes the closed database out of WAL so the byte copy below is a
   /// complete, self-contained snapshot.

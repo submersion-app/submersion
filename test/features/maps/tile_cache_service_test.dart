@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/features/maps/data/services/tile_deadline_client.dart';
 
 // FMTCBrowsingError's constructor is annotated @internal for the FMTC package;
 // it is constructed directly here only to drive the error handler in isolation.
@@ -131,14 +134,37 @@ void main() {
       expect(cacheKey(before, osm), isNot(cacheKey(after, esri)));
     });
 
-    test('an uninitialized cache hands maps no provider', () {
-      // Every map passes this straight to TileLayer.tileProvider, where null
-      // means flutter_map's own network provider: a cache that failed to
-      // start must still leave the maps working.
-      expect(
-        TileCacheService.instance.tileProviderFor(urlTemplate: osm),
-        isNull,
+    test('tile requests have deadlines, so a wedged socket fails', () {
+      // Without them a request on a socket that went quiet (a phone moving
+      // between networks) never completes: its tile stays blank for good,
+      // and no retry can start (issue #5442).
+      final client = TileCacheService.browseTileProvider(
+        urlTemplate: osm,
+      ).httpClient;
+
+      expect(client, isA<TileDeadlineClient>());
+      final timeouts = client as TileDeadlineClient;
+      expect(timeouts.connectTimeout, TileCacheService.tileConnectTimeout);
+      expect(timeouts.responseTimeout, TileCacheService.tileResponseTimeout);
+      expect(timeouts.idleTimeout, TileCacheService.tileIdleTimeout);
+    });
+
+    test('an uninitialized cache hands maps a network provider', () {
+      // A cache that failed to start, and every map on the web, must still
+      // leave the maps working, uncached.
+      final provider = TileCacheService.instance.tileProviderFor(
+        urlTemplate: osm,
       );
+
+      expect(provider, isA<NetworkTileProvider>());
+      // Two maps showing the same tile share one load through the
+      // ImageCache. An aborting provider cancels it when one map drops the
+      // tile, and the other is handed a transparent tile as a success: no
+      // error, no retry, a blank hole for good (issue #5442).
+      expect((provider as NetworkTileProvider).abortObsoleteRequests, isFalse);
+      // A failure reaches the layer's retrier instead of turning into a
+      // transparent tile.
+      expect(provider.silenceExceptions, isFalse);
     });
 
     test('a different loading strategy is a different cache key', () {
@@ -327,6 +353,22 @@ void main() {
           contains('url=https://tile.example/4/5/6.png'),
         ),
       );
+    });
+
+    test('logs a tile past its deadline at info: a weak network', () async {
+      final entry = await logFrom(() {
+        TileCacheService.handleTileError(
+          FMTCBrowsingError(
+            type: FMTCBrowsingErrorType.unknownFetchException,
+            networkUrl: 'https://tile.example/4/5/6.png',
+            storageSuitableUID: 'uid',
+            originalError: TimeoutException('deadline'),
+          ),
+        );
+      });
+
+      expect(entry.level, LogLevel.info);
+      expect(entry.message, contains('TimeoutException'));
     });
 
     test(

@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_3d/domain/geometry/scene_bounds.dart';
 import 'package:submersion/features/dive_3d/domain/scene_3d.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/contour_builder.dart';
 import 'package:submersion/features/dive_3d/domain/tissue/tissue_surface_grid.dart';
+import 'package:submersion/features/dive_3d/domain/viewport_drag.dart';
 import 'package:submersion/features/dive_3d/presentation/renderer/axis_labels.dart';
 import 'package:submersion/features/dive_3d/presentation/renderer/camera_pose.dart';
 import 'package:submersion/features/dive_3d/presentation/renderer/hover_picker.dart';
@@ -100,6 +101,9 @@ class Dive3dInteractiveViewport extends StatefulWidget {
   /// camera, as a fullscreen view wants.
   final bool insideScrollingPage;
 
+  /// The drag directions the diver reversed.
+  final ViewportDrag drag;
+
   const Dive3dInteractiveViewport({
     super.key,
     required this.scene,
@@ -121,6 +125,7 @@ class Dive3dInteractiveViewport extends StatefulWidget {
     this.imageryWhiteTexel,
     this.onZoomSettled,
     this.insideScrollingPage = false,
+    this.drag = const ViewportDrag(),
   });
 
   @override
@@ -211,6 +216,8 @@ class _Dive3dInteractiveViewportState extends State<Dive3dInteractiveViewport> {
     }
   }
 
+  Offset _panned(Offset delta) => widget.drag.reversePan ? -delta : delta;
+
   void _onScaleStart(ScaleStartDetails _) {
     _scaleGestureBaseZoom = _zoom;
   }
@@ -226,12 +233,14 @@ class _Dive3dInteractiveViewportState extends State<Dive3dInteractiveViewport> {
     if (details.pointerCount < 2) {
       setState(() {
         if (widget.chartMode) {
-          _pan += delta;
+          _pan += _panned(delta);
         } else {
           // Drag follows the object: dragging right spins it clockwise (yaw
           // up), dragging down tilts it toward the viewer.
-          _yaw += delta.dx * 0.4;
-          _pitch = (_pitch + delta.dy * 0.4).clamp(-80.0, 80.0);
+          final drag = widget.drag;
+          _yaw += (drag.reverseX ? -delta.dx : delta.dx) * 0.4;
+          final tilt = (drag.reverseY ? -delta.dy : delta.dy) * 0.4;
+          _pitch = (_pitch + tilt).clamp(-80.0, 80.0);
         }
       });
       _refreshHoverAfterCameraChange();
@@ -244,6 +253,8 @@ class _Dive3dInteractiveViewportState extends State<Dive3dInteractiveViewport> {
         focalPoint: details.localFocalPoint,
         focalDelta: delta,
       );
+      // Pinned to the fingers above; reversed, it goes as far the other way.
+      _pan += _panned(delta) - delta;
     });
     _refreshHoverAfterCameraChange();
   }
@@ -298,7 +309,7 @@ class _Dive3dInteractiveViewportState extends State<Dive3dInteractiveViewport> {
     // so a plain swipe leaves the camera (and its settle timer) alone.
     if (widget.insideScrollingPage && zoom == _zoom) return;
     setState(() {
-      if (!widget.insideScrollingPage) _pan += event.panDelta;
+      if (!widget.insideScrollingPage) _pan += _panned(event.panDelta);
       _zoom = zoom;
     });
     _scheduleZoomSettled();
@@ -488,7 +499,10 @@ class _Dive3dInteractiveViewportState extends State<Dive3dInteractiveViewport> {
               guides && widget.visibleOverlays.contains(SceneOverlay.markers)
               ? widget.scene.markers
               : null,
-          contourLabels: widget.contourLabels,
+          // A depth label without its line would mark nothing.
+          contourLabels: widget.visibleOverlays.contains(SceneOverlay.contours)
+              ? widget.contourLabels
+              : null,
           panOffset: _pan,
         );
 

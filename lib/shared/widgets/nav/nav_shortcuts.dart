@@ -4,6 +4,7 @@ import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
+import 'package:submersion/shared/widgets/nav/nav_id_aliases.dart';
 
 /// Where a shortcut is listed in the Add shortcut picker.
 enum NavShortcutGroup { planning, insights, views, settingsAndTools }
@@ -141,12 +142,6 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     inDetailPane: false,
   ),
   _planningTool(
-    'deco-calculator',
-    Icons.calculate,
-    (l10n) => l10n.planning_card_decoCalculator_title,
-    navLabel: (l10n) => l10n.navShortcut_short_deco,
-  ),
-  _planningTool(
     'gas-calculators',
     Icons.science,
     (l10n) => l10n.planning_card_gasCalculators_title,
@@ -160,6 +155,12 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     navLabel: (l10n) => l10n.navShortcut_short_weighting,
   ),
   _planningTool(
+    'trim-calculator',
+    Icons.balance,
+    (l10n) => l10n.planning_card_trimCalculator_title,
+    navLabel: (l10n) => l10n.navShortcut_short_trim,
+  ),
+  _planningTool(
     'surface-interval',
     Icons.timer,
     (l10n) => l10n.planning_card_surfaceInterval_title,
@@ -171,6 +172,12 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     (l10n) => l10n.navShortcut_noFly,
   ),
   _planningTool('cns-otu', Icons.air, (l10n) => l10n.navShortcut_cnsOtu),
+  _planningTool(
+    'unit-converter',
+    Icons.swap_horiz,
+    (l10n) => l10n.planning_card_unitConverter_title,
+    navLabel: (l10n) => l10n.navShortcut_short_unitConverter,
+  ),
   _gasCalculator(
     'mod',
     Icons.arrow_downward,
@@ -181,6 +188,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     Icons.science,
     (l10n) => l10n.gasCalculators_tab_bestMix,
   ),
+  _gasCalculator('rmv', Icons.air, (l10n) => l10n.gasCalculators_tab_rmv),
   _gasCalculator(
     'consumption',
     Icons.local_gas_station,
@@ -244,6 +252,11 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     'geographic',
     Icons.public,
     (l10n) => l10n.insights_category_geographic_title,
+  ),
+  _insightsPage(
+    'map',
+    Icons.map_outlined,
+    (l10n) => l10n.insights_category_map_title,
   ),
   _insightsPage(
     'marine-life',
@@ -419,9 +432,6 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     ),
   ),
 ]);
-
-/// Marks a nav order entry as a shortcut rather than a built-in id.
-const String kNavShortcutIdPrefix = 'shortcut:';
 
 /// The nav order entry for the catalog shortcut [shortcutId].
 String navShortcutOrderId(String shortcutId) =>

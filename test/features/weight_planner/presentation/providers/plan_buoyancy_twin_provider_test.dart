@@ -278,6 +278,34 @@ void main() {
       },
     );
 
+    test('a quick plan is held at depth, not drawn as one slow descent '
+        '(#5183)', () async {
+      final (container, notifier) = await planContainer(
+        segments: [
+          const PlanSegment(
+            id: 'quick',
+            targetDepth: 30,
+            durationSeconds: 1500,
+            tankId: 't1',
+            gasMix: GasMix(o2: 21),
+            splitAtConfiguredRate: true,
+          ),
+        ],
+      );
+      notifier.setPlannedWeight(6.0, null);
+      final outcome = container.read(planOutcomeProvider);
+
+      final profile = container
+          .read(planBuoyancyTwinProvider)!
+          .result
+          .input
+          .profile;
+
+      // Held at 30 m for most of the 25 min, sampled every 30 s.
+      expect(profile.where((s) => s.depthM == 30).length, greaterThan(40));
+      expect(profile.last.timestamp, outcome.runtimeSeconds);
+    });
+
     test('a no-stop ascent is sampled on the way up', () async {
       final (container, notifier) = await planContainer(
         segments: [seg(18, 60), seg(18, 300)],

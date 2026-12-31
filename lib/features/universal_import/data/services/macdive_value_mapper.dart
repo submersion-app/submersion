@@ -67,12 +67,6 @@ class MacDiveValueMapper {
     return raw.clamp(0.0, 5.0).round();
   }
 
-  /// Normalizes a MacDive dive-type string to a trimmed canonical form.
-  /// MacDive uses arbitrary dive-type labels; Submersion doesn't constrain
-  /// to an enum. Callers who need to create DiveTypes entities pass the
-  /// result as a tag name.
-  static String normalizeDiveType(String raw) => raw.trim();
-
   /// "Shear" or "shears" as a whole word, for [equipmentType].
   static final _shearWord = RegExp(r'\bshears?\b');
 
@@ -128,6 +122,21 @@ class MacDiveValueMapper {
   /// rather than this pattern, so a "Sock bag" stays a bag in both readers.
   static final _socks = RegExp(r'\bsocks?\b|socken?\b');
 
+  /// Shorts, for [equipmentType] (#5548): neoprene, tech or board shorts,
+  /// in English or German. "Shorts" ends the word, with no leading word
+  /// boundary, so the German compounds ("Badeshorts", "Neoprenshorts") and
+  /// "Boardshorts" match; a "shorty" or a "short john" is a wetsuit style and
+  /// does not. A bare "Neoprenhose" also names long neoprene trousers, so only
+  /// the short one counts. Shared with the suit classifier and the
+  /// divelogs.de geartype table so the readers agree.
+  static final shortsGarment = RegExp(
+    r'shorts\b|\bkurzen?[\s-]*neoprenhosen?\b',
+  );
+
+  /// A wetsuit style named without the word wetsuit (#5548): a shorty
+  /// ("shortie") or a short john.
+  static final _wetsuitStyle = RegExp(r'\bshort(?:y|ie|[\s-]*johns?\b)');
+
   /// A neoprene vest worn with a wetsuit, for [equipmentType] (#3108): the
   /// hooded ice vest or a core warmer, in English or German. Only names of
   /// the garment itself: a bare "vest" or "Weste" can mean a BCD. Shared
@@ -139,6 +148,9 @@ class MacDiveValueMapper {
     // longer word ("Kopfhaubenweste"); none of these is a "Tarierweste".
     r'|(?:eis|hauben|neopren)westen?\b',
   );
+
+  /// A prepaid card of cylinder fills, for [equipmentType] (#6093).
+  static final _fillCard = RegExp(r'\b(?:fill|air|gas|punch)[\s-]*cards?\b');
 
   /// Maps MacDive's free-text equipment type onto [EquipmentType].
   ///
@@ -165,9 +177,18 @@ class MacDiveValueMapper {
       return EquipmentType.bag;
     }
 
+    // A prepaid card of fills (#6093), before the gas and cylinder words
+    // that say what it fills ("Tank fill card").
+    if (_fillCard.hasMatch(s)) return EquipmentType.fillCard;
+
     // Socks (#2900) come before the suits and layers, because the garment
     // they go with ("Drysuit socks", "Undersuit socks") would claim them.
     if (_socks.hasMatch(s)) return EquipmentType.socks;
+
+    // Shorts (#5548), by the same rule: tech shorts are worn over a drysuit
+    // and named for it ("Drysuit shorts"), and neoprene shorts with a
+    // wetsuit.
+    if (shortsGarment.hasMatch(s)) return EquipmentType.shorts;
 
     // Ordered longest-idea-first: "drysuit" must beat "suit", and the
     // regulator family must not swallow "octopus", which is its own type in
@@ -233,7 +254,11 @@ class MacDiveValueMapper {
     if (s.contains('drysuit') || s.contains('dry suit')) {
       return EquipmentType.drysuit;
     }
-    if (s.contains('wetsuit') || s.contains('wet suit')) {
+    // A shorty and a short john (#5548) are wetsuit styles; "shorts" was
+    // claimed above.
+    if (s.contains('wetsuit') ||
+        s.contains('wet suit') ||
+        _wetsuitStyle.hasMatch(s)) {
       return EquipmentType.wetsuit;
     }
     if (s.contains('rebreather') ||

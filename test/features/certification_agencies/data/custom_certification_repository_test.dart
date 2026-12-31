@@ -47,6 +47,26 @@ void main() {
           .toList();
 
   group('agencies', () {
+    test('an agency named like a later built-in can still be shared, but not '
+        'renamed into a built-in (issue #1648)', () async {
+      // Created before VDST was built in.
+      await db.customStatement(
+        'INSERT INTO custom_certification_agencies (id, diver_id, name, '
+        "color_argb, is_shared, created_at, updated_at) "
+        "VALUES ('u1', 'a', 'VDST', 4278190080, 0, 0, 0)",
+      );
+      final existing = (await repo.getAgencyById('u1'))!;
+      final shared = await repo.updateAgency(
+        existing.copyWith(isShared: true),
+        actingDiverId: 'a',
+      );
+      expect(shared.isShared, isTrue);
+      await expectLater(
+        repo.updateAgency(shared.copyWith(name: 'NOB'), actingDiverId: 'a'),
+        throwsA(isA<CertificationNameTakenException>()),
+      );
+    });
+
     test('create trims, assigns a uuid and marks pending', () async {
       final a = await repo.createAgency(
         diverId: 'a',

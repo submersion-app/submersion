@@ -394,6 +394,33 @@ void main() {
       expect(opened, ['/settings/lightroom']);
     });
 
+    // The Immich page shows the newest account signed in: with two in the
+    // library it may be the other one, so the card signs in to this one.
+    testWidgets('an Immich item signs in to the account that holds the row', (
+      tester,
+    ) async {
+      final group = _groupHolding('b2', AccountKind.immich);
+      await pump(
+        tester,
+        progress: setUpProgressOf(hidden: true),
+        items: [
+          _signInItem(
+            id: 'b2',
+            kind: AccountKind.immich,
+            usages: {AccountUsageKind.immich},
+            route: '/settings/immich',
+          ),
+        ],
+        groups: [_groupHolding('a1', AccountKind.immich), group],
+      );
+
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+
+      expect(signedIn.single.key, group.key);
+      expect(opened, isEmpty);
+    });
+
     // Issue #3482 review: a build without the service's client offers no
     // sign-in that would fail at once; the account page says why.
     testWidgets('a build that cannot sign in to the service opens the page '

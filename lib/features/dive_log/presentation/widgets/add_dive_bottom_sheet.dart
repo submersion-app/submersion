@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Shows a bottom sheet with options for adding a dive:
@@ -22,6 +24,11 @@ void showAddDiveBottomSheet({
   ).read(deviceCapabilitiesProvider);
   showModalBottomSheet(
     context: context,
+    // As tall as its rows, up to the screen: at the default cap the sheet
+    // scrolled its last row off a short phone once Dive day joined the list
+    // (issue #6052).
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) {
       // Scrolls so a short viewport (or a large text scale) never clips
       // the last entries; the sheet's own height cap stays in charge.
@@ -66,6 +73,18 @@ void showAddDiveBottomSheet({
                   onPlanDive();
                 },
               ),
+              // The day at the site on one big-button screen (issue
+              // #6052), on the devices that record.
+              if (diveDayAvailable(caps))
+                ListTile(
+                  leading: const Icon(Icons.sailing),
+                  title: Text(sheetContext.l10n.diveDay_title),
+                  subtitle: Text(sheetContext.l10n.diveDay_addSheet_subtitle),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    context.push(kDiveDayLocation);
+                  },
+                ),
               if (caps.diveComputerDownload)
                 ListTile(
                   leading: const Icon(Icons.bluetooth),

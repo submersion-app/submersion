@@ -1458,37 +1458,34 @@ void main() {
         expect(detection.sourceApp, SourceApp.diveMate);
       });
 
-      test(
-        'a browser leaves a SQLite file generic and unsupported (#4121)',
-        () async {
-          // No SQLite engine to open the file with: the probe that tells
-          // the flavours apart cannot run, so the file is reported as a
-          // database the browser cannot import and the wizard stays put.
-          SharedPreferences.setMockInitialValues({});
-          final prefs = await SharedPreferences.getInstance();
-          final browser = ProviderContainer(
-            overrides: [
-              sharedPreferencesProvider.overrideWithValue(prefs),
-              deviceCapabilitiesProvider.overrideWithValue(
-                DeviceCapabilities.web,
-              ),
-            ],
-          );
-          addTearDown(browser.dispose);
-          final webNotifier = browser.read(
-            universalImportNotifierProvider.notifier,
-          );
+      test("a browser tells other apps' databases apart (#4165)", () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final browser = ProviderContainer(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+          ],
+        );
+        addTearDown(browser.dispose);
+        final webNotifier = browser.read(
+          universalImportNotifierProvider.notifier,
+        );
 
-          final detection = await webNotifier.loadFileFromBytes(
-            buildDiveMateDdb(),
-            'DiveMate.ddb',
-          );
+        final detection = await webNotifier.loadFileFromBytes(
+          buildDiveMateDdb(),
+          'DiveMate.ddb',
+        );
 
-          expect(detection.format, ImportFormat.sqlite);
-          expect(detection.isFormatSupported, isFalse);
-          expect(webNotifier.state.currentStep, ImportWizardStep.fileSelection);
-        },
-      );
+        expect(detection.format, ImportFormat.diveMateDdb);
+        expect(detection.isFormatSupported, isTrue);
+        expect(
+          webNotifier.state.currentStep,
+          ImportWizardStep.sourceConfirmation,
+        );
+      });
     });
 
     group('UniversalImportNotifier - MacDive SQLite', () {

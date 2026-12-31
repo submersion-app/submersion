@@ -6,6 +6,7 @@ import 'package:submersion/features/bathymetry/application/bathymetry_providers.
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -45,27 +46,40 @@ class SiteScapeModeToggle extends ConsumerWidget {
         : ref.watch(
             bathymetryGridProvider(BathymetryRepository.quantize(location)),
           );
+    // A reload keeps the old null until it answers. The lake pack's arrival
+    // starts one, and the lake's tiles are still on their way then. The
+    // retry after a failed fetch is a refresh instead, and changes nothing
+    // here: the button would open and close with every attempt.
     final gridKnownAbsent =
-        gridAsync != null && gridAsync.hasValue && gridAsync.value == null;
-    final canEnter3d = selectedSiteId != null && !gridKnownAbsent;
+        gridAsync != null &&
+        !gridAsync.isReloading &&
+        gridAsync.hasValue &&
+        gridAsync.value == null;
+    // A grid missing while the lake pack is still on its way may be a lake
+    // the pack brings (issue #6036): 3D stays open and says it is loading.
+    // A failed load does not: without the pack nothing says the site is in
+    // a lake, and an ocean site would offer 3D for no data.
+    final packLoading =
+        ref.watch(lakePackPendingProvider) == LakePackCheck.running;
+    final canEnter3d =
+        selectedSiteId != null && (!gridKnownAbsent || packLoading);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          key: const ValueKey('siteScape2dButton'),
-          icon: const Icon(Icons.map_outlined, size: 20),
-          isSelected: mode == SiteScapeMode.map2d,
-          tooltip: context.l10n.siteScape_mode2d,
+        _MapButton(
+          selected: mode == SiteScapeMode.map2d,
           onPressed: () => onModeChanged(SiteScapeMode.map2d),
         ),
         IconButton(
           key: const ValueKey('siteScape3dButton'),
           icon: const Icon(Icons.terrain, size: 20),
           isSelected: mode == SiteScapeMode.terrain3d,
-          tooltip: canEnter3d
-              ? context.l10n.siteScape_mode3d
-              : context.l10n.dive3d_seascape_noData,
+          tooltip: !canEnter3d
+              ? context.l10n.dive3d_seascape_noData
+              : gridKnownAbsent && packLoading
+              ? context.l10n.lakeMap_pack_loading
+              : context.l10n.siteScape_mode3d,
           onPressed: canEnter3d
               ? () => onModeChanged(SiteScapeMode.terrain3d)
               : null,
@@ -73,6 +87,23 @@ class SiteScapeModeToggle extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The way to the 2D map, in [SiteScapeModeToggle] and in the terrain pane.
+class _MapButton extends StatelessWidget {
+  const _MapButton({required this.selected, required this.onPressed});
+
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    key: const ValueKey('siteScape2dButton'),
+    icon: const Icon(Icons.map_outlined, size: 20),
+    isSelected: selected,
+    tooltip: context.l10n.siteScape_mode2d,
+    onPressed: onPressed,
+  );
 }
 
 /// Mode-controlled morphable pane: the HOST owns the ephemeral
@@ -85,7 +116,7 @@ class SiteScapeModeToggle extends ConsumerWidget {
 /// The pane does NOT position a mode toggle over the 2D stack: hosts seat
 /// [SiteScapeModeToggle] in the control cluster they already render, so a
 /// floating toggle card can never land on top of one. In 3D the host's
-/// stack is offstage, so the pane injects the toggle into the terrain
+/// stack is offstage, so the pane injects the map button into the terrain
 /// pane's docked card, which is then the only way back to 2D.
 class SiteScapeView extends ConsumerStatefulWidget {
   final SiteScapeMode mode;
@@ -172,11 +203,10 @@ class _SiteScapeViewState extends ConsumerState<SiteScapeView> {
             child: SiteTerrainPane(
               siteId: widget.selectedSiteId!,
               leadingActions: [
-                SiteScapeModeToggle(
-                  mode: widget.mode,
-                  onModeChanged: widget.onModeChanged,
-                  selectedSiteId: widget.selectedSiteId,
-                  selectedSiteLocation: widget.selectedSiteLocation,
+                // The pane adds the terrain's own views, 3D among them.
+                _MapButton(
+                  selected: false,
+                  onPressed: () => widget.onModeChanged(SiteScapeMode.map2d),
                 ),
               ],
             ),

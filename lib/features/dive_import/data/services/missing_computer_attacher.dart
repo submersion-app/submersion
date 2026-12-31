@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_computer/data/repositories/dive_computer_connection_repository.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
@@ -61,17 +62,25 @@ class MissingComputerAttacher {
   /// The parse may place the dive at a different start than the stored dive
   /// (another file of the same dive); each added computer is moved by that
   /// difference so its samples land where they happened on this dive.
+  ///
+  /// [tankIdsByFileIndex] is the stored cylinder each of [diveData]'s
+  /// cylinders was paired with (null where the dive has none), as a resync
+  /// pairs them. Without it a file cylinder is read as the stored one at its
+  /// position, which holds only while the diver has not deleted or reordered
+  /// any.
   Future<int> attach({
     required String diveId,
     required Map<String, dynamic> diveData,
     required String? sourceFileName,
     required String sourceFileFormat,
+    List<String?>? tankIdsByFileIndex,
     DateTime? now,
   }) async => (await _attach(
     diveId: diveId,
     diveData: diveData,
     sourceFileName: sourceFileName,
     sourceFileFormat: sourceFileFormat,
+    tankIdsByFileIndex: tankIdsByFileIndex,
     now: now,
   )).written;
 
@@ -82,6 +91,7 @@ class MissingComputerAttacher {
     required Map<String, dynamic> diveData,
     required String? sourceFileName,
     required String sourceFileFormat,
+    List<String?>? tankIdsByFileIndex,
     DateTime? now,
   }) async {
     const nothing = (missing: 0, written: 0);
@@ -150,7 +160,7 @@ class MissingComputerAttacher {
       entryTime: dive.entryTime == null
           ? diveStart
           : DateTime.fromMillisecondsSinceEpoch(dive.entryTime!, isUtc: true),
-      tankIds: [for (final tank in tanks) tank.id],
+      tankIds: tankIdsByFileIndex ?? [for (final tank in tanks) tank.id],
       usedComputerIds: [for (final s in sources) ?s.computerId],
       computerIdFor: (entry) => idByKey[_keyOf(entry)],
       sourceFileName: sourceFileName,
@@ -160,6 +170,9 @@ class MissingComputerAttacher {
       onComputerWritten: writtenComputerIds.add,
     );
     await _recordFileConnections(writtenComputerIds, sourceFileFormat);
+    // Which cylinders the added computers share, and the link of a dive that
+    // had none, are left to the data repairs (issue #6053).
+    if (written > 0) await RepairDebt.leaveToNextOpen(_db);
     return (missing: missing.length, written: written);
   }
 

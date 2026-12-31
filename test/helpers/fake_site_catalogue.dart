@@ -121,6 +121,7 @@ class FakeSiteCatalogue implements SiteCatalogue {
     GeoPoint? areaFirst,
     double areaRadiusMeters = 50000,
     int limit = 50,
+    CatalogueKind? kind,
   }) async {
     searchCalls++;
     searches.add(query);
@@ -134,9 +135,10 @@ class FakeSiteCatalogue implements SiteCatalogue {
     final countryCodes = countryCodesMatching(query);
     final matches = [
       for (final site in sites)
-        if (words.every(catalogueSearchText(site).contains) ||
-            countryCodes.contains(site.countryCode))
-          site,
+        if (kind == null || site.kind == kind)
+          if (words.every(catalogueSearchText(site).contains) ||
+              countryCodes.contains(site.countryCode))
+            site,
     ]..sort(_byName);
     bool inArea(CatalogueSite site) =>
         areaFirst != null &&
@@ -199,6 +201,12 @@ class FakeSiteCatalogue implements SiteCatalogue {
 
   @override
   Future<CatalogueWithdrawal?> withdrawal(String id) async => withdrawals[id];
+
+  /// The date [generatedAt] answers.
+  DateTime? generated;
+
+  @override
+  Future<DateTime?> generatedAt() async => generated;
 }
 
 /// The real catalogue's order: folded name first (the search text begins

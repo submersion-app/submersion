@@ -38,5 +38,22 @@ class SerialDownloadRequestTest {
         parcel.recycle()
         assertEquals(null, restored.name)
         assertEquals(null, restored.fingerprint)
+        assertEquals(null, restored.cutoffSeconds)
+    }
+
+    @Test
+    fun roundTripsTheCutoff() {
+        // Issue #5820: a serial download in :dc ends at the cutoff too.
+        val original = SerialDownloadRequest(
+            "v", "p", 1, null, null, syncClock = true,
+            cutoffSeconds = 1781274605L,
+        )
+        val parcel = Parcel.obtain()
+        original.writeToParcel(parcel, 0)
+        parcel.setDataPosition(0)
+        val restored = SerialDownloadRequest.createFromParcel(parcel)
+        parcel.recycle()
+        assertEquals(true, restored.syncClock)
+        assertEquals(1781274605L, restored.cutoffSeconds)
     }
 }

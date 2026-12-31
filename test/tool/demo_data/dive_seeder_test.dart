@@ -118,6 +118,7 @@ void main() {
       'dive_equipment',
       'dive_weights',
       'course_requirement_dives',
+      'trip_courses',
     ]) {
       expect(await countRows(ctx, t), greaterThan(0), reason: t);
     }

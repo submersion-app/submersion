@@ -47,7 +47,13 @@ void main() {
     cylinders: cylinders,
     weights: lead
         ? const [
-            (weightType: WeightType.belt, amountKg: 5.44, notes: '', label: ''),
+            (
+              weightType: WeightType.belt,
+              amountKg: 5.44,
+              notes: '',
+              label: '',
+              side: null,
+            ),
           ]
         : const [],
   );
@@ -55,13 +61,15 @@ void main() {
   Future<TripSetBundleResult> apply(
     SetBundle b, {
     Future<String?> Function(List<TripChecklist>)? pick,
-  }) => applySetBundleToTrip(
+  }) => applySetBundle(
     bundle: b,
     tripId: 'trip1',
     leadTitle: 'Lead: 12.0 lbs',
-    cylinders: cylinders,
-    checklists: checklists,
-    items: items,
+    slots: () => cylinders.getCylindersForTrip('trip1'),
+    appendSlots: (drafts) => cylinders.appendCylinders('trip1', drafts),
+    checklists: () => checklists.getChecklistsForTrip('trip1'),
+    itemsOf: items.getByChecklistId,
+    createItem: items.createItem,
     pickChecklist: pick ?? (_) async => fail('nothing to choose between'),
     now: now,
   );
@@ -140,6 +148,29 @@ void main() {
         now: now,
       );
       expect(drafts, hasLength(1));
+    });
+
+    test('a surface supply hose is no cylinder to slot (#5753)', () {
+      final hose = CylinderConfigItem(
+        id: 'hose',
+        configId: 'cfg',
+        tankRole: TankRole.surfaceSupply,
+        o2Percent: 21,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final drafts = tripCylinderDraftsFromBundle(
+        bundle(
+          cylinders: [
+            hose,
+            cylinder('bail', label: 'Bailout'),
+          ],
+        ),
+        tripId: 'trip1',
+        existing: const [],
+        now: now,
+      );
+      expect(drafts.map((d) => d.label), ['Bailout']);
     });
   });
 

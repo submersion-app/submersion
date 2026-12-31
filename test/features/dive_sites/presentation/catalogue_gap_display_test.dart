@@ -198,4 +198,35 @@ void main() {
       'Depth Range',
     );
   });
+
+  group('catalogueUpdateValueText (issue #5218)', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    const metric = UnitFormatter(AppSettings());
+    const feet = UnitFormatter(AppSettings(depthUnit: DepthUnit.feet));
+    String text(CatalogueGapField field, Object value, [UnitFormatter? u]) =>
+        catalogueUpdateValueText(field, value, u ?? metric, l10n);
+
+    test('depths read in the diver unit, one bound or both', () {
+      expect(text(CatalogueGapField.depth, const [null, 22.0]), '22m');
+      expect(text(CatalogueGapField.depth, const [5.0, 22.0]), '5m–22m');
+      expect(text(CatalogueGapField.depth, const [null, 30.0], feet), '98ft');
+    });
+
+    test('names read in the diver language', () {
+      expect(
+        text(CatalogueGapField.siteTypes, const ['reef', 'zzz']),
+        'Reef, zzz',
+      );
+      expect(text(CatalogueGapField.entry, const ['shore']), 'Shore');
+      expect(text(CatalogueGapField.waterType, 'salt'), 'Salt Water');
+      expect(text(CatalogueGapField.difficulty, 'advanced'), 'Advanced');
+      expect(text(CatalogueGapField.country, 'Bonaire'), 'Bonaire');
+    });
+
+    test('an unknown name is shown as stored', () {
+      expect(text(CatalogueGapField.waterType, 'lava'), 'lava');
+      expect(text(CatalogueGapField.difficulty, 'heroic'), 'heroic');
+      expect(text(CatalogueGapField.entry, const ['jetpack']), 'jetpack');
+    });
+  });
 }

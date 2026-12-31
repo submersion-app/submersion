@@ -38,6 +38,10 @@ class AgencyEntry extends Equatable {
   bool get isBuiltIn => builtIn != null;
   bool get isSlugFallback => isFallback && looksLikeSlug(id);
 
+  /// True for a named built-in, which lists show with its logo or monogram;
+  /// custom agencies and [CertificationAgency.other] show a colour swatch.
+  bool get hasMark => builtIn != null && builtIn != CertificationAgency.other;
+
   /// English text for interchange (UDDF, CSV, PDF): the built-in display
   /// name, the custom name, the slug, or "Unknown agency".
   String get interchangeName {
@@ -123,7 +127,6 @@ class CertificationCatalog {
   final Map<String, CustomCertificationLevel> _levels;
 
   CustomCertificationAgency? customAgency(String id) => _agencies[id];
-  CustomCertificationLevel? customLevel(String id) => _levels[id];
 
   bool _agencyVisible(CustomCertificationAgency a) =>
       a.isShared || a.diverId == viewerDiverId;
@@ -286,7 +289,13 @@ class CertificationCatalog {
     if (levelId == null) return -1;
     final builtIn = _builtInLadder(agencyId);
     final builtInLevel = CertificationLevel.fromId(levelId);
-    if (builtInLevel != null) return builtIn.indexOf(builtInLevel);
+    if (builtInLevel != null) {
+      if (_isCustomAgency(agencyId)) return -1;
+      return CertificationLevelCatalog.ladderRank(
+        CertificationAgency.fromId(agencyId),
+        builtInLevel,
+      );
+    }
     if (agencyId == null) return -1;
     final rungs = _customRungs(agencyId, visibleOnly: false);
     final i = rungs.indexWhere((l) => l.id == levelId);
@@ -300,12 +309,6 @@ class CertificationCatalog {
 
   /// The text an export writes for level [id], by the same rules.
   String levelExportText(String id) => _levels[id]?.name ?? id;
-
-  /// The viewer's own custom levels of [agencyId], for the editor.
-  List<CustomCertificationLevel> ownCustomLevelsOf(String agencyId) => _levels
-      .values
-      .where((l) => l.agencyId == agencyId && l.diverId == viewerDiverId)
-      .toList();
 
   bool _isCustomAgency(String? agencyId) =>
       agencyId != null &&

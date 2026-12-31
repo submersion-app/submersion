@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 void main() {
   // A UnitFormatter backed by metric default settings.
@@ -19,6 +20,7 @@ void main() {
     street: '123 Harbor Rd',
     postalCode: 'VLT 1234',
     phone: '+356 1234 5678',
+    whatsapp: '+356 9999 0000',
     email: 'info@bluewater.mt',
     website: 'https://bluewater.mt',
     affiliations: const ['PADI', 'SSI'],
@@ -30,6 +32,23 @@ void main() {
     updatedAt: DateTime(2024, 1, 1),
   );
   final testEntity = (center: testCenter, diveCount: 42);
+
+  group('DiveCenterField labels', () {
+    final en = AppLocalizationsEn();
+
+    // Issue #5660.
+    test('WhatsApp is the full and the short column heading', () {
+      expect(DiveCenterField.whatsapp.localizedDisplayName(en), 'WhatsApp');
+      expect(DiveCenterField.whatsapp.localizedShortLabel(en), 'WhatsApp');
+    });
+
+    test('every column heading matches its English label', () {
+      for (final field in DiveCenterField.values) {
+        expect(field.localizedDisplayName(en), field.displayName);
+        expect(field.localizedShortLabel(en), field.shortLabel);
+      }
+    });
+  });
 
   group('DiveCenterFieldAdapter.allFields', () {
     test('has expected count matching DiveCenterField.values', () {
@@ -79,6 +98,7 @@ void main() {
         byCategory['contact'],
         containsAll([
           DiveCenterField.phone,
+          DiveCenterField.whatsapp,
           DiveCenterField.email,
           DiveCenterField.website,
         ]),
@@ -134,6 +154,17 @@ void main() {
         adapter.extractValue(DiveCenterField.country, testEntity),
         equals('Malta'),
       );
+    });
+
+    // Issue #5660.
+    test('returns the WhatsApp number, and dashes without one', () {
+      final value = adapter.extractValue(DiveCenterField.whatsapp, testEntity);
+      expect(value, '+356 9999 0000');
+      String shown(Object? v) =>
+          adapter.formatValue(DiveCenterField.whatsapp, v, units);
+      expect(shown(value), '+356 9999 0000');
+      expect(shown(null), '--');
+      expect(adapter.fieldFromName('whatsapp'), DiveCenterField.whatsapp);
     });
 
     test('returns stateProvince', () {

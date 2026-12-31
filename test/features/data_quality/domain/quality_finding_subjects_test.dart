@@ -69,6 +69,32 @@ void main() {
       expect(qualityTankIdsKey(findings), 't1,t3');
     });
 
+    test('the tank key covers the tanks a message numbers itself '
+        '(issue #5806)', () {
+      expect(
+        qualityTankIdsKey([
+          _f('transmitter_role', {'tankId': 't1'}, id: 'a'),
+          _f('pressure_anomaly', {
+            'tankId': 't2',
+            'crossedTankIdB': 't3',
+          }, id: 'b'),
+          _f('missing_gas_switch', {
+            'missingSwitches': [
+              {'tankId': 't4', 'tankPosition': 1},
+              'not a map',
+            ],
+            'deepStarts': [
+              {'tankId': 't5'},
+            ],
+            'unplacedRestart': {'tankId': 't6'},
+          }, id: 'c'),
+          _f('starter_cylinder', {'tankId': 't7'}, id: 'd'),
+          _f('impossible_gas_mix', {'tankId': 't8'}, id: 'e'),
+        ]),
+        't1,t2,t3,t4,t5,t6,t7,t8',
+      );
+    });
+
     test('are empty when nothing is named', () {
       final none = [
         _f('sample_gap', {'gapCount': 1}),

@@ -13,6 +13,7 @@ import 'package:submersion/features/rules/presentation/providers/rule_providers.
 import 'package:submersion/features/rules/presentation/rule_labels.dart';
 import 'package:submersion/features/rules/presentation/widgets/rules_page_menus.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
 final _log = LoggerService.forClass(RulesPage);
@@ -209,6 +210,9 @@ class _RuleListsState extends ConsumerState<_RuleLists> {
   );
 
   Widget _section(List<Rule> list) => SliverReorderableList(
+    onReorderStart: AppHaptics.of(context).reorderLifted,
+    onReorderEnd: AppHaptics.of(context).reorderDropped,
+
     itemCount: list.length,
     onReorderItem: (a, b) => _reorder(list, a, b),
     itemBuilder: (context, i) => _RuleTile(

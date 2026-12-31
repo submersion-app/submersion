@@ -46,6 +46,18 @@ GasSwitchWithTank _switch({
 
 void main() {
   group('buildGasUsageSegments', () {
+    test('a hose listed after a bailout is the starting gas (#5753)', () {
+      final segments = buildGasUsageSegments(
+        tanks: [
+          _tank(id: 'bail', o2: 32, role: TankRole.bailout),
+          _tank(id: 'hose', o2: 21, order: 1, role: TankRole.surfaceSupply),
+        ],
+        gasSwitches: const [],
+        diveDurationSeconds: 1800,
+      );
+      expect(segments.single.gasMix.o2, 21);
+    });
+
     test('returns empty list when there are no tanks', () {
       final segments = buildGasUsageSegments(
         tanks: const [],

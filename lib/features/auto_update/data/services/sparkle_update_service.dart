@@ -1,7 +1,9 @@
-import 'package:auto_updater/auto_updater.dart';
+import 'dart:async';
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/auto_update/data/services/sparkle_status_listener.dart';
+import 'package:submersion/features/auto_update/data/services/sparkle_updater_controls.dart';
 import 'package:submersion/features/auto_update/data/services/update_service.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 
@@ -9,36 +11,61 @@ class SparkleUpdateService extends UpdateService {
   static final _log = LoggerService.forClass(SparkleUpdateService);
 
   final String feedUrl;
-  bool _initialized = false;
-  bool _listenerRegistered = false;
+  final UpdaterEventSource _events;
+  final SparkleUpdaterControls _controls;
 
-  SparkleUpdateService({required this.feedUrl});
+  /// Whether this platform has Sparkle (macOS) or WinSparkle (Windows).
+  final bool _supported;
+  bool _initialized = false;
+
+  SparkleUpdateService({
+    required this.feedUrl,
+    UpdaterEventSource events = const AutoUpdaterEventSource(),
+    SparkleUpdaterControls controls = const AutoUpdaterControls(),
+    bool? supported,
+  }) : _events = events,
+       _controls = controls,
+       _supported =
+           supported ?? (HostPlatform.isMacOS || HostPlatform.isWindows);
+
+  late final SparkleStatusListener _listener = SparkleStatusListener(
+    _statuses.add,
+    onError: (error) {
+      if (error == null) return;
+      _log.error('Native update check failed', error: error);
+    },
+  );
+
+  /// Registers with the plugin only while someone listens, so building the
+  /// service never touches the plugin's event channel.
+  late final StreamController<UpdateStatus> _statuses =
+      StreamController<UpdateStatus>.broadcast(
+        onListen: () => _events.addListener(_listener),
+        onCancel: () => _events.removeListener(_listener),
+      );
+
+  @override
+  Stream<UpdateStatus> get statusChanges => _statuses.stream;
+
+  @override
+  void dispose() {
+    _events.removeListener(_listener);
+    unawaited(_statuses.close());
+  }
 
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
-
-    // Only initialize on macOS or Windows
-    if (!HostPlatform.isMacOS && !HostPlatform.isWindows) return;
-
-    await autoUpdater.setFeedURL(feedUrl);
-    // Check every 4 hours (in seconds)
-    await autoUpdater.setScheduledCheckInterval(4 * 60 * 60);
-    if (!_listenerRegistered) {
-      autoUpdater.addListener(_SparkleUpdateListener(_log));
-      _listenerRegistered = true;
-    }
+    await _controls.configure(feedUrl);
     _initialized = true;
   }
 
   @override
   Future<UpdateStatus> checkForUpdate() async {
-    if (!HostPlatform.isMacOS && !HostPlatform.isWindows) {
-      return const UpToDate();
-    }
+    if (!_supported) return const UpToDate();
 
     try {
       await _ensureInitialized();
-      await autoUpdater.checkForUpdates(inBackground: true);
+      await _controls.checkInBackground();
       // Sparkle handles the entire UI flow natively. We return UpToDate here
       // because Sparkle manages its own dialogs and download progress.
       // The native framework will show update UI if an update is available.
@@ -54,56 +81,26 @@ class SparkleUpdateService extends UpdateService {
   }
 
   @override
-  Future<UpdateStatus> checkForUpdateInteractively() async {
-    if (!HostPlatform.isMacOS && !HostPlatform.isWindows) {
-      return const UpToDate();
-    }
+  Future<UserUpdateCheck> checkForUpdateInteractively() async {
+    if (!_supported) return const UserUpdateCheck(UpToDate());
 
     try {
       await _ensureInitialized();
-      // inBackground: false shows Sparkle's native "checking for updates"
-      // dialog with spinner, then the update prompt or "up to date" message.
-      await autoUpdater.checkForUpdates(inBackground: false);
-      return const UpToDate();
+      // Shows Sparkle's native "checking for updates" window with a spinner,
+      // then the update prompt or the "up to date" message. While a silent
+      // background download runs, the plugin holds the check until it ends.
+      final checkedNow = await _controls.checkForUser();
+      return UserUpdateCheck(
+        const UpToDate(),
+        heldForBackgroundSession: !checkedNow,
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Interactive update check failed while using Sparkle/WinSparkle',
         error: e,
         stackTrace: stackTrace,
       );
-      return UpdateError(message: e.toString());
+      return UserUpdateCheck(UpdateError(message: e.toString()));
     }
   }
-}
-
-class _SparkleUpdateListener with UpdaterListener {
-  final LoggerService _log;
-
-  const _SparkleUpdateListener(this._log);
-
-  @override
-  void onUpdaterError(UpdaterError? error) {
-    if (error == null) return;
-    _log.error('Native update check failed', error: error);
-  }
-
-  @override
-  void onUpdaterUpdateNotAvailable(UpdaterError? error) {
-    // Sparkle reports a normal "no update" result through this callback too.
-    // Only log it when it carries an actual error.
-    if (error == null) return;
-    _log.error('Native update check failed', error: error);
-  }
-
-  @override
-  void onUpdaterBeforeQuitForUpdate(AppcastItem? appcastItem) {}
-
-  @override
-  void onUpdaterCheckingForUpdate(Appcast? appcast) {}
-
-  @override
-  void onUpdaterUpdateAvailable(AppcastItem? appcastItem) {}
-
-  @override
-  void onUpdaterUpdateDownloaded(AppcastItem? appcastItem) {}
 }

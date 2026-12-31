@@ -1,4 +1,4 @@
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 
 /// Whether a dive computer recorded [tank] (issue #3021). A download stamps

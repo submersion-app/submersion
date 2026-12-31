@@ -98,7 +98,11 @@ void main() {
 
     setUp(() {
       when(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).thenAnswer((_) async {});
     });
 
@@ -116,6 +120,7 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
@@ -132,6 +137,7 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
@@ -148,6 +154,7 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
@@ -168,11 +175,85 @@ void main() {
                 mockService.startDownload(
                   any,
                   fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
                 ),
               ).captured.single
               as String?;
 
       expect(captured, isNull);
+    });
+
+    // Issue #5820: only Shearwater stopped at the cutoff, through the
+    // synthesized fingerprint, so an OSTC transferred its whole logbook.
+    // The cutoff itself now reaches the native download, which ends a
+    // newest-first transfer there.
+    final ostcDevice = DiscoveredDevice(
+      id: 'ostc-1',
+      name: 'OSTC Sport',
+      connectionType: DeviceConnectionType.ble,
+      address: '00:11:22:33:44:77',
+      discoveredAt: DateTime(2026, 1, 1),
+      recognizedModel: const DeviceModel(
+        id: 'hw_ostc_sport',
+        manufacturer: 'Heinrichs Weikamp',
+        model: 'OSTC Sport',
+        connectionTypes: [DeviceConnectionType.ble],
+      ),
+    );
+
+    Future<DateTime?> capturedCutoff() async {
+      return verify(
+            mockService.startDownload(
+              any,
+              fingerprint: anyNamed('fingerprint'),
+              syncClock: anyNamed('syncClock'),
+              cutoff: captureAnyNamed('cutoff'),
+            ),
+          ).captured.single
+          as DateTime?;
+    }
+
+    test('sends the cutoff to the download of any computer', () async {
+      final cutoff = DateTime.utc(2026, 6, 12);
+      notifier.setSinceCutoff(cutoff);
+      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+
+      expect(await capturedCutoff(), cutoff);
+    });
+
+    test(
+      'sends the cutoff alongside a synthesized Shearwater fingerprint',
+      () async {
+        final cutoff = DateTime.utc(2026, 6, 12, 14, 30, 5);
+        notifier.setSinceCutoff(cutoff);
+        await notifier.startDownload(
+          shearwaterDevice,
+          computer: computerWithoutFp,
+        );
+
+        expect(await capturedCutoff(), cutoff);
+      },
+    );
+
+    test('a stored fingerprint sends no cutoff', () async {
+      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
+      await notifier.startDownload(ostcDevice, computer: computerWithFp);
+
+      expect(await capturedCutoff(), isNull);
+    });
+
+    test('no cutoff when newDivesOnly is off', () async {
+      notifier.setNewDivesOnly(false);
+      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
+      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+
+      expect(await capturedCutoff(), isNull);
+    });
+
+    test('no cutoff when none was set', () async {
+      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+
+      expect(await capturedCutoff(), isNull);
     });
 
     test('reset clears sinceCutoff', () {
@@ -223,6 +304,160 @@ void main() {
 
       testNotifier.dispose();
       await controller.close();
+    });
+  });
+
+  // Issue #5820: a diver's log showed one full download and one that stopped
+  // at a stale marker, but not which computer record each run used or what
+  // marker it sent, so the two causes could not be told apart.
+  group('the resume point is logged', () {
+    final device = DiscoveredDevice(
+      id: 'ostc-1',
+      name: 'OSTCs 21211',
+      connectionType: DeviceConnectionType.ble,
+      address: 'DE90CD13',
+      discoveredAt: DateTime(2026, 12, 17),
+    );
+
+    List<String> captureFingerprintLines() {
+      final lines = <String>[];
+      final sub = LoggerService.logStream
+          .where(
+            (e) =>
+                e.level == LogLevel.info &&
+                e.category == LogCategory.libdc &&
+                e.message.startsWith('Fingerprint:'),
+          )
+          .listen((e) => lines.add(e.message));
+      addTearDown(sub.cancel);
+      return lines;
+    }
+
+    setUp(() {
+      when(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
+      ).thenAnswer((_) async {});
+    });
+
+    test('names the computer and the marker it sends', () async {
+      final lines = captureFingerprintLines();
+      await notifier.startDownload(
+        device,
+        computer: DiveComputer(
+          id: 'b48670d3',
+          name: 'OSTC Sport',
+          lastDiveFingerprint: '1a0c010e27',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lines, [
+        'Fingerprint: computer b48670d3 has 1a0c010e27 saved; '
+            'sending 1a0c010e27',
+      ]);
+    });
+
+    test('says when no computer was matched before the download', () async {
+      final lines = captureFingerprintLines();
+      await notifier.startDownload(device);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lines, [
+        'Fingerprint: no saved computer matched before the download; '
+            'sending none',
+      ]);
+    });
+
+    test('names the cutoff sent in place of a missing marker', () async {
+      final lines = captureFingerprintLines();
+      notifier.setSinceCutoff(DateTime.utc(2026, 12, 1));
+      await notifier.startDownload(
+        device,
+        computer: DiveComputer(
+          id: 'b48670d3',
+          name: 'OSTC Sport',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lines, [
+        'Fingerprint: computer b48670d3 has none saved; sending none, '
+            'cutoff 2026-12-01T00:00:00.000Z',
+      ]);
+    });
+
+    test('an empty saved marker counts as none (#5820)', () async {
+      final lines = captureFingerprintLines();
+      notifier.setSinceCutoff(DateTime.utc(2026, 12, 1));
+      await notifier.startDownload(
+        device,
+        computer: DiveComputer(
+          id: 'solution',
+          name: 'Suunto Solution',
+          lastDiveFingerprint: '',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final captured = verify(
+        mockService.startDownload(
+          any,
+          fingerprint: captureAnyNamed('fingerprint'),
+          cutoff: captureAnyNamed('cutoff'),
+        ),
+      ).captured;
+      expect(captured[0], isNull);
+      expect(captured[1], DateTime.utc(2026, 12, 1));
+      expect(lines, [
+        'Fingerprint: computer solution has an empty marker saved; sending '
+            'none, cutoff 2026-12-01T00:00:00.000Z',
+      ]);
+    });
+
+    test('says when a full download was asked for', () async {
+      final lines = captureFingerprintLines();
+      notifier.setNewDivesOnly(false);
+      await notifier.startDownload(
+        device,
+        computer: DiveComputer(
+          id: 'b48670d3',
+          name: 'OSTC Sport',
+          lastDiveFingerprint: '1a0c010e27',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lines, [
+        'Fingerprint: computer b48670d3 has 1a0c010e27 saved; '
+            'sending none, a full download was asked for',
+      ]);
+    });
+
+    test('a cancel is logged', () async {
+      when(mockService.cancelDownload()).thenAnswer((_) async {});
+      final lines = <String>[];
+      final sub = LoggerService.logStream
+          .where((e) => e.category == LogCategory.libdc)
+          .listen((e) => lines.add(e.message));
+      addTearDown(sub.cancel);
+
+      await notifier.startDownload(device);
+      await notifier.cancelDownload();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lines, contains('Download cancelled by the diver'));
     });
   });
 

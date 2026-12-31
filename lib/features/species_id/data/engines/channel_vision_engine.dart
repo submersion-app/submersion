@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:submersion_vision/submersion_vision.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
@@ -12,15 +15,23 @@ import 'package:submersion/features/species_id/domain/services/vision_engine.dar
 /// [VisionEngine] over the `submersion_vision` method channel: Core ML on
 /// iPhone, iPad and Mac. Every other platform reports
 /// [VisionAvailability.unsupportedPlatform] without asking the channel.
-class ChannelVisionEngine implements VisionEngine {
+class ChannelVisionEngine implements VisionEngine, PhotoAheadEngine {
   /// [platform] defaults to the running one; tests pass their own.
   ChannelVisionEngine({TargetPlatform? platform})
     : _platform = platform ?? defaultTargetPlatform;
 
   final TargetPlatform _platform;
 
-  /// The same test the marine life flag uses, so the two always agree.
-  bool get _apple => visionEngineRuns(_platform);
+  static final _log = LoggerService.forClass(ChannelVisionEngine);
+
+  /// Whether this load's people detector failure has been logged (issue
+  /// #5887): the Swift plugin has no log of its own that the app's log
+  /// shows, so its replies carry the reason and it is logged here, once per
+  /// load.
+  bool _peopleFailureLogged = false;
+
+  /// Core ML's platforms: iPhone, iPad and Mac.
+  bool get _apple => coreMlRuns(_platform);
 
   @override
   String? get engineName => _apple ? VisionEngine.coreMlEngine : null;
@@ -42,11 +53,20 @@ class ChannelVisionEngine implements VisionEngine {
   }
 
   @override
-  Future<void> load(VisionModels models) =>
-      _guard(() => SubmersionVision.load(models.toChannel()));
+  Future<void> load(VisionModels models) {
+    _peopleFailureLogged = false;
+    return _guard(() => SubmersionVision.load(models.toChannel()));
+  }
 
   @override
-  Future<VisionAnalysis> analyze({String? path, Uint8List? bytes}) {
+  Future<VisionAnalysis> analyze({String? path, Uint8List? bytes}) =>
+      _analyze(path, bytes);
+
+  Future<VisionAnalysis> _analyze(
+    String? path,
+    Uint8List? bytes, {
+    int? ticket,
+  }) {
     if ((path == null) == (bytes == null)) {
       throw ArgumentError('Pass exactly one of path and bytes');
     }
@@ -54,11 +74,69 @@ class ChannelVisionEngine implements VisionEngine {
       final reply = await SubmersionVision.analyze({
         'path': ?path,
         'bytes': ?bytes,
+        'ticket': ?ticket,
       });
       if (reply == null) {
         throw const VisionEngineException('inference_failed', 'no reply');
       }
-      return _decode(reply);
+      final analysis = _decode(reply);
+      _notePeopleFailure(analysis.peopleFailure);
+      return analysis;
+    });
+  }
+
+  /// The last ticket given. Counted from the clock, so a restarted Dart side
+  /// never asks for what the one before it had prepared.
+  static int _tickets = DateTime.now().microsecondsSinceEpoch;
+
+  @override
+  int prepareAhead({String? path, Uint8List? bytes}) {
+    final ticket = ++_tickets;
+    unawaited(
+      _prepareAhead({'path': ?path, 'bytes': ?bytes, 'ticket': ticket}),
+    );
+    return ticket;
+  }
+
+  /// A photo that is not prepared is decoded when it is asked for.
+  static Future<void> _prepareAhead(Map<String, Object?> photo) async {
+    try {
+      await SubmersionVision.prepareAhead(photo);
+    } on MissingPluginException {
+      // No engine: the analysis itself says so.
+    } on PlatformException catch (e) {
+      _log.debug('Could not prepare a photo ahead', error: e);
+    }
+  }
+
+  @override
+  Future<VisionAnalysis> analyzeAhead(
+    int ticket, {
+    String? path,
+    Uint8List? bytes,
+  }) => _analyze(path, bytes, ticket: ticket);
+
+  @override
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) {
+    if ((path == null) == (bytes == null)) {
+      throw ArgumentError('Pass exactly one of path and bytes');
+    }
+    return _guard(() async {
+      final reply = await SubmersionVision.detectPeople({
+        'path': ?path,
+        'bytes': ?bytes,
+      });
+      if (reply == null) {
+        throw const VisionEngineException('inference_failed', 'no reply');
+      }
+      final analysis = PeopleAnalysis(
+        imageWidth: _int(reply['imageWidth']),
+        imageHeight: _int(reply['imageHeight']),
+        people: _people(reply['people']),
+        peopleFailure: _text(reply['peopleFailure']),
+      );
+      _notePeopleFailure(analysis.peopleFailure);
+      return analysis;
     });
   }
 
@@ -68,17 +146,25 @@ class ChannelVisionEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
+    // The native pass replies once for the chunk: no frame to tell.
+    void Function(int ms)? onFrame,
   }) => _guard(() async {
     final reply = await SubmersionVision.detectVideo({
       'path': path,
       'startMs': startMs,
       'endMs': endMs,
       'sampleIntervalMs': sampleIntervalMs,
+      'animals': animals,
+      'people': people,
     });
     if (reply == null) {
       throw const VisionEngineException('inference_failed', 'no reply');
     }
     final frames = reply['frames'];
+    final peopleFailure = _text(reply['peopleFailure']);
+    _notePeopleFailure(peopleFailure);
     return VideoDetections(
       width: _int(reply['width']),
       height: _int(reply['height']),
@@ -88,6 +174,7 @@ class ChannelVisionEngine implements VisionEngine {
           for (final raw in frames)
             if (raw is Map) _frame(raw),
       ],
+      peopleFailure: peopleFailure,
     );
   });
 
@@ -167,6 +254,13 @@ class ChannelVisionEngine implements VisionEngine {
     }
   }
 
+  /// Logs why the people detector does not run, once per load.
+  void _notePeopleFailure(String? reason) {
+    if (reason == null || _peopleFailureLogged) return;
+    _peopleFailureLogged = true;
+    _log.warning('The people detector does not run: $reason');
+  }
+
   static VisionAnalysis _decode(Map<Object?, Object?> reply) {
     final detections = reply['detections'];
     return VisionAnalysis(
@@ -177,8 +271,31 @@ class ChannelVisionEngine implements VisionEngine {
           for (final raw in detections)
             if (raw is Map) _detection(raw),
       ],
+      people: _people(reply['people']),
+      peopleFailure: _text(reply['peopleFailure']),
     );
   }
+
+  /// A reply's people (issue #5887): null when it has no list, meaning the
+  /// engine did not look.
+  static List<DetectedBox>? _people(Object? raw) => raw is List
+      ? [
+          for (final b in raw)
+            if (b is Map) _box(b),
+        ]
+      : null;
+
+  static DetectedBox _box(Map<Object?, Object?> b) => DetectedBox(
+    box: IdentificationBox(
+      x: _double(b['x']),
+      y: _double(b['y']),
+      width: _double(b['width']),
+      height: _double(b['height']),
+    ),
+    score: _double(b['score']),
+  );
+
+  static String? _text(Object? v) => v is String && v.isNotEmpty ? v : null;
 
   static VisionDetection _detection(Map<Object?, Object?> raw) =>
       VisionDetection(
@@ -202,17 +319,9 @@ class ChannelVisionEngine implements VisionEngine {
       boxes: [
         if (boxes is List)
           for (final b in boxes)
-            if (b is Map)
-              DetectedBox(
-                box: IdentificationBox(
-                  x: _double(b['x']),
-                  y: _double(b['y']),
-                  width: _double(b['width']),
-                  height: _double(b['height']),
-                ),
-                score: _double(b['score']),
-              ),
+            if (b is Map) _box(b),
       ],
+      people: _people(raw['people']),
     );
   }
 

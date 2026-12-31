@@ -11,7 +11,9 @@ enum TagScope {
   sites,
   equipment,
   media,
-  documents;
+  documents,
+  centers,
+  buddies;
 
   /// Every scope: where a tag the user creates is offered, so it can be
   /// reused on dives, sites, media and the rest alike (issue #4407).
@@ -24,6 +26,8 @@ enum TagScope {
     equipment,
     media,
     documents,
+    centers,
+    buddies,
   };
 
   /// Where this scope stores its flag and its links.
@@ -33,6 +37,8 @@ enum TagScope {
     TagScope.equipment => equipmentTagScopeTable,
     TagScope.media => mediaTagScopeTable,
     TagScope.documents => documentTagScopeTable,
+    TagScope.centers => diveCenterTagScopeTable,
+    TagScope.buddies => buddyTagScopeTable,
   };
 }
 

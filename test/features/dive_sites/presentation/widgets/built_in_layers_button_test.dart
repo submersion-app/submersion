@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
@@ -163,5 +164,72 @@ void main() {
 
     expect(find.text('Verzeichnete Wracks und Riffe'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('the way into the site catalogue', () {
+    Future<void> pumpInRouter(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              appBar: AppBar(actions: const [BuiltInLayersButton()]),
+            ),
+          ),
+          GoRoute(
+            path: '/sites/catalogue',
+            builder: (_, _) => const Scaffold(body: Text('the catalogue')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            builtInMapLayersNotifierProvider.overrideWith(
+              (ref) =>
+                  BuiltInMapLayersNotifier.unstored(const BuiltInMapLayers()),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+    }
+
+    testWidgets('is the menu\'s last row, under the layers', (tester) async {
+      await pumpInRouter(tester);
+      await tester.tap(find.byType(BuiltInLayersButton));
+      await tester.pumpAndSettle();
+
+      final catalogue = find.byKey(const ValueKey('builtInLayersCatalogue'));
+      expect(
+        find.descendant(of: catalogue, matching: find.text('Site catalogue')),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(catalogue).dy,
+        greaterThan(tester.getTopLeft(_row(_registerRow)).dy),
+      );
+    });
+
+    testWidgets('closes the menu and opens the browser', (tester) async {
+      await pumpInRouter(tester);
+      await tester.tap(find.byType(BuiltInLayersButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('builtInLayersCatalogue')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('the catalogue'), findsOneWidget);
+      expect(_row(_siteRow), findsNothing);
+    });
   });
 }

@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_type_groups.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -30,6 +31,7 @@ extension EquipmentTypeDisplay on EquipmentType {
     EquipmentType.baselayer => l10n.enum_equipmentType_baselayer,
     EquipmentType.rashGuard => l10n.enum_equipmentType_rashGuard,
     EquipmentType.vest => l10n.enum_equipmentType_vest,
+    EquipmentType.shorts => l10n.enum_equipmentType_shorts,
     EquipmentType.fins => l10n.enum_equipmentType_fins,
     EquipmentType.mask => l10n.enum_equipmentType_mask,
     EquipmentType.snorkel => l10n.enum_equipmentType_snorkel,
@@ -62,6 +64,7 @@ extension EquipmentTypeDisplay on EquipmentType {
     EquipmentType.bag => l10n.enum_equipmentType_bag,
     EquipmentType.o2Cell => l10n.enum_equipmentType_o2Cell,
     EquipmentType.battery => l10n.enum_equipmentType_battery,
+    EquipmentType.fillCard => l10n.enum_equipmentType_fillCard,
     EquipmentType.other => l10n.enum_equipmentType_other,
   };
 }
@@ -73,10 +76,27 @@ extension EquipmentTypeListDisplay on Iterable<EquipmentType> {
       sortEquipmentTypesByLabel(this, (type) => type.localizedName(l10n));
 }
 
+/// Localized headings of the type picker's groups (#5248).
+extension EquipmentTypeGroupDisplay on EquipmentTypeGroup {
+  String localizedName(AppLocalizations l10n) => switch (this) {
+    EquipmentTypeGroup.lifeSupport => l10n.equipment_typeGroup_lifeSupport,
+    EquipmentTypeGroup.buoyancyTrim => l10n.equipment_typeGroup_buoyancyTrim,
+    EquipmentTypeGroup.exposureProtection =>
+      l10n.equipment_typeGroup_exposureProtection,
+    EquipmentTypeGroup.visionPropulsion =>
+      l10n.equipment_typeGroup_visionPropulsion,
+    EquipmentTypeGroup.instruments => l10n.equipment_typeGroup_instruments,
+    EquipmentTypeGroup.accessories => l10n.equipment_typeGroup_accessories,
+    EquipmentTypeGroup.transport => l10n.equipment_typeGroup_transport,
+    EquipmentTypeGroup.consumables => l10n.equipment_typeGroup_consumables,
+  };
+}
+
 extension EquipmentStatusDisplay on EquipmentStatus {
   String localizedName(AppLocalizations l10n) => switch (this) {
     EquipmentStatus.active => l10n.enum_equipmentStatus_active,
     EquipmentStatus.spare => l10n.enum_equipmentStatus_spare,
+    EquipmentStatus.rental => l10n.enum_equipmentStatus_rental,
     EquipmentStatus.needsService => l10n.enum_equipmentStatus_needsService,
     EquipmentStatus.inService => l10n.enum_equipmentStatus_inService,
     EquipmentStatus.retired => l10n.enum_equipmentStatus_retired,

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/data_quality/data/services/quality_finding_subject_query.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding_subjects.dart';
@@ -145,6 +146,32 @@ void main() {
 
     // The dive's screens sort by tank order alone, leaving equal orders in
     // table order; an id tie-break would number them differently.
+    test('numbers tanks in gas order, counting the ones no finding names '
+        '(issue #5806)', () async {
+      await DiveRepository().createDive(
+        domain.Dive(
+          id: 'd1',
+          dateTime: entry,
+          entryTime: entry,
+          diveMode: DiveMode.ccr,
+          tanks: const [
+            domain.DiveTank(id: 'ean50', gasMix: domain.GasMix(o2: 50)),
+            domain.DiveTank(
+              id: 'trimix',
+              gasMix: domain.GasMix(o2: 18, he: 45),
+              order: 1,
+            ),
+            domain.DiveTank(id: 'dil', role: TankRole.diluent, order: 2),
+          ],
+        ),
+      );
+
+      expect(await query.tanks(['ean50', 'dil']), {
+        'dil': const QualityTankRef(number: 1),
+        'ean50': const QualityTankRef(number: 3),
+      });
+    });
+
     test('equal tank orders keep the order the tanks were stored in', () async {
       await DiveRepository().createDive(
         domain.Dive(

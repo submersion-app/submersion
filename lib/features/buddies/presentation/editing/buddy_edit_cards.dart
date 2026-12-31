@@ -11,6 +11,8 @@ import 'package:submersion/features/buddies/presentation/editing/buddy_edit_fiel
 import 'package:submersion/features/buddies/presentation/editing/buddy_header_card_editor.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_gear_section.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_section.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_tags_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -20,6 +22,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The buddy page's cards that can be edited in place (issue #4527, phase
 /// 3), by card id, in page order.
@@ -43,6 +46,22 @@ final Map<BuddyCardId, EditCard<Buddy>> buddyEditCards = {
     isValid: (session) => buddyEmailValid(session.valueOf(buddyEmailField)),
     editorBuilder: (context, session) =>
         BuddyContactCardEditor(session: session),
+  ),
+  // Groups and tags (issue #5814): the page offers each in the strip while
+  // the buddy has none, as it does Gear.
+  BuddyCardId.groups: EditCard<Buddy>(
+    id: BuddyCardId.groups.name,
+    title: (context) => BuddyCardId.groups.localizedDisplayName(context.l10n),
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        BuddyGroupsSection(buddyId: session.stored.id, editing: session),
+  ),
+  BuddyCardId.tags: EditCard<Buddy>(
+    id: BuddyCardId.tags.name,
+    title: (context) => BuddyCardId.tags.localizedDisplayName(context.l10n),
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        BuddyTagsSection(buddyId: session.stored.id, editing: session),
   ),
   BuddyCardId.certifications: EditCard<Buddy>(
     id: BuddyCardId.certifications.name,
@@ -185,7 +204,7 @@ class _BuddyNotesCardEditorState extends State<BuddyNotesCardEditor> {
   @override
   Widget build(BuildContext context) => MarkdownNotesField(
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       labelText: context.l10n.buddies_field_notes,
       hintText: context.l10n.buddies_field_notesHint,

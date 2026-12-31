@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_figure_inputs.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_gear_tree_view.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/gear_tree.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_composer.dart';
 import 'package:submersion/features/equipment/figure/presentation/figure_model_memo.dart';
 import 'package:submersion/features/equipment/figure/presentation/figure_selection.dart';
@@ -56,14 +57,18 @@ class _DiveGearWithFigureState extends ConsumerState<DiveGearWithFigure>
         ? _memo.of(
             (dive.gear, dive.tanks, arrangement, locale),
             () => composeFigure(
-              figureInputsForDive([
-                for (final group in arrangedDiveGear(
-                  dive.gear,
-                  arrangement,
-                  typeLabel: (type) => type.localizedName(context.l10n),
-                ))
-                  ...group.items,
-              ], tankRolesByItem(dive.tanks)),
+              figureInputsForDive(
+                [
+                  for (final group in arrangedDiveGear(
+                    dive.gear,
+                    arrangement,
+                    typeLabel: (type) => type.localizedName(context.l10n),
+                  ))
+                    ...group.items,
+                ],
+                tankRolesByItem(dive.tanks),
+                tree: GearTree.build(dive.gear),
+              ),
               sidemountRig: sidemountRigFromTanks(dive.tanks),
             ),
           )
@@ -92,7 +97,9 @@ class _DiveGearWithFigureState extends ConsumerState<DiveGearWithFigure>
             title: context.l10n.diveLog_detail_gearFigureName,
             selectedItemId: selectedFigureItemId,
             selectionSerial: figureSelectionSerial,
-            onItemTap: (placed) => selectFigureItem(placed.item.id),
+            // A part drawn for a camera tray flashes the tray's row, the
+            // row the rig is listed under (issue #5922).
+            onItemTap: (placed) => selectFigureItem(placed.item.listedId),
             showNumbers: false,
           ),
         ),

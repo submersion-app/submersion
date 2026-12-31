@@ -111,9 +111,11 @@ class _RouteLinkSheetState extends ConsumerState<_RouteLinkSheet> {
     final l10n = context.l10n;
     setState(() => _error = null);
 
+    // The console's own files too (a `NNN.DAT`, or the ZIP that Export
+    // original files writes), as every other route import takes them.
     final file = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: const ['csv'],
+      allowedExtensions: const ['csv', 'dat', 'zip'],
     );
     if (file == null) return;
     final bytes = await file.readAsBytes();

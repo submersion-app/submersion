@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -55,7 +56,7 @@ class LoopFlowSummary extends StatelessWidget {
 
     return Text(
       l10n.plannerCanvas_scr_loopSummary(
-        supply.name,
+        supply.localizedName(l10n),
         at(vo2Lpm),
         at(ScrCalculator.restingVo2),
         at(ScrCalculator.hardWorkVo2),

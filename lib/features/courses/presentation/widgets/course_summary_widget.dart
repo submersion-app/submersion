@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/courses/domain/course_order.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
@@ -33,8 +35,10 @@ class CourseSummaryWidget extends ConsumerWidget {
                 child: Text(context.l10n.courses_error_generic(e.toString())),
               ),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),
@@ -174,13 +178,7 @@ class CourseSummaryWidget extends ConsumerWidget {
   Widget _buildCourseListPreview(BuildContext context, List<Course> courses) {
     // Show in-progress courses first, then recent completed
     final sortedCourses = List<Course>.from(courses)
-      ..sort((a, b) {
-        // In progress first
-        if (a.isInProgress && !b.isInProgress) return -1;
-        if (!a.isInProgress && b.isInProgress) return 1;
-        // Then by start date descending
-        return b.startDate.compareTo(a.startDate);
-      });
+      ..sort(compareCoursesOpenFirst);
     final previewCourses = sortedCourses.take(3).toList();
 
     return Column(

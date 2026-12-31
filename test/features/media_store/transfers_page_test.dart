@@ -251,6 +251,60 @@ void main() {
     });
   });
 
+  testWidgets('bulk retry on a mixed selection requeues only the retryable '
+      'entries', (tester) async {
+    // Issue #6291: one done, waiting or in-flight row used to disable Retry
+    // for the whole selection.
+    late List<MediaTransferQueueEntry> snapshot;
+    await tester.runAsync(() async {
+      final failed = await repo.enqueueUpload(mediaId: 'm-failed');
+      while (!await repo.markFailed(failed, 'boom')) {}
+      final backingOff = await repo.enqueueUpload(mediaId: 'm-backing-off');
+      await repo.markFailed(backingOff, 'boom');
+      await repo.enqueueUpload(mediaId: 'm-waiting');
+      // An in-flight row still carries its earlier attempt's error.
+      final inFlight = await repo.enqueueUpload(mediaId: 'm-in-flight');
+      await repo.markFailed(inFlight, 'earlier');
+      await repo.markTransferring(inFlight);
+      final done = await repo.enqueueUpload(mediaId: 'm-done');
+      await repo.markDone(done);
+      snapshot = await repo.watchEntries().first;
+    });
+
+    await tester.pumpWidget(app(snapshot));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('enter_selection')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('selection_select_all')));
+    await tester.pump();
+
+    final retry = find.byKey(const ValueKey('selection_action_retry'));
+    expect(
+      tester.widget<IconButton>(retry).onPressed,
+      isNotNull,
+      reason: 'one retryable entry is enough to offer retry',
+    );
+
+    await tester.tap(retry);
+    await tester.pump();
+
+    await tester.runAsync(() async {
+      final before = {for (final e in snapshot) e.mediaId: e};
+      final after = {
+        for (final e in await repo.watchEntries().first) e.mediaId: e,
+      };
+      for (final id in ['m-failed', 'm-backing-off']) {
+        expect(after[id]!.state, 'pending', reason: id);
+        expect(after[id]!.errorMessage, isNull, reason: id);
+        expect(after[id]!.attempts, 0, reason: id);
+      }
+      for (final id in ['m-waiting', 'm-in-flight', 'm-done']) {
+        expect(after[id], before[id], reason: '$id must be left alone');
+      }
+    });
+  });
+
   testWidgets('a transferring entry cannot be bulk-retried', (tester) async {
     late List<MediaTransferQueueEntry> snapshot;
     await tester.runAsync(() async {

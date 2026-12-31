@@ -55,7 +55,18 @@ abstract final class ExploreCompiler {
       final m = query.mentions[i];
       switch (resolveMention(m, ctx.names)) {
         case Resolved(:final entry):
-          out.add((i, m, entry));
+          final kinds = _speciesNear(m, entry, ctx.names);
+          if (kinds.isEmpty) {
+            out.add((i, m, entry));
+          } else {
+            unresolved.add(
+              UnresolvedMention(
+                index: i,
+                mention: m,
+                candidates: [entry, ...kinds],
+              ),
+            );
+          }
         case Ambiguous(:final candidates):
           unresolved.add(
             UnresolvedMention(index: i, mention: m, candidates: candidates),
@@ -261,6 +272,21 @@ abstract final class ExploreCompiler {
       charts: const [ChartRequest(ChartKind.subjectCounts)],
     );
   }
+
+  /// The species [m] may mean besides the group of animals [entry] it landed
+  /// on (issue #5692), or none: a general word ("turtles") fits both, and a
+  /// dive logged with Green Sea Turtle is not one logged with the group, so
+  /// the diver says which. A group they picked already stands.
+  static List<NameEntry> _speciesNear(
+    QueryMention m,
+    NameEntry entry,
+    NameIndex names,
+  ) => !entry.isGroup || entry.identity == m.identity
+      ? const []
+      : [
+          for (final near in _nearest(m, names))
+            if (near.identity != entry.identity) near,
+        ].take(4).toList();
 
   /// Up to five labels above a loose similarity floor, offered as candidates
   /// for a mention the strict resolver could not place. Searches the same

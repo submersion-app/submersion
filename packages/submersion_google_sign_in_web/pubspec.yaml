@@ -1,0 +1,32 @@
+name: submersion_google_sign_in_web
+description: Registers google_sign_in_web without loading Google's sign-in script until it is used.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.10.0"
+
+dependencies:
+  clock: ^1.1.2
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  google_sign_in_platform_interface: ^3.1.0
+  google_sign_in_web: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# The app depends on this package directly, which is what makes Flutter
+# register it in place of google_sign_in's default web implementation.
+flutter:
+  plugin:
+    implements: google_sign_in
+    platforms:
+      web:
+        pluginClass: SubmersionGoogleSignInWeb
+        fileName: submersion_google_sign_in_web.dart

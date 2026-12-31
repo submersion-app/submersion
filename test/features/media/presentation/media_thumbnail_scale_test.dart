@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_thumbnail_row_height_builder.dart';
+import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// The middle stop's row height across a pane [width] wide.
 double _middle(double width) => 64 * math.sqrt(width / 2 / 64);
@@ -79,17 +82,26 @@ void main() {
   });
 
   group('mediaThumbnailScaleProvider', () {
+    late _FakeSettingsRepo settings;
     late ProviderContainer container;
 
+    ProviderContainer buildContainer() {
+      final built = ProviderContainer(
+        overrides: [appSettingsRepositoryProvider.overrideWithValue(settings)],
+      );
+      addTearDown(built.dispose);
+      return built;
+    }
+
     setUp(() {
-      container = ProviderContainer();
-      addTearDown(container.dispose);
+      settings = _FakeSettingsRepo();
+      container = buildContainer();
     });
 
     test('choosing a step drops the held height, to be re-read at the '
         'current width', () {
       final notifier = container.read(mediaThumbnailScaleProvider.notifier);
-      notifier.hold(180);
+      notifier.hold(180, step: 3);
       expect(container.read(mediaThumbnailScaleProvider).rowHeight, 180);
 
       notifier.setStep(5);
@@ -101,15 +113,15 @@ void main() {
 
     test('a height already held is not replaced', () {
       final notifier = container.read(mediaThumbnailScaleProvider.notifier);
-      notifier.hold(180);
-      notifier.hold(90);
+      notifier.hold(180, step: 3);
+      notifier.hold(90, step: 3);
       expect(container.read(mediaThumbnailScaleProvider).rowHeight, 180);
     });
 
     test('a step past either end keeps the held height', () {
       final notifier = container.read(mediaThumbnailScaleProvider.notifier);
       notifier.setStep(6);
-      notifier.hold(400);
+      notifier.hold(400, step: 6);
       notifier.stepBy(1);
       expect(container.read(mediaThumbnailScaleProvider).rowHeight, 400);
     });
@@ -120,6 +132,119 @@ void main() {
       expect(container.read(mediaThumbnailScaleProvider).step, 6);
       notifier.setStep(-1);
       expect(container.read(mediaThumbnailScaleProvider).step, 0);
+    });
+
+    group('remembered on this device (issue #5583)', () {
+      const key = MediaThumbnailScaleNotifier.settingKey;
+
+      Future<void> tick() => Future<void>.delayed(Duration.zero);
+
+      test('the key is media_library_thumbnail_step', () {
+        expect(key, 'media_library_thumbnail_step');
+      });
+
+      test('restores the stored stop at start-up', () async {
+        settings.values[key] = '5';
+        container.read(mediaThumbnailScaleProvider);
+        await tick();
+        expect(container.read(mediaThumbnailScaleProvider).step, 5);
+      });
+
+      test('a restored stop drops a height held for the default', () async {
+        settings.values[key] = '5';
+        container.read(mediaThumbnailScaleProvider.notifier).hold(180, step: 3);
+        await tick();
+
+        final scale = container.read(mediaThumbnailScaleProvider);
+        expect(scale.step, 5);
+        expect(scale.rowHeight, isNull);
+      });
+
+      test('keeps the middle stop for a stored value it cannot use', () async {
+        for (final raw in ['abc', '', '3.5', '7', '-1']) {
+          settings = _FakeSettingsRepo()..values[key] = raw;
+          final fresh = buildContainer();
+          fresh.read(mediaThumbnailScaleProvider);
+          await tick();
+          expect(
+            fresh.read(mediaThumbnailScaleProvider).step,
+            3,
+            reason: 'stored "$raw"',
+          );
+        }
+      });
+
+      test('saves each step change', () async {
+        final notifier = container.read(mediaThumbnailScaleProvider.notifier);
+        await tick();
+
+        notifier.setStep(5);
+        await tick();
+        expect(settings.values[key], '5');
+
+        notifier.stepBy(-2);
+        await tick();
+        expect(settings.values[key], '3');
+
+        notifier.setStep(99);
+        await tick();
+        expect(settings.values[key], '6');
+      });
+
+      test('a step past either end writes nothing', () async {
+        final notifier = container.read(mediaThumbnailScaleProvider.notifier);
+        notifier.setStep(6);
+        await tick();
+        settings.values.clear();
+
+        notifier.stepBy(1);
+        await tick();
+        expect(settings.values, isEmpty);
+      });
+
+      test('a step chosen before the stored one arrives is kept', () async {
+        settings.values[key] = '1';
+        container.read(mediaThumbnailScaleProvider.notifier).setStep(5);
+        await tick();
+        expect(container.read(mediaThumbnailScaleProvider).step, 5);
+      });
+
+      test('the last step chosen is the one saved, whatever order saves '
+          'finish in', () async {
+        settings.holdWrites = true;
+        final notifier = container.read(mediaThumbnailScaleProvider.notifier);
+        notifier.setStep(4);
+        notifier.setStep(5);
+        await tick();
+        // Finish the newest pending save first, as a store that does not
+        // keep order would.
+        while (settings.pending.isNotEmpty) {
+          settings.pending.removeLast().complete();
+          await tick();
+        }
+        expect(settings.values[key], '5');
+      });
+
+      test('a height measured for the default stop is not held once the '
+          'stored stop is restored', () async {
+        settings.values[key] = '5';
+        final notifier = container.read(mediaThumbnailScaleProvider.notifier);
+        await tick();
+
+        // A layout of the default stop whose deferred hold lands late.
+        notifier.hold(180, step: 3);
+
+        final scale = container.read(mediaThumbnailScaleProvider);
+        expect(scale.step, 5);
+        expect(scale.rowHeight, isNull);
+      });
+
+      test('a failed save keeps the new step', () async {
+        settings.failWrites = true;
+        container.read(mediaThumbnailScaleProvider.notifier).setStep(4);
+        await tick();
+        expect(container.read(mediaThumbnailScaleProvider).step, 4);
+      });
     });
   });
 
@@ -188,4 +313,30 @@ void main() {
       expect(find.text('rows 64'), findsOneWidget);
     });
   });
+}
+
+/// An in-memory settings store, so the tests can see what is read and saved.
+class _FakeSettingsRepo extends AppSettingsRepository {
+  final Map<String, String> values = {};
+
+  /// Makes every save throw, as a failed database write does.
+  bool failWrites = false;
+
+  @override
+  Future<String?> getRawSetting(String key) async => values[key];
+
+  /// Makes every save wait in [pending] until the test completes it.
+  bool holdWrites = false;
+  final List<Completer<void>> pending = [];
+
+  @override
+  Future<void> setRawSetting(String key, String value) async {
+    if (failWrites) throw StateError('write failed');
+    if (holdWrites) {
+      final gate = Completer<void>();
+      pending.add(gate);
+      await gate.future;
+    }
+    values[key] = value;
+  }
 }

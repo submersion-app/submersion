@@ -45,6 +45,40 @@ void main() {
       expect(site.selected, isFalse);
     });
 
+    testWidgets('leads with an All chip that clears every kind', (
+      tester,
+    ) async {
+      const allKey = ValueKey('media_filter_attached_all');
+      bool allSelected() => tester
+          .widget<FilterChip>(
+            find.descendant(
+              of: find.byKey(allKey),
+              matching: find.byType(FilterChip),
+            ),
+          )
+          .selected;
+      var selected = <MediaAttachmentKind>{
+        MediaAttachmentKind.dive,
+        MediaAttachmentKind.site,
+      };
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => app(
+            MediaLibraryAttachmentFilterSection(
+              selected: selected,
+              onChanged: (next) => setState(() => selected = next),
+            ),
+          ),
+        ),
+      );
+
+      expect(allSelected(), isFalse);
+      await tester.tap(find.byKey(allKey));
+      await tester.pump();
+      expect(selected, isEmpty);
+      expect(allSelected(), isTrue);
+    });
+
     testWidgets('a tap adds a kind, a second tap removes it', (tester) async {
       var selected = <MediaAttachmentKind>{};
       await tester.pumpWidget(

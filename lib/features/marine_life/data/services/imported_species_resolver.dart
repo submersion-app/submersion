@@ -12,6 +12,11 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart';
 /// the fallback, and it never crosses a conflicting scientific name, since
 /// two rows called "Octopus" with different binomials are different animals.
 ///
+/// A group (issue #5692) has no scientific name, so an import that gives one
+/// never matches a group. A file that says what an entry is, group or
+/// species, only matches an entry of that kind; one that does not say may
+/// fall back to a group by name.
+///
 /// A matched species is never modified; the import only links to it.
 class ImportedSpeciesResolver {
   ImportedSpeciesResolver(this._repository);
@@ -24,9 +29,10 @@ class ImportedSpeciesResolver {
     SpeciesCategory? category,
     String? taxonomyClass,
     String? description,
+    bool? isGroup,
   }) async {
     final name = commonName.trim();
-    final scientific = trimmedOrNull(scientificName);
+    final scientific = isGroup == true ? null : trimmedOrNull(scientificName);
 
     if (scientific != null) {
       final match = await _repository.findSpeciesByScientificName(scientific);
@@ -35,6 +41,8 @@ class ImportedSpeciesResolver {
 
     final namesakes = await _repository.findSpeciesByCommonName(name);
     for (final candidate in namesakes) {
+      if (isGroup != null && candidate.isGroup != isGroup) continue;
+      if (candidate.isGroup && scientific != null) continue;
       if (_compatible(candidate.scientificName, scientific)) return candidate;
     }
 
@@ -44,6 +52,7 @@ class ImportedSpeciesResolver {
       category: category ?? SpeciesCategory.other,
       taxonomyClass: trimmedOrNull(taxonomyClass),
       description: trimmedOrNull(description),
+      isGroup: isGroup ?? false,
     );
   }
 

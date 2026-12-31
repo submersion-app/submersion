@@ -1130,5 +1130,28 @@ void main() {
         '8235eca27d47e4135e58b8313f5479de088a15076687ecef83310c4f9cea375b',
       );
     });
+
+    test('names the download when asked to', () {
+      final client = clientWith(
+        minioConfig(),
+        MockClient((_) async => http.Response('', 200)),
+      );
+      Uri link({String? downloadName}) => client.presignGet(
+        'media/abc.mp4',
+        expiresIn: const Duration(hours: 6),
+        downloadName: downloadName,
+      );
+      expect(
+        link(
+          downloadName: 'GOPR 0012.MP4',
+        ).queryParameters['response-content-disposition'],
+        'attachment; filename="GOPR 0012.MP4"; '
+        "filename*=UTF-8''GOPR%200012.MP4",
+      );
+      expect(
+        link().queryParameters,
+        isNot(contains('response-content-disposition')),
+      );
+    });
   });
 }

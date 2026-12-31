@@ -98,10 +98,15 @@ void main() {
       ]);
     });
 
-    test('appends the visibility range columns last (issue #3226)', () {
-      expect(DiveCsvColumns.fixed.sublist(DiveCsvColumns.fixed.length - 2), [
+    test('appends the visibility range, the swell columns, then the '
+        'weather conditions, last (issues #3226, #5197, #5578)', () {
+      expect(DiveCsvColumns.fixed.sublist(DiveCsvColumns.fixed.length - 6), [
         DiveCsvColumns.visibilityMin,
         DiveCsvColumns.visibilityMax,
+        DiveCsvColumns.swellHeight,
+        DiveCsvColumns.swellMin,
+        DiveCsvColumns.swellMax,
+        DiveCsvColumns.weatherConditions,
       ]);
     });
   });

@@ -171,12 +171,21 @@ typedef RulesAfterCreate =
 /// page, read now while it is mounted: a page that saves first can then
 /// run them on what it created even if the diver has left it meanwhile
 /// (the dive or site exists either way).
-RulesAfterCreate captureRulesAfterCreate(BuildContext context, WidgetRef ref) {
+///
+/// The rules are those of [diverId], the profile the item belongs to; null
+/// for the active one.
+RulesAfterCreate captureRulesAfterCreate(
+  BuildContext context,
+  WidgetRef ref, {
+  String? diverId,
+}) {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final router = GoRouter.maybeOf(context);
   final engine = ref.read(ruleEngineProvider);
-  final diverIdFuture = ref.read(validatedCurrentDiverIdProvider.future);
+  final diverIdFuture = diverId != null
+      ? Future<String?>.value(diverId)
+      : ref.read(validatedCurrentDiverIdProvider.future);
   return ({required subject, required ids}) => _runAfterCreate(
     l,
     messenger,
@@ -192,14 +201,19 @@ RulesAfterCreate captureRulesAfterCreate(BuildContext context, WidgetRef ref) {
 /// saved for the first time (#3513). Silent when nothing changes; otherwise
 /// a snackbar names the rules, with Details opening the run (undo lives
 /// there). Never blocks the save: a failure is logged and reported.
+/// [diverId] is as for [captureRulesAfterCreate].
 Future<void> runRulesAfterCreate(
   BuildContext context,
   WidgetRef ref, {
   required RuleSubject subject,
   required List<String> ids,
+  String? diverId,
 }) async {
   if (ids.isEmpty) return;
-  await captureRulesAfterCreate(context, ref)(subject: subject, ids: ids);
+  await captureRulesAfterCreate(context, ref, diverId: diverId)(
+    subject: subject,
+    ids: ids,
+  );
 }
 
 Future<void> _runAfterCreate(
@@ -230,27 +244,14 @@ Future<void> _runAfterCreate(
       }
       return;
     }
-    final rules = result.changedCountByRule.keys.join(', ');
-    final runId = result.runId!;
     messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          [
-            subject == RuleSubject.dives
-                ? l.rules_create_changedDive(rules)
-                : ids.length == 1
-                ? l.rules_create_changedSite(rules)
-                : l.rules_create_changedSites(rules),
-            ...notes,
-          ].join('\n'),
-        ),
-        persist: false,
-        action: router == null
-            ? null
-            : SnackBarAction(
-                label: l.rules_create_details,
-                onPressed: () => router.push('/rules/history/$runId'),
-              ),
+      ruleChangesSnackBar(
+        l,
+        router,
+        result,
+        subject: subject,
+        single: ids.length == 1,
+        notes: notes,
       ),
     );
   } catch (e, st) {
@@ -258,6 +259,41 @@ Future<void> _runAfterCreate(
     // The save itself stands: say so, so no one saves the dive again.
     messenger?.showSnackBar(SnackBar(content: Text(l.rules_create_failed)));
   }
+}
+
+/// What a hand save says when its rules changed something (#3513, #4411):
+/// the rules by name, then any [notes], with Details opening the run
+/// [result] recorded (undo lives there). [single] picks "this site" over
+/// "these sites"; a dive save is always one dive.
+SnackBar ruleChangesSnackBar(
+  AppLocalizations l,
+  GoRouter? router,
+  RuleRunResult result, {
+  required RuleSubject subject,
+  required bool single,
+  List<String> notes = const [],
+}) {
+  final rules = result.changedCountByRule.keys.join(', ');
+  final runId = result.runId!;
+  return SnackBar(
+    content: Text(
+      [
+        subject == RuleSubject.dives
+            ? l.rules_create_changedDive(rules)
+            : single
+            ? l.rules_create_changedSite(rules)
+            : l.rules_create_changedSites(rules),
+        ...notes,
+      ].join('\n'),
+    ),
+    persist: false,
+    action: router == null
+        ? null
+        : SnackBarAction(
+            label: l.rules_create_details,
+            onPressed: () => router.push('/rules/history/$runId'),
+          ),
+  );
 }
 
 /// "Apply rules" in a list's selection bar (#3513): the enabled rules of

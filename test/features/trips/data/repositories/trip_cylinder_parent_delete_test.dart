@@ -76,8 +76,8 @@ void main() {
           TripsCompanion.insert(
             id: 'trip-b',
             name: 'Bonaire',
-            startDate: stale,
-            endDate: stale,
+            startDate: const Value(stale),
+            endDate: const Value(stale),
             diverId: Value(tripOwner),
             createdAt: stale,
             updatedAt: stale,

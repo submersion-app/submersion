@@ -19,6 +19,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_page.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/shared_library_test_account.dart';
@@ -624,6 +625,27 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('both passphrase fields stay in reach above the keyboard in a '
+      'short window', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await tester.pumpWidget(
+      await _page(SharedLibraryRole.owner, encryption: _RecordingEncryption()),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Turn on encryption'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Turn on encryption'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn on encryption'));
+    await tester.pumpAndSettle();
+    await showFoldedDuoKeyboard(tester);
+    await expectCanReach(tester, find.byKey(const Key('passphrase-field')));
+    await expectCanReach(tester, find.byKey(const Key('passphrase-confirm')));
   });
 }
 

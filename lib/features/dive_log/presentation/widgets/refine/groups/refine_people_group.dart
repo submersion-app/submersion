@@ -14,12 +14,14 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/autocomplete_options_list.dart';
 
 const kRefineBuddyFieldKey = ValueKey('refine-buddy-name');
 const kRefineSpeciesFieldKey = ValueKey('refine-species-search');
 const kRefineNoBuddySwitchKey = ValueKey('refine-no-buddy');
 const kRefineRoleNotSetChipKey = ValueKey('refine-my-role-not-set');
+const kRefineRoleAllChipKey = ValueKey('refine-my-role-all');
 
 /// The My role chip for [roleId] (#4409).
 ValueKey<String> refineRoleChipKey(String roleId) =>
@@ -103,6 +105,37 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
     return open.where((n) => foldForSearch(n).contains(last));
   }
 
+  /// The eight closest of [species] to what the diver typed: the name in
+  /// full first, then names it starts, then the rest, and in each a group of
+  /// animals (issue #5692) before the species. The catalogue's own order
+  /// would put the group Turtle behind every turtle, past the eighth.
+  static Iterable<Species> _speciesOptions(
+    String text,
+    Iterable<Species> species,
+    AppLocalizations l10n,
+  ) {
+    final needle = normalize(text);
+    if (needle.isEmpty) return const [];
+    final ranked = List.generate(6, (_) => <Species>[]);
+    for (final s in species) {
+      final names = [
+        normalize(s.localizedCommonName(l10n)),
+        normalize(s.commonName),
+        normalize(s.scientificName ?? ''),
+      ];
+      final closeness = names.contains(needle)
+          ? 0
+          : names.any((n) => n.startsWith(needle))
+          ? 1
+          : names.any((n) => n.contains(needle))
+          ? 2
+          : null;
+      if (closeness == null) continue;
+      ranked[closeness * 2 + (s.isGroup ? 0 : 1)].add(s);
+    }
+    return ranked.expand((s) => s).take(8);
+  }
+
   void _pickBuddy(String selection) {
     // From the draft, not the controller: RawAutocomplete has already
     // replaced the field's text with the selection before this runs, which
@@ -138,9 +171,13 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
         ref.watch(allDiveRolesProvider).value ?? const <DiveRole>[];
     final knownRoleIds = {for (final r in allRoles) r.id};
     // A picked role the list no longer holds keeps a chip, so it can be
-    // turned off.
+    // turned off. A role that describes someone else (Other Diver, #5361)
+    // is no choice for the diver's own role unless already picked.
     final roles = [
-      ...allRoles,
+      for (final r in allRoles)
+        if (!DiveRole.othersOnlyIds.contains(r.id) ||
+            d.diverRoleIds.contains(r.id))
+          r,
       for (final id in d.diverRoleIds)
         if (!knownRoleIds.contains(id)) DiveRole.synthetic(id),
     ];
@@ -198,6 +235,14 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
           spacing: 8,
           runSpacing: 4,
           children: [
+            // Not set counts too: All means the row does not filter.
+            AllFilterChip(
+              key: kRefineRoleAllChipKey,
+              selected: d.diverRoleIds.isEmpty && d.noRoleOnly != true,
+              onClear: () => widget.onChanged(
+                d.copyWith(diverRoleIds: const [], clearNoRoleOnly: true),
+              ),
+            ),
             for (final role in roles)
               FilterChip(
                 key: refineRoleChipKey(role.id),
@@ -254,21 +299,11 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
           textEditingController: _species,
           focusNode: _speciesFocus,
           displayStringForOption: (s) => s.localizedCommonName(l10n),
-          optionsBuilder: (value) {
-            final needle = normalize(value.text);
-            if (needle.isEmpty) return const Iterable<Species>.empty();
-            return allSpecies
-                .where(
-                  (s) =>
-                      !d.speciesIds.contains(s.id) &&
-                      (normalize(
-                            s.localizedCommonName(l10n),
-                          ).contains(needle) ||
-                          normalize(s.commonName).contains(needle) ||
-                          normalize(s.scientificName ?? '').contains(needle)),
-                )
-                .take(8);
-          },
+          optionsBuilder: (value) => _speciesOptions(
+            value.text,
+            allSpecies.where((s) => !d.speciesIds.contains(s.id)),
+            l10n,
+          ),
           onSelected: (s) {
             widget.onChanged(d.copyWith(speciesIds: [...d.speciesIds, s.id]));
             _species.clear();

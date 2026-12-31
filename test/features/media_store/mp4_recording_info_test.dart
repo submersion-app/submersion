@@ -78,11 +78,20 @@ const rotate90Matrix = [0, 0x10000, 0, -0x10000, 0, 0, 0, 0, 0x40000000];
 
 /// A trak with a version 0 track header carrying [matrix], whose media
 /// handler is [handler] ('vide' or 'soun').
-Uint8List trak(List<int> matrix, {String handler = 'vide'}) {
+Uint8List trak(
+  List<int> matrix, {
+  String handler = 'vide',
+  int width = 0,
+  int height = 0,
+}) {
   final tkhd = ByteData(84)..setUint32(12, 1);
   for (var i = 0; i < 9; i++) {
     tkhd.setInt32(40 + i * 4, matrix[i]);
   }
+  // Presentation width and height, 16.16 fixed point.
+  tkhd
+    ..setUint32(76, width << 16)
+    ..setUint32(80, height << 16);
   final hdlr = [
     0,
     0,
@@ -319,6 +328,21 @@ void main() {
     expect(trackHeaderDate(bytes, 'mdhd'), date);
   });
 
+  group('duration', () {
+    test('reads the movie header duration, both versions', () async {
+      // The fixture's movie header: 1200 units at 600 a second.
+      expect(await readMp4DurationMs(await write(movie([mvhd(date)]))), 2000);
+      expect(
+        await readMp4DurationMs(await write(movie([mvhd(date, version: 1)]))),
+        2000,
+      );
+    });
+
+    test('a file with no movie header gives no duration', () async {
+      expect(await readMp4DurationMs(await write(movie([]))), isNull);
+    });
+  });
+
   group('video matrix', () {
     test('reads the video track matrix, not the sound one', () async {
       final f = await write(
@@ -339,6 +363,29 @@ void main() {
       expect(await setMp4VideoMatrix(f, rotate90Matrix), isTrue);
       expect(await readMp4VideoMatrix(f), rotate90Matrix);
       expect(await f.length(), before);
+    });
+
+    test('the display size of an unrotated track is its tkhd size', () async {
+      final f = await write(
+        movie([
+          mvhd(date),
+          trak(identityMatrix, handler: 'soun', width: 9, height: 9),
+          trak(identityMatrix, width: 1920, height: 1080),
+        ]),
+      );
+      expect(await readMp4DisplaySize(f), (width: 1920, height: 1080));
+    });
+
+    test('the display size of a quarter-turned track is swapped', () async {
+      final f = await write(
+        movie([mvhd(date), trak(rotate90Matrix, width: 1920, height: 1080)]),
+      );
+      expect(await readMp4DisplaySize(f), (width: 1080, height: 1920));
+    });
+
+    test('a file with no video track gives no display size', () async {
+      final f = await write(movie([mvhd(date)]));
+      expect(await readMp4DisplaySize(f), isNull);
     });
 
     test('a file with no video track gives no matrix', () async {

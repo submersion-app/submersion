@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/features/explore/domain/query_model.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_query_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -50,7 +51,8 @@ String writeSubjectHandoff(Ref ref, ParsedSubject subject, QueryNode node) {
 /// ("my retired regulators") becomes that axis, lifted out of the query,
 /// rather than contradicting it. A negated status, or several, stays in the
 /// query and reads every status (#2590), as does a query on the active flag:
-/// under the default view "retired or sold gear" would find nothing.
+/// under the default view "retired or sold gear" would find nothing. A
+/// due-in-days clause becomes the Due within choice (#1713).
 EquipmentFilterState exploreEquipmentFilter(QueryNode? node) {
   EquipmentStatus? named(QueryNode n) {
     if (n is! ConditionNode || n.op != QueryOp.inList) return null;
@@ -83,10 +85,35 @@ EquipmentFilterState exploreEquipmentFilter(QueryNode? node) {
       },
     );
   }
-  return EquipmentFilterState(
-    allStatuses: node != null && _namesStatus(node),
-    query: node,
-  );
+  final namesStatus = node != null && _namesStatus(node);
+  // A due-in-days clause (#1713) is the sheet's Due within choice, which
+  // reads the factory kit whatever the diver's default view (#2628): kept
+  // as a query, it would run under that view and list less than the chip.
+  // Lifted only where the status axis is free and the sheet can show it.
+  if (!namesStatus) {
+    for (final part in parts) {
+      final days = serviceDueWithinDaysOf(part);
+      if (days == null ||
+          days < kServiceDueWithinMinDays ||
+          days > kServiceDueWithinMaxDays) {
+        continue;
+      }
+      final rest = [
+        for (final p in parts)
+          if (!identical(p, part)) p,
+      ];
+      return EquipmentFilterState(
+        serviceDue: ServiceDueFilter.withinDays,
+        serviceDueWithinDays: days,
+        query: switch (rest) {
+          [] => null,
+          [final only] => only,
+          _ => AndNode(rest),
+        },
+      );
+    }
+  }
+  return EquipmentFilterState(allStatuses: namesStatus, query: node);
 }
 
 /// Whether [node] tests the equipment's own status, or the legacy active

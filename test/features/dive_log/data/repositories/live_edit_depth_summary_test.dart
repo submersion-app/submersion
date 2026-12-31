@@ -177,6 +177,42 @@ void main() {
 
       expect(await editIds(), isEmpty);
     });
+
+    test('answers for many dives at once, leaving out one with no edit, as '
+        'a backup asks it', () async {
+      await seedSource('src-a', computerId: 'dc-a');
+      await saveEdit();
+      // A second dive whose only recording is no edit.
+      await db
+          .into(db.dives)
+          .insert(
+            const DivesCompanion(
+              id: Value('dive-2'),
+              diveDateTime: Value(now),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+      await ProfileSeriesRepository().insertSeries(
+        diveId: 'dive-2',
+        computerId: 'dc-a',
+        isPrimary: true,
+        samples: const [
+          ProfileSample(timestamp: 0, depth: 0),
+          ProfileSample(timestamp: 60, depth: 10),
+        ],
+        now: now,
+      );
+
+      expect(
+        await ProfileSeriesRepository().liveEditIdsForDives([
+          diveId,
+          'dive-2',
+          'no-such-dive',
+        ]),
+        {diveId: await editIds()},
+      );
+    });
   });
 
   group('a computer re-parse', () {

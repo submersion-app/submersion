@@ -87,9 +87,14 @@ void main() {
   late _RecordingLinker linker;
   late MockDiveMatcher matcher;
   late HealthKitAdapter adapter;
+  // The shifts the adapter asked for, each its dive ids then the offset;
+  // the move itself, with the primary source, is covered in
+  // healthkit_adapter_source_shift_test.dart.
+  late List<List<Object>> shifts;
 
   setUp(() {
     repo = MockDiveRepository();
+    shifts = [];
     matcher = MockDiveMatcher();
     linker = _RecordingLinker();
     adapter = HealthKitAdapter(
@@ -99,6 +104,7 @@ void main() {
       diveRepository: repo,
       diverId: 'diver-1',
       checklistLinker: linker,
+      shiftSavedDives: (ids, shift) async => shifts.add([...ids, shift]),
     );
     // Five hours apart, the time-based matcher sees no likeness at all.
     when(
@@ -180,12 +186,14 @@ void main() {
         ImportEntityType.dives: {},
       }, {});
 
-      verify(
-        repo.shiftDiveTimes(['dive-1', 'dive-2'], const Duration(hours: -5)),
-      );
+      expect(shifts, [
+        ['dive-1', 'dive-2', const Duration(hours: -5)],
+      ]);
       expect(result.timesCorrectedCount, 2);
       // A corrected time can move a dive into a recorded GPS track.
       expect(result.updatedExistingDiveIds, ['dive-1', 'dive-2']);
+      // A time correction adds no data, so the import's tags stay off.
+      expect(result.mergedOrReplacedDiveIds, isEmpty);
     });
 
     test('moves the saved dive to the wall clock and counts it', () async {
@@ -199,7 +207,9 @@ void main() {
         },
       );
 
-      verify(repo.shiftDiveTimes(['dive-1'], const Duration(hours: -5)));
+      expect(shifts, [
+        ['dive-1', const Duration(hours: -5)],
+      ]);
       verifyNever(repo.createDive(any));
       expect(result.timesCorrectedCount, 1);
       expect(result.skippedCount, 1);
@@ -223,7 +233,7 @@ void main() {
         ImportEntityType.dives: {},
       }, {});
 
-      verify(repo.shiftDiveTimes(any, any)).called(1);
+      expect(shifts, hasLength(1));
       expect(again.timesCorrectedCount, 0);
     });
 
@@ -254,8 +264,10 @@ void main() {
         ImportEntityType.dives: {},
       }, {});
 
-      verify(repo.shiftDiveTimes(['dive-1'], const Duration(hours: -5)));
-      verify(repo.shiftDiveTimes(['dive-2'], const Duration(hours: -4)));
+      expect(shifts, [
+        ['dive-1', const Duration(hours: -5)],
+        ['dive-2', const Duration(hours: -4)],
+      ]);
       expect(result.timesCorrectedCount, 2);
     });
   });
@@ -269,7 +281,7 @@ void main() {
       final result = await adapter.performImport(bundle, {
         ImportEntityType.dives: {},
       }, {});
-      verifyNever(repo.shiftDiveTimes(any, any));
+      expect(shifts, isEmpty);
       expect(result.timesCorrectedCount, 0);
       expect(linker.calls, isEmpty);
     }
@@ -323,7 +335,7 @@ void main() {
       final result = await adapter.performImport(bundle, {
         ImportEntityType.dives: {},
       }, {});
-      verifyNever(repo.shiftDiveTimes(any, any));
+      expect(shifts, isEmpty);
       expect(result.timesCorrectedCount, 0);
     });
   });

@@ -103,6 +103,7 @@ void main() {
 
   test('an orphan with no tank left to adopt is still skipped', () async {
     final open = await openLegacy();
+    createTankCardParent(open.raw);
     open.raw.execute("INSERT INTO dives (id) VALUES ('d1')");
     open.raw.execute(
       "INSERT INTO dive_tanks (id, dive_id) VALUES ('t1', 'd1')",

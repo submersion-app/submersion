@@ -541,7 +541,49 @@ void main() {
     });
   });
 
+  group('starter_cylinder', () {
+    test('offers to remove the cylinder, then the dive', () {
+      final actions = repairOptionsFor(
+        f(
+          detectorId: 'starter_cylinder',
+          params: {'tankId': 't1', 'tankPosition': 0},
+        ),
+      );
+      final r = actions.first as RemoveStarterCylinderRepair;
+      expect(r.diveId, 'd1');
+      expect(r.tankId, 't1');
+      expect(actions.last, isA<GoToDiveRepair>());
+    });
+
+    test('a finding missing its cylinder only goes to the dive', () {
+      final actions = repairOptionsFor(
+        f(detectorId: 'starter_cylinder', params: const {}),
+      );
+      expect(actions.single, isA<GoToDiveRepair>());
+    });
+  });
+
   group('pressure_anomaly branches', () {
+    test('a crossed pair offers to move each series to its cylinder', () {
+      // #5500: the records are right and only the series sit on each other.
+      final actions = repairOptionsFor(
+        f(
+          detectorId: 'pressure_anomaly',
+          params: {
+            'tankId': 'right',
+            'crossedTankIdB': 'left',
+            'tankPositionA': 0,
+            'tankPositionB': 1,
+          },
+        ),
+      );
+      final r = actions.first as UncrossPressureSeriesRepair;
+      expect(r.tankIdA, 'right');
+      expect(r.tankIdB, 'left');
+      expect(actions.whereType<SetTankRecordFromSeriesRepair>(), isEmpty);
+      expect(actions.last, isA<GoToDiveRepair>());
+    });
+
     test('swap offers a start/end-exchanged record repair', () {
       final actions = repairOptionsFor(
         f(

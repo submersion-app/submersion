@@ -110,6 +110,7 @@ void main() {
     Set<String> tripCopies = const {},
     _Fills? repository,
     _Twin? twin,
+    Locale? locale,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(600, 1400);
@@ -120,6 +121,7 @@ void main() {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
+        locale: locale,
         overrides: [
           ...overrides,
           fillsForEquipmentProvider('eq-1').overrideWith((ref) async => fills),
@@ -154,6 +156,15 @@ void main() {
   }
 
   final partnerFill = fill('f2', together: 'g', equipmentId: 'eq-2');
+
+  testWidgets('an air fill reads in the app language (issue #5744)', (
+    tester,
+  ) async {
+    final air = fill('f1').copyWith(o2Percent: 21);
+    await pump(tester, fills: [air], locale: const Locale('de'));
+    expect(find.text('Luft'), findsOneWidget);
+    expect(find.text('Air'), findsNothing);
+  });
 
   testWidgets('a tied fill names the cylinder it was filled with', (
     tester,

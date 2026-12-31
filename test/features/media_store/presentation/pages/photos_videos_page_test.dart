@@ -5,6 +5,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/features/media/data/services/media_health_report.dart';
 import 'package:submersion/features/media/presentation/providers/media_health_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media_store/data/media_verify_service.dart';
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
@@ -52,6 +53,34 @@ void main() {
     expect(find.byKey(const Key('media-s3-disconnect')), findsOneWidget);
     // The status line says how many are moving.
     expect(find.textContaining('3 uploading'), findsOneWidget);
+  });
+
+  // Issue #6158.
+  testWidgets('offers when to play originals, under the photo library', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        h.app(
+          extraOverrides: [
+            serverVideosHereProvider.overrideWith((ref) async => true),
+          ],
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      await tester.pump();
+    });
+    final row = find.byKey(const ValueKey('play_originals'));
+    expect(row, findsOneWidget);
+    expect(
+      tester.getTopLeft(row).dy,
+      greaterThan(
+        tester.getTopLeft(find.byIcon(Icons.photo_library_outlined)).dy,
+      ),
+    );
   });
 
   testWidgets('a browser, which never writes the store, offers no upload '

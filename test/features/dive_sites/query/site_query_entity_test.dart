@@ -32,6 +32,7 @@ void main() {
       String? difficulty,
       double? lat,
       double? lon,
+      String? bodyOfWater,
     }) => db
         .into(db.diveSites)
         .insert(
@@ -41,14 +42,27 @@ void main() {
             difficulty: Value(difficulty),
             latitude: Value(lat),
             longitude: Value(lon),
+            bodyOfWater: Value(bodyOfWater),
             createdAt: now,
             updatedAt: now,
           ),
         );
     // Difficulty stored in the case the app once wrote it.
-    await site('reef', difficulty: 'Advanced', lat: 12.1, lon: -68.2);
-    await site('cave', difficulty: 'technical', lat: 20.5);
-    await site('bare');
+    await site(
+      'reef',
+      difficulty: 'Advanced',
+      lat: 12.1,
+      lon: -68.2,
+      bodyOfWater: 'Caribbean Sea',
+    );
+    // Imported with a trailing no-break space.
+    await site(
+      'cave',
+      difficulty: 'technical',
+      lat: 20.5,
+      bodyOfWater: 'Caribbean Sea\u00a0',
+    );
+    await site('bare', bodyOfWater: ' ');
     await db
         .into(db.siteTypes)
         .insert(
@@ -113,6 +127,18 @@ void main() {
     expect(identical(sites, siteQueryEntity), isTrue);
   });
 
+  test('altitude filters sites, none for a site without one (#5783)', () async {
+    await db.customStatement(
+      "UPDATE dive_sites SET altitude = 1200 WHERE id = 'reef'",
+    );
+    await db.customStatement(
+      "UPDATE dive_sites SET altitude = 50 WHERE id = 'bare'",
+    );
+    expect(await ids('altitude >= 800'), {'reef'});
+    expect(await ids('altitude < 800'), {'bare'});
+    expect(await ids('altitude:none'), {'cave'});
+  });
+
   test('difficulty matches whatever case it was stored in', () async {
     expect(await ids('difficulty = advanced'), {'reef'});
     expect(await ids('difficulty in [advanced, technical]'), {'reef', 'cave'});
@@ -127,6 +153,12 @@ void main() {
       expect(await ids('gps is set'), {'reef'});
     },
   );
+
+  // Issue #5580: dives and sites can be filtered by body of water.
+  test('body of water matches trimmed and in any case', () async {
+    expect(await ids('bodyOfWater = "caribbean sea"'), {'reef', 'cave'});
+    expect(await ids('bodyOfWater:none'), {'bare'});
+  });
 
   test('coordinates:any needs both halves of the position', () async {
     expect(await ids('coordinates:any'), {'reef'});

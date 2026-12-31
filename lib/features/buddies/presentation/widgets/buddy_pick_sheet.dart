@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -29,8 +31,13 @@ class _BuddyPick extends ConsumerStatefulWidget {
 class _BuddyPickState extends ConsumerState<_BuddyPick> {
   String _search = '';
 
+  /// Adds a buddy on the spot, named from the search (issue #1987).
   Future<void> _addBuddy() async {
-    final created = await context.push<Buddy>('/buddies/new');
+    final name = _search.trim();
+    final created = await context.push<Buddy>(
+      '/buddies/new',
+      extra: name.isEmpty ? null : NewBuddySeed(name: name).toRouteExtra(),
+    );
     if (created == null || !mounted) return;
     ref.invalidate(allBuddiesProvider);
     Navigator.of(context).pop(created);
@@ -44,7 +51,8 @@ class _BuddyPickState extends ConsumerState<_BuddyPick> {
     final query = foldForSearch(_search.trim());
     final buddies = [
       for (final b in everyone)
-        if (query.isEmpty || foldForSearch(b.name).contains(query)) b,
+        if (query.isEmpty || foldForSearch(b.labelWithSuffix).contains(query))
+          b,
     ];
     return SafeArea(
       child: Column(
@@ -92,7 +100,7 @@ class _BuddyPickState extends ConsumerState<_BuddyPick> {
                   ListTile(
                     key: ValueKey('buddy_pick_${b.id}'),
                     leading: const Icon(Icons.person_outline),
-                    title: Text(b.name),
+                    title: BuddyName.of(b, maxLines: null),
                     onTap: () => Navigator.of(context).pop(b),
                   ),
               ],

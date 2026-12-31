@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/trips/domain/services/day_conditions.dart';
@@ -44,8 +45,8 @@ class DayConditionsLine extends StatelessWidget {
         l10n.trips_day_conditionVisibility(
           _range(
             l10n,
-            units.formatDistance(minVis),
-            units.formatDistance(maxVis),
+            units.formatVisibility(minVis),
+            units.formatVisibility(maxVis),
           ),
         )
       else if (legacyVis != null)

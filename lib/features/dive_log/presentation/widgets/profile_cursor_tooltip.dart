@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show ChartOnlyMetric, TooltipRow;
@@ -73,16 +74,6 @@ double _measuredRowHeight() {
       : _rowBulletSize;
   return rowContentHeight + _rowVerticalPadding;
 }
-
-/// Fixed dark background, not the theme's `colorScheme.inverseSurface`:
-/// that token is designed to invert with the theme (it renders light in a
-/// dark theme, meant for things like snackbars), which left this box
-/// noticeably lighter than the old fl_chart bubble it replaced. This keeps
-/// it dark regardless of the active theme, matching that original bubble.
-const Color tooltipBackgroundColor = Color(0xFF1C1C1E);
-
-/// Row text colour against [tooltipBackgroundColor].
-const Color tooltipTextColor = Color(0xFFF2F2F2);
 
 /// Fraction of the plot rect's short side (`min(width, height)`) the
 /// tooltip's height may occupy at most, in either orientation, before its
@@ -510,7 +501,7 @@ class TooltipCard extends StatelessWidget {
     const rowStyle = TextStyle(
       fontFamily: 'RobotoMono',
       fontSize: tooltipBaseFontSize,
-      color: tooltipTextColor,
+      color: ChartTooltipColors.text,
       fontFeatures: [FontFeature.tabularFigures()],
     );
     final boldRowStyle = rowStyle.copyWith(fontWeight: FontWeight.bold);
@@ -520,7 +511,8 @@ class TooltipCard extends StatelessWidget {
       height: boxSize.height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: tooltipBackgroundColor,
+          color: ChartTooltipColors.background,
+          border: Border.all(color: ChartTooltipColors.outline),
           borderRadius: BorderRadius.circular(6),
         ),
         // FittedBox, not relying on the manually computed font-size scale

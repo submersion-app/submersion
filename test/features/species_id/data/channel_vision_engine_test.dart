@@ -89,6 +89,67 @@ void main() {
     );
   });
 
+  group('a photo prepared ahead (issue #6264)', () {
+    late List<MethodCall> calls;
+    setUp(() {
+      calls = [];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return call.method == 'analyze'
+            ? {'imageWidth': 40, 'imageHeight': 30, 'detections': <Object?>[]}
+            : null;
+      });
+    });
+
+    test('is asked for by the ticket it was started with', () async {
+      final e = engine();
+      final ticket = e.prepareAhead(path: '/a.jpg');
+      final analysis = await e.analyzeAhead(ticket, path: '/a.jpg');
+      expect(analysis.imageWidth, 40);
+      expect(calls.map((c) => c.method), ['prepareAhead', 'analyze']);
+      for (final call in calls) {
+        expect(call.arguments, {'path': '/a.jpg', 'ticket': ticket});
+      }
+    });
+
+    test('sends the bytes of one with no file', () async {
+      final e = engine();
+      final bytes = Uint8List.fromList([1, 2, 3]);
+      final ticket = e.prepareAhead(bytes: bytes);
+      await e.analyzeAhead(ticket, bytes: bytes);
+      for (final call in calls) {
+        expect(call.arguments, {'bytes': bytes, 'ticket': ticket});
+      }
+    });
+
+    test('never shares a ticket, over two engines either', () {
+      expect({
+        engine().prepareAhead(path: '/a.jpg'),
+        engine().prepareAhead(path: '/a.jpg'),
+        engine().prepareAhead(path: '/b.jpg'),
+      }, hasLength(3));
+    });
+
+    test('an ordinary photo sends no ticket', () async {
+      await engine().analyze(path: '/a.jpg');
+      expect(calls.single.arguments, {'path': '/a.jpg'});
+    });
+
+    test('one that cannot be started is not an error', () async {
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => throw PlatformException(code: 'nope'),
+      );
+      engine().prepareAhead(path: '/a.jpg');
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => throw MissingPluginException(),
+      );
+      engine().prepareAhead(path: '/a.jpg');
+      await pumpEventQueue();
+    });
+  });
+
   test('load sends every model setting', () async {
     Map<Object?, Object?>? sent;
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -119,6 +180,8 @@ void main() {
       'embeddingSize': 3,
       'cropThumbnailSize': 320,
       'cropFit': 'padSquare',
+      'smallBoxPadding': 0.6,
+      'smallBoxSide': 256,
     });
   });
 
@@ -151,6 +214,9 @@ void main() {
     expect(sent!['mergeIoU'], 0.5);
     expect(sent!['maxBoxes'], 8);
     expect(sent!['cropPadding'], 0.10);
+    // A video moment's small box is cropped wider (issue #4882).
+    expect(sent!['smallBoxPadding'], 0.6);
+    expect(sent!['smallBoxSide'], 256);
   });
 
   test('a detector path for each detector is required', () {
@@ -323,6 +389,8 @@ void main() {
         'startMs': 10000,
         'endMs': 20000,
         'sampleIntervalMs': 250,
+        'animals': true,
+        'people': false,
       });
       expect(video.width, 1080);
       expect(video.height, 1920);
@@ -335,6 +403,58 @@ void main() {
           score: 0.9,
         ),
       );
+    });
+
+    test('detectVideo sends the detectors asked', () async {
+      late MethodCall sent;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        sent = call;
+        return {'width': 1, 'height': 1, 'durationMs': 1000, 'frames': []};
+      });
+      await engine().detectVideo(
+        path: '/v.mp4',
+        startMs: 0,
+        endMs: 1000,
+        sampleIntervalMs: 250,
+        animals: false,
+        people: true,
+      );
+      expect((sent.arguments as Map)['animals'], false);
+      expect((sent.arguments as Map)['people'], true);
+    });
+
+    test('detectVideo reads each frame\'s people', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        return {
+          'width': 1,
+          'height': 1,
+          'durationMs': 1000,
+          'frames': [
+            {
+              'ms': 0,
+              'boxes': <Object?>[],
+              'people': [
+                {'x': 0.1, 'y': 0.2, 'width': 0.3, 'height': 0.4, 'score': 0.8},
+              ],
+            },
+            {'ms': 250, 'boxes': <Object?>[]},
+          ],
+        };
+      });
+      final video = await engine().detectVideo(
+        path: '/v.mp4',
+        startMs: 0,
+        endMs: 1000,
+        sampleIntervalMs: 250,
+        people: true,
+      );
+      expect(video.frames.first.people, [
+        const DetectedBox(
+          box: IdentificationBox(x: 0.1, y: 0.2, width: 0.3, height: 0.4),
+          score: 0.8,
+        ),
+      ]);
+      expect(video.frames.last.people, isNull);
     });
 
     test('embedMoments sends each moment and keeps a gap where a frame '

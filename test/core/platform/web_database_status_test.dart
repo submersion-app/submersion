@@ -47,4 +47,23 @@ void main() {
       contains('sharedArrayBuffers'),
     );
   });
+
+  group('a stopped engine', () {
+    tearDown(WebDatabaseHealth.reset);
+
+    test('the database starts out working', () {
+      expect(WebDatabaseHealth.stopped, isFalse);
+    });
+
+    test('the provider follows a stop', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(webDatabaseStoppedProvider), isFalse);
+
+      WebDatabaseHealth.markStopped();
+
+      expect(WebDatabaseHealth.stopped, isTrue);
+      expect(container.read(webDatabaseStoppedProvider), isTrue);
+    });
+  });
 }

@@ -5,11 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/currency.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -46,8 +51,10 @@ class EquipmentSummaryWidget extends ConsumerWidget {
               error: (e, _) =>
                   Center(child: Text('${context.l10n.common_label_error}: $e')),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),
@@ -118,10 +125,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     final serviceSwatch = anyOverdue ? status.alert : status.warn;
 
     // Wishlist gear (#2025) is not owned: it gets its own count and value
-    // cards and stays out of the kit's totals and recent list.
-    final owned = [
+    // cards and stays out of the kit's totals and recent list. Gear the
+    // diver does not own (#3326) is counted while they keep it with their
+    // own, and never adds to a value.
+    final kit = [
       for (final e in equipment)
-        if (!e.isWanted) e,
+        if (!e.isOutsideKit) e,
     ];
     final wanted = [
       for (final e in equipment)
@@ -131,7 +140,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Calculate stats
     int activeCount = 0;
-    for (final item in owned) {
+    for (final item in kit) {
       if (item.isActive) {
         activeCount++;
       }
@@ -139,8 +148,14 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Equipment can be priced in different currencies, so totals are kept
     // per currency rather than added into one figure under a single symbol.
+    // A rental (issue #5838) is in the kit and counted, but was never
+    // bought: a price stored before it became one adds nothing. A fill card's
+    // (issue #6093) counts in dive spending.
     final totalsByCurrency = sumByCurrency<dynamic>(
-      owned,
+      [
+        for (final e in kit)
+          if (e.isOwnGear && !e.isFillCard) e,
+      ],
       amountOf: (item) => item.purchasePrice as double?,
       currencyOf: (item) => item.purchaseCurrency as String,
       fallbackCode: fallbackCurrency,
@@ -169,7 +184,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             _buildStatCard(
               context,
               icon: Icons.backpack,
-              value: '${owned.length}',
+              value: '${kit.length}',
               label: context.l10n.equipment_summary_totalItems,
               color: Colors.blue,
             ),
@@ -193,11 +208,10 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                 _buildStatCard(
                   context,
                   icon: Icons.attach_money,
-                  value:
-                      '${currencySymbol(entry.key)}${entry.value.toStringAsFixed(0)}',
-                  // The ISO code, not just the symbol: intl renders USD and
-                  // CAD alike as "$", so two totals were indistinguishable
-                  // (#1519).
+                  value: formatMoney(entry.value, entry.key, decimalDigits: 0),
+                  // The ISO code in the label too: two dollar totals once
+                  // read alike (#1519), and a screen reader announces the
+                  // label. The amount carries its own symbol (#5657).
                   label: context.l10n.equipment_summary_totalValue(entry.key),
                   color: Colors.orange,
                 ),
@@ -214,8 +228,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                 _buildStatCard(
                   context,
                   icon: Icons.shopping_bag_outlined,
-                  value:
-                      '${currencySymbol(entry.key)}${entry.value.toStringAsFixed(0)}',
+                  value: formatMoney(entry.value, entry.key, decimalDigits: 0),
                   label: context.l10n.equipment_summary_wantedValue(entry.key),
                   color: Colors.purple,
                 ),
@@ -228,11 +241,14 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             serviceDue,
             serviceSwatch,
             clockByItemId,
+            // Same-named gear gets an identifier (issue #5622).
+            ref.watch(gearDisplayNamesProvider).value,
+            ref.watch(unitFormatterProvider),
           ),
         ],
-        if (owned.isNotEmpty) ...[
+        if (kit.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildEquipmentListPreview(context, owned),
+          _buildEquipmentListPreview(context, ref, kit),
         ],
       ],
     );
@@ -292,6 +308,8 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     List<EquipmentItem> serviceDue,
     StatusSwatch swatch,
     Map<String, DueClock> clockByItemId,
+    Map<String, GearAlertName>? names,
+    UnitFormatter units,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,10 +331,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
           color: swatch.container,
           child: Column(
             children: serviceDue.take(3).map((item) {
+              final alertName = gearDisplayName(item, names);
+              final name = gearAlertNameText(context.l10n, units, alertName);
               return Semantics(
                 button: true,
                 label: context.l10n.equipment_summary_serviceDueSemanticLabel(
-                  item.name,
+                  name,
                   item.type.localizedName(context.l10n),
                 ),
                 child: ListTile(
@@ -329,13 +349,19 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                     child: Icon(Icons.build, color: swatch.onAccent, size: 20),
                   ),
                   title: Text(
-                    item.name,
+                    alertName.name,
                     style: TextStyle(color: swatch.onContainer),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // What tells same-named gear apart (issue #5622).
+                      if (alertName.marks.isNotEmpty)
+                        Text(
+                          gearMarksText(context.l10n, units, alertName.marks),
+                          style: TextStyle(color: swatch.onContainer),
+                        ),
                       Text(
                         item.type.localizedName(context.l10n),
                         style: TextStyle(color: swatch.onContainer),
@@ -344,7 +370,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                         ServiceStatusIndicator(
                           clock: (
                             ownerId: due.item.id,
-                            ownerName: due.item.name,
+                            ownerName: name,
                             status: due.status,
                           ),
                           subjectId: item.id,
@@ -371,9 +397,13 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
   Widget _buildEquipmentListPreview(
     BuildContext context,
+    WidgetRef ref,
     List<EquipmentItem> equipment,
   ) {
     final previewItems = equipment.take(3).toList();
+    // Compared with all the owned gear, not just the rows shown: an item
+    // whose namesake is outside the preview still says which one it is.
+    final labels = equipmentRowLabelsOf(context, ref, equipment);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,7 +435,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                     ),
                   ),
                   title: Text(item.name),
-                  subtitle: Text(item.type.localizedName(context.l10n)),
+                  subtitle: Text(
+                    [
+                      ?labels[item.id]?.subtitle,
+                      item.type.localizedName(context.l10n),
+                    ].join(' · '),
+                  ),
                   trailing: const ExcludeSemantics(
                     child: Icon(Icons.chevron_right),
                   ),

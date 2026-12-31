@@ -1,8 +1,8 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
-import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
@@ -73,21 +73,21 @@ String formatMeasuredVisibility(
   AppLocalizations l10n,
   UnitFormatter units,
 ) {
-  final distance = units.formatDistance(meters);
+  final distance = units.formatVisibility(meters);
   final band = visibilityBandName(scale.bandFor(meters), l10n);
   return '$distance · $band';
 }
 
 /// A visibility range as text in the diver's depth unit: "6-12 m",
-/// "under 2 m" or "12 m+" (issue #3226). Whole units, like a measured
-/// distance; the band is always decided on the unrounded meters.
+/// "under 2 m" or "12 m+" (issue #3226), each end at a measured distance's
+/// precision ("under 1.5 m", issue #5214); the band is always decided on the
+/// unrounded meters.
 String formatVisibilityRange(
   VisibilityRange range,
   AppLocalizations l10n,
   UnitFormatter units,
 ) {
-  String value(double meters) =>
-      formatFixedForDisplay(units.convertDepth(meters), 0);
+  final value = units.visibilityNumber;
   final unit = units.depthSymbol;
   final min = range.minM;
   final max = range.maxM;
@@ -143,7 +143,7 @@ String? formatDiveVisibilityPlain({
   required AppLocalizations l10n,
   required UnitFormatter units,
 }) {
-  if (meters != null) return units.formatDistance(meters);
+  if (meters != null) return units.formatVisibility(meters);
   if (range != null) return formatVisibilityRange(range, l10n, units);
   if (legacy != null) return visibilityName(legacy, l10n);
   return null;

@@ -40,6 +40,14 @@ class SecurityScopedBookmarkHandler: NSObject {
             }
             resolveBookmark(data: bookmarkData.data, result: result)
 
+        case "locateBookmark":
+            guard let args = call.arguments as? [String: Any],
+                  let bookmarkData = args["bookmarkData"] as? FlutterStandardTypedData else {
+                result(FlutterError(code: "INVALID_ARGS", message: "Missing bookmarkData argument", details: nil))
+                return
+            }
+            locateBookmark(data: bookmarkData.data, result: result)
+
         case "startAccessingSecurityScopedResource":
             guard let args = call.arguments as? [String: Any],
                   let path = args["path"] as? String else {
@@ -141,6 +149,22 @@ class SecurityScopedBookmarkHandler: NSObject {
                 message: "Failed to resolve bookmark: \(error.localizedDescription)",
                 details: nil
             ))
+        }
+    }
+
+    /// Returns the path a bookmark leads to now, or nil when it leads nowhere. Only looks: it
+    /// starts no access, leaves the active one alone and mounts no volume. Off the main thread,
+    /// because a network share that has stopped answering can hold it.
+    private func locateBookmark(data: Data, result: @escaping FlutterResult) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            var isStale = false
+            let url = try? URL(
+                resolvingBookmarkData: data,
+                options: [.withSecurityScope, .withoutMounting, .withoutUI],
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            DispatchQueue.main.async { result(url?.path) }
         }
     }
 

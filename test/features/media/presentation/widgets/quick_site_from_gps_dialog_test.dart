@@ -13,11 +13,13 @@ import '../support/media_widget_harness.dart';
 void main() {
   Future<Future<DiveSite?>> open(
     WidgetTester tester,
-    LocationService geocoder,
-  ) async {
+    LocationService geocoder, {
+    Locale locale = const Locale('en'),
+  }) async {
     late Future<DiveSite?> result;
     await tester.pumpWidget(
       await mediaTestApp(
+        locale: locale,
         overrides: [locationServiceProvider.overrideWithValue(geocoder)],
         home: Scaffold(
           body: Builder(
@@ -81,6 +83,25 @@ void main() {
     expect(site?.name, 'Somewhere');
     expect(site?.country, isNull);
     expect(site?.city, isNull);
+  });
+
+  // #5811: the French title is the longest; on a phone it must shrink to fit
+  // beside its icon rather than overflow the dialog.
+  testWidgets('a long title fits a phone-width dialog', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await open(
+      tester,
+      FakeLocationService(const PlaceLookup()),
+      locale: const Locale('fr'),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Créer un site de plongée'), findsOneWidget);
   });
 
   testWidgets('the coordinates semantics label is localized', (tester) async {

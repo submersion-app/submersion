@@ -125,6 +125,36 @@ void main() {
     expect(find.text('Marked as logged'), findsOneWidget);
   });
 
+  // Issue #5166: a plan dated after tomorrow cannot have been dived.
+  testWidgets('Mark as logged keeps a plan dated next month planned', (
+    tester,
+  ) async {
+    final ahead = DateTime.now().add(const Duration(days: 40));
+    final planned = await repository.createPlannedDive(
+      Dive(
+        id: '',
+        dateTime: DateTime.utc(ahead.year, ahead.month, ahead.day, 9),
+      ),
+    );
+    await pumpDetail(tester, dive: planned);
+
+    await unlockForOperation(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'Mark as logged'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final saved = await repository.getDiveById(planned.id);
+    expect(saved?.isPlanned, isTrue);
+    expect(saved?.diveNumber, isNull);
+    expect(
+      find.text(
+        'Dated after tomorrow. Change the entry to the day it was dived '
+        'to log it.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a second Mark as logged reports instead of throwing', (
     tester,
   ) async {
