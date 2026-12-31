@@ -6999,6 +6999,7 @@
   "plannerSeries_scope_thisDive": "צלילה זו בלבד",
   "plannerSeries_scope_reset": "איפוס לסדרה",
   "plannerSeries_scope_applyAll": "החלה על כל הצלילות",
+  "plannerSeries_openCircuitOnly": "משפיע רק על הצלילות במעגל פתוח בסדרה זו",
   "plannerSeries_issue_shortInterval": "מרווח שטח של {time} קצר מ-10 דקות",
   "plannerSeries_issue_startsBefore": "מתחילה {time} לפני סיום הצלילה הקודמת",
   "plannerSeries_issue_owingDeco": "מתחילה עם חובת דקו מהצלילה הקודמת",

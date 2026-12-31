@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_ppo2_bands_control.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../../helpers/test_app.dart';
@@ -206,6 +207,46 @@ void main() {
     await tester.pumpAndSettle();
     final field = tester.widget<TextField>(find.byType(TextField).at(2));
     expect(field.controller?.text, '3');
+  });
+
+  testWidgets('a loop dive shows the RMV factor its open-circuit dives follow '
+      '(issue #6258)', (tester) async {
+    const note = 'Only affects the open-circuit dives in this series';
+    await tester.pumpWidget(_harness());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanGasOptionsSection)),
+    );
+    final editor = container.read(divePlanNotifierProvider.notifier);
+    final series = container.read(planSeriesNotifierProvider.notifier);
+    editor.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+    series.addDive();
+    series.select(0);
+    editor.updateMode(PlanMode.ccr);
+    await tester.pumpAndSettle();
+
+    final factor = find.widgetWithText(PlanNumberField, 'RMV factor');
+    expect(factor, findsOneWidget);
+    expect(find.text(note), findsOneWidget);
+    await tester.enterText(
+      find.descendant(of: factor, matching: find.byType(TextField)),
+      '3',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      container.read(planSeriesNotifierProvider).dives[1].state.sacFactor,
+      3.0,
+    );
+
+    series.select(1);
+    await tester.pumpAndSettle();
+    expect(factor, findsOneWidget);
+    expect(find.text(note), findsNothing);
+
+    // With no open-circuit dive left, nothing uses it.
+    editor.updateMode(PlanMode.pscr);
+    await tester.pumpAndSettle();
+    expect(factor, findsNothing);
+    expect(find.text(note), findsNothing);
   });
 
   // The label of the row whose box has focus, or null when none has.

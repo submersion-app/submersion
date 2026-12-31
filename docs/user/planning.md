@@ -231,12 +231,12 @@ dive:
 |-------|----------|
 | **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops |
 | **Rates** | **Descent rate** 18 m/min, **Ascent rate** 9 m/min, slower rates between and at shallow stops, and a **Final ascent rate (last 3 m)** of 1 m/min |
-| **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan. The **RMV factor**, for sharing gas with a buddy, shows on open-circuit plans only |
+| **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan. The **RMV factor**, for sharing gas with a buddy, shows on open-circuit plans, and on every dive of a series that has an open-circuit dive |
 | **Environment** | Altitude, **Water type** (salt, fresh, or a custom salinity), and **Treat O₂ as narcotic**, which here changes your setting for every plan and calculator (the switch under **Gas options** applies to this plan only) |
 | **CCR** | Low and high setpoints (0.7 and 1.3 bar from your settings) and the depth to switch between them (10 m) |
 | **SCR** | **Injection rate** and **VO₂** (12 and 1.3 L/min from your settings; leave a box empty to follow them), with the loop oxygen they give at that VO₂, at rest and at hard work |
 | **pSCR** | The pSCR ratio and **VO₂** (0.72 L/min from your settings), with the loop's ppO₂ drop at the plan's bottom RMV |
-| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds). The turn rule shows on open-circuit plans only |
+| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds). The turn rule shows on open-circuit plans, and on every dive of a series that has an open-circuit dive |
 | **Gear & Weights** | The gear for the dive and a predicted lead weight; see [Weight Planner](weight-planner.md) |
 | **Notes** | The notes pinned to the profile, in runtime order; tap one to edit it, or **Add note** |
 

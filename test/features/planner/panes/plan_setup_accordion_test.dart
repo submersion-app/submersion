@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/planner_layout_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/ccr_settings_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -127,6 +128,28 @@ void main() {
       expect(find.textContaining('deeper and longer'), findsOneWidget);
     });
   }
+
+  testWidgets('the contingencies info sheet names the turn rule on a loop dive '
+      'in a series with an open-circuit dive (issue #6258)', (tester) async {
+    await tester.pumpWidget(_harness());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanSetupAccordion)),
+    );
+    final editor = container.read(divePlanNotifierProvider.notifier);
+    editor.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+    container.read(planSeriesNotifierProvider.notifier).addDive();
+    editor.updateMode(domain.PlanMode.ccr);
+    await tester.pumpAndSettle();
+
+    final info = find.descendant(
+      of: find.byKey(const ValueKey('planSetup_contingencies')),
+      matching: find.byType(HeaderInfoButton),
+    );
+    await tester.ensureVisible(info);
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('turn rule'), findsWidgets);
+  });
 
   testWidgets('setup focus expands the requested section and clears', (
     tester,

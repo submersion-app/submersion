@@ -47,6 +47,7 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(divePlanNotifierProvider.select((s) => s.mode));
+    final showsTurnRule = ref.watch(openCircuitSettingsShownProvider);
     final missionOn = ref.watch(
       divePlanNotifierProvider.select((s) => s.mission != null),
     );
@@ -166,7 +167,7 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                         infoUnits(context),
                         key,
                         title: title,
-                        isLoop: mode != domain.PlanMode.oc,
+                        showsTurnRule: showsTurnRule,
                       ),
                     ),
                   ListenableBuilder(

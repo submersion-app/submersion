@@ -25624,6 +25624,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'تطبيق على كل الغطسات';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'يؤثر فقط على غطسات الدائرة المفتوحة في هذه السلسلة';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'ملء $tank';
   }

@@ -11,7 +11,9 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
+import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_chips.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_settings_section.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
@@ -742,5 +744,115 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Custom'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '0.4'), findsOneWidget);
+  });
+
+  group('in a series (issue #6258)', () {
+    const note = 'Only affects the open-circuit dives in this series';
+    final rule = find.byType(DropdownButtonFormField<TurnRuleChoice?>);
+
+    /// Dive A on [first] and Dive B on [second], with Dive A selected.
+    Future<ProviderContainer> pumpSeries(
+      WidgetTester tester, {
+      required domain.PlanMode first,
+      required domain.PlanMode second,
+    }) async {
+      await tester.pumpWidget(settingsSection());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ContingencySettingsSection)),
+      );
+      final editor = container.read(divePlanNotifierProvider.notifier);
+      final series = container.read(planSeriesNotifierProvider.notifier);
+      editor.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+      series.addDive();
+      editor.updateMode(second);
+      series.select(0);
+      editor.updateMode(first);
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    testWidgets('a loop dive shows the turn rule its open-circuit dives '
+        'follow', (tester) async {
+      final container = await pumpSeries(
+        tester,
+        first: domain.PlanMode.ccr,
+        second: domain.PlanMode.oc,
+      );
+      expect(rule, findsOneWidget);
+      expect(find.text(note), findsOneWidget);
+
+      await tester.tap(rule);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Halves').last);
+      await tester.pumpAndSettle();
+      final openCircuit = container
+          .read(planSeriesNotifierProvider)
+          .dives[1]
+          .state;
+      expect(openCircuit.turnPressureRule, domain.TurnPressureRule.halves);
+
+      // On the open-circuit dive the rule counts, so it needs no note.
+      container.read(planSeriesNotifierProvider.notifier).select(1);
+      await tester.pumpAndSettle();
+      expect(rule, findsOneWidget);
+      expect(find.text(note), findsNothing);
+    });
+
+    testWidgets('a loop dive shows the turn rule Apply to all dives copies', (
+      tester,
+    ) async {
+      final container = await pumpSeries(
+        tester,
+        first: domain.PlanMode.oc,
+        second: domain.PlanMode.oc,
+      );
+      final editor = container.read(divePlanNotifierProvider.notifier);
+      final series = container.read(planSeriesNotifierProvider.notifier);
+      series.select(1);
+      editor.updateContingencies(turnRule: domain.TurnPressureRule.allUsable);
+      editor.updateMode(domain.PlanMode.ccr);
+      await tester.pumpAndSettle();
+      expect(find.text('All usable'), findsOneWidget);
+
+      series.applyGroupToAll(PlanSettingGroup.contingencies);
+      await tester.pumpAndSettle();
+      final first = container.read(planSeriesNotifierProvider).dives[0].state;
+      expect(first.mode, domain.PlanMode.oc);
+      expect(first.turnPressureRule, domain.TurnPressureRule.allUsable);
+    });
+
+    testWidgets('a series of loop dives shows no turn rule', (tester) async {
+      await pumpSeries(
+        tester,
+        first: domain.PlanMode.ccr,
+        second: domain.PlanMode.scr,
+      );
+      expect(rule, findsNothing);
+      expect(find.text(note), findsNothing);
+    });
+  });
+
+  testWidgets('an unreadable turn fraction does not come back without its '
+      'error after a loop mode (issue #6258)', (tester) async {
+    await tester.pumpWidget(settingsSection());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ContingencySettingsSection)),
+    );
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateContingencies(
+      turnRule: domain.TurnPressureRule.custom,
+      turnFraction: 0.3,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '0.3.5');
+    await tester.pumpAndSettle();
+    expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.3);
+
+    notifier.updateMode(domain.PlanMode.ccr);
+    await tester.pumpAndSettle();
+    notifier.updateMode(domain.PlanMode.oc);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '0.3'), findsOneWidget);
+    expect(find.text('0.3.5'), findsNothing);
   });
 }

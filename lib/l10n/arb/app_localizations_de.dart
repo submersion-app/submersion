@@ -25122,6 +25122,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Auf alle Tauchgänge anwenden';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Wirkt sich nur auf die Tauchgänge mit offenem Kreislauf in dieser Serie aus';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank füllen';
   }

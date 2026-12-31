@@ -83,3 +83,20 @@ class PlanSettingScopeActions extends ConsumerWidget {
     );
   }
 }
+
+/// Under a setting only an open-circuit dive uses, on a loop dive that shows
+/// it for the series' other dives (see [openCircuitSettingsShownProvider]).
+class OpenCircuitOnlyNote extends StatelessWidget {
+  const OpenCircuitOnlyNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      context.l10n.plannerSeries_openCircuitOnly,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}

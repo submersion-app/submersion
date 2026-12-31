@@ -25044,6 +25044,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Alkalmazás minden merülésre';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Csak a sorozat nyílt körös merüléseire van hatással';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank töltése';
   }

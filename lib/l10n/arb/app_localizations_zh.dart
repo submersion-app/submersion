@@ -23849,6 +23849,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerSeries_scope_applyAll => '应用到所有潜水';
 
   @override
+  String get plannerSeries_openCircuitOnly => '仅影响此系列中的开放式潜水';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '加满 $tank';
   }

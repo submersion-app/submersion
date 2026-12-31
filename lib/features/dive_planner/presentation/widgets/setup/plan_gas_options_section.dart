@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_ppo2_bands_control.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_setting_scope.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -98,12 +100,13 @@ class PlanGasOptionsSection extends ConsumerWidget {
         ),
         // Sharing gas with a buddy only counts on an open-circuit plan
         // (PlanEngineConfig.problemSolvingLiters and the minimum gas), so a
-        // loop plan never shows it (issue #6258). Its value is kept.
+        // loop dive shows it only for a series' open-circuit dives (issue
+        // #6258). Its value is kept.
         //
         // The rows from here to the hypercapnia phase are keyed: a mode
         // change shifts them, and without keys a focused box or its
         // unreadable text would move into the neighbouring setting.
-        if (state.mode == PlanMode.oc)
+        if (ref.watch(openCircuitSettingsShownProvider)) ...[
           PlanNumberField(
             key: const ValueKey('gasOption_sacFactor'),
             label: context.l10n.divePlanner_gasOptions_sacFactor,
@@ -116,6 +119,9 @@ class PlanGasOptionsSection extends ConsumerWidget {
               clearSacFactor: value == null,
             ),
           ),
+          if (state.mode != PlanMode.oc)
+            const OpenCircuitOnlyNote(key: ValueKey('gasOption_sacFactorNote')),
+        ],
         PlanNumberField(
           key: const ValueKey('gasOption_problemSolving'),
           label: context.l10n.divePlanner_gasOptions_problemSolvingMinutes,

@@ -25210,6 +25210,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Appliquer à toutes les plongées';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'N\'agit que sur les plongées en circuit ouvert de cette série';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Remplir $tank';
   }

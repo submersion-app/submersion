@@ -7287,6 +7287,7 @@
   "plannerSeries_scope_thisDive": "Só este mergulho",
   "plannerSeries_scope_reset": "Repor a série",
   "plannerSeries_scope_applyAll": "Aplicar a todos os mergulhos",
+  "plannerSeries_openCircuitOnly": "Afeta apenas os mergulhos em circuito aberto desta série",
   "plannerSeries_issue_shortInterval": "O intervalo de superfície de {time} é inferior a 10 minutos",
   "plannerSeries_issue_startsBefore": "Começa {time} antes de terminar o mergulho anterior",
   "plannerSeries_issue_owingDeco": "Começa com uma obrigação de descompressão do mergulho anterior",

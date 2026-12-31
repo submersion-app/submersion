@@ -25163,6 +25163,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Applica a tutte le immersioni';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Influisce solo sulle immersioni in circuito aperto di questa serie';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Riempi $tank';
   }

@@ -25157,6 +25157,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Aplicar a todos os mergulhos';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Afeta apenas os mergulhos em circuito aberto desta série';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Encher $tank';
   }

@@ -43,19 +43,19 @@ void main() {
 
   test('on a loop plan the contingencies leave out the turn rule, which '
       'the section does not show there (issue #6258)', () {
-    InfoContent content({required bool isLoop}) => planSetupSectionInfo(
+    InfoContent content({required bool showsTurnRule}) => planSetupSectionInfo(
       l10n,
       units,
       'contingencies',
       title: 'Contingencies',
-      isLoop: isLoop,
+      showsTurnRule: showsTurnRule,
     );
 
-    final oc = content(isLoop: false);
+    final oc = content(showsTurnRule: true);
     expect(labels(oc), contains(label(DiveTerm.turnPressure)));
     expect(oc.howToUse, contains('turn rule'));
 
-    final loop = content(isLoop: true);
+    final loop = content(showsTurnRule: false);
     expect(loop.terms, isEmpty);
     expect(loop.summary, isNot(contains('turn')));
     expect(loop.howToUse, isNotEmpty);

@@ -7287,6 +7287,7 @@
   "plannerSeries_scope_thisDive": "هذه الغطسة فقط",
   "plannerSeries_scope_reset": "إعادة إلى السلسلة",
   "plannerSeries_scope_applyAll": "تطبيق على كل الغطسات",
+  "plannerSeries_openCircuitOnly": "يؤثر فقط على غطسات الدائرة المفتوحة في هذه السلسلة",
   "plannerSeries_issue_shortInterval": "فترة السطح البالغة {time} أقل من 10 دقائق",
   "plannerSeries_issue_startsBefore": "تبدأ قبل {time} من انتهاء الغطسة السابقة",
   "plannerSeries_issue_owingDeco": "تبدأ بالتزام تخفيف ضغط من الغطسة السابقة",

@@ -7287,6 +7287,7 @@
   "plannerSeries_scope_thisDive": "Solo esta inmersión",
   "plannerSeries_scope_reset": "Restablecer a la serie",
   "plannerSeries_scope_applyAll": "Aplicar a todas las inmersiones",
+  "plannerSeries_openCircuitOnly": "Solo afecta a las inmersiones en circuito abierto de esta serie",
   "plannerSeries_issue_shortInterval": "El intervalo en superficie de {time} es inferior a 10 minutos",
   "plannerSeries_issue_startsBefore": "Empieza {time} antes de que termine la inmersión anterior",
   "plannerSeries_issue_owingDeco": "Empieza con una obligación de descompresión de la inmersión anterior",

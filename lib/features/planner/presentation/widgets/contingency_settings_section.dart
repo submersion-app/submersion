@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -8,14 +9,16 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_setting_scope.dart';
 import 'package:submersion/features/planner/presentation/widgets/turn_rule_choice_label.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
-/// Contingency configuration: deviation deltas and, on an open-circuit plan,
-/// the turn-pressure rule.
+/// Contingency configuration: deviation deltas and, where an open-circuit dive
+/// uses it, the turn-pressure rule.
 class ContingencySettingsSection extends ConsumerStatefulWidget {
   const ContingencySettingsSection({super.key});
 
@@ -56,6 +59,16 @@ class _ContingencySettingsSectionState
     final units = ref.watch(unitFormatterProvider);
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final l10n = context.l10n;
+    final showsTurnRule = ref.watch(openCircuitSettingsShownProvider);
+    // Hiding the fraction field drops its error, so text it could not read
+    // must not outlive it: it would come back unmarked, as if the plan used it.
+    ref.listen(openCircuitSettingsShownProvider, (_, shown) {
+      if (shown) return;
+      final read = readNumber(_fractionController.text, allowNegative: false);
+      if (read is NumberValue) return;
+      final stored = ref.read(divePlanNotifierProvider).turnPressureFraction;
+      _fractionController.text = formatRoundedForInput(stored ?? (1 / 3), 2);
+    });
 
     // TurnRuleChoice.off is the explicit "no tracking" choice; a null choice
     // is the unset state and shows the diver's Settings default instead
@@ -152,9 +165,10 @@ class _ContingencySettingsSectionState
             ),
           ),
           // Turn pressure is only computed for a back gas, a role no
-          // cylinder has on a loop plan (TankRoleResolver), so a loop plan
-          // never shows its rule (issue #6258). The stored rule is kept.
-          if (state.mode == domain.PlanMode.oc) ...[
+          // cylinder has on a loop plan (TankRoleResolver), so a loop dive
+          // shows its rule only for a series' open-circuit dives (issue
+          // #6258). The stored rule is kept.
+          if (showsTurnRule) ...[
             const SizedBox(height: 12),
             Row(
               children: [
@@ -210,6 +224,10 @@ class _ContingencySettingsSectionState
                 ],
               ],
             ),
+            if (state.mode != domain.PlanMode.oc) ...[
+              const SizedBox(height: Spacing.s4),
+              const OpenCircuitOnlyNote(),
+            ],
           ],
         ],
       ),

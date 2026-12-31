@@ -25008,6 +25008,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Op alle duiken toepassen';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Heeft alleen invloed op de opencircuitduiken in deze reeks';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank vullen';
   }

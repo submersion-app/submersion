@@ -4,6 +4,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/series_follow.dart';
@@ -511,6 +513,28 @@ final settingScopeProvider = Provider.family<SettingScope?, PlanSettingGroup>((
   if (!isSeries) return null;
   if (index == 0) return SettingScope.series;
   return overridden ? SettingScope.thisDive : SettingScope.fromSeries;
+});
+
+/// Whether Setup shows the settings only an open-circuit plan uses: the turn
+/// pressure rule and the RMV factor (issue #6258).
+///
+/// A loop dive does not use them, but in a series it still hands them on: the
+/// first dive's are the series', and Apply to all dives copies a later one's.
+/// So a loop dive shows them as long as another dive is open circuit, and no
+/// open-circuit dive takes a value the diver cannot see.
+final openCircuitSettingsShownProvider = Provider<bool>((ref) {
+  // The selected dive's mode is the editor's: the series follows it.
+  final openCircuit = ref.watch(
+    divePlanNotifierProvider.select((s) => s.mode == PlanMode.oc),
+  );
+  final otherIsOpenCircuit = ref.watch(
+    planSeriesNotifierProvider.select(
+      (s) => s.dives.indexed.any(
+        (d) => d.$1 != s.selectedIndex && d.$2.state.mode == PlanMode.oc,
+      ),
+    ),
+  );
+  return openCircuit || otherIsOpenCircuit;
 });
 
 /// Where a dive's settings of a group come from.

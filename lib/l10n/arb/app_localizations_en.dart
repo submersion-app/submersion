@@ -24791,6 +24791,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Apply to all dives';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Only affects the open-circuit dives in this series';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Fill $tank';
   }

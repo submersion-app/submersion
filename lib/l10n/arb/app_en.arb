@@ -16235,6 +16235,7 @@
   "plannerSeries_scope_thisDive": "This dive only",
   "plannerSeries_scope_reset": "Reset to series",
   "plannerSeries_scope_applyAll": "Apply to all dives",
+  "plannerSeries_openCircuitOnly": "Only affects the open-circuit dives in this series",
   "plannerSeries_fill": "Fill {tank}",
   "@plannerSeries_fill": {
     "description": "The tank's name or gas, such as EAN32",
