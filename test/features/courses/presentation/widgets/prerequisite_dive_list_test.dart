@@ -339,6 +339,60 @@ void main() {
           expect(index.diverId, 'd');
           expect(index.entries.map((e) => e.id), ordered);
         }
+        if (service) {
+          // Only the displayed owner's ledger changes. The active diver's
+          // materialized service cache stays empty throughout.
+          for (final (record, overdue) in [
+            (false, false),
+            (false, true),
+            (true, false),
+            (true, true),
+          ]) {
+            if (record) {
+              final now = DateTime.now().millisecondsSinceEpoch;
+              await db.customUpdate(
+                overdue
+                    ? "DELETE FROM service_records WHERE id='svc-reg'"
+                    : "INSERT INTO service_records(id,equipment_id,service_category,service_kind_id,service_date,created_at,updated_at) VALUES ('svc-reg','reg','annual','regulator-service',$now,1,1)",
+                updates: {db.serviceRecords},
+              );
+            } else {
+              final anchor = overdue
+                  ? 1
+                  : DateTime.now().millisecondsSinceEpoch;
+              await db.customUpdate(
+                "UPDATE service_schedules SET anchor_date=$anchor WHERE id='sch-reg'",
+                updates: {db.serviceSchedules},
+              );
+            }
+            final matches = overdue ? expected : <String>{};
+            for (var i = 0; i < 80; i++) {
+              await tester.pump(const Duration(milliseconds: 25));
+              if (local.read(paginatedDiveListProvider).value?.totalCount ==
+                      matches.length &&
+                  local.read(diveTableCountProvider)?.shown == matches.length) {
+                break;
+              }
+            }
+            expect(
+              await local.read(queryFilteredDiveIdsProvider(filter).future),
+              matches,
+            );
+            expect(
+              (await local.read(orderedDiveIdsProvider.future)).toSet(),
+              matches,
+            );
+            expect(
+              await local.read(refineMatchCountProvider(filter).future),
+              matches.length,
+            );
+            expect(local.read(diveTableCountProvider)?.shown, matches.length);
+            expect(
+              local.read(paginatedDiveListProvider).requireValue.totalCount,
+              matches.length,
+            );
+          }
+        }
         expect(numberingEnabled(), isFalse);
         router.pop();
         await settle(tester);

@@ -39,6 +39,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/dive_log/domain/entities/dive_tank_pressure_export.dart';
 
 import '../../../../helpers/dive_participants.dart';
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/test_app.dart';
@@ -572,6 +573,33 @@ void main() {
       expect(exportService.pdfDiverPhoto, portrait);
     });
 
+    Future<void> shareWithCards(WidgetTester tester) async {
+      await tester.tap(find.text('PDF Logbook'));
+      await tester.pumpAndSettle();
+      final cards = find.text('Include Certification Cards');
+      await tester.ensureVisible(cards);
+      await tester.pumpAndSettle();
+      await tester.tap(cards);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Export PDF'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('own logbook shares its own empty certification list', (
+      tester,
+    ) async {
+      await pumpAndOpenExportSheet(
+        tester,
+        diver: diver,
+        photoLoader: (_) async => portrait,
+      );
+      await shareWithCards(tester);
+      expect(exportService.pdfDiver?.id, 'me');
+      expect(exportService.pdfCertifications, isEmpty);
+    });
+
     testWidgets('a list of another diver\'s dives exports as theirs', (
       tester,
     ) async {
@@ -596,17 +624,7 @@ void main() {
         photoLoader: (path) async =>
             path == '/portraits/grace.jpg' ? portrait : null,
       );
-      await tester.tap(find.text('PDF Logbook'));
-      await tester.pumpAndSettle();
-      final cards = find.text('Include Certification Cards');
-      await tester.ensureVisible(cards);
-      await tester.pumpAndSettle();
-      await tester.tap(cards);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Export PDF'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Share'));
-      await tester.pumpAndSettle();
+      await shareWithCards(tester);
 
       expect(exportService.pdfDiver?.id, 'other');
       expect(exportService.pdfDiverPhoto, portrait);
@@ -883,5 +901,14 @@ void main() {
 
     expect(extrasCalls.single.$1.toSet(), {'d1', 'd2'});
     expect(identical(exportService.uddfExtras, extrasSentinel), isTrue);
+  });
+
+  testWidgets('the last bulk format stays in reach in a short window', (
+    tester,
+  ) async {
+    await pumpAndOpenExportSheet(tester);
+    useFoldedDuoLandscape(tester);
+    await tester.pumpAndSettle();
+    await expectCanReach(tester, find.byIcon(Icons.code));
   });
 }

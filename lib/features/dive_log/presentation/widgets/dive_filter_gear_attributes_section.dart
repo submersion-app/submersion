@@ -37,9 +37,11 @@ class DiveFilterGearAttributesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final owned = diveGearTypesIn(
-      ref.watch(refineEquipment(ownerId)).value ?? const [],
-    );
+    final owned = ownerId == null
+        ? ref.watch(diveGearTypesProvider)
+        : diveGearTypesIn(
+            ref.watch(refineEquipment(ownerId)).value ?? const [],
+          );
     final categories = [
       for (final type in EquipmentType.values)
         if ((owned.contains(type) || type == category) &&

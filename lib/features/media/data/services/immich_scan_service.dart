@@ -9,6 +9,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/connector_relink_finder.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
@@ -42,9 +43,11 @@ class ImmichScanService {
     required void Function(String mediaId) enqueueUpload,
     EnrichmentService enrichmentService = const EnrichmentService(),
     DivePhotoMatcher matcher = const DivePhotoMatcher(),
+    ConnectorRelinkFinder? relinkFinder,
     DateTime Function()? now,
     this.albumRetryDelay = const Duration(seconds: 2),
   }) : _clientFor = clientFor,
+       _relinkFinder = relinkFinder ?? ConnectorRelinkFinder(),
        _diveRepository = diveRepository,
        _now = now ?? DateTime.now,
        _core = ConnectorScanCore(
@@ -74,6 +77,7 @@ class ImmichScanService {
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
   final DiveRepository _diveRepository;
   final DateTime Function() _now;
+  final ConnectorRelinkFinder _relinkFinder;
   final ConnectorScanCore _core;
   final _log = LoggerService.forClass(ImmichScanService);
 
@@ -117,18 +121,33 @@ class ImmichScanService {
     bool includePartners,
   ) async {
     final summary = ConnectorScanSummary();
-    final matched = await _matched(
+    final (:matched, :stillThere) = await _matched(
       account,
       [for (final dive in dives) ConnectorScanCore.boundsFor(dive)],
       summary,
       albumIds: albumIds,
       includePartners: includePartners,
     );
-    await _core.apply(matched, account: account, summary: summary);
+    // Before the suggested ones are dropped: a photo suggested for two dives
+    // may be on one of them already.
+    final split = await _relinkFinder.split(
+      matched,
+      accountId: account.id,
+      stillThere: stillThere,
+    );
+    summary
+      ..relinks = split.relinks
+      ..skippedExisting += split.copies;
+    await _core.apply(
+      await _core.withoutSuggested(split.fresh, summary: summary),
+      account: account,
+      summary: summary,
+    );
     _log.info(
       'Immich scan: ${summary.examined} examined, '
       '${summary.attached} attached, ${summary.suggested} suggested, '
-      '${summary.skippedExisting} already linked',
+      '${summary.skippedExisting} already linked, '
+      '${summary.relinks.length} on their dives from another source',
     );
     return summary;
   }
@@ -173,36 +192,50 @@ class ImmichScanService {
     required Dive dive,
     List<String> albumIds = const [],
     bool includePartners = true,
+    Iterable<domain.MediaItem> held = const [],
+    Set<String> unlinked = const {},
     ConnectorScanSummary? summary,
   }) => prepareForDives(
     account: account,
     dives: [dive],
     albumIds: albumIds,
     includePartners: includePartners,
+    held: held,
+    unlinked: unlinked,
     summary: summary,
   );
 
   /// See [ConnectorScanCore.prepareForDives]: one read of the server for
-  /// all of [dives] (a trip's), matched against them together. [summary],
-  /// when given, counts what was read, and which albums were not.
+  /// all of [dives] (a trip's), matched against them together. Photos on
+  /// the dives already from another source are left out (issue #6293): see
+  /// [ConnectorRelinkFinder.split], also for [held] and [unlinked].
+  /// [summary], when given, counts what was read, and which albums were not.
   Future<List<PreparedMedia>> prepareForDives({
     required ConnectedAccount account,
     required List<Dive> dives,
     List<String> albumIds = const [],
     bool includePartners = true,
+    Iterable<domain.MediaItem> held = const [],
+    Set<String> unlinked = const {},
     ConnectorScanSummary? summary,
   }) async {
     // A dive listed twice would make every photo of it fit "two" dives.
     final unique = {for (final dive in dives) dive.id: dive}.values.toList();
-    final matched = await _matched(
+    final (:matched, :stillThere) = await _matched(
       account,
       [for (final dive in unique) ConnectorScanCore.boundsFor(dive)],
       summary ?? ConnectorScanSummary(),
-      skipSuggested: false,
       albumIds: albumIds,
       includePartners: includePartners,
     );
-    return _core.prepareForDives(matched, dives: unique, account: account);
+    final split = await _relinkFinder.split(
+      matched,
+      accountId: account.id,
+      stillThere: stillThere,
+      held: held,
+      unlinked: unlinked,
+    );
+    return _core.prepareForDives(split.fresh, dives: unique, account: account);
   }
 
   /// The row accepting [suggestion] would write, with the details Immich
@@ -225,28 +258,63 @@ class ImmichScanService {
     );
   }
 
-  Future<List<(ConnectorAsset, TimestampMatch)>> _matched(
+  /// Assets suggested already are matched too: the callers sort them out.
+  /// Comes with the check of the photos the account's rows link to.
+  Future<({List<MatchedAsset> matched, ConnectorAssetCheck stillThere})>
+  _matched(
     ConnectedAccount account,
     List<DiveBounds> bounds,
     ConnectorScanSummary summary, {
-    bool skipSuggested = true,
     List<String> albumIds = const [],
     bool includePartners = true,
   }) async {
-    if (bounds.isEmpty) return const [];
+    if (bounds.isEmpty) {
+      return (matched: const <MatchedAsset>[], stillThere: (_) async => true);
+    }
     final api = await _clientFor(account);
     if (api == null) throw const ImmichNotSignedInException();
     final spans = ConnectorScanCore.mergeWindows(bounds);
     final assets = await _fetch(api, spans, albumIds, includePartners, summary);
-    return _core.match(
+    final matched = await _core.match(
       [
         for (final asset in assets)
           if (inSpans(asset.takenAt, spans)) _toConnectorAsset(asset),
       ],
       bounds: bounds,
       summary: summary,
-      skipSuggested: skipSuggested,
+      skipSuggested: false,
     );
+    return (
+      matched: matched,
+      stillThere: _assetCheck(
+        api,
+        seen: {for (final asset in assets) asset.id},
+        // Lost while its albums were read: every photo would cost a wait.
+        answering: summary.stoppedBy == null,
+      ),
+    );
+  }
+
+  /// Asks the server for an asset the scan has not [seen], once each. One
+  /// that fails to answer is taken to have them all, and is not asked again.
+  /// Nor is one that is not [answering] to begin with.
+  ConnectorAssetCheck _assetCheck(
+    ImmichApiClient api, {
+    required Set<String> seen,
+    required bool answering,
+  }) {
+    final answers = <String, bool>{for (final id in seen) id: true};
+    return (id) async {
+      if (answers[id] case final known?) return known;
+      if (!answering) return true;
+      try {
+        return answers[id] = await api.asset(id) != null;
+      } on ImmichApiException catch (e) {
+        answering = false;
+        _log.warning('Immich photos not checked: ${e.kind.name}');
+        return true;
+      }
+    };
   }
 
   /// The timeline near [spans] plus the assets of every shared album in the

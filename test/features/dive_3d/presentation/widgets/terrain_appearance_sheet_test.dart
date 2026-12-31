@@ -316,6 +316,102 @@ void main() {
 
   // Issue #1094: a decimal keypad has no submit key, so requiring
   // onFieldSubmitted meant every typed level was silently discarded.
+  group('settings that land after the sheet was built', () {
+    // Differs from the sheet's own state in every field but the contour mode,
+    // which has to be custom for the level rows to show.
+    const stored = SeascapeAppearance(
+      rampMaxDepthMeters: 90,
+      rampBanded: true,
+      contourMode: SeascapeContourMode.custom,
+      customLevels: [
+        SeascapeContourLevel(depthMeters: 5),
+        SeascapeContourLevel(depthMeters: 8),
+      ],
+      wallAngleDeg: 61,
+      mapDepthOverlay: false,
+      surfaceMode: SeascapeSurfaceMode.depth,
+      visibleOverlays: {},
+    );
+
+    /// Taps [target] on a sheet built from two other levels, with [stored]
+    /// already in place but not yet drawn.
+    Future<SeascapeAppearance> tapBeforeRedraw(
+      WidgetTester tester,
+      Finder target,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = await pumpSheet(tester, initial: twoLevels);
+      await container
+          .read(settingsProvider.notifier)
+          .setSeascapeAppearance(stored);
+      await tester.tap(target);
+      await tester.pump();
+      return container.read(settingsProvider).seascapeAppearance;
+    }
+
+    Finder key(String name) => find.byKey(ValueKey(name));
+
+    testWidgets('the banded switch changes only the bands', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeBandedSwitch')),
+        stored.copyWith(rampBanded: true),
+      );
+    });
+
+    testWidgets('the ramp range switch changes only the range', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeRampRangeSwitch')),
+        stored.copyWith(rampMaxDepthMeters: 40),
+      );
+    });
+
+    testWidgets('the surface buttons change only the surface', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, find.text('Map imagery')),
+        stored.copyWith(surfaceMode: SeascapeSurfaceMode.imagery),
+      );
+    });
+
+    testWidgets('the contour buttons change only the mode', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, find.text('Auto')),
+        stored.copyWith(contourMode: SeascapeContourMode.auto),
+      );
+    });
+
+    testWidgets('the wall angle slider changes only the angle', (tester) async {
+      final after = await tapBeforeRedraw(
+        tester,
+        key('seascapeWallAngleSlider'),
+      );
+      expect(after.wallAngleDeg, isNot(stored.wallAngleDeg));
+      expect(after, stored.copyWith(wallAngleDeg: after.wallAngleDeg));
+    });
+
+    testWidgets('a new level joins the stored ones', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeAddLevelButton')),
+        stored.copyWith(
+          customLevels: [
+            ...stored.customLevels,
+            const SeascapeContourLevel(depthMeters: 10),
+          ],
+        ),
+      );
+    });
+
+    testWidgets('deleting a level leaves another one in its place alone', (
+      tester,
+    ) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeLevelRemove0')),
+        stored,
+      );
+    });
+  });
+
   group('custom level editing (issue #1094)', () {
     List<SeascapeContourLevel> levelsOf(ProviderContainer c) =>
         c.read(settingsProvider).seascapeAppearance.customLevels;

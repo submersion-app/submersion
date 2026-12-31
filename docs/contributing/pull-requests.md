@@ -268,6 +268,42 @@ what to capture.
 - Ask for clarification if needed
 - Make requested changes promptly
 
+### Merge Main Only for a Conflict
+
+Do not merge or rebase `main` into your branch to keep it current. Do it only
+when GitHub reports a conflict, or when your change needs something that has
+just landed on `main`.
+
+- **It adds no coverage.** CI never tests your branch alone: every run tests
+  the merge of your branch into the current `main`. A branch that is behind
+  `main` is tested against the newest `main` on its next push anyway.
+- **It is not needed to merge.** A pull request does not have to be up to date
+  with `main`, only free of conflicts.
+- **It costs everyone else.** Each push starts a full pipeline of about 27
+  jobs, and the iOS and macOS builds share a small pool of runners. Several
+  branches merging `main` at once have kept every other pull request's builds
+  queued for close to an hour.
+
+This applies to automation too. If an agent or a script keeps your branches
+current, set it to act only when a pull request shows a conflict, and not on
+every merge to `main`.
+
+CI skips the iOS, macOS and Windows builds for a push that only merges `main`
+into a commit whose builds already passed, so such a push usually takes no
+macOS runner. It still runs every other job. The builds do run when:
+
+- `main` has changed something only they compile since that commit was built:
+  `ios/`, `macos/`, `windows/`, `pubspec.yaml`, `pubspec.lock`, a plugin under
+  `packages/`, assets, shaders, build scripts or the workflows. Changes to
+  Dart sources, tests and docs do not count, because analyze, the tests and
+  the Android, Linux and web builds check the same combination.
+- the pull request changes code the macOS integration tests cover.
+- the merge needed a conflict resolved or carries a hand edit.
+- `[full-ci]` is in a commit message or the pull request title.
+
+When the builds are skipped, the build artifacts comment keeps the macOS and
+Windows downloads from the commit that was built, marked with that commit.
+
 ## Review Process
 
 ### What Reviewers Look For
@@ -382,6 +418,9 @@ All existing tests pass without modification.
 ## Common Issues
 
 ### Merge Conflicts
+
+A conflict is the one reason to bring `main` into your branch; see
+[Merge Main Only for a Conflict](#merge-main-only-for-a-conflict).
 
 ```bash
 # Fetch latest from upstream

@@ -38,6 +38,15 @@ Transmitter _entry({
 );
 
 void main() {
+  test('an entry typed with the leading zero its label prints matches the '
+      'number the computer reports (#3367)', () {
+    final matcher = TransmitterMatcher.fromEntries([_entry(serial: '076287')]);
+
+    final hit = matcher.match(serial: '76287', computerId: null, index: 0);
+
+    expect(hit?.id, 'e1');
+  });
+
   test('an unconfigured entry does not stamp its label or role (#3676)', () {
     final matcher = TransmitterMatcher.fromEntries([
       _entry(label: 'Transmitter 180777', isConfigured: false),
@@ -330,6 +339,31 @@ void main() {
       matcher.match(serial: '180777', computerId: null, index: 0)!.id,
       'new',
     );
+  });
+
+  test('an entry with a cylinder beats a newer one with only a role, as the '
+      'gear link picks it (#3367)', () {
+    final entries = [
+      _entry(id: 'setUp', serial: '076287', updatedAt: DateTime.utc(2026)),
+      _entry(
+        id: 'saved',
+        serial: '76287',
+        role: TankRole.stage,
+        volumeL: null,
+        equipmentId: null,
+        updatedAt: DateTime.utc(2026, 6),
+      ),
+    ];
+
+    for (final order in [entries, entries.reversed.toList()]) {
+      expect(
+        TransmitterMatcher.fromEntries(
+          order,
+        ).match(serial: '76287', computerId: null, index: 0)!.id,
+        Transmitter.forSerial(order, '76287')!.id,
+      );
+    }
+    expect(Transmitter.forSerial(entries, '76287')!.id, 'setUp');
   });
 
   test('equal timestamps break the tie on id, whatever the input order', () {

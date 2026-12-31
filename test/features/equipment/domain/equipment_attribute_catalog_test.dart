@@ -72,6 +72,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
       ]),
     );
     // The drysuit layers (#1537) are rated by warmth, not by millimetres:
@@ -242,6 +243,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
         'firmware_version',
@@ -367,6 +369,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
       ]);
@@ -400,6 +403,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
       ]);
@@ -424,6 +428,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
       ]);
@@ -449,6 +454,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
       ]);
@@ -488,6 +494,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
       ]);
@@ -579,6 +586,7 @@ void main() {
         'product_url',
         'ownership_end_date',
         'borrowed_from',
+        'buyer',
         'color',
         'figure_position',
         'firmware_version',

@@ -159,6 +159,37 @@ void main() {
     expect(fromShop.sellerDiveCenterId, 'anchor');
   });
 
+  test('a clone of sold gear keeps its sale (issue #6254)', () {
+    final sold = EquipmentItem(
+      id: 'reg',
+      name: 'Primary',
+      type: EquipmentType.regulator,
+      status: EquipmentStatus.sold,
+      isActive: false,
+      buyerBuddyId: 'anna',
+      salePrice: 250,
+      saleCurrency: 'EUR',
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'reg',
+          key: EquipmentAttrKeys.buyer,
+          valueText: 'Anna Berg',
+        ),
+      ],
+    );
+    final clone = cloneFormSeed(sold, copyName: (n) => '$n copy');
+    expect(clone.isSold, isTrue);
+    expect(clone.buyerBuddyId, 'anna');
+    expect(clone.buyer, 'Anna Berg');
+    expect(clone.salePrice, 250);
+    expect(clone.saleCurrency, 'EUR');
+    final toShop = cloneFormSeed(
+      sold.copyWith(clearBuyerLinks: true, buyerDiveCenterId: 'anchor'),
+      copyName: (n) => '$n copy',
+    );
+    expect(toShop.buyerDiveCenterId, 'anchor');
+  });
+
   test('a cloned fill card starts unused and undated (#6093)', () {
     final seed = cloneFormSeed(
       fillCard(other: 5, price: 75, expires: DateTime(2026, 11, 30)),

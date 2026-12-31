@@ -10,8 +10,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 /// The Signatures card's editor: the read card's own signatures, with
 /// capture, request and delete going to the sitting.
 ///
-/// The training signature is offered while the sitting has a course, and a
-/// buddy can be asked to sign while the sitting has them on the dive, a
+/// The diver can always sign their own dive (issue #6303). The training
+/// signature is offered while the sitting has a course, and a buddy can be asked to sign while the sitting has them on the dive, a
 /// buddy added in this sitting included (their record exists already).
 class DiveSignaturesCardEditor extends StatefulWidget {
   const DiveSignaturesCardEditor({super.key, required this.session});

@@ -86,7 +86,10 @@ Set<String> _otherOwnerVerdictTables(
   Ref ref,
   String? diverId,
   Set<String> tables,
-) => diverId == null || diverId == ref.read(currentDiverIdProvider)
+) =>
+    diverId == null ||
+        !tables.any(queryCacheTables.contains) ||
+        diverId == ref.read(currentDiverIdProvider)
     ? const {}
     : otherProfileVerdictTables(tables);
 

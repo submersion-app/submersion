@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_paths.dart';
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_resolver.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 
 export 'overhead_paths.dart';
@@ -89,10 +93,15 @@ class RoutePassage {
   final PassageInfo info;
 
   /// Whether the team first swam this passage towards the entrance, as a
-  /// loop closing on a junction nearer the entrance does. The current is
-  /// entered as flowing out or in, so on such a passage a current that
+  /// loop closing on a junction nearer the entrance does. A current stored
+  /// before issue #6156 flows out or in, so on such a passage one that
   /// flows out is with the team the way it was swum.
   final bool swumOut;
+
+  /// Seconds into the way in when the team first reached its end. A passage
+  /// with nothing swum in it is passed at once, so no piece of the way in
+  /// tells.
+  final int doneSeconds;
 
   const RoutePassage({
     required this.index,
@@ -101,17 +110,20 @@ class RoutePassage {
     required this.legs,
     required this.info,
     this.swumOut = false,
+    this.doneSeconds = 0,
   });
 
   int get forwardSeconds => legs.fold(0, (sum, l) => sum + l.durationSeconds);
 
   /// The current against the team the way the passage was first swum,
   /// metres per minute; negative when it is with them.
-  double _against({bool withCurrent = true}) {
-    if (!withCurrent) return 0;
+  double get againstMetersPerMinute {
     final c = info.currentMetersPerMinute ?? 0;
-    return swumOut ? -c : c;
+    return swumOut && !info.asSwum ? -c : c;
   }
+
+  double _against({bool withCurrent = true}) =>
+      withCurrent ? againstMetersPerMinute : 0;
 
   /// The factor on the forward time for swimming this passage the other way
   /// at [paceMpm] against or with its current; null when the team cannot
@@ -199,6 +211,14 @@ class OverheadRoute {
 
   final double paceMpm;
 
+  /// Ambient pressure at a depth, in the plan's water and at its altitude:
+  /// the way out is the one that needs the least gas (issue #6156).
+  final PressureAt pressureAt;
+
+  /// The index of the passage each of the diver's segments lies in, by
+  /// segment id.
+  final Map<String, int> passageOfSegment;
+
   /// The plan's ascent rate, metres per minute: the exit's final climb
   /// never rises faster.
   final double ascentRate;
@@ -216,6 +236,8 @@ class OverheadRoute {
     required this.generatedAfter,
     required this.ignoredMarkers,
     required this.paceMpm,
+    required this.pressureAt,
+    required this.passageOfSegment,
     required this.ascentRate,
     this.flownExitEnds,
   });
@@ -233,6 +255,8 @@ class OverheadRoute {
     generatedAfter: generatedAfter,
     ignoredMarkers: ignoredMarkers,
     paceMpm: paceMpm,
+    pressureAt: pressureAt,
+    passageOfSegment: passageOfSegment,
     ascentRate: ascentRate,
     flownExitEnds: ends != null && ends.length == exitSteps.length
         ? List.unmodifiable(ends)
@@ -367,7 +391,7 @@ class OverheadRoute {
       passages.any((p) => p.forwardBlocked(paceMpm)) ||
       passages.any((p) => p.backwardFactor(paceMpm) == null);
 
-  /// The shortest exit, by time, from [seconds] into the way in, through the
+  /// The exit that needs the least gas from [seconds] into the way in, through the
   /// passages dived by then, as the legs swum in order; null when current
   /// cuts the team off. The final climb to the entrance rises no faster
   /// than [ascentRate], as the profile flies it (D25).
@@ -384,8 +408,7 @@ class OverheadRoute {
     Iterable<int> seconds, {
     bool withCurrent = true,
   }) {
-    final searched =
-        <String, Map<String, ({int seconds, List<RouteLeg> legs})>>{};
+    final searched = <String, Map<String, List<WayOut>>>{};
     return {
       for (final t in seconds)
         t: switch (_exitLegsAt(
@@ -430,7 +453,7 @@ class OverheadRoute {
   List<RouteLeg>? _exitLegsAt(
     int seconds, {
     required bool withCurrent,
-    Map<String, Map<String, ({int seconds, List<RouteLeg> legs})>>? searched,
+    Map<String, Map<String, List<WayOut>>>? searched,
   }) {
     if (wayIn.isEmpty) return const [];
     final clamped = seconds.clamp(0, wayInSeconds);
@@ -447,15 +470,19 @@ class OverheadRoute {
 
     // Passages swum end to end by then: only those lead anywhere.
     final complete = <int>{
-      for (final p in wayIn)
-        if (p.endSeconds <= clamped &&
-            p.stepOffsetSeconds + p.leg.durationSeconds >= p.stepTotalSeconds)
-          p.step.passage.index,
-    };
-    Map<String, ({int seconds, List<RouteLeg> legs})> search() => _dijkstra([
       for (final p in passages)
-        if (complete.contains(p.index)) p,
-    ], withCurrent: withCurrent);
+        if (p.doneSeconds <= clamped) p.index,
+    };
+    Map<String, List<WayOut>> search() => cheapestExits(
+      [
+        for (final p in passages)
+          if (complete.contains(p.index)) p,
+      ],
+      paceMpm,
+      pressureAt: pressureAt,
+      withCurrent: withCurrent,
+      ascentRate: ascentRate,
+    );
     final distances = searched == null
         ? search()
         : searched.putIfAbsent((complete.toList()..sort()).join(','), search);
@@ -478,29 +505,29 @@ class OverheadRoute {
     ];
 
     List<RouteLeg>? best;
-    int? bestSeconds;
+    double? bestCost;
     for (final option in options) {
-      final tail = distances[option.node];
-      if (tail == null) continue;
       final factor = option.passageForward
           ? 1.0
           : step.passage.backwardFactor(paceMpm, withCurrent: withCurrent);
       if (factor == null) continue;
       final head = [for (final l in option.legs) l.scaled(factor)];
-      final total =
-          head.fold(0, (s, l) => s + l.durationSeconds) + tail.seconds;
-      if (bestSeconds == null || total < bestSeconds) {
-        bestSeconds = total;
-        best = [...head, ...tail.legs];
+      for (final tail in distances[option.node] ?? const <WayOut>[]) {
+        final swum = legsCost(
+          head,
+          pressureAt,
+          ascentRate: ascentRate,
+          climbs: tail.climbs,
+        );
+        final cost = swum.cost + tail.cost;
+        if (bestCost == null || cost < bestCost) {
+          bestCost = cost;
+          best = [...head, ...tail.legs];
+        }
       }
     }
     return best;
   }
-
-  Map<String, ({int seconds, List<RouteLeg> legs})> _dijkstra(
-    List<RoutePassage> graph, {
-    required bool withCurrent,
-  }) => shortestExits(graph, paceMpm, withCurrent: withCurrent);
 
   static int? _stepsSeconds(
     List<PassageStep> steps,
@@ -533,11 +560,22 @@ class OverheadRoute {
         if (!isOverheadGeneratedSegment(s)) s,
     ]..sort((a, b) => a.order.compareTo(b.order));
     final pace = overhead.teamPace;
+    // The conditions PlanEngine.environmentFor computes the plan in.
+    final environment = DiveEnvironment.forConditions(
+      altitudeMeters: plan.altitude == 0 ? null : plan.altitude,
+      waterType: plan.waterType ?? WaterType.salt,
+      salinityPpt: plan.salinityPpt,
+    );
+    double pressureAt(double depth) => environment.pressureAtDepth(depth);
+    final compiled = overhead.entry == null
+        ? (entrance: overhead.entrancePassage, markers: overhead.markers)
+        : compileRouteEntry(overhead.route, [for (final s in user) s.id]);
     final markersAfter = <String, List<RouteMarker>>{};
     final userIds = {for (final s in user) s.id};
     final ignored = <RouteMarker>[];
-    for (final marker in overhead.markers) {
-      if (!userIds.contains(marker.afterSegmentId)) {
+    for (final marker in compiled.markers) {
+      if (marker.afterSegmentId != RouteJunction.atStart &&
+          !userIds.contains(marker.afterSegmentId)) {
         ignored.add(marker);
         continue;
       }
@@ -551,31 +589,26 @@ class OverheadRoute {
       descentRate: descentRate,
       ascentRate: ascentRate,
     );
+    String ownIdOf(String id) => id.endsWith(rateSplitHoldIdSuffix)
+        ? id.substring(0, id.length - rateSplitHoldIdSuffix.length)
+        : id;
     final lastPieceOf = <String, int>{};
     for (var i = 0; i < expanded.length; i++) {
-      final id = expanded[i].id.endsWith(rateSplitHoldIdSuffix)
-          ? expanded[i].id.substring(
-              0,
-              expanded[i].id.length - rateSplitHoldIdSuffix.length,
-            )
-          : expanded[i].id;
-      lastPieceOf[id] = i;
+      lastPieceOf[ownIdOf(expanded[i].id)] = i;
     }
 
     final passages = <RoutePassage>[];
     final wayIn = <WayInPiece>[];
     final generatedAfter = <String, List<PlanSegment>>{};
     var currentFrom = overheadEntranceNode;
-    var currentInfo = overhead.entrancePassage;
+    var currentInfo = compiled.entrance;
     var currentLegs = <RouteLeg>[];
     var currentStart = 0;
     var clock = 0;
     var depth = 0.0;
     var sideEnds = 0;
     var bends = 0;
-    // Every passage in the order the team swims it, returns included: a
-    // "back to" retraces the part since its junction.
-    final traversal = <PassageStep>[];
+    final passageOfSegment = <String, int>{};
 
     void closePassage(String toNode) {
       final passage = RoutePassage(
@@ -588,9 +621,9 @@ class OverheadRoute {
         // the team never is.
         info: currentLegs.isEmpty ? PassageInfo.empty : currentInfo,
         swumOut: passageLeadsOut(passages, pace, from: currentFrom, to: toNode),
+        doneSeconds: clock,
       );
       passages.add(passage);
-      traversal.add(PassageStep(passage, forward: true));
       // The pieces swum in it so far get their passage now.
       var offset = 0;
       final total = passage.forwardSeconds;
@@ -618,6 +651,20 @@ class OverheadRoute {
       info: PassageInfo.empty,
     );
 
+    // A T before every segment is at the entrance, and so are the others
+    // there: a start at one of them is no swim.
+    for (final marker
+        in markersAfter[RouteJunction.atStart] ?? const <RouteMarker>[]) {
+      if (marker.kind == RouteMarkerKind.junction) {
+        closePassage(marker.label);
+      } else if (!passages.any((p) => p.toNode == marker.label)) {
+        ignored.add(marker);
+        continue;
+      }
+      currentFrom = marker.label;
+      currentInfo = marker.next;
+    }
+
     for (var i = 0; i < expanded.length; i++) {
       final segment = expanded[i];
       final leg = RouteLeg(
@@ -628,6 +675,7 @@ class OverheadRoute {
         gasMix: segment.gasMix,
       );
       depth = segment.targetDepth;
+      passageOfSegment.putIfAbsent(ownIdOf(segment.id), () => passages.length);
       if (leg.durationSeconds > 0) {
         currentLegs.add(leg);
         wayIn.add(
@@ -671,7 +719,15 @@ class OverheadRoute {
             }
             final sideEnd = '\u0000end${sideEnds++}';
             closePassage(sideEnd);
-            final path = retraceTo(traversal, marker.label, pace);
+            // Through passages dived so far, as the exit: a loop closed
+            // since the junction is left out.
+            final path = cheapestPath(
+              passages,
+              pace,
+              from: sideEnd,
+              to: marker.label,
+              pressureAt: pressureAt,
+            );
             if (path == null) {
               ignored.add(marker);
               currentFrom = sideEnd;
@@ -711,7 +767,6 @@ class OverheadRoute {
                 depth = leg.endDepth;
               }
             }
-            traversal.addAll(path);
             generatedAfter.putIfAbsent(originalId, () => []).addAll(generated);
             currentStart = wayIn.length;
             currentFrom = marker.label;
@@ -728,9 +783,11 @@ class OverheadRoute {
     ];
 
     final exit =
-        shortestPath(
+        cheapestPath(
           usable,
           pace,
+          pressureAt: pressureAt,
+          ascentRate: ascentRate,
           from: wayIn.isEmpty ? overheadEntranceNode : endNode,
           to: overheadEntranceNode,
         ) ??
@@ -767,6 +824,8 @@ class OverheadRoute {
       generatedAfter: generatedAfter,
       ignoredMarkers: ignored,
       paceMpm: pace,
+      pressureAt: pressureAt,
+      passageOfSegment: Map.unmodifiable(passageOfSegment),
       ascentRate: ascentRate,
     );
   }

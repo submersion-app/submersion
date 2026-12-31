@@ -6,9 +6,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Store kinds a browser cannot sign in to at all, each with the reason the
 /// connect step shows under a disabled tile (issue #4121): iCloud is only
-/// reachable from the apps on Apple devices, and Git hosts refuse requests
-/// from a web page. Native builds have none; a kind they lack is simply
-/// not offered.
+/// reachable from the apps on Apple devices. Native builds have none; a kind
+/// they lack is simply not offered.
 final unavailableAccountKindsProvider =
     Provider<Map<AccountKindOffer, String Function(AppLocalizations)>>((ref) {
       final caps = ref.watch(deviceCapabilitiesProvider);
@@ -16,7 +15,5 @@ final unavailableAccountKindsProvider =
       return {
         if (!caps.cloudICloud)
           AccountKindOffer.icloud: (l10n) => l10n.web_unavailable_offer_icloud,
-        if (!caps.cloudGit)
-          AccountKindOffer.git: (l10n) => l10n.web_unavailable_offer_git,
       };
     });
