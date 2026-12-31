@@ -271,7 +271,9 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     } ?? true
     let top = systemBarRailTop(
       in: bounds, column: column, safeTop: insets.top, vertical: vertical,
-      fillsScreen: fillsScreen, statusFrame: statusFrame, occlusions: occlusions)
+      fillsScreen: fillsScreen,
+      statusBarHidden: window.windowScene?.statusBarManager?.isStatusBarHidden ?? false,
+      statusFrame: statusFrame, occlusions: occlusions)
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
       "top": top, "width": width,
@@ -321,10 +323,12 @@ let systemBarFallbackTop: CGFloat = 174
 /// a few points tall that the Duo reports across the whole width is not the
 /// column either, so neither can stand in for a missing region. The fallback
 /// is only for a window that fills its screen: a Split View pane can report a
-/// vertical edge while the status column belongs to the other pane.
+/// vertical edge while the status column belongs to the other pane. It is also
+/// only for a visible status bar: a photo viewer hides it beside the rail, and
+/// UIKit keeps reporting the edge with no column left to clear.
 func systemBarRailTop(
   in bounds: CGRect, column: CGRect, safeTop: CGFloat, vertical: Bool,
-  fillsScreen: Bool, statusFrame: CGRect?, occlusions: [CGRect]
+  fillsScreen: Bool, statusBarHidden: Bool, statusFrame: CGRect?, occlusions: [CGRect]
 ) -> CGFloat {
   var sources = occlusions
   if let frame = statusFrame, frame.width < bounds.width / 2 {
@@ -333,7 +337,7 @@ func systemBarRailTop(
   let overlapping = sources.filter { $0.intersects(column) }
   var top = overlapping.map(\.maxY).reduce(safeTop, max)
   let statusColumnFound = overlapping.contains { $0.minY <= column.minY + 1 }
-  if vertical && fillsScreen && !statusColumnFound {
+  if vertical && fillsScreen && !statusBarHidden && !statusColumnFound {
     top = max(top, systemBarFallbackTop)
   }
   return min(top, bounds.height)
