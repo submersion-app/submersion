@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/insights/domain/map/map_chamber_records.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
 import 'package:submersion/features/insights/presentation/map/layers/chambers_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
@@ -91,6 +92,11 @@ void main() {
 
   MapMark mark(WidgetTester tester, String id) =>
       tester.widget<MapMark>(find.byKey(ValueKey('chamber_mark_$id')));
+
+  Finder inLegend(String text) => find.descendant(
+    of: find.byType(MapLegendBlock),
+    matching: find.text(text),
+  );
 
   Finder onMap(Finder matching) =>
       find.descendant(of: find.byType(FlutterMap), matching: matching);
@@ -325,6 +331,37 @@ void main() {
     );
   });
 
+  testWidgets('both caveats also sit under the layer\'s switch, where a '
+      'phone with its legend closed still shows them', (tester) async {
+    final notes = find.byKey(const ValueKey('insights_map_chamberCaveats'));
+    Finder inNotes(String text) =>
+        find.descendant(of: notes, matching: find.text(text));
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([chamber('treats')]),
+      center: curacao,
+      zoom: 8,
+    );
+    expect(inNotes('Straight-line distance, not travel time.'), findsOneWidget);
+    expect(
+      inNotes(
+        'This list is not complete. A place with no ring may still have a '
+        'chamber.',
+      ),
+      findsOneWidget,
+    );
+    // Below the layer's own option, as part of it.
+    expect(
+      tester.getTopLeft(notes).dy,
+      greaterThan(tester.getTopLeft(find.byKey(toggle)).dy),
+    );
+
+    // Said most of all where the layer draws nothing.
+    await pumpMapLayer(tester, layer, overrides: data(const [], siteCount: 0));
+    expect(inNotes('Straight-line distance, not travel time.'), findsOneWidget);
+  });
+
   testWidgets('the legend always carries both caveats, and counts what it '
       'could not draw', (tester) async {
     await pumpMapLayer(
@@ -345,11 +382,11 @@ void main() {
     expect(find.text('2 chambers'), findsOneWidget);
     expect(find.text('Not confirmed for diving emergencies'), findsOneWidget);
     expect(
-      find.text('Straight-line distance, not travel time.'),
+      inLegend('Straight-line distance, not travel time.'),
       findsOneWidget,
     );
     expect(
-      find.text(
+      inLegend(
         'This list is not complete. A place with no ring may still have a '
         'chamber.',
       ),
@@ -377,7 +414,7 @@ void main() {
     expect(find.text('No sites to measure from yet'), findsOneWidget);
     expect(find.text('1 chamber has no position'), findsOneWidget);
     expect(
-      find.text('Straight-line distance, not travel time.'),
+      inLegend('Straight-line distance, not travel time.'),
       findsOneWidget,
     );
     expect(find.text('None in this view'), findsNothing);

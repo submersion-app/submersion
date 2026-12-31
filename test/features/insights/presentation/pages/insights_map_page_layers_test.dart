@@ -372,6 +372,39 @@ void main() {
     }
   });
 
+  testWidgets('on a phone the chamber caveats show under the layer\'s '
+      'switch while the legend is closed', (tester) async {
+    await pumpAt(tester, phone, enabled: {'sites', 'chambers'});
+    // The legend, where the caveats otherwise live, starts as a button.
+    expect(find.byKey(const ValueKey('insights_map_legend')), findsNothing);
+    expect(find.text('Straight-line distance, not travel time.'), findsNothing);
+
+    await tester.tap(find.byTooltip('Show layers'));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('insights_map_chamberCaveats')),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(InsightsMapPanel),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(
+      find.text('Straight-line distance, not travel time.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'This list is not complete. A place with no ring may still have a '
+        'chamber.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('on a phone the panel scrolls to the last layer and the '
       'legend stays collapsed', (tester) async {
     await pumpAt(tester, phone, embedded: false);

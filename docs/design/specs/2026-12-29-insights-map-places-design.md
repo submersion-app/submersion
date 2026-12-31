@@ -280,7 +280,8 @@ the date range.
   while the ring is too small on screen to hold the text. True radii in
   metres (`useRadiusInMeter`). A ring that crosses the date line is drawn
   on both sides, as merged marks are.
-- **Option.** "Distance rings" (a switch, on, session only).
+- **Option.** "Distance rings" (a switch, on, session only), with the
+  legend's two caveats under it (see Settled in review).
 - **Mark.** On the chamber's own position: a cross (a plus shape) with the
   white outline. Not a red cross on white, which is a protected emblem.
   Merged marks show how many chambers they hold; rings are drawn per
@@ -563,3 +564,8 @@ right.
 - **Leaving or joining a shared site library refreshes the places
   layers.** `shared_library_memberships` decides which sites a profile
   sees, with `site_shares` and `site_hides`; the layers follow all three.
+- **The chamber caveats are also under the layer's switch.** On a phone
+  the legend starts closed, and an open card replaces it on any device, so
+  "always while the layer is on" did not hold there. Both notes now sit
+  under "Distance rings" in the panel, in the legend's own words; the
+  legend is unchanged.
