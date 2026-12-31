@@ -420,6 +420,60 @@ void main() {
     expect(find.text('32.0 L/min'), findsOneWidget);
   });
 
+  testWidgets('a capacity typed for an unused cylinder asks for its rating', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      settings: _imperial,
+      size: const Size(800, 2400),
+    );
+    final dive = _dive(cylinders: 2);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(
+          dive.copyWith(
+            tanks: [
+              dive.tanks.first,
+              const DiveTank(
+                id: 'stage',
+                role: TankRole.stage,
+                startPressure: 200,
+                endPressure: 50,
+              ),
+            ],
+          ),
+          label: '#7',
+        );
+    await tester.pumpAndSettle();
+    final hint = find.textContaining('Still missing');
+    final stageSize = _field('Cylinder Size').at(1);
+    final toConsumption = find.textContaining('Plan gas use');
+    expect(hint, findsNothing);
+    expect(find.text('0.57 cuft/min'), findsOneWidget);
+    expect(toConsumption, findsOneWidget);
+
+    await tester.enterText(stageSize, '80');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Still missing: Cylinder 2: Working pressure'),
+      findsOneWidget,
+    );
+    expect(toConsumption, findsNothing);
+
+    await tester.enterText(stageSize, '');
+    await tester.pumpAndSettle();
+    expect(hint, findsNothing);
+    expect(toConsumption, findsOneWidget);
+
+    await tester.enterText(stageSize, '80');
+    await tester.enterText(_field('Working pressure').at(1), '3000');
+    await tester.pumpAndSettle();
+    expect(hint, findsNothing);
+    // 1800 L from the first and 1665 L from the stage, an AL80 of 11.1 L.
+    expect(find.text('1.09 cuft/min'), findsOneWidget);
+  });
+
   testWidgets('hands the RMV to Consumption, rounded up to a step', (
     tester,
   ) async {

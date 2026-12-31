@@ -298,6 +298,32 @@ void main() {
     );
   });
 
+  test('a capacity typed for an unused cylinder needs a working pressure', () {
+    final inputs = RmvInputs.fromDive(
+      _dive([_tank('a'), _tank('b', role: TankRole.stage, volume: null)]),
+    );
+    final stage = inputs.cylinders[1];
+    RmvOutcome withStage(RmvCylinder cylinder) =>
+        computeRmv(inputs.withCylinder(1, cylinder), GasModel.ideal);
+    final typed = stage.withSize(
+      volumeLiters: null,
+      workingPressureBar: null,
+      ratedCuft: 80,
+    );
+
+    expect(withStage(stage), isA<RmvResult>());
+    expect(typed.idle, isFalse);
+    expect(typed.isIncomplete, isTrue);
+    expect(withStage(typed), isA<RmvIncomplete>());
+    // The capacity cleared again leaves the cylinder as logged.
+    final cleared = typed.withSize(
+      volumeLiters: null,
+      workingPressureBar: null,
+    );
+    expect(cleared.idle, isTrue);
+    expect(withStage(cleared), isA<RmvResult>());
+  });
+
   test('cylinders that all lack a size have to be completed one by one', () {
     var inputs = RmvInputs.fromDive(
       _dive([

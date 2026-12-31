@@ -58,10 +58,12 @@ class RmvCylinder extends Equatable {
 
   /// Whether this is an unused cylinder as the logbook has it, so its gaps are
   /// not missing figures. An edit makes it one that has to be complete, until
-  /// the logged figures are back.
+  /// the logged figures are back. A typed capacity is an edit too, before a
+  /// working pressure turns it into a water volume.
   bool get idle {
     final unused = unusedFigures;
     if (unused == null) return false;
+    if (ratedCuft != null && volumeLiters == null) return false;
     final now = _figures;
     return _sameFigure(now.volumeLiters, unused.volumeLiters) &&
         _sameFigure(now.startBar, unused.startBar) &&
