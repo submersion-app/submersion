@@ -183,6 +183,8 @@ void main() {
         const prior = DiveFilterState(siteId: 'prior');
         c.read(diveFilterProvider.notifier).state = prior;
         c.read(highlightedDiveIdProvider.notifier).state = 'previous';
+        // The tile links the count once it knows the course is the diver's own.
+        await settle(tester);
         await tester.tap(
           find.text(hours ? '0.0 of 2 hours' : '54 of 2 matching dives'),
         );
