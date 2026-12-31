@@ -86,6 +86,24 @@ void main() {
     },
   );
 
+  test('handles a helium-only transition and an inert-free loop', () {
+    final heliumOnlyChange = icdPlanAdvisories([
+      _row(runtime: 60, depth: 21, o2: .20, he: .55),
+      _row(runtime: 120, depth: 21, o2: .20, he: .30),
+    ], environment: DiveEnvironment.standard);
+    expect(heliumOnlyChange, isNotEmpty);
+
+    final loop = _row(runtime: 60, depth: 21, o2: 1, he: 0, ppO2: 1.2);
+    expect(
+      icdPlanAdvisories(
+        [loop, _row(runtime: 120, depth: 21, o2: .50, he: 0)],
+        loopRows: [loop],
+        environment: DiveEnvironment.standard,
+      ),
+      isNotEmpty,
+    );
+  });
+
   test('uses the modeled loop mix at a CCR to OC bailout', () {
     final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
     final bailout = _row(runtime: 120, depth: 21, o2: .50, he: 0);

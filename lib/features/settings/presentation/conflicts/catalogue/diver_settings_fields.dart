@@ -545,6 +545,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_icdWarningsEnabled,
     FieldKind.boolean,
   ),
+  'icdNitrogenRiseLimitBar': ConflictField(
+    (l) => l.settings_conflict_field_icdWarningsEnabled,
+    FieldKind.pressure,
+  ),
   'insightsMutedObservationRules': ConflictField(
     (l) => l.settings_conflict_field_insightsMutedObservationRules,
     FieldKind.opaque,

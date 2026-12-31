@@ -627,6 +627,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setIcdWarningsEnabled(bool value) async =>
       state = state.copyWith(icdWarningsEnabled: value);
+
+  @override
+  Future<void> setIcdNitrogenRiseLimitBar(double value) async =>
+      state = state.copyWith(icdNitrogenRiseLimitBar: value);
   @override
   Future<void> setAscentGasSet(AscentGasSet value) async =>
       state = state.copyWith(ascentGasSet: value);

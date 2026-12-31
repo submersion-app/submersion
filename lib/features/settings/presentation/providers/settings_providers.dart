@@ -662,6 +662,9 @@ class AppSettings implements UnitFormatterSettings {
   /// Whether the ICD calculator warns on isobaric counterdiffusion risk.
   final bool icdWarningsEnabled;
 
+  /// Maximum inspired nitrogen rise for the configurable ICD advisory, in bar.
+  final double icdNitrogenRiseLimitBar;
+
   /// Default data source for NDL metric (computer or calculated)
   final MetricDataSource defaultNdlSource;
 
@@ -1225,6 +1228,7 @@ class AppSettings implements UnitFormatterSettings {
     this.o2Narcotic = true,
     this.endLimit = 30.0,
     this.icdWarningsEnabled = true,
+    this.icdNitrogenRiseLimitBar = 0.5,
     this.defaultNdlSource = MetricDataSource.computer,
     this.defaultDecoStopSource = MetricDataSource.computer,
     this.defaultTtsSource = MetricDataSource.computer,
@@ -1506,6 +1510,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? o2Narcotic,
     double? endLimit,
     bool? icdWarningsEnabled,
+    double? icdNitrogenRiseLimitBar,
     MetricDataSource? defaultNdlSource,
     MetricDataSource? defaultDecoStopSource,
     MetricDataSource? defaultTtsSource,
@@ -1788,6 +1793,8 @@ class AppSettings implements UnitFormatterSettings {
       o2Narcotic: o2Narcotic ?? this.o2Narcotic,
       endLimit: endLimit ?? this.endLimit,
       icdWarningsEnabled: icdWarningsEnabled ?? this.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar:
+          icdNitrogenRiseLimitBar ?? this.icdNitrogenRiseLimitBar,
       defaultNdlSource: defaultNdlSource ?? this.defaultNdlSource,
       defaultDecoStopSource:
           defaultDecoStopSource ?? this.defaultDecoStopSource,
@@ -3714,6 +3721,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setIcdWarningsEnabled(bool value) =>
       _update((s) => s.copyWith(icdWarningsEnabled: value));
+
+  Future<void> setIcdNitrogenRiseLimitBar(double value) => _update(
+    (s) => s.copyWith(icdNitrogenRiseLimitBar: value.clamp(0.0, 2.0)),
+  );
 
   Future<void> setAscentGasSet(AscentGasSet value) =>
       _update((s) => s.copyWith(ascentGasSet: value));

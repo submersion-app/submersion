@@ -277,6 +277,25 @@ class DecompressionSettingsContent extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          ViewOnlyLock(
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.tune),
+                title: Text(context.l10n.settings_decompression_icdWarnings),
+                subtitle: Text(
+                  context.l10n.settings_decompression_icdWarnings_subtitle,
+                ),
+                trailing: Text(
+                  UnitFormatter(settings).formatPressure(
+                    settings.icdNitrogenRiseLimitBar,
+                    decimals: 2,
+                  ),
+                ),
+                onTap: () => _showIcdThresholdDialog(context, ref, settings),
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           buildSettingsSectionHeader(
             context,
@@ -742,6 +761,59 @@ class DecompressionSettingsContent extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 ref.read(settingsProvider.notifier).setEndLimit(currentValue);
+                Navigator.pop(dialogContext);
+              },
+              child: Text(MaterialLocalizations.of(context).okButtonLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showIcdThresholdDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppSettings settings,
+  ) {
+    final units = UnitFormatter(settings);
+    var currentValue = units.convertPressure(settings.icdNitrogenRiseLimitBar);
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(context.l10n.settings_decompression_icdWarnings),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                units.formatPressure(
+                  units.pressureToBar(currentValue),
+                  decimals: 2,
+                ),
+              ),
+              Slider(
+                value: currentValue,
+                min: 0.0,
+                max: units.convertPressure(2.0),
+                divisions: 40,
+                onChanged: (value) =>
+                    setDialogState(() => currentValue = value),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () {
+                ref
+                    .read(settingsProvider.notifier)
+                    .setIcdNitrogenRiseLimitBar(
+                      units.pressureToBar(currentValue),
+                    );
                 Navigator.pop(dialogContext);
               },
               child: Text(MaterialLocalizations.of(context).okButtonLabel),
