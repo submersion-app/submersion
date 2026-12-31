@@ -671,7 +671,7 @@ class PayloadMerger {
           entry.key == '_sourceFileId') {
         continue;
       }
-      if (splitsPriceFromCurrency(before, entry.key)) continue;
+      if (splitsPriceFromCurrency(before, item, entry.key)) continue;
       final existing = survivor[entry.key];
       if (existing == null || (existing is String && existing.isEmpty)) {
         if (entry.value != null) survivor[entry.key] = entry.value;

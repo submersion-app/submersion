@@ -13,6 +13,12 @@ void main() {
         ),
       );
 
+  bool splits(
+    Map<String, dynamic> survivor,
+    Map<String, dynamic> item, [
+    String key = 'purchaseCurrency',
+  ]) => splitsPriceFromCurrency(survivor, item, key);
+
   test('a price without a currency asks, whatever record holds it', () {
     expect(asks(ImportEntityType.equipment, {'purchasePrice': 200.0}), isTrue);
     expect(asks(ImportEntityType.serviceRecords, {'cost': 80.0}), isTrue);
@@ -47,6 +53,30 @@ void main() {
     );
   });
 
+  test('a currency is read from its code or its full name', () {
+    expect(statedCurrency('EUR'), 'EUR');
+    expect(statedCurrency(' eur '), 'EUR');
+    expect(statedCurrency('Euro'), 'EUR');
+    expect(statedCurrency('US Dollar'), 'USD');
+    // A code outside the catalog, as the currency field accepts one.
+    expect(statedCurrency('BTC'), 'BTC');
+  });
+
+  test('text that names no one currency counts as none', () {
+    // A partial match would settle on the wrong one: the "zl" in SZL.
+    for (final text in ['', '\u20AC', r'$', 'z\u0142', 'Dollar', 'Francs']) {
+      expect(statedCurrency(text), isNull, reason: text);
+    }
+    expect(statedCurrency(null), isNull);
+    expect(
+      asks(ImportEntityType.equipment, {
+        'purchasePrice': 200.0,
+        'purchaseCurrency': '\u20AC',
+      }),
+      isTrue,
+    );
+  });
+
   test('no price, or a zero, does not ask', () {
     expect(asks(ImportEntityType.equipment, {'name': 'Fins'}), isFalse);
     expect(asks(ImportEntityType.equipment, {'purchasePrice': 0.0}), isFalse);
@@ -70,15 +100,17 @@ void main() {
   });
 
   test('a currency is only filled in together with its amount', () {
+    expect(splits({'purchasePrice': 200.0}, {'purchasePrice': 180.0}), isTrue);
+    expect(splits({'purchasePrice': 200.0}, {'name': 'Fins'}), isTrue);
+    expect(splits({'cost': 80.0}, {'cost': 90.0}, 'costCurrency'), isTrue);
+    expect(splits({'name': 'Fins'}, {'purchasePrice': 180.0}), isFalse);
     expect(
-      splitsPriceFromCurrency({'purchasePrice': 200.0}, 'purchaseCurrency'),
-      isTrue,
+      splits({'purchasePrice': 200.0}, {'purchasePrice': 180.0}, 'brand'),
+      isFalse,
     );
-    expect(splitsPriceFromCurrency({'cost': 80.0}, 'costCurrency'), isTrue);
-    expect(
-      splitsPriceFromCurrency({'name': 'Fins'}, 'purchaseCurrency'),
-      false,
-    );
-    expect(splitsPriceFromCurrency({'purchasePrice': 200.0}, 'brand'), false);
+  });
+
+  test('the same amount in both files may take the currency', () {
+    expect(splits({'purchasePrice': 200.0}, {'purchasePrice': 200}), isFalse);
   });
 }

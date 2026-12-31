@@ -68,6 +68,7 @@ class ImportWizardState {
     this.duplicateActions = const {},
     this.pendingDuplicateReview = const {},
     this.retainSourceDiveNumbers = false,
+    this.pickedPriceCurrency,
     this.duplicateCheckFailed = false,
     this.isRetargeting = false,
     this.diveSortField = DiveReviewSortField.date,
@@ -115,6 +116,11 @@ class ImportWizardState {
   /// When true, imported dives keep their original dive numbers from the
   /// source file instead of being auto-assigned sequential numbers.
   final bool retainSourceDiveNumbers;
+
+  /// The currency the diver picked for prices the file gives without one
+  /// (issue #6235), or null while the default stands. Kept beside the bundle
+  /// because going Back and Next builds a new one.
+  final String? pickedPriceCurrency;
 
   /// Which field the dive tab's non-duplicate rows are sorted by.
   final DiveReviewSortField diveSortField;
@@ -201,6 +207,7 @@ class ImportWizardState {
     Map<ImportEntityType, Map<int, DuplicateAction>>? duplicateActions,
     Map<ImportEntityType, Set<int>>? pendingDuplicateReview,
     bool? retainSourceDiveNumbers,
+    String? pickedPriceCurrency,
     bool? duplicateCheckFailed,
     bool? isRetargeting,
     DiveReviewSortField? diveSortField,
@@ -235,6 +242,7 @@ class ImportWizardState {
           pendingDuplicateReview ?? this.pendingDuplicateReview,
       retainSourceDiveNumbers:
           retainSourceDiveNumbers ?? this.retainSourceDiveNumbers,
+      pickedPriceCurrency: pickedPriceCurrency ?? this.pickedPriceCurrency,
       duplicateCheckFailed: duplicateCheckFailed ?? this.duplicateCheckFailed,
       isRetargeting: isRetargeting ?? this.isRetargeting,
       diveSortField: diveSortField ?? this.diveSortField,
@@ -530,6 +538,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// `dive_data_sources` keys) — auto-consolidating it would fold the same
   /// data in a second time.
   ///
+  /// A currency the diver already picked for this import replaces the one
+  /// [bundle] offers, when it has prices to ask about (issue #6235).
+  ///
   /// [duplicateCheckFailed] records that [bundle] is shown without duplicate
   /// detection, which the review step reports.
   void setBundle(ImportBundle bundle, {bool duplicateCheckFailed = false}) {
@@ -632,7 +643,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     }
 
     state = state.copyWith(
-      bundle: bundle,
+      bundle: bundle.priceCurrency == null
+          ? bundle
+          : bundle.copyWith(priceCurrency: state.pickedPriceCurrency),
       duplicateCheckFailed: duplicateCheckFailed,
       selections: selections,
       duplicateActions: duplicateActions,
@@ -789,7 +802,10 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   void setPriceCurrency(String code) {
     final bundle = state.bundle;
     if (bundle?.priceCurrency == null) return;
-    state = state.copyWith(bundle: bundle!.copyWith(priceCurrency: code));
+    state = state.copyWith(
+      bundle: bundle!.copyWith(priceCurrency: code),
+      pickedPriceCurrency: code,
+    );
   }
 
   /// Change the dive review list's sort field.

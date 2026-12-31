@@ -429,11 +429,13 @@ class UddfEntityImporter {
   final TankPresetEntity? _defaultTankPreset;
   final double _defaultStartPressure;
   final bool _applyDefaultTankToImports;
+
+  /// Written to gear and service records that have no price either.
   final String _defaultPurchaseCurrency;
 
-  /// Written to a course that has a cost but names no currency. Null leaves
-  /// it following the default currency of the profile it lands in.
-  final String? _courseCostCurrency;
+  /// The currency of gear prices and service costs the file gives without
+  /// one (issue #6235). Null falls back to [_defaultPurchaseCurrency].
+  final String? _priceCurrency;
 
   /// ISO 639-1 code for reverse-geocoded country/region (issue #1187).
   final String _placeNameLanguage;
@@ -453,7 +455,7 @@ class UddfEntityImporter {
     double defaultStartPressure = 200.0,
     bool applyDefaultTankToImports = false,
     String defaultPurchaseCurrency = 'USD',
-    String? courseCostCurrency,
+    String? priceCurrency,
     String placeNameLanguage = LocationService.defaultLanguageCode,
     ImportedFileRepository? importedFiles,
     CustomCertificationRepository? customCertifications,
@@ -465,9 +467,17 @@ class UddfEntityImporter {
        _defaultStartPressure = defaultStartPressure,
        _applyDefaultTankToImports = applyDefaultTankToImports,
        _defaultPurchaseCurrency = defaultPurchaseCurrency,
-       _courseCostCurrency = courseCostCurrency,
+       _priceCurrency = priceCurrency,
        _placeNameLanguage = placeNameLanguage,
        _importedFiles = importedFiles ?? ImportedFileRepository();
+
+  /// The currency of an imported [amount] whose file states [stated]. Only a
+  /// price takes the currency the diver picked for the file's prices: a row
+  /// without one keeps the default its editor would start with.
+  String _amountCurrency(Object? stated, Object? amount) =>
+      statedCurrency(stated) ??
+      (isPrice(amount) ? _priceCurrency : null) ??
+      _defaultPurchaseCurrency;
 
   /// A payload site's or item's link to its built-in catalogue record, or
   /// null when the file carries none.
@@ -599,6 +609,7 @@ class UddfEntityImporter {
     Map<String, String> preResolvedDiveCenterIds = const {},
     Map<String, String> preResolvedTripIds = const {},
     Map<String, String> preResolvedCertificationIds = const {},
+    String? courseCostCurrency,
     ImportFormat? sourceFormat,
     Uint8List? sourceFileBytes,
     String? sourceFileName,
@@ -1013,6 +1024,7 @@ class UddfEntityImporter {
             now,
             onProgress,
             certResolver,
+            costCurrency: courseCostCurrency,
           );
 
     // The species catalogue (issue #4578) restores with no selection step,
@@ -1198,8 +1210,7 @@ class UddfEntityImporter {
         serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
-        currency:
-            statedCurrency(recordData['currency']) ?? _defaultPurchaseCurrency,
+        currency: _amountCurrency(recordData['currency'], recordData['cost']),
         nextServiceDue: recordData['nextServiceDue'] as DateTime?,
         notes: recordData['notes'] as String? ?? '',
         firmwareVersion: recordData['firmwareVersion'] as String?,
@@ -1273,9 +1284,10 @@ class UddfEntityImporter {
         status: equipStatus,
         purchaseDate: equipData['purchaseDate'] as DateTime?,
         purchasePrice: equipData['purchasePrice'] as double?,
-        purchaseCurrency:
-            statedCurrency(equipData['purchaseCurrency']) ??
-            _defaultPurchaseCurrency,
+        purchaseCurrency: _amountCurrency(
+          equipData['purchaseCurrency'],
+          equipData['purchasePrice'],
+        ),
         lastServiceDate: equipData['lastServiceDate'] as DateTime?,
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
         notes: equipData['notes'] as String? ?? '',
@@ -2701,8 +2713,9 @@ class UddfEntityImporter {
     Map<String, String> certIdMapping,
     DateTime now,
     ImportProgressCallback? onProgress,
-    CertificationImportResolver certResolver,
-  ) async {
+    CertificationImportResolver certResolver, {
+    required String? costCurrency,
+  }) async {
     if (selected.isEmpty) return 0;
     onProgress?.call(ImportPhase.courses, 0, selected.length);
     var count = 0;
@@ -2752,7 +2765,7 @@ class UddfEntityImporter {
         cost: asDoubleOrNull(courseData['cost']),
         costCurrency:
             statedCurrency(courseData['costCurrency']) ??
-            (courseData['cost'] == null ? null : _courseCostCurrency),
+            (isPrice(courseData['cost']) ? costCurrency : null),
         notes: courseData['notes'] as String? ?? '',
         createdAt: now,
         updatedAt: now,

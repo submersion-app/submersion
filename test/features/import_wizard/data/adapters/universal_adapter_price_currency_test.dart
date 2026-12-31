@@ -6,7 +6,9 @@ import 'package:submersion/core/database/database.dart' hide Diver;
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/universal_import/data/models/diver_target.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart'
     as ui;
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
@@ -63,6 +65,13 @@ void main() {
   const equipmentSql =
       'SELECT name, purchase_price AS amount, purchase_currency AS code '
       'FROM equipment ORDER BY name';
+  const serviceSql =
+      'SELECT e.name AS name, s.cost AS amount, s.currency AS code '
+      'FROM service_records s JOIN equipment e ON e.id = s.equipment_id '
+      'ORDER BY e.name';
+  const courseSql =
+      'SELECT name, cost AS amount, cost_currency AS code FROM courses '
+      'ORDER BY name';
 
   testWidgets('starts with the default currency and keeps it through the '
       'duplicate check', (tester) async {
@@ -124,6 +133,96 @@ void main() {
     expect(reviewed!.priceCurrency, isNull);
   });
 
+  testWidgets('leaves rows without a price on the default currency', (
+    tester,
+  ) async {
+    await importThroughWizard(
+      tester,
+      payload: ImportPayload(
+        entities: {
+          ui.ImportEntityType.equipment: const [
+            {'uddfId': 'g1', 'name': 'Regulator', 'purchasePrice': 200.0},
+            {'uddfId': 'g2', 'name': 'Fins'},
+            {'uddfId': 'g3', 'name': 'Mask', 'purchasePrice': 0.0},
+          ],
+          ui.ImportEntityType.serviceRecords: [
+            {
+              'equipmentRef': 'g1',
+              'serviceDate': DateTime(2025, 3),
+              'cost': 80.0,
+            },
+            {'equipmentRef': 'g2', 'serviceDate': DateTime(2025, 3)},
+          ],
+        },
+      ),
+      diver: diver,
+      settings: settings,
+      adjust: (bundle) => bundle.copyWith(priceCurrency: 'CHF'),
+    );
+
+    expect(await rows(tester, equipmentSql), [
+      ('Fins', null, 'EUR'),
+      ('Mask', 0.0, 'EUR'),
+      ('Regulator', 200.0, 'CHF'),
+    ]);
+    expect(await rows(tester, serviceSql), [
+      ('Fins', null, 'EUR'),
+      ('Regulator', 80.0, 'CHF'),
+    ]);
+  });
+
+  testWidgets('a course for another profile follows that profile only where '
+      'its default is the currency shown', (tester) async {
+    Future<Diver> profile(String name, String currency) async {
+      final created = await DiverRepository().createDiver(
+        Diver(
+          id: '',
+          name: name,
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+      await DiverSettingsRepository().createSettingsForDiver(
+        created.id,
+        settings: AppSettings(defaultCurrency: currency),
+      );
+      return created;
+    }
+
+    final (same, other) = (await tester.runAsync(
+      () async => (await profile('Ana', 'EUR'), await profile('Ben', 'USD')),
+    ))!;
+    await importThroughWizard(
+      tester,
+      payload: ImportPayload(
+        entities: {
+          ui.ImportEntityType.courses: [
+            for (final (name, target) in [
+              ('Nitrox', diver),
+              ('Rescue', same),
+              ('Wreck', other),
+            ])
+              {
+                'uddfId': name,
+                'name': name,
+                'agency': 'padi',
+                'cost': 150.0,
+                DiverTarget.itemKey: ExistingDiverTarget(target.id).targetKey,
+              },
+          ],
+        },
+      ),
+      diver: diver,
+      settings: settings,
+    );
+
+    expect(await rows(tester, courseSql), [
+      ('Nitrox', 150.0, null),
+      ('Rescue', 150.0, null),
+      ('Wreck', 150.0, 'EUR'),
+    ]);
+  });
+
   group('a UDDF file without currencies', () {
     Future<ImportPayload> parse(WidgetTester tester) async =>
         (await tester.runAsync(
@@ -164,15 +263,10 @@ void main() {
           ),
         ))!;
 
-    const serviceSql =
-        'SELECT e.name AS name, s.cost AS amount, s.currency AS code '
-        'FROM service_records s JOIN equipment e ON e.id = s.equipment_id';
-    const courseSql =
-        'SELECT name, cost AS amount, cost_currency AS code FROM courses';
-
-    testWidgets('takes the default for gear, service and courses', (
-      tester,
-    ) async {
+    // A course with no currency follows the default, and Submersion's own
+    // export leaves it out for exactly that reason.
+    testWidgets('takes the default for gear and service, and leaves a course '
+        'following it', (tester) async {
       ImportBundle? reviewed;
       await importThroughWizard(
         tester,
@@ -185,7 +279,7 @@ void main() {
       expect(reviewed!.priceCurrency, 'EUR');
       expect(await rows(tester, equipmentSql), [('Regulator', 200.0, 'EUR')]);
       expect(await rows(tester, serviceSql), [('Regulator', 80.0, 'EUR')]);
-      expect(await rows(tester, courseSql), [('Nitrox', 150.0, 'EUR')]);
+      expect(await rows(tester, courseSql), [('Nitrox', 150.0, null)]);
     });
 
     testWidgets('takes the picked one for gear, service and courses', (

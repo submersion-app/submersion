@@ -75,6 +75,24 @@ void main() {
     expect(notifier.state.bundle!.groups, hasLength(1));
   });
 
+  testWidgets('the pick stays when the bundle is built again', (tester) async {
+    await pump(tester, 'USD');
+    notifier.setPriceCurrency('EUR');
+
+    notifier.setBundle(_bundle('USD'));
+    expect(notifier.state.bundle!.priceCurrency, 'EUR');
+
+    // Nothing to ask about in this one.
+    notifier.setBundle(_bundle(null));
+    expect(notifier.state.bundle!.priceCurrency, isNull);
+
+    // A new import starts with the default again.
+    notifier
+      ..reset()
+      ..setBundle(_bundle('USD'));
+    expect(notifier.state.bundle!.priceCurrency, 'USD');
+  });
+
   testWidgets('closing the picker keeps the currency', (tester) async {
     await pump(tester, 'USD');
     await tester.tap(find.byKey(const Key('import_price_currency_change')));

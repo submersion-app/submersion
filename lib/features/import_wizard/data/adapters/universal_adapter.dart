@@ -845,7 +845,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
     required bool retainSourceDiveNumbers,
     ImportProgressCallback? onProgress,
     ImportCancellationToken? cancelToken,
-  }) {
+  }) async {
     // Resolve selections for all entity types: include duplicate items
     // whose action is importAsNew (not just the base selection set).
     Set<int> resolve(wizard.ImportEntityType type) =>
@@ -913,6 +913,10 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       repositories: repos,
       diverId: diverId,
       retainSourceDiveNumbers: retainSourceDiveNumbers,
+      courseCostCurrency: await _courseCostCurrency(
+        bundle.priceCurrency,
+        diverId,
+      ),
       // The confirmed options, not the raw auto-detection: Source
       // Confirmation lets the diver override a wrong guess, the parse
       // already ran on the override, and a resync later picks its parser
@@ -960,6 +964,27 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
     );
   }
 
+  /// What to write to a course [diverId] gets with a cost but no currency:
+  /// [priceCurrency], or null when that is the profile's own default.
+  ///
+  /// A course without a currency follows the default, and Submersion's own
+  /// UDDF export leaves it out for that reason, so writing the default would
+  /// pin a course that was restored unchanged.
+  Future<String?> _courseCostCurrency(
+    String? priceCurrency,
+    String diverId,
+  ) async {
+    if (priceCurrency == null) return null;
+    final active = await readProvider(currentDiverProvider.future);
+    final settings = diverId == active?.id
+        ? readProvider(settingsProvider)
+        : await readProvider(
+                diverSettingsRepositoryProvider,
+              ).getSettingsForDiver(diverId) ??
+              const AppSettings();
+    return priceCurrency == settings.defaultCurrency ? null : priceCurrency;
+  }
+
   /// [diverId] is the active diver, whose settings [settingsProvider] holds.
   /// [priceCurrency] is the review step's currency for prices the file gives
   /// without one (issue #6235).
@@ -979,8 +1004,8 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       defaultTankPreset: defaultTankPreset,
       defaultStartPressure: settings.defaultStartPressure,
       applyDefaultTankToImports: settings.applyDefaultTankToImports,
-      defaultPurchaseCurrency: priceCurrency ?? settings.defaultCurrency,
-      courseCostCurrency: priceCurrency,
+      defaultPurchaseCurrency: settings.defaultCurrency,
+      priceCurrency: priceCurrency,
       placeNameLanguage: settings.placeNameLanguage,
       shareCustomAgenciesByDefault: await readProvider(
         shareByDefaultProvider.future,

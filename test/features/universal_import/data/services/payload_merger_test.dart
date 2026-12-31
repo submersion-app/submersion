@@ -56,6 +56,23 @@ void main() {
       expect(kept['purchasePrice'], 200.0);
       expect(kept['purchaseCurrency'], isNull);
 
+      // The same amount is the same price, so its currency is known.
+      final agreed = merge({'purchasePrice': 180.0}, gbp);
+      expect(agreed['purchasePrice'], 180.0);
+      expect(agreed['purchaseCurrency'], 'GBP');
+
+      final unreadable = merge({
+        'purchasePrice': 180.0,
+        'purchaseCurrency': r'$',
+      }, gbp);
+      expect(unreadable['purchaseCurrency'], 'GBP');
+
+      final named = merge({
+        'purchasePrice': 180.0,
+        'purchaseCurrency': 'EUR',
+      }, gbp);
+      expect(named['purchaseCurrency'], 'EUR');
+
       final filled = merge({}, gbp);
       expect(filled['purchasePrice'], 180.0);
       expect(filled['purchaseCurrency'], 'GBP');
