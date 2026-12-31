@@ -167,7 +167,7 @@ class SwissBathyTileCacheRepository {
           );
     } catch (e, stackTrace) {
       _log.warning(
-        'converting tile $tileKey failed',
+        'converting a tile failed',
         error: e,
         stackTrace: stackTrace,
       );

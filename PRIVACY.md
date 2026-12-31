@@ -297,6 +297,8 @@ What the service keeps, for as long as it keeps it:
   deleted. If a report never reached GitHub, its record is deleted 30 days after
   you sent it.
 - The encrypted debug log, if you sent one, as described above.
+- If you remove a report: a hash of its key, so that a send that is still on its
+  way cannot arrive after the removal. It is deleted within 24 hours.
 - If an installation is blocked for abuse: the hash of its installation ID and
   the number of the issue or comment that led to the block, until the block is
   lifted.
@@ -315,10 +317,11 @@ report may be processed outside your country and outside the European Union.
 Their own privacy policies apply to what they handle.
 
 **Removing a report.** "Remove" under "My reports" deletes the report from your
-device, and its key and its debug log from the service at once. To stop abuse, the service keeps
-the link between the issue and the installation ID's hash for up to 30 more
-days. The public text stays on GitHub. To have it removed, write to
-privacy@submersion.app and include the issue number.
+device, and its key and its debug log from the service at once. A hash of the key
+stays for up to 24 hours, only to stop a send that is still on its way. To stop
+abuse, the service keeps the link between the issue and the installation ID's
+hash for up to 30 more days. The public text stays on GitHub. To have it removed,
+write to privacy@submersion.app and include the issue number.
 
 **Children.** If you are under 16, you may need a parent's consent to send a
 report. The age depends on your country. See also [Children](#children).

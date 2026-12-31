@@ -2057,7 +2057,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
         );
         attachedCount++;
       } catch (e) {
-        _log.warning('Failed to attach imported photo ${entry.value}: $e');
+        _log.warning('Failed to attach imported photo "${entry.value}": $e');
       }
     }
     if (done > 0) onProgress?.call(done, total);

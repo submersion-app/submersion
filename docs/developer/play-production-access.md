@@ -604,7 +604,7 @@ party's data to be uploaded on their behalf. Add it to the revision in 1.1.
 |---|---|---|
 | Is all user data encrypted in transit? | **Yes** | Every network destination is HTTPS. Verified across `lib/`: no plain `http://` endpoints other than XML namespace URIs, which are identifiers rather than requests |
 | Is data end-to-end encrypted? | **No** | Available but off by default on all three paths. See 3.4 |
-| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly. **Remove** under My reports deletes a problem report's key and debug log at once, and privacy@submersion.app takes requests about its public text |
+| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly. **Remove** under My reports deletes a problem report's key and debug log at once (a keyed hash of the key stays for up to 24 hours, to stop a send that is still on its way), and privacy@submersion.app takes requests about its public text |
 | Have you committed to the Play Families Policy? | **No** | Target audience is adults; see 4.4 |
 | Has your app been independently validated against a global security standard? | **No** | Do not claim this without a completed MASA audit |
 

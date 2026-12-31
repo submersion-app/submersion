@@ -100,13 +100,16 @@ Future<void> _warmKnownSitesImpl(
   for (var i = 0; i < lakeNames.length; i++) {
     final lakeName = lakeNames[i];
     if (isCancelled?.call() ?? false) {
-      _log.info('warmKnownSites: cancelled before lake $lakeName');
+      _log.info(
+        'warmKnownSites: cancelled before ${i + 1} of ${lakeNames.length}',
+      );
       return;
     }
     final lake = lakesByName[lakeName]!;
     final tiles = tilesByLake[lakeName]!.values.toList();
     _log.info(
-      'warmKnownSites: warming lake $lakeName (${tiles.length} tile(s))',
+      'warmKnownSites: warming ${i + 1} of ${lakeNames.length}, '
+      '${tiles.length} tile(s)',
     );
     onLakeStart?.call(lakeName, i + 1, lakeNames.length);
     final shared = _SharedFetchState();

@@ -495,7 +495,7 @@ class LocationService {
     final index = await SeaAreaService.load();
     final sea = index?.nameAt(latitude, longitude, languageCode: languageCode);
     if (sea != null) {
-      _log.info('Sea area table: $sea');
+      _log.info('Found in the sea area table');
       return (name: sea, failed: false);
     }
 
@@ -505,7 +505,11 @@ class LocationService {
         languageCode,
       );
       final water = bodyOfWaterFromNaturalFeature(json);
-      _log.info('Natural layer: ${water ?? 'no water feature'}');
+      _log.info(
+        water == null
+            ? 'Natural layer: no water feature'
+            : 'Found in the natural layer',
+      );
       return (name: water, failed: false);
     } catch (e) {
       _log.warning('Body of water lookup failed: $e');

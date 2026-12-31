@@ -816,7 +816,7 @@ class _StartupWrapperState extends State<StartupWrapper>
 
     final availability = await _availability.resolve(
       onDownloading: () {
-        _log.info('Dive log at $dbPath is in iCloud only; downloading it');
+        _log.info('Dive log at "$dbPath" is in iCloud only; downloading it');
         if (mounted) {
           setState(() => _state = _StartupState.downloadingFromICloud);
         }
@@ -831,7 +831,7 @@ class _StartupWrapperState extends State<StartupWrapper>
     }
 
     _log.warning(
-      'Startup stopped before opening: dive log at $dbPath is '
+      'Startup stopped before opening: dive log at "$dbPath" is '
       '${availability.name}',
     );
     if (mounted) {

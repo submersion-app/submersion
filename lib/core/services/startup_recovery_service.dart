@@ -135,7 +135,7 @@ class StartupRecoveryService {
         db.close();
       }
     } catch (e) {
-      _log.warning('Could not read a dive log at $dbPath: $e');
+      _log.warning('Could not read a dive log at "$dbPath": $e');
       return const UnusableDiveLogInFolder();
     }
   }

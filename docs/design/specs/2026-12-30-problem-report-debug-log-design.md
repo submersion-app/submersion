@@ -106,16 +106,18 @@ stay. The rules, in order:
 | Other lines that continue an entry, unless they are stack trace frames | one line: `[2 lines left out]` |
 | What older versions wrote about named records, searches and places | the known wording stays, the name or text becomes `[name]` or `[text]` |
 | Email addresses | `[email]` |
-| Coordinates: decimal pairs, and values named latitude, longitude, lat or lon | `[position]` |
+| Coordinates: decimal pairs, and values named latitude, longitude, lat or lon; keys and tile numbers of depth maps | `[position]` |
 | Bluetooth and network hardware addresses, IP addresses | `[address]` |
 | Web addresses | scheme, host and `[path]`. The host becomes `[host]` unless it belongs to a service the app itself uses |
 | Folder paths on every platform, including `file:` and `content:` addresses | `[folder]` |
 | File names | `[file].fit`, keeping the extension. The app's own fixed names, such as `submersion.log`, stay |
+| What a system message sets in typographic quotes, such as “Red Sea” | `[file].fit` for a file, else `[name]` |
 | Runs of 32 or more hexadecimal digits, and other unbroken encoded runs of 40 or more | `[data]` |
 | Names from the logbook | `[diver 1]`, `[site 3]`, the same name always the same label |
 
 **Record IDs stay.** They are random, and they are what connects one line to
-another.
+another. The exceptions are dive types, site types and tank presets, whose IDs are
+made from their names: those become `[name]`.
 
 **Names from the logbook** cover every diver profile on the device: whatever the
 diver or a synced device can name, such as divers, buddies, sites, trips, gear,
@@ -141,8 +143,8 @@ them today, partly as errors that are kept without debug mode. (Call)
 - The log file survives an update, so lines from older versions are recognised by
   the wording of the calls that changed. Nothing is cut off by version: a reporter
   who updates and reports at once still sends a useful log.
-- Calls that log a file name put it in quotes, so that a name with spaces is
-  recognised as a whole.
+- Calls that log a file name or a folder put it in quotes, so that a name with
+  spaces is recognised as a whole. The same test demands the quotes.
 
 If the names cannot be read, or masking fails for any other reason, no log is
 offered: the preview says that the log could not be prepared and the report can
@@ -235,6 +237,11 @@ A log is deleted at whichever comes first:
 - at once, when the reporter removes the report
 - with the report's record, which is 30 days after its issue closes, or 30 days
   after sending if it never reached GitHub
+
+A send can still be on its way when the reporter removes the report. So that its
+log is not stored after all, the relay keeps a keyed hash of the removed report's
+key for up to 24 hours and refuses a send with that key. The privacy policy names
+this hash.
 
 Scheduled deletions run daily, as now. Cloudflare can restore a D1 database to an
 earlier time for 7 days on the free plan and 30 on the paid one, so an encrypted

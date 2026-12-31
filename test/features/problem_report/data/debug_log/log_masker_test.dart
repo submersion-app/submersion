@@ -88,10 +88,66 @@ void main() {
     'Reverse geocoding: 27.5, 34.5 (en)': 'Reverse geocoding: [place] (en)',
     'gmrt rejected at 27.5,-34.5: knownFraction 0.1':
         'gmrt rejected at [position]: knownFraction 0.1',
+    'Sea area table: Bodensee': 'Sea area table: [place]',
+    'Natural layer: Walensee': 'Natural layer: [place]',
+    'Natural layer: no water feature': 'Natural layer: no water feature',
+    'warmKnownSites: warming lake Lago di Lugano (12 tile(s))':
+        'warmKnownSites: warming lake [place] (12 tile(s))',
+    'warmKnownSites: cancelled before lake Walensee':
+        'warmKnownSites: cancelled before lake [place]',
+    '3 lake tiles of walensee do not decode in the archive; left out':
+        '3 lake tiles of [place] do not decode in the archive; left out',
+    'getGrid(47.12,-9.20@8000v6@near:Lago Maggiore:3) degraded to null | '
+            'error: x':
+        'getGrid([position]) degraded to null | error: x',
+    'cache bookkeeping for 47.12,9.20@8000v6 failed | error: x':
+        'cache bookkeeping for [position] failed | error: x',
+    'converting tile 2734_1220 failed | error: x':
+        'converting tile [position] failed | error: x',
+    'tile 2734_1220 failed | error: x': 'tile [position] failed | error: x',
+    'Lake imagery tile 12/2145/1434 failed | error: x':
+        'Lake imagery tile [position] failed | error: x',
+    'Lake tile 12/2145/1434 failed | error: x':
+        'Lake tile [position] failed | error: x',
+    'swissbathy3d fetch failed | error: BathymetryFetchException: 2 of 4 tiles '
+            'in span failed transiently E[2734..2735] N[1220..1221]: '
+            '2734_1220, 2735_1220':
+        'swissbathy3d fetch failed | error: BathymetryFetchException: 2 of 4 '
+        'tiles in span failed transiently [position]',
+    'no swissBATHY3D tiles for tile range E[2734..2735] N[1220..1221]':
+        'no swissBATHY3D tiles for tile range [position]',
     'Failed to create site from a backup':
         'Failed to create site from a backup',
     'Creating trip': 'Creating trip',
     'Set "x" is unknown': 'Set "x" is unknown',
+  });
+
+  table('IDs made from a name, which stay in a log after the record is gone', {
+    'Created dive type with id: anna_smith for diver: d1':
+        'Created dive type with id: [name] for diver: d1',
+    'Deleted dive type: anna_smith': 'Deleted dive type: [name]',
+    'Failed to delete tank preset: anna_smith | error: x':
+        'Failed to delete tank preset: [name] | error: x',
+    'Failed to get tank preset by id: anna_smith | error: x':
+        'Failed to get tank preset by id: [name] | error: x',
+    'Set dive type visibility: anna_smith': 'Set dive type visibility: [name]',
+    'Failed to check if dive type is in use: anna_smith | error: x':
+        'Failed to check if dive type is in use: [name] | error: x',
+    'Failed to set the dive types of site type anna_smith | error: x':
+        'Failed to set the dive types of site type [name] | error: x',
+    'Logged deletion: diveTypes/anna_smith':
+        'Logged deletion: diveTypes/[name]',
+    'Resolving conflict for tankPresets/anna_smith with keepLocal':
+        'Resolving conflict for tankPresets/[name] with keepLocal',
+    'Failed to merge siteTypes record anna_smith | error: x':
+        'Failed to merge siteTypes record [name] | error: x',
+    'Failed to parse conflict data for anna_smith | error: x':
+        'Failed to parse conflict data for [name] | error: x',
+    'Logged deletion: buddies/0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e':
+        'Logged deletion: buddies/0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e',
+    'Failed to parse conflict data for 0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e':
+        'Failed to parse conflict data for '
+        '0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e',
   });
 
   table('files, folders and servers the app used to log without quotes', {
@@ -132,6 +188,76 @@ void main() {
     'Restore from file completed: submersion_backup_2026-12-30_091402.db':
         'Restore from file completed: '
         'submersion_backup_2026-12-30_091402.db',
+    "Watched root missing: /Users/ann/Ann's photos/Bob's dives":
+        'Watched root missing: [folder]',
+    'Repair scan failed under /mnt/Red Sea; with Bob: x':
+        'Repair scan failed under [folder]: x',
+    'Hash budget spent under /mnt/Ann & Bob; the rest is picked up next pass':
+        'Hash budget spent under [folder]; the rest is picked up next pass',
+    'Creating media: /mnt/Red Sea with Bob/turtle, big.jpg':
+        'Creating media: [folder]/[file].jpg',
+    'Failed to create media: IMG with Ann | error: x':
+        'Failed to create media: [file] | error: x',
+    'Relocated 3 media rows from /mnt/Ann Lee to /mnt/Bob Lee':
+        'Relocated 3 media rows from [folder]',
+    'Failed to relocate media rows from /mnt/Ann Lee | error: x':
+        'Failed to relocate media rows from [folder] | error: x',
+    'Failed to attach imported file /Users/ann/Dive Trips/Red Sea with Bob: x':
+        'Failed to attach imported file [folder]: x',
+    'Failed to attach imported photo /mnt/Ann Lee/a b.jpg: x':
+        'Failed to attach imported photo [folder]/[file].jpg: x',
+    'Skipping already-linked /mnt/Ann Lee/a, b.jpg for dive d1':
+        'Skipping already-linked [folder]/[file].jpg for dive d1',
+    'Skipping already-linked /mnt/Ann Lee': 'Skipping already-linked [folder]',
+    'Could not read metadata for /mnt/Ann Lee: x':
+        'Could not read metadata for [folder]: x',
+    'localPath did not open (noSuchFile), falling back to bookmark: '
+            '/mnt/With Ann [item m1] | error: x':
+        'localPath did not open (noSuchFile), falling back to bookmark: '
+        '[folder] [item m1] | error: x',
+    'Could not remove the thumbnail of /mnt/Ann Lee | error: x':
+        'Could not remove the thumbnail of [folder] | error: x',
+    'A linked file did not answer in time: /mnt/With Ann':
+        'A linked file did not answer in time: [folder]',
+    'A video file did not open in time: /mnt/With Ann/a b.mp4':
+        'A video file did not open in time: [folder]/[file].mp4',
+    'Frame extraction failed for /mnt/With Ann | error: x':
+        'Frame extraction failed for [folder] | error: x',
+    'Could not delete a share copy /mnt/With Ann/a b.jpg.tmp | error: x':
+        'Could not delete a share copy [folder]/[file].tmp | error: x',
+    'Could not remove copied scan /mnt/Ann Lee after 3 attempts | error: x':
+        'Could not remove copied scan [folder] after 3 attempts | error: x',
+    'Unexpected error while removing copied scan /mnt/Ann Lee | error: x':
+        'Unexpected error while removing copied scan [folder] | error: x',
+    'Could not exclude /mnt/Ann Lee from backup | error: x':
+        'Could not exclude [folder] from backup | error: x',
+    'Could not read a dive log at /mnt/Ann Lee/a.db: x':
+        'Could not read a dive log at [folder]/[file].db: x',
+    'Dive log at /mnt/Ann Lee is in iCloud only; downloading it':
+        'Dive log at [folder] is in iCloud only; downloading it',
+    'Startup stopped before opening: dive log at /mnt/Ann Lee is missing':
+        'Startup stopped before opening: dive log at [folder] is missing',
+    'Headless run skipped: no readable database at /mnt/Ann Lee '
+            '(custom location: true). Not creating one.':
+        'Headless run skipped: no readable database at [folder] '
+        '(custom location: true). Not creating one.',
+    'Restore source not found at /mnt/Ann Lee; the live database was left x':
+        'Restore source not found at [folder]; the live database was left x',
+    'Deleted local file: /mnt/With Ann': 'Deleted local file: [folder]',
+    'Failed to delete backup file at /mnt/With Ann (continuing) | error: x':
+        'Failed to delete backup file at [folder] (continuing) | error: x',
+    'Could not read the size of the preserved newer database at /mnt/With Ann; '
+            'recording it as 0 bytes':
+        'Could not read the size of the preserved newer database at [folder]; '
+        'recording it as 0 bytes',
+    'Could not register the preserved newer database; the .db is on disk at '
+            '/mnt/With Ann | error: x':
+        'Could not register the preserved newer database; the .db is on disk '
+        'at [folder] | error: x',
+    'Pre-migration backup registration failed; .db is on disk at /mnt/With Ann':
+        'Pre-migration backup registration failed; .db is on disk at [folder]',
+    'Cached photo from nas.example.net not read: x':
+        'Cached photo from [host] not read: x',
     'Could not read the file size: x': 'Could not read the file size: x',
     'WebDAV probe succeeded for nas.example.net':
         'WebDAV probe succeeded for [host]',
@@ -178,6 +304,16 @@ void main() {
     'Could not read "Reef with Ann" as a Suunto export | error: x':
         'Could not read "[file]" as a Suunto export | error: x',
     'Could not read "Reef with Ann.fit": x': 'Could not read "[file].fit": x',
+    "Watched root missing: \"/Users/ann/Ann's photos; Bob's dives\"":
+        'Watched root missing: "[folder]"',
+    'Relocated 3 media rows: "/mnt/Ann Lee" is now "/mnt/Bob Lee/a b.jpg"':
+        'Relocated 3 media rows: "[folder]" is now "[folder]/[file].jpg"',
+    'Failed to attach imported file "/mnt/Red Sea with Bob": x':
+        'Failed to attach imported file "[folder]": x',
+    'Skipping already-linked "/mnt/Ann Lee/a, b.jpg" for dive d1':
+        'Skipping already-linked "[folder]/[file].jpg" for dive d1',
+    'Startup stopped before opening: dive log at "/mnt/Ann Lee" is missing':
+        'Startup stopped before opening: dive log at "[folder]" is missing',
     'Photo from https://nas.example.net needs a sign-in':
         'Photo from https://[host] needs a sign-in',
     'Scan failed for media m1 (https://nas.example.net): x':
@@ -327,6 +463,34 @@ void main() {
         'Opened 0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e.jpg',
   });
 
+  // How Apple, Windows and others set a name apart, by language.
+  table('names in typographic quotes', {
+    'The file “Dive with Ann Smith.jpg” couldn’t be opened.':
+        'The file “[file].jpg” couldn’t be opened.',
+    'You can’t save “submersion.db” in the folder “Ann Smith”.':
+        'You can’t save “submersion.db” in the folder “[name]”.',
+    'Die Datei „Tauchen mit Ann.fit“ im Ordner „Ann“ fehlt':
+        'Die Datei „[file].fit“ im Ordner „[name]“ fehlt',
+    'Le fichier « Ann à Dahab.jpg » est absent':
+        'Le fichier «[file].jpg» est absent',
+    'Filen ”Ann Berg” saknas': 'Filen ”[name]” saknas',
+    'Bestand ‘Ann’s duik.jpg’ ontbreekt': 'Bestand ‘[file].jpg’ ontbreekt',
+    '「Ann の写真」が見つかりません': '「[name]」が見つかりません',
+    'Copy “/Users/ann/Red Sea with Bob” failed': 'Copy “[folder]” failed',
+    'It couldn’t open; it wasn’t there': 'It couldn’t open; it wasn’t there',
+  });
+
+  table('paths and addresses with characters that often end one', {
+    'FileNotFoundException: /storage/emulated/0/Dive with Ann: open failed: '
+            'ENOENT (No such file or directory)':
+        'FileNotFoundException: [folder]: open failed: '
+        'ENOENT (No such file or directory)',
+    "GET https://nas.example.net/Ann's%20photos/x.jpg failed":
+        'GET https://[host]/[path] failed',
+    "GET 'https://nas.example.net/x' failed":
+        "GET 'https://[host]/[path]' failed",
+  });
+
   table('encoded data', {
     'key 0123456789abcdef0123456789ABCDEF end': 'key [data] end',
     'blob iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA/w== end':
@@ -406,6 +570,10 @@ void main() {
       '-',
       ':',
       '1.',
+      '“a',
+      '‘a’a',
+      'E[1..2] ',
+      '/a: open failed: ',
       'x@a.',
     ]) {
       test('of "$unit"', () {

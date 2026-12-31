@@ -93,7 +93,7 @@ class TankPresetRepository {
       return null;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to get tank preset by id: $id',
+        'Failed to get tank preset by ID',
         error: e,
         stackTrace: stackTrace,
       );
@@ -206,9 +206,7 @@ class TankPresetRepository {
       );
       SyncEventBus.notifyLocalChange();
 
-      _log.info(
-        'Created tank preset with id: $uniqueId for diver: ${preset.diverId}',
-      );
+      _log.info('Created tank preset for diver: ${preset.diverId}');
 
       return preset.copyWith(
         id: uniqueId,
@@ -234,7 +232,7 @@ class TankPresetRepository {
         throw Exception('Cannot update built-in tank presets');
       }
 
-      _log.info('Updating tank preset: ${preset.id}');
+      _log.info('Updating tank preset');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       await (_db.update(
@@ -258,10 +256,10 @@ class TankPresetRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Updated tank preset: ${preset.id}');
+      _log.info('Updated tank preset');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to update tank preset: ${preset.id}',
+        'Failed to update tank preset',
         error: e,
         stackTrace: stackTrace,
       );
@@ -278,17 +276,17 @@ class TankPresetRepository {
         throw Exception('Cannot delete built-in tank presets');
       }
 
-      _log.info('Deleting tank preset: $id');
+      _log.info('Deleting tank preset');
       await (_db.delete(_db.tankPresets)..where((t) => t.id.equals(id))).go();
       await _syncRepository.logDeletion(
         entityType: 'tankPresets',
         recordId: id,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Deleted tank preset: $id');
+      _log.info('Deleted tank preset');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to delete tank preset: $id',
+        'Failed to delete tank preset',
         error: e,
         stackTrace: stackTrace,
       );

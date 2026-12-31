@@ -24,6 +24,15 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (['bucket '], oldBucketWording, (match) => '${match[1]}[name]'),
   (['Video link'], oldVideoLinkWording, (match) => '${match[1]}[host]/[path]'),
   ([' at '], oldDepthWording, (match) => '${match[1]}[position]'),
+  ([''], oldDepthKeyWording, (match) => '${match[1]}[position]'),
+  (['E['], oldTileRange, (_) => '[position]'),
+  (_idHints, _idMadeFromName, (match) => '${match[1]}[name]'),
+  // Whole, before a rule can take a part of the name.
+  (
+    ['\u201C', '\u201D', '\u201E', '\xAB', '\u2018', '\u300C'],
+    _typographicQuotes,
+    _maskTitle,
+  ),
   // Before the rules that would cut an address in pieces.
   ([':/'], _url, _maskUrl),
   (['@'], _email, (_) => '[email]'),
@@ -41,6 +50,7 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (_hostHints, _namedHost, (match) => _maskHost(match[0]!)),
   (['Bucket "'], _namedBucket, (_) => '[name]'),
   (['.local'], _localHost, (_) => '[host]'),
+  ([': open failed: '], _unopenedPath, (match) => _maskPath(match[0]!)),
   for (final path in _paths)
     (['/', r'\'], path, (match) => _maskPath(match[0]!)),
   (['"'], _doubleQuotedFile, (match) => _maskQuotedFile(match[0]!)),
@@ -96,7 +106,7 @@ final _ipv6 = RegExp(
 
 final _url = RegExp(
   r'''(?<![A-Za-z0-9+.-])([A-Za-z][A-Za-z0-9+.-]{0,30}):(//|/(?=\w))'''
-  r'''([^\s"'<>]+)''',
+  r'''((?:[^\s"'<>]|'(?=\w))+)''',
 );
 final _trailingPunctuation = RegExp(r'[.,;:!?)\]}]+$');
 
@@ -250,6 +260,22 @@ final _paths = [
   ),
 ];
 
+/// Android names a file it cannot open without quotes.
+final _unopenedPath = RegExp(
+  r'''(?<![\w.])~?/(?=[^\s"'])[^\n"]{1,400}?(?=: open failed: )''',
+);
+
+/// What Apple's messages quote, in the quotes of each language: a file, a
+/// folder or a disk. An apostrophe does not end what is in single ones.
+final _typographicQuotes = RegExp(
+  '\u201C[^\u201C\u201D\\n]{1,400}\u201D'
+  '|\u201E[^\u201C\u201D\u201E\\n]{1,400}[\u201C\u201D]'
+  '|\u201D[^\u201C\u201D\u201E\\n]{1,400}\u201D'
+  '|\xAB[^\xAB\xBB\\n]{1,400}\xBB'
+  '|\u300C[^\u300C\u300D\\n]{1,400}\u300D'
+  '|\u2018[^\u2018\\n]{1,400}?\u2019(?!\\w)',
+);
+
 /// Any ending, because the quotes already set the name apart.
 final _doubleQuotedFile = RegExp(
   r'(?<=")[^"\n/\\]{1,255}\.[A-Za-z][A-Za-z0-9]{0,9}(?=")',
@@ -293,6 +319,17 @@ String _maskChosen(String path) => path.contains(RegExp(r'[/\\]'))
     ? _maskFile(path)
     : '[file]';
 
+/// Null leaves a web address to its own rule.
+String? _maskTitle(Match match) {
+  final quoted = match[0]!;
+  final title = quoted.substring(1, quoted.length - 1).trim();
+  if (title.contains('://')) return null;
+  final isFile =
+      title.contains(RegExp(r'[/\\]')) || _knownEnding.hasMatch(title);
+  final masked = isFile ? _maskChosen(title) : '[name]';
+  return '${quoted[0]}$masked${quoted[quoted.length - 1]}';
+}
+
 /// Null for what is rather a name in the code, such as 'library.module'.
 String? _maskQuotedFile(String name) =>
     _identifier.hasMatch(name) && !_knownEnding.hasMatch(name)
@@ -300,6 +337,14 @@ String? _maskQuotedFile(String name) =>
     : _maskFile(name);
 
 // ---- IDs and data ----
+
+/// The ID of a dive type, a site type or a tank preset is made from its name.
+/// The logbook knows the name only until the record is deleted.
+final _idMadeFromName = RegExp(
+  r'((?:\b(?:diveTypes|siteTypes|tankPresets)(?:/| record )(?!\())'
+  r'|^Failed to parse conflict data for (?![0-9a-f]{8}-))\S+',
+);
+const _idHints = ['Types', 'tankPresets', 'conflict data'];
 
 final _recordId = RegExp(
   r'(?<![0-9A-Za-z])[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}'

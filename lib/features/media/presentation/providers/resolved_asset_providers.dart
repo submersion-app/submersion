@@ -275,7 +275,7 @@ Future<bool> _linkedFileStands(Ref ref, String path) async {
         .run(path, stands)
         .timeout(ref.read(linkedFileStatTimeoutProvider));
   } on TimeoutException {
-    _log.warning('A linked file did not answer in time: $path');
+    _log.warning('A linked file did not answer in time: "$path"');
     return false;
   }
 }

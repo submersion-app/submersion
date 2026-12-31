@@ -386,7 +386,7 @@ class MediaRepository {
   /// Create new media, generate UUID if id is empty
   Future<domain.MediaItem> createMedia(domain.MediaItem item) async {
     try {
-      _log.info('Creating media: ${item.filePath}');
+      _log.info('Creating media: "${item.filePath}"');
       final id = item.id.isEmpty ? _uuid.v4() : item.id;
       final now = DateTime.now();
       final effectiveDeviceId = await _effectiveOriginDeviceId(item);
@@ -475,7 +475,7 @@ class MediaRepository {
       );
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to create media: ${item.filePath}',
+        'Failed to create media: "${item.filePath}"',
         error: e,
         stackTrace: stackTrace,
       );
@@ -1631,11 +1631,11 @@ class MediaRepository {
         }
       });
       SyncEventBus.notifyLocalChange();
-      _log.info('Relocated ${rows.length} media rows from $from to $to');
+      _log.info('Relocated ${rows.length} media rows: "$from" is now "$to"');
       return rows.length;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to relocate media rows from $from',
+        'Failed to relocate media rows from "$from"',
         error: e,
         stackTrace: stackTrace,
       );

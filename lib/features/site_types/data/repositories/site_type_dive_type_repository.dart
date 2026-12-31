@@ -95,7 +95,7 @@ class SiteTypeDiveTypeRepository {
       if (changed) SyncEventBus.notifyLocalChange();
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to set the dive types of site type ${siteType.id}',
+        'Failed to set the dive types of a site type',
         error: e,
         stackTrace: stackTrace,
       );

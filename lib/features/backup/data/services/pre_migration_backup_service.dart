@@ -131,7 +131,7 @@ class PreMigrationBackupService {
       );
     } catch (e, stack) {
       _log.warning(
-        'Pre-migration backup registration failed; .db is on disk at $finalPath',
+        'Pre-migration backup registration failed; .db is on disk at "$finalPath"',
         error: e,
         stackTrace: stack,
       );

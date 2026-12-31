@@ -29,8 +29,27 @@ void main() {
   /// The diver's own server, unless it is written as a web address, which the
   /// masking knows; and a file they chose, unless it is in quotes.
   final server = RegExp(r'\.(?:host|bucket)$');
-  final file = RegExp(r'^p\.basename\(');
-  final position = RegExp(r'(?:^|\.)(?:lat|lon|lng|latitude|longitude)$');
+  final file = RegExp(
+    r'^p\.basename\(|(?:^|\.)(?:\w*[pP]ath|directory|backupsDir|root'
+    r'|targetFolder)$',
+  );
+
+  /// The number of a map tile and the key of a cached map tell a place too.
+  final position = RegExp(
+    r'(?:^|\.)(?:lat|lon|lng|latitude|longitude|cacheKey|tileKey|tile[EN]?'
+    r'|sea|water(?:\.id)?)$|^water\b',
+  );
+
+  /// These make the ID of a record from its name.
+  const namedById = {
+    'lib/features/dive_types/data/repositories/dive_type_repository.dart',
+    'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart',
+    'lib/features/site_types/data/repositories/site_type_repository.dart',
+    'lib/features/tank_presets/data/repositories/tank_preset_repository.dart',
+  };
+  final recordId = RegExp(
+    r'^(?:id|uniqueId|(?:diveType|siteType|preset)\.id)$',
+  );
 
   // Names nobody chose, by file.
   const allowed = {
@@ -54,12 +73,9 @@ void main() {
     'lib/core/services/database_repair/peer_row_repairs.dart': {'name'},
     'lib/core/services/sync/replace_and_join_service.dart': {'name'},
     'lib/core/services/sync/sync_service_replace_join.dart': {'name'},
-    // The region of an S3 server.
+    // The region of an S3 server, and the path in a web address.
     'lib/core/services/cloud_storage/s3_storage_provider.dart': {'region'},
-    // Lakes with a published depth map.
-    'lib/features/bathymetry/data/sources/swissbathy3d_lake_warm.dart': {
-      'lakeName',
-    },
+    'lib/core/services/media_store/s3_media_object_store.dart': {'url.path'},
     // Species of the shipped catalogue.
     'lib/features/marine_life/data/services/species_catalogue_restorer.dart': {
       'name',
@@ -99,6 +115,7 @@ void main() {
           final before = text.substring(0, match.start);
           if (!personal.hasMatch(value) &&
               !position.hasMatch(value) &&
+              !(namedById.contains(path) && recordId.hasMatch(value)) &&
               !(server.hasMatch(value) && !before.endsWith('://')) &&
               !(file.hasMatch(value) && !before.endsWith('"'))) {
             continue;

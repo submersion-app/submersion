@@ -124,7 +124,7 @@ class DiveTypeRepository {
       return row != null ? _mapRowToDiveType(row) : null;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to get dive type by id: $id',
+        'Failed to get dive type by ID',
         error: e,
         stackTrace: stackTrace,
       );
@@ -211,9 +211,7 @@ class DiveTypeRepository {
       );
       SyncEventBus.notifyLocalChange();
 
-      _log.info(
-        'Created dive type with id: $uniqueId for diver: ${diveType.diverId}',
-      );
+      _log.info('Created dive type for diver: ${diveType.diverId}');
       return diveType.copyWith(
         id: uniqueId,
         sortOrder: diveType.sortOrder > 0
@@ -239,7 +237,7 @@ class DiveTypeRepository {
         throw Exception('Cannot update built-in dive types');
       }
 
-      _log.info('Updating dive type: ${diveType.id}');
+      _log.info('Updating dive type');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       await (_db.update(
@@ -260,10 +258,10 @@ class DiveTypeRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Updated dive type: ${diveType.id}');
+      _log.info('Updated dive type');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to update dive type: ${diveType.id}',
+        'Failed to update dive type',
         error: e,
         stackTrace: stackTrace,
       );
@@ -281,7 +279,7 @@ class DiveTypeRepository {
     required bool showInListView,
   }) async {
     try {
-      _log.info('Setting dive type visibility: $id');
+      _log.info('Setting dive type visibility');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       await (_db.update(_db.diveTypes)..where((t) => t.id.equals(id))).write(
@@ -297,10 +295,10 @@ class DiveTypeRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Set dive type visibility: $id');
+      _log.info('Set dive type visibility');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to set dive type visibility: $id',
+        'Failed to set dive type visibility',
         error: e,
         stackTrace: stackTrace,
       );
@@ -323,7 +321,7 @@ class DiveTypeRepository {
         throw Exception('Cannot delete built-in dive types');
       }
 
-      _log.info('Deleting dive type: $id');
+      _log.info('Deleting dive type');
       await _db.transaction(() async {
         // Its mapping rows have no foreign key to cascade through.
         await deleteMappingRowsFor(_db, _syncRepository, diveTypeIds: [id]);
@@ -334,10 +332,10 @@ class DiveTypeRepository {
         );
       });
       SyncEventBus.notifyLocalChange();
-      _log.info('Deleted dive type: $id');
+      _log.info('Deleted dive type');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to delete dive type: $id',
+        'Failed to delete dive type',
         error: e,
         stackTrace: stackTrace,
       );
@@ -442,7 +440,7 @@ class DiveTypeRepository {
       return (result.data['count'] as int) > 0;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to check if dive type is in use: $id',
+        'Failed to check if dive type is in use',
         error: e,
         stackTrace: stackTrace,
       );

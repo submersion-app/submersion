@@ -241,7 +241,7 @@ extension BackupServicePruning on BackupService {
         : await _relocatedIntoDefaultFolder(ref);
     if (path == null || (path != ref && _keptForAnother(record, path))) return;
     await File(path).delete();
-    _log.info('Deleted local file: $path');
+    _log.info('Deleted local file: "$path"');
   }
 
   /// Whether another record than [record] has its file at [ref].

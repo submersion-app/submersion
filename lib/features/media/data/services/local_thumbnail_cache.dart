@@ -211,7 +211,7 @@ class LocalThumbnailCache {
         MediaCacheKind.thumb,
       );
     } on Object catch (e) {
-      _log.debug('Could not remove the thumbnail of $path', error: e);
+      _log.debug('Could not remove the thumbnail of "$path"', error: e);
     }
   }
 
