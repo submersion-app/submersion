@@ -123,6 +123,27 @@ void main() {
     );
   });
 
+  testWidgets('the headings come first, where a phone shows them', (
+    tester,
+  ) async {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      await pump(tester, locale: locale);
+      tools.measure.value = LakeMeasure([at(9, 47), at(9, 47.01), at(9, 47)]);
+      tools.profile.value = slope([0, 90, 300]);
+      await tester.pump();
+      double left(Pattern text) =>
+          tester.getTopLeft(find.textContaining(text)).dx;
+      final note = left(RegExp('true north|geografisch Nord'));
+      expect(note, lessThan(20), reason: 'at the edge of the panel');
+      expect(left('1–2: 000° N'), greaterThan(note));
+      expect(left('2–3: 180° S'), greaterThan(left('1–2: 000° N')));
+      expect(
+        left(RegExp('Greatest depth|Größte Tiefe')),
+        greaterThan(left('2–3: 180° S')),
+      );
+    }
+  });
+
   testWidgets('points on one place have no heading at all', (tester) async {
     await pump(tester);
     for (final stops in const [

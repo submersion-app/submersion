@@ -248,10 +248,10 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// What the cross-section does not say: how deep the line goes, where each
-/// section heads and, for more than one, how long each is along the bottom. In
-/// one line that scrolls: a long measurement must not push the terrain off the
-/// screen.
+/// What the cross-section does not say: where each section heads, for more
+/// than one also how long each is along the bottom, and how deep the line goes.
+/// In one line that scrolls: a long measurement must not push the terrain off
+/// the screen.
 class _Details extends StatelessWidget {
   const _Details({
     required this.profile,
@@ -274,9 +274,8 @@ class _Details extends StatelessWidget {
     final deepest = profile.greatestDepth;
     final sections = profile.sections;
     final l10n = context.l10n;
+    // The headings first: a phone shows only the start of the line.
     final texts = [
-      if (deepest != null)
-        l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
       if (headings case [final only?])
         l10n.lakeMap_measure_heading(localizedBearing(l10n, only)),
       // Said once for all the sections after it.
@@ -285,6 +284,9 @@ class _Details extends StatelessWidget {
       if (sections.length > 1)
         for (final (i, meters) in sections.indexed)
           _section(context, i, meters, bedSections[i]),
+      // Last: the cross-section shows it too, rounded.
+      if (deepest != null)
+        l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.s4),
@@ -312,7 +314,6 @@ class _Details extends StatelessWidget {
             distance,
             units.formatGeoDistance(bed, decimals: 2),
           );
-    // The heading first: a phone shows only the start of the line.
     final parts = [
       if (headings[i] case final heading?) localizedBearing(l10n, heading),
       length,
