@@ -86,45 +86,45 @@ RouteEntry routeWithoutSegment(
   String id,
   List<String> segmentOrder,
 ) => _keepingTakenOver(
-  entry,
   _withoutPassage(entry, id, segmentOrder),
-  id,
-  segmentOrder,
+  resolveRouteEntry(entry, segmentOrder),
+  [
+    for (final s in segmentOrder)
+      if (s != id) s,
+  ],
 );
 
 /// [entry] without the segment [id] of [segmentOrder], whose time the next
 /// segment takes over, for the diver who removes a waypoint in the chart.
 ///
-/// Its time is still swum, so a T first reached after it is reached after the
-/// next segment: left where the removed one started, it would make the way
-/// out from there on too short. One that only closed a loop closes it where
-/// the removed one started, for the same reason. The next segment starts where
-/// the removed one did. Without a next segment the time goes too, as in
+/// The merged segment starts where the removed one did and is swum in one, so
+/// what lay between the two is gone. Where that leaves a choice, the way out
+/// must not come out too short: a T first reached there is reached at the end
+/// of the merged segment, one that only closed a loop closes it no more, and
+/// of the two currents the one with the longer way back at the team [pace]
+/// stays. Without a next segment the time goes too, as in
 /// [routeWithoutSegment].
 RouteEntry routeWithSegmentMerged(
   RouteEntry entry,
   String id,
-  List<String> segmentOrder,
-) {
+  List<String> segmentOrder, {
+  required double pace,
+}) {
   final rows = entry.rows(segmentOrder);
   final at = rows.indexWhere((r) => r is SegmentRow && r.segmentId == id);
   final nextAt = rows.indexWhere((r) => r is SegmentRow, at + 1);
   if (at < 0 || nextAt < 0) return routeWithoutSegment(entry, id, segmentOrder);
 
   final next = (rows[nextAt] as SegmentRow).segmentId;
-  final ended = [...rows.sublist(at + 1, nextAt).cast<JunctionRow>()];
   final known = entry.labelsBefore(id, segmentOrder);
   final moved = [
-    for (final t in ended)
+    for (final t in rows.sublist(at + 1, nextAt).cast<JunctionRow>())
       if (!known.contains(t.junction.label)) t,
   ];
   final after = rows.sublist(nextAt + 1);
   final nextEnds = after.takeWhile((r) => r is JunctionRow).length;
-  final labels = {for (final t in ended) t.junction.label};
-  var joined = entry.withRows([
-    ...rows.sublist(0, at + 1),
-    for (final t in ended)
-      if (!moved.contains(t)) t,
+  final joined = entry.withRows([
+    ...rows.sublist(0, at),
     rows[nextAt],
     ...moved,
     // The next one can end at the same T by a loop that is gone now.
@@ -135,32 +135,64 @@ RouteEntry routeWithSegmentMerged(
           ))
         row,
   ]);
-  // It started at the end of the removed one, which is inside it now.
-  if (labels.contains(joined.segment(next).startsAt)) {
-    joined = joined.withStartsCleared([next]);
-  }
+
+  final before = resolveRouteEntry(entry, segmentOrder);
+  final (gone, kept) = (before[id]!, before[next]!);
+  final (goneOwn, keptOwn) = (entry.segment(id), entry.segment(next));
+  final goneAgainst = gone.againstMetersPerMinute ?? 0;
+  final keptAgainst = kept.againstMetersPerMinute ?? 0;
+  final takesGone = _longerWayBack(goneAgainst, keptAgainst, pace);
+  // One current for both is entered on either of them.
+  final own = takesGone
+      ? goneOwn.againstMetersPerMinute
+      : goneAgainst == keptAgainst
+      ? keptOwn.againstMetersPerMinute ?? goneOwn.againstMetersPerMinute
+      : keptOwn.againstMetersPerMinute;
   return _keepingTakenOver(
-    entry,
-    _withoutPassage(joined, id, segmentOrder),
-    id,
-    segmentOrder,
+    joined.withSegment(
+      next,
+      keptOwn.copyWith(
+        startsAt: goneOwn.startsAt,
+        clearStartsAt: goneOwn.startsAt == null,
+        againstMetersPerMinute: own,
+        clearCurrent: own == null,
+      ),
+    ),
+    {
+      ...before,
+      next: ResolvedSegmentRoute(
+        headingDeg: kept.headingDeg,
+        againstMetersPerMinute: takesGone ? goneAgainst : keptAgainst,
+        inheritedAgainst: gone.inheritedAgainst,
+        fromJunction: gone.fromJunction,
+        needsCurrentCheck: gone.needsCurrentCheck,
+      ),
+    },
+    [
+      for (final s in segmentOrder)
+        if (s != id) s,
+    ],
   );
 }
 
-/// [without], which is [entry] without the segment [id] of [segmentOrder],
-/// with what later segments took over in [entry] kept: the first that would
-/// now read another heading or current gets the old one as its own.
+/// Whether a passage swum with the current [a] takes longer back than one
+/// with [b], both positive against the team, for a team swimming at [pace]:
+/// one it cannot beat bars the way, else the way back is the longer the more
+/// the current helped on the way in.
+bool _longerWayBack(double a, double b, double pace) {
+  final aBars = a.abs() >= pace;
+  final bBars = b.abs() >= pace;
+  return aBars == bBars ? a < b : aBars;
+}
+
+/// [without], which holds the segments [order], with what they took over
+/// [before] it was changed kept: the first that would now read another heading
+/// or current gets the old one as its own.
 RouteEntry _keepingTakenOver(
-  RouteEntry entry,
   RouteEntry without,
-  String id,
-  List<String> segmentOrder,
+  Map<String, ResolvedSegmentRoute> before,
+  List<String> order,
 ) {
-  final before = resolveRouteEntry(entry, segmentOrder);
-  final order = [
-    for (final s in segmentOrder)
-      if (s != id) s,
-  ];
   var result = without;
 
   for (final segmentId in order) {

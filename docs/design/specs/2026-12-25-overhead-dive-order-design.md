@@ -55,9 +55,12 @@ again; until then the way back leads through all of it.
   deleted segment started, also when that was a T further back. With no segment
   left before it, the T is at the entrance. A T that only closed a loop goes with
   the passage that closed it, and the next segment starts at that T.
-- Removing a waypoint in the chart gives the segment's time to the next one. A
-  new T after it is then reached at the end of that one: where the segment
-  started, the way out would come out too short.
+- Removing a waypoint in the chart gives the segment's time to the next one, and
+  the two are one segment from where the first started. The way out must not come
+  out too short for it: a new T between them is reached at the end of the merged
+  segment, a T that closed a loop there goes, and of their two currents the one
+  with the longer way back stays. A current the team cannot beat counts as the
+  longest.
 - Deleting a T asks first when segments start at it; they carry on from the last
   point then.
 - Renaming a T renames its later rows and the segments that start at it.

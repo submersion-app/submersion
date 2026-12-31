@@ -465,11 +465,14 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     state = state.copyWith(
       segments: segments,
       overhead: overhead?.copyWith(
-        entry: (intoNext ? routeWithSegmentMerged : routeWithoutSegment)(
-          overhead.route,
-          id,
-          _segmentOrder,
-        ),
+        entry: intoNext
+            ? routeWithSegmentMerged(
+                overhead.route,
+                id,
+                _segmentOrder,
+                pace: overhead.teamPace,
+              )
+            : routeWithoutSegment(overhead.route, id, _segmentOrder),
       ),
       isDirty: true,
       updatedAt: DateTime.now(),

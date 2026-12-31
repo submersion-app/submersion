@@ -73,8 +73,9 @@ DivePlan withRouteEntry(DivePlan plan) {
       if (m.afterSegmentId != segment.id) continue;
       if (m.kind == RouteMarkerKind.turnBack && !reached.contains(m.label)) {
         // The route left such a marker out and stayed in its passage. The
-        // start is kept, so the segment says that its T is never reached.
-        startsAt = m.label;
+        // start is kept, so the segment says that its T is never reached,
+        // unless one beside it led to a T that is.
+        startsAt ??= m.label;
         continue;
       }
       info = m.next;

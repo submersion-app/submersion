@@ -383,6 +383,41 @@ void main() {
       expect(_swum(migrated), _swum(old));
     });
 
+    test('a "back to" never reached leaves the way back beside it', () {
+      // After "c" the team goes back to T1. T9 was removed, and the old route
+      // ignored the "back to" that led to it, before or after the other one.
+      for (final labels in [
+        ['T1', 'T9'],
+        ['T9', 'T1'],
+      ]) {
+        final old = _plan(
+          [
+            _seg('a', 20, 10),
+            _seg('b', 20, 10),
+            _seg('c', 20, 5),
+            _seg('d', 20, 5),
+          ],
+          PlanOverhead(
+            markers: [
+              marker('a', RouteMarkerKind.junction, 'T1'),
+              marker('b', RouteMarkerKind.junction, 'T2'),
+              for (final label in labels)
+                RouteMarker(
+                  id: 'back-$label',
+                  afterSegmentId: 'c',
+                  kind: RouteMarkerKind.turnBack,
+                  label: label,
+                ),
+            ],
+          ),
+        );
+        final migrated = withRouteEntry(old);
+        expect(migrated.overhead!.route.segment('d').startsAt, 'T1');
+        expect(_swum(migrated), _swum(old), reason: '$labels');
+        expect(_seconds(overheadRouteFor(migrated)!, 'c'), 15 * 60);
+      }
+    });
+
     test('an older build reads the current after a T at the start', () {
       final plan = _plan(
         [_seg('a', 20, 5)],
