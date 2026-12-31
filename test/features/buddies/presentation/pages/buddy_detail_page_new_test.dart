@@ -257,9 +257,6 @@ void main() {
     await pumpNewBuddyPage(tester);
     useFoldedDuoLandscape(tester);
     await tester.pumpAndSettle();
-    expectClearOfColumn(
-      tester,
-      find.byKey(const ValueKey('buddy-edit-email')),
-    );
+    expectClearOfColumn(tester, find.byKey(const ValueKey('buddy-edit-email')));
   });
 }
