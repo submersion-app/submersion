@@ -224,6 +224,7 @@ part 'helpers/track_migrations.dart';
 part 'helpers/trip_checklist_migrations.dart';
 part 'helpers/trip_migrations.dart';
 part 'helpers/auto_site_assignment_migrations.dart';
+part 'helpers/modeled_buoyancy_migrations.dart';
 part 'helpers/undated_trip_migrations.dart';
 part 'helpers/vdst_certification_migrations.dart';
 part 'helpers/weight_migrations.dart';

@@ -957,6 +957,11 @@ class AppSettings implements UnitFormatterSettings {
   /// card (issue #2326). On by default (issue #3889).
   final bool showDiveFigure;
 
+  /// Show the modeled buoyancy below the weights on a dive's page (issue
+  /// #6320). Off leaves the weights list alone; the model itself, and the
+  /// chart's Buoyancy line, are untouched.
+  final bool showModeledBuoyancy;
+
   /// Warm up underwater photos and videos on screen from the depth each was
   /// taken at (issue #3520). Off by default; files are never changed.
   final bool autoColorCorrection;
@@ -1322,6 +1327,7 @@ class AppSettings implements UnitFormatterSettings {
     this.reminderTime = const TimeOfDay(hour: 9, minute: 0),
     this.showDataSourceBadges = true,
     this.showDiveFigure = true,
+    this.showModeledBuoyancy = true,
     this.autoColorCorrection = false,
     this.plannerDescentRate = 18.0,
     this.plannerAscentRate = 9.0,
@@ -1601,6 +1607,7 @@ class AppSettings implements UnitFormatterSettings {
     TimeOfDay? reminderTime,
     bool? showDataSourceBadges,
     bool? showDiveFigure,
+    bool? showModeledBuoyancy,
     bool? autoColorCorrection,
     double? plannerDescentRate,
     double? plannerAscentRate,
@@ -1919,6 +1926,7 @@ class AppSettings implements UnitFormatterSettings {
       reminderTime: reminderTime ?? this.reminderTime,
       showDataSourceBadges: showDataSourceBadges ?? this.showDataSourceBadges,
       showDiveFigure: showDiveFigure ?? this.showDiveFigure,
+      showModeledBuoyancy: showModeledBuoyancy ?? this.showModeledBuoyancy,
       autoColorCorrection: autoColorCorrection ?? this.autoColorCorrection,
       plannerDescentRate: plannerDescentRate ?? this.plannerDescentRate,
       plannerAscentRate: plannerAscentRate ?? this.plannerAscentRate,
@@ -4073,6 +4081,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setShowDiveFigure(bool value) =>
       _update((s) => s.copyWith(showDiveFigure: value));
+
+  Future<void> setShowModeledBuoyancy(bool value) =>
+      _update((s) => s.copyWith(showModeledBuoyancy: value));
 
   Future<void> setAutoColorCorrection(bool value) =>
       _update((s) => s.copyWith(autoColorCorrection: value));

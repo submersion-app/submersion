@@ -567,6 +567,11 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   BoolColumn get usePhoneLocationForSite =>
       boolean().withDefault(const Constant(true))();
 
+  /// v790: a dive's page shows the modeled buoyancy below its weights (issue
+  /// #6320).
+  BoolColumn get showModeledBuoyancy =>
+      boolean().withDefault(const Constant(true))();
+
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();

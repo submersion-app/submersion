@@ -1009,6 +1009,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setShowDiveFigure(bool value) async =>
       state = state.copyWith(showDiveFigure: value);
   @override
+  Future<void> setShowModeledBuoyancy(bool value) async =>
+      state = state.copyWith(showModeledBuoyancy: value);
+  @override
   Future<void> setAutoColorCorrection(bool value) async =>
       state = state.copyWith(autoColorCorrection: value);
   @override
