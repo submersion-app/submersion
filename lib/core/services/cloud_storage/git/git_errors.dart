@@ -61,9 +61,12 @@ class GitException extends CloudStorageException {
   bool get accessRefused =>
       code == GitErrorCode.unauthorized || code == GitErrorCode.forbidden;
 
+  /// For logs: everything known about the failure. [displayMessage] is the
+  /// message with its cause.
   @override
   String toString() =>
-      'GitException(${code.name}): $message'
+      'GitException(${code.name}'
+      '${statusCode == null ? '' : ', HTTP $statusCode'}): $displayMessage'
       '${serverReason == null ? '' : ' [$serverReason]'}';
 }
 
