@@ -1153,6 +1153,17 @@ void main() {
           router: router,
           links: links,
         );
+        // A failed Files delivery must not end the link subscription.
+        links.controller.addError(const FileSystemException('unreadable URL'));
+        await settleShare(tester, until: find.text('Could not read file'));
+        expect(find.text('Could not read file'), findsOneWidget);
+        expect(await db.select(db.divePlans).get(), isEmpty);
+        expect(wizard, findsNothing);
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+
         links.controller
           ..add('file:///tmp/other.json')
           ..add(link)
