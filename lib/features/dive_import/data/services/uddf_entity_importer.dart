@@ -3115,6 +3115,12 @@ class UddfEntityImporter {
       final excludedFromStats = diveData['excludedFromStats'] as bool? ?? false;
       final excludedFromGasStats =
           diveData['excludedFromGasStats'] as bool? ?? false;
+      final recordingValidity =
+          _parseEnum(
+            diveData['recordingValidity'],
+            DiveRecordingValidity.values,
+          ) ??
+          DiveRecordingValidity.valid;
       final gasSwitchesEdited = diveData['gasSwitchesEdited'] as bool? ?? false;
       final mediaTimeOffsetSeconds =
           diveData['mediaTimeOffsetSeconds'] as int? ?? 0;
@@ -3232,6 +3238,7 @@ class UddfEntityImporter {
         isFavorite: isFavorite,
         excludedFromStats: excludedFromStats,
         excludedFromGasStats: excludedFromGasStats,
+        recordingValidity: recordingValidity,
         gasSwitchesEdited: gasSwitchesEdited,
         mediaTimeOffsetSeconds: mediaTimeOffsetSeconds,
         courseIds: linkedCourseIds,

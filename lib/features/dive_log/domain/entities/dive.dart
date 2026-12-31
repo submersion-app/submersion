@@ -198,6 +198,10 @@ class Dive extends Equatable {
   /// the implication is applied in SQL by DiveStatsScope, not stored here.
   final bool excludedFromGasStats;
 
+  /// Whether the stored profile is a normal recording, demonstrably not an
+  /// exposure, or an exposure whose data is too corrupt to trust fully.
+  final DiveRecordingValidity recordingValidity;
+
   /// The diver has saved a change to this dive's gas switches (issue #32),
   /// so a re-parse and a file resync leave the switch list alone. Set only
   /// by the gas switch writer; saving a dive never rewrites it. Carried by
@@ -348,6 +352,7 @@ class Dive extends Equatable {
     this.isFavorite = false,
     this.excludedFromStats = false,
     this.excludedFromGasStats = false,
+    this.recordingValidity = DiveRecordingValidity.valid,
     this.gasSwitchesEdited = false,
     this.mediaTimeOffsetSeconds = 0,
     this.tags = const [],
@@ -956,6 +961,7 @@ class Dive extends Equatable {
     bool? isFavorite,
     bool? excludedFromStats,
     bool? excludedFromGasStats,
+    DiveRecordingValidity? recordingValidity,
     bool? gasSwitchesEdited,
     int? mediaTimeOffsetSeconds,
     List<Tag>? tags,
@@ -1120,6 +1126,7 @@ class Dive extends Equatable {
       isFavorite: isFavorite ?? this.isFavorite,
       excludedFromStats: excludedFromStats ?? this.excludedFromStats,
       excludedFromGasStats: excludedFromGasStats ?? this.excludedFromGasStats,
+      recordingValidity: recordingValidity ?? this.recordingValidity,
       gasSwitchesEdited: gasSwitchesEdited ?? this.gasSwitchesEdited,
       mediaTimeOffsetSeconds:
           mediaTimeOffsetSeconds ?? this.mediaTimeOffsetSeconds,
@@ -1257,6 +1264,7 @@ class Dive extends Equatable {
     isFavorite,
     excludedFromStats,
     excludedFromGasStats,
+    recordingValidity,
     gasSwitchesEdited,
     mediaTimeOffsetSeconds,
     tags,

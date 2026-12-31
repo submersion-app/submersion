@@ -128,6 +128,12 @@ class Dives extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get excludedFromGasStats =>
       boolean().withDefault(const Constant(false))();
+
+  /// v380: explicit recording validity for pressure-test and sensor-corrupt
+  /// records. `valid` is the backwards-compatible default; `nonExposure` is
+  /// the only value that may be omitted from exposure carry-forward.
+  TextColumn get recordingValidity =>
+      text().withDefault(const Constant('valid'))();
   // v333: set once the diver saves a change to the dive's gas switches
   // (issue #32). From then on a re-parse and a file resync leave the switch
   // list alone, the way they already keep an edited profile.

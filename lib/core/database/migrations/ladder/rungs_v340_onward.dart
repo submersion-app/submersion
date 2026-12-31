@@ -301,5 +301,10 @@ extension RungsFromV340 on AppDatabase {
     // or null; re-asserted in beforeOpen. The floor does not move.
     if (from < 379) await _assertAveloLineColumns();
     if (from < 379) await reportProgress();
+
+    // v380: dives.recording_validity, distinguishing a demonstrably synthetic
+    // pressure record from a real but uncertain exposure (issue #2020).
+    if (from < 380) await _assertDiveRecordingValidityColumn();
+    if (from < 380) await reportProgress();
   }
 }

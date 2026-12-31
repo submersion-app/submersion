@@ -407,6 +407,15 @@ enum DiveMode {
   }
 }
 
+/// How much confidence downstream exposure analysis can place in a recording.
+///
+/// `nonExposure` is reserved for a demonstrably synthetic or non-diver
+/// pressure record (for example, a bench pressure test). `uncertainExposure`
+/// is deliberately different: the diver may have experienced the exposure,
+/// but the recording is incomplete or corrupt, so consumers must not replace
+/// it with a safe zero.
+enum DiveRecordingValidity { valid, nonExposure, uncertainExposure }
+
 /// Semi-Closed Rebreather type
 enum ScrType {
   cmf('Constant Mass Flow', 'CMF'),

@@ -81,6 +81,10 @@ class DiveStatsScope {
       '$alias.is_planned = 0',
       // A draft (issue #637) joins the totals once a download fills it.
       '$alias.is_draft = 0',
+      // A synthetic pressure record is not evidence of a diver exposure.
+      // Uncertain recordings remain in the scope so they cannot silently
+      // become a safe zero; their consumers must surface the uncertainty.
+      "$alias.recording_validity <> 'nonExposure'",
     ];
     if (gas || consumptionRate) {
       parts.add('$alias.excluded_from_gas_stats = 0');

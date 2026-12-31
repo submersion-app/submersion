@@ -72,6 +72,7 @@ class DiveWrites extends WritableEntry {
     'is_favorite': const FieldCodec.flag(),
     'excluded_from_stats': const FieldCodec.flag(),
     'excluded_from_gas_stats': const FieldCodec.flag(),
+    'recording_validity': FieldCodec.enumName(DiveRecordingValidity.values),
     // Seconds added to each photo's capture time before it is placed on the
     // dive (issue #4539); 0 is no shift. The bound is the one the app
     // itself holds a shift to.
@@ -462,6 +463,9 @@ class DiveWrites extends WritableEntry {
         isFavorite: v['is_favorite'] as bool? ?? false,
         excludedFromStats: v['excluded_from_stats'] as bool? ?? false,
         excludedFromGasStats: v['excluded_from_gas_stats'] as bool? ?? false,
+        recordingValidity:
+            _enum(DiveRecordingValidity.values, v['recording_validity']) ??
+            DiveRecordingValidity.valid,
         mediaTimeOffsetSeconds: v['media_time_offset_s'] as int? ?? 0,
         diveOperator: v['dive_operator'] as String?,
         boatName: v['boat_name'] as String?,
@@ -612,6 +616,7 @@ class DiveWrites extends WritableEntry {
       isFavorite: field('is_favorite'),
       excludedFromStats: field('excluded_from_stats'),
       excludedFromGasStats: field('excluded_from_gas_stats'),
+      recordingValidity: field('recording_validity'),
       diveOperator: field('dive_operator'),
       boatName: field('boat_name'),
       boatCaptain: field('boat_captain'),

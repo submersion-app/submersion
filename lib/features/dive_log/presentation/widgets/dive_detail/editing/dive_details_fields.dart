@@ -176,6 +176,16 @@ final diveExcludedFromGasStatsField = EditField<Dive, bool>(
   write: (dive, value) => dive.copyWith(excludedFromGasStats: value),
 );
 
+/// The confidence category for the recorded pressure profile. This is kept
+/// separate from descriptive-statistics exclusion: a real but corrupt dive
+/// must not be treated as a synthetic non-exposure.
+final diveRecordingValidityField = EditField<Dive, DiveRecordingValidity>(
+  id: 'recordingValidity',
+  cardId: _card,
+  read: (dive) => dive.recordingValidity,
+  write: (dive, value) => dive.copyWith(recordingValidity: value),
+);
+
 /// What an emptied Precise input means: no measurement. A dive stored with
 /// a range or a bucket goes back to it; one stored with a measurement has
 /// no visibility.

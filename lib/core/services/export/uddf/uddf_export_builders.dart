@@ -525,6 +525,12 @@ class UddfExportBuilders {
             if (dive.excludedFromGasStats) {
               builder.element('excludedfromgasstats', nest: 'true');
             }
+            if (dive.recordingValidity != DiveRecordingValidity.valid) {
+              builder.element(
+                'recordingvalidity',
+                nest: dive.recordingValidity.name,
+              );
+            }
             // The diver-owned switch list (issue #32): without it a
             // restored dive's next re-parse would delete their switches.
             if (dive.gasSwitchesEdited) {
