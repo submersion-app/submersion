@@ -157,7 +157,20 @@ String planIssueText(
         issue.value?.toStringAsFixed(2) ?? '--',
       );
     case PlanIssueType.icdRuleOfFifths:
-      return issue.message;
+      final from = issue.fromGasMix?.name ?? '--';
+      final to = issue.gasMix?.name ?? '--';
+      final severity = (issue.value ?? 0) > (issue.threshold ?? 0)
+          ? l10n.plannerCanvas_issue_icdViolation
+          : l10n.plannerCanvas_issue_icdCaution;
+      return l10n.plannerCanvas_issue_icdRuleOfFifths(
+        severity,
+        from,
+        to,
+        units.formatDepth(issue.atDepth ?? 0, decimals: 1),
+        (issue.atRuntime ?? 0).toString(),
+        '+${(issue.value ?? 0).toStringAsFixed(1)}%',
+        '−${(issue.icdHeliumDecreasePercent ?? 0).toStringAsFixed(1)}%',
+      );
     case PlanIssueType.setpointStageUnreachable:
       final setpoint = issue.value ?? 0;
       final bound = issue.threshold ?? 0;

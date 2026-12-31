@@ -25301,6 +25301,25 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  ) {
+    return 'ICD rule-of-fifths $severity: $from → $to at $depth (runtime ${runtime}s); nitrogen $nitrogenIncrease, helium $heliumDecrease';
+  }
+
+  @override
+  String get plannerCanvas_issue_icdViolation => 'violation';
+
+  @override
+  String get plannerCanvas_issue_icdCaution => 'caution';
+
+  @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {
     return 'Het profiel gaat boven het decompressieplafond van $ceiling en slaat verplichte stops over';
   }

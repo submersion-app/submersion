@@ -8,9 +8,10 @@ PlanScheduleRow _row({
   required double depth,
   required double o2,
   required double he,
+  PlanScheduleRowKind kind = PlanScheduleRowKind.level,
   double ppO2 = 0,
 }) => PlanScheduleRow(
-  kind: PlanScheduleRowKind.level,
+  kind: kind,
   depthMeters: depth,
   durationSeconds: 60,
   runtimeSeconds: runtime,
@@ -22,7 +23,13 @@ PlanScheduleRow _row({
 void main() {
   test('compares the first bailout gas with the inspired loop mix', () {
     final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
-    final bailout = _row(runtime: 120, depth: 21, o2: .50, he: 0);
+    final bailout = _row(
+      runtime: 120,
+      depth: 6,
+      o2: .50,
+      he: 0,
+      kind: PlanScheduleRowKind.ascent,
+    );
 
     final issues = bailoutIcdRuleOfFifthsAdvisories(
       loopRows: [loop],
@@ -34,6 +41,7 @@ void main() {
     expect(issues.single.type, PlanIssueType.icdRuleOfFifths);
     expect(issues.single.message, contains('39/54 → 50/0 at 21.0 m'));
     expect(issues.single.message, contains('runtime 60s'));
+    expect(issues.single.atDepth, 21);
   });
 
   test('checks later bailout gas switches as open-circuit transitions', () {

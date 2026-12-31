@@ -16484,6 +16484,20 @@
       }
     }
   },
+  "plannerCanvas_issue_icdRuleOfFifths": "ICD rule-of-fifths {severity}: {from} → {to} at {depth} (runtime {runtime}s); nitrogen {nitrogenIncrease}, helium {heliumDecrease}",
+  "@plannerCanvas_issue_icdRuleOfFifths": {
+    "placeholders": {
+      "severity": {"type": "String"},
+      "from": {"type": "String"},
+      "to": {"type": "String"},
+      "depth": {"type": "String"},
+      "runtime": {"type": "String"},
+      "nitrogenIncrease": {"type": "String"},
+      "heliumDecrease": {"type": "String"}
+    }
+  },
+  "plannerCanvas_issue_icdViolation": "violation",
+  "plannerCanvas_issue_icdCaution": "caution",
   "plannerCanvas_issue_ceilingViolated": "The profile goes above the {ceiling} decompression ceiling, skipping required stops",
   "@plannerCanvas_issue_ceilingViolated": {
     "placeholders": {

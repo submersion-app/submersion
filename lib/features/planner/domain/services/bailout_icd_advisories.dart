@@ -23,7 +23,14 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
   PlanScheduleRow before = loop;
   for (final row in bailoutRows) {
     if (row.durationSeconds <= 0) continue;
-    final pressure = environment.pressureAtDepth(row.depthMeters);
+    // Travel rows display their arrival depth but breathe the gas selected at
+    // their deeper/start depth. Stop and level rows switch at their displayed
+    // depth. The first bailout travel row therefore switches at the loop row's
+    // depth, not at the first stop it reaches.
+    final transitionDepth = row.kind == PlanScheduleRowKind.ascent
+        ? before.depthMeters
+        : row.depthMeters;
+    final pressure = environment.pressureAtDepth(transitionDepth);
     final from = identical(before, loop)
         ? _inspiredLoopGas(before, pressure)
         : _breathedGas(before);
@@ -33,7 +40,7 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
     if (result.severity != IcdSeverity.ok) {
       final transition =
           '${_gasLabel(from)} → ${_gasLabel(to)} at '
-          '${row.depthMeters.toStringAsFixed(1)} m '
+          '${transitionDepth.toStringAsFixed(1)} m '
           '(runtime ${row.startRuntimeSeconds}s)';
       findings.add(
         PlanIssue(
@@ -44,7 +51,10 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
               'nitrogen +${result.n2IncreasePercent.toStringAsFixed(1)}%, '
               'helium −${result.heDecreasePercent.toStringAsFixed(1)}%',
           atRuntime: row.startRuntimeSeconds,
-          atDepth: row.depthMeters,
+          atDepth: transitionDepth,
+          gasMix: to,
+          fromGasMix: from,
+          icdHeliumDecreasePercent: result.heDecreasePercent,
           value: result.n2IncreasePercent,
           threshold: result.maxAllowedN2IncreasePercent,
         ),
@@ -56,10 +66,7 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
 }
 
 GasMix _breathedGas(PlanScheduleRow row) =>
-    gasMixFromInertFractions(
-      fN2: 1 - row.gasFO2 - row.gasFHe,
-      fHe: row.gasFHe,
-    );
+    gasMixFromInertFractions(fN2: 1 - row.gasFO2 - row.gasFHe, fHe: row.gasFHe);
 
 GasMix _inspiredLoopGas(PlanScheduleRow row, double ambient) {
   if (row.ppO2 <= 0) return _breathedGas(row);

@@ -211,6 +211,13 @@ class PlanIssue extends Equatable {
   /// The gas in [tankId], where the warning must name it to be acted on:
   /// the supply an SCR flow issue is about (#4660).
   final GasMix? gasMix;
+
+  /// The gas breathed immediately before an ICD switch, when the issue is
+  /// about a transition rather than one tank.
+  final GasMix? fromGasMix;
+
+  /// The helium percentage decrease across an ICD switch.
+  final double? icdHeliumDecreasePercent;
   final double? value;
   final double? threshold;
 
@@ -227,6 +234,8 @@ class PlanIssue extends Equatable {
     this.segmentId,
     this.tankId,
     this.gasMix,
+    this.fromGasMix,
+    this.icdHeliumDecreasePercent,
     this.value,
     this.threshold,
     this.people = const [],
@@ -242,6 +251,8 @@ class PlanIssue extends Equatable {
     segmentId,
     tankId,
     gasMix,
+    fromGasMix,
+    icdHeliumDecreasePercent,
     value,
     threshold,
     people,

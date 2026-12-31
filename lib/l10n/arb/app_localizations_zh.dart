@@ -24119,6 +24119,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  ) {
+    return 'ICD rule-of-fifths $severity: $from → $to at $depth (runtime ${runtime}s); nitrogen $nitrogenIncrease, helium $heliumDecrease';
+  }
+
+  @override
+  String get plannerCanvas_issue_icdViolation => 'violation';
+
+  @override
+  String get plannerCanvas_issue_icdCaution => 'caution';
+
+  @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {
     return '潜水剖面超过 $ceiling 的减压上升限制，跳过了必需的停留';
   }
