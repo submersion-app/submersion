@@ -16,6 +16,7 @@ import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_push_log.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart';
 import 'package:submersion/core/services/cloud_storage/git/pack_writer.dart';
+import 'package:submersion/core/services/logger_service.dart';
 
 export 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 
@@ -63,6 +64,8 @@ typedef _PreparedPut = ({GitObjectId id, int size, PackEntrySource source});
 /// by [kGitMetaPath]. A missing branch is created; any other existing branch
 /// is refused with [GitErrorCode.branchHasOtherContent] and never written.
 class GitBranchSession implements GitBranchClient {
+  static final _log = LoggerService.forClass(GitBranchSession);
+
   GitBranchSession({
     required this.transport,
     required this.store,
