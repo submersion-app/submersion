@@ -17435,6 +17435,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Afficher l’origine des données sur les mesures de plongée",
   "settings_appearance_showDiveFigure": "Afficher la silhouette du plongeur sur les plongées",
   "settings_appearance_showDiveFigure_subtitle": "Représenter l’équipement de chaque plongée sur un plongeur dans sa carte Équipement",
+  "settings_appearance_showModeledBuoyancy": "Afficher la flottabilité calculée sur les plongées",
+  "settings_appearance_showModeledBuoyancy_subtitle": "Ajoute la flottabilité calculée sous le lestage",
   "settings_appearance_tissueColorScheme": "Couleurs de la charge tissulaire",
   "settings_appearance_tissueColorScheme_subtitle": "Échelle de couleurs des cartes thermiques des tissus et de la vue 3D",
   "diveLog_detail_gearFigureName": "Équipement de cette plongée",

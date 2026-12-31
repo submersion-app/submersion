@@ -43,6 +43,8 @@ void main() {
     required BuoyancyTwinOutcome? outcome,
     bool showWeights = true,
     bool unlocked = false,
+    bool showModel = true,
+    void Function()? onModelRead,
     Locale locale = const Locale('en'),
   }) async {
     Widget card = DiveWeightsBuoyancyCard(
@@ -66,8 +68,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
-          buoyancyTwinProvider('d1').overrideWith((ref) async => outcome),
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier()..setShowModeledBuoyancy(showModel),
+          ),
+          buoyancyTwinProvider('d1').overrideWith((ref) async {
+            onModelRead?.call();
+            return outcome;
+          }),
         ],
         child: MaterialApp(
           // Pinned so the asserted strings do not depend on the host locale.
@@ -112,6 +119,31 @@ void main() {
     expect(find.text('What if?'), findsNothing);
     expect(find.text('Lead for next time'), findsNothing);
     expect(find.byType(Divider), findsNothing);
+  });
+
+  testWidgets('with the model hidden shows the weights alone (#6320)', (
+    tester,
+  ) async {
+    var reads = 0;
+    await pump(
+      tester,
+      outcome: buoyancyOutcome(),
+      showModel: false,
+      unlocked: true,
+      onModelRead: () => reads++,
+    );
+
+    expect(find.text('Weight'), findsOneWidget);
+    expect(find.text('Weights and buoyancy'), findsNothing);
+    expect(find.text('Weight Belt'), findsOneWidget);
+    expect(find.text('Trim Weights'), findsOneWidget);
+    expect(find.byType(BuoyancyHeaderActions), findsNothing);
+    expect(find.byKey(DiveWeightsBuoyancyCard.trimLinkKey), findsNothing);
+    expect(find.text('Lead for next time'), findsNothing);
+    expect(find.byType(Divider), findsNothing);
+    // Still editable, and the model is not worked out for nothing.
+    expect(find.byIcon(Icons.edit), findsOneWidget);
+    expect(reads, 0);
   });
 
   testWidgets('with no weights to show shows the model only', (tester) async {
