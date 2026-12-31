@@ -40655,6 +40655,8 @@
   "@query_dives_finalStopDuration": {"description": "Field label in the query builder"},
   "query_dives_runtime": "Runtime",
   "@query_dives_runtime": {"description": "Field label in the query builder"},
+  "query_dives_runtimeSeconds": "Runtime (s)",
+  "@query_dives_runtimeSeconds": {"description": "Measured dive runtime in seconds in the query builder"},
   "query_dives_sightings": "Sightings",
   "@query_dives_sightings": {"description": "Field label in the query builder"},
   "query_dives_site": "Site",

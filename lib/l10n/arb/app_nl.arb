@@ -19559,6 +19559,7 @@
   "query_dives_finalStopExcursion": "Afwijking bij laatste stop",
   "query_dives_finalStopDuration": "Duur laatste stop",
   "query_dives_runtime": "Totale duur",
+  "query_dives_runtimeSeconds": "Totale duur (s)",
   "query_dives_sightings": "Waarnemingen",
   "query_dives_site": "Duikstek",
   "query_dives_surfaceConditions": "Oppervlakteomstandigheden",

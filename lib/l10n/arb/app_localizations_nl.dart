@@ -67694,6 +67694,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_runtime => 'Totale duur';
 
   @override
+  String get query_dives_runtimeSeconds => 'Totale duur (s)';
+
+  @override
   String get query_dives_sightings => 'Waarnemingen';
 
   @override

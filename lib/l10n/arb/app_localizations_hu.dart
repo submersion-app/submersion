@@ -67733,6 +67733,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_runtime => 'Teljes idő';
 
   @override
+  String get query_dives_runtimeSeconds => 'Teljes idő (s)';
+
+  @override
   String get query_dives_sightings => 'Észlelések';
 
   @override

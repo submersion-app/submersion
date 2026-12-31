@@ -105966,6 +105966,12 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get query_dives_runtime;
 
+  /// Measured dive runtime in seconds in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (s)'**
+  String get query_dives_runtimeSeconds;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:

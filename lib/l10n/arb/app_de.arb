@@ -19729,6 +19729,7 @@
   "query_dives_finalStopExcursion": "Abweichung beim letzten Stopp",
   "query_dives_finalStopDuration": "Dauer des letzten Stopps",
   "query_dives_runtime": "Gesamtzeit",
+  "query_dives_runtimeSeconds": "Gesamtzeit (s)",
   "query_dives_sightings": "Sichtungen",
   "query_dives_site": "Tauchplatz",
   "query_dives_surfaceConditions": "Oberflächenbedingungen",

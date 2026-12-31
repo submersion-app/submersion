@@ -6,6 +6,8 @@ import 'package:submersion/features/courses/data/repositories/course_repository.
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
+import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
+import 'package:submersion/features/courses/presentation/editing/course_edit_cards.dart';
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_requirements_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -59,7 +61,12 @@ void main() {
     });
     addTearDown(session.dispose);
     await tester.pumpWidget(
-      _wrap(CourseRequirementsSection(courseId: 'course-1', editing: session)),
+      _wrap(
+        Builder(
+          builder: (context) => courseEditCards[CourseCardId.requirements]!
+              .editorBuilder(context, session),
+        ),
+      ),
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -86,7 +93,12 @@ void main() {
     });
 
     await tester.pumpWidget(
-      _wrap(const CourseRequirementsSection(courseId: 'course-1')),
+      _wrap(
+        const CourseRequirementsSection(
+          courseId: 'course-1',
+          diverId: 'diver-1',
+        ),
+      ),
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -231,7 +243,12 @@ void main() {
     await tester.runAsync(() async => before = await storedState());
 
     await tester.pumpWidget(
-      _wrap(const CourseRequirementsSection(courseId: 'course-1')),
+      _wrap(
+        const CourseRequirementsSection(
+          courseId: 'course-1',
+          diverId: 'diver-1',
+        ),
+      ),
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -275,7 +292,13 @@ void main() {
     addTearDown(session.dispose);
 
     await tester.pumpWidget(
-      _wrap(CourseRequirementsSection(courseId: 'course-1', editing: session)),
+      _wrap(
+        CourseRequirementsSection(
+          courseId: 'course-1',
+          diverId: 'diver-1',
+          editing: session,
+        ),
+      ),
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),

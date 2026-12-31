@@ -19559,6 +19559,7 @@
   "query_dives_finalStopExcursion": "סטייה בעצירה האחרונה",
   "query_dives_finalStopDuration": "משך העצירה האחרונה",
   "query_dives_runtime": "משך כולל",
+  "query_dives_runtimeSeconds": "משך כולל (s)",
   "query_dives_sightings": "תצפיות",
   "query_dives_site": "אתר",
   "query_dives_surfaceConditions": "תנאי פני השטח",

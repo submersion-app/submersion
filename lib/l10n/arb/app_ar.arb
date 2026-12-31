@@ -19559,6 +19559,7 @@
   "query_dives_finalStopExcursion": "الانحراف في التوقف الأخير",
   "query_dives_finalStopDuration": "مدة التوقف الأخير",
   "query_dives_runtime": "المدة الكلية",
+  "query_dives_runtimeSeconds": "المدة الكلية (s)",
   "query_dives_sightings": "المشاهدات",
   "query_dives_site": "الموقع",
   "query_dives_surfaceConditions": "أحوال السطح",

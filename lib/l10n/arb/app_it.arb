@@ -19559,6 +19559,7 @@
   "query_dives_finalStopExcursion": "Scostamento all'ultima sosta",
   "query_dives_finalStopDuration": "Durata dell'ultima sosta",
   "query_dives_runtime": "Durata totale",
+  "query_dives_runtimeSeconds": "Durata totale (s)",
   "query_dives_sightings": "Avvistamenti",
   "query_dives_site": "Sito",
   "query_dives_surfaceConditions": "Condizioni in superficie",

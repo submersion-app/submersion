@@ -65243,6 +65243,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_runtime => 'ランタイム';
 
   @override
+  String get query_dives_runtimeSeconds => 'ランタイム (s)';
+
+  @override
   String get query_dives_sightings => '観察記録';
 
   @override

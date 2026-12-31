@@ -69224,6 +69224,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_runtime => 'المدة الكلية';
 
   @override
+  String get query_dives_runtimeSeconds => 'المدة الكلية (s)';
+
+  @override
   String get query_dives_sightings => 'المشاهدات';
 
   @override

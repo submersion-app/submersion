@@ -68244,6 +68244,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_runtime => 'Durée totale';
 
   @override
+  String get query_dives_runtimeSeconds => 'Durée totale (s)';
+
+  @override
   String get query_dives_sightings => 'Observations';
 
   @override

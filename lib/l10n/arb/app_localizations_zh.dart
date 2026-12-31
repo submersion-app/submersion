@@ -63867,6 +63867,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_runtime => '总时长';
 
   @override
+  String get query_dives_runtimeSeconds => '总时长 (s)';
+
+  @override
   String get query_dives_sightings => '观察记录';
 
   @override
