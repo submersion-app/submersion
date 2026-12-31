@@ -2,6 +2,7 @@ import 'package:submersion/core/services/log_redactor.dart';
 import 'package:submersion/features/problem_report/data/debug_log/log_mask_rules.dart';
 import 'package:submersion/features/problem_report/data/debug_log/masked_text.dart';
 import 'package:submersion/features/problem_report/data/debug_log/name_matcher.dart';
+import 'package:submersion/features/problem_report/data/debug_log/serial_mask_rules.dart';
 
 /// One entry of the log file. [header] is its time, category and level, or
 /// empty for the end of an entry whose start the file no longer has. [lines]
@@ -82,6 +83,7 @@ class LogMasker {
     ]);
     applyFormRules(text);
     text.replaceFound(_names.matches);
+    applySerialRules(text, lines.first);
     return '$header$text';
   }
 

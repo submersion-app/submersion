@@ -379,7 +379,7 @@ extension _ExtraCopies on BackupService {
       } catch (e, stack) {
         _log.warning(
           'Pruned backup kept for the next prune, the account of a copy '
-          'could not be looked up: ${record.filename}',
+          'could not be looked up: "${record.filename}"',
           error: e,
           stackTrace: stack,
         );
@@ -389,7 +389,7 @@ extension _ExtraCopies on BackupService {
       if (await pins.of(provider) == null) {
         _log.warning(
           'Pruned backup kept for the next prune, the pins of an account '
-          'holding a copy cannot be read: ${record.filename}',
+          'holding a copy cannot be read: "${record.filename}"',
         );
         return true;
       }
@@ -416,7 +416,7 @@ extension _ExtraCopies on BackupService {
     } catch (e, stack) {
       // The account may well still be connected: say what went wrong.
       _log.warning(
-        '$what left, its account could not be looked up: ${record.filename}',
+        '$what left, its account could not be looked up: "${record.filename}"',
         error: e,
         stackTrace: stack,
       );
@@ -427,7 +427,7 @@ extension _ExtraCopies on BackupService {
       // is still an unreachable copy left behind.
       _log.warning(
         '$what left in an account this device cannot reach: '
-        '${record.filename}',
+        '"${record.filename}"',
       );
       return;
     }
@@ -436,7 +436,7 @@ extension _ExtraCopies on BackupService {
       // delete the copy from this device, so it is no cause for a warning.
       _log.info(
         '$what left in an account no longer connected on this device: '
-        '${record.filename}',
+        '"${record.filename}"',
       );
       return;
     }
@@ -445,7 +445,7 @@ extension _ExtraCopies on BackupService {
       // cannot be read; a null here still keeps the copy.
       final pinned = await pins.of(provider);
       if (pinned == null || pinned.contains(backupStem(record.filename))) {
-        _log.info('$what left, pinned by another device: ${record.filename}');
+        _log.info('$what left, pinned by another device: "${record.filename}"');
         return;
       }
     }
@@ -454,7 +454,7 @@ extension _ExtraCopies on BackupService {
       touched.add(provider);
     } catch (e, stack) {
       _log.warning(
-        '$what not deleted: ${record.filename}',
+        '$what not deleted: "${record.filename}"',
         error: e,
         stackTrace: stack,
       );
@@ -545,7 +545,7 @@ extension _ExtraCopies on BackupService {
           fileId = await _uploadToCloud(newPath, newName, via: provider);
         } catch (e, stack) {
           _log.error(
-            'Re-encrypt: extra copy could not be replaced: ${record.filename}',
+            'Re-encrypt: extra copy could not be replaced: "${record.filename}"',
             error: e,
             stackTrace: stack,
           );

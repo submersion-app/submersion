@@ -95,7 +95,12 @@ final oldFileWordings = [
         '|Bundled photo folder is not writable: ',
     r'$',
   ),
-  _file('Starting restore from file: ', r' \(mode: [^()]*\)$|$'),
+  _file('Starting restore from(?: file)?: ', r' \(mode: [^()]*\)$|$'),
+  _file('(?:Automatic b|B)ackup completed: ', r' \([^()]*\)$'),
+  _file('Failed to prune (?:local copy of|old backup) ', '; will retry'),
+  _file('Backup ', ' not removed; retried'),
+  _file('Orphan pin marker ', ' not removed: '),
+  _file('Could not reclaim ', r': |$'),
   _file('Keyed open of ', r' failed(?: \||$)'),
   _file('Adopted ', ' without a security-scoped'),
   _file(
@@ -110,7 +115,17 @@ final oldFileWordings = [
         '|Frame extraction failed for |Could not remove the thumbnail of '
         '|Could not delete a share copy '
         '|Unexpected error while removing copied scan '
-        '|Deleted local file: '
+        '|Deleted local file: |Kept local file another backup still uses: '
+        '|(?:(?:Encrypted t|T)emp e|E)xport completed: '
+        '|Restore completed from: |Re-encrypt failed for '
+        '|Re-encrypt unsupported for non-filesystem backup: '
+        r'|Re-encrypt: (?:old plaintext \.db|old cloud object|extra copy) '
+        'could not be (?:deleted, still (?:on disk|present)|replaced): '
+        '|(?:Repointing moved|Pruning stale) backup record: '
+        '|Deleting backup: |Backup deleted: |Finishing the copies of '
+        '|Refused to reclaim |Failed to delete pruned cloud backup '
+        '|Pruned backup kept for the next prune, [^:]*: '
+        '|(?:Extra|Old main|Main) backup copy (?:left|not deleted)[^:]*: '
         r'|(?:Could not register the preserved newer database; the '
         r'|Pre-migration backup registration failed; )\.db is on disk at ',
     r' \| error: |$',

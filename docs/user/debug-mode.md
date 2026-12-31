@@ -82,13 +82,20 @@ Open **Settings > Debug** to see the **Debug Logs**.
 
 ## Share Logs with Support
 
+> [!TIP]
+> In versions whose report form offers **Include debug log**, send the log with
+> your report: see [Report a Problem](report-a-problem.md#add-the-debug-log).
+> The app then masks names, places and other personal details, and encrypts the
+> log so that only Submersion's maintainers can read it. The buttons below do
+> neither.
+
 The three buttons at the bottom of the viewer export what was recorded. Every
 export starts with a header naming the app build and device, and passwords,
 keys and other secrets are removed.
 
 | Button | What it sends | When to use it |
 |--------|---------------|----------------|
-| **Share** | The **whole** log as `submersion-debug-logs.txt` through your device's share sheet (email, Messages, AirDrop and so on), with a media report when there is one | The recommended option for a bug report |
+| **Share** | The **whole** log as `submersion-debug-logs.txt` through your device's share sheet (email, Messages, AirDrop and so on), with a media report when there is one | The recommended option for a bug report if the form does not offer the log |
 | **Copy** | Only the entries **currently shown**, as text on your clipboard | Pasting a small, relevant slice into a GitHub issue |
 | **Save** | The **whole** log as `submersion-debug-logs.txt`, to a place you choose | Keeping a copy to attach later |
 
@@ -120,13 +127,15 @@ You return to Settings, and the **Debug** entry disappears from the list.
 ## Privacy
 
 The log stays on your device until you choose to share it. It is never uploaded
-automatically, and is not sent to Submersion or anyone else.
+automatically. Submersion receives it only if you add it to a problem report and
+agree to that, masked and encrypted; see
+[Report a Problem](report-a-problem.md#add-the-debug-log).
 
 The log can contain technical details such as dive-computer model names,
 Bluetooth identifiers, the names of files you imported, and database error
-messages. Secrets are removed when you export it, but before sharing a log
-outside your trusted circle you may still want to open it in a text editor and
-read it through.
+messages. The buttons above remove secrets from an export, but not names or
+places, so before sharing a log outside your trusted circle you may still want
+to open it in a text editor and read it through.
 
 ## Troubleshooting Debug Mode
 

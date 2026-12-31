@@ -31,7 +31,7 @@ void main() {
   final server = RegExp(r'(?:^|\.)_?(?:host|bucket)$');
   final file = RegExp(
     r'^p\.basename\(|(?:^|\.)(?:\w*[pP]ath|directory|backupsDir|root'
-    r'|targetFolder)$',
+    r'|targetFolder|file[nN]ame|sbeName)$|^(?:file|marker)\.name$|^ref$',
   );
 
   /// The number of a map tile and the key of a cached map tell a place too.
@@ -65,9 +65,8 @@ void main() {
       'name',
     },
     'lib/core/services/web_library_paths.dart': {'name'},
-    'lib/features/backup/data/services/backup_service.dart': {
-      'filename', 'sbeName', //
-    },
+    // The random ID of a saved bookmark.
+    'lib/features/media/data/resolvers/local_file_resolver.dart': {'ref'},
     // Tables, groups of columns, and steps of a sync.
     'lib/core/data/repositories/sync_repository.dart': {'group.name'},
     'lib/core/services/database_repair/peer_row_repairs.dart': {'name'},
@@ -113,11 +112,12 @@ void main() {
         for (final match in interpolation.allMatches(text)) {
           final value = (match[1] ?? match[2]!).trim();
           final before = text.substring(0, match.start);
-          if (!personal.hasMatch(value) &&
+          final isFile = file.hasMatch(value);
+          if (!(isFile && !before.endsWith('"')) &&
+              !(!isFile && personal.hasMatch(value)) &&
               !position.hasMatch(value) &&
               !(namedById.contains(path) && recordId.hasMatch(value)) &&
-              !(server.hasMatch(value) && !before.endsWith('://')) &&
-              !(file.hasMatch(value) && !before.endsWith('"'))) {
+              !(server.hasMatch(value) && !before.endsWith('://'))) {
             continue;
           }
           if (allowed[path]?.contains(value) ?? false) {

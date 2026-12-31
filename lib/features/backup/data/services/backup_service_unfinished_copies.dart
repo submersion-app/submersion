@@ -35,7 +35,7 @@ extension _UnfinishedCopies on BackupService {
       _log.info('Unfinished backup copies wait: no cloud account in reach');
       return null;
     }
-    _log.info('Finishing the copies of ${stored.filename}');
+    _log.info('Finishing the copies of "${stored.filename}"');
     // Only reads the backup, so a folder out of reach is no reason to reset
     // it, whoever runs this.
     final lease = await BackupService.resolveBackupTargetLeased(

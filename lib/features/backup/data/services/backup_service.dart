@@ -445,7 +445,9 @@ class BackupService {
       chosenFolderUnreachable: chosenFolderUnreachable,
     );
 
-    _log.info('Backup completed: ${record.filename} (${record.formattedSize})');
+    _log.info(
+      'Backup completed: "${record.filename}" (${record.formattedSize})',
+    );
     return record;
   }
 
@@ -514,7 +516,7 @@ class BackupService {
     await _preferences.setLastBackupTime(record.timestamp);
     await _preferences.setLastBackupDestination(LastBackupDestination.file);
 
-    _log.info('Export completed: $filename');
+    _log.info('Export completed: "$filename"');
     return record;
   }
 
@@ -536,7 +538,7 @@ class BackupService {
     if (encKey == null) {
       final tempPath = p.join(tempDir.path, filename);
       await _dbAdapter.backup(tempPath, note: normalizedNote);
-      _log.info('Temp export completed: $filename');
+      _log.info('Temp export completed: "$filename"');
       return File(tempPath);
     }
 
@@ -566,7 +568,7 @@ class BackupService {
         }
       }
     }
-    _log.info('Encrypted temp export completed: $sbeName');
+    _log.info('Encrypted temp export completed: "$sbeName"');
     return File(sbePath);
   }
 
@@ -606,7 +608,7 @@ class BackupService {
         // silent skips) so the migration summary discloses the remaining
         // exposure to the user instead of implying everything is protected.
         _log.info(
-          'Re-encrypt unsupported for non-filesystem backup: ${record.filename}',
+          'Re-encrypt unsupported for non-filesystem backup: "${record.filename}"',
         );
         failed++;
         continue;
@@ -754,7 +756,7 @@ class BackupService {
             residualExposure = true;
             _log.error(
               'Re-encrypt: old plaintext .db could not be deleted, still on '
-              'disk: ${record.filename}',
+              'disk: "${record.filename}"',
               error: e,
               stackTrace: stack,
             );
@@ -774,7 +776,7 @@ class BackupService {
             residualExposure = true;
             _log.error(
               'Re-encrypt: old cloud object could not be deleted, still '
-              'present: ${record.filename}',
+              'present: "${record.filename}"',
               error: e,
               stackTrace: stack,
             );
@@ -791,7 +793,7 @@ class BackupService {
         }
       } catch (e, stack) {
         _log.error(
-          'Re-encrypt failed for ${record.filename}',
+          'Re-encrypt failed for "${record.filename}"',
           error: e,
           stackTrace: stack,
         );
@@ -1002,7 +1004,7 @@ class BackupService {
     void Function(int currentStep, int totalSteps)? onMigrationProgress,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.restore);
-    _log.info('Starting restore from: ${record.filename} (mode: $mode)');
+    _log.info('Starting restore from: "${record.filename}" (mode: $mode)');
 
     // A SAF (content://) ref or a cloud copy is fetched to a temp file first,
     // since SQLite open + validation need a real filesystem path. Nothing
@@ -1082,7 +1084,7 @@ class BackupService {
     }
     await _armPostRestoreSync(mode);
 
-    _log.info('Restore completed from: ${record.filename}');
+    _log.info('Restore completed from: "${record.filename}"');
   }
 
   /// Restore the database from an arbitrary file path.
@@ -1418,7 +1420,7 @@ class BackupService {
           ? null
           : await _relocatedIntoDefaultFolder(ref);
       if (relocated != null) {
-        _log.info('Repointing moved backup record: ${record.filename}');
+        _log.info('Repointing moved backup record: "${record.filename}"');
         record = record.copyWith(localPath: relocated);
         moved[record.id] = relocated;
       }
@@ -1433,7 +1435,7 @@ class BackupService {
             ? await _safPort.exists(ref)
             : await File(ref).exists();
         if (!stillThere) {
-          _log.info('Pruning stale backup record: ${record.filename}');
+          _log.info('Pruning stale backup record: "${record.filename}"');
           stale.add(record.id);
         }
       }
@@ -1513,7 +1515,7 @@ class BackupService {
     Set<CloudStorageProvider>? extraFlushes,
     _AccountPins? pins,
   }) async {
-    _log.info('Deleting backup: ${record.filename}');
+    _log.info('Deleting backup: "${record.filename}"');
 
     await _deleteLocalCopy(record);
 
@@ -1547,7 +1549,7 @@ class BackupService {
 
     // Remove from history
     await _preferences.removeRecord(record.id);
-    _log.info('Backup deleted: ${record.filename}');
+    _log.info('Backup deleted: "${record.filename}"');
   }
 
   /// Pin a backup record so it is excluded from automatic pruning.

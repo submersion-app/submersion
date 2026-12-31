@@ -1,3 +1,4 @@
+import 'package:submersion/core/services/cloud_storage/git/git_config.dart';
 import 'package:submersion/features/problem_report/data/debug_log/masked_text.dart';
 import 'package:submersion/features/problem_report/data/debug_log/old_log_wordings.dart';
 
@@ -17,6 +18,7 @@ void applyFormRules(MaskedText text) {
 /// holds, saves most of the time: few entries have anything to mask.
 final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   // First, because the words may hold anything the other rules look for.
+  (['Unmatched '], _strangersDevice, (_) => '[name]'),
   ([''], oldNameWording, (match) => '${match[1]}[name]'),
   ([''], oldPlaceWording, (match) => '${match[1]}[place]'),
   for (final wording in oldFileWordings) ([''], wording, _maskOldFile),
@@ -50,6 +52,9 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (['.'], _ipv4, (_) => '[address]'),
   (_hostHints, _namedHost, (match) => _maskHost(match[0]!)),
   (['Bucket "'], _namedBucket, (_) => '[name]'),
+  (['branch ', 'file index on ', 'refs/heads/'], _namedBranch, _maskBranch),
+  ([' on the WebDAV server'], _webDavFolder, (_) => '[folder]'),
+  ([' S3: ', 'UploadId for '], _s3Key, (match) => _maskChosen(match[0]!)),
   (['.local'], _localHost, (_) => '[host]'),
   ([': open failed: '], _unopenedPath, (match) => _maskPath(match[0]!)),
   for (final path in _paths)
@@ -70,6 +75,12 @@ final _redacted = RegExp(r'\[REDACTED\]');
 final _email = RegExp(
   r'''(?<![^\s@"'<>(),;:=\[\]])[^\s@"'<>(),;:=\[\]]+'''
   r'''@(?:[\w-]|[^\x00-\x7F])+(?:\.(?:[\w-]|[^\x00-\x7F])+)+''',
+);
+
+/// Any Bluetooth device near the diver, which may be somebody else's. Its name
+/// can have brackets of its own.
+final _strangersDevice = RegExp(
+  r'(?<=^Unmatched (?:peripheral|device) \S{1,60} \()(?:.*(?=\))|.+)',
 );
 
 // ---- Positions ----
@@ -138,6 +149,25 @@ const _hostHints = [
   'ProxyFixed(',
 ];
 final _namedBucket = RegExp(r'(?<=Bucket ")[^"\n]+(?=" not found)');
+
+/// Where the diver's sync goes, in the app's own messages and in what a Git
+/// host answers. The branch the app proposes says nothing about them.
+final _namedBranch = RegExp(
+  r'(?<=^Git branch )\S+(?= opened)'
+  r'|(?<=damaged file index on )\S+(?= from its tree)'
+  r'|(?<=[Tt]he branch )\S+'
+  r'(?= (?:already holds |holds a commit |is from a newer ))'
+  r'''|(?<=refs/heads/)[^\s'"\]),:;]+''',
+);
+final _webDavFolder = RegExp(
+  r'(?<=Could not create the folder ")[^\n]{1,400}?(?=" on the WebDAV server)',
+);
+final _s3Key = RegExp(
+  r'(?<=S3 returned no UploadId for ")[^\n]{1,1024}?(?="(?!\w))'
+  r'|(?<=File not found in S3: )[^\n]{1,1024}?'
+  r'(?=\){0,9}(?:$| \(| \| |, ))',
+);
+
 final _localHost = RegExp(r'(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.local(?![\w-])');
 
 /// The services the app itself uses. Their subdomains count too, so a domain
@@ -183,6 +213,9 @@ String? _maskHost(String host) {
   if (_numericHost.hasMatch(host)) return null;
   return _isService(host) ? host : '[host]';
 }
+
+String _maskBranch(Match match) =>
+    match[0] == kDefaultGitBranch ? kDefaultGitBranch : '[name]';
 
 String? _maskOldHost(Match match) {
   final host = _maskHost(match[2]!);

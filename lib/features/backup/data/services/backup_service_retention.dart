@@ -188,7 +188,7 @@ extension BackupServiceRetention on BackupService {
         // Not gone until a listing says so: some services answer "missing"
         // to an existence check that merely failed. Retried next prune.
         _log.warning(
-          'Backup ${file.name} not removed; retried next prune',
+          'Backup "${file.name}" not removed; retried next prune',
           error: e,
           stackTrace: st,
         );
@@ -206,7 +206,7 @@ extension BackupServiceRetention on BackupService {
       try {
         await provider.deleteFile(marker.id);
       } catch (e) {
-        _log.warning('Orphan pin marker ${marker.name} not removed: $e');
+        _log.warning('Orphan pin marker "${marker.name}" not removed: $e');
       }
     }
     try {

@@ -424,7 +424,7 @@ Future<void> runScheduledBackup({
       missedExtraIds: preferences.getSettings().lastExtraCopyMissingIds,
     );
     log.info(
-      'Automatic backup completed: ${record.filename} '
+      'Automatic backup completed: "${record.filename}" '
       '(location: ${record.location.name})',
       category: _backup,
     );

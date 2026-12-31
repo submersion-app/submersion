@@ -286,6 +286,63 @@ void main() {
         'Scan failed for media m1 ([host]): x',
     'Video link for nas.example.net:9000/bucket/a1 signed for region x':
         'Video link for [host]/[path] signed for region x',
+    'Backup completed: Kona with Ann Lee.db (1.2 MB)':
+        'Backup completed: [file].db (1.2 MB)',
+    'Automatic backup completed: Kona with Ann Lee.db (location: local)':
+        'Automatic backup completed: [file].db (location: local)',
+    'Export completed: Kona trip with Ann Lee.db':
+        'Export completed: [file].db',
+    'Temp export completed: Ann (old).db': 'Temp export completed: [file].db',
+    'Encrypted temp export completed: Ann Lee.sbe':
+        'Encrypted temp export completed: [file].sbe',
+    'Starting restore from: Ann Lee.db (mode: replace)':
+        'Starting restore from: [file].db (mode: replace)',
+    'Restore completed from: Ann Lee.db': 'Restore completed from: [file].db',
+    'Re-encrypt unsupported for non-filesystem backup: Ann Lee.db':
+        'Re-encrypt unsupported for non-filesystem backup: [file].db',
+    'Re-encrypt: old plaintext .db could not be deleted, still on disk: '
+            'Ann Lee.db | error: x':
+        'Re-encrypt: old plaintext .db could not be deleted, still on disk: '
+        '[file].db | error: x',
+    'Re-encrypt: old cloud object could not be deleted, still present: '
+            'Ann Lee.db | error: x':
+        'Re-encrypt: old cloud object could not be deleted, still present: '
+        '[file].db | error: x',
+    'Re-encrypt: extra copy could not be replaced: Ann Lee.db | error: x':
+        'Re-encrypt: extra copy could not be replaced: [file].db | error: x',
+    'Re-encrypt failed for Ann Lee.db | error: x':
+        'Re-encrypt failed for [file].db | error: x',
+    'Repointing moved backup record: Ann Lee.db':
+        'Repointing moved backup record: [file].db',
+    'Pruning stale backup record: Ann Lee.db':
+        'Pruning stale backup record: [file].db',
+    'Deleting backup: Ann Lee': 'Deleting backup: [file]',
+    'Backup deleted: Ann Lee.db': 'Backup deleted: [file].db',
+    'Finishing the copies of Ann Lee.db': 'Finishing the copies of [file].db',
+    'Failed to prune local copy of Ann Lee.db; will retry | error: x':
+        'Failed to prune local copy of [file].db; will retry | error: x',
+    'Failed to prune old backup Ann Lee.db; will retry next time | error: x':
+        'Failed to prune old backup [file].db; will retry next time | error: x',
+    'Failed to delete pruned cloud backup Ann Lee.db | error: x':
+        'Failed to delete pruned cloud backup [file].db | error: x',
+    'Backup Ann Lee.db not removed; retried next prune | error: x':
+        'Backup [file].db not removed; retried next prune | error: x',
+    'Orphan pin marker Ann Lee.pin not removed: x':
+        'Orphan pin marker [file] not removed: x',
+    'Pruned backup kept for the next prune, the account of a copy could not '
+            'be looked up: Ann Lee.db | error: x':
+        'Pruned backup kept for the next prune, the account of a copy could '
+        'not be looked up: [file].db | error: x',
+    'Extra backup copy left in an account this device cannot reach: Ann Lee.db':
+        'Extra backup copy left in an account this device cannot reach: [file].db',
+    'Old main backup copy not deleted: Ann Lee.db | error: x':
+        'Old main backup copy not deleted: [file].db | error: x',
+    'Kept local file another backup still uses: /mnt/Ann\'s dives/a b.db':
+        'Kept local file another backup still uses: [folder]/[file].db',
+    'Refused to reclaim Ann Lee.db': 'Refused to reclaim [file].db',
+    'Could not reclaim Ann Lee.db: x': 'Could not reclaim [file].db: x',
+    'Export completed: submersion_backup_2026-12-30_091402.db':
+        'Export completed: submersion_backup_2026-12-30_091402.db',
   });
 
   table('files, folders and servers as the app logs them now', {
@@ -327,6 +384,115 @@ void main() {
         'Photo from https://[host] needs a sign-in',
     'Scan failed for media m1 (https://nas.example.net): x':
         'Scan failed for media m1 (https://[host]): x',
+    'Export completed: "Kona trip with Ann Lee"': 'Export completed: "[file]"',
+    'Backup "Ann Lee.db" not removed; retried next prune | error: x':
+        'Backup "[file].db" not removed; retried next prune | error: x',
+    'Could not reclaim "Ann: Lee.db": x': 'Could not reclaim "[file].db": x',
+  });
+
+  table('devices nearby that are no dive computers', {
+    'Unmatched peripheral 3F2504E0-4F89-11D3-9A0C-0305E82C3301 '
+            '(Ann Smith\u2019s iPhone)':
+        'Unmatched peripheral 3F2504E0-4F89-11D3-9A0C-0305E82C3301 ([name])',
+    'Unmatched device AA:BB:CC:DD:EE:FF (Ann (kitchen) TV) rssi=-60':
+        'Unmatched device [address] ([name]) rssi=-60',
+    'Unmatched peripheral 3F2504E0-4F89-11D3-9A0C-0305E82C3301 (Ann\nSmith)':
+        'Unmatched peripheral 3F2504E0-4F89-11D3-9A0C-0305E82C3301 ([name]\n'
+        '[1 line left out]',
+    'Unnamed device AA:BB:CC:DD:EE:FF rssi=-60 (no advertised name; x)':
+        'Unnamed device [address] rssi=-60 (no advertised name; x)',
+  });
+
+  table('serial numbers of computers that are not in the logbook', {
+    "AA:BB:CC:DD:EE:FF reported serial 7A8B9C0D, not the saved computer's":
+        "[address] reported serial [serial], not the saved computer's",
+    'Device info: serial=1234567890, firmware=93, reported=Perdix 2':
+        'Device info: serial=[serial], firmware=93, reported=Perdix 2',
+    'Device info: serial=0 firmware=93 clockSync=not_requested':
+        'Device info: serial=0 firmware=93 clockSync=not_requested',
+    'Garmin MTP serial 0000c7067d17 is unit ID 3339091223':
+        'Garmin MTP serial [serial] is unit ID [serial]',
+    'Not recording AA:BB:CC:DD:EE:FF for Teric: it reported serial 12345678, '
+            'the record holds 7A8B9C0D':
+        'Not recording [address] for Teric: it reported serial [serial], '
+        'the record holds [serial]',
+    'Finding the transmitter item for serial ABCDEF failed | error: x':
+        'Finding the transmitter item for serial [serial] failed | error: x',
+    'Failed to register imported dive computer for "serial:sn 12-34"; its x':
+        'Failed to register imported dive computer for "serial:[serial]"; '
+        'its x',
+    'Computer match: none and no serial reported after the download':
+        'Computer match: none and no serial reported after the download',
+    'Opening serial port 3 for a serial computer':
+        'Opening serial port 3 for a serial computer',
+  });
+
+  table('serial numbers in the name a computer advertises', {
+    'Matched device AA:BB:CC:DD:EE:FF (EON Core 1234567) rssi=-60 -> Suunto '
+            'EON Core (0)':
+        'Matched device [address] (EON Core [serial]) rssi=-60 -> Suunto '
+        'EON Core (0)',
+    'Matched peripheral 3F2504E0-4F89-11D3-9A0C-0305E82C3301 (FQ001124) -> '
+            'Aqualung i300C (17992)':
+        'Matched peripheral 3F2504E0-4F89-11D3-9A0C-0305E82C3301 '
+        '(FQ[serial]) -> Aqualung i300C (17992)',
+    'Model-code matched FQ001124 as 0x4648':
+        'Model-code matched FQ[serial] as 0x4648',
+    'Discovered EON Core 1234567 (AA:BB:CC:DD:EE:FF) as Suunto EON Core':
+        'Discovered EON Core [serial] ([address]) as Suunto EON Core',
+    'Peripheral resolved: 3F2504E0-4F89-11D3-9A0C-0305E82C3301 (FQ001124)':
+        'Peripheral resolved: 3F2504E0-4F89-11D3-9A0C-0305E82C3301 '
+        '(FQ[serial])',
+    'nativeDownloadRun: vendor=Aqualung product=i300C model=17992 '
+            'name=FQ001124 syncClock=false':
+        'nativeDownloadRun: vendor=Aqualung product=i300C model=17992 '
+        'name=FQ[serial] syncClock=false',
+    'ioctl BLE_GET_NAME -> FQ001124': 'ioctl BLE_GET_NAME -> FQ[serial]',
+    'No address on this device for Core; downloading from the only EON Core '
+            'seen, EON Core 1234567 (AA:BB:CC:DD:EE:FF)':
+        'No address on this device for Core; downloading from the only EON '
+        'Core seen, EON Core [serial] ([address])',
+  });
+
+  test('a serial number in the logbook keeps its own label', () {
+    expect(
+      masked('it reported serial 7A8B9C0D, the record holds 11223344', const [
+        (kind: NameKind.computer, text: '7A8B9C0D'),
+      ]),
+      'it reported serial [computer 1], the record holds [serial]',
+    );
+  });
+
+  table('branches and folders the diver chose for the sync', {
+    'Git branch ann-dives opened': 'Git branch [name] opened',
+    'Git branch submersion-sync opened': 'Git branch submersion-sync opened',
+    'Rebuilding the damaged file index on ann-dives from its tree: x':
+        'Rebuilding the damaged file index on [name] from its tree: x',
+    'x | error: GitException(conflict): The branch ann-dives already holds '
+            'other content.':
+        'x | error: GitException(conflict): The branch [name] already holds '
+        'other content.',
+    'The branch ann/dives holds a commit or folder Submersion cannot read.':
+        'The branch [name] holds a commit or folder Submersion cannot read.',
+    'The file index on the branch ann-dives is from a newer version.':
+        'The file index on the branch [name] is from a newer version.',
+    "x [cannot lock ref 'refs/heads/ann-dives']":
+        "x [cannot lock ref 'refs/heads/[name]']",
+    'x | error: CloudStorageException: Could not create the folder '
+            '"Ann Lee/dives" on the WebDAV server. (MKCOL '
+            '/remote.php/dav/files/ann/Ann%20Lee/dives/ made no collection)':
+        'x | error: CloudStorageException: Could not create the folder '
+        '"[folder]" on the WebDAV server. (MKCOL [folder] made no collection)',
+    'Could not create the folder "Ann" on the WebDAV server.':
+        'Could not create the folder "[folder]" on the WebDAV server.',
+    'S3 returned no UploadId for "Ann Lee/smv1/objects/ab/ab12"':
+        'S3 returned no UploadId for "[folder]"',
+    'File not found in S3: Ann Lee dives/submersion-sync/a.json':
+        'File not found in S3: [folder]/[file].json',
+    'Download failed: CloudStorageException: File not found in S3: Ann Lee/a1 '
+            '(CloudStorageException: File not found in S3: Ann Lee/a1)':
+        'Download failed: CloudStorageException: File not found in S3: '
+        '[folder] (CloudStorageException: File not found in S3: [folder])',
   });
 
   table('lines that continue an entry', {
@@ -598,6 +764,11 @@ void main() {
       'E[1..2] ',
       '/a: open failed: ',
       'x@a.',
+      'Unmatched device x (a',
+      'serial 1',
+      'refs/heads/a',
+      'File not found in S3: )',
+      'Could not create the folder "a',
     ]) {
       test('of "$unit"', () {
         final short = fastest(unit, 6250);
