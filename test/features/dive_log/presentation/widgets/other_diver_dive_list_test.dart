@@ -288,6 +288,21 @@ void main() {
     expect(find.text('102'), findsOneWidget);
   });
 
+  testWidgets('the filtered summary counts out of the listed diver\'s dives', (
+    tester,
+  ) async {
+    final c = await pumpPage(
+      tester,
+      owner: 'other',
+      page: const DiveSummaryWidget(),
+    );
+    c.read(diveFilterProvider.notifier).state = const DiveFilterState(
+      minDepth: 30,
+    );
+    await settle(tester);
+    expect(find.text('Filtered: summarizing 0 of 2 dives'), findsOneWidget);
+  });
+
   // In the app a derived provider refreshes on the next frame, so this needs
   // a widget tree: a bare container refreshes it before the queued load runs.
   testWidgets('opening another diver\'s list loads it once, for that diver', (

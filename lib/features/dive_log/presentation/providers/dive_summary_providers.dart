@@ -44,6 +44,20 @@ final diveListScopedRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   return prepared.getRecords(diverId: currentDiverId, filter: filter);
 });
 
+/// Unfiltered totals of the diver a pushed list shows: the listed diver's
+/// counterpart of `diveStatisticsProvider`. Null without another diver's list.
+final otherDiverStatisticsProvider =
+    FutureProvider.autoDispose<DiveStatistics?>((ref) async {
+      final owner = ref.watch(otherDiveListOwnerProvider);
+      if (owner == null) return null;
+      final repository = ref.watch(diveRepositoryProvider);
+      ref.invalidateSelfWhen(
+        repository.watchTables(DiveRepository.statisticsTickTables),
+      );
+      ref.invalidateSelfWhen(localDayChanges());
+      return repository.getStatistics(diverId: owner);
+    });
+
 /// Career totals of the diver a pushed list shows, for the unfiltered pane:
 /// the listed diver's counterpart of `careerTotalsProvider`, prior dives
 /// included. Null without another diver's list.
