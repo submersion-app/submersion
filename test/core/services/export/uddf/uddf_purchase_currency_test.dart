@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
+import 'package:xml/xml.dart';
 
 /// Reads the one gear item of a file whose `purchase` holds [purchase].
 Future<Map<String, dynamic>> _itemWith(String purchase) async {
@@ -45,5 +47,37 @@ void main() {
       expect(item['purchasePrice'], 650);
       expect(item['purchaseCurrency'], isNull);
     });
+  });
+
+  // The app's own section of a file: a named currency is kept, and a missing
+  // or empty one is left out rather than read as USD.
+  group("currency in Submersion's own records (#6235)", () {
+    for (final (xml, expected) in [('CHF', 'CHF'), ('', null), (null, null)]) {
+      test('gear with ${xml == null ? 'no' : '"$xml" as'} currency', () {
+        final tag = xml == null
+            ? ''
+            : '<purchasecurrency>$xml</purchasecurrency>';
+        final item = UddfImportParsers.parseEquipmentItem(
+          XmlDocument.parse(
+            '<item id="g1"><name>Regulator</name>'
+            '<purchaseprice>650</purchaseprice>$tag</item>',
+          ).rootElement,
+        );
+        expect(item['purchasePrice'], 650);
+        expect(item['purchaseCurrency'], expected);
+      });
+
+      test('a service with ${xml == null ? 'no' : '"$xml" as'} currency', () {
+        final tag = xml == null ? '' : '<currency>$xml</currency>';
+        final record = UddfImportParsers.parseServiceRecord(
+          XmlDocument.parse(
+            '<record id="s1"><equipmentref>g1</equipmentref>'
+            '<cost>80</cost>$tag</record>',
+          ).rootElement,
+        );
+        expect(record['cost'], 80);
+        expect(record['currency'], expected);
+      });
+    }
   });
 }
