@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_day/domain/manual_pressure_observation.
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_status_line.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/app_date_picker.dart';
 
 /// The height a step needs before its controls can stay put above a list
 /// that scrolls on its own (issue #6052). Under it (a phone on its side),
@@ -243,7 +244,7 @@ class ManualPressureDaySummary extends ConsumerWidget {
 
   Future<void> _history(BuildContext context) async {
     final now = DateTime.now();
-    final date = await showDatePicker(
+    final date = await showAppDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(1900),
