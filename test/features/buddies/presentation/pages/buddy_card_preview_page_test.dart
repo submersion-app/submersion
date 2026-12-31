@@ -19,6 +19,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -263,6 +264,13 @@ void main() {
     await settle(tester);
     expect(find.text('The buddy could not be saved.'), findsOneWidget);
     expect(find.text('Add buddy'), findsOneWidget);
+  });
+
+  testWidgets('keeps clear of the camera beside the page', (tester) async {
+    await pump(tester, const BuddyCardDecoded(_sam));
+    useFoldedDuoLandscape(tester);
+    await settle(tester);
+    expectClearOfColumn(tester, find.byType(Card).first);
   });
 }
 

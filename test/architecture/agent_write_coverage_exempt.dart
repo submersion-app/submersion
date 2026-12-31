@@ -382,6 +382,11 @@ final exempt = <String, String>{
       'the media writes an agent makes through its dive_id',
   'lib/features/media/data/repositories/media_dive_relink.dart:*':
       'an inner step of a dive merge or its undo, done in the app',
+  // Issue #6293.
+  'lib/features/media/data/repositories/connector_link_repository.dart:relink':
+      'moves a photo already on a dive onto the copy an Immich scan found, '
+      'after the diver reviews it in the app; only where its file is read '
+      'from changes, nothing the diver put on it',
   '$courses/course_requirement_repository.dart:writeRequirementChanges':
       'a course page writes the requirement tracker its sitting held at Save '
       '(issue #4527, phase 3): the same rows an agent writes one by one '

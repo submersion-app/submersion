@@ -186,6 +186,8 @@ Future<domain.MediaItem?> withOwnersOne(
 List<Expression<Object>> galleryLinkColumns($MediaTable m) => [
   m.id,
   m.platformAssetId,
+  m.sourceType,
+  m.connectorAccountId,
   m.originalFilename,
   m.fileType,
   m.takenAt,
@@ -207,6 +209,10 @@ domain.MediaItem galleryLinkFromRow(TypedResult row, $MediaTable m) {
   return domain.MediaItem(
     id: id,
     platformAssetId: row.read(m.platformAssetId),
+    sourceType:
+        MediaSourceType.fromString(row.read(m.sourceType)) ??
+        MediaSourceType.platformGallery,
+    connectorAccountId: row.read(m.connectorAccountId),
     originalFilename: row.read(m.originalFilename),
     mediaType: parseMediaType(row.read(m.fileType)!),
     takenAt: takenAt != null

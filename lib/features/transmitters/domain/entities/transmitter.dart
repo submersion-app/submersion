@@ -83,6 +83,42 @@ class Transmitter extends Equatable {
       (isConfigured &&
           (onRentalCylinders || equipmentId != null || (volumeL ?? 0) > 0));
 
+  /// Whether the entry is only what a download left: the diver neither saved
+  /// it nor placed its item on a configuration's cylinder, which leaves
+  /// [isConfigured] false.
+  bool get isDownloadPlaceholder => !isConfigured && !onConfiguration;
+
+  /// Orders entries that share a key, the one that stands for it last. An
+  /// older row, or a download that did not know the diver's 076287 for its
+  /// 76287, can leave several (issue #3367): a download's placeholder, then
+  /// one the diver saved, then one set up, then one a configuration's
+  /// cylinder names, and the latest among equals. The id settles a tie, so
+  /// every device picks the same one. `transmitterKeyOfTankSql` is the same
+  /// order in SQL.
+  static int byPreference(Transmitter a, Transmitter b) {
+    int rank(Transmitter t) => switch (t) {
+      _ when t.onConfiguration => 3,
+      _ when t.isSetUp => 2,
+      _ when t.isConfigured => 1,
+      _ => 0,
+    };
+    final byRank = rank(a).compareTo(rank(b));
+    if (byRank != 0) return byRank;
+    final byTime = a.updatedAt.compareTo(b.updatedAt);
+    return byTime != 0 ? byTime : a.id.compareTo(b.id);
+  }
+
+  /// The one of [entries] that stands for the canonical [serial], by
+  /// [byPreference], or null when none holds it.
+  static Transmitter? forSerial(Iterable<Transmitter> entries, String serial) {
+    final matches = [
+      for (final t in entries)
+        if (normalizeTransmitterSerial(t.transmitterSerial) == serial) t,
+    ];
+    if (matches.isEmpty) return null;
+    return matches.reduce((a, b) => byPreference(a, b) > 0 ? a : b);
+  }
+
   /// The canonical serials of [entries], for membership checks against tank
   /// serials that are normalized the same way. Rows can arrive raw through a
   /// sync payload, so the repository's write-time normalization is not

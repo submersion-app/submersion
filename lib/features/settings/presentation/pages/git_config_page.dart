@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/platform/web/cors_diagnoser.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
@@ -13,8 +16,10 @@ import 'package:submersion/core/services/cloud_storage/git/git_credentials_store
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/providers/git_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/accounts/cors_help_sheet.dart';
 import 'package:submersion/features/settings/presentation/widgets/git_error_text.dart';
 import 'package:submersion/features/settings/presentation/widgets/git_host_note.dart';
 import 'package:submersion/features/settings/presentation/widgets/webdav_trust_certificate_dialog.dart';
@@ -29,9 +34,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// With [existing], the form signs that account in again, filled from what
 /// this device holds for it.
 class GitConfigPage extends ConsumerStatefulWidget {
-  const GitConfigPage({super.key, this.existing});
+  const GitConfigPage({super.key, this.existing, this.browserOrigin});
 
   final AccountGroup? existing;
+
+  /// The page's origin in a browser; null reads it from the page.
+  final String? browserOrigin;
 
   @override
   ConsumerState<GitConfigPage> createState() => _GitConfigPageState();
@@ -128,6 +136,31 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
     );
   }
 
+  bool get _browser => ref.read(deviceCapabilitiesProvider).isBrowser;
+
+  /// Says why the host could not be used. A browser hides why a request was
+  /// blocked, so there a sheet says what to change on the server.
+  void _showGitError(GitException error) {
+    if (!mounted) return;
+    final config = _build();
+    final diagnosis = _browser
+        ? diagnoseGit(
+            error: error,
+            cloneUrl: config.cloneUrl,
+            origin: widget.browserOrigin ?? browserPageOrigin(),
+          )
+        : null;
+    if (diagnosis != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      unawaited(showCorsHelpSheet(context, diagnosis));
+      return;
+    }
+    _showSnack(
+      gitErrorText(context.l10n, error, branch: config.branch),
+      isError: true,
+    );
+  }
+
   /// The localized message for [field]'s problem, if the current input has
   /// one.
   String? _fieldError(Set<GitConfigProblem> field) {
@@ -177,6 +210,9 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
 
   String _successText(GitConfig config, GitConnectionReport report) {
     final l10n = context.l10n;
+    if (!report.branchExists && ViewOnlyMode.instance.isActive) {
+      return l10n.viewOnly_noLogbook;
+    }
     final main = report.branchExists
         ? l10n.settings_gitConfig_test_successExisting(config.branch)
         : l10n.settings_gitConfig_test_successNew(config.branch);
@@ -196,7 +232,7 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
       if (!mounted) return;
       _showSnack(_successText(config, report));
     } on GitException catch (e) {
-      _showSnack(gitErrorText(l10n, e, branch: _build().branch), isError: true);
+      _showGitError(e);
     } catch (e) {
       // Test connection reads nothing from the keychain.
       _showSnack('${l10n.common_error_tryAgain} ($e)', isError: true);
@@ -248,7 +284,8 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
       // A public repository syncs only encrypted. Saving it anyway lets the
       // diver turn encryption on next: until then the provider refuses
       // every data upload.
-      final mustEncrypt = report.isPublic && !encrypted;
+      final mustEncrypt =
+          report.isPublic && !encrypted && !ViewOnlyMode.instance.isActive;
       if (mustEncrypt) {
         if (!mounted) return;
         // No progress bar behind a question the diver has to answer.
@@ -267,7 +304,7 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
       );
       Navigator.of(context).pop(row);
     } on GitException catch (e) {
-      _showSnack(gitErrorText(l10n, e, branch: _build().branch), isError: true);
+      _showGitError(e);
     } catch (e) {
       _showSnack(
         savingToKeychain
@@ -315,7 +352,8 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
                 GitConfigProblem.repoPath,
               }),
             ),
-            if (address.isNotEmpty) GitHostNote(hostKind: _build().hostKind),
+            if (address.isNotEmpty)
+              GitHostNote(hostKind: _build().hostKind, browser: _browser),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('git-username'),
