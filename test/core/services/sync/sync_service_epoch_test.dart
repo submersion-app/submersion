@@ -11,6 +11,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/changeset_log/peer_cursor_store.dart';
@@ -415,8 +416,20 @@ void main() {
         'not an unreadable marker', () async {
       cloud = _EpochListFailCloud(TimeoutException('epoch list'));
       cloud.operationLog.clear();
+      final logged = <String>[];
+      final subscription = LoggerService.logStream.listen(
+        (e) => logged.add(e.message),
+      );
+      addTearDown(subscription.cancel);
 
       final result = await buildService().performSync();
+      await pumpEventQueue();
+
+      expect(
+        logged,
+        contains(allOf(contains('Sync timed out'), contains('epoch list'))),
+        reason: 'the log says which call timed out (#6290)',
+      );
 
       expect(result.status, SyncResultStatus.networkError);
       expect(

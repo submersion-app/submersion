@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// v740 adds `certifications.show_in_passport`: whether the diver passport
+/// v810 adds `certifications.show_in_passport`: whether the diver passport
 /// shows a card. Defaulted on with no backfill, so every existing card stays
 /// in the passport and the floor holds.
 void main() {
-  test('v740 is in the migration ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(740));
-    expect(AppDatabase.migrationVersions, contains(740));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(740));
+  test('v810 is in the migration ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(810));
+    expect(AppDatabase.migrationVersions, contains(810));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(810));
   });
 
   test('a fresh database has the column, defaulted on', () async {

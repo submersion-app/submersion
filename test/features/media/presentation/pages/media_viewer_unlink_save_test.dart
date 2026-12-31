@@ -97,7 +97,7 @@ void main() {
     return [for (final r in rows) r.read<String?>('label')];
   }
 
-  testWidgets('dive scope deletes a dive-only photo on Save, as one entry', (
+  testViewer('dive scope deletes a dive-only photo on Save, as one entry', (
     tester,
   ) async {
     await openUnlocked(tester);
@@ -119,7 +119,7 @@ void main() {
     expect(await labels(tester), ['record_edit:media:unlink']);
   });
 
-  testWidgets('dive scope keeps a site-linked row with its dive link cleared', (
+  testViewer('dive scope keeps a site-linked row with its dive link cleared', (
     tester,
   ) async {
     await openUnlocked(tester, ids: ['p1', 'ps'], initial: 'ps');
@@ -135,7 +135,7 @@ void main() {
     expect(kept.siteId, 's1');
   });
 
-  testWidgets('held edits are written with the unlink', (tester) async {
+  testViewer('held edits are written with the unlink', (tester) async {
     await openUnlocked(tester, ids: ['p1', 'ps'], initial: 'ps');
     photoController(tester).session!.set(photoPinField, 42);
     await hold(tester, ViewerUnlinkScope.dive);
@@ -149,7 +149,7 @@ void main() {
     expect(kept.diveId, isNull);
   });
 
-  testWidgets('a moved photo refuses the unlink and writes nothing', (
+  testViewer('a moved photo refuses the unlink and writes nothing', (
     tester,
   ) async {
     await openUnlocked(tester);

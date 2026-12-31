@@ -1,9 +1,9 @@
 part of '../app_database_migrations.dart';
 
-/// The diver passport's choice of certifications (v740).
+/// The diver passport's choice of certifications (v810).
 extension CertificationPassportMigrations on AppDatabase {
   /// `certifications.show_in_passport`, defaulted on so every existing card
-  /// stays in the passport. No backfill. Safe from both the v740 rung and the
+  /// stays in the passport. No backfill. Safe from both the v810 rung and the
   /// beforeOpen backstop.
   Future<void> _assertCertificationPassportColumn() =>
       // The CHECK matches the constraint Drift gives a fresh install's

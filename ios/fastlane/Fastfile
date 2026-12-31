@@ -489,9 +489,12 @@ platform :ios do
 
     api_key = load_api_key
 
-    # Build the Flutter app (version comes from pubspec.yaml -> Generated.xcconfig -> Info.plist)
-    UI.message("Building Flutter app...")
-    sh("cd ../.. && flutter build ios --release --no-codesign --dart-define=UPDATE_CHANNEL=appstore --dart-define=BUILD_DATE=#{Time.now.utc.strftime('%Y-%m-%d')}")
+    # Write the Flutter settings the archive below reads (version comes from
+    # pubspec.yaml -> Generated.xcconfig -> Info.plist). --config-only, because
+    # the archive compiles the whole app itself: without it the app was compiled
+    # twice, which ran out the CI job's 60 minute limit (#6268).
+    UI.message("Configuring Flutter app...")
+    sh("cd ../.. && flutter build ios --release --config-only --no-codesign --dart-define=UPDATE_CHANNEL=appstore --dart-define=BUILD_DATE=#{Time.now.utc.strftime('%Y-%m-%d')}")
 
     # Build and sign the IPA
     UI.message("Building and signing IPA...")

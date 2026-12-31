@@ -17,9 +17,12 @@ import 'package:submersion/features/media/data/services/immich_scan_service.dart
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/capture_match.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
+import 'package:submersion/features/media/presentation/pages/immich_relink_page.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -38,6 +41,9 @@ class _FakeScanService extends ImmichScanService {
   final prepared = <({String account, String dives})>[];
   final albumsAsked = <List<String>>[];
   final partnersAsked = <bool>[];
+  final heldAsked = <List<String>>[];
+  final unlinkedAsked = <Set<String>>[];
+  List<ConnectorRelink> relinks = const [];
   Object? throwOnScan;
 
   /// A failure for one account's scans only.
@@ -45,6 +51,11 @@ class _FakeScanService extends ImmichScanService {
 
   /// Held open until completed, so a test can close the page mid-scan.
   Completer<void>? gate;
+
+  /// What a scan could not read, set on the summary it gives: for a sitting
+  /// scan per account id, as [found].
+  void Function(ConnectorScanSummary summary)? unread;
+  Map<String, void Function(ConnectorScanSummary summary)> unreadFor = const {};
 
   /// What [prepareForDives] finds for the dives, per account id.
   Map<String, List<PreparedMedia>> found = const {};
@@ -61,10 +72,13 @@ class _FakeScanService extends ImmichScanService {
     albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
-    return ConnectorScanSummary()
+    final summary = ConnectorScanSummary()
       ..attached = 3
       ..suggested = 1
-      ..skippedExisting = 2;
+      ..skippedExisting = 2
+      ..relinks = relinks;
+    unread?.call(summary);
+    return summary;
   }
 
   // One dive's prepare goes through this too.
@@ -74,7 +88,12 @@ class _FakeScanService extends ImmichScanService {
     required List<Dive> dives,
     List<String> albumIds = const [],
     bool includePartners = true,
+    Iterable<MediaItem> held = const [],
+    Set<String> unlinked = const {},
+    ConnectorScanSummary? summary,
   }) async {
+    heldAsked.add([for (final item in held) item.id]);
+    unlinkedAsked.add(unlinked);
     partnersAsked.add(includePartners);
     prepared.add((
       account: account.id,
@@ -83,6 +102,7 @@ class _FakeScanService extends ImmichScanService {
     albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
+    if (summary != null) unreadFor[account.id]?.call(summary);
     if (throwFor[account.id] case final error?) throw error;
     return found[account.id] ?? const [];
   }
@@ -148,12 +168,20 @@ void main() {
 
     /// Scans [sitting] for these dives, as a trip's Photos card does.
     List<Dive>? sittingDives,
+
+    /// Each read of a dive's photos.
+    List<String>? photosRead,
   }) async {
     final service = _FakeScanService();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           immichScanServiceProvider.overrideWithValue(service),
+          if (photosRead != null)
+            mediaForDiveProvider.overrideWith((ref, id) async {
+              photosRead.add(id);
+              return const [];
+            }),
           immichAccountsProvider.overrideWith((ref) async => accounts),
           immichSignedInIdsProvider.overrideWith((ref) async => signedIn),
           immichConnectorStateProvider.overrideWith(
@@ -248,6 +276,51 @@ void main() {
       expect(find.text('Scanning Immich...'), findsNothing);
     });
 
+    testWidgets('opens the review of photos already on their dives, under '
+        'the summary (issue #6293)', (tester) async {
+      final photosRead = <String>[];
+      final service = await pump(tester, photosRead: photosRead);
+      final photos = ProviderScope.containerOf(
+        tester.element(find.text('scan')),
+      ).listen(mediaForDiveProvider('d1'), (_, _) {});
+      addTearDown(photos.close);
+      service.relinks = [
+        ConnectorRelink(
+          item: _found('m1', ''),
+          asset: ConnectorAsset(
+            id: 'a1',
+            fileName: 'IMG_1.JPG',
+            isVideo: false,
+            takenAt: DateTime.utc(2026, 7, 1, 10, 30),
+          ),
+          diveId: 'd1',
+          match: CaptureMatch.same,
+          several: false,
+        ),
+      ];
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      final page = tester.widget<ImmichRelinkPage>(
+        find.byType(ImmichRelinkPage),
+      );
+      expect(page.account.id, 'acc-1');
+      expect(page.relinks, service.relinks);
+      expect(find.text('Relink 1'), findsOneWidget);
+      expect(
+        find.text('3 linked, 1 suggested, 2 already linked'),
+        findsOneWidget,
+      );
+
+      // Once reviewed, the dive shows its photos from where they are now.
+      photosRead.clear();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(ImmichRelinkPage), findsNothing);
+      expect(photosRead, ['d1']);
+    });
+
     testWidgets('with no dives it asked the server nothing, so a kept '
         'failure stands', (tester) async {
       await pump(tester, scanned: const []);
@@ -257,6 +330,58 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(lastErrorsSet, isEmpty);
+    });
+
+    // Issue #6299: photos missing from albums not read are not passed over.
+    testWidgets('a scan that lost the server says how many albums went '
+        'unread, and keeps the check failure', (tester) async {
+      final service = await pump(tester);
+      service.unread = (summary) => summary
+        ..albumsNotRead = 1030
+        ..stoppedBy = const ImmichApiException(ImmichErrorKind.unreachable);
+      lastErrorsSet.clear();
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          '3 linked, 1 suggested, 2 already linked\n'
+          'Scan incomplete: 1030 albums not read',
+        ),
+        findsOneWidget,
+      );
+      expect(lastErrorsSet, isEmpty);
+    });
+
+    testWidgets('one album the server failed on is told, and the server was '
+        'reached', (tester) async {
+      final service = await pump(tester);
+      service.unread = (summary) => summary.albumsNotRead = 1;
+      lastErrorsSet.clear();
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Scan incomplete: 1 album not read'),
+        findsOneWidget,
+      );
+      expect(lastErrorsSet, [null]);
+    });
+
+    testWidgets('an album list that could not be read is told without a '
+        'number', (tester) async {
+      final service = await pump(tester);
+      service.unread = (summary) => summary.albumListNotRead = true;
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Scan incomplete: shared albums not read'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('words an Immich failure', (tester) async {
@@ -370,6 +495,54 @@ void main() {
         'im1',
       ]);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    // Issue #6293: neither is on the dive in the database yet, or still.
+    testWidgets('tells the scan what the edit adds and takes off', (
+      tester,
+    ) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+      );
+      service.found = {
+        'acc-1': [(item: _found('m1', 'im1'), enrichment: null)],
+      };
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+      unlinkMediaInSitting(session, {'old'});
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.heldAsked, [
+        <String>[],
+        [sittingMedia(session).added.single.preview.id],
+      ]);
+      expect(service.unlinkedAsked.last, {'old'});
+    });
+
+    testWidgets("and of a trip's photos the edit puts on a dive", (
+      tester,
+    ) async {
+      final session = openSitting();
+      moveMediaToDiveInSitting(session, {_found('trip', 'x'): 'd1'});
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+      );
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.heldAsked, [
+        ['trip'],
+      ]);
     });
 
     testWidgets('an asset two accounts see is held once', (tester) async {
@@ -495,6 +668,86 @@ void main() {
 
       expect(sittingMedia(session).added, isEmpty);
       expect(find.text('No new photos found near this dive'), findsOneWidget);
+    });
+
+    // Issue #6299.
+    testWidgets('photos found by a scan that missed albums are held, and the '
+        'albums told, over every account', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..found = {
+          'acc-1': [(item: _found('m1', 'im1'), enrichment: null)],
+        }
+        ..unreadFor = {
+          'acc-1': (summary) => summary.albumsNotRead = 2,
+          'acc-2': (summary) => summary.albumsNotRead = 3,
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(sittingMedia(session).added.map((a) => a.preview.remoteAssetId), [
+        'im1',
+      ]);
+      expect(find.text('Scan incomplete: 5 albums not read'), findsOneWidget);
+    });
+
+    testWidgets('finding nothing with albums missed says both', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+      );
+      service.unreadFor = {'acc-1': (summary) => summary.albumsNotRead = 2};
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'No new photos found near this dive\n'
+          'Scan incomplete: 2 albums not read',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an account that failed is told as its failure, with what '
+        'another missed', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..throwFor = {
+          'acc-1': const ImmichApiException(ImmichErrorKind.unreachable),
+        }
+        ..unreadFor = {
+          'acc-1': (summary) => summary.albumsNotRead = 7,
+          'acc-2': (summary) => summary.albumsNotRead = 2,
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'The server could not be reached\n'
+          'Scan incomplete: 2 albums not read',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('words a failure and holds nothing', (tester) async {

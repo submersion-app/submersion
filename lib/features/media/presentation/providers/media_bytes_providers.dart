@@ -49,7 +49,15 @@ final mediaBytesProvider =
 /// but the caller: for one that goes through many items and looks at each
 /// once, where the provider would hold every file of the last
 /// [fullResolutionRetention] at the same time.
-Future<ResolvedAssetResult> readMediaBytes(Ref ref, MediaItem item) async {
+///
+/// [storeWait] limits the wait for the media store to start, not for what it
+/// then downloads: one that cannot start never answers (see
+/// `mediaStoreRuntimeWaitProvider`). Without it the wait has no end.
+Future<ResolvedAssetResult> readMediaBytes(
+  Ref ref,
+  MediaItem item, {
+  Duration? storeWait,
+}) async {
   // Always thumbnail: false. This resolves full-resolution bytes only; grid
   // thumbnails go through MediaItemView.
   final recorder = ref.read(mediaServingRecorderProvider);
@@ -70,7 +78,7 @@ Future<ResolvedAssetResult> readMediaBytes(Ref ref, MediaItem item) async {
   // originating device holds the file, everyone else holds the row. Its
   // resolver self-gates on the upload stamps, so an item that was never
   // uploaded costs one null return rather than a fetch.
-  final remote = await _resolveRemote(ref, item);
+  final remote = await _resolveRemote(ref, item, storeWait);
   final remoteBytes = await _bytesOf(remote, item);
   if (remoteBytes != null) {
     recorder.record(
@@ -203,7 +211,11 @@ Future<MediaSourceData> _resolveNative(Ref ref, MediaItem item) async {
   }
 }
 
-Future<MediaSourceData?> _resolveRemote(Ref ref, MediaItem item) async {
+Future<MediaSourceData?> _resolveRemote(
+  Ref ref,
+  MediaItem item,
+  Duration? storeWait,
+) async {
   // A thumb-only row's thumbnail stands in for the full size.
   final thumbnail = storeAsksThumbnail(item, thumbnail: false);
   try {
@@ -212,7 +224,10 @@ Future<MediaSourceData?> _resolveRemote(Ref ref, MediaItem item) async {
         .read(keptCopiesLookupProvider)
         .find(item, thumbnail: thumbnail);
     if (kept != null) return kept;
-    final runtime = await ref.read(mediaStoreRuntimeProvider.future);
+    final starting = ref.read(mediaStoreRuntimeProvider.future);
+    final runtime = await (storeWait == null
+        ? starting
+        : starting.timeout(storeWait));
     return await runtime?.resolver.tryResolveRemote(item, thumbnail: thumbnail);
   } on Object catch (e, st) {
     _log.warning(

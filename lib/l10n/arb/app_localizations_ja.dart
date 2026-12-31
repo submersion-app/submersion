@@ -2782,6 +2782,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'リストの幅をリセット';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'メインペインのサイズを変更';
 
   @override
@@ -3650,6 +3653,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String buddies_action_viewAll(Object count) {
     return 'すべて表示（$count）';
   }
+
+  @override
+  String buddies_taggedPhotos_title(String name) {
+    return '$nameの写真';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'この写真はこのデバイスでは利用できません。別の写真をお試しください。';
 
   @override
   String buddies_detail_error(Object error) {
@@ -16515,6 +16527,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdf_signerBuddy => 'バディ';
 
   @override
+  String get pdf_signerDiver => 'ダイバー';
+
+  @override
   String get pdf_signerInstructor => 'インストラクター';
 
   @override
@@ -20383,6 +20398,88 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gasCalculators_desc_icd => '2種類のガス間の等圧逆拡散のリスク';
+
+  @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv => '記録したダイブまたは入力値から求める呼吸量';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'ダイブを選択';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'ダイブを解除';
+
+  @override
+  String get gasCalculators_rmv_diveHint => '記録したダイブから値を取り込むか、自分で入力します。';
+
+  @override
+  String get gasCalculators_rmv_timeNote => 'ログブックの時間と水深には、水面にいた時間は含まれません。';
+
+  @override
+  String get gasCalculators_rmv_airNote =>
+      '入力した値は空気として計算します。ほかのガスの場合は、記録したダイブを選択してください。';
+
+  @override
+  String get gasCalculators_rmv_notCounted => '計算対象外：容量か圧力が未入力、または圧力が下がっていません。';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'リブリーザーのダイブです。ループから呼吸するため、タンクの圧力からRMVは分かりません。';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'このダイブではAvelo Hydrotankを使用しています。圧力が使用ガス量を示さないため、RMVはありません。';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'このダイブは水面からガスが供給されました。ホースには使用ガス量を示す圧力がないため、RMVはありません。';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'タンクの容量、開始圧と終了圧、潜水時間、平均水深を入力するとRMVが表示されます。';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return '未入力：$fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling => '終了圧は開始圧より低くしてください。';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC：$rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => '使用ガス量';
+
+  @override
+  String get gasCalculators_rmv_formula => 'RMV = 使用ガス量 ÷（潜水時間 × 環境圧）';
+
+  @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = 使用ガス量 ÷（潜水時間 × 環境圧 + 水面での時間 × 水面での圧力）';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'プランで使う';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return '$rmvで消費量を計画';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'このRMVは消費量計算の範囲を超えています。';
+
+  @override
+  String get gasCalculators_rmv_open => 'RMVを計算';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'ダイブからRMVを計算';
 
   @override
   String get gasCalculators_tab_density => 'ガス密度';
@@ -24544,6 +24641,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'スレートをエクスポート（PDF）';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'スレート形式を選択';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => '印刷用';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      '印刷向けの高コントラストなコンパクトレイアウト';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'グラフィック';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle => 'プランナー風のビジュアルレイアウト';
+
+  @override
   String get plannerCanvas_slate_minGas => 'ミニマムガス';
 
   @override
@@ -25913,8 +26026,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveDetailSection_signatures_name => '署名';
 
   @override
-  String get diveDetailSection_signatures_description =>
-      'バディ/インストラクターの署名の表示と取得';
+  String get diveDetailSection_signatures_description => 'ダイバー、バディ、インストラクターの署名';
 
   @override
   String get diveDetailSection_equipment_name => '器材';
@@ -27804,6 +27916,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_cloudSync_provider_git_subtitle => '任意のGitホスト';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      '削除したデータがこのリポジトリの履歴にまだ残っています。取り除くには、インストール版のSubmersionアプリから同期してください。';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      '先にGitLabの設定で、このブランチへの強制プッシュを許可してください。';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub、GitLab、Gitea、Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -33063,6 +33187,22 @@ class AppLocalizationsJa extends AppLocalizations {
       'このトークンではリポジトリにプッシュできません。リポジトリのコンテンツへの書き込み権限を付与してください。';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'このGitLabリポジトリは公開されており、ブラウザで変更するたびにGitLabがあなたのメールアドレスを公開してしまいます。リポジトリを非公開にするか、インストール版のアプリを使用してください。';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'このホストはブラウザでは利用できません。利用できるのはGitHub、GitLab、Gitea、Forgejoです。その他のホストにはインストール版のアプリを使用してください。';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Submersion用に空のリポジトリを作成するか、先にインストール版のアプリからこのリポジトリに接続してください。';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHubでは、ブラウザから空のリポジトリにブランチを追加できません。GitHubでリポジトリにREADMEを追加してから、もう一度お試しください。';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'ブランチ$branchのファイルインデックスは新しいバージョンのSubmersionで作成されています。ファイルが失われないよう同期を停止しました。Submersionをアップデートするか、新しいブランチを選んでください。';
   }
@@ -33165,8 +33305,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'GitLab: write_repositoryスコープを持つ個人またはプロジェクトのアクセストークンを作成してください。GitLabのトークンは1年以内に失効します。';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: apiスコープを持つ個人またはプロジェクトのアクセストークンを作成してください。GitLabのトークンは1年以内に失効します。';
+
+  @override
   String get settings_gitConfig_host_other =>
       'このリポジトリにプッシュできるアクセストークンまたはパスワードを使用してください。';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'ブラウザで使うには、このサーバーでGitLab、Gitea、Forgejoのいずれかが動作している必要があります。GitLabではapi、GiteaとForgejoではwrite:repositoryスコープを持つアクセストークンを作成してください。';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'トークンの作成方法';
@@ -34125,6 +34273,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signatures_action_saveSignature => '署名を保存';
 
   @override
+  String get signatures_action_sign => '署名する';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$nameの署名、未署名';
   }
@@ -34173,10 +34324,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signatures_buddySignature => 'バディの署名';
 
   @override
+  String get signatures_diverSignature => 'ダイバーの署名';
+
+  @override
   String get signatures_instructorSignature => 'インストラクターの署名';
 
   @override
   String get signatures_noSignatureImage => '署名画像がありません';
+
+  @override
+  String get signatures_selfCard_you => '自分';
 
   @override
   String get signatures_notSigned => '未署名';
@@ -34191,7 +34348,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$total人中$signed人のバディが署名済み';
+    return '$total人中$signed人が署名済み';
   }
 
   @override
@@ -44192,6 +44349,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'プロフィール';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'このファイルには価格の通貨が記載されていません。$currency としてインポートされます。';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => '変更';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => '価格の通貨';
+
+  @override
   String get universalImport_label_options => 'オプション';
 
   @override
@@ -46063,6 +46231,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_seller_clear => '販売者をクリア';
 
   @override
+  String get attrLabel_buyer => '購入者';
+
+  @override
+  String get equipment_detail_groupSale => '売却';
+
+  @override
+  String get equipment_edit_salePriceLabel => '売却価格';
+
+  @override
+  String get equipment_buyer_clear => '購入者をクリア';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return '$nameに売却';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'ここに売却';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return '売却日$date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => '購入者';
+
+  @override
+  String get settings_conflict_field_saleCurrency => '売却時の通貨';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return '$nameから購入';
   }
@@ -47847,10 +48046,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'カスタム';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV（毎分の体積）';
+  String get unitConverter_rates_rmvHeading => 'RMV（水面での毎分の体積）';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC（毎分の圧力）';
+  String get unitConverter_rates_sacHeading => 'SAC（水面での毎分の圧力）';
 
   @override
   String get unitConverter_rates_measuredOn => '計測したシリンダー';
@@ -57585,6 +57784,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '器材カードで、各ダイブの器材をダイバーの図に描画';
 
   @override
+  String get settings_appearance_showModeledBuoyancy => 'ダイブに計算上の浮力を表示';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'ウェイトの下に計算上の浮力を表示します';
+
+  @override
   String get settings_appearance_tissueColorScheme => '組織負荷の配色';
 
   @override
@@ -63003,6 +63209,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profilePhoto_source_contacts => '連絡先から選択';
 
   @override
+  String get profilePhoto_source_tagged => 'タグ付けした写真から選択';
+
+  @override
   String get profilePhoto_action_remove => '写真を削除';
 
   @override
@@ -65071,6 +65280,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'ランタイム';
+
+  @override
+  String get query_dives_runtimeSeconds => 'ランタイム (s)';
 
   @override
   String get query_dives_sightings => '観察記録';
@@ -68146,10 +68358,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'iCloudはAppleデバイスのSubmersionアプリでのみ利用できます。';
 
   @override
-  String get web_unavailable_reason_git =>
-      'GitホストはWebページからのリクエストを受け付けません。Gitの同期ストアには、スマートフォンまたはコンピューターのSubmersionアプリをご利用ください。';
-
-  @override
   String get web_continueWithoutSync => '同期ストアなしで続行';
 
   @override
@@ -68170,9 +68378,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'iCloudにアクセスできるのはAppleデバイスのSubmersionアプリだけです。';
-
-  @override
-  String get web_unavailable_offer_git => 'GitホストはWebページからのリクエストを受け付けません。';
 
   @override
   String get web_googleClientId_title => 'GoogleクライアントID';
@@ -68263,6 +68468,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'HTTPSによるプライベートアドレスへの接続が、応答の前に失敗しました。どの証明書を信頼するかはアプリではなくブラウザが決めます。新しいタブでサーバーのアドレスを開いて証明書を承認またはインストールするか、ここからサーバーに接続できることを確認してください。';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted => 'ブラウザはまだこのサーバーを使用できません';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'ブラウザはこのプライベートアドレスからの応答を読み取れず、理由も示しません。サーバーの証明書が信頼されていない場合は、新しいタブでサーバーのアドレスを開いて証明書を承認またはインストールしてください。サーバーがこのサイトからのリクエストを拒否している場合は、下のルールを追加してください。';
 
   @override
   String get web_cors_title_ok => '接続は正常です';
@@ -70618,6 +70830,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       '目標水深とモードを設定します。CCRでは、混合ガスをディリュエントとして使うかベイルアウトガスとして使うかを選びます。';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'RMVは1分間に呼吸するガスの量です。水面の圧力に換算するので、水深の違うダイブを比べられます。';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      '記録したダイブを選ぶか、タンク、圧力、潜水時間、平均水深を入力します。落ち着いた普段どおりのダイブが計画に最も適した値になります。';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'すでに分かっている呼吸量の単位を換算します。4つともすべて水面での値なので、水深で読み取った圧力低下は先に環境圧で割ってください。';
 
   @override
   String get info_calculators_consumption_summary =>
@@ -73114,7 +73338,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'ターンルール、ストレス係数、問題対処時間は、プランのコンティンジェンシーとガス設定から取得されます。チームにバディを追加してください。区間の間にジャンクションを付けると、側方通路やループを計画できます。方位や流れがわかっている通路には、それを追加してください。';
+      'ターンルール、ストレス係数、問題対処時間は、プランのコンティンジェンシーとガス設定から取得されます。チームにバディを追加してください。セグメントは潜る順に、わかっていれば方位と流れとともに入力し、ジャンクションに着いたらそこに追加します。前のジャンクションから始まるセグメントには、プランナーが戻り道を計算します。';
 
   @override
   String get plannerOverhead_enable => 'オーバーヘッドダイブとして計画';
@@ -73184,19 +73408,105 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'リザーブ';
 
   @override
-  String get plannerOverhead_entrance => '入口からの通路';
-
-  @override
   String get plannerOverhead_heading => 'コンパス方位';
 
   @override
   String get plannerOverhead_current => '流れ';
 
   @override
-  String get plannerOverhead_currentOut => '外向きに流れる';
+  String get plannerOverhead_t_add => 'ジャンクション到達';
 
   @override
-  String get plannerOverhead_currentIn => '内向きに流れる';
+  String plannerOverhead_t_row(String label) {
+    return '$labelに到達';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return '$labelに戻った';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'ジャンクションを編集';
+
+  @override
+  String get plannerOverhead_t_delete => 'ジャンクションを削除';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return '$labelから始まるセグメントがあります';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のセグメントが$labelから始まります。このジャンクションがないと、最後の地点から続きます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => '開始地点';
+
+  @override
+  String get plannerOverhead_startsLast => '最後の地点';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return '空欄：これまでと同じ$heading';
+  }
+
+  @override
+  String get plannerOverhead_current_none => '流れなし';
+
+  @override
+  String get plannerOverhead_current_against => '向かい流れ';
+
+  @override
+  String get plannerOverhead_current_with => '追い流れ';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speedの向かい流れ';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speedの追い流れ';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'これまでと同じ：$current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => '流れを確認';
+
+  @override
+  String get plannerOverhead_current_ok => '正しい';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'このセグメントの前に$labelに到達しないため、最後の地点から続きます';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return '移動できません：$labelから始まるセグメントがあるため、先に$labelに到達する必要があります';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ジャンクション後の流れ$count件は推定値です。確認してください',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'チームのペース';
@@ -73205,33 +73515,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_paceHelp => '最も遅いダイバーの泳速です。通路に流れがある場合のみ使用します。';
 
   @override
-  String get plannerOverhead_marker_add => 'ジャンクションまたはターンを追加';
-
-  @override
-  String get plannerOverhead_marker_title => 'ルートマーカー';
-
-  @override
-  String get plannerOverhead_marker_junction => 'ジャンクション';
-
-  @override
-  String get plannerOverhead_marker_turnBack => '戻る先';
-
-  @override
   String get plannerOverhead_marker_label => 'ジャンクション名';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       '新しい名前は新しいジャンクションを示します。すでに使われている名前は、別の通路からそのジャンクションに戻ったことを意味します。';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'プランナーは、そのジャンクション以降の通路を同じ経路で泳いで戻ります。';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'このマーカーの後の通路';
-
-  @override
-  String get plannerOverhead_marker_delete => 'マーカーを削除';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -73247,38 +73535,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_marker_bend => '曲がり角';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'ここで通路が分岐なしに向きを変えます。下の方位と流れはここから適用されます。';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return '曲がり角・コンパス方位 $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'このジャンクションはこの地点より前に到達しないため、マーカーは無視されます';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return '$labelへ戻るマーカーがあります';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のマーカーが$labelへ戻ります。このジャンクションがないとそこへの経路がなくなり、無視されます。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'それらも削除';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => '残す';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -73452,7 +73711,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '最悪の場合、ターンまでのすべての地点で：下限を上回るガス ≥ ドナーと最も必要としているパートナーの脱出ガス（RMV × ストレス係数）＋問題対処時間。';
 
   @override
-  String get plannerOverhead_sheet_f6 => '脱出：このダイブで潜った通路を通る、時間が最短の経路。';
+  String get plannerOverhead_sheet_f6 => '脱出：このダイブで潜った通路を通る、必要なガスが最も少ない経路。';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -73637,6 +73896,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_immich_scan_failed => '前回のスキャンに失敗しました';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    return 'スキャンは完了していません。アルバム$count件を読み込めませんでした';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'スキャンは完了していません。共有アルバムを読み込めませんでした';
+
+  @override
   String get media_immich_scanTooltip => 'Immichから写真をスキャン';
 
   @override
@@ -73644,6 +73912,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'Immich からの候補';
+
+  @override
+  String get media_immichRelink_title => 'すでにログにある写真';
+
+  @override
+  String get media_immichRelink_intro =>
+      'これらの写真は Immich サーバーにもあります。再リンクしても生物、人物、キャプションはそのまま残り、今後は Immich から読み込まれます。';
+
+  @override
+  String get media_immichRelink_certain => '名前と時刻が同じ';
+
+  @override
+  String get media_immichRelink_check => '確認が必要';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'Immich では: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => '名前またはサイズが異なります';
+
+  @override
+  String get media_immichRelink_several => '複数の候補があります';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '$count件を再リンク';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Immich に再リンク: $count件';
+  }
 
   @override
   String get settings_immich_albums_title => 'スキャンするアルバム';

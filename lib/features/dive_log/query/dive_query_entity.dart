@@ -97,12 +97,19 @@ const kDiveNoComputerSql =
 /// through `dive_equipment`, cylinders the transmitter registry matched
 /// through `dive_tanks.equipment_id`, and the regulators on the dive's
 /// tanks, first and extra (issue #3375).
-final kDiveGearJoinSql =
-    '{to}.id IN (SELECT de.equipment_id FROM dive_equipment de '
-    'WHERE de.dive_id = {from}.id '
+final kDiveGearJoinSql = '{to}.id IN (${gearIdsOfDiveSql('{from}.id')})';
+
+/// A `SELECT` of the item ids [kDiveGearJoinSql] links to dive [diveId], for
+/// SQL that has to agree with a list filtered by gear. Reads [kDiveGearTables].
+String gearIdsOfDiveSql(String diveId) =>
+    'SELECT de.equipment_id FROM dive_equipment de '
+    'WHERE de.dive_id = $diveId '
     'UNION SELECT dt.equipment_id FROM dive_tanks dt '
-    'WHERE dt.dive_id = {from}.id AND dt.equipment_id IS NOT NULL '
-    'UNION ${tankRegulatorIdsOfDiveSql('{from}.id')})';
+    'WHERE dt.dive_id = $diveId AND dt.equipment_id IS NOT NULL '
+    'UNION ${tankRegulatorIdsOfDiveSql(diveId)}';
+
+/// The tables [gearIdsOfDiveSql] reads.
+const List<String> kDiveGearTables = ['dive_equipment', 'dive_tanks'];
 
 const _gearWordMatchSql =
     "SELECT teq.id FROM equipment teq WHERE search_fold(teq.name) LIKE ? "
@@ -482,6 +489,13 @@ final QueryEntity diveQueryEntity = QueryEntity(
       dimension: FieldDimension.minutes,
       tables: _measuredRuntimeTables,
     ),
+    // Raw measured seconds for internal filters that must retain sub-minute
+    // runtimes. The user-facing runtime field remains whole minutes.
+    _num(
+      'runtimeSeconds',
+      measuredRuntimeSecondsSql('{r}'),
+      tables: _measuredRuntimeTables,
+    ),
     _num(
       'depth',
       '{r}.max_depth',
@@ -823,7 +837,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
       joinSql: kDiveGearJoinSql,
       isMany: true,
       labelKey: _label('gear'),
-      tables: const ['dive_equipment', 'dive_tanks'],
+      tables: kDiveGearTables,
     ),
     _child('tanks', QuerySubject.tanks),
     QueryRelation(

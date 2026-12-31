@@ -8,6 +8,7 @@ import 'package:submersion/features/media/data/services/linked_gallery_assets.da
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/trip_media_scanner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_metadata.dart';
 import 'package:submersion/features/media/domain/value_objects/taken_at_source.dart';
 
@@ -19,6 +20,7 @@ AssetInfo _testAsset(
   double? longitude,
   AssetType type = AssetType.image,
   int? durationSeconds,
+  String? filename,
 }) => AssetInfo(
   id: id,
   type: type,
@@ -28,6 +30,7 @@ AssetInfo _testAsset(
   durationSeconds: durationSeconds,
   latitude: latitude,
   longitude: longitude,
+  filename: filename,
 );
 
 /// A gallery row already linked to dive-1.
@@ -600,6 +603,116 @@ void main() {
             result!.matchedByDive[dive]!.single.createDateTime,
             DateTime(2024, 1, 15, 10, 30),
           );
+        });
+
+        // Issue #6293: the row has the camera's time, the library this
+        // device's.
+        for (final (title, taken, inLibrary) in [
+          (
+            'on a dive',
+            DateTime.utc(2024, 1, 15, 10, 30),
+            DateTime(2024, 1, 14, 19, 49, 11),
+          ),
+          (
+            'on a dive, though the library dates it in the trip too',
+            DateTime.utc(2024, 1, 15, 10, 30),
+            DateTime(2024, 1, 15, 7, 30),
+          ),
+          (
+            'on the trip itself',
+            DateTime.utc(2024, 1, 15, 15),
+            DateTime(2024, 1, 15, 7, 30),
+          ),
+        ]) {
+          test('is not offered again when Immich holds it $title', () async {
+            final result = await TripMediaScanner.scanGalleryForTrip(
+              dives: [dive],
+              tripStartDate: DateTime.utc(2024, 1, 15),
+              tripEndDate: DateTime.utc(2024, 1, 15),
+              linked: [
+                MediaItem(
+                  id: 'onServer',
+                  diveId: 'dive-1',
+                  sourceType: MediaSourceType.serviceConnector,
+                  remoteAssetId: 'im1',
+                  originalFilename: 'IMG_1.HEIC',
+                  mediaType: MediaType.photo,
+                  takenAt: taken,
+                  createdAt: DateTime.utc(2024, 1, 15),
+                  updatedAt: DateTime.utc(2024, 1, 15),
+                ),
+              ],
+              linkedGalleryAssets: const LinkedGalleryAssets(),
+              photoPickerService: _StubPhotoPicker(
+                assets: [
+                  for (final (id, name) in [
+                    ('same', 'IMG_1.HEIC'),
+                    ('other', 'IMG_2.HEIC'),
+                  ])
+                    _testAsset(id, createdAt: inLibrary, filename: name),
+                ],
+              ),
+              assetMetadataResolver: (_) async =>
+                  MediaSourceMetadata(takenAt: taken, mimeType: 'image/jpeg'),
+            );
+
+            expect(
+              [
+                for (final assets in result!.matchedByDive.values)
+                  for (final asset in assets) asset.id,
+                for (final asset in result.unmatched) asset.id,
+              ],
+              ['other'],
+            );
+            expect(result.alreadyLinkedCount, 1);
+          });
+        }
+
+        test('is not offered on the dive this device dates it in when Immich '
+            'holds it on another', () async {
+          final earlier = Dive(
+            id: 'dive-0',
+            dateTime: DateTime.utc(2024, 1, 15, 8),
+            entryTime: DateTime.utc(2024, 1, 15, 8),
+            exitTime: DateTime.utc(2024, 1, 15, 8, 45),
+          );
+          final read = <String>[];
+          final result = await TripMediaScanner.scanGalleryForTrip(
+            dives: [earlier, dive],
+            tripStartDate: DateTime.utc(2024, 1, 15),
+            tripEndDate: DateTime.utc(2024, 1, 15),
+            linked: [
+              MediaItem(
+                id: 'onServer',
+                diveId: 'dive-1',
+                sourceType: MediaSourceType.serviceConnector,
+                remoteAssetId: 'im1',
+                originalFilename: 'IMG_1.HEIC',
+                mediaType: MediaType.photo,
+                takenAt: DateTime.utc(2024, 1, 15, 10, 30),
+                createdAt: DateTime.utc(2024, 1, 15),
+                updatedAt: DateTime.utc(2024, 1, 15),
+              ),
+            ],
+            linkedGalleryAssets: const LinkedGalleryAssets(),
+            photoPickerService: _StubPhotoPicker(
+              assets: [
+                _testAsset(
+                  'home',
+                  createdAt: DateTime(2024, 1, 15, 8, 30),
+                  filename: 'IMG_1.HEIC',
+                ),
+              ],
+            ),
+            assetMetadataResolver: (asset) async {
+              read.add(asset.id);
+              return null;
+            },
+          );
+
+          expect(result!.totalNewPhotos, 0);
+          expect(result.alreadyLinkedCount, 1);
+          expect(read, isEmpty);
         });
 
         test('keeps that time when it matched no dive, in case the diver '

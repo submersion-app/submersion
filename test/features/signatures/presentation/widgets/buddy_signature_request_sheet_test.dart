@@ -142,6 +142,48 @@ void main() {
     expect(canvas(), findsNothing);
   });
 
+  testWidgets('Cancel before the hand-over closes the sheet unsigned', (
+    tester,
+  ) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hand your device to'), findsNothing);
+    expect(savedStrokes, isNull);
+  });
+
+  // A second finger on Done while the first is still drawing: no stroke is
+  // finished, so there is nothing to save yet.
+  testWidgets('Done during the first stroke asks for a signature', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await tester.tap(find.text('Ready to Sign'));
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(canvas()) - const Offset(60, 20),
+    );
+    for (var i = 0; i < 4; i++) {
+      await gesture.moveBy(const Offset(20, 5));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Done'), pointer: 7);
+    await tester.pump();
+
+    expect(find.text('Please draw a signature'), findsOneWidget);
+    expect(savedStrokes, isNull);
+    expect(canvas(), findsOneWidget);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(savedStrokes, hasLength(1));
+  });
+
   testWidgets('Done stays disabled until something is drawn', (tester) async {
     await openSheet(tester);
     await tester.tap(find.text('Ready to Sign'));
