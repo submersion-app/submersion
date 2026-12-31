@@ -747,7 +747,7 @@ void main() {
   });
 
   group('in a series (issue #6258)', () {
-    const note = 'Only affects the open-circuit dives in this series';
+    const note = 'Only used on open-circuit dives';
     final rule = find.byType(DropdownButtonFormField<TurnRuleChoice?>);
 
     /// Dive A on [first] and Dive B on [second], with Dive A selected.

@@ -24278,7 +24278,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'すべてのダイブに適用';
 
   @override
-  String get plannerSeries_openCircuitOnly => 'このシリーズのオープンサーキットのダイブにのみ影響します';
+  String get plannerSeries_openCircuitOnly => 'オープンサーキットのダイブでのみ使用されます';
 
   @override
   String plannerSeries_fill(String tank) {

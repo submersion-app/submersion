@@ -7024,7 +7024,7 @@
   "plannerSeries_scope_thisDive": "Cette plongée uniquement",
   "plannerSeries_scope_reset": "Rétablir la série",
   "plannerSeries_scope_applyAll": "Appliquer à toutes les plongées",
-  "plannerSeries_openCircuitOnly": "N'agit que sur les plongées en circuit ouvert de cette série",
+  "plannerSeries_openCircuitOnly": "Utilisé uniquement pour les plongées en circuit ouvert",
   "plannerSeries_issue_shortInterval": "L'intervalle de surface de {time} est inférieur à 10 minutes",
   "plannerSeries_issue_startsBefore": "Commence {time} avant la fin de la plongée précédente",
   "plannerSeries_issue_owingDeco": "Commence avec une obligation de déco de la plongée précédente",

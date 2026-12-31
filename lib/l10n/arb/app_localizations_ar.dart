@@ -25724,7 +25724,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerSeries_openCircuitOnly =>
-      'يؤثر فقط على غطسات الدائرة المفتوحة في هذه السلسلة';
+      'يُستخدم فقط في غطسات الدائرة المفتوحة';
 
   @override
   String plannerSeries_fill(String tank) {

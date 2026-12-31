@@ -24714,8 +24714,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'החלה על כל הצלילות';
 
   @override
-  String get plannerSeries_openCircuitOnly =>
-      'משפיע רק על הצלילות במעגל פתוח בסדרה זו';
+  String get plannerSeries_openCircuitOnly => 'בשימוש רק בצלילות במעגל פתוח';
 
   @override
   String plannerSeries_fill(String tank) {

@@ -25109,7 +25109,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerSeries_openCircuitOnly =>
-      'Heeft alleen invloed op de opencircuitduiken in deze reeks';
+      'Alleen gebruikt bij opencircuitduiken';
 
   @override
   String plannerSeries_fill(String tank) {

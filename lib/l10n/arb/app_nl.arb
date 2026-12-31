@@ -7312,7 +7312,7 @@
   "plannerSeries_scope_thisDive": "Alleen deze duik",
   "plannerSeries_scope_reset": "Terugzetten naar reeks",
   "plannerSeries_scope_applyAll": "Op alle duiken toepassen",
-  "plannerSeries_openCircuitOnly": "Heeft alleen invloed op de opencircuitduiken in deze reeks",
+  "plannerSeries_openCircuitOnly": "Alleen gebruikt bij opencircuitduiken",
   "plannerSeries_issue_shortInterval": "Oppervlakte-interval van {time} is korter dan 10 minuten",
   "plannerSeries_issue_startsBefore": "Begint {time} voordat de vorige duik eindigt",
   "plannerSeries_issue_owingDeco": "Begint met een decoverplichting van de vorige duik",

@@ -211,7 +211,7 @@ void main() {
 
   testWidgets('a loop dive shows the RMV factor its open-circuit dives follow '
       '(issue #6258)', (tester) async {
-    const note = 'Only affects the open-circuit dives in this series';
+    const note = 'Only used on open-circuit dives';
     await tester.pumpWidget(_harness());
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanGasOptionsSection)),

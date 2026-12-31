@@ -7135,7 +7135,7 @@
   "plannerSeries_scope_thisDive": "このダイブのみ",
   "plannerSeries_scope_reset": "シリーズの設定に戻す",
   "plannerSeries_scope_applyAll": "すべてのダイブに適用",
-  "plannerSeries_openCircuitOnly": "このシリーズのオープンサーキットのダイブにのみ影響します",
+  "plannerSeries_openCircuitOnly": "オープンサーキットのダイブでのみ使用されます",
   "plannerSeries_fill": "{tank}を充填",
   "plannerSeries_fillAll": "すべてのタンクを充填",
   "plannerSeries_createPlannedDive": "予定ダイブを作成",

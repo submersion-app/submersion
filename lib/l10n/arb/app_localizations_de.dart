@@ -25224,7 +25224,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerSeries_openCircuitOnly =>
-      'Wirkt sich nur auf die Tauchgänge mit offenem Kreislauf in dieser Serie aus';
+      'Wird nur bei Tauchgängen mit offenem Kreislauf verwendet';
 
   @override
   String plannerSeries_fill(String tank) {

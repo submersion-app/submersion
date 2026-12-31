@@ -25242,7 +25242,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerSeries_openCircuitOnly =>
-      'Solo afecta a las inmersiones en circuito abierto de esta serie';
+      'Solo se usa en las inmersiones en circuito abierto';
 
   @override
   String plannerSeries_fill(String tank) {

@@ -7454,7 +7454,7 @@
   "plannerSeries_scope_thisDive": "仅此潜水",
   "plannerSeries_scope_reset": "重置为系列",
   "plannerSeries_scope_applyAll": "应用到所有潜水",
-  "plannerSeries_openCircuitOnly": "仅影响此系列中的开放式潜水",
+  "plannerSeries_openCircuitOnly": "仅用于开放式潜水",
   "plannerSeries_issue_shortInterval": "{time} 的水面间隔不足 10 分钟",
   "plannerSeries_issue_startsBefore": "在上一次潜水结束前 {time} 开始",
   "plannerSeries_issue_owingDeco": "开始时带有上一次潜水的减压义务",

@@ -39435,7 +39435,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerSeries_openCircuitOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only affects the open-circuit dives in this series'**
+  /// **'Only used on open-circuit dives'**
   String get plannerSeries_openCircuitOnly;
 
   /// The tank's name or gas, such as EAN32

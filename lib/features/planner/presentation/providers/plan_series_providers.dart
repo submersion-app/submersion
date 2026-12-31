@@ -515,27 +515,27 @@ final settingScopeProvider = Provider.family<SettingScope?, PlanSettingGroup>((
   return overridden ? SettingScope.thisDive : SettingScope.fromSeries;
 });
 
-/// Whether Setup shows the settings only an open-circuit plan uses: the turn
-/// pressure rule and the RMV factor (issue #6258).
+/// Whether Setup shows the setting of a group that only an open-circuit plan
+/// uses: the RMV factor of the gas group, or the turn pressure rule of the
+/// contingencies (issue #6258).
 ///
-/// A loop dive does not use them, but in a series it still hands them on: the
-/// first dive's are the series', and Apply to all dives copies a later one's.
-/// So a loop dive shows them as long as another dive is open circuit, and no
-/// open-circuit dive takes a value the diver cannot see.
-final openCircuitSettingsShownProvider = Provider<bool>((ref) {
-  // The selected dive's mode is the editor's: the series follows it.
-  final openCircuit = ref.watch(
-    divePlanNotifierProvider.select((s) => s.mode == PlanMode.oc),
-  );
-  final otherIsOpenCircuit = ref.watch(
-    planSeriesNotifierProvider.select(
-      (s) => s.dives.indexed.any(
-        (d) => d.$1 != s.selectedIndex && d.$2.state.mode == PlanMode.oc,
+/// A loop dive does not use them, so it shows one only while its value matters
+/// to another dive of the series: no dive takes a value the diver cannot see,
+/// and none is offered where setting it would change nothing.
+final openCircuitSettingShownProvider = Provider.family<bool, PlanSettingGroup>(
+  (ref, group) {
+    // The selected dive's mode is the editor's: the series follows it.
+    final openCircuit = ref.watch(
+      divePlanNotifierProvider.select((s) => s.mode == PlanMode.oc),
+    );
+    final handedOn = ref.watch(
+      planSeriesNotifierProvider.select(
+        (s) => settings.handsOnOpenCircuitSettings(s, group),
       ),
-    ),
-  );
-  return openCircuit || otherIsOpenCircuit;
-});
+    );
+    return openCircuit || handedOn;
+  },
+);
 
 /// Where a dive's settings of a group come from.
 enum SettingScope {

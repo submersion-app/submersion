@@ -130,14 +130,16 @@ void main() {
   }
 
   testWidgets('the contingencies info sheet names the turn rule on a loop dive '
-      'in a series with an open-circuit dive (issue #6258)', (tester) async {
+      'an open-circuit dive follows (issue #6258)', (tester) async {
     await tester.pumpWidget(_harness());
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanSetupAccordion)),
     );
     final editor = container.read(divePlanNotifierProvider.notifier);
     editor.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
-    container.read(planSeriesNotifierProvider.notifier).addDive();
+    container.read(planSeriesNotifierProvider.notifier)
+      ..addDive()
+      ..select(0);
     editor.updateMode(domain.PlanMode.ccr);
     await tester.pumpAndSettle();
 

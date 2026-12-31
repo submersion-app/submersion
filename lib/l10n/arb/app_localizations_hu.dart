@@ -25145,7 +25145,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerSeries_openCircuitOnly =>
-      'Csak a sorozat nyílt körös merüléseire van hatással';
+      'Csak nyílt körös merüléseknél használatos';
 
   @override
   String plannerSeries_fill(String tank) {

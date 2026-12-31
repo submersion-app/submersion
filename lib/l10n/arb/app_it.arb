@@ -7024,7 +7024,7 @@
   "plannerSeries_scope_thisDive": "Solo questa immersione",
   "plannerSeries_scope_reset": "Ripristina la serie",
   "plannerSeries_scope_applyAll": "Applica a tutte le immersioni",
-  "plannerSeries_openCircuitOnly": "Influisce solo sulle immersioni in circuito aperto di questa serie",
+  "plannerSeries_openCircuitOnly": "Usato solo nelle immersioni in circuito aperto",
   "plannerSeries_issue_shortInterval": "L'intervallo di superficie di {time} è inferiore a 10 minuti",
   "plannerSeries_issue_startsBefore": "Inizia {time} prima della fine dell'immersione precedente",
   "plannerSeries_issue_owingDeco": "Inizia con un obbligo di deco dall'immersione precedente",

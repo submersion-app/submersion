@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_planner/presentation/providers/dive_pla
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_setting_scope.dart';
@@ -59,10 +60,13 @@ class _ContingencySettingsSectionState
     final units = ref.watch(unitFormatterProvider);
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final l10n = context.l10n;
-    final showsTurnRule = ref.watch(openCircuitSettingsShownProvider);
+    final turnRuleShown = openCircuitSettingShownProvider(
+      PlanSettingGroup.contingencies,
+    );
+    final showsTurnRule = ref.watch(turnRuleShown);
     // Hiding the fraction field drops its error, so text it could not read
     // must not outlive it: it would come back unmarked, as if the plan used it.
-    ref.listen(openCircuitSettingsShownProvider, (_, shown) {
+    ref.listen(turnRuleShown, (_, shown) {
       if (shown) return;
       final read = readNumber(_fractionController.text, allowNegative: false);
       if (read is NumberValue) return;
@@ -166,8 +170,8 @@ class _ContingencySettingsSectionState
           ),
           // Turn pressure is only computed for a back gas, a role no
           // cylinder has on a loop plan (TankRoleResolver), so a loop dive
-          // shows its rule only for a series' open-circuit dives (issue
-          // #6258). The stored rule is kept.
+          // shows its rule only where another dive of the series would take
+          // it (issue #6258). The stored rule is kept.
           if (showsTurnRule) ...[
             const SizedBox(height: 12),
             Row(

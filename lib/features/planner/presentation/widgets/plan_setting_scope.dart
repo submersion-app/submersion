@@ -85,7 +85,9 @@ class PlanSettingScopeActions extends ConsumerWidget {
 }
 
 /// Under a setting only an open-circuit dive uses, on a loop dive that shows
-/// it for the series' other dives (see [openCircuitSettingsShownProvider]).
+/// it for the series' other dives (see [openCircuitSettingShownProvider]). It
+/// says only that this dive does not use it: a later dive's value reaches the
+/// others through Apply to all dives alone.
 class OpenCircuitOnlyNote extends StatelessWidget {
   const OpenCircuitOnlyNote({super.key});
 

@@ -7024,7 +7024,7 @@
   "plannerSeries_scope_thisDive": "Csak ez a merülés",
   "plannerSeries_scope_reset": "Vissza a sorozathoz",
   "plannerSeries_scope_applyAll": "Alkalmazás minden merülésre",
-  "plannerSeries_openCircuitOnly": "Csak a sorozat nyílt körös merüléseire van hatással",
+  "plannerSeries_openCircuitOnly": "Csak nyílt körös merüléseknél használatos",
   "plannerSeries_issue_shortInterval": "A(z) {time} felszíni idő kevesebb 10 percnél",
   "plannerSeries_issue_startsBefore": "{time} idővel az előző merülés vége előtt kezdődik",
   "plannerSeries_issue_owingDeco": "Az előző merülésből eredő dekó-kötelezettséggel kezdődik",
