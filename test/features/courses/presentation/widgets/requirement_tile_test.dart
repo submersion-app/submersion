@@ -353,6 +353,7 @@ void main() {
             );
             for (final id in [
               'hit',
+              if (hours) 'tank',
               'planned',
               'draft',
               'other',
@@ -373,7 +374,12 @@ void main() {
                   id == 'bottom' ? null : 5400,
                 ],
               );
-              if (id != 'different') {
+              if (id == 'tank') {
+                await db.customStatement(
+                  "INSERT INTO dive_tanks (id,dive_id,equipment_id) VALUES ('t',?,'unit')",
+                  [id],
+                );
+              } else if (id != 'different') {
                 await db.customStatement(
                   "INSERT INTO dive_equipment (dive_id,equipment_id) VALUES (?,'unit')",
                   [id],
@@ -403,7 +409,7 @@ void main() {
             );
             return (await repo.getCourseProgress('c')).requirements.single;
           });
-          expect(item!.derivedAmount, hours ? 90 : 1);
+          expect(item!.derivedAmount, hours ? 180 : 1);
           final router = GoRouter(
             routes: [
               GoRoute(
@@ -432,7 +438,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           await tester.tap(
-            find.text(hours ? '1.5 of 2 hours' : '1 of 2 matching dives'),
+            find.text(hours ? '3.0 of 2 hours' : '1 of 2 matching dives'),
           );
           await tester.pumpAndSettle();
           final filter = ProviderScope.containerOf(
@@ -442,7 +448,10 @@ void main() {
             () =>
                 DiveRepository().getDiveSummaries(diverId: 'd', filter: filter),
           );
-          expect(dives!.map((d) => d.id), ['hit']);
+          expect(
+            dives!.map((d) => d.id),
+            unorderedEquals(['hit', if (hours) 'tank']),
+          );
         },
       );
     }
