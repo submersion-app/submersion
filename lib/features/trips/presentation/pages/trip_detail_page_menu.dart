@@ -26,7 +26,8 @@ extension _TripDetailMenu on _TripDetailContent {
     final operationsAvailable = recordOperationsAvailable(controller);
     // Find species in the trip's photos and videos (issue #5127).
     final canFindSpecies = ref.watch(speciesBatchAvailableProvider);
-    return PopupMenuButton<String>(
+    // Anchor the iPad share popover to the overflow button, not the page.
+    Widget menu(BuildContext buttonContext) => PopupMenuButton<String>(
       tooltip: context.l10n.trips_detail_tooltip_moreOptions,
       onSelected: (value) async {
         if (value == kOpenInConnectionsAction) {
@@ -49,7 +50,7 @@ extension _TripDetailMenu on _TripDetailContent {
             return unhidden == true;
           });
         } else if (value == 'export') {
-          _showExportOptions(context, ref);
+          await _showExportOptions(buttonContext, ref, trip);
         } else if (value == 'find_species') {
           // Every dive of the trip, its side trips' included.
           await findSpeciesInDivesOf(
@@ -132,6 +133,7 @@ extension _TripDetailMenu on _TripDetailContent {
           ),
       ]),
     );
+    return Builder(builder: menu);
   }
 
   /// Runs a whole-record operation through the sitting.
@@ -285,8 +287,12 @@ extension _TripDetailMenu on _TripDetailContent {
     return removed;
   }
 
-  void _showExportOptions(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
+  Future<void> _showExportOptions(
+    BuildContext context,
+    WidgetRef ref,
+    Trip trip,
+  ) async {
+    final pdf = await showModalBottomSheet<bool>(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -320,21 +326,50 @@ extension _TripDetailMenu on _TripDetailContent {
                 leading: const Icon(Icons.picture_as_pdf),
                 title: Text(context.l10n.trips_detail_export_pdf_title),
                 subtitle: Text(context.l10n.trips_detail_export_pdf_subtitle),
-                onTap: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        context.l10n.trips_detail_export_pdf_comingSoon,
-                      ),
-                    ),
-                  );
-                },
+                onTap: () => Navigator.pop(context, true),
               ),
             ),
           ],
         ),
       ),
     );
+    if (pdf != true || !context.mounted) return;
+    if (!demoSealGuard(context, DemoSealedFeature.share)) return;
+
+    final progress = ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.diveLog_export_exporting)),
+    );
+    try {
+      // Use the same diver scope and side trips as the trip story.
+      final dives = await ref.read(divesForTripProvider(trip.id).future);
+      if (!context.mounted) return;
+      final settings = ref.read(settingsProvider);
+      await ref
+          .read(exportServiceProvider)
+          .exportTripToPdf(
+            trip,
+            dives,
+            stats: tripWithStats,
+            dates: PdfDateFormatter(
+              dateFormat: settings.dateFormat,
+              timeFormat: settings.timeFormat,
+            ),
+            units: UnitFormatter(settings),
+            localization: PdfLocalization.forLanguageCode(
+              Localizations.localeOf(context).languageCode,
+            ),
+            sharePositionOrigin: shareAnchorFrom(context),
+          );
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.diveLog_export_failed(error.toString())),
+          ),
+        );
+      }
+    } finally {
+      progress.close();
+    }
   }
 }

@@ -296,6 +296,7 @@ class ExportService {
     required UnitFormatter units,
     TripWithStats? stats,
     PdfLocalization? localization,
+    Rect? sharePositionOrigin,
   }) => _pdf.exportTripToPdf(
     trip,
     dives,
@@ -303,6 +304,7 @@ class ExportService {
     units: units,
     stats: stats,
     localization: localization,
+    sharePositionOrigin: sharePositionOrigin,
   );
 
   Future<({List<int> bytes, String fileName})> generateDivePdfBytes(

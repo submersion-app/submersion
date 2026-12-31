@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
@@ -61,6 +62,7 @@ class PdfExportService {
     required UnitFormatter units,
     TripWithStats? stats,
     PdfLocalization? localization,
+    Rect? sharePositionOrigin,
   }) async {
     final loc = localization ?? PdfLocalization.english();
     final l10n = loc.l10n;
@@ -216,6 +218,7 @@ class PdfExportService {
       bytes,
       tripPdfFileName(trip.name),
       'application/pdf',
+      sharePositionOrigin: sharePositionOrigin,
     );
   }
 
