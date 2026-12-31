@@ -23,6 +23,38 @@ class IcdInputs {
   const IcdInputs({required this.gasA, required this.gasB});
 }
 
+/// Rebuilds a [GasMix] from the inert-gas fractions used by profile and plan
+/// data. Percentages are normalized to avoid floating-point noise changing an
+/// ICD result at an exact boundary.
+GasMix gasMixFromInertFractions({
+  required double fN2,
+  required double fHe,
+}) => GasMix(o2: _icdPercent(1 - fN2 - fHe), he: _icdPercent(fHe));
+
+/// The gas delivered by a CCR loop at [ambient] on [setpoint], with the
+/// diluent's inert gases retaining their relative proportions. Returns null
+/// when the diluent carries no inert gas or the ambient pressure is unusable.
+GasMix? inspiredLoopGasMix({
+  required double diluentN2,
+  required double diluentHe,
+  required double setpoint,
+  required double ambient,
+}) {
+  final diluentInert = diluentN2 + diluentHe;
+  if (diluentInert <= 0 || ambient <= 0) return null;
+  final fO2 = (setpoint / ambient).clamp(0.0, 1.0);
+  final inert = 1 - fO2;
+  final fHe = inert * diluentHe / diluentInert;
+  return GasMix(o2: _icdPercent(fO2), he: _icdPercent(fHe));
+}
+
+/// Steps per percent the mixes are rebuilt at: 0.0001 %, far finer than any
+/// blend is analysed to.
+const int _icdPercentSteps = 10000;
+
+double _icdPercent(double fraction) =>
+    (fraction * 100 * _icdPercentSteps).round() / _icdPercentSteps;
+
 class IcdResult {
   final double n2PercentA;
   final double n2PercentB;

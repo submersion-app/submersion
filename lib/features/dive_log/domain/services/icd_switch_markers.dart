@@ -26,15 +26,20 @@ List<IcdSwitchMarker> icdSwitchMarkersOf(
     final GasMix from;
     final setpoint = before.setpoint;
     if (setpoint == null) {
-      from = _mixOf(before.fN2, before.fHe);
+      from = gasMixFromInertFractions(fN2: before.fN2, fHe: before.fHe);
     } else {
       final ambient = ambientPressureAt(after.startTimestamp);
       if (ambient == null || ambient <= 0) continue;
-      final loop = _loopMix(before, setpoint, ambient);
+      final loop = inspiredLoopGasMix(
+        diluentN2: before.fN2,
+        diluentHe: before.fHe,
+        setpoint: setpoint,
+        ambient: ambient,
+      );
       if (loop == null) continue;
       from = loop;
     }
-    final to = _mixOf(after.fN2, after.fHe);
+    final to = gasMixFromInertFractions(fN2: after.fN2, fHe: after.fHe);
 
     final severity = computeIcd(IcdInputs(gasA: from, gasB: to)).severity;
     if (severity == IcdSeverity.ok) continue;
@@ -48,31 +53,4 @@ List<IcdSwitchMarker> icdSwitchMarkersOf(
     );
   }
   return List.unmodifiable(markers);
-}
-
-GasMix _mixOf(double fN2, double fHe) =>
-    GasMix(o2: _percent(1 - fN2 - fHe), he: _percent(fHe));
-
-/// Steps per percent the mixes are rebuilt at: 0.0001 %, far finer than any
-/// blend is analysed to.
-const int _percentSteps = 10000;
-
-/// [fraction] as a percentage, snapped to [_percentSteps]. A fraction carries
-/// float noise ((1 - 0.55) * 100 is 45.00000000000001), which tips a switch
-/// sitting exactly on the rule-of-fifths limit, such as Tx 25/25 to EAN45,
-/// into a violation the ICD calculator grades as a caution on the same
-/// whole-number gases. Dividing the rounded steps yields the same double as
-/// the decimal the calculator is fed.
-double _percent(double fraction) =>
-    (fraction * 100 * _percentSteps).round() / _percentSteps;
-
-/// The loop's mix at [ambient] bar on [setpoint], or null when the diluent
-/// carries no inert gas to split.
-GasMix? _loopMix(ProfileGasSegment loop, double setpoint, double ambient) {
-  final diluentInert = loop.fN2 + loop.fHe;
-  if (diluentInert <= 0) return null;
-  final fO2 = (setpoint / ambient).clamp(0.0, 1.0);
-  final inert = 1 - fO2;
-  final fHe = inert * loop.fHe / diluentInert;
-  return GasMix(o2: _percent(fO2), he: _percent(fHe));
 }

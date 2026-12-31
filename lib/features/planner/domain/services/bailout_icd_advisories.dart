@@ -56,15 +56,20 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
 }
 
 GasMix _breathedGas(PlanScheduleRow row) =>
-    GasMix(o2: row.gasFO2 * 100, he: row.gasFHe * 100);
+    gasMixFromInertFractions(
+      fN2: 1 - row.gasFO2 - row.gasFHe,
+      fHe: row.gasFHe,
+    );
 
 GasMix _inspiredLoopGas(PlanScheduleRow row, double ambient) {
-  final inert = row.gasFO2 + row.gasFHe < 1 ? row.gasFO2 + row.gasFHe : 0.0;
-  if (inert <= 0 || row.ppO2 <= 0) return _breathedGas(row);
-
-  final loopO2 = (row.ppO2 / ambient).clamp(0.0, 1.0);
-  final loopInert = 1 - loopO2;
-  return GasMix(o2: loopO2 * 100, he: loopInert * row.gasFHe / inert * 100);
+  if (row.ppO2 <= 0) return _breathedGas(row);
+  return inspiredLoopGasMix(
+        diluentN2: 1 - row.gasFO2 - row.gasFHe,
+        diluentHe: row.gasFHe,
+        setpoint: row.ppO2,
+        ambient: ambient,
+      ) ??
+      _breathedGas(row);
 }
 
 String _gasLabel(GasMix gas) =>
