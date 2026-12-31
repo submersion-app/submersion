@@ -424,6 +424,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'hidden_built_in_ids': 'built-in catalog entries the diver hid from the pickers, a JSON object of catalog key to id list',
     'hidden_chamber_ids': 'Emergency card: hidden bundled chamber ids (JSON list) and a manual region override (ISO country code)',
     'hidden_tank_preset_ids': 'built-in tank presets the diver hid from the pickers, JSON list of preset slugs',
+    'icd_nitrogen_rise_limit_bar': 'Maximum allowed inspired-N2 rise for the configurable ICD advisory',
     'insights_muted_observation_rules': 'muted Insights observation rules, JSON list of ObservationRuleId.dbValue',
     'locale': 'Locale (language preference: \'system\', \'en\', \'es\', \'fr\', etc.)',
     'map_noaa_charts': 'whether maps draw NOAA charts, US waters only',
