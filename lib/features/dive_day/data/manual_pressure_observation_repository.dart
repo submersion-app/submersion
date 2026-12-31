@@ -49,8 +49,12 @@ class ManualPressureObservationRepository {
     required DateTime observedAt,
     String? diverId,
     String? boundary,
+    String? draftId,
+    String? tankId,
     String? cylinderLabel,
     String? cylinderRole,
+    double? expectedOxygen,
+    double? expectedHelium,
     String? context,
     DateTime? now,
   }) async {
@@ -63,25 +67,58 @@ class ManualPressureObservationRepository {
       isUtc: true,
     );
     final stamp = stored(now ?? DateTime.now());
-    final item = ManualPressureObservation(
-      id: _uuid.v4(),
-      diverId: diverId,
-      pressureBar: pressureBar,
-      observedAt: stored(observedAt),
-      boundary: boundary,
-      cylinderLabel: cylinderLabel,
-      cylinderRole: cylinderRole,
-      context: context ?? '',
-      createdAt: stamp,
-      updatedAt: stamp,
-    );
-    await _db.transaction(() async {
+    if ((draftId == null) != (tankId == null)) {
+      throw ArgumentError('Select a draft and its cylinder together');
+    }
+    final item = await _db.transaction(() async {
+      final tank = tankId == null
+          ? null
+          : await (_db.select(_db.diveTanks)..where(
+                  (t) => t.id.equals(tankId) & t.diveId.equals(draftId!),
+                ))
+                .getSingleOrNull();
+      if (draftId != null) {
+        if (tank == null ||
+            tank.tankRole == TankRole.surfaceSupply.name ||
+            (expectedOxygen != null && tank.o2Percent != expectedOxygen) ||
+            (expectedHelium != null && tank.hePercent != expectedHelium) ||
+            (cylinderRole != null && tank.tankRole != cylinderRole) ||
+            diverId == null ||
+            (boundary != 'start' && boundary != 'end') ||
+            await (_db.select(_db.dives)..where(
+                      (d) =>
+                          d.id.equals(draftId) &
+                          d.diverId.equals(diverId) &
+                          d.isDraft,
+                    ))
+                    .getSingleOrNull() ==
+                null) {
+          throw StateError('Draft cylinder is no longer available');
+        }
+      }
+      final item = ManualPressureObservation(
+        diveId: draftId,
+        tankId: tankId,
+        gasO2: tank?.o2Percent,
+        gasHe: tank?.hePercent,
+        id: _uuid.v4(),
+        diverId: diverId,
+        pressureBar: pressureBar,
+        observedAt: stored(observedAt),
+        boundary: boundary,
+        cylinderLabel: tank?.tankName ?? cylinderLabel,
+        cylinderRole: tank?.tankRole ?? cylinderRole,
+        context: context ?? '',
+        createdAt: stamp,
+        updatedAt: stamp,
+      );
       await _db.into(_db.manualPressureObservations).insert(_toCompanion(item));
       await _sync.markRecordPending(
         entityType: entityType,
         recordId: item.id,
         localUpdatedAt: stamp.millisecondsSinceEpoch,
       );
+      return item;
     });
     SyncEventBus.notifyLocalChange();
     return item;
@@ -108,6 +145,7 @@ class ManualPressureObservationRepository {
           _toDomain(row) != reading ||
           (row.diveId != null && row.diveId != diveId) ||
           (row.tankId != null && row.tankId != tankId) ||
+          (row.boundary != null && row.boundary != endpoint) ||
           (!start && endpoint != 'end')) {
         return false;
       }
@@ -121,6 +159,10 @@ class ManualPressureObservationRepository {
                 ..where((t) => t.id.equals(tankId) & t.diveId.equals(diveId)))
               .getSingleOrNull();
       if (tank == null ||
+          (row.tankId != null &&
+              (row.gasO2 != tank.o2Percent ||
+                  row.gasHe != tank.hePercent ||
+                  row.cylinderRole != tank.tankRole)) ||
           tank.tankRole == TankRole.surfaceSupply.name ||
           (start ? tank.startPressure : tank.endPressure) != null ||
           (start && (tank.endPressure ?? 0) > row.pressureBar) ||

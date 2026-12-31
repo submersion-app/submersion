@@ -1,3 +1,5 @@
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,15 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+typedef _CylinderChoice = ({
+  String dive,
+  String tank,
+  String label,
+  String role,
+  double oxygen,
+  double helium,
+});
+
 Future<void> showManualPressureCapture(
   BuildContext context,
   WidgetRef ref, {
@@ -18,6 +29,9 @@ Future<void> showManualPressureCapture(
   if (diverId == null) return;
   final observedAt = DateTime.now().toUtc();
   double? pressure;
+  String? change;
+  _CylinderChoice? selected;
+  final repository = ref.read(diveRepositoryProvider);
 
   final formatter = ref.read(unitFormatterProvider);
   final value = await showModalBottomSheet<double>(
@@ -46,6 +60,60 @@ Future<void> showManualPressureCapture(
                 'The original measurement time is saved with this reading.',
               ),
               const SizedBox(height: Spacing.s16),
+              TextButton.icon(
+                icon: const Icon(Icons.scuba_diving),
+                label: Text(selected?.label ?? 'Choose draft cylinder'),
+                onPressed: () async {
+                  final drafts = await repository.getDraftDives(
+                    diverId: diverId,
+                  );
+                  if (!context.mounted) return;
+                  final choice = await showDialog<_CylinderChoice>(
+                    context: context,
+                    builder: (dialog) => SimpleDialog(
+                      title: const Text('Draft cylinders'),
+                      children: [
+                        SimpleDialogOption(
+                          onPressed: () => Navigator.pop(dialog, (
+                            dive: '',
+                            tank: '',
+                            label: '',
+                            role: '',
+                            oxygen: 0.0,
+                            helium: 0.0,
+                          )),
+                          child: const Text('Quick reading'),
+                        ),
+                        for (final draft in drafts)
+                          for (final (i, tank) in draft.tanks.indexed)
+                            if (tank.role != TankRole.surfaceSupply)
+                              Builder(
+                                builder: (context) {
+                                  final label =
+                                      '${formatter.formatDateTime(draft.dateTime)} · ${draft.name ?? draft.site?.name ?? draft.id} · #${i + 1} ${tank.name ?? tank.role.name} · ${tank.role.name} · ${tank.gasMix.name}';
+                                  return SimpleDialogOption(
+                                    onPressed: () => Navigator.pop(dialog, (
+                                      dive: draft.id,
+                                      tank: tank.id,
+                                      label: label,
+                                      role: tank.role.name,
+                                      oxygen: tank.gasMix.o2,
+                                      helium: tank.gasMix.he,
+                                    )),
+                                    child: Text(label),
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
+                  );
+                  if (choice != null && context.mounted) {
+                    refresh(
+                      () => selected = choice.tank.isEmpty ? null : choice,
+                    );
+                  }
+                },
+              ),
               TextField(
                 onChanged: (text) => refresh(() {
                   pressure = switch (readNumber(text, allowNegative: false)) {
@@ -65,6 +133,17 @@ Future<void> showManualPressureCapture(
               ),
               Wrap(
                 children: [
+                  for (final event in ['fill', 'swap'])
+                    ChoiceChip(
+                      label: Text(
+                        event == 'fill' ? 'After fill' : 'After swap',
+                      ),
+                      selected: change == event,
+                      onSelected: (enabled) => refresh(() {
+                        change = enabled ? event : null;
+                        if (enabled) boundary = 'start';
+                      }),
+                    ),
                   for (final endpoint in ['start', 'end'])
                     ChoiceChip(
                       label: Text(
@@ -73,8 +152,10 @@ Future<void> showManualPressureCapture(
                             : context.l10n.diveLog_tank_label_endPressure,
                       ),
                       selected: boundary == endpoint,
-                      onSelected: (v) =>
-                          refresh(() => boundary = v ? endpoint : null),
+                      onSelected: (v) => refresh(() {
+                        boundary = v ? endpoint : null;
+                        if (boundary != "start") change = null;
+                      }),
                     ),
                 ],
               ),
@@ -89,7 +170,9 @@ Future<void> showManualPressureCapture(
                   ),
                   Expanded(
                     child: FilledButton(
-                      onPressed: pressure == null
+                      onPressed:
+                          pressure == null ||
+                              (selected != null && boundary == null)
                           ? null
                           : () => Navigator.pop(context, pressure),
                       child: Text(context.l10n.common_action_save),
@@ -108,10 +191,25 @@ Future<void> showManualPressureCapture(
       ref.read(currentDiverIdProvider) != diverId) {
     return;
   }
-  await ManualPressureObservationRepository().create(
-    pressureBar: value,
-    observedAt: observedAt,
-    boundary: boundary,
-    diverId: diverId,
-  );
+  try {
+    await ManualPressureObservationRepository().create(
+      draftId: selected?.dive,
+      tankId: selected?.tank,
+      cylinderLabel: selected?.label,
+      cylinderRole: selected?.role,
+      expectedOxygen: selected?.oxygen,
+      expectedHelium: selected?.helium,
+      context: change,
+      pressureBar: value,
+      observedAt: observedAt,
+      boundary: boundary,
+      diverId: diverId,
+    );
+  } on StateError {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.diveDay_saveFailed)));
+    }
+  }
 }

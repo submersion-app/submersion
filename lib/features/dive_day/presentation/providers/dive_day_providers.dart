@@ -128,3 +128,33 @@ final diveDayStepProvider = Provider.autoDispose<DiveDayStep>(
     recording: ref.watch(activeGpsRecordingProvider) != null,
   ),
 );
+
+/// Review is independent of the live marking clock. Include adjoining days
+/// so a pre-entry reading can be matched to a dive after midnight.
+final pressureReviewDivesProvider = FutureProvider.autoDispose
+    .family<List<Dive>, DateTime>((ref, day) async {
+      final id = ref.watch(currentDiverIdProvider);
+      if (id == null) return const [];
+      final repo = ref.watch(diveRepositoryProvider);
+      ref.invalidateSelfWhen(repo.watchDivesChanges());
+      final dives = await repo.getDivesInRange(
+        DateTime.utc(day.year, day.month, day.day - 1),
+        DateTime.utc(
+          day.year,
+          day.month,
+          day.day + 2,
+        ).subtract(const Duration(milliseconds: 1)),
+        diverId: id,
+      );
+      return dives.where((d) => !d.isPlanned).toList()
+        ..sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
+    });
+
+final pressureHistoryProvider = FutureProvider.autoDispose
+    .family<List<ManualPressureObservation>, DateTime>((ref, day) async {
+      final id = ref.watch(currentDiverIdProvider);
+      if (id == null) return const [];
+      final repo = ManualPressureObservationRepository();
+      ref.invalidateSelfWhen(repo.watchChanges());
+      return repo.getForDay(day, diverId: id);
+    });

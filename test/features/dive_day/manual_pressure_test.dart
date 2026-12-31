@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/features/dive_day/domain/manual_pressure_observation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase;
@@ -299,6 +300,164 @@ void main() {
             .tankId,
         't',
       );
+    },
+  );
+
+  test(
+    'draft capture rechecks ownership, gas, boundary and exact cylinder',
+    () async {
+      await seed();
+      Future<ManualPressureObservation> capture(
+        String? tank, {
+        String owner = 'a',
+      }) => repo.create(
+        pressureBar: 180,
+        observedAt: today,
+        diverId: owner,
+        draftId: 'd',
+        tankId: tank,
+        boundary: 'start',
+      );
+      await expectLater(capture(null), throwsArgumentError);
+      await expectLater(capture('bail'), throwsStateError);
+      await db.customStatement('UPDATE dives SET is_draft=1');
+      await expectLater(capture('bail', owner: 'b'), throwsStateError);
+      await expectLater(capture('hose'), throwsStateError);
+      final r = await capture('bail');
+      Future<bool> apply(String tank, String endpoint) => repo.confirm(
+        reading: r,
+        diverId: 'a',
+        diveId: 'd',
+        tankId: tank,
+        endpoint: endpoint,
+      );
+      expect(await apply('t', 'start'), isFalse);
+      expect(await apply('bail', 'end'), isFalse);
+      await db.customStatement(
+        "UPDATE dive_tanks SET o2_percent=50 WHERE id='bail'",
+      );
+      expect(await apply('bail', 'start'), isFalse);
+      await db.customStatement(
+        "UPDATE dive_tanks SET o2_percent=21 WHERE id='bail'",
+      );
+      expect(await apply('bail', 'start'), isTrue);
+    },
+  );
+  testWidgets(
+    'capture a planned bailout cylinder after a swap and review history',
+    (tester) async {
+      await seed();
+      await db.customStatement('UPDATE dives SET is_draft=1,dive_date_time=?', [
+        DateTime.utc(
+          today.year,
+          today.month,
+          today.day,
+          11,
+        ).millisecondsSinceEpoch,
+      ]);
+      await pumpDiveDay(tester, now: today);
+      Future<void> tap(String label) async {
+        final target = find.text(label);
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tap('Record pressure');
+      await tap('Choose draft cylinder');
+      await tap('Quick reading');
+      await tap('Choose draft cylinder');
+      expect(find.textContaining('surfaceSupply'), findsNothing);
+      await tester.tap(find.textContaining('bailout'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '172');
+      await tap('After swap');
+      await tap('Save');
+      final r = (await repo.getForDay(today)).single;
+      expect(
+        (
+          r.diveId,
+          r.tankId,
+          r.cylinderRole,
+          r.gasO2,
+          r.gasHe,
+          r.boundary,
+          r.context,
+        ),
+        ('d', 'bail', 'bailout', 21, 0, 'start', 'swap'),
+      );
+      expect(r.assignmentConfirmed, isFalse);
+      await tap('Pressure history');
+      await tap('OK');
+      expect(find.textContaining('swap'), findsWidgets);
+      await tester.tap(find.byIcon(Icons.speed).last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('bailout'), findsWidgets);
+      expect(find.textContaining('backGas'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a changed draft mix cannot silently replace the chosen cylinder gas',
+    (tester) async {
+      await seed();
+      await db.customStatement('UPDATE dives SET is_draft=1');
+      await pumpDiveDay(tester, now: today);
+      for (final f in [
+        find.text('Record pressure'),
+        find.text('Choose draft cylinder'),
+        find.textContaining('bailout'),
+      ]) {
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+      await db.customStatement(
+        "UPDATE dive_tanks SET o2_percent=50 WHERE id='bail'",
+      );
+      await tester.enterText(find.byType(TextField), '170');
+      await tester.tap(find.text('After fill'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(await repo.getForDay(today), isEmpty);
+      expect(find.byType(SnackBar), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'history reads the selected day only and offers the next midnight dive of the same diver',
+    (tester) async {
+      await seed();
+      final day = DateTime(2025, 12, 31);
+      final midnight = DateTime.utc(2026, 1, 1, 0, 30);
+      await db.customStatement('UPDATE dives SET dive_date_time=?', [
+        midnight.millisecondsSinceEpoch,
+      ]);
+      await db.customStatement(
+        "INSERT INTO dives (id,diver_id,dive_date_time,created_at,updated_at) VALUES ('d2','a',?,1,1),('other','b',?,1,1)",
+        [
+          midnight.add(const Duration(hours: 2)).millisecondsSinceEpoch,
+          midnight.millisecondsSinceEpoch,
+        ],
+      );
+      final r = await repo.create(
+        pressureBar: 177,
+        observedAt: DateTime(2025, 12, 31, 23),
+        diverId: 'a',
+      );
+      await repo.create(
+        pressureBar: 121,
+        observedAt: DateTime(2025, 12, 31, 23),
+        diverId: 'b',
+      );
+      final page = await pumpDiveDay(tester, now: today);
+      expect(await page.container.read(pressureHistoryProvider(day).future), [
+        r,
+      ]);
+      final dives = await page.container.read(
+        pressureReviewDivesProvider(day).future,
+      );
+      expect(dives.map((d) => d.id), ['d', 'd2']);
+      expect(dives.first.tanks.map((t) => t.id), contains('bail'));
     },
   );
 }

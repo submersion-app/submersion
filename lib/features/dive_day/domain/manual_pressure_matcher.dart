@@ -8,6 +8,7 @@ List<ManualPressureObservation> candidatesForBoundary({
   required DateTime entry,
   required DateTime exit,
   required String endpoint,
+  String? tankId,
   DateTime? previousExit,
   DateTime? nextEntry,
 }) {
@@ -18,6 +19,7 @@ List<ManualPressureObservation> candidatesForBoundary({
       observations
           .where(
             (o) =>
+                (o.tankId == null || o.tankId == tankId) &&
                 (lower == null || !o.observedAt.isBefore(lower)) &&
                 (upper == null || !o.observedAt.isAfter(upper)),
           )
@@ -25,6 +27,11 @@ List<ManualPressureObservation> candidatesForBoundary({
         ..sort((a, b) => a.observedAt.compareTo(b.observedAt));
   if (surface.isEmpty) return const [];
   final candidate = start ? surface.last : surface.first;
+  // A fill/swap is a new cylinder interval. A later reading cannot
+  // describe the previous dive's end, even if the earlier one is missing.
+  if (!start && (candidate.context == 'fill' || candidate.context == 'swap')) {
+    return const [];
+  }
   if (candidate.assignmentConfirmed ||
       (candidate.boundary != null && candidate.boundary != endpoint) ||
       (candidate.boundary == null &&

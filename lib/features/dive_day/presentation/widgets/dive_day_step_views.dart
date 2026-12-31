@@ -238,7 +238,26 @@ class DiveDayBetweenDivesControls {
 }
 
 class ManualPressureDaySummary extends ConsumerWidget {
-  const ManualPressureDaySummary({super.key});
+  const ManualPressureDaySummary({super.key, this.day});
+  final DateTime? day;
+
+  Future<void> _history(BuildContext context) async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (date == null || !context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) =>
+          SingleChildScrollView(child: ManualPressureDaySummary(day: date)),
+    );
+  }
 
   Future<void> _review(
     BuildContext context,
@@ -249,7 +268,12 @@ class ManualPressureDaySummary extends ConsumerWidget {
     final diverId = ref.read(currentDiverIdProvider);
     if (diverId == null || reading.diverId != diverId) return;
     final units = ref.read(unitFormatterProvider);
-    final dives = ref.read(diveDayDivesProvider).value ?? const [];
+    final dives =
+        (day == null
+                ? ref.read(diveDayDivesProvider)
+                : ref.read(pressureReviewDivesProvider(day!)))
+            .value ??
+        const [];
     final result =
         await showModalBottomSheet<
           ({String dive, String tank, String endpoint, String description})
@@ -268,7 +292,10 @@ class ManualPressureDaySummary extends ConsumerWidget {
               ),
               for (final (i, dive) in dives.indexed)
                 for (final (j, tank) in dive.tanks.indexed)
-                  if (tank.role != TankRole.surfaceSupply)
+                  if (tank.role != TankRole.surfaceSupply &&
+                      (reading.diveId == null ||
+                          (reading.diveId == dive.id &&
+                              reading.tankId == tank.id)))
                     for (final endpoint in ['start', 'end'])
                       Builder(
                         builder: (context) {
@@ -281,10 +308,12 @@ class ManualPressureDaySummary extends ConsumerWidget {
                               ? surfacedAt(dives[i - 1])
                               : null;
                           final suggested =
-                              dive.tanks.length == 1 &&
+                              (reading.tankId == tank.id ||
+                                  dive.tanks.length == 1) &&
                               exit != null &&
                               candidatesForBoundary(
                                 observations: readings,
+                                tankId: tank.id,
                                 entry: fromWallClockUtc(
                                   dive.effectiveEntryTime,
                                 ),
@@ -303,9 +332,12 @@ class ManualPressureDaySummary extends ConsumerWidget {
                               ? context.l10n.diveLog_tank_label_startPressure
                               : context.l10n.diveLog_tank_label_endPressure;
                           final blocked =
-                              existing != null || tank.hasPressureSeries;
+                              existing != null ||
+                              tank.hasPressureSeries ||
+                              (reading.boundary != null &&
+                                  reading.boundary != endpoint);
                           final description =
-                              '${units.formatTime(dive.effectiveEntryTime)} · #${j + 1} ${tank.name ?? tank.role.name} · ${tank.gasMix.name}';
+                              '${day == null ? units.formatTime(dive.effectiveEntryTime) : units.formatDateTime(dive.effectiveEntryTime)} · #${j + 1} ${tank.name ?? tank.role.name} · ${tank.gasMix.name}';
                           return ListTile(
                             title: Text(description),
                             subtitle: Text(
@@ -383,9 +415,22 @@ class ManualPressureDaySummary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final readings =
-        ref.watch(manualPressureObservationsForDayProvider).value ??
+        (day == null
+                ? ref.watch(manualPressureObservationsForDayProvider)
+                : ref.watch(pressureHistoryProvider(day!)))
+            .value ??
         const <ManualPressureObservation>[];
-    if (readings.isEmpty) return const SizedBox.shrink();
+    final history = TextButton.icon(
+      onPressed: () => _history(context),
+      icon: const Icon(Icons.history),
+      label: const Text('Pressure history'),
+    );
+    if (readings.isEmpty && day == null) return history;
+    final dives =
+        (day == null
+                ? ref.watch(diveDayDivesProvider)
+                : ref.watch(pressureReviewDivesProvider(day!)))
+            .value;
     final formatter = ref.watch(unitFormatterProvider);
     return Card(
       child: Padding(
@@ -394,9 +439,11 @@ class ManualPressureDaySummary extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pressure readings',
+              day == null ? 'Pressure readings' : formatter.formatDate(day!),
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            if (day == null) history,
+            if (readings.isEmpty) const Text('No readings'),
             for (final reading in readings)
               ListTile(
                 dense: true,
@@ -408,16 +455,25 @@ class ManualPressureDaySummary extends ConsumerWidget {
                 ),
                 onTap:
                     reading.assignmentConfirmed ||
-                        !(ref
-                                .watch(diveDayDivesProvider)
-                                .value
-                                ?.any((d) => d.tanks.isNotEmpty) ??
+                        !(dives?.any(
+                              (d) => d.tanks.any(
+                                (t) =>
+                                    reading.tankId == null ||
+                                    (reading.diveId == d.id &&
+                                        reading.tankId == t.id),
+                              ),
+                            ) ??
                             false)
                     ? null
                     : () => _review(context, ref, reading, readings),
                 title: Text(formatter.formatPressure(reading.pressureBar)),
                 subtitle: Text(
-                  formatter.formatDateTime(reading.observedAt.toLocal()),
+                  [
+                    formatter.formatDateTime(reading.observedAt.toLocal()),
+                    if (reading.context.isNotEmpty) reading.context,
+                    if (reading.cylinderLabel != null) reading.cylinderLabel!,
+                    if (reading.cylinderRole != null) reading.cylinderRole!,
+                  ].join(' · '),
                 ),
               ),
           ],
