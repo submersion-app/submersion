@@ -28,7 +28,7 @@ void main() {
 
   /// The diver's own server, unless it is written as a web address, which the
   /// masking knows; and a file they chose, unless it is in quotes.
-  final server = RegExp(r'\.(?:host|bucket)$');
+  final server = RegExp(r'(?:^|\.)_?(?:host|bucket)$');
   final file = RegExp(
     r'^p\.basename\(|(?:^|\.)(?:\w*[pP]ath|directory|backupsDir|root'
     r'|targetFolder)$',

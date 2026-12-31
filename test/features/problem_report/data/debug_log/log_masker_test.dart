@@ -256,6 +256,15 @@ void main() {
         'at [folder] | error: x',
     'Pre-migration backup registration failed; .db is on disk at /mnt/With Ann':
         'Pre-migration backup registration failed; .db is on disk at [folder]',
+    'Push of 4096 bytes to git.example.net failed after 1.2 s | error: x':
+        'Push of 4096 bytes to [host] failed after 1.2 s | error: x',
+    'GET ann-dives: attempt 1 of 3 failed after 30.0 s: timed out':
+        'GET [file]: attempt 1 of 3 failed after 30.0 s: timed out',
+    'PUT Ann Lee/dives.json (418 bytes): attempt 2 of 3 failed after 1.0 s: x':
+        'PUT [folder]/[file].json (418 bytes): attempt 2 of 3 failed after '
+        '1.0 s: x',
+    "PUT /dav/Ann's/dives.json: attempt 1 of 3 failed after 1.0 s: x":
+        'PUT [folder]/[file].json: attempt 1 of 3 failed after 1.0 s: x',
     'Cached photo from nas.example.net not read: x':
         'Cached photo from [host] not read: x',
     'Could not read the file size: x': 'Could not read the file size: x',

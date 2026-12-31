@@ -116,6 +116,8 @@ final oldFileWordings = [
     r' \| error: |$',
   ),
   _file('Volume probe failed for ', '; assuming online'),
+  // Still written like this: a bucket, or a key or path on the diver's server.
+  _file('[A-Z]{3,9} ', r'(?: \(\d+ bytes\))?: attempt \d+ of '),
   _file('Hash budget spent under ', '; the rest is picked up'),
   _file('Skipping already-linked ', ' for dive $_id\$|\$'),
   _file(
@@ -149,7 +151,7 @@ final oldHostWording = RegExp(
   '^((?:WebDAV probe succeeded|Header lookup failed|Motion photo probe failed'
   '|(?:Motion photo|Video) download (?:failed|refused)'
   '|No Synology share session) for |(?:Cached p|P)hoto from '
-  '|Downloading video from '
+  r'|Downloading video from |Push of \d+ bytes to '
   '|No motion video in the photo from |Video download from '
   r'|Scan failed for media [\w-]+ \()(?!https?:)([^\s:()]+)',
 );
