@@ -7,10 +7,13 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/resolvers/local_file_resolver.dart'
     show kLocalResolveConcurrency, kVolumeProbeTtl;
+import 'package:submersion/features/media/data/repositories/connector_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
+import 'package:submersion/features/media/data/services/gallery_titles.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -63,11 +66,25 @@ final assetResolutionServiceProvider = Provider<AssetResolutionService>((ref) {
   );
 });
 
+/// The names of photos in this device's library that came without one. See
+/// [GalleryTitles].
+final galleryTitlesProvider = Provider<GalleryTitles>((ref) {
+  return GalleryTitles(
+    picker: ref.watch(photoPickerServiceProvider),
+    library: const PhotoManagerTitleLookup(),
+    resolve: ref.watch(assetResolutionServiceProvider).resolveAssetId,
+  );
+});
+
 /// Recognises gallery assets already linked to a dive or site, as this
 /// device knows them. See [LinkedGalleryAssets].
+// no-tick: holds a function, not its answer: the accounts are read afresh by
+// each scan that asks.
 final linkedGalleryAssetsProvider = Provider<LinkedGalleryAssets>((ref) {
   return LinkedGalleryAssets(
     resolve: ref.watch(assetResolutionServiceProvider).resolveAssetId,
+    titles: ref.watch(galleryTitlesProvider),
+    accountIds: () => ConnectorLinkRepository().accountIds(),
   );
 });
 

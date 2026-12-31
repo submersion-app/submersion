@@ -11,7 +11,9 @@ enum ImmichErrorKind {
   /// No answer: wrong address, server down, no network.
   unreachable,
 
-  /// The server refused the API key (401 or 403).
+  /// The server refused the API key: 401 for the key itself, 403 for a key
+  /// without the permission the request needs. See
+  /// [ImmichApiException.statusCode].
   keyRejected,
 
   /// The server does not know the endpoint (400 or 404): too old a version.
@@ -124,20 +126,28 @@ class ImmichApiClient {
   /// [searchByTakenRange] so a large album is not read whole.
   /// [onTruncated] is called when the read stopped at the page limit with
   /// more to come, so the caller can read the range again in parts.
+  /// [onPage] is given each page as it arrives, so a caller keeps those
+  /// before one that fails.
   Future<List<ImmichAsset>> albumAssets(
     String id, {
     required DateTime after,
     required DateTime before,
     void Function()? onTruncated,
-  }) => _search({
-    'albumIds': [id],
-    'takenAfter': after.toUtc().toIso8601String(),
-    'takenBefore': before.toUtc().toIso8601String(),
-  }, onTruncated: onTruncated);
+    void Function(List<ImmichAsset> page)? onPage,
+  }) => _search(
+    {
+      'albumIds': [id],
+      'takenAfter': after.toUtc().toIso8601String(),
+      'takenBefore': before.toUtc().toIso8601String(),
+    },
+    onTruncated: onTruncated,
+    onPage: onPage,
+  );
 
   Future<List<ImmichAsset>> _search(
     Map<String, Object?> filter, {
     void Function()? onTruncated,
+    void Function(List<ImmichAsset> page)? onPage,
   }) async {
     final assets = <ImmichAsset>[];
     int? page = 1;
@@ -156,7 +166,9 @@ class ImmichApiClient {
       if (items is! List) {
         throw const ImmichApiException(ImmichErrorKind.badAnswer);
       }
-      assets.addAll(items.map(ImmichAsset.fromJson).nonNulls);
+      final found = items.map(ImmichAsset.fromJson).nonNulls.toList();
+      assets.addAll(found);
+      onPage?.call(found);
       // Immich sends the next page number as a string, null on the last.
       page = int.tryParse('${result['nextPage']}');
     }
@@ -326,7 +338,8 @@ class ImmichApiClient {
       body.timeout(responseTimeout);
 
   static ImmichApiException _statusError(int status) => switch (status) {
-    401 || 403 => const ImmichApiException(ImmichErrorKind.keyRejected),
+    401 ||
+    403 => ImmichApiException(ImmichErrorKind.keyRejected, statusCode: status),
     400 || 404 => const ImmichApiException(ImmichErrorKind.tooOld),
     _ => ImmichApiException(ImmichErrorKind.status, statusCode: status),
   };

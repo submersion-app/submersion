@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/display_zoom.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -42,6 +43,7 @@ Future<void> _pumpShell(
   double keyboard = 0,
   SystemBarLayout? systemBar,
   FakeViewPadding padding = FakeViewPadding.zero,
+  double zoom = DisplayZoom.defaultValue,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -49,7 +51,7 @@ Future<void> _pumpShell(
   tester.view.padding = padding;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({SettingsKeys.displayZoom: zoom});
   final prefs = await SharedPreferences.getInstance();
   final router = GoRouter(
     initialLocation: '/dashboard',
@@ -78,6 +80,8 @@ Future<void> _pumpShell(
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        builder: (context, child) =>
+            DisplayZoomScope(zoom: zoom, child: child!),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -237,6 +241,128 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    // The folded Duo follows rotation (#6253). On its side the camera is at
+    // the top of the bar column one way round and at the bottom the other.
+    for (final (edge, top, bottom) in [
+      ('left', 66.0, 0.0),
+      ('right', 0.0, 66.0),
+    ]) {
+      testWidgets('the folded Duo in landscape reaches every destination '
+          'beside a bar on the $edge', (tester) async {
+        await _pumpShell(
+          tester,
+          const _Page(),
+          size: const Size(678, 466),
+          systemBar: SystemBarLayout(
+            edge: edge,
+            top: top,
+            bottom: bottom,
+            width: 84,
+          ),
+        );
+
+        final rail = tester.getRect(find.byType(NavigationRail));
+        final viewport = tester.getRect(
+          find.ancestor(
+            of: find.byType(NavigationRail),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        expect(viewport.top, top);
+        expect(viewport.bottom, 466 - bottom);
+        expect(rail.width, 84);
+        expect(edge == 'left' ? rail.left : 678 - rail.right, 0);
+        expect(find.byType(NavigationBar), findsNothing);
+
+        final last = find
+            .descendant(
+              of: find.byType(NavigationRail),
+              matching: find.byIcon(Icons.settings_outlined),
+            )
+            .last;
+        expect(tester.getRect(last).bottom, greaterThan(466 - bottom));
+        await tester.ensureVisible(last);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(last).bottom, lessThanOrEqualTo(466 - bottom));
+        expect(last.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    // The body already ends at the keyboard, which covers the camera, so the
+    // camera must not take its space a second time.
+    for (final (keyboard, end) in [(230.0, 236.0), (40.0, 400.0)]) {
+      testWidgets('the rail ends at the higher of the camera and a $keyboard '
+          'point keyboard', (tester) async {
+        await _pumpShell(
+          tester,
+          const _Page(),
+          size: const Size(678, 466),
+          keyboard: keyboard,
+          systemBar: const SystemBarLayout(
+            edge: 'right',
+            bottom: 66,
+            width: 84,
+          ),
+        );
+
+        final viewport = tester.getRect(
+          find.ancestor(
+            of: find.byType(NavigationRail),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        expect(viewport.bottom, end);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    // The bar is measured in screen points, and Display Zoom rescales the app.
+    for (final zoom in [DisplayZoom.min, DisplayZoom.max]) {
+      testWidgets('the rail clears the camera and fills the bar column at zoom '
+          '$zoom', (tester) async {
+        for (final (top, bottom) in [(66.0, 0.0), (0.0, 66.0)]) {
+          await _pumpShell(
+            tester,
+            const _Page(),
+            size: const Size(678, 466),
+            zoom: zoom,
+            systemBar: SystemBarLayout(
+              edge: 'right',
+              top: top,
+              bottom: bottom,
+              width: 84,
+            ),
+          );
+
+          final viewport = tester.getRect(
+            find.ancestor(
+              of: find.byType(NavigationRail),
+              matching: find.byType(SingleChildScrollView),
+            ),
+          );
+          expect(viewport.top, moreOrLessEquals(top));
+          expect(viewport.bottom, moreOrLessEquals(466 - bottom));
+          expect(viewport.width, moreOrLessEquals(84));
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+    }
+
+    testWidgets('the folded Duo in landscape with a horizontal bar keeps the '
+        'bottom bar', (tester) async {
+      await _pumpShell(
+        tester,
+        const _Page(),
+        size: const Size(678, 466),
+        systemBar: const SystemBarLayout(edge: 'horizontal'),
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a stale full-window rail width leaves the page usable', (
       tester,

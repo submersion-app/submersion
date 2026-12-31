@@ -38,6 +38,7 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 
 // Re-export merge types so callers can import from buddy_repository.dart
@@ -485,10 +486,16 @@ class BuddyRepository {
         await clearEquipmentLocationBuddyLinks(_db, _syncRepository, [
           id,
         ], now: DateTime.now().millisecondsSinceEpoch);
-        // Gear they sold keeps their name (issue #5140).
-        await clearEquipmentSellerBuddyLinks(_db, _syncRepository, [
-          id,
-        ], now: DateTime.now().millisecondsSinceEpoch);
+        // Gear they sold or bought keeps their name (issues #5140, #6254).
+        for (final role in GearContactRole.values) {
+          await clearEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            [id],
+            now: DateTime.now().millisecondsSinceEpoch,
+            role: role,
+          );
+        }
         // Their group memberships and tag links (issue #5814), tombstoned:
         // the cascade would remove them without a word to other devices.
         await tombstoneBuddyAffiliations(_db, _syncRepository, [id]);

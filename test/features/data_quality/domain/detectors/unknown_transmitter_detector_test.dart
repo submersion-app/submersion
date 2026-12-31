@@ -59,6 +59,26 @@ void main() {
     expect(det.detect(ctx).single.id, det.detect(ctx).single.id);
   });
 
+  // A dismissal holds by the finding's id, which an earlier version derived
+  // from the serial as the tank stores it.
+  test('the finding id keeps the zeros of the stored serial (#3367)', () {
+    final ctx = makeContext(
+      dive: makeTestDive(tanks: [_tank(serial: ' 076287 ')]),
+    );
+
+    final finding = det.detect(ctx).single;
+
+    expect(
+      finding.id,
+      qualityFindingId(
+        diveId: ctx.dive.id,
+        detectorId: det.id,
+        discriminator: '076287',
+      ),
+    );
+    expect(finding.params['serial'], '76287');
+  });
+
   test('offers an assign repair carrying the serial', () {
     final ctx = makeContext(
       dive: makeTestDive(tanks: [_tank(serial: '180777')]),

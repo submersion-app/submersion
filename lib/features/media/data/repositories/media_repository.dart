@@ -1901,7 +1901,9 @@ class MediaRepository {
   }
 
   /// Gallery rows linked to [diveId], carrying only what gallery dedupe
-  /// reads (see [galleryLinkFromRow]): no image data, no enrichment.
+  /// reads (see [galleryLinkFromRow]): no image data, no enrichment. With
+  /// them the rows a connector holds, which name no gallery asset: a gallery
+  /// scan would otherwise add their photos again (issue #6293).
   Future<List<domain.MediaItem>> getGalleryLinksForDive(String diveId) =>
       _getGalleryLinks(_ownedBy(MediaOwnerKind.dive, diveId), 'dive: $diveId');
 
@@ -1925,7 +1927,11 @@ class MediaRepository {
       final m = _db.media;
       final query = _db.selectOnly(m)
         ..addColumns(galleryLinkColumns(m))
-        ..where(scope & m.platformAssetId.isNotNull());
+        ..where(
+          scope &
+              (m.platformAssetId.isNotNull() |
+                  m.sourceType.equals(MediaSourceType.serviceConnector.name)),
+        );
       final rows = await query.get();
       return await withOwners(_db, [
         for (final row in rows) galleryLinkFromRow(row, m),
