@@ -60350,6 +60350,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Représenter l’équipement de chaque plongée sur un plongeur dans sa carte Équipement';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Afficher la flottabilité calculée sur les plongées';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Ajoute la flottabilité calculée sous le lestage';
+
+  @override
   String get settings_appearance_tissueColorScheme =>
       'Couleurs de la charge tissulaire';
 

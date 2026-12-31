@@ -94238,6 +94238,18 @@ abstract class AppLocalizations {
   /// **'Draw each dive\'s gear on a diver in its equipment card'**
   String get settings_appearance_showDiveFigure_subtitle;
 
+  /// No description provided for @settings_appearance_showModeledBuoyancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show modeled buoyancy on dives'**
+  String get settings_appearance_showModeledBuoyancy;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the calculated buoyancy below the weights'**
+  String get settings_appearance_showModeledBuoyancy_subtitle;
+
   /// No description provided for @settings_appearance_tissueColorScheme.
   ///
   /// In en, this message translates to:

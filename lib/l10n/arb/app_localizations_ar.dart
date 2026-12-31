@@ -61171,6 +61171,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض معدات كل غطسة على غواص في بطاقة المعدات';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'عرض الطفو المحسوب في الغطسات';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'يضيف الطفو المحسوب أسفل الأوزان';
+
+  @override
   String get settings_appearance_tissueColorScheme => 'ألوان تحميل الأنسجة';
 
   @override

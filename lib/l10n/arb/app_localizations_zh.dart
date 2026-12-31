@@ -56523,6 +56523,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '在装备卡片中将每次潜水的装备显示在潜水员图上';
 
   @override
+  String get settings_appearance_showModeledBuoyancy => '在潜水中显示计算的浮力';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle => '在配重下方显示计算的浮力';
+
+  @override
   String get settings_appearance_tissueColorScheme => '组织饱和度颜色';
 
   @override

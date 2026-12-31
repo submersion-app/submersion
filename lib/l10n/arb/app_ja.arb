@@ -17763,6 +17763,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "ダイブの指標にデータの出典を表示",
   "settings_appearance_showDiveFigure": "ダイブにダイバーの図を表示",
   "settings_appearance_showDiveFigure_subtitle": "器材カードで、各ダイブの器材をダイバーの図に描画",
+  "settings_appearance_showModeledBuoyancy": "ダイブに計算上の浮力を表示",
+  "settings_appearance_showModeledBuoyancy_subtitle": "ウェイトの下に計算上の浮力を表示します",
   "settings_appearance_tissueColorScheme": "組織負荷の配色",
   "settings_appearance_tissueColorScheme_subtitle": "組織ヒートマップと3Dビューのカラースケール",
   "diveLog_detail_gearFigureName": "このダイブの器材",

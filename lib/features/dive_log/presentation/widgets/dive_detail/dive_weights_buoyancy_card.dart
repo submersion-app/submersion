@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twi
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_header_actions.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_weight_rows.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trim_calculator/presentation/trim_calculator_navigation.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
@@ -25,7 +26,9 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 /// (the way the Environment card's satellite conditions read the stored dive).
 /// [showWeights] is false when there is no lead to list. The model part shows
 /// once it has an outcome; until then, or for a dive it cannot model, the card
-/// holds the weights alone.
+/// holds the weights alone. A diver who hides the modeled buoyancy (issue
+/// #6320) gets the weights alone too, under the Weight title, and the model
+/// is not worked out for the card.
 class DiveWeightsBuoyancyCard extends ConsumerWidget {
   const DiveWeightsBuoyancyCard({
     super.key,
@@ -57,9 +60,14 @@ class DiveWeightsBuoyancyCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final showModel = ref.watch(
+      settingsProvider.select((s) => s.showModeledBuoyancy),
+    );
     // AsyncValue.value keeps the last outcome while the provider reloads, as
     // it does behind every refresh of the dive, so the model stays on screen.
-    final outcome = ref.watch(buoyancyTwinProvider(stored.id)).value;
+    final outcome = showModel
+        ? ref.watch(buoyancyTwinProvider(stored.id)).value
+        : null;
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
 
@@ -73,7 +81,9 @@ class DiveWeightsBuoyancyCard extends ConsumerWidget {
               builder: (context, constraints) {
                 const room = _leadingWidth + _minTitleWidth + _pencilWidth;
                 return RecordCardHeader(
-                  title: context.l10n.diveDetailSection_weights_name,
+                  title: showModel
+                      ? context.l10n.diveDetailSection_weights_name
+                      : context.l10n.diveLog_detail_section_weight,
                   leading: Icon(Icons.waves, color: theme.colorScheme.primary),
                   trailing: outcome == null
                       ? null
@@ -101,7 +111,8 @@ class DiveWeightsBuoyancyCard extends ConsumerWidget {
               ),
               const Divider(height: Spacing.s16),
             ],
-            BuoyancySection(diveId: stored.id, dive: stored, units: units),
+            if (showModel)
+              BuoyancySection(diveId: stored.id, dive: stored, units: units),
           ],
         ),
       ),

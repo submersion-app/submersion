@@ -289,6 +289,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setTripServiceLeadDays(21),
     n.setShowDataSourceBadges(!d.showDataSourceBadges),
     n.setShowDiveFigure(!d.showDiveFigure),
+    n.setShowModeledBuoyancy(!d.showModeledBuoyancy),
     n.setAutoColorCorrection(!d.autoColorCorrection),
     n.acceptPlanningDisclaimer(),
     n.setShowProfilePanelInTableView(!d.showProfilePanelInTableView),

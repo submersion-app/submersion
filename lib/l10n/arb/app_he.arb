@@ -17438,6 +17438,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "הצגת ייחוס המקור על מדדי הצלילה",
   "settings_appearance_showDiveFigure": "הצגת דמות הצולל בצלילות",
   "settings_appearance_showDiveFigure_subtitle": "הצגת הציוד של כל צלילה על צולל בכרטיס הציוד",
+  "settings_appearance_showModeledBuoyancy": "הצגת הציפה המחושבת בצלילות",
+  "settings_appearance_showModeledBuoyancy_subtitle": "מוסיף את הציפה המחושבת מתחת למשקולות",
   "settings_appearance_tissueColorScheme": "צבעי עומס הרקמות",
   "settings_appearance_tissueColorScheme_subtitle": "סולם הצבעים של מפות החום של הרקמות ושל תצוגת התלת־ממד",
   "diveLog_detail_gearFigureName": "הציוד בצלילה זו",

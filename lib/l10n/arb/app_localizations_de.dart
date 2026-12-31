@@ -60105,6 +60105,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Ausrüstung jedes Tauchgangs in seiner Ausrüstungskarte an einem Taucher zeigen';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Berechneten Auftrieb bei Tauchgängen anzeigen';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Zeigt die Auftriebsberechnung unter den Gewichten';
+
+  @override
   String get settings_appearance_tissueColorScheme =>
       'Farben der Gewebesättigung';
 

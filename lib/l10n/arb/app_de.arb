@@ -17622,6 +17622,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Quellenangabe bei Tauchgangswerten anzeigen",
   "settings_appearance_showDiveFigure": "Taucherfigur bei Tauchgängen zeigen",
   "settings_appearance_showDiveFigure_subtitle": "Die Ausrüstung jedes Tauchgangs in seiner Ausrüstungskarte an einem Taucher zeigen",
+  "settings_appearance_showModeledBuoyancy": "Berechneten Auftrieb bei Tauchgängen anzeigen",
+  "settings_appearance_showModeledBuoyancy_subtitle": "Zeigt die Auftriebsberechnung unter den Gewichten",
   "settings_appearance_tissueColorScheme": "Farben der Gewebesättigung",
   "settings_appearance_tissueColorScheme_subtitle": "Farbskala der Gewebe-Heatmaps und der 3D-Ansicht",
   "diveLog_detail_gearFigureName": "Ausrüstung dieses Tauchgangs",
