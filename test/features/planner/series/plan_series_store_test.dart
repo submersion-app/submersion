@@ -1,3 +1,4 @@
+import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -68,6 +69,47 @@ void main() {
 
   PlanSeriesNotifier series() => c.read(planSeriesNotifierProvider.notifier);
   DivePlanState editor() => c.read(divePlanNotifierProvider);
+
+  test(
+    'forwarding a saved series preserves a missing seed without sharing the log',
+    () async {
+      series().addDive();
+      final original = await currentStoredSeries(c);
+      const config = PlanEngineConfig();
+      expect(
+        seriesFromSubplanJson(
+          seriesToSubplanJson(original, config),
+        )!.startingExposureOmitted,
+        isFalse,
+      );
+      final file = seriesToSubplanJson(
+        original.copyWith(followedDiveId: 'private-seed'),
+        config,
+      );
+      expect(file, isNot(contains('private-seed')));
+      final imported = seriesFromSubplanJson(file)!;
+      expect(imported.followedDiveId, isNull);
+      expect(imported.startingExposureOmitted, isTrue);
+      expect(imported.copyWith(), imported);
+      final repo = c.read(divePlanSeriesRepositoryProvider);
+      final saved = await repo.saveSeries(imported);
+      expect(saved.startingExposureOmitted, isTrue);
+      await openSavedPlan(c, saved.dives.first.plan.id);
+      series().renameSelected('Forwarded');
+      await saveCurrentSeries(c);
+      final reopened = (await repo.getSeries(saved.id))!;
+      final copy = (await repo.duplicateSeries(saved.id))!;
+      for (final row in [reopened, copy, await currentStoredSeries(c)]) {
+        expect(row.followedDiveId, isNull);
+        final forwarded = seriesToSubplanJson(row, config);
+        expect(forwarded, isNot(contains('private-seed')));
+        expect(
+          seriesFromSubplanJson(forwarded)!.startingExposureOmitted,
+          isTrue,
+        );
+      }
+    },
+  );
 
   test('a series reopens with its dives, names and intervals', () async {
     series().addDive();

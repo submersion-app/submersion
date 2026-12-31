@@ -211,6 +211,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'dive_plan_series': {
     'followed_dive_id': 'The logged dive the series follows on from, whose tissues and tanks seed its first plan',
+    'starting_exposure_omitted': 'Only the absence of the exported seed is retained, never its source ID',
   },
   'dive_plan_tanks': {
     'deco_switch_depth': 'MOD set by hand in meters, for any role',

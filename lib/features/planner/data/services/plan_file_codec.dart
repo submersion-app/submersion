@@ -221,7 +221,8 @@ String seriesToSubplanJson(
       engineConfig: series.dives.first.plan.portableEngine ?? engineConfig,
     ),
     'series': {
-      if (series.followedDiveId != null) 'startingExposureOmitted': true,
+      if (series.followedDiveId != null || series.startingExposureOmitted)
+        'startingExposureOmitted': true,
       'name': series.name,
       'dives': [
         for (final (index, dive) in series.dives.indexed)
@@ -326,6 +327,7 @@ StoredSeries? seriesFromSubplanJson(String source, {DateTime? now}) {
       throw const FormatException('Plan file carries an empty series');
     }
     return StoredSeries(
+      startingExposureOmitted: map['startingExposureOmitted'] as bool? ?? false,
       id: _uuid.v4(),
       name: map['name'] as String,
       dives: dives,

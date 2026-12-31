@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -558,9 +557,7 @@ Future<String?> importSharedPlan(
     context,
     shared: shared,
     exposureMissing:
-        series != null &&
-        (!shared ||
-            (jsonDecode(source)['series']['startingExposureOmitted'] == true)),
+        series != null && (!shared || series.startingExposureOmitted),
   );
   if (local == null ||
       !context.mounted ||

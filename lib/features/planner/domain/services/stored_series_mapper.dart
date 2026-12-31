@@ -24,6 +24,7 @@ PlanSeries seriesFromStored(
   ];
   final first = dives.first.state;
   return PlanSeries(
+    startingExposureOmitted: stored.startingExposureOmitted,
     id: stored.id,
     follow: follow,
     selectedIndex: selectedIndex,

@@ -30,12 +30,16 @@ void main() {
       for (final column in ['portable_engine_json']) {
         await old.customStatement('ALTER TABLE dive_plans DROP COLUMN $column');
       }
+      await old.customStatement(
+        'ALTER TABLE dive_plan_series DROP COLUMN starting_exposure_omitted',
+      );
       await old.customStatement('PRAGMA user_version = 790');
     } finally {
       await old.close();
     }
     final db = open();
     addTearDown(db.close);
+    expect(await db.select(db.divePlanSeries).get(), isEmpty);
     final plan = await db.select(db.divePlans).getSingle();
     expect(plan.setpointSwitchDepth, 12);
 

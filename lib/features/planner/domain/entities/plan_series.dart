@@ -108,9 +108,13 @@ class PlanSeries extends Equatable {
   /// follows none.
   final SeriesFollow? follow;
 
+  /// The source series depended on a logged dive excluded from the file.
+  final bool startingExposureOmitted;
+
   const PlanSeries({
     required this.dives,
     this.selectedIndex = 0,
+    this.startingExposureOmitted = false,
     this.follow,
     this.id,
     this.structureChanged = false,
@@ -144,6 +148,7 @@ class PlanSeries extends Equatable {
     return PlanSeries(
       dives: dives ?? this.dives,
       selectedIndex: selectedIndex ?? this.selectedIndex,
+      startingExposureOmitted: startingExposureOmitted,
       follow: clearFollow ? null : (follow ?? this.follow),
       id: clearId ? null : (id ?? this.id),
       structureChanged: structureChanged ?? this.structureChanged,
@@ -168,6 +173,7 @@ class PlanSeries extends Equatable {
     dives,
     selectedIndex,
     follow,
+    startingExposureOmitted,
     id,
     structureChanged,
   ];

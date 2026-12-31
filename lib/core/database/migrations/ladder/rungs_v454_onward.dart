@@ -243,6 +243,11 @@ extension RungsFromV454 on AppDatabase {
     if (from < 790) await reportProgress();
     if (from < 794) {
       await _addColumnIfMissing('dive_plans', 'portable_engine_json', 'TEXT');
+      await _addColumnIfMissing(
+        'dive_plan_series',
+        'starting_exposure_omitted',
+        'INTEGER NOT NULL DEFAULT 0 CHECK (starting_exposure_omitted IN (0, 1))',
+      );
       await reportProgress();
     }
   }

@@ -150,5 +150,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     await _assertShowModeledBuoyancyColumn();
     // v794: shared calculation defaults.
     await _addColumnIfMissing('dive_plans', 'portable_engine_json', 'TEXT');
+    await _addColumnIfMissing(
+      'dive_plan_series',
+      'starting_exposure_omitted',
+      'INTEGER NOT NULL DEFAULT 0 CHECK (starting_exposure_omitted IN (0, 1))',
+    );
   }
 }
