@@ -156,13 +156,21 @@ both land in order. The later index can miss the earlier commit's files; the
 existing index repair lists any file that is on the branch but not in the
 index. That repair is shared with the API session.
 
-A delete in the later commit can also remove a version of the file the earlier
-one had just written. GitLab's reply names the commit ours landed on, so the
-adapter compares the deleted files with it and adds a rewritten one back. It
-adds it as a new file, which GitLab refuses if a still newer version exists by
-then. Until that is done, every look at the branch tries it first. If the tab
-closes before then, or GitLab's reply to the raced commit is lost, the file
-stays off the branch and is only in its history.
+A delete in the later commit could also remove a version of the file the
+earlier one had just written. So on GitLab a delete takes two commits:
+
+1. Move the file to `.submersion/deleting/<blob id>/<random>/<path>`, where the
+   id is that of the version the device meant to delete. GitLab moves whatever
+   the file holds as it makes the commit, so nothing is lost.
+2. Delete it there if its content has that id. Otherwise move it back, which
+   GitLab refuses if a newer version is at the path by then; that one stays.
+
+What is left to do is on the branch itself, so it survives a lost reply and a
+closed tab: every GitLab browser session finishes what it finds before it
+reads the branch. Until one does, a file caught in the gap stays aside, and
+other devices do not see it. Installed apps ignore the folder, as they do
+everything in `.submersion`, and do not finish it. A view-only browser leaves
+it alone.
 
 Trees larger than one reply are read to the end (GitLab's pages) or refused
 (GitHub's `truncated` flag). A partial listing is never treated as complete,
@@ -176,8 +184,13 @@ Gitea's and Forgejo's version address first, then GitLab's. If neither
 answers, the test fails with the help described below.
 
 A Gitea served under a path (`example.org/git/you/dive-log`) works, since its
-repositories always have exactly two path segments. A GitLab under a path is
-not supported.
+repositories always have exactly two path segments.
+
+A GitLab project can be in nested groups, so its address does not say where
+the server's own path ends. The browser asks each possible place in turn, the
+shortest first, also when the host's name says it is GitLab. It does not ask
+when there is only one place, or on gitlab.com. If none answers as GitLab on a
+host with that name, the server is taken to be at the top.
 
 ### Creating the branch
 

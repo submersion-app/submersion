@@ -96,6 +96,57 @@ void main() {
     expect(closed, isA<GiteaApi>());
   });
 
+  group('a GitLab under a path', () {
+    // What such a server answers a visitor.
+    http.Response visitor() =>
+        http.Response('{"message":"401 Unauthorized"}', 401);
+
+    test('is found below it, whatever the host is called', () async {
+      answers = {
+        gitea: http.Response('<html>site</html>', 404),
+        '/gitlab$gitea': http.Response('<html>GitLab</html>', 404),
+        gitlab: http.Response('<html>site</html>', 404),
+        '/gitlab$gitlab': visitor(),
+      };
+      for (final host in ['example.org', 'gitlab.example.com']) {
+        final api = await resolve('https://$host/gitlab/group/logs.git');
+        expect(
+          (api as GitLabApi).rest.root,
+          'https://$host/gitlab/api/v4/projects/group%2Flogs',
+        );
+      }
+    });
+
+    test('is not mistaken for a nested group', () async {
+      answers = {gitlab: visitor()};
+      final api = await resolve('https://gitlab.example.com/a/b/logs.git');
+      expect(
+        (api as GitLabApi).rest.root,
+        'https://gitlab.example.com/api/v4/projects/a%2Fb%2Flogs',
+      );
+      expect(requests, hasLength(1));
+    });
+
+    test('is found behind a site that is failing', () async {
+      answers = {
+        gitea: http.Response('<html>site</html>', 404),
+        gitlab: http.Response('bad gateway', 502),
+        '/gitlab$gitlab': visitor(),
+      };
+      final api = await resolve('https://example.org/gitlab/group/logs.git');
+      expect((api as GitLabApi).rest.root, contains('/gitlab/api/v4/'));
+    });
+
+    test('is never looked for on gitlab.com, or when nothing answers as one '
+        'on a host with its name', () async {
+      final public = await resolve('https://gitlab.com/a/b/logs.git');
+      expect((public as GitLabApi).rest.root, contains('a%2Fb%2Flogs'));
+      expect(requests, isEmpty);
+      final own = await resolve('https://gitlab.example.com/a/b/logs.git');
+      expect((own as GitLabApi).rest.root, contains('a%2Fb%2Flogs'));
+    });
+  });
+
   test('a host that is neither is not available in a browser', () async {
     answers = {
       gitea: http.Response('<html>login</html>', 200),

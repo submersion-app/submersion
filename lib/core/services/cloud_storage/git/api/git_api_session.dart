@@ -169,11 +169,28 @@ class GitApiSession implements GitBranchClient {
 
   // ---- Reading --------------------------------------------------------------
 
+  /// Where the branch is, once deletes an earlier visit left halfway are
+  /// finished. A view-only browser leaves them.
+  Future<GitObjectId?> _findTip(GitHostApi api) async {
+    final tip = await api.branchTip(branch);
+    if (tip == null || tip == _current?.tip || ViewOnlyMode.instance.isActive) {
+      return tip;
+    }
+    return api.finishDeletes(
+      branch,
+      tip,
+      author: () async {
+        await _refuseExposedCommitter(api);
+        return identity();
+      },
+    );
+  }
+
   @override
   Future<GitApiSnapshot> open() async {
     final api = await _host();
     final look = _look();
-    final tip = await api.branchTip(branch);
+    final tip = await _findTip(api);
     if (tip != null) return _apply(await _load(api, tip), look);
     // A view-only browser makes no branch (issue #4165). It reads as a store
     // without a logbook, and is not remembered, so one made later is found.
@@ -184,7 +201,7 @@ class GitApiSession implements GitBranchClient {
       // Another device created it first; adopt theirs.
       if (e.code != GitErrorCode.staleTip) rethrow;
       final lookAgain = _look();
-      final theirs = await api.branchTip(branch);
+      final theirs = await _findTip(api);
       if (theirs == null) rethrow;
       return _apply(await _load(api, theirs), lookAgain);
     }
@@ -196,7 +213,7 @@ class GitApiSession implements GitBranchClient {
     if (known == null) return open();
     final api = await _host();
     final look = _look();
-    final tip = await api.branchTip(branch);
+    final tip = await _findTip(api);
     if (tip == null) {
       if (look < _appliedLook) return _current ?? open();
       _current = null;

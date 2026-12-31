@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_branch_files.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.dart';
@@ -74,6 +75,13 @@ class FakeGitHostApi implements GitHostApi {
     final tip = await repo.tip(branch);
     return tip == null ? null : GitObjectId.fromHex(tip);
   }
+
+  @override
+  Future<GitObjectId> finishDeletes(
+    String branch,
+    GitObjectId tip, {
+    required Future<GitCommitIdentity> Function() author,
+  }) async => tip;
 
   @override
   Future<GitHostTree> tree(GitObjectId commit) async {

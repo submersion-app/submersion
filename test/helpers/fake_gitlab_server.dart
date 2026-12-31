@@ -10,7 +10,11 @@ class FakeGitLabServer extends FakeGitServer {
     super.repo, {
     this.accessLevel = 40,
     this.listsAccess = true,
+    this.mount = '',
   });
+
+  /// The path the server is under, as `/gitlab`.
+  final String mount;
 
   /// The token owner's role: 30 is Developer, the first that may push.
   final int accessLevel;
@@ -21,6 +25,9 @@ class FakeGitLabServer extends FakeGitServer {
 
   /// Runs once, after a commit was checked and before it is made.
   Future<void> Function()? onChecked;
+
+  /// Whether the reply to the next commit made is lost on its way back.
+  bool losesCommitReply = false;
 
   static const int _projectId = 7;
 
@@ -35,12 +42,14 @@ class FakeGitLabServer extends FakeGitServer {
   @override
   Future<http.Response> route(http.Request request) async {
     // The project is one segment, its slashes encoded.
-    const root = '/api/v4/projects/group%2Fsub%2Flogs';
-    if (request.url.path == '/api/v4/projects') {
+    final root = '$mount/api/v4/projects/group%2Fsub%2Flogs';
+    if (request.url.path == '$mount/api/v4/projects') {
       return _projects(request.url.queryParameters);
     }
     if (!request.url.path.startsWith(root)) return _missing();
-    final segments = request.url.pathSegments.sublist(4);
+    final segments = request.url.pathSegments.sublist(
+      '$mount/api/v4/projects/logs'.split('/').length - 1,
+    );
     final query = request.url.queryParameters;
     return switch ((request.method, segments)) {
       ('GET', []) => FakeGitServer.reply({
@@ -96,8 +105,18 @@ class FakeGitLabServer extends FakeGitServer {
 
   Future<http.Response> _tree(Map<String, String> query) async {
     final asked = int.parse(query['per_page'] ?? '20');
+    final folder = query['path'];
+    final files = [
+      for (final file in await repo.files(query['ref']!))
+        if (folder == null || file.path.startsWith('$folder/')) file,
+    ];
+    if (folder != null && files.isEmpty) {
+      return FakeGitServer.reply({
+        'message': '404 invalid revision or path Not Found',
+      }, 404);
+    }
     final (entries, _) = FakeGitServer.page(
-      await repo.files(query['ref']!),
+      files,
       int.parse(query['page'] ?? '1'),
       asked < 100 ? asked : 100,
     );
@@ -127,35 +146,43 @@ class FakeGitLabServer extends FakeGitServer {
     if (parent == null && !await repo.isEmpty()) {
       return refuse('You can only create or edit files when on a branch');
     }
-    final now = {
+    var now = {
       if (parent != null)
-        for (final file in await repo.files(parent)) file.path,
+        for (final file in await repo.files(parent)) file.path: file.id.hex,
     };
     final blobs = <String, String>{};
     final deletes = <String>[];
     final creates = <String>{};
+    final needed = <String>{};
+    final moves = <String, String>{};
     for (final item in body['actions']! as List) {
       final action = item as Map<String, Object?>;
       final path = action['file_path']! as String;
       final kind = action['action'];
-      if (kind == 'create') {
-        if (now.contains(path)) {
+      final from = action['previous_path'] as String? ?? path;
+      if (kind == 'create' || kind == 'move') {
+        if (now.containsKey(path)) {
           return refuse('A file with this name already exists');
         }
         creates.add(path);
-      } else {
-        if (!now.contains(path)) {
+      }
+      if (kind != 'create') {
+        if (!now.containsKey(from)) {
           return refuse("A file with this name doesn't exist");
         }
+        needed.add(from);
         final seen = action['last_commit_id'] as String?;
         if (seen != null &&
-            await _lastChange(seen, path) != await _lastChange(parent!, path)) {
+            await _lastChange(seen, from) != await _lastChange(parent!, from)) {
           return refuse(
-            'The file has changed since you started editing it: $path',
+            'The file has changed since you started editing it: $from',
           );
         }
       }
-      if (kind == 'delete') {
+      if (kind == 'move') {
+        if (action['content'] != null) return refuse('not used by the app');
+        moves[path] = from;
+      } else if (kind == 'delete') {
         deletes.add(path);
       } else {
         blobs[path] = await repo.writeBlob(
@@ -168,12 +195,22 @@ class FakeGitLabServer extends FakeGitServer {
     if (meanwhile != null) {
       await meanwhile();
       parent = await repo.tip(branch);
-      // Whether a new file is new is checked again as the commit is made;
-      // what an updated or deleted one holds is not.
-      final late = (await repo.files(parent!)).map((file) => file.path);
-      if (late.any(creates.contains)) {
+      // Which files exist is checked again as the commit is made; what an
+      // updated, moved or deleted one holds is not.
+      now = {
+        for (final file in await repo.files(parent!)) file.path: file.id.hex,
+      };
+      if (creates.any(now.containsKey)) {
         return refuse('A file with this name already exists');
       }
+      if (!needed.every(now.containsKey)) {
+        return refuse("A file with this name doesn't exist");
+      }
+    }
+    // A move keeps what the file holds in the commit it is made on.
+    for (final MapEntry(:key, :value) in moves.entries) {
+      blobs[key] = now[value]!;
+      deletes.add(value);
     }
     final commit = await repo.writeCommit(
       await repo.writeTree(parent, blobs, deletes),
@@ -185,6 +222,10 @@ class FakeGitLabServer extends FakeGitServer {
       committer: ('Token Owner', ownerEmail),
     );
     await repo.setTip(branch, commit);
+    if (losesCommitReply) {
+      losesCommitReply = false;
+      throw http.ClientException('XMLHttpRequest error.');
+    }
     return FakeGitServer.reply({
       'id': commit,
       'parent_ids': [?parent],

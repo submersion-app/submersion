@@ -134,6 +134,31 @@ void main() {
     });
   });
 
+  test('settings changed while the client is made are the ones used', () async {
+    GitConfig on(String repository) => GitConfig(
+      repoUrl: 'https://github.com/you/$repository',
+      username: 'you',
+      token: 't',
+    );
+    final store = GitCredentialsStore(storage: InMemoryKeychain());
+    await store.save(on('old'));
+    final built = <String>[];
+    final provider = GitStorageProvider(
+      store: store,
+      clientFactory: (config, _) {
+        built.add(config.repoUrl);
+        return _SlowClient();
+      },
+    );
+    addTearDown(provider.dispose);
+    await provider.loadConfig();
+    await store.save(on('new'));
+    final folder = provider.getOrCreateSyncFolder();
+    provider.forgetCachedConfig();
+    await folder;
+    expect(built, [on('new').repoUrl]);
+  });
+
   group('in a browser', () {
     late GitBareRepo repo;
     setUp(() async => repo = await GitBareRepo.create());

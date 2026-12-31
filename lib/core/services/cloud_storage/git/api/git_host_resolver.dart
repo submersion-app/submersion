@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:http/http.dart' as http;
 import 'package:submersion/core/services/cloud_storage/git/api/git_api_http.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_api_session.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api.dart';
+import 'package:submersion/core/services/cloud_storage/git/api/git_host_api_support.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitea_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/github_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitlab_api.dart';
@@ -22,7 +25,9 @@ GitBranchClient gitBrowserClient(
 );
 
 /// The API of the server [remote] is on. A host its address names is not
-/// asked. Any other is asked which server it runs, without the diver's token.
+/// asked, except where a GitLab of the diver's own is: its address does not
+/// tell a group from a path the server is under. Any other is asked which
+/// server it runs. No question carries the diver's token.
 ///
 /// Throws [GitErrorCode.hostNotInBrowser] for a server Submersion cannot use
 /// from a browser, and [GitErrorCode.unreachable] when nothing could be read,
@@ -31,20 +36,22 @@ Future<GitHostApi> resolveGitHostApi(
   GitRemote remote, {
   http.Client? client,
 }) async {
-  switch (detectGitHost(remote.cloneUrl)) {
+  final kind = detectGitHost(remote.cloneUrl);
+  switch (kind) {
     case GitHostKind.github:
       return GitHubApi(remote, client: client);
-    case GitHostKind.gitlab:
+    case GitHostKind.gitlab
+        when remote.host == 'gitlab.com' || _mostMounts(remote) == 0:
       return GitLabApi(remote, client: client);
     case GitHostKind.giteaLike:
       return GiteaApi(remote, client: client);
     case GitHostKind.bitbucket:
       throw _notInBrowser(remote);
-    case GitHostKind.other:
+    case GitHostKind.gitlab || GitHostKind.other:
       // The adapter that is chosen keeps it.
       final shared = client ?? TimeoutHttpClient.overSockets();
       try {
-        return await _ask(remote, shared);
+        return await _ask(remote, shared, kind);
       } catch (_) {
         shared.close();
         rethrow;
@@ -59,8 +66,17 @@ GitException _notInBrowser(GitRemote remote) => GitException(
   host: remote.host,
 );
 
-Future<GitHostApi> _ask(GitRemote remote, http.Client client) async {
+/// How many segments of [remote]'s address a GitLab can be under at most: a
+/// project is always in a group.
+int _mostMounts(GitRemote remote) => max(0, gitRepoSegments(remote).length - 2);
+
+Future<GitHostApi> _ask(
+  GitRemote remote,
+  http.Client client,
+  GitHostKind kind,
+) async {
   GitException? failure;
+  GitException? broken;
   var answers = 0;
 
   /// Whether the server's version address below [root] answers as such a
@@ -75,7 +91,10 @@ Future<GitHostApi> _ask(GitRemote remote, http.Client client) async {
       failure ??= e;
       return false;
     }
-    if (reply.status == 429 || reply.status >= 500) throw rest.error(reply);
+    if (reply.status == 429 || reply.status >= 500) {
+      broken ??= rest.error(reply);
+      return false;
+    }
     answers++;
     final Object? body;
     try {
@@ -89,11 +108,16 @@ Future<GitHostApi> _ask(GitRemote remote, http.Client client) async {
         : reply.status == 401 || reply.status == 403;
   }
 
-  if (await runs(GiteaApi.apiRoot(remote))) {
+  final namesGitLab = kind == GitHostKind.gitlab;
+  if (!namesGitLab && await runs(GiteaApi.apiRoot(remote))) {
     return GiteaApi(remote, client: client);
   }
-  if (await runs('${remote.cloneUrl.origin}/api/v4')) {
-    return GitLabApi(remote, client: client);
+  for (var mount = 0; mount <= _mostMounts(remote); mount++) {
+    if (await runs(GitLabApi.apiRoot(remote, mount))) {
+      return GitLabApi(remote, mount: mount, client: client);
+    }
   }
+  if (broken case final error?) throw error;
+  if (namesGitLab) return GitLabApi(remote, client: client);
   throw answers == 0 ? failure! : _notInBrowser(remote);
 }

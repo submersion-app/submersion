@@ -1,5 +1,6 @@
 import 'package:submersion/core/services/cloud_storage/git/api/git_api_http.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
@@ -70,6 +71,14 @@ abstract class GitHostApiBase implements GitHostApi {
 
   @override
   void close() => rest.close();
+
+  /// Nothing to do where a delete is one step.
+  @override
+  Future<GitObjectId> finishDeletes(
+    String branch,
+    GitObjectId tip, {
+    required Future<GitCommitIdentity> Function() author,
+  }) async => tip;
 
   /// Asks for the repository the way a stranger would. A host hides a
   /// private one, so any plain refusal means private; an answer that says

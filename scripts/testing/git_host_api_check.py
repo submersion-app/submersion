@@ -415,6 +415,7 @@ class GitLab(Host):
         return self.commit(None, puts, [], {})
 
     def commit(self, parent, puts, deletes, known):
+        """As the app does: a delete moves the file aside, then removes it."""
         actions = []
         for path, data in puts.items():
             action = {
@@ -426,10 +427,32 @@ class GitLab(Host):
             if path in known:
                 action["last_commit_id"] = parent
             actions.append(action)
-        actions += [
-            {"action": "delete", "file_path": path, "last_commit_id": parent}
+        held = {
+            path: ".submersion/deleting/%s/1/%s" % (known[path], path)
             for path in deletes
+        }
+        actions += [
+            {
+                "action": "move",
+                "file_path": aside,
+                "previous_path": path,
+                "last_commit_id": parent,
+            }
+            for path, aside in held.items()
         ]
+        made = self.post(actions)
+        if not held:
+            return made
+        files = self.tree(made)
+        self.out.expect(
+            all(files.get(held[path]) == known[path] for path in deletes),
+            "a file moved aside keeps its content",
+        )
+        return self.post(
+            [{"action": "delete", "file_path": aside} for aside in held.values()]
+        )
+
+    def post(self, actions):
         return self.json(
             "POST",
             self.root + "/repository/commits",

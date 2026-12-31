@@ -297,6 +297,7 @@ class GitStorageProvider
     while (true) {
       final generation = _generation;
       final config = await _requireConfig();
+      if (generation != _generation) continue;
       final existing = _session;
       if (existing != null) return existing;
       final build = _clientFactory;

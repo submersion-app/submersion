@@ -69,6 +69,15 @@ abstract interface class GitHostApi {
   /// exist.
   Future<GitObjectId?> branchTip(String branch);
 
+  /// Finishes the deletes a visit left halfway on [branch], now at [tip], and
+  /// returns where the branch is after that. [author] is asked only when
+  /// there are any.
+  Future<GitObjectId> finishDeletes(
+    String branch,
+    GitObjectId tip, {
+    required Future<GitCommitIdentity> Function() author,
+  });
+
   /// Every file at [commit]. Throws rather than return a partial listing.
   Future<GitHostTree> tree(GitObjectId commit);
 
