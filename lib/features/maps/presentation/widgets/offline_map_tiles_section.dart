@@ -577,7 +577,7 @@ class _OfflineMapTilesSectionState
 
     showModalBottomSheet(
       context: context,
-      builder: (context) => Padding(
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
