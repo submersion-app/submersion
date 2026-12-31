@@ -156,7 +156,9 @@ Future<FakeSpeciesRepository> _pump(
           (ref) => _PaneSave(ref.watch(_store.notifier)),
         ),
         if (masterWidth != null)
-          masterPaneWidthProvider.overrideWith((ref) => masterWidth),
+          masterPaneWidthProvider.overrideWith(
+            (ref) => MasterPaneWidthNotifier.unstored(masterWidth),
+          ),
         for (final species in [_shark, _turtle]) ...[
           speciesProvider(
             species.id,

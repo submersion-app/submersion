@@ -239,6 +239,10 @@ with its inputs and fixtures.
   the OpenCaves catalogue page for review-worthy changes.
 - `scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py`: takes
   an equipment catalogue release into the app.
+- `scripts/datasets/catalogue_contracts/catalogue_contract_drift.py`: compares
+  the contract files shared with the equipment and firmware catalogue
+  repositories (samples, attribute keys, equipment type names) and reports
+  where they differ and which side is ahead.
 - `scripts/datasets/geography/generate_country_names.py`: generates the
   country name table for site countries.
 - `scripts/datasets/species_names/check_catalogue_names.py`: compares the species
