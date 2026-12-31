@@ -220,6 +220,18 @@ class MediaUploadPipeline {
       }
 
       final digest = await sha256OfFile(staged);
+      // Only a missing thumbnail brings a covered item with a full copy here
+      // (issue #5815). When the photo was edited since, that copy is the only
+      // one of what it was and this record is all that names it, so the
+      // record stays as it is.
+      final recorded = item.contentHash ?? '';
+      if (recorded.isNotEmpty &&
+          recorded != digest.hash &&
+          library.covers(item) &&
+          hasFullCopyStamp(item)) {
+        await _queue.markDone(entry.id);
+        return UploadOutcome.deduplicated;
+      }
       // Size can lag the hash: a row synced from another device arrives
       // with contentHash set but contentSizeBytes never stamped locally.
       if (item.contentHash != digest.hash ||

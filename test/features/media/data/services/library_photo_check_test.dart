@@ -25,6 +25,7 @@ void main() {
   /// The hash of each asset's file as it is now, and the ones asked for.
   late Map<String, String> hashes;
   late List<String> hashed;
+  Object? hashError;
 
   setUp(() {
     cacheDb = LocalCacheDatabase(
@@ -34,6 +35,7 @@ void main() {
     library = FakePhotoPickerService();
     hashes = {};
     hashed = [];
+    hashError = null;
   });
 
   tearDown(() async {
@@ -54,6 +56,7 @@ void main() {
     fileName: library.fileName,
     contentHash: (assetId) async {
       hashed.add(assetId);
+      if (hashError case final error?) throw error;
       return hashes[assetId];
     },
   );
@@ -213,9 +216,13 @@ void main() {
       );
     });
 
-    test('proves nothing when it cannot be read', () async {
+    // Not "unknown", which is told as missing access to the library and is
+    // not tried again.
+    test('fails the look when it cannot be read', () async {
       hashes.clear();
-      expect(await check(row(), kind: android), LibraryPresence.unknown);
+      await expectLater(check(row(), kind: android), throwsStateError);
+      hashError = StateError('no space left');
+      await expectLater(check(row(), kind: android), throwsA(hashError));
     });
 
     // Reading it could download it from iCloud, for no gain.

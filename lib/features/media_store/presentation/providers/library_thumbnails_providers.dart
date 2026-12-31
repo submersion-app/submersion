@@ -1,5 +1,4 @@
-import 'package:path_provider/path_provider.dart';
-
+import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -65,7 +64,7 @@ final libraryPhotoCheckProvider = Provider<LibraryPhotoCheck>(
     contentHash: (assetId) => galleryOriginalHash(
       const PhotoManagerAssetReader(),
       assetId,
-      cacheDirectory: getTemporaryDirectory,
+      cacheDirectory: AppDirectories.temp,
     ),
   ),
 );

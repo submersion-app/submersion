@@ -138,6 +138,11 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
   full copies stay: not found in this device's library."
 - No answer from the library (access denied, limited access) is not a yes: the
   copy stays.
+- An Android photo whose file cannot be read, as when the phone has no room for
+  the copy that takes, is neither: the removal fails with that reason in Uploads
+  and is tried again.
+- Repairing a missing thumbnail leaves the record alone when the photo was edited
+  since its full copy was made. The record is what names that copy.
 - Submersion does not check that the library itself is backed up, so the dialog
   says so. Apple: "Submersion can't check that iCloud Photos is on. If it's off,
   the only full copy is on this device." Android: "Submersion can't check that
@@ -180,7 +185,8 @@ the originals this device can still read.
   so a device that keeps offline copies still keeps this one.
 - **Apple, or no thumbnail in the cloud:** marked missing, as today. The label on
   the device that linked it reads "Thumbnail only. The full photo is no longer
-  in your Photos library."
+  in your Photos library." The photo can still be a trip's automatic cover, drawn
+  from its thumbnail.
 
 ### Offline copies
 

@@ -189,7 +189,9 @@ your Apple devices can remove copies of Apple Photos items.
 
 If your devices sync, removal waits until this one has caught up with the others.
 A missing thumbnail has to be uploaded first, and over cellular that follows your
-photo setting.
+photo setting. An Android phone reads each photo to check it, which takes free
+space for large videos. If one can't be read, its copy stays, and Uploads shows
+the reason and tries again.
 
 > [!WARNING]
 > **Submersion can't check that your library is backed up.** If iCloud Photos or

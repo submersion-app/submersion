@@ -247,6 +247,22 @@ void main() {
     expectAllKept(await read(id));
   });
 
+  // A phone short of space cannot copy a large video to look at it.
+  test('a photo that could not be read is tried again', () async {
+    final id = await add();
+    whileChecking = () => throw StateError('no space left');
+    final entry = await run(id);
+    expect(entry.state, 'pending');
+    expect(entry.attempts, 1);
+    expect(entry.errorMessage, contains('no space left'));
+    expect(copyKeptReason(entry), isNull);
+    expectAllKept(await read(id));
+
+    whileChecking = null;
+    await processor.process(entry);
+    expect(store.objects.keys, [thumb]);
+  });
+
   test('a switch turned off since leaves every copy', () async {
     final id = await add();
     rule = LibraryThumbnailRule.off;

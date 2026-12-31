@@ -201,6 +201,37 @@ void main() {
     expect((await media.getMediaById(id))!.remoteUploadedAt, isNotNull);
   });
 
+  // An Android gallery may save an edit over the photo. The full copy is then
+  // the only one of what it was, and the record is all that names it.
+  test('a full copy keeps its record when the photo has changed', () async {
+    final on = rule;
+    rule = LibraryThumbnailRule.off;
+    final id = await add();
+    await queue.enqueueUpload(mediaId: id);
+    await next();
+    final hash = await hashOf(id);
+    store.objects.remove(StoreKeys.thumbKey(hash));
+    await media.clearRemoteThumbUploaded(id);
+    final copies = [...store.objects.keys];
+    rule = on;
+
+    gallery.bytes = const [9, 9];
+    await queue.enqueueRepairUpload(mediaId: id);
+    expect(await next(), UploadOutcome.deduplicated);
+
+    final row = (await media.getMediaById(id))!;
+    expect(row.contentHash, hash);
+    expect(row.remoteUploadedAt, isNotNull);
+    expect(store.objects.keys, copies);
+    expect((await queue.allForTesting()).last.state, 'done');
+
+    // Unchanged, it gets its thumbnail back.
+    gallery.bytes = const [1, 2, 3];
+    await queue.enqueueRepairUpload(mediaId: id);
+    expect(await next(), UploadOutcome.uploaded);
+    expect(store.objects.keys, contains(StoreKeys.thumbKey(hash)));
+  });
+
   test('a linked file still uploads in full', () async {
     rule = LibraryThumbnailRule(
       apple: true,

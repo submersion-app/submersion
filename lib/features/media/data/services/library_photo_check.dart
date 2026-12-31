@@ -58,8 +58,7 @@ class LibraryPhotoCheck {
   /// The name the library has for an asset, or null when it has none.
   final Future<String?> Function(String assetId) _fileName;
 
-  /// The hash of an asset's original as it is now, or null when it cannot be
-  /// read.
+  /// The hash of an asset's original as it is now, or null when it is gone.
   final Future<String?> Function(String assetId) _contentHash;
 
   final _log = LoggerService.forClass(
@@ -68,19 +67,31 @@ class LibraryPhotoCheck {
   );
 
   /// [rule] says which device this is and which library it has.
+  ///
+  /// Throws when the photo is there but its file could not be read, as on a
+  /// phone with no room for the copy that takes: that is no matter of access,
+  /// and may work later.
   Future<LibraryPresence> check(
     MediaItem item,
     LibraryThumbnailRule rule,
   ) async {
+    final found = await _look(item, rule);
+    return found == LibraryPresence.present &&
+            rule.library == PhotoLibraryKind.android &&
+            await _isNotWhatWasUploaded(item)
+        ? LibraryPresence.changed
+        : found;
+  }
+
+  /// Whether the photo is in the library, whatever its file holds now.
+  Future<LibraryPresence> _look(
+    MediaItem item,
+    LibraryThumbnailRule rule,
+  ) async {
     try {
-      if (await _linkedHereAndPresent(item, rule)) {
-        return rule.library == PhotoLibraryKind.android &&
-                await _isNotWhatWasUploaded(item)
-            ? LibraryPresence.changed
-            : LibraryPresence.present;
-      }
-      if (rule.library == PhotoLibraryKind.apple &&
-          await _presentByIdentifier(item)) {
+      if (await _linkedHereAndPresent(item, rule) ||
+          rule.library == PhotoLibraryKind.apple &&
+              await _presentByIdentifier(item)) {
         return LibraryPresence.present;
       }
       return await _permission() == PhotoPermissionStatus.authorized
