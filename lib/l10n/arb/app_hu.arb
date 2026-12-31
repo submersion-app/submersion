@@ -2743,7 +2743,7 @@
   "diveLog_detail_errorLoading": "Hiba a merülés betöltésekor",
   "diveLog_detail_label_airTemp": "Levegő hőm.",
   "diveLog_detail_label_avgDepth": "Átlag mélység",
-  "diveLog_detail_label_waterTempMaxMinAvg": "Vízhőm. (max/min/átlag)",
+  "diveLog_detail_label_waterTempMaxMinAvg": "Vízhőm.\n(max/min/átlag)",
   "diveLog_detail_label_buddy": "Búvártárs",
   "diveLog_detail_label_currentDirection": "Áramlat iránya",
   "diveLog_detail_label_currentStrength": "Áramlat erőssége",

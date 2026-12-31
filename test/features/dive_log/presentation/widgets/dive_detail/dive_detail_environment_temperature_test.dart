@@ -69,7 +69,7 @@ void main() {
       );
 
       final heading = tester.getTopLeft(find.text('Dive Conditions')).dy;
-      final row = tester.getTopLeft(find.text('Water Temp (max/min/avg)')).dy;
+      final row = tester.getTopLeft(find.text('Water Temp\n(max/min/avg)')).dy;
       expect(row, greaterThan(heading));
       expect(find.text('20°C / 12°C / 16°C'), findsOneWidget);
     },
@@ -128,7 +128,7 @@ void main() {
 
     expect(find.text('Air Temp'), findsOneWidget);
     expect(find.text('Dive Conditions'), findsNothing);
-    expect(find.text('Water Temp (max/min/avg)'), findsNothing);
+    expect(find.text('Water Temp\n(max/min/avg)'), findsNothing);
   });
 
   testWidgets('fits a phone width in every language', (tester) async {

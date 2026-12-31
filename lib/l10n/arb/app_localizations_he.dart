@@ -8389,7 +8389,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_waterTempMaxMinAvg =>
-      'טמפ\' מים (מרבית/מזערית/ממוצעת)';
+      'טמפ\' מים\n(מרבית/מזערית/ממוצעת)';
 
   @override
   String get diveLog_detail_label_buddy => 'שותף';

@@ -3031,7 +3031,7 @@
   "diveLog_detail_errorLoading": "Erro ao carregar mergulho",
   "diveLog_detail_label_airTemp": "Temp do Ar",
   "diveLog_detail_label_avgDepth": "Prof. Média",
-  "diveLog_detail_label_waterTempMaxMinAvg": "Temp. da Água (máx/mín/média)",
+  "diveLog_detail_label_waterTempMaxMinAvg": "Temp. da Água\n(máx/mín/média)",
   "diveLog_detail_label_buddy": "Dupla",
   "diveLog_detail_label_currentDirection": "Direção da Corrente",
   "diveLog_detail_label_currentStrength": "Força da Corrente",

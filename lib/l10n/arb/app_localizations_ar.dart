@@ -8734,7 +8734,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_waterTempMaxMinAvg =>
-      'حرارة الماء (أعلى/أدنى/متوسط)';
+      'حرارة الماء\n(أعلى/أدنى/متوسط)';
 
   @override
   String get diveLog_detail_label_buddy => 'زميل الغوص';

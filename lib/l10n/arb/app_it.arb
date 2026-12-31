@@ -2743,7 +2743,7 @@
   "diveLog_detail_errorLoading": "Errore nel caricamento dell'immersione",
   "diveLog_detail_label_airTemp": "Temp. aria",
   "diveLog_detail_label_avgDepth": "Profondità media",
-  "diveLog_detail_label_waterTempMaxMinAvg": "Temp. acqua (max/min/media)",
+  "diveLog_detail_label_waterTempMaxMinAvg": "Temp. acqua\n(max/min/media)",
   "diveLog_detail_label_buddy": "Compagno",
   "diveLog_detail_label_currentDirection": "Direzione corrente",
   "diveLog_detail_label_currentStrength": "Intensità corrente",

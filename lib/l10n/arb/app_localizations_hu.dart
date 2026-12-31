@@ -8548,7 +8548,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_waterTempMaxMinAvg =>
-      'Vízhőm. (max/min/átlag)';
+      'Vízhőm.\n(max/min/átlag)';
 
   @override
   String get diveLog_detail_label_buddy => 'Búvártárs';
