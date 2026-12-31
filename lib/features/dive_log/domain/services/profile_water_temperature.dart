@@ -40,13 +40,13 @@ abstract final class ProfileWaterTemperature {
   }
 
   /// Whether [points] holds a plausible reading taken underwater, which is
-  /// when [averageAndMaximumOf] has an answer. Stops at the first one.
+  /// when [underwaterRangeOf] has an answer. Stops at the first one.
   static bool hasInWaterReading(List<DiveProfilePoint> points) =>
       points.any((p) => _inWaterReading(p) != null);
 
-  /// The average and the warmest of the plausible readings taken underwater
-  /// (deeper than [kGasUseSurfaceDepthM]) in [points], in any order, or null
-  /// when there is none.
+  /// The warmest, the coldest and the average of the plausible readings taken
+  /// underwater (deeper than [kGasUseSurfaceDepthM]) in [points], in any
+  /// order, or null when there is none.
   ///
   /// The average is over the time underwater, not over samples: each stretch
   /// between two readings counts at its own length, at the mean of its two
@@ -60,14 +60,17 @@ abstract final class ProfileWaterTemperature {
   /// plain mean.
   ///
   /// Unlike [inWaterOf] it keeps the first minutes: a warm upper layer the
-  /// diver descended through is water, and belongs in the maximum.
-  static ({double average, double maximum})? averageAndMaximumOf(
+  /// diver descended through is water, and belongs in the maximum. Unlike
+  /// [minimumOf] its minimum leaves out the surface, as the other two do, so
+  /// the three always describe the same readings.
+  static ({double maximum, double minimum, double average})? underwaterRangeOf(
     List<DiveProfilePoint> points,
   ) {
     final ordered = [...points]
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
     double? previousReading;
     double? maximum;
+    double? minimum;
     var sum = 0.0;
     var count = 0;
     var weighted = 0.0;
@@ -97,15 +100,17 @@ abstract final class ProfileWaterTemperature {
         previousReading == null ? reading : (previousReading + reading) / 2,
       );
       maximum = maximum == null ? reading : math.max(maximum, reading);
+      minimum = minimum == null ? reading : math.min(minimum, reading);
       sum += reading;
       count++;
       previousReading = reading;
     }
     if (previousReading != null) weigh(previousReading);
-    if (maximum == null) return null;
+    if (maximum == null || minimum == null) return null;
     return (
-      average: weighedSeconds > 0 ? weighted / weighedSeconds : sum / count,
       maximum: maximum,
+      minimum: minimum,
+      average: weighedSeconds > 0 ? weighted / weighedSeconds : sum / count,
     );
   }
 

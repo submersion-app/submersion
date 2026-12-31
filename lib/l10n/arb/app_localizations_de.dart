@@ -8564,10 +8564,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Durchschn. Tiefe';
 
   @override
-  String get diveLog_detail_label_avgWaterTemp => 'Durchschn. Wassertemp.';
-
-  @override
-  String get diveLog_detail_label_maxWaterTemp => 'Max. Wassertemp.';
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Wassertemp. (max/min/Ø)';
 
   @override
   String get diveLog_detail_label_buddy => 'Tauchpartner';

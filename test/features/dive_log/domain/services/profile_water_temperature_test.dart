@@ -61,8 +61,8 @@ void main() {
     });
   });
 
-  group('ProfileWaterTemperature.averageAndMaximumOf (issue #5273)', () {
-    const of = ProfileWaterTemperature.averageAndMaximumOf;
+  group('ProfileWaterTemperature.underwaterRangeOf (issue #5273)', () {
+    const of = ProfileWaterTemperature.underwaterRangeOf;
 
     test('null without a plausible reading, as hasInWaterReading says', () {
       for (final points in [
@@ -75,9 +75,9 @@ void main() {
       }
     });
 
-    test('a single reading is its own average and maximum', () {
+    test('a single reading is its own maximum, minimum and average', () {
       final points = [_p(0, null), _p(10, 18.5), _p(20, null)];
-      expect(of(points), (average: 18.5, maximum: 18.5));
+      expect(of(points), (maximum: 18.5, minimum: 18.5, average: 18.5));
       expect(ProfileWaterTemperature.hasInWaterReading(points), isTrue);
     });
 
@@ -90,12 +90,14 @@ void main() {
         closeTo((600 * 20 + 10 * 15 + 60 * 10) / 670, 1e-9),
       );
       expect(stats.maximum, 20);
+      expect(stats.minimum, 10);
     });
 
     test('samples without a temperature are bridged', () {
       expect(of([_p(0, 20), _p(30, null), _p(60, null), _p(90, 10)]), (
-        average: 15.0,
         maximum: 20.0,
+        minimum: 10.0,
+        average: 15.0,
       ));
     });
 
@@ -112,7 +114,7 @@ void main() {
           _p(180, 22),
           _p(240, 85),
         ]),
-        (average: 20.0, maximum: 22.0),
+        (maximum: 22.0, minimum: 18.0, average: 20.0),
       );
     });
 
@@ -129,8 +131,10 @@ void main() {
           at(720, 0.5, 30),
           at(1320, 0, 32),
         ]),
-        (average: 18.0, maximum: 18.0),
+        (maximum: 18.0, minimum: 18.0, average: 18.0),
       );
+      // Nor does cold air set the minimum.
+      expect(of([at(0, 0, -1), at(60, 5, 8), at(120, 5, 8)])!.minimum, 8);
       final deckOnly = [at(0, 0, 34), at(60, 1, 30)];
       expect(of(deckOnly), isNull);
       expect(ProfileWaterTemperature.hasInWaterReading(deckOnly), isFalse);
@@ -172,12 +176,16 @@ void main() {
     test('a descent without any reading does not count', () {
       expect(
         of([_p(0, null), _p(600, null), at(660, 0, 25), at(720, 10, 12)]),
-        (average: 12.0, maximum: 12.0),
+        (maximum: 12.0, minimum: 12.0, average: 12.0),
       );
     });
 
     test('readings at one instant take their plain mean', () {
-      expect(of([_p(5, 18), _p(5, 22)]), (average: 20.0, maximum: 22.0));
+      expect(of([_p(5, 18), _p(5, 22)]), (
+        maximum: 22.0,
+        minimum: 18.0,
+        average: 20.0,
+      ));
     });
   });
 

@@ -13258,17 +13258,11 @@ abstract class AppLocalizations {
   /// **'Avg Depth'**
   String get diveLog_detail_label_avgDepth;
 
-  /// No description provided for @diveLog_detail_label_avgWaterTemp.
+  /// No description provided for @diveLog_detail_label_waterTempMaxMinAvg.
   ///
   /// In en, this message translates to:
-  /// **'Avg Water Temp'**
-  String get diveLog_detail_label_avgWaterTemp;
-
-  /// No description provided for @diveLog_detail_label_maxWaterTemp.
-  ///
-  /// In en, this message translates to:
-  /// **'Max Water Temp'**
-  String get diveLog_detail_label_maxWaterTemp;
+  /// **'Water Temp (max/min/avg)'**
+  String get diveLog_detail_label_waterTempMaxMinAvg;
 
   /// No description provided for @diveLog_detail_label_buddy.
   ///

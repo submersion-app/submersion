@@ -8120,10 +8120,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均深度';
 
   @override
-  String get diveLog_detail_label_avgWaterTemp => '平均水温';
-
-  @override
-  String get diveLog_detail_label_maxWaterTemp => '最高水温';
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温(最高/最低/平均)';
 
   @override
   String get diveLog_detail_label_buddy => '潜伴';
