@@ -245,9 +245,9 @@ class PlanEngineConfig extends Equatable {
     this.ccrAscentSetpointStages = const [],
     this.cnsWarningThreshold = 80,
     this.o2Narcotic = true,
-    // Keep direct engine users unchanged; the live Settings mapper enables
-    // this when the diver's ICD preference is on.
-    this.icdWarningsEnabled = false,
+    // Match the default diver preference. The settings mapper passes an
+    // explicit false when the diver has turned these advisories off.
+    this.icdWarningsEnabled = true,
     this.icdNitrogenRiseLimitBar = 0.5,
     this.endLimitMeters = 30.0,
     this.bestMixEndMeters = 30.0,

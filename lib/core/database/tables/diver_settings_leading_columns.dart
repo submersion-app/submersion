@@ -231,10 +231,6 @@ mixin DiverSettingsLeadingColumns on Table {
   RealColumn get endLimit => real().withDefault(const Constant(30.0))();
   BoolColumn get icdWarningsEnabled =>
       boolean().withDefault(const Constant(true))();
-
-  /// Maximum allowed inspired-N2 rise for the configurable ICD advisory.
-  RealColumn get icdNitrogenRiseLimitBar =>
-      real().withDefault(const Constant(0.5))();
   BoolColumn get useDiveComputerCnsData =>
       boolean().withDefault(const Constant(false))();
   // The per-metric data sources stay at DEFAULT 1 (calculated) even though a

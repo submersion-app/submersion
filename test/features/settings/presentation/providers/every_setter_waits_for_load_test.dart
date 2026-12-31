@@ -188,6 +188,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
       const Color(0xFF123456),
     ),
     n.setIcdWarningsEnabled(!d.icdWarningsEnabled),
+    n.setIcdNitrogenRiseLimitBar(0.75),
     n.setAscentGasSet(AscentGasSet.values.last),
     n.setEndLimit(35),
     n.setDefaultNdlSource(MetricDataSource.values.last),

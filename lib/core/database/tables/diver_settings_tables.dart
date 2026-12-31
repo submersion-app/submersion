@@ -571,6 +571,10 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
 
+  /// Maximum allowed inspired-N2 rise for the configurable ICD advisory.
+  RealColumn get icdNitrogenRiseLimitBar =>
+      real().withDefault(const Constant(0.5))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

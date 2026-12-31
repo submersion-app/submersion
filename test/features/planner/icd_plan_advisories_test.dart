@@ -1,4 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/icd_plan_advisories.dart';
@@ -26,6 +31,21 @@ void main() {
       _row(runtime: 120, depth: 21, o2: .50, he: 0),
     ], environment: DiveEnvironment.standard);
 
+    final labels = lookupAppLocalizations(const Locale('en'));
+    expect(
+      issues.map((i) => i.type),
+      containsAll([
+        PlanIssueType.icdRuleOfFifths,
+        PlanIssueType.icdNitrogenRise,
+      ]),
+    );
+    for (final issue in issues) {
+      expect(
+        planIssueText(labels, issue, const UnitFormatter(AppSettings())),
+        issue.message,
+      );
+      expect(issue.message, contains('at 21.0 m (runtime 60s)'));
+    }
     final nitrogen = issues.singleWhere(
       (issue) => issue.type == PlanIssueType.icdNitrogenRise,
     );
