@@ -148,7 +148,17 @@ class _LibraryThumbnailsSettingsState
         apple: library == PhotoLibraryKind.apple,
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      try {
+        await removal.decline();
+      } catch (e) {
+        // Nothing is removed by this answer; only an earlier yes stays.
+        LoggerService.forClass(
+          LibraryThumbnailsSettings,
+        ).warning('Recording the choice to keep copies failed', error: e);
+      }
+      return;
+    }
     try {
       await removal.start();
     } catch (e) {

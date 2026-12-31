@@ -37,6 +37,7 @@ import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/media_cache_index_sweep.dart';
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -338,14 +339,17 @@ void main() {
     store.objects[StoreKeys.thumbKey('aabb')] = [1];
     await LibraryThumbnailsPolicy().set(PhotoLibraryKind.apple, true);
 
-    await container(
-      syncOn: false,
-      library: PhotoLibraryKind.apple,
-    ).read(storageGcCoordinatorProvider).run(StorageGcTrigger.manual);
+    Future<List<MediaTransferQueueEntry>> clean() async {
+      await container(
+        syncOn: false,
+        library: PhotoLibraryKind.apple,
+      ).read(storageGcCoordinatorProvider).run(StorageGcTrigger.manual);
+      return MediaTransferQueueRepository(database: cacheDb).allForTesting();
+    }
 
-    final queued = await MediaTransferQueueRepository(
-      database: cacheDb,
-    ).allForTesting();
+    expect(await clean(), isEmpty, reason: 'the user never agreed');
+    await RemovalConsent().grant('store-1', DateTime.now());
+    final queued = await clean();
     expect(queued.single.direction, kRemovalDirection);
     final key = StoreKeys.objectKey('aabb', extension: 'jpg');
     expect(strayCopyKeys(queued.single), contains(key));

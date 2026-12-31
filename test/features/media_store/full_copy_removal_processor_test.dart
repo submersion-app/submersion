@@ -76,6 +76,7 @@ void main() {
   late LibraryThumbnailRule rule;
   late LibraryPresence presence;
   late bool takesOver;
+  late bool maySend;
   late FullCopyRemovalProcessor processor;
   late String me;
   final checked = <String>[];
@@ -100,6 +101,7 @@ void main() {
     );
     presence = LibraryPresence.present;
     takesOver = true;
+    maySend = true;
     checked.clear();
     whileChecking = null;
     processor = FullCopyRemovalProcessor(
@@ -121,6 +123,7 @@ void main() {
         return presence;
       },
       takesOver: () async => takesOver,
+      maySendThumbnail: () async => maySend,
     );
     store.objects[original] = [1, 2, 3];
     store.objects[rendition] = [4, 5];
@@ -292,6 +295,67 @@ void main() {
     expect((await run(id)).state, 'done');
     expect(store.objects.keys, [thumb]);
     expect((await read(id)).remoteThumbUploadedAt, isNotNull);
+  });
+
+  test(
+    'a thumbnail gone from the store waits when it may not be sent',
+    () async {
+      store.objects.remove(thumb);
+      // On record, so the gate let the removal through over cellular.
+      final id = await add();
+      maySend = false;
+
+      var entry = await run(id);
+      expect(entry.state, 'pending');
+      expect(entry.attempts, 0);
+      expect(entry.nextAttemptAt, isNotNull);
+      expect(store.objects.keys, unorderedEquals([original, rendition]));
+      expectAllKept(await read(id));
+
+      maySend = true;
+      await processor.process(entry);
+      entry = (await queue.allForTesting()).single;
+      expect(entry.state, 'done');
+      expect(store.objects.keys, [thumb]);
+    },
+  );
+
+  test('nothing is sent for one that has its thumbnail', () async {
+    maySend = false;
+    expect((await run(await add())).state, 'done');
+    expect(store.objects.keys, [thumb]);
+  });
+
+  // Making and sending a thumbnail takes time, and an Android gallery may
+  // save an edit over the photo meanwhile.
+  test('a photo edited while its thumbnail is sent keeps its copy', () async {
+    store.objects.remove(thumb);
+    final id = await add(thumbStamp: null);
+    whileChecking = () {
+      if (store.objects.containsKey(thumb)) presence = LibraryPresence.changed;
+    };
+
+    final entry = await run(id);
+    expect(copyKeptReason(entry), CopyKept.changed);
+    expect(checked, [id, id]);
+    expectAllKept(await read(id));
+  });
+
+  test('bytes replaced on record during the check are not deleted', () async {
+    final id = await add();
+    final pending = <Future<void>>[];
+    whileChecking = () => pending.add(
+      (db.update(db.media)..where((m) => m.id.equals(id))).write(
+        const MediaCompanion(contentHash: Value('ffee')),
+      ),
+    );
+    final newer = StoreKeys.objectKey('ffee', extension: 'jpg');
+    store.objects[newer] = [7];
+
+    final entry = await run(id);
+    await Future.wait(pending);
+    expect(entry.state, 'pending');
+    expect(store.objects.keys, containsAll([original, newer]));
   });
 
   test('a thumbnail in the store but not on record is recorded', () async {

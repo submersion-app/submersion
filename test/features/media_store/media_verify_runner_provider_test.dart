@@ -31,6 +31,7 @@ import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/orphan_delete_policy.dart';
+import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -233,7 +234,12 @@ void main() {
     await sweeper().read(mediaVerifyRunnerProvider)();
     expect((await queue.watchRemovals().first).outstanding, isEmpty);
 
+    // Turned on and "Keep them" chosen: a yes was never given.
     await LibraryThumbnailsPolicy().set(PhotoLibraryKind.apple, true);
+    await sweeper().read(mediaVerifyRunnerProvider)();
+    expect((await queue.watchRemovals().first).outstanding, isEmpty);
+
+    await RemovalConsent().grant('store-1', DateTime.now());
     await sweeper().read(mediaVerifyRunnerProvider)();
     expect((await queue.watchRemovals().first).outstanding, hasLength(1));
     expect(

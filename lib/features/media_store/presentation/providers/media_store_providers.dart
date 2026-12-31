@@ -680,6 +680,13 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         store: store,
         mediaRepository: mediaRepository,
       );
+      final gate = MediaTransferGate(
+        network: network.current,
+        mediaById: mediaRepository.getMediaById,
+        policies: policies,
+        caughtUp: () =>
+            ref.read(orphanDeletePolicyFactoryProvider)().deletesAllowed,
+      );
       // Only a device with a photo library can vouch for a photo in it.
       final removalProcessor = ref.watch(photoLibraryKindProvider) == null
           ? null
@@ -693,6 +700,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
               rule: ref.watch(libraryThumbnailsPolicyProvider).rule,
               presence: ref.watch(libraryPhotoCheckProvider).check,
               takesOver: takesOver,
+              maySendThumbnail: gate.maySendThumbnail,
             );
       // Suspend all transfers when this device detached or when the store no
       // longer carries the marker this device attached to (wiped or
@@ -711,13 +719,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         // Tells a marker read that failed for want of network (a quiet
         // hold) from a store that could not be checked (a suspension).
         isOffline: () async => await network.current() == NetworkKind.offline,
-        gate: MediaTransferGate(
-          network: network.current,
-          mediaById: mediaRepository.getMediaById,
-          policies: policies,
-          caughtUp: () =>
-              ref.read(orphanDeletePolicyFactoryProvider)().deletesAllowed,
-        ).admit,
+        gate: gate.admit,
       );
 
       // Fire-and-forget, and contains its own failures. Checks the flag first:

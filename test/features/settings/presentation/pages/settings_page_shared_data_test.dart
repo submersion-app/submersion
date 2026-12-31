@@ -160,6 +160,9 @@ class _FakeAppSettingsRepository implements AppSettingsRepository {
   Future<String?> getRawSetting(String key) async => null;
 
   @override
+  Future<DateTime?> getSettingChangedAt(String key) async => null;
+
+  @override
   Future<void> setRawSetting(String key, String value) async {}
   @override
   Future<BlenderPreferences?> getBlenderPreferences() async => null;

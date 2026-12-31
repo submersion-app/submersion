@@ -18,6 +18,9 @@ enum _Outcome {
 
   /// It no longer applies, and nothing was removed.
   dropped,
+
+  /// It has a thumbnail to send first, which must not go over cellular.
+  waiting,
   notFound(CopyKept.notFound),
   noAccess(CopyKept.noAccess),
   changed(CopyKept.changed);
@@ -53,6 +56,7 @@ class FullCopyRemovalProcessor {
     )
     presence,
     required Future<bool> Function() takesOver,
+    required Future<bool> Function() maySendThumbnail,
     DateTime Function()? now,
   }) : _queue = queue,
        _store = store,
@@ -63,6 +67,7 @@ class FullCopyRemovalProcessor {
        _rule = rule,
        _presence = presence,
        _takesOver = takesOver,
+       _maySendThumbnail = maySendThumbnail,
        _now = now ?? DateTime.now;
 
   final MediaTransferQueueRepository _queue;
@@ -78,11 +83,19 @@ class FullCopyRemovalProcessor {
   /// Whether this store is the one the library announces (issue #3569): a
   /// device left on an older store changes no records.
   final Future<bool> Function() _takesOver;
+
+  /// Whether the connection and the cellular setting let a thumbnail go out
+  /// now. The gate cannot ask: only a look in the store tells that one on
+  /// record is gone.
+  final Future<bool> Function() _maySendThumbnail;
   final DateTime Function() _now;
   final _log = LoggerService.forClass(
     FullCopyRemovalProcessor,
     category: LogCategory.media,
   );
+
+  /// As long as the worker puts off what may not run over cellular.
+  static const _cellularRetry = Duration(minutes: 10);
 
   Future<void> process(MediaTransferQueueEntry entry) async {
     await _queue.markTransferring(entry.id);
@@ -92,6 +105,8 @@ class FullCopyRemovalProcessor {
         // As turning the switch off here does. Finished, it would read as
         // a copy removed.
         await _queue.delete(entry.id);
+      } else if (outcome == _Outcome.waiting) {
+        await _queue.putOffRemoval(entry.id, _now().add(_cellularRetry));
       } else if (outcome.kept case final kept?) {
         await _queue.markKept(entry.id, kept);
       } else {
@@ -112,23 +127,36 @@ class FullCopyRemovalProcessor {
   Future<_Outcome> _remove(String mediaId, List<String> strays) async {
     final found = await _stillWanted(mediaId);
     if (found == null) return _Outcome.dropped;
-    switch (await _presence(found.item, found.rule)) {
-      case LibraryPresence.present:
-        break;
-      case LibraryPresence.notFound:
-        return _Outcome.notFound;
-      case LibraryPresence.unknown:
-        return _Outcome.noAccess;
-      case LibraryPresence.changed:
-        return _Outcome.changed;
+    if (await _store.head(StoreKeys.thumbKey(found.item.contentHash!)) ==
+        null) {
+      if (!await _maySendThumbnail()) return _Outcome.waiting;
+      // First, since a photo that is not here has no thumbnail to make.
+      final kept = await _whyKept(found);
+      if (kept != null) return kept;
+      await _sendThumbnail(found.item);
+      if (!await _recordThumbnail(mediaId)) return _Outcome.dropped;
+    } else if (found.item.remoteThumbUploadedAt == null &&
+        !await _recordThumbnail(mediaId)) {
+      return _Outcome.dropped;
     }
-    if (!await _ensureThumbnail(found.item)) return _Outcome.dropped;
 
-    // Asked again: searching the library and sending a thumbnail take time,
-    // and either can outlast the user turning the switch off elsewhere.
+    // Everything slow is done, so the photo is looked for now, however
+    // recently it was: an edit while the thumbnail went out would otherwise
+    // go unseen.
+    final checked = await _stillWanted(mediaId);
+    if (checked == null) return _Outcome.dropped;
+    final kept = await _whyKept(checked);
+    if (kept != null) return kept;
+
+    // The look takes time of its own, and can outlast the user turning the
+    // switch off elsewhere.
     final latest = await _stillWanted(mediaId);
     if (latest == null) return _Outcome.dropped;
-    final sharing = await _copies.rowsWithHash(latest.item.contentHash!);
+    final hash = latest.item.contentHash!;
+    if (hash != found.item.contentHash || hash != checked.item.contentHash) {
+      throw StateError('the photo was uploaded again meanwhile');
+    }
+    final sharing = await _copies.rowsWithHash(hash);
     final needed = sharing.any(
       (row) => row.id != mediaId && _needsFullCopy(row, latest.rule),
     );
@@ -139,6 +167,17 @@ class FullCopyRemovalProcessor {
     }
     return _Outcome.removed;
   }
+
+  /// Looks for the photo in this device's library, and answers why its copy
+  /// must stay, or null when it need not.
+  Future<_Outcome?> _whyKept(
+    ({MediaItem item, LibraryThumbnailRule rule}) wanted,
+  ) async => switch (await _presence(wanted.item, wanted.rule)) {
+    LibraryPresence.present => null,
+    LibraryPresence.notFound => _Outcome.notFound,
+    LibraryPresence.unknown => _Outcome.noAccess,
+    LibraryPresence.changed => _Outcome.changed,
+  };
 
   /// The row and rule as they are now, or null when the removal no longer
   /// applies: the item is gone, is not covered, or another store is in play.
@@ -161,30 +200,32 @@ class FullCopyRemovalProcessor {
   bool _needsFullCopy(MediaItem row, LibraryThumbnailRule rule) =>
       !rule.covers(row) || hasFullCopyStamp(stampsInStore(row, _storeId));
 
-  /// Puts the thumbnail in the store and on record, or throws when none can
-  /// be made. False when another store took the item over meanwhile.
-  Future<bool> _ensureThumbnail(MediaItem item) async {
-    final key = StoreKeys.thumbKey(item.contentHash!);
-    if (await _store.head(key) == null) {
-      final thumb = await _thumbnails.generateFor(item);
-      if (thumb == null) {
-        throw StateError('no thumbnail could be made on this device');
-      }
-      try {
-        await _store.putFile(key, thumb, contentType: 'image/jpeg');
-      } finally {
-        if (await thumb.exists()) await thumb.delete();
-      }
-    } else if (item.remoteThumbUploadedAt != null) {
-      return true;
+  /// Makes the thumbnail and sends it, or throws when none can be made.
+  Future<void> _sendThumbnail(MediaItem item) async {
+    final thumb = await _thumbnails.generateFor(item);
+    if (thumb == null) {
+      throw StateError('no thumbnail could be made on this device');
     }
-    return _mediaRepository.stampRemoteThumbUploaded(
-      item.id,
-      uploadedAt: _now(),
-      storeId: _storeId,
-      takesOver: _takesOver,
-    );
+    try {
+      await _store.putFile(
+        StoreKeys.thumbKey(item.contentHash!),
+        thumb,
+        contentType: 'image/jpeg',
+      );
+    } finally {
+      if (await thumb.exists()) await thumb.delete();
+    }
   }
+
+  /// Puts the thumbnail in the store on record. False when another store
+  /// took the item over meanwhile.
+  Future<bool> _recordThumbnail(String mediaId) =>
+      _mediaRepository.stampRemoteThumbUploaded(
+        mediaId,
+        uploadedAt: _now(),
+        storeId: _storeId,
+        takesOver: _takesOver,
+      );
 
   /// Deletes and records the end of [item]'s full copies.
   ///

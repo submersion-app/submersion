@@ -138,6 +138,16 @@ extension MediaTransferQueueRemovals on MediaTransferQueueRepository {
         );
   }
 
+  /// Puts removal [id] back until [until], with no try counted.
+  Future<void> putOffRemoval(int id, DateTime until) =>
+      (_db.update(_db.mediaTransferQueue)..where((t) => t.id.equals(id))).write(
+        MediaTransferQueueCompanion(
+          state: const Value('pending'),
+          nextAttemptAt: Value(until.millisecondsSinceEpoch),
+          updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
+
   /// Finishes a removal that left the copy, with [why].
   Future<void> markKept(int id, CopyKept why) => _db.transaction(() async {
     await markDone(id);

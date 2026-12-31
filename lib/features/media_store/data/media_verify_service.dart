@@ -8,6 +8,14 @@ import 'package:submersion/features/media_store/data/media_key_references.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/orphan_delete_policy.dart';
 
+/// The full copies of some bytes that no item has on record: the [keys] they
+/// have in the store, and when the newest of them was [modified].
+typedef LeftoverCopy = ({
+  String contentHash,
+  List<String> keys,
+  DateTime modified,
+});
+
 /// Outcome of one Verify Library run (orphan-prevention spec 6.3).
 class VerifyLibraryReport {
   /// Every stored object the sweep listed, across all three namespaces.
@@ -98,7 +106,7 @@ class MediaVerifyService {
     required MediaRepository mediaRepository,
     required MediaTransferQueueRepository queue,
     String? storeId,
-    Future<void> Function(String contentHash, List<String> keys)? queueLeftover,
+    Future<void> Function(LeftoverCopy copy)? queueLeftover,
     DateTime Function() now = DateTime.now,
   }) : _store = store,
        _mediaRepository = mediaRepository,
@@ -126,13 +134,11 @@ class MediaVerifyService {
   /// only the stamps made in it, or naming no store.
   final String? _storeId;
 
-  /// Offered every hash with a full copy in the store that no row has on
-  /// record, though rows with that hash exist, and the keys of its copies
-  /// (issue #5815). The sweep itself keeps the object: a lost record looks
+  /// Offered every full copy in the store that no row has on record, though
+  /// rows with its hash exist (issue #5815). The sweep itself keeps the object: a lost record looks
   /// the same, and only a look in the photo library can tell whether this
   /// copy is the last one.
-  final Future<void> Function(String contentHash, List<String> keys)?
-  _queueLeftover;
+  final Future<void> Function(LeftoverCopy copy)? _queueLeftover;
   final DateTime Function() _now;
   final _log = LoggerService.forClass(MediaVerifyService);
 
@@ -423,7 +429,7 @@ class MediaVerifyService {
 
     final queueLeftover = _queueLeftover;
     if (!deferred && queueLeftover != null) {
-      final leftovers = <String, List<String>>{};
+      final leftovers = <String, LeftoverCopy>{};
       // Bytes with a copy too new to delete: another device may have sent it
       // for an item that has not synced here. The older copies of the same
       // bytes wait with it, as a removal takes every one it knows.
@@ -438,7 +444,15 @@ class MediaVerifyService {
                 when !refs.any(
                   (r) => r.hasOriginalStamp || r.hasRenditionStamp,
                 )) {
-              (leftovers[parsed.hash] ??= []).add(key);
+              final modified = listed.info.lastModified;
+              final known = leftovers[parsed.hash];
+              leftovers[parsed.hash] = (
+                contentHash: parsed.hash,
+                keys: [...?known?.keys, key],
+                modified: known != null && known.modified.isAfter(modified)
+                    ? known.modified
+                    : modified,
+              );
               if (rules.verdictFor(listed.info.lastModified) !=
                   OrphanVerdict.delete) {
                 tooNew.add(parsed.hash);
@@ -447,12 +461,15 @@ class MediaVerifyService {
           }
         }
       }
-      for (final MapEntry(key: hash, value: keys) in leftovers.entries) {
-        if (tooNew.contains(hash)) continue;
+      for (final copy in leftovers.values) {
+        if (tooNew.contains(copy.contentHash)) continue;
         try {
-          await queueLeftover(hash, keys);
+          await queueLeftover(copy);
         } on Exception catch (e) {
-          _log.warning('Queueing a leftover copy failed for $hash', error: e);
+          _log.warning(
+            'Queueing a leftover copy failed for ${copy.contentHash}',
+            error: e,
+          );
         }
       }
     }

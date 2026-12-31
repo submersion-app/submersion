@@ -50,6 +50,7 @@ class _Removal implements LibraryCopyRemoval {
   Object? countFailure;
   int starts = 0;
   int stops = 0;
+  int declines = 0;
 
   @override
   Future<FullCopiesLeft> left() async {
@@ -66,6 +67,12 @@ class _Removal implements LibraryCopyRemoval {
 
   @override
   Future<void> stop() async => stops++;
+
+  @override
+  Future<void> decline() async {
+    declines++;
+    if (failure case final f?) throw f;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -186,7 +193,7 @@ void main() {
     expect(find.byKey(_row), findsNothing);
   });
 
-  testWidgets('turning it on offers the copies; keeping them does nothing', (
+  testWidgets('turning it on offers the copies; keeping them removes none', (
     tester,
   ) async {
     await pump(tester, left: some);
@@ -205,6 +212,7 @@ void main() {
     await tester.tap(find.text('Keep them'));
     await tester.pumpAndSettle();
     expect(removal.starts, 0);
+    expect(removal.declines, 1, reason: 'no cleanup may remove them later');
     expect(shown(tester), isTrue);
     expect(find.byKey(_row), findsOneWidget);
   });
@@ -261,6 +269,21 @@ void main() {
     expect(shown(tester), isFalse);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text("Couldn't save this setting. Try again."), findsOneWidget);
+  });
+
+  testWidgets('keeping the copies works though it cannot be noted', (
+    tester,
+  ) async {
+    await pump(tester, on: true, left: some);
+    removal.failure = StateError('locked');
+    await tester.tap(find.byKey(_row));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep them'));
+    await tester.pumpAndSettle();
+    expect(removal.declines, 1);
+    expect(removal.starts, 0);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byKey(_row), findsOneWidget);
   });
 
   testWidgets('copies that cannot be counted leave the switch saved', (

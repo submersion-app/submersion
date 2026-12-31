@@ -38,6 +38,14 @@ class MediaTransferGate {
         _ => WorkerGate.proceed,
       };
 
+  /// Whether a thumbnail may be sent now: what a removal asks when it finds
+  /// one it has to make missing from the store.
+  Future<bool> maySendThumbnail() async => switch (await _network()) {
+    NetworkKind.offline => false,
+    NetworkKind.cellular => await _policies.photosOnCellular(),
+    NetworkKind.unmetered => true,
+  };
+
   Future<bool> _allowedOnCellular(MediaTransferQueueEntry entry) async {
     // Deletes are tiny API calls with no payload: exempt from the cellular
     // media policies, gated only by being online (orphan-prevention spec
@@ -45,7 +53,8 @@ class MediaTransferGate {
     if (entry.direction == 'delete') return true;
     final item = await _mediaById(entry.mediaId);
     if (entry.direction == kRemovalDirection) {
-      // A delete too, unless it has a thumbnail to send first.
+      // A delete too, unless it has a thumbnail to send first. One on record
+      // but gone from the store is for the removal to find.
       return item?.remoteThumbUploadedAt != null ||
           await _policies.photosOnCellular();
     }

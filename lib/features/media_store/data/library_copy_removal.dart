@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
@@ -89,12 +90,14 @@ class LibraryCopyRemoval {
     required Future<String?> Function() storeId,
     required Future<String?> Function() announcedStoreId,
     required Future<void> Function() drain,
+    required RemovalConsent consent,
   }) : _copies = copies,
        _queue = queue,
        _rule = rule,
        _storeId = storeId,
        _announcedStoreId = announcedStoreId,
-       _drain = drain;
+       _drain = drain,
+       _consent = consent;
 
   final LibraryFullCopiesRepository _copies;
   final MediaTransferQueueRepository _queue;
@@ -102,6 +105,7 @@ class LibraryCopyRemoval {
   final Future<String?> Function() _storeId;
   final Future<String?> Function() _announcedStoreId;
   final Future<void> Function() _drain;
+  final RemovalConsent _consent;
   final _log = LoggerService.forClass(LibraryCopyRemoval);
 
   /// The copies a removal would be queued for: none with the switch off,
@@ -119,8 +123,11 @@ class LibraryCopyRemoval {
   Future<FullCopiesLeft> left() async =>
       FullCopiesLeft.of(await find(), await _queue.watchRemovals().first);
 
-  /// Queues every removal and wakes the worker; returns how many.
+  /// Queues every removal the user agreed to and wakes the worker; returns
+  /// how many.
   Future<int> start() async {
+    final storeId = await _storeId();
+    if (storeId != null) await _consent.grant(storeId, DateTime.now());
     final queued = await _queue.enqueueRemovals([
       for (final copy in await find())
         (mediaId: copy.mediaId, contentHash: copy.contentHash),
@@ -134,6 +141,12 @@ class LibraryCopyRemoval {
     return queued;
   }
 
-  /// Drops the removals that have not begun.
-  Future<void> stop() => _queue.cancelRemovals();
+  /// Drops the removals that have not begun, and the agreement to them.
+  Future<void> stop() async {
+    await _queue.cancelRemovals();
+    await _consent.revoke();
+  }
+
+  /// The user chose to keep the copies.
+  Future<void> decline() => _consent.revoke();
 }

@@ -12,8 +12,8 @@ enum LibraryPresence {
   /// This exact photo is in the library.
   present,
 
-  /// The photo is there, but its file changed after it was uploaded, so the
-  /// uploaded copy may be the only one of what it was.
+  /// The photo is there, but its file is not the one that was uploaded, so
+  /// the uploaded copy may be the only one of what it was.
   changed,
 
   /// The whole library was open to look in, and the photo is not there.
@@ -31,7 +31,8 @@ enum LibraryPresence {
 /// show, never to delete the last other copy on: here a photo linked by
 /// another device counts only by the identifier Apple gives it.
 ///
-/// Reads no original, so nothing is downloaded from iCloud to answer.
+/// Reads an original only on Android, where an edit may replace it. On Apple
+/// that could download it from iCloud, and the unedited photo is kept anyway.
 class LibraryPhotoCheck {
   LibraryPhotoCheck({
     required AssetResolutionService resolution,
@@ -39,11 +40,13 @@ class LibraryPhotoCheck {
     required CloudIdentifierSource identifiers,
     required Future<PhotoPermissionStatus> Function() permission,
     required Future<String?> Function(String assetId) fileName,
+    required Future<String?> Function(String assetId) contentHash,
   }) : _resolution = resolution,
        _reader = reader,
        _identifiers = identifiers,
        _permission = permission,
-       _fileName = fileName;
+       _fileName = fileName,
+       _contentHash = contentHash;
 
   final AssetResolutionService _resolution;
   final GalleryAssetReader _reader;
@@ -54,6 +57,10 @@ class LibraryPhotoCheck {
 
   /// The name the library has for an asset, or null when it has none.
   final Future<String?> Function(String assetId) _fileName;
+
+  /// The hash of an asset's original as it is now, or null when it cannot be
+  /// read.
+  final Future<String?> Function(String assetId) _contentHash;
 
   final _log = LoggerService.forClass(
     LibraryPhotoCheck,
@@ -68,7 +75,7 @@ class LibraryPhotoCheck {
     try {
       if (await _linkedHereAndPresent(item, rule)) {
         return rule.library == PhotoLibraryKind.android &&
-                await _changedSinceUpload(item)
+                await _isNotWhatWasUploaded(item)
             ? LibraryPresence.changed
             : LibraryPresence.present;
       }
@@ -106,24 +113,18 @@ class LibraryPhotoCheck {
                 await _fileName(id) == item.originalFilename);
   }
 
-  /// Whether the library changed [item]'s file after its oldest copy went
-  /// up, or that cannot be told. An Android gallery may save an edit over
-  /// the original; Apple Photos keeps the unedited photo beside it.
+  /// Whether the library's file is no longer the one [item]'s copy was made
+  /// of, or no record says which that was. An Android gallery may save an
+  /// edit over the original; Apple Photos keeps the unedited photo beside it.
   ///
-  /// The thumbnail counts too: it goes up before the full copy, whose own
-  /// record is made only when a long upload ends, so an edit in between is
-  /// later than the bytes that were sent.
-  Future<bool> _changedSinceUpload(MediaItem item) async {
-    final copies = [
-      item.remoteThumbUploadedAt,
-      item.remoteUploadedAt,
-      item.remoteCompressedUploadedAt,
-    ].nonNulls;
-    if (copies.isEmpty) return true;
-    final modified = await _reader.modifiedAt(item.platformAssetId!);
-    // photo_manager gives a date it does not have as the epoch.
-    if (modified == null || modified.millisecondsSinceEpoch <= 0) return true;
-    return copies.any(modified.isAfter);
+  /// By the bytes, not by dates: an upload reads the photo well before it
+  /// records its first copy, and an edit in between is older than that record.
+  Future<bool> _isNotWhatWasUploaded(MediaItem item) async {
+    final uploaded = item.contentHash;
+    if (uploaded == null || uploaded.isEmpty) return true;
+    final now = await _contentHash(item.platformAssetId!);
+    if (now == null) throw StateError('the photo could not be read');
+    return now != uploaded;
   }
 
   Future<bool> _presentByIdentifier(MediaItem item) async {

@@ -841,6 +841,7 @@ void main() {
   group('a full copy with no record', () {
     late List<String> offered;
     late Set<String> offeredKeys;
+    DateTime? newest;
     late MediaVerifyService sweep;
 
     setUp(() async {
@@ -851,9 +852,10 @@ void main() {
         store: store,
         mediaRepository: repo,
         queue: queue,
-        queueLeftover: (hash, keys) async {
-          offered.add(hash);
-          offeredKeys.addAll(keys);
+        queueLeftover: (copy) async {
+          offered.add(copy.contentHash);
+          offeredKeys.addAll(copy.keys);
+          newest = copy.modified;
         },
         now: () => now,
       );
@@ -882,7 +884,8 @@ void main() {
       putAll('aabb01');
       final other = StoreKeys.objectKey('aabb01', extension: 'jpeg');
       store.objects[other] = [1];
-      store.modified[other] = old;
+      final later = old.add(const Duration(hours: 1));
+      store.modified[other] = later;
       await photo('a.jpg', hash: 'aabb01', thumbAt: old);
       await sweep.run();
       expect(offered, ['aabb01']);
@@ -891,6 +894,7 @@ void main() {
         StoreKeys.objectKey('aabb01', extension: 'jpg'),
         StoreKeys.renditionKey('aabb01', ext: 'jpg'),
       });
+      expect(newest, later, reason: 'as new as the newest of them');
     });
 
     test('is not one when a row has it on record, or no row has it', () async {
@@ -943,7 +947,7 @@ void main() {
         store: store,
         mediaRepository: repo,
         queue: queue,
-        queueLeftover: (_, _) async => throw Exception('busy'),
+        queueLeftover: (_) async => throw Exception('busy'),
         now: () => now,
       );
       expect((await failing.run()).deferred, isFalse);

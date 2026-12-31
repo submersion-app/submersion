@@ -1,10 +1,12 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/media_store/data/library_copy_removal.dart';
 import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 
 /// Answers a fixed list and records what it was asked with.
@@ -76,6 +78,7 @@ void main() {
     late LocalCacheDatabase cacheDb;
     late MediaTransferQueueRepository queue;
     late int kicks;
+    late RemovalConsent consent;
 
     setUp(() {
       cacheDb = LocalCacheDatabase(
@@ -83,6 +86,8 @@ void main() {
       );
       queue = MediaTransferQueueRepository(database: cacheDb);
       kicks = 0;
+      SharedPreferences.setMockInitialValues({});
+      consent = RemovalConsent();
     });
     tearDown(() => cacheDb.close());
 
@@ -103,6 +108,7 @@ void main() {
       storeId: () async => storeId,
       announcedStoreId: () async => announced,
       drain: drain ?? () async => kicks++,
+      consent: consent,
     );
 
     test('start queues every copy and wakes the worker', () async {
@@ -128,6 +134,18 @@ void main() {
       await r.start();
       await r.stop();
       expect((await queue.watchRemovals().first).outstanding, isEmpty);
+    });
+
+    test('start records the agreement; keeping them or stop ends it', () async {
+      final r = removal(_Copies([_copy('a')]));
+      expect(await consent.grantedAt('s1'), isNull);
+      await r.start();
+      expect(await consent.grantedAt('s1'), isNotNull);
+      await r.decline();
+      expect(await consent.grantedAt('s1'), isNull);
+      await r.start();
+      await r.stop();
+      expect(await consent.grantedAt('s1'), isNull);
     });
 
     test('finds nothing with the switch off or no store', () async {

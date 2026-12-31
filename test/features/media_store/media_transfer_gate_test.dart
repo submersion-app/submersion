@@ -77,6 +77,21 @@ void main() {
     expect(await admit('upload', media: video), WorkerGate.proceed);
   });
 
+  test('a thumbnail goes out over cellular only when photos may', () async {
+    Future<bool> may(NetworkKind network) => MediaTransferGate(
+      network: () async => network,
+      mediaById: (_) async => null,
+      policies: policies,
+      caughtUp: () => true,
+    ).maySendThumbnail();
+    expect(await may(NetworkKind.unmetered), isTrue);
+    expect(await may(NetworkKind.cellular), isFalse);
+    expect(await may(NetworkKind.offline), isFalse);
+    await policies.setPhotosOnCellular(true);
+    expect(await may(NetworkKind.cellular), isTrue);
+    expect(await may(NetworkKind.offline), isFalse);
+  });
+
   test('a delete always runs on cellular', () async {
     expect(await admit('delete'), WorkerGate.proceed);
   });

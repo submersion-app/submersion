@@ -1,14 +1,19 @@
+import 'package:path_provider/path_provider.dart';
+
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/library_thumbnails_policy.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
+import 'package:submersion/features/media/data/services/gallery_original_hash.dart';
 import 'package:submersion/features/media/data/services/library_photo_check.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/media_store/data/media_verify_service.dart';
+import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart'
     show mediaTransferQueueRepositoryProvider;
@@ -57,34 +62,53 @@ final libraryPhotoCheckProvider = Provider<LibraryPhotoCheck>(
     identifiers: const PhotoManagerCloudIdentifierSource(),
     permission: ref.watch(photoPickerServiceProvider).currentPermission,
     fileName: galleryFileName,
+    contentHash: (assetId) => galleryOriginalHash(
+      const PhotoManagerAssetReader(),
+      assetId,
+      cacheDirectory: getTemporaryDirectory,
+    ),
   ),
 );
 
+/// The user's agreement, on this device, to remove full copies.
+final removalConsentProvider = Provider<RemovalConsent>(
+  (ref) => RemovalConsent(),
+);
+
 /// Queues the removal of a full copy the storage check found in store
-/// `storeId`, under `keys`, with no item recording it, when only thumbnails are to be kept
-/// and this device can look for the photo.
+/// `storeId` with no item recording it, when only thumbnails are to be kept,
+/// this device can look for the photo, and the user agreed to remove the full
+/// copies while it was already there.
+///
+/// Agreed since the switch was last changed, on any device: turned off and on
+/// again, it asks anew.
 final leftoverCopyQueueProvider =
-    Provider<
-      Future<void> Function(
-        String storeId,
-        String contentHash,
-        List<String> keys,
-      )
-    >(
-      (ref) => (storeId, contentHash, keys) async {
+    Provider<Future<void> Function(String storeId, LeftoverCopy copy)>(
+      (ref) => (storeId, copy) async {
+        final policy = ref.read(libraryThumbnailsPolicyProvider);
+        final agreed = await ref
+            .read(removalConsentProvider)
+            .grantedAt(storeId);
+        final switched = await policy.ownChangedAt();
+        if (agreed == null ||
+            switched == null ||
+            switched.isAfter(agreed) ||
+            copy.modified.isAfter(agreed)) {
+          return;
+        }
         final mediaId = await ref
             .read(libraryFullCopiesRepositoryProvider)
             .leftoverOwner(
-              contentHash,
+              copy.contentHash,
               storeId: storeId,
-              rule: await ref.read(libraryThumbnailsPolicyProvider).rule(),
+              rule: await policy.rule(),
             );
         if (mediaId == null) return;
         await ref
             .read(mediaTransferQueueRepositoryProvider)
             .enqueueRemovals(
-              [(mediaId: mediaId, contentHash: contentHash)],
-              strayKeys: {mediaId: keys},
+              [(mediaId: mediaId, contentHash: copy.contentHash)],
+              strayKeys: {mediaId: copy.keys},
             );
       },
     );

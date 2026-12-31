@@ -171,8 +171,8 @@ agree.
 ### Removing full copies already uploaded
 
 If your account already has full copies of these photos, Submersion offers to
-remove them when you turn the switch on. **Keep them** changes nothing. While any
-remain, a **Remove full copies** row under the switch shows how many and how much
+remove them when you turn the switch on. **Keep them** removes nothing, and no
+later cleanup removes them either. While any remain, a **Remove full copies** row under the switch shows how many and how much
 space they take.
 
 Removal runs in the background and appears under Uploads. Nothing is ever
@@ -183,11 +183,13 @@ deleted from your photo library, and each full copy goes only when:
 
 A copy that fails a check stays, and the row says why. An Android phone removes
 only copies of photos it attached itself, and keeps the copy of one that was
-renamed or changed since it was uploaded: some gallery apps save an edit over the
-original. That includes photos you wrote dive data into from Submersion. Any of
+renamed, or whose file is no longer the one that was uploaded: some gallery apps
+save an edit over the original. That includes photos you wrote dive data into from Submersion. Any of
 your Apple devices can remove copies of Apple Photos items.
 
 If your devices sync, removal waits until this one has caught up with the others.
+A missing thumbnail has to be uploaded first, and over cellular that follows your
+photo setting.
 
 > [!WARNING]
 > **Submersion can't check that your library is backed up.** If iCloud Photos or

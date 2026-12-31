@@ -42,6 +42,13 @@ class LibraryThumbnailsPolicy {
   Future<void> set(PhotoLibraryKind kind, bool value) =>
       _settings.setRawSetting(_keyOf(kind), value ? 'true' : 'false');
 
+  /// When the value for this device's own library was last set, here or on
+  /// another device. Null when it never was, or there is no library.
+  Future<DateTime?> ownChangedAt() async {
+    final kind = _library;
+    return kind == null ? null : _settings.getSettingChangedAt(_keyOf(kind));
+  }
+
   /// Both values as this device applies them.
   Future<LibraryThumbnailRule> rule() async => LibraryThumbnailRule(
     apple: await isOn(PhotoLibraryKind.apple),

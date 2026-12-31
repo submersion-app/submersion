@@ -121,12 +121,16 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
   own Photos library holds that exact photo, matched by Apple's identifier and
   never by filename or time. An Android phone handles only the items it linked.
 - For each item, in this order:
-  1. The photo must be in this device's library, asked at that moment. This
-     never downloads the original. On Android it must also have the file name it
-     was linked under, because Android can give its id to another file, and must
-     not have changed since the upload: a gallery app may save an edit over the
-     original, and the copy is then the only unedited one.
-  2. Its thumbnail must be in the store; one is made and uploaded if not.
+  1. Its thumbnail must be in the store; one is made and uploaded if not, as
+     long as the photo is in the library and the cellular setting for photos
+     allows it. Otherwise the removal waits.
+  2. The photo must be in this device's library, asked last, right before the
+     deletion. On Apple this never downloads the original. On Android the photo
+     must also have the file name it was linked under, because Android can give
+     its id to another file, and its bytes must still have the hash that was
+     uploaded: a gallery app may save an edit over the original, and the copy is
+     then the only unedited one. Dates cannot tell, since an edit can fall
+     between the upload reading the photo and its first record.
   3. Only then does the full copy go. It stays if another item with the same
      bytes still needs it.
 - An item that fails a check keeps its full copy, and so does one linked by an
@@ -145,6 +149,10 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
 - A removal that stops halfway is finished on the next run. "Verify the copies"
   also has to recognise and remove a full copy no item uses any more; today a
   thumbnail alone keeps every copy with the same bytes.
+- That check, and the scheduled cleanup, remove such a copy only with the user's
+  agreement on record: "Remove copies" confirmed on this device for this store,
+  after the copy arrived and after the switch was last changed. "Keep them" and
+  turning the switch off end the agreement.
 - Turning the switch off stops removals that have not run yet.
 
 ### Turning it off

@@ -22,16 +22,22 @@ void main() {
   late FakePhotoPickerService library;
   final taken = DateTime(2026, 7, 1, 10, 30);
 
+  /// The hash of each asset's file as it is now, and the ones asked for.
+  late Map<String, String> hashes;
+  late List<String> hashed;
+
   setUp(() {
     cacheDb = LocalCacheDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
     cache = LocalAssetCacheRepository(database: cacheDb);
     library = FakePhotoPickerService();
+    hashes = {};
+    hashed = [];
   });
 
   tearDown(() async {
-    expect(library.originBytesReads, 0, reason: 'never read an original');
+    expect(library.originBytesReads, 0, reason: 'never load an original');
     expect(library.prompts, 0, reason: 'never ask for access');
     await cacheDb.close();
   });
@@ -46,6 +52,10 @@ void main() {
     identifiers: library,
     permission: library.currentPermission,
     fileName: library.fileName,
+    contentHash: (assetId) async {
+      hashed.add(assetId);
+      return hashes[assetId];
+    },
   );
 
   Future<LibraryPresence> check(
@@ -62,36 +72,32 @@ void main() {
     ),
   );
 
-  void add(String id, {String? cloudId, String filename = 'IMG_0001.JPG'}) =>
-      library.add(
-        FakeGalleryAsset(
-          id: id,
-          bytes: Uint8List.fromList([1]),
-          takenAt: taken,
-          cloudId: cloudId,
-          filename: filename,
-        ),
-      );
+  void add(String id, {String? cloudId, String filename = 'IMG_0001.JPG'}) {
+    hashes[id] = 'uploaded';
+    library.add(
+      FakeGalleryAsset(
+        id: id,
+        bytes: Uint8List.fromList([1]),
+        takenAt: taken,
+        cloudId: cloudId,
+        filename: filename,
+      ),
+    );
+  }
 
   MediaItem row({
     String origin = 'me',
     String? cloudId,
     String? asset,
     String? filename = 'IMG_0001.JPG',
-    Duration? uploaded = const Duration(days: 1),
-    Duration? compressed,
-    Duration? thumb,
+    String? hash = 'uploaded',
   }) => MediaItem(
     id: 'm1',
     platformAssetId: asset ?? 'A-1',
     cloudAssetId: cloudId,
     originDeviceId: origin,
     originalFilename: filename,
-    remoteUploadedAt: uploaded == null ? null : taken.add(uploaded),
-    remoteCompressedUploadedAt: compressed == null
-        ? null
-        : taken.add(compressed),
-    remoteThumbUploadedAt: thumb == null ? null : taken.add(thumb),
+    contentHash: hash,
     width: 4032,
     height: 3024,
     mediaType: MediaType.photo,
@@ -181,55 +187,42 @@ void main() {
     );
   });
 
-  group('a file changed after its upload', () {
+  // An Android gallery may save an edit over the photo, and only its bytes
+  // tell: an edit can come before any date this app has on record, between
+  // the upload reading the photo and its first copy arriving.
+  group('a file that is not the one uploaded', () {
     const android = PhotoLibraryKind.android;
-    setUp(() {
-      add('A-1');
-      library.modifiedAtById['A-1'] = taken.add(const Duration(days: 2));
-    });
+    setUp(() => add('A-1'));
 
-    test('is reported on Android, where an edit replaces it', () async {
+    test('is reported on Android, however old the edit', () async {
+      expect(await check(row(), kind: android), LibraryPresence.present);
+      hashes['A-1'] = 'edited';
+      library.modifiedAtById['A-1'] = taken;
       expect(await check(row(), kind: android), LibraryPresence.changed);
-      expect(
-        await check(row(uploaded: const Duration(days: 3)), kind: android),
-        LibraryPresence.present,
-      );
     });
 
-    test('is judged by the oldest copy there is', () async {
-      Future<LibraryPresence> at({int? original, int? small, int? thumb}) =>
-          check(
-            row(
-              uploaded: original == null ? null : Duration(days: original),
-              compressed: small == null ? null : Duration(days: small),
-              thumb: thumb == null ? null : Duration(days: thumb),
-            ),
-            kind: android,
-          );
-      expect(await at(original: 1, small: 3), LibraryPresence.changed);
-      expect(await at(small: 1, thumb: 3), LibraryPresence.changed);
-      // The thumbnail goes up first, so an edit made while the full copy was
-      // still on its way is later than the thumbnail and earlier than the copy.
-      expect(await at(original: 3, thumb: 1), LibraryPresence.changed);
-      expect(await at(small: 3, thumb: 1), LibraryPresence.changed);
-      expect(await at(original: 4, thumb: 3), LibraryPresence.present);
-      // A copy with no record of its own came with the thumbnail.
-      expect(await at(thumb: 1), LibraryPresence.changed);
-      expect(await at(thumb: 3), LibraryPresence.present);
-      expect(await at(), LibraryPresence.changed);
+    test('is told by its bytes, not by a later date', () async {
+      library.modifiedAtById['A-1'] = taken.add(const Duration(days: 900));
+      expect(await check(row(), kind: android), LibraryPresence.present);
     });
 
-    // photo_manager reports a date the media index does not have as 1970.
-    test('is assumed when the library gives no date', () async {
-      library.modifiedAtById['A-1'] = DateTime.fromMillisecondsSinceEpoch(0);
+    test('is assumed when the upload left no hash', () async {
       expect(
-        await check(row(uploaded: const Duration(days: 3)), kind: android),
+        await check(row(hash: null), kind: android),
         LibraryPresence.changed,
       );
     });
 
-    test('is not on Apple, which keeps the unedited one', () async {
+    test('proves nothing when it cannot be read', () async {
+      hashes.clear();
+      expect(await check(row(), kind: android), LibraryPresence.unknown);
+    });
+
+    // Reading it could download it from iCloud, for no gain.
+    test('is never read on Apple, which keeps the unedited one', () async {
+      hashes['A-1'] = 'edited';
       expect(await check(row()), LibraryPresence.present);
+      expect(hashed, isEmpty);
     });
   });
 
