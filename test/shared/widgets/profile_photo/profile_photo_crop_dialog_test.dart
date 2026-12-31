@@ -631,4 +631,89 @@ void main() {
       expect(panX(tester), closeTo(-after, 0.01));
     });
   });
+
+  group('startFrame', () {
+    /// A blue photo with a red block over [block], normalised against the
+    /// photo as it is seen. Stored sideways, with the orientation tag that
+    /// turns it upright, when [sideways].
+    Uint8List blockPhoto(Rect block, {bool sideways = false}) {
+      const width = 800;
+      const height = 600;
+      final upright = img.Image(width: width, height: height);
+      img.fill(upright, color: img.ColorRgb8(0, 0, 255));
+      img.fillRect(
+        upright,
+        x1: (block.left * width).round(),
+        y1: (block.top * height).round(),
+        x2: (block.right * width).round(),
+        y2: (block.bottom * height).round(),
+        color: img.ColorRgb8(255, 0, 0),
+      );
+      if (!sideways) {
+        return Uint8List.fromList(img.encodeJpg(upright, quality: 95));
+      }
+      // Orientation 6 is shown turned a quarter clockwise.
+      final stored = img.copyRotate(upright, angle: -90);
+      stored.exif.imageIfd.orientation = 6;
+      return Uint8List.fromList(img.encodeJpg(stored, quality: 95));
+    }
+
+    /// The colour in the middle of what Save stores when nothing is moved.
+    Future<img.Pixel> savedCentre(
+      WidgetTester tester,
+      Uint8List bytes,
+      Rect? startFrame,
+    ) async {
+      Uint8List? result;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await showProfilePhotoCropDialog(
+                  context: context,
+                  sourceBytes: bytes,
+                  startFrame: startFrame,
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      await tester.tap(find.text('Save'));
+      await _settle(tester, rounds: 30);
+      final out = img.decodeImage(result!)!;
+      return out.getPixel(out.width ~/ 2, out.height ~/ 2);
+    }
+
+    const block = Rect.fromLTWH(0.75, 0.1, 0.15, 0.2);
+
+    testWidgets('without one the middle of the photo is saved', (tester) async {
+      final pixel = await savedCentre(tester, blockPhoto(block), null);
+      expect(pixel.b, greaterThan(200));
+      expect(pixel.r, lessThan(60));
+    });
+
+    testWidgets('the framed part is saved', (tester) async {
+      final pixel = await savedCentre(tester, blockPhoto(block), block);
+      expect(pixel.r, greaterThan(200));
+      expect(pixel.b, lessThan(60));
+    });
+
+    testWidgets('it is placed on the photo as seen, not as stored', (
+      tester,
+    ) async {
+      final pixel = await savedCentre(
+        tester,
+        blockPhoto(block, sideways: true),
+        block,
+      );
+      expect(pixel.r, greaterThan(200));
+      expect(pixel.b, lessThan(60));
+    });
+  });
 }

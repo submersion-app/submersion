@@ -2172,6 +2172,9 @@
   "buddies_action_sort": "Sort",
   "buddies_action_sortTitle": "Sort Buddies",
   "buddies_action_viewAll": "View All ({count})",
+  "buddies_taggedPhotos_title": "Photos of {name}",
+  "@buddies_taggedPhotos_title": {"placeholders": {"name": {"type": "String"}}},
+  "buddies_taggedPhotos_unavailable": "This photo is not available on this device. Try another one.",
   "buddies_detail_error": "Error: {error}",
   "buddies_detail_noDivesTogether": "No dives together yet",
   "buddies_detail_notFound": "Buddy not found",
@@ -10471,6 +10474,7 @@
   "pdf_unknownSite": "Unknown Site",
   "pdf_signaturePlaceholder": "[Signature]",
   "pdf_signerBuddy": "Buddy",
+  "pdf_signerDiver": "Diver",
   "pdf_signerInstructor": "Instructor",
   "pdf_officialStamp": "Official Stamp",
   "pdf_certifications": "Certifications",
@@ -10734,6 +10738,9 @@
         "type": "String"
       }
     }
+  },
+  "@pdf_signerDiver": {
+    "description": "Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive"
   },
   "@pdf_tripDiveTitle": {
     "placeholders": {
@@ -16573,6 +16580,11 @@
   "plannerCanvas_share_menu": "Export plan file",
   "plannerCanvas_share_saved": "Plan file saved",
   "plannerCanvas_slate_menu": "Export slate (PDF)",
+  "plannerCanvas_slate_formatTitle": "Choose slate format",
+  "plannerCanvas_slate_formatPrintable": "Printable",
+  "plannerCanvas_slate_formatPrintableSubtitle": "High-contrast compact layout for printing",
+  "plannerCanvas_slate_formatGraphic": "Graphic",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Visual layout styled like the planner",
   "plannerCanvas_slate_minGas": "Min gas",
   "plannerCanvas_slate_problemSolving": "Problem solving",
   "plannerCanvas_slate_saved": "Slate saved",
@@ -17344,7 +17356,7 @@
   "diveDetailSection_buddies_name": "Buddies",
   "diveDetailSection_buddies_description": "Buddy list with roles",
   "diveDetailSection_signatures_name": "Signatures",
-  "diveDetailSection_signatures_description": "Buddy/instructor signature display and capture",
+  "diveDetailSection_signatures_description": "Diver, buddy and instructor signatures",
   "diveDetailSection_equipment_name": "Equipment",
   "diveDetailSection_health_description": "Heart rate, recovery and sleep from Apple Health",
   "diveDetailSection_equipment_description": "Equipment used in dive",
@@ -18194,6 +18206,9 @@
   "settings_cloudSync_provider_webdav_title": "WebDAV",
   "settings_cloudSync_provider_git_title": "Git",
   "settings_cloudSync_provider_git_subtitle": "Any Git host",
+  "settings_cloudSync_provider_git_removalPending": "Deleted data is still in this repository's history. To remove it, sync from an installed Submersion app.",
+  "settings_cloudSync_provider_git_removalPending_gitlab": "First allow force push on this branch in GitLab's settings.",
+  "settings_cloudSync_provider_git_subtitle_browser": "GitHub, GitLab, Gitea or Forgejo",
   "settings_cloudSync_provider_git_lastReset": "History last reset {date}",
   "@settings_cloudSync_provider_git_lastReset": {
     "placeholders": {
@@ -20288,6 +20303,10 @@
     }
   },
   "settings_gitConfig_error_forbidden": "This token cannot push to the repository. Give it write access to the repository's contents.",
+  "settings_gitConfig_error_committerExposed": "This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.",
+  "settings_gitConfig_error_hostNotInBrowser": "This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.",
+  "settings_gitConfig_error_needsEmptyRepository": "Create an empty repository for Submersion, or connect this one from the installed app first.",
+  "settings_gitConfig_error_needsFirstCommit": "GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.",
   "settings_gitConfig_error_indexUnreadable": "The file index on the branch {branch} is from a newer Submersion version. Syncing stopped so no files are lost; update Submersion, or choose a new branch.",
   "@settings_gitConfig_error_indexUnreadable": {
     "placeholders": {
@@ -20343,7 +20362,9 @@
   "settings_gitConfig_host_gitea": "Gitea or Forgejo: create an access token with the write:repository scope.",
   "settings_gitConfig_host_github": "GitHub: create a fine-grained token for this one repository, with Contents: read and write.",
   "settings_gitConfig_host_gitlab": "GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.",
+  "settings_gitConfig_host_gitlab_browser": "GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.",
   "settings_gitConfig_host_other": "Use an access token or password that can push to this repository.",
+  "settings_gitConfig_host_other_browser": "In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.",
   "settings_gitConfig_host_tokenHelp": "How to create a token",
   "settings_gitConfig_keepEncryption_body": "Sync goes to a public Git repository. Make the repository private on the host before turning encryption off.",
   "settings_gitConfig_keepEncryption_title": "Encryption must stay on",
@@ -21001,6 +21022,7 @@
   "signatures_action_readyToSign": "Ready to Sign",
   "signatures_action_request": "Request",
   "signatures_action_saveSignature": "Save Signature",
+  "signatures_action_sign": "Sign",
   "signatures_buddyCard_notSignedSemantics": "{name} signature, not signed",
   "signatures_buddyCard_signedSemantics": "{name} signature, signed",
   "signatures_captureInstructorSignature": "Capture Instructor Signature",
@@ -21015,15 +21037,17 @@
   "signatures_field_instructorNameHint": "Enter instructor name",
   "signatures_handoff_title": "Hand your device to",
   "signatures_buddySignature": "Buddy Signature",
+  "signatures_diverSignature": "Diver Signature",
   "signatures_instructorSignature": "Instructor Signature",
   "signatures_noSignatureImage": "No signature image",
+  "signatures_selfCard_you": "You",
   "signatures_notSigned": "Not signed",
   "@signatures_notSigned": {
     "description": "Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked)."
   },
   "signatures_signHere": "{name} - Sign Here",
   "signatures_signed": "Signed",
-  "signatures_signedCountSemantics": "{signed} of {total} buddies have signed",
+  "signatures_signedCountSemantics": "{signed} of {total} have signed",
   "signatures_signedDate": "Signed {date}",
   "signatures_title": "Signatures",
   "signatures_viewSignature": "View signature",
@@ -21106,6 +21130,15 @@
   "@signatures_handoff_title": {
     "description": "Instruction text before handing device to buddy for signing"
   },
+  "@signatures_action_sign": {
+    "description": "Button with which the diver signs their own dive, on their row of the Signatures card"
+  },
+  "@signatures_diverSignature": {
+    "description": "Title of the diver's own signature in its full view"
+  },
+  "@signatures_selfCard_you": {
+    "description": "Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role"
+  },
   "@signatures_buddySignature": {
     "description": "Title of a saved buddy signature card and its full view"
   },
@@ -21128,7 +21161,7 @@
     "description": "Badge label indicating a dive has been signed"
   },
   "@signatures_signedCountSemantics": {
-    "description": "Accessibility label for the signed count badge",
+    "description": "Accessibility label for the signed count badge: how many of the diver and their buddies have signed",
     "placeholders": {
       "signed": {
         "type": "Object",
@@ -29305,6 +29338,52 @@
   "equipment_seller_clear": "Clear seller",
   "@equipment_seller_clear": {
     "description": "Tooltip of the button that removes the linked seller from a gear item"
+  },
+  "attrLabel_buyer": "Buyer",
+  "@attrLabel_buyer": {
+    "description": "Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)"
+  },
+  "equipment_detail_groupSale": "Sale",
+  "@equipment_detail_groupSale": {
+    "description": "Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)"
+  },
+  "equipment_edit_salePriceLabel": "Sale Price",
+  "@equipment_edit_salePriceLabel": {
+    "description": "Label of the price a gear item was sold for (issue #6254)"
+  },
+  "equipment_buyer_clear": "Clear buyer",
+  "@equipment_buyer_clear": {
+    "description": "Tooltip on the chip naming a linked buyer; pressing it removes the buyer"
+  },
+  "equipment_soldTo_title": "Sold to {name}",
+  "@equipment_soldTo_title": {
+    "description": "Heading on a buddy page above the gear sold to that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_soldHere_title": "Sold here",
+  "@equipment_soldHere_title": {
+    "description": "Heading on a dive center page above the gear the diver sold to that center"
+  },
+  "equipment_rowLabel_sold": "Sold {date}",
+  "@equipment_rowLabel_sold": {
+    "description": "When a gear item was sold, on its row in a buddy's or dive center's Sold to list",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_conflict_ref_soldTo": "Sold to",
+  "@settings_conflict_ref_soldTo": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was sold to"
+  },
+  "settings_conflict_field_saleCurrency": "Sale currency",
+  "@settings_conflict_field_saleCurrency": {
+    "description": "Conflict dialog label for the currency of a gear item's sale price"
   },
   "equipment_boughtFrom_title": "Bought from {name}",
   "@equipment_boughtFrom_title": {
@@ -39098,6 +39177,7 @@
   "profilePhoto_source_files": "Choose from Files",
   "profilePhoto_source_file": "Choose File",
   "profilePhoto_source_contacts": "Choose from Contacts",
+  "profilePhoto_source_tagged": "Choose from Tagged Photos",
   "profilePhoto_action_remove": "Remove Photo",
   "profilePhoto_crop_title": "Adjust Photo",
   "profilePhoto_crop_hint": "Drag to reposition, pinch to zoom",
@@ -42077,8 +42157,6 @@
   "@web_unavailable_reason_files": {"description": "Web app (issue #4121)"},
   "web_unavailable_reason_icloud": "iCloud is only available in the Submersion app on Apple devices.",
   "@web_unavailable_reason_icloud": {"description": "Web app (issue #4121)"},
-  "web_unavailable_reason_git": "Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.",
-  "@web_unavailable_reason_git": {"description": "Web app (issue #4121)"},
   "web_continueWithoutSync": "Continue without a sync store",
   "@web_continueWithoutSync": {"description": "Web app (issue #4121)"},
   "web_rememberOnThisDevice_title": "Remember sign-in on this device",
@@ -42091,8 +42169,6 @@
   "@web_rememberOnThisDevice_failed": {"description": "Web app, message when the browser refuses to keep the sign-in details (issue #4167)"},
   "web_unavailable_offer_icloud": "Only the Submersion app on an Apple device can reach iCloud.",
   "@web_unavailable_offer_icloud": {"description": "Web app (issue #4121)"},
-  "web_unavailable_offer_git": "Git hosts do not accept requests from a web page.",
-  "@web_unavailable_offer_git": {"description": "Web app (issue #4121)"},
   "web_googleClientId_title": "Google client id",
   "@web_googleClientId_title": {"description": "Web app (issue #4121)"},
   "web_googleClientId_body": "A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site's address as an authorised JavaScript origin. Paste it here. It is kept in this browser until you forget this device.",
@@ -42143,6 +42219,10 @@
   "@web_cors_title_tlsOrUnreachable": {"description": "Web app (issue #4121)"},
   "web_cors_explain_tlsOrUnreachable": "A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server's address in a new tab and accept or install its certificate, or make sure the server is reachable from here.",
   "@web_cors_explain_tlsOrUnreachable": {"description": "Web app (issue #4121)"},
+  "web_cors_title_blockedOrUntrusted": "The browser cannot use this server yet",
+  "@web_cors_title_blockedOrUntrusted": {"description": "Web app (issue #4163)"},
+  "web_cors_explain_blockedOrUntrusted": "The browser could not read an answer from this private address, and does not say why. If it does not trust the server's certificate, open the server's address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.",
+  "@web_cors_explain_blockedOrUntrusted": {"description": "Web app (issue #4163)"},
   "web_cors_title_ok": "The connection works",
   "@web_cors_title_ok": {"description": "Web app (issue #4121)"},
   "web_cors_explain_ok": "The store accepted the test from this browser.",
@@ -44087,7 +44167,7 @@
   "universalImport_summary_noticeNoConfigurationFitsBody": "Some dives' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive's cylinders and use Apply configuration.",
   "@universalImport_summary_noticeNoConfigurationFitsBody": {"description": "Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name"},
   "info_plannerOverhead_summary": "Plans a cave or overhead dive on open circuit with the team's turn rule. Every number and formula behind it is shown.",
-  "info_plannerOverhead_howToUse": "The turn rule, stress factor and problem-solving time come from the plan's Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.",
+  "info_plannerOverhead_howToUse": "The turn rule, stress factor and problem-solving time come from the plan's Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.",
   "plannerOverhead_enable": "Plan as overhead dive",
   "plannerOverhead_unavailable": "Overhead planning is for open circuit without a DPV mission",
   "plannerOverhead_section_title": "Overhead",
@@ -44109,37 +44189,51 @@
   "plannerOverhead_buddy_cylinder": "Back gas",
   "plannerOverhead_buddy_cylinderHint": "Doubles and sidemount: enter the total of both cylinders.",
   "plannerOverhead_buddy_reserve": "Reserve",
-  "plannerOverhead_entrance": "Passage from the entrance",
   "plannerOverhead_heading": "Compass heading",
   "plannerOverhead_current": "Current",
-  "plannerOverhead_currentOut": "Flows out",
-  "plannerOverhead_currentIn": "Flows in",
+  "plannerOverhead_t_add": "T reached",
+  "plannerOverhead_t_row": "{label} reached",
+  "@plannerOverhead_t_row": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_t_rowBack": "Back at {label}",
+  "@plannerOverhead_t_rowBack": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_t_edit": "Edit T",
+  "plannerOverhead_t_delete": "Remove T",
+  "plannerOverhead_t_deleteTitle": "Segments start at {label}",
+  "@plannerOverhead_t_deleteTitle": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_t_deleteBody": "{count, plural, one{One segment starts at {label}. Without this T it carries on from the last point.} other{{count} segments start at {label}. Without this T they carry on from the last point.}}",
+  "@plannerOverhead_t_deleteBody": {"placeholders": {"label": {"type": "String"}, "count": {"type": "int"}}},
+  "plannerOverhead_startsAt": "Starts at",
+  "plannerOverhead_startsLast": "Last point",
+  "plannerOverhead_headingAsBefore": "Left empty: {heading}, as before",
+  "@plannerOverhead_headingAsBefore": {"placeholders": {"heading": {"type": "String"}}},
+  "plannerOverhead_current_none": "No current",
+  "plannerOverhead_current_against": "Against me",
+  "plannerOverhead_current_with": "With me",
+  "plannerOverhead_current_againstValue": "{speed} against me",
+  "@plannerOverhead_current_againstValue": {"placeholders": {"speed": {"type": "String"}}},
+  "plannerOverhead_current_withValue": "{speed} with me",
+  "@plannerOverhead_current_withValue": {"placeholders": {"speed": {"type": "String"}}},
+  "plannerOverhead_current_asBefore": "As before: {current}",
+  "@plannerOverhead_current_asBefore": {"placeholders": {"current": {"type": "String"}}},
+  "plannerOverhead_current_check": "Check the current",
+  "plannerOverhead_current_ok": "Confirm",
+  "plannerOverhead_start_ignored": "{label} is not reached before this segment, so it carries on from the last point",
+  "@plannerOverhead_start_ignored": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_move_blocked": "Not moved: a segment starts at {label}, so {label} has to be reached first",
+  "@plannerOverhead_move_blocked": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_result_checkCurrents": "{count, plural, one{1 current after a T is only suggested: check it} other{{count} currents after a T are only suggested: check them}}",
+  "@plannerOverhead_result_checkCurrents": {"placeholders": {"count": {"type": "int"}}},
   "plannerOverhead_pace": "Team pace",
   "plannerOverhead_paceHelp": "The slowest diver's swim speed. Used only where a passage has a current.",
-  "plannerOverhead_marker_add": "Add junction or turn",
-  "plannerOverhead_marker_title": "Route marker",
-  "plannerOverhead_marker_junction": "Junction",
-  "plannerOverhead_marker_turnBack": "Back to",
   "plannerOverhead_marker_label": "Junction name",
   "plannerOverhead_marker_labelHelp": "A new name marks a new junction. A name already used means you are back at that junction by another passage.",
-  "plannerOverhead_marker_turnBackHelp": "The planner swims the passages since that junction back the same way.",
-  "plannerOverhead_marker_nextPassage": "Passage after this marker",
-  "plannerOverhead_marker_delete": "Remove marker",
   "plannerOverhead_marker_junctionChip": "At {label}",
   "@plannerOverhead_marker_junctionChip": {"placeholders": {"label": {"type": "String"}}},
   "plannerOverhead_marker_turnBackChip": "Back to {label}",
   "@plannerOverhead_marker_turnBackChip": {"placeholders": {"label": {"type": "String"}}},
   "plannerOverhead_marker_bend": "Bend",
-  "plannerOverhead_marker_bendHelp": "The passage changes direction here, with no junction. The heading and current below apply from here on.",
   "plannerOverhead_marker_bendChip": "Bend, compass heading {heading}°",
   "@plannerOverhead_marker_bendChip": {"placeholders": {"heading": {"type": "String"}}},
-  "plannerOverhead_marker_ignored": "This junction is not reached before this point, so the marker is ignored",
-  "plannerOverhead_marker_dependentsTitle": "Markers lead back to {label}",
-  "@plannerOverhead_marker_dependentsTitle": {"placeholders": {"label": {"type": "String"}}},
-  "plannerOverhead_marker_dependentsBody": "{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}",
-  "@plannerOverhead_marker_dependentsBody": {"placeholders": {"count": {"type": "int"}, "label": {"type": "String"}}},
-  "plannerOverhead_marker_dependentsRemove": "Remove them too",
-  "plannerOverhead_marker_dependentsKeep": "Keep them",
   "plannerOverhead_result_turnAt": "Team turns at {minutes} min",
   "@plannerOverhead_result_turnAt": {"placeholders": {"minutes": {"type": "String"}}},
   "plannerOverhead_result_turnEnd": "Turn rule not reached: the team turns at the end of the way in, {minutes} min",
@@ -44197,7 +44291,7 @@
   "plannerOverhead_sheet_f3": "Turn pressure by rule: P start − A / V",
   "plannerOverhead_sheet_f4": "The first diver to use their share turns the team.",
   "plannerOverhead_sheet_f5": "Worst case, at every point up to the turn: gas above the floor ≥ exit gas for the donor and the neediest partner, at RMV × stress factor, plus the problem-solving time.",
-  "plannerOverhead_sheet_f6": "Exit: the shortest way by time through passages dived on this dive.",
+  "plannerOverhead_sheet_f6": "Exit: the way that needs the least gas, through passages dived on this dive.",
   "plannerOverhead_sheet_f7": "With current c and pace v: distance = time in × (v − c), time out = distance / (v + c).",
   "plannerOverhead_sheet_limits": "Limits",
   "plannerOverhead_sheet_l1": "Ideal gas: litres = volume × bar.",
@@ -44270,12 +44364,34 @@
   "@settings_immich_scan_summary": {"description": "Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked", "placeholders": {"attached": {"type": "int"}, "suggested": {"type": "int"}, "skipped": {"type": "int"}}},
   "settings_immich_scan_failed": "The last scan failed",
   "@settings_immich_scan_failed": {"description": "Snackbar after an Immich scan that failed for a reason other than a server error"},
+  "settings_immich_scan_incomplete": "Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read",
+  "@settings_immich_scan_incomplete": {"description": "Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them", "placeholders": {"count": {"type": "int"}}},
+  "settings_immich_scan_incompleteList": "Scan incomplete: shared albums not read",
+  "@settings_immich_scan_incompleteList": {"description": "As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known"},
   "media_immich_scanTooltip": "Scan Immich for photos",
   "@media_immich_scanTooltip": {"description": "Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name"},
   "media_scanMenu_tooltip": "Scan for photos",
   "@media_scanMenu_tooltip": {"description": "Tooltip of a photos card's menu that holds only scans for photos (device gallery, photo services), when nothing can be added by hand"},
   "media_immich_suggestions_title": "Suggested from Immich",
   "@media_immich_suggestions_title": {"description": "Heading over Immich photos that fit more than one dive, offered for this dive; Immich is a product name"},
+  "media_immichRelink_title": "Already in your log",
+  "@media_immichRelink_title": {"description": "Title of the page listing photos an Immich scan found on their dives already, attached from the gallery or a file"},
+  "media_immichRelink_intro": "These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.",
+  "@media_immichRelink_intro": {"description": "Explains the page: relinking changes only where the photo is read from"},
+  "media_immichRelink_certain": "Same name and time",
+  "@media_immichRelink_certain": {"description": "Heading over photos whose file name and capture time match the server's copy"},
+  "media_immichRelink_check": "Check these",
+  "@media_immichRelink_check": {"description": "Heading over photos whose match the diver should look at before relinking"},
+  "media_immichRelink_otherTime": "On Immich: {time}",
+  "@media_immichRelink_otherTime": {"description": "What to check: the capture time the server has, when it is another one", "placeholders": {"time": {"type": "String"}}},
+  "media_immichRelink_timeOnly": "Name or size differs",
+  "@media_immichRelink_timeOnly": {"description": "What to check: the capture time matches, but the file name is missing or the picture size differs"},
+  "media_immichRelink_several": "More than one match",
+  "@media_immichRelink_several": {"description": "What to check: the photo or the server's copy matches more than one"},
+  "media_immichRelink_apply": "Relink {count}",
+  "@media_immichRelink_apply": {"description": "Button that relinks the ticked photos and videos", "placeholders": {"count": {"type": "int"}}},
+  "media_immichRelink_done": "Relinked to Immich: {count}",
+  "@media_immichRelink_done": {"description": "Snackbar after relinking: how many photos and videos moved", "placeholders": {"count": {"type": "int"}}},
   "settings_immich_albums_title": "Albums to scan",
   "@settings_immich_albums_title": {"description": "Immich settings row and dialog title: which Immich albums a scan for dive photos reads"},
   "settings_immich_albums_all": "Your timeline and every shared album",

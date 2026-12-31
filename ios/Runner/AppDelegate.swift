@@ -136,16 +136,6 @@ import workmanager_apple
     }
   }
 
-  override func application(
-    _ application: UIApplication,
-    supportedInterfaceOrientationsFor window: UIWindow?
-  ) -> UIInterfaceOrientationMask {
-    if let window, prefersPortraitOnCompactDisplay(window) {
-      return .portrait
-    }
-    return super.application(application, supportedInterfaceOrientationsFor: window)
-  }
-
   override func applicationWillTerminate(_ application: UIApplication) {
     releaseSecurityScopedAccess()
   }
@@ -196,7 +186,6 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
   /// The last value sent, with NSNull for "no bar layout" so that state is
   /// sent once rather than on every layout pass.
   private var previous: NSObject?
-  private var portraitLocked: Bool?
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -247,20 +236,6 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
       return
     }
     guard let window, let root = superview else { return }
-    // The window can unfold before Flutter subscribes on first launch.
-    // Track orientation using the same traits as the app delegate.
-    let lockPortrait = prefersPortraitOnCompactDisplay(window)
-    if portraitLocked != lockPortrait {
-      portraitLocked = lockPortrait
-      DispatchQueue.main.async { [weak self, weak window] in
-        guard let window, self?.window === window else { return }
-        window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
-        // A queued outer-display request may now refer to the inner display.
-        if lockPortrait && prefersPortraitOnCompactDisplay(window) {
-          window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
-        }
-      }
-    }
     // Read the regions on every pass, before Flutter listens too, so UIKit
     // is already observing them when the first value is sent.
     let occlusions = root.reservedRegions(kind: .occlusion)
@@ -285,14 +260,14 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     let fillsScreen = window.windowScene.map {
       windowFillsScreen(window.bounds.size, screen: $0.screen.bounds.size)
     } ?? true
-    let top = systemBarRailTop(
+    let reserved = systemBarRailInsets(
       in: bounds, column: column, safeTop: insets.top, vertical: vertical,
       fillsScreen: fillsScreen,
       statusBarHidden: window.windowScene?.statusBarManager?.isStatusBarHidden ?? false,
       statusFrame: statusFrame, occlusions: occlusions)
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
-      "top": top, "width": width,
+      "top": reserved.top, "bottom": reserved.bottom, "width": width,
     ]
     send(value)
   }
@@ -332,45 +307,32 @@ func systemBarColumnWidth(
 /// its tallest. iOS 27.3.1 has left that region out on a device (#6252).
 let systemBarFallbackTop: CGFloat = 174
 
-/// The top of the rail beside a vertical system bar. The occlusion region over
-/// the rail's column gives it; a side status frame is a second source. Only a
-/// source that starts at the top of the column is the status column itself:
-/// the camera's region alone leaves the clock uncovered, and the status strip
-/// a few points tall that the Duo reports across the whole width is not the
-/// column either, so neither can stand in for a missing region. The fallback
-/// is only for a window that fills its screen: a Split View pane can report a
-/// vertical edge while the status column belongs to the other pane. It is also
-/// only for a visible status bar: a photo viewer hides it beside the rail, and
-/// UIKit keeps reporting the edge with no column left to clear.
-func systemBarRailTop(
+/// What to keep free at each end of the rail beside a vertical system bar. The
+/// occlusion regions over the rail's column give it; a side status frame is a
+/// second source. Only a source that starts at the top of the column is the
+/// status column itself: the camera's region alone leaves the clock uncovered,
+/// and the status strip a few points tall that the Duo reports across the whole
+/// width is not the column either, so neither can stand in for a missing
+/// region. The fallback is only for a window that fills its screen: a Split
+/// View pane can report a vertical edge while the status column belongs to the
+/// other pane. It is also only for a visible status bar: a photo viewer hides
+/// it beside the rail, and UIKit keeps reporting the edge with no column left
+/// to clear.
+func systemBarRailInsets(
   in bounds: CGRect, column: CGRect, safeTop: CGFloat, vertical: Bool,
   fillsScreen: Bool, statusBarHidden: Bool, statusFrame: CGRect?, occlusions: [CGRect]
-) -> CGFloat {
+) -> (top: CGFloat, bottom: CGFloat) {
   var sources = occlusions
   if let frame = statusFrame, frame.width < bounds.width / 2 {
     sources.append(frame)
   }
   let overlapping = sources.filter { $0.intersects(column) }
-  var top = overlapping.map(\.maxY).reduce(safeTop, max)
   let statusColumnFound = overlapping.contains { $0.minY <= column.minY + 1 }
-  if vertical && fillsScreen && !statusBarHidden && !statusColumnFound {
-    top = max(top, systemBarFallbackTop)
-  }
-  return min(top, bounds.height)
-}
-
-/// The compact, vertical-bar phone environment is the Duo's outer display.
-/// A Split View pane on the inner display can share those traits, so the
-/// window must also fill its screen; inner-display windows stay rotatable.
-private func prefersPortraitOnCompactDisplay(_ window: UIWindow) -> Bool {
-  guard #available(iOS 27.1, *) else { return false }
-  let traits = window.traitCollection
-  guard traits.userInterfaceIdiom == .phone,
-    traits.horizontalSizeClass == .compact,
-    traits.verticalBarEdge != .unspecified,
-    let screen = window.windowScene?.screen
-  else { return false }
-  return windowFillsScreen(window.bounds.size, screen: screen.bounds.size)
+  let needsFallback = vertical && fillsScreen && !statusBarHidden && !statusColumnFound
+  return systemBarColumnInsets(
+    height: bounds.height,
+    top: needsFallback ? max(safeTop, systemBarFallbackTop) : safeTop,
+    obstructions: overlapping)
 }
 
 /// Whether a window covers its whole screen, in either orientation. A Split
@@ -379,4 +341,22 @@ func windowFillsScreen(_ window: CGSize, screen: CGSize) -> Bool {
   func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 1 }
   return (near(window.width, screen.width) && near(window.height, screen.height))
     || (near(window.width, screen.height) && near(window.height, screen.width))
+}
+
+/// What the status area and the camera take from each end of the bar column.
+/// The camera is at the bottom of it when a folded Duo is turned one way.
+func systemBarColumnInsets(
+  height: CGFloat, top: CGFloat, obstructions: [CGRect]
+) -> (top: CGFloat, bottom: CGFloat) {
+  var start = top
+  var end = height
+  for frame in obstructions {
+    if frame.midY < height / 2 {
+      start = max(start, frame.maxY)
+    } else {
+      end = min(end, frame.minY)
+    }
+  }
+  start = min(start, height)
+  return (start, height - max(start, end))
 }

@@ -3,14 +3,14 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_key_sql.dart';
 
 /// Every way an item is on a dive (issue #2853), as rows of `dive_id`,
 /// `equipment_id` and `link_kind`: `gearList` (dive_equipment),
 /// `tankCylinder` and `tankRegulator` (dive_tanks: the first regulator and
 /// each extra, issue #3375), and `transmitter` (a
-/// tank serial the dive's diver's registry assigns to a transmitter item,
-/// the rule `getExposureSamplesForEquipment` uses: a blank or all-zero
-/// serial names no transmitter).
+/// tank serial the dive's diver's registry assigns to a transmitter item, by
+/// [transmitterKeyOfTankSql], as `getExposureSamplesForEquipment` does).
 ///
 /// [diveIdPredicate] is SQL that follows a dive id column in every branch
 /// (`IN (?, ?)`, `= da.id`), so each branch filters through its `dive_id`
@@ -34,13 +34,10 @@ SELECT t.dive_id, j.value, 'tankRegulator'
 UNION ALL
 SELECT t.dive_id, r.transmitter_equipment_id, 'transmitter'
   FROM dive_tanks t
-  JOIN transmitters r
-    ON TRIM(t.transmitter_serial) = TRIM(r.transmitter_serial)
   JOIN dives rd ON rd.id = t.dive_id
-  WHERE r.transmitter_equipment_id IS NOT NULL
-    AND LTRIM(TRIM(r.transmitter_serial), '0') <> ''
-    AND (r.diver_id IS NULL OR rd.diver_id IS NULL
-      OR rd.diver_id = r.diver_id)${where('t.dive_id')}
+  JOIN transmitters r
+    ON ${transmitterKeyOfTankSql(key: 'r', tank: 't', dive: 'rd')}
+  WHERE t.transmitter_serial IS NOT NULL${where('t.dive_id')}
 ''';
 }
 

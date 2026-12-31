@@ -176,7 +176,8 @@ class DeviceCapabilities {
     customDatabaseFolder: false,
     revealInFileManager: false,
     cloudICloud: false,
-    cloudGit: false,
+    // Through each host's own API (issue #4163).
+    cloudGit: true,
     cloudGoogleDrive: true,
     ssiSiteFill: false,
     isBrowser: true,

@@ -226,10 +226,11 @@ void main() {
     expect(loop.forwardBlocked(15), isFalse);
   });
 
-  test('"back to" retraces the way since the junction', () {
+  test('the way back to a junction is the one that needs the least gas', () {
     // A short way round to T2 by T3, back to T1 that way, then the long
     // passage from T1 to T2 and a side passage from T2. Back to T1 from
-    // there retraces the long passage, not the shortcut by T3.
+    // there takes the shortcut by T3, not the long passage just swum: at one
+    // depth the shorter swim needs less gas (issue #6156).
     final route = overheadRouteFor(
       _plan(
         [
@@ -252,7 +253,7 @@ void main() {
       ),
     )!;
     final back = route.generatedAfter['p4']!;
-    expect(back.fold(0, (sum, s) => sum + s.durationSeconds), 300 + 900);
+    expect(back.fold(0, (sum, s) => sum + s.durationSeconds), 300 + 120 + 120);
   });
 
   test('the team check charges no exit climb above the first stop', () {

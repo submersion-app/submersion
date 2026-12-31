@@ -165,7 +165,7 @@ void main() {
     await db.customStatement(
       'INSERT INTO transmitters (id, diver_id, transmitter_serial, label, '
       'tank_role, transmitter_equipment_id, created_at, updated_at) VALUES '
-      "('r1', 'me', '180777', 'Left', 'backGas', '${tx.id}', 1, 1)",
+      "('r1', 'me', '0180777', 'Left', 'backGas', '${tx.id}', 1, 1)",
     );
     await tank('k4', 'd2', serial: ' 180777 ');
 

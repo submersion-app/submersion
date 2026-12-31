@@ -17,9 +17,35 @@ import '../../../helpers/temp_dir.dart';
 import 'fake_vision_engine.dart';
 import 'media_identification_service_fixtures.dart';
 
+/// A timer that ends only when the test says so. On the real clock, a busy
+/// machine used up the wait while a photo's crops were still being saved.
+class _HeldTimer implements Timer {
+  _HeldTimer(this._callback);
+
+  void Function()? _callback;
+
+  @override
+  bool get isActive => _callback != null;
+
+  @override
+  int get tick => 0;
+
+  @override
+  void cancel() => _callback = null;
+
+  /// Ends the wait. Does nothing once cancelled, as a real one would.
+  void fire() {
+    final callback = _callback;
+    _callback = null;
+    callback?.call();
+  }
+}
+
 /// A run's next photo is prepared while the one before it is analysed
 /// (issue #6264).
 void main() {
+  const aheadKeptFor = Duration(seconds: 10);
+
   late AppDatabase library;
   late LocalCacheDatabase local;
   late Directory support;
@@ -32,6 +58,9 @@ void main() {
   late Map<String, Object> resolveFailure;
   late MediaIdentificationService service;
 
+  /// Each wait for a prepared photo's turn, in order.
+  late List<_HeldTimer> waits;
+
   Future<IdentificationImage?> runImage(MediaItem item) async {
     resolved.add(item.id);
     final failure = resolveFailure.remove(item.id);
@@ -39,10 +68,23 @@ void main() {
     return IdentificationImage.path('/run/${item.id}.jpeg');
   }
 
-  MediaIdentificationService serviceOver(
-    FakeEngine engine, {
-    Duration aheadKeptFor = const Duration(seconds: 10),
-  }) {
+  /// Runs [body] with the waits for a photo's turn held in [waits]; every
+  /// other timer is real, and so is the saving of the crops.
+  T holdingWaits<T>(T Function() body) => runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(
+      createTimer: (self, parent, zone, duration, callback) {
+        if (duration != aheadKeptFor) {
+          return parent.createTimer(zone, duration, callback);
+        }
+        final wait = _HeldTimer(callback);
+        waits.add(wait);
+        return wait;
+      },
+    ),
+  );
+
+  MediaIdentificationService serviceOver(FakeEngine engine) {
     var ids = 0;
     return MediaIdentificationService(
       engine: engine,
@@ -70,11 +112,13 @@ void main() {
       readHere: (item) async =>
           away.contains(item.id) ? null : await runImage(item),
     );
-    return service.requestFromRun(
-      photo(id),
-      resolveImage: runImage,
-      resolveVideo: (_) async => null,
-      fresh: fresh,
+    return holdingWaits(
+      () => service.requestFromRun(
+        photo(id),
+        resolveImage: runImage,
+        resolveVideo: (_) async => null,
+        fresh: fresh,
+      ),
     );
   }
 
@@ -98,6 +142,7 @@ void main() {
     resolved = [];
     away = {};
     resolveFailure = {};
+    waits = [];
     service = serviceOver(engine);
   });
   tearDown(() async {
@@ -226,15 +271,10 @@ void main() {
 
   // Its whole file can be in memory meanwhile, and the wait has no end.
   test('one whose turn does not come is let go of', () async {
-    await service.dispose();
-    service = serviceOver(
-      engine,
-      aheadKeptFor: const Duration(milliseconds: 20),
-    );
     await ask('p1', next: 'p2');
     await pumpEventQueue();
     expect(engine.events, contains(startsWith('prepare')));
-    await Future<void>.delayed(const Duration(milliseconds: 80));
+    waits.single.fire();
 
     // By the clock it was read just now.
     expect(await ask('p2'), RunItemOutcome.done);
@@ -243,15 +283,14 @@ void main() {
   });
 
   test('the wait for one photo does not end the next one\'s', () async {
-    await service.dispose();
-    service = serviceOver(
-      engine,
-      aheadKeptFor: const Duration(milliseconds: 400),
-    );
     await ask('p1', next: 'p2');
-    await Future<void>.delayed(const Duration(milliseconds: 250));
     await ask('p2', next: 'p3');
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await pumpEventQueue();
+    expect(engine.events, contains('prepare 2:/run/p3.jpeg'));
+    // When the first photo's wait would have ended, the second's has not.
+    expect(waits, hasLength(2));
+    waits.first.fire();
+    expect(waits.last.isActive, isTrue);
 
     expect(await ask('p3'), RunItemOutcome.done);
     expect(engine.events, containsAll(['ticket 1', 'ticket 2']));

@@ -1,7 +1,11 @@
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/capture_match.dart';
 
 /// Finds the gallery asset a linked row stands for on this device. Production
 /// passes [AssetResolutionService.resolveAssetId].
@@ -19,11 +23,20 @@ typedef LinkedAssetResolver = Future<ResolutionResult> Function(MediaItem item);
 /// per-device cache that display the row.
 class LinkedGalleryAssets {
   /// A null [resolve] consults nothing on this device: only synced ids count,
-  /// and the burst rule never applies.
-  const LinkedGalleryAssets({LinkedAssetResolver? resolve})
-    : _resolve = resolve;
+  /// and the burst rule never applies. [titles] gives the name of a
+  /// candidate that came without one, and [accountIds] the accounts still in
+  /// the library; without it every connector's row counts.
+  const LinkedGalleryAssets({
+    LinkedAssetResolver? resolve,
+    GalleryTitleLookup? titles,
+    Future<Set<String>> Function()? accountIds,
+  }) : _resolve = resolve,
+       _titles = titles,
+       _accountIds = accountIds;
 
   final LinkedAssetResolver? _resolve;
+  final GalleryTitleLookup? _titles;
+  final Future<Set<String>> Function()? _accountIds;
 
   static final _log = LoggerService.forClass(LinkedGalleryAssets);
 
@@ -54,6 +67,11 @@ class LinkedGalleryAssets {
   ///
   /// Rows the gallery was consulted for but that did not land on a candidate
   /// then go through the burst rule: see [_claimBursts].
+  ///
+  /// A row a connector holds names no gallery asset, so it claims the
+  /// candidates that are surely its photo by name and capture second (issue
+  /// #6293): the photo is often still on the phone it was backed up from. See
+  /// [idsOnConnector].
   Future<List<AssetInfo>> withoutLinked({
     required List<AssetInfo> candidates,
     required Iterable<MediaItem> linked,
@@ -71,13 +89,20 @@ class LinkedGalleryAssets {
       }
     }
 
+    final onConnector = await idsOnConnector(
+      candidates: candidates.where((c) => !claimed.contains(c.id)),
+      linked: linked,
+    );
+    final open = candidateIds.difference(claimed).difference(onConnector);
+
     final burstPool = <MediaItem>[];
     for (final row in notYetMatched) {
-      if (claimed.length == candidateIds.length) break;
+      if (open.isEmpty) break;
       final result = await _tryResolve(row);
       final localId = _resolvedId(result);
       if (localId != null && candidateIds.contains(localId)) {
         claimed.add(localId);
+        open.remove(localId);
       } else if (localId != null ||
           result?.status == ResolutionStatus.unavailable) {
         // The gallery was consulted and either found no unique match (a
@@ -91,9 +116,83 @@ class LinkedGalleryAssets {
       // hide a photo.
     }
 
+    // With the frames a connector holds: a gallery row may stand for one of
+    // those as well, and must not be counted towards its neighbour.
     final remaining = candidates.where((c) => !claimed.contains(c.id)).toList();
-    claimed.addAll(_claimBursts(remaining, burstPool));
+    claimed
+      ..addAll(_claimBursts(remaining, burstPool))
+      ..addAll(onConnector);
     return candidates.where((c) => !claimed.contains(c.id)).toList();
+  }
+
+  /// The [candidates] that are surely the photo of a row in [linked] that a
+  /// connector holds, by name and capture second (issue #6293), give or take
+  /// a time zone ([matchLibraryCapture]). A scan that reads a photo's own
+  /// time after [withoutLinked] asks again with that time: the library's may
+  /// be when the file was copied.
+  ///
+  /// An Apple photo comes without its name, so the library is asked for it
+  /// where the name can decide. A row of an account that was removed keeps
+  /// nothing out: its photo can no longer be read from there.
+  ///
+  /// A file picked in a file dialog (Windows, Linux) is the diver's own
+  /// choice and never one of them.
+  Future<Set<String>> idsOnConnector({
+    required Iterable<AssetInfo> candidates,
+    required Iterable<MediaItem> linked,
+  }) async {
+    // A row without a name is never surely the photo.
+    final onConnector = [
+      for (final row in await _heldByConnector(linked))
+        if (captureOf(row) case final capture when capture.name != null)
+          capture,
+    ];
+    if (onConnector.isEmpty) return const {};
+    final ids = <String>{};
+    for (final candidate in candidates) {
+      if (candidate.filePath?.isNotEmpty ?? false) continue;
+      if (await _isOneOf(onConnector, candidate)) ids.add(candidate.id);
+    }
+    return ids;
+  }
+
+  Future<List<MediaItem>> _heldByConnector(Iterable<MediaItem> linked) async {
+    final rows = [
+      for (final row in linked)
+        if (row.platformAssetId == null &&
+            row.sourceType == MediaSourceType.serviceConnector)
+          row,
+    ];
+    if (rows.isEmpty) return rows;
+    final accounts = await _accountIds?.call();
+    if (accounts == null) return rows;
+    return [
+      for (final row in rows)
+        // A row from before accounts names none.
+        if (row.connectorAccountId == null ||
+            accounts.contains(row.connectorAccountId))
+          row,
+    ];
+  }
+
+  Future<bool> _isOneOf(List<Capture> captures, AssetInfo candidate) async {
+    final capture = _captureOfAsset(candidate);
+    if (capture.name != null) {
+      return captures.any(
+        (c) => matchLibraryCapture(c, capture) == CaptureMatch.same,
+      );
+    }
+    final likely = [
+      for (final c in captures)
+        if (matchLibraryCapture(c, capture) == CaptureMatch.possible) c,
+    ];
+    if (likely.isEmpty) return false;
+    final title = await _titles?.titleOf(candidate.id);
+    if (title == null) return false;
+    final named = _captureOfAsset(candidate.copyWith(filename: title));
+    return likely.any(
+      (c) => matchLibraryCapture(c, named) == CaptureMatch.same,
+    );
   }
 
   /// The burst rule, for rows the gallery was consulted for that did not
@@ -150,6 +249,16 @@ class LinkedGalleryAssets {
   /// whole seconds, so the division drops nothing.
   static (int, int, int) _frameOf(AssetInfo c) =>
       (c.createDateTime.millisecondsSinceEpoch ~/ 1000, c.width, c.height);
+
+  /// The library dates an asset on this device's clock; rows keep the wall
+  /// clock as UTC.
+  static Capture _captureOfAsset(AssetInfo asset) => Capture(
+    isVideo: asset.isVideo,
+    takenAt: asWallClockUtc(asset.createDateTime),
+    fileName: asset.filename,
+    width: asset.width,
+    height: asset.height,
+  );
 
   static String? _resolvedId(ResolutionResult? result) =>
       result?.status == ResolutionStatus.resolved ? result?.localAssetId : null;

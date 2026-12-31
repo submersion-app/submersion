@@ -20,6 +20,7 @@ import 'package:submersion/features/gear_passports/presentation/utils/gear_tag_w
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fake_nfc.dart';
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -332,5 +333,11 @@ void main() {
     expect(names, contains(l10n.gearPassport_field_lastService));
     expect(firstPassportUri(tag.stored!), plan.url);
     expect(plan.url, startsWith('https://submersion.app/g#'));
+  });
+
+  testWidgets('Done stays in reach in a short window', (tester) async {
+    useFoldedDuoLandscape(tester);
+    final l10n = await open(tester, FakeNfcTagService(tag: FakeTagHandle()));
+    await expectCanReach(tester, find.text(l10n.common_action_done));
   });
 }

@@ -173,8 +173,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     _removePlaybackListener();
     _lifecycleListener.dispose();
     // Hand orientation back to the platform. Nothing locks the app at
-    // launch, and the folded iPhone Duo's portrait lock lives in UIKit, so
-    // it still applies, and lifts again if the phone unfolds later.
+    // launch.
     SystemChrome.setPreferredOrientations(const []);
     _windowFullscreen.exit(this);
     // Riverpod forbids mutating provider state synchronously from a widget

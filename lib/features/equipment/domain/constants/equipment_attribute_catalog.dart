@@ -195,6 +195,9 @@ abstract final class EquipmentAttrKeys {
   // Where gear the diver does not own came from (issue #3326).
   static const borrowedFrom = 'borrowed_from';
 
+  /// Who bought a sold item (issue #6254); see `EquipmentItem.buyer`.
+  static const buyer = 'buyer';
+
   // Child items (o2Cell, battery).
   static const cellSlot = 'cell_slot';
   static const installedDate = 'installed_date';
@@ -344,8 +347,9 @@ abstract final class EquipmentAttributeCatalog {
 
   /// Whose the item is, present for every equipment type: when it left the
   /// diver's hands (issue #5588), read only while its status says it is
-  /// gone, and where gear they do not own came from (issue #3326), read
-  /// only while its status is Not owned.
+  /// gone, where gear they do not own came from (issue #3326), read only
+  /// while its status is Not owned, and who bought it (issue #6254), kept
+  /// only while its status is Sold.
   static const List<EquipmentAttributeDef> ownership = [
     EquipmentAttributeDef(
       key: EquipmentAttrKeys.ownershipEndDate,
@@ -354,6 +358,11 @@ abstract final class EquipmentAttributeCatalog {
     ),
     EquipmentAttributeDef(
       key: EquipmentAttrKeys.borrowedFrom,
+      kind: AttributeKind.text,
+      group: AttributeGroup.ownership,
+    ),
+    EquipmentAttributeDef(
+      key: EquipmentAttrKeys.buyer,
       kind: AttributeKind.text,
       group: AttributeGroup.ownership,
     ),

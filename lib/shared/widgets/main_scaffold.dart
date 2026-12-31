@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_computer/presentation/widgets/download_
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_indicator.dart';
+import 'package:submersion/features/settings/presentation/providers/display_zoom_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/global_drop_target.dart';
@@ -304,7 +305,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final systemBar = ref.watch(systemBarLayoutProvider).value;
+    final systemBar = ref
+        .watch(systemBarLayoutProvider)
+        .value
+        ?.atZoom(ref.watch(displayZoomNotifierProvider));
     final vertical = systemBar?.isVertical ?? false;
     final showRail = ResponsiveBreakpoints.usesNavigationRail(
       context,
@@ -389,17 +393,26 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                 // on short screens (e.g. phone landscape with 13 destinations).
                 LayoutBuilder(
                   builder: (context, constraints) {
+                    // The body already ends at the keyboard, so only the part
+                    // of the camera's space above it is still to be kept free.
+                    final keyboard =
+                        MediaQuery.sizeOf(context).height -
+                        constraints.maxHeight;
+                    final railTop = vertical ? systemBar!.top : 0.0;
+                    final railBottom = vertical
+                        ? math.max(0.0, systemBar!.bottom - keyboard)
+                        : 0.0;
                     return Padding(
                       padding: EdgeInsets.only(
-                        top: vertical ? systemBar!.top : 0,
+                        top: railTop,
+                        bottom: railBottom,
                       ),
                       child: SingleChildScrollView(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minHeight: math.max(
                               0,
-                              constraints.maxHeight -
-                                  (vertical ? systemBar!.top : 0),
+                              constraints.maxHeight - railTop - railBottom,
                             ),
                           ),
                           child: IntrinsicHeight(

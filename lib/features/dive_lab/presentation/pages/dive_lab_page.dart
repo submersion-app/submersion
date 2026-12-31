@@ -424,51 +424,63 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
             ),
         ],
       ),
-      body: inputsAsync.when(
-        loading: () => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 12),
-              Text(l10n.diveLab_loading),
-            ],
+      // Opens over the shell, so nothing above it keeps the sides clear of a
+      // cutout or of the folded iPhone Duo's camera (issue #6253).
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: inputsAsync.when(
+          loading: () => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                Text(l10n.diveLab_loading),
+              ],
+            ),
           ),
-        ),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('$e', style: theme.textTheme.bodyMedium),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('$e', style: theme.textTheme.bodyMedium),
+            ),
           ),
+          data: (inputs) {
+            if (isPlanned) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.diveLab_compare_waiting,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              );
+            }
+            if (inputs == null) {
+              if (comparison != null) {
+                return ComparePlanOnlyBody(diveId: diveId);
+              }
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.diveLab_empty_ineligible,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              );
+            }
+            return _LabBody(
+              diveId: diveId,
+              inputs: inputs,
+              chartKey: _chartKey,
+            );
+          },
         ),
-        data: (inputs) {
-          if (isPlanned) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.diveLab_compare_waiting,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-            );
-          }
-          if (inputs == null) {
-            if (comparison != null) return ComparePlanOnlyBody(diveId: diveId);
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.diveLab_empty_ineligible,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-            );
-          }
-          return _LabBody(diveId: diveId, inputs: inputs, chartKey: _chartKey);
-        },
       ),
     );
   }

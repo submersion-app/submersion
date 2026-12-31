@@ -562,9 +562,15 @@ void libdc_parsed_dive_free(libdc_parsed_dive_t *dive) {
 // with RDBI 0x8060 and emits it as the DEVINFO model, and its timesync
 // compares that same byte against TERIC, a descriptor model code. A Perdix AI
 // advertises plain "Perdix", so only this report can name it.
+//
+// Mares Icon HD family (issue #5294): mares_iconhd.c looks up the name in the
+// version packet, picks its memory layout by the resulting model code and
+// emits that code as the DEVINFO model. A Genius saved as a Smart, before its
+// Bluetooth name was known, is named right from its next download.
 static int reported_model_family_allowed(dc_family_t family) {
     return family == DC_FAMILY_CRESSI_GOA ||
-           family == DC_FAMILY_SHEARWATER_PETREL;
+           family == DC_FAMILY_SHEARWATER_PETREL ||
+           family == DC_FAMILY_MARES_ICONHD;
 }
 
 int libdc_resolve_reported_product(const char *vendor, const char *product,
