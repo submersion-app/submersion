@@ -471,6 +471,8 @@ List<ProfileGasSegment>? buildRebreatherProfileGasSegments(
       ];
     case DiveMode.oc || DiveMode.gauge:
       return null;
+    case DiveMode.freedive || DiveMode.snorkeling || DiveMode.unspecified:
+      return null;
   }
 }
 
@@ -1485,6 +1487,7 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
         profile: profile,
         rebreatherPpO2: rebreatherPpO2,
       ),
+      DiveMode.freedive || DiveMode.snorkeling || DiveMode.unspecified => null,
     };
     final ascentMaxPpO2 = inputs.ppO2MaxDeco;
     final environment = dive.environment;

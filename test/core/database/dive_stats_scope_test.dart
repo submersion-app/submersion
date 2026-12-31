@@ -17,11 +17,12 @@ void main() {
       );
     });
 
-    test('the gas variant adds the gas flag and the gauge-mode rule', () {
+    test('the gas variant excludes scuba-inapplicable modes', () {
       expect(
         DiveStatsScope.predicate(gas: true),
         'd.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0 '
-        "AND d.excluded_from_gas_stats = 0 AND d.dive_mode <> 'gauge'",
+        "AND d.excluded_from_gas_stats = 0 AND d.dive_mode NOT IN "
+        "('gauge', 'freedive', 'snorkeling', 'unspecified')",
       );
     });
 
@@ -33,7 +34,12 @@ void main() {
         reason: 'no term may fall back to the default alias',
       );
       expect(sql, contains('dives.excluded_from_gas_stats = 0'));
-      expect(sql, contains("dives.dive_mode <> 'gauge'"));
+      expect(
+        sql,
+        contains(
+          "dives.dive_mode NOT IN ('gauge', 'freedive', 'snorkeling', 'unspecified')",
+        ),
+      );
     });
 
     test('the gas variant keeps rebreather dives, for gas-mix counts', () {

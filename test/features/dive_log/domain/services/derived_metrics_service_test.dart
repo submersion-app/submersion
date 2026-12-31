@@ -76,6 +76,14 @@ void main() {
       expect(m.sourceUpdatedAt, 111);
     });
 
+    test('freedive and snorkeling never derive scuba gas metrics', () {
+      for (final mode in [DiveMode.freedive, DiveMode.snorkeling]) {
+        final m = run(tanks: [steadyTank()], mode: mode);
+        expect(m.unsupportedReason, UnsupportedReason.gaugeMode);
+        expect(m.hasSac, isFalse);
+      }
+    });
+
     test('a profile with under two samples is too short', () {
       final m = run(samples: [const ProfileSample(timestamp: 0, depth: 0)]);
       expect(m.unsupportedReason, UnsupportedReason.tooShort);

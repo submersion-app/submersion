@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/imported_dive_converter.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
@@ -7,6 +8,32 @@ void main() {
   const converter = ImportedDiveConverter();
 
   group('ImportedDiveConverter', () {
+    test('keeps a source-provided freedive mode', () {
+      final imported = ImportedDive(
+        sourceId: 'freedive',
+        source: ImportSource.uddf,
+        diveMode: DiveMode.freedive,
+        startTime: DateTime.utc(2026, 1, 1),
+        endTime: DateTime.utc(2026, 1, 1, 0, 30),
+        maxDepth: 8,
+        profile: const [],
+      );
+
+      expect(converter.convert(imported).diveMode, DiveMode.freedive);
+    });
+
+    test('marks Apple Health imports unspecified when mode is absent', () {
+      final imported = ImportedDive(
+        sourceId: 'health',
+        source: ImportSource.appleWatch,
+        startTime: DateTime.utc(2026, 1, 1),
+        endTime: DateTime.utc(2026, 1, 1, 0, 30),
+        maxDepth: 2,
+        profile: const [],
+      );
+
+      expect(converter.convert(imported).diveMode, DiveMode.unspecified);
+    });
     group('convert', () {
       test('maps basic fields from ImportedDive to Dive', () {
         final importedDive = ImportedDive(

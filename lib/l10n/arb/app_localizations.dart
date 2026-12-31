@@ -13888,6 +13888,24 @@ abstract class AppLocalizations {
   /// **'Semi-closed rebreather with variable ppO₂'**
   String get diveLog_diveMode_scrDescription;
 
+  /// No description provided for @diveLog_diveMode_freediveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Breath-hold diving without breathing gas'**
+  String get diveLog_diveMode_freediveDescription;
+
+  /// No description provided for @diveLog_diveMode_snorkelingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface swimming with optional breath-hold dives'**
+  String get diveLog_diveMode_snorkelingDescription;
+
+  /// No description provided for @diveLog_diveMode_unspecifiedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The source did not identify a reliable dive mode'**
+  String get diveLog_diveMode_unspecifiedDescription;
+
   /// No description provided for @diveLog_diveMode_title.
   ///
   /// In en, this message translates to:
@@ -24555,6 +24573,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Semi-Closed Rebreather'**
   String get enum_diveMode_scr;
+
+  /// No description provided for @enum_diveMode_freedive.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedive'**
+  String get enum_diveMode_freedive;
+
+  /// No description provided for @enum_diveMode_snorkeling.
+  ///
+  /// In en, this message translates to:
+  /// **'Snorkeling'**
+  String get enum_diveMode_snorkeling;
+
+  /// No description provided for @enum_diveMode_unspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unspecified'**
+  String get enum_diveMode_unspecified;
 
   /// No description provided for @enum_entryMethod_backRoll.
   ///

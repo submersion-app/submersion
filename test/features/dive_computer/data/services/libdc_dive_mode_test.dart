@@ -7,7 +7,7 @@ void main() {
     expect(mapLibdcDiveModeCode('open_circuit'), 'oc');
     expect(mapLibdcDiveModeCode('ccr'), 'ccr');
     expect(mapLibdcDiveModeCode('scr'), 'scr');
-    expect(mapLibdcDiveModeCode('freedive'), 'oc'); // deferred: freedive -> oc
+    expect(mapLibdcDiveModeCode('freedive'), 'freedive');
     expect(mapLibdcDiveModeCode(null), 'oc');
   });
 }

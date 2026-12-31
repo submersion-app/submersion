@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_import/data/services/apple_watch_computer.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
@@ -50,6 +51,11 @@ class ImportedDiveConverter {
     final dive = Dive(
       id: id,
       diverId: diverId,
+      diveMode:
+          importedDive.diveMode ??
+          (importedDive.source == ImportSource.appleWatch
+              ? DiveMode.unspecified
+              : DiveMode.oc),
       diveNumber: diveNumber,
       dateTime: importedDive.startTime,
       entryTime: importedDive.startTime,

@@ -801,7 +801,9 @@ class ProfileAnalysisService {
     // As analyze answers these: with no decompression at all.
     if (depths.isEmpty ||
         depths.length != timestamps.length ||
-        diveMode == DiveMode.gauge) {
+        (diveMode == DiveMode.gauge ||
+            diveMode.isNonScuba ||
+            diveMode == DiveMode.unspecified)) {
       return const [];
     }
     return _replay(
@@ -959,7 +961,9 @@ class ProfileAnalysisService {
     // meaningful and must never be fabricated from an assumed air mix. Surface
     // the depth/time-derived data (ascent rates, depth stats, events) and leave
     // every gas/deco curve empty so panels and chart overlays report "no data".
-    if (diveMode == DiveMode.gauge) {
+    if (diveMode == DiveMode.gauge ||
+        diveMode.isNonScuba ||
+        diveMode == DiveMode.unspecified) {
       double maxDepth = 0;
       int maxDepthTimestamp = 0;
       for (int i = 0; i < depths.length; i++) {
@@ -1116,6 +1120,8 @@ class ProfileAnalysisService {
         // Unreachable: gauge returns early above. Present only so the switch
         // stays exhaustive over DiveMode.
         ppO2Curve = List<double>.filled(depths.length, 0.0);
+      case DiveMode.freedive || DiveMode.snorkeling || DiveMode.unspecified:
+        ppO2Curve = const [];
     }
 
     // Calculate O2 exposure using the ppO2 curve

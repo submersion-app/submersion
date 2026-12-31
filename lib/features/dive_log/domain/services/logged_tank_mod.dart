@@ -39,5 +39,9 @@ double modLimitPpO2(
 
 bool _isLoop(DiveMode diveMode) => switch (diveMode) {
   DiveMode.ccr || DiveMode.scr => true,
-  DiveMode.oc || DiveMode.gauge => false,
+  DiveMode.oc ||
+  DiveMode.gauge ||
+  DiveMode.freedive ||
+  DiveMode.snorkeling ||
+  DiveMode.unspecified => false,
 };

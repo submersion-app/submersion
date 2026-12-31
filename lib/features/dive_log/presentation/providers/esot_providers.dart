@@ -109,6 +109,9 @@ EsotGas esotGasOfLog(DiveMode mode, List<DiveTank> tanks) => switch (mode) {
   DiveMode.ccr || DiveMode.scr => EsotGas.rebreather,
   DiveMode.oc =>
     tanks.any((tank) => tank.gasMix.o2 > 21) ? EsotGas.enriched : EsotGas.air,
+  DiveMode.freedive ||
+  DiveMode.snorkeling ||
+  DiveMode.unspecified => EsotGas.unknown,
 };
 
 /// The index of the oldest dive in [dives] (sorted by entry, the target

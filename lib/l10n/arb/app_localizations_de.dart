@@ -8951,6 +8951,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halbgeschlossener Rebreather mit variablem ppO₂';
 
   @override
+  String get diveLog_diveMode_freediveDescription =>
+      'Breath-hold diving without breathing gas';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription =>
+      'Surface swimming with optional breath-hold dives';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription =>
+      'The source did not identify a reliable dive mode';
+
+  @override
   String get diveLog_diveMode_title => 'Tauchmodus';
 
   @override
@@ -15685,6 +15697,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => 'Halbgeschlossener Rebreather';
+
+  @override
+  String get enum_diveMode_freedive => 'Freedive';
+
+  @override
+  String get enum_diveMode_snorkeling => 'Snorkeling';
+
+  @override
+  String get enum_diveMode_unspecified => 'Unspecified';
 
   @override
   String get enum_entryMethod_backRoll => 'Rückwärtsrolle';

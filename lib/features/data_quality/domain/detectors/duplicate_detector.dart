@@ -1,4 +1,5 @@
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
@@ -21,6 +22,12 @@ class DuplicateDetector extends QualityDetector {
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
     final dive = ctx.dive;
+    // Breath-hold and unclassified wearable records commonly occur as many
+    // short sessions in one window. They are not duplicate scuba computer
+    // recordings, and the app has no evidence to merge them safely.
+    if (dive.diveMode.isNonScuba || dive.diveMode == DiveMode.unspecified) {
+      return const [];
+    }
     final entry = dive.effectiveEntryTime;
     final maxDepth = dive.maxDepth;
     final duration = dive.effectiveRuntime?.inSeconds;

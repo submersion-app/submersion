@@ -43,6 +43,12 @@ class DiveModeSelector extends StatelessWidget {
         return context.l10n.diveLog_diveMode_scrDescription;
       case DiveMode.gauge:
         return context.l10n.diveLog_diveMode_gaugeDescription;
+      case DiveMode.freedive:
+        return context.l10n.diveLog_diveMode_freediveDescription;
+      case DiveMode.snorkeling:
+        return context.l10n.diveLog_diveMode_snorkelingDescription;
+      case DiveMode.unspecified:
+        return context.l10n.diveLog_diveMode_unspecifiedDescription;
     }
   }
 
