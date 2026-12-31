@@ -34,6 +34,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <libdivecomputer/context.h>
+#include <libdivecomputer/descriptor.h>
+#include <libdivecomputer/iterator.h>
 #include <libdivecomputer/parser.h>
 
 #include "libdc_wrapper.h"
@@ -58,6 +61,10 @@
 #define OFFSET_VERSION_MAJOR 0x03
 #define SIZE_HEADER_V0       0xB8
 #define SIZE_HEADER_V1       0xC8
+
+/* The profile that follows the header carries its own version. */
+#define OFFSET_PROFILE_MINOR (SIZE_HEADER_V1 + 2)
+#define OFFSET_PROFILE_MAJOR (SIZE_HEADER_V1 + 3)
 
 static const unsigned char GENIUS_DIVE[] = {
     0x01, 0x00, 0x01, 0x01, 0x1b, 0x00, 0x00, 0x00, 0xcd, 0x65, 0xa9, 0x7e,
@@ -242,6 +249,79 @@ static void test_older_header_reports_no_gf(void) {
     printf("PASS: test_older_header_reports_no_gf\n");
 }
 
+/* The Genius writes the header while it downloads, so a dive from before the
+   1.2 firmware also arrives with a version 1.1 header; only its profile keeps
+   the old version, 0.2. No such dive has confirmed what 0xC0 holds. */
+static void test_older_profile_reports_no_gf(void) {
+    unsigned char *data = copy_dive();
+    data[OFFSET_PROFILE_MINOR] = 2;
+    data[OFFSET_PROFILE_MAJOR] = 0;
+
+    libdc_parsed_dive_t dive;
+    parse(GENIUS_PRODUCT, GENIUS_MODEL, data, sizeof(GENIUS_DIVE), &dive);
+
+    printf("  version 0.2 profile: model %u, GF %u/%u\n",
+           dive.deco_model_type, dive.gf_low, dive.gf_high);
+    assert(dive.deco_model_type == DC_DECOMODEL_NONE);
+    assert(dive.gf_low == 0);
+    assert(dive.gf_high == 0);
+    assert(dive.sample_count == 4);
+
+    release(&dive);
+    free(data);
+    printf("PASS: test_older_profile_reports_no_gf\n");
+}
+
+static dc_descriptor_t *genius_descriptor(void) {
+    dc_iterator_t *iterator = NULL;
+    assert(dc_descriptor_iterator(&iterator) == DC_STATUS_SUCCESS);
+    dc_descriptor_t *descriptor = NULL;
+    while (dc_iterator_next(iterator, &descriptor) == DC_STATUS_SUCCESS) {
+        if (strcmp(dc_descriptor_get_vendor(descriptor), MARES_VENDOR) == 0 &&
+            strcmp(dc_descriptor_get_product(descriptor),
+                   GENIUS_PRODUCT) == 0) {
+            break;
+        }
+        dc_descriptor_free(descriptor);
+        descriptor = NULL;
+    }
+    dc_iterator_free(iterator);
+    assert(descriptor != NULL);
+    return descriptor;
+}
+
+/* The app's wrapper skips a field on any error, but other callers of
+   libdivecomputer (its own dctool among them) drop the whole dive on anything
+   but "unsupported". A GF that is not there must not cost them the dive. */
+static void test_missing_gf_answers_unsupported(void) {
+    static const unsigned int pairs[][2] = {{0, 0}, {52, 127}};
+    dc_context_t *context = NULL;
+    assert(dc_context_new(&context) == DC_STATUS_SUCCESS);
+    dc_descriptor_t *descriptor = genius_descriptor();
+
+    for (unsigned int i = 0; i < sizeof(pairs) / sizeof(pairs[0]); i++) {
+        unsigned char *data = copy_dive();
+        put_gf(data, OFFSET_START_GF, pairs[i][0], pairs[i][1]);
+
+        dc_parser_t *parser = NULL;
+        assert(dc_parser_new2(&parser, context, descriptor, data,
+                              sizeof(GENIUS_DIVE)) == DC_STATUS_SUCCESS);
+        dc_decomodel_t decomodel = {DC_DECOMODEL_NONE};
+        dc_status_t status =
+            dc_parser_get_field(parser, DC_FIELD_DECOMODEL, 0, &decomodel);
+        printf("  pair %u/%u: status %d\n", pairs[i][0], pairs[i][1],
+               (int)status);
+        assert(status == DC_STATUS_UNSUPPORTED);
+
+        dc_parser_destroy(parser);
+        free(data);
+    }
+
+    dc_descriptor_free(descriptor);
+    dc_context_free(context);
+    printf("PASS: test_missing_gf_answers_unsupported\n");
+}
+
 /* A gauge or freedive runs no deco model, so the GF still in its header is a
    setting the dive did not use. */
 static void test_modes_without_deco_report_no_gf(void) {
@@ -289,6 +369,8 @@ int main(void) {
     test_reads_only_the_start_pair();
     test_rejects_an_impossible_pair();
     test_older_header_reports_no_gf();
+    test_older_profile_reports_no_gf();
+    test_missing_gf_answers_unsupported();
     test_modes_without_deco_report_no_gf();
     test_other_models_report_no_gf();
     printf("All Mares Genius gradient factor tests passed.\n");
