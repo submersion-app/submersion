@@ -467,21 +467,22 @@ class MediaTransferQueueRepository {
   /// Puts a failed or waiting entry back in play with a clean slate.
   ///
   /// Checked against the row as it is now, not as the caller last saw it: a
-  /// worker may have started or finished it since, and requeueing it then
-  /// would upload it twice.
+  /// worker may have finished it since, or claimed it, which leaves it pending
+  /// until the transfer starts. A claimed failed row still goes back: its
+  /// attempt is over.
   Future<void> retry(int id) async {
-    await (_db.update(_db.mediaTransferQueue)..where(
-          (t) => t.id.equals(id) & t.state.isIn(const ['failed', 'pending']),
-        ))
-        .write(
-          MediaTransferQueueCompanion(
-            state: const Value('pending'),
-            attempts: const Value(0),
-            nextAttemptAt: const Value(null),
-            errorMessage: const Value(null),
-            updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
-          ),
-        );
+    final states = ['failed', if (!_held.contains(id)) 'pending'];
+    await (_db.update(
+      _db.mediaTransferQueue,
+    )..where((t) => t.id.equals(id) & t.state.isIn(states))).write(
+      MediaTransferQueueCompanion(
+        state: const Value('pending'),
+        attempts: const Value(0),
+        nextAttemptAt: const Value(null),
+        errorMessage: const Value(null),
+        updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
   }
 
   /// The backfill's "upload everything" re-arm: the upload rows of
