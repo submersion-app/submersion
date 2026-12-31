@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/bailout_icd_advisories.dart';
+
+PlanScheduleRow _row({
+  required int runtime,
+  required double depth,
+  required double o2,
+  required double he,
+  double ppO2 = 0,
+}) => PlanScheduleRow(
+  kind: PlanScheduleRowKind.level,
+  depthMeters: depth,
+  durationSeconds: 60,
+  runtimeSeconds: runtime,
+  gasFO2: o2,
+  gasFHe: he,
+  ppO2: ppO2,
+);
+
+void main() {
+  test('compares the first bailout gas with the inspired loop mix', () {
+    final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
+    final bailout = _row(runtime: 120, depth: 21, o2: .50, he: 0);
+
+    final issues = bailoutIcdRuleOfFifthsAdvisories(
+      loopRows: [loop],
+      bailoutRows: [bailout],
+      environment: DiveEnvironment.standard,
+    );
+
+    expect(issues, hasLength(1));
+    expect(issues.single.type, PlanIssueType.icdRuleOfFifths);
+    expect(issues.single.message, contains('39/54 → 50/0 at 21.0 m'));
+    expect(issues.single.message, contains('runtime 60s'));
+  });
+
+  test('checks later bailout gas switches as open-circuit transitions', () {
+    final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
+    final first = _row(runtime: 120, depth: 21, o2: .50, he: 0);
+    final second = _row(runtime: 180, depth: 6, o2: .80, he: 0);
+
+    final issues = bailoutIcdRuleOfFifthsAdvisories(
+      loopRows: [loop],
+      bailoutRows: [first, second],
+      environment: DiveEnvironment.standard,
+    );
+
+    expect(issues, hasLength(1));
+    expect(issues.single.message, contains('21.0 m'));
+  });
+
+  test('does not add a finding when the bailout gas is unchanged', () {
+    final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
+    final bailout = _row(runtime: 120, depth: 21, o2: .10, he: .80);
+
+    expect(
+      bailoutIcdRuleOfFifthsAdvisories(
+        loopRows: [loop],
+        bailoutRows: [bailout],
+        environment: DiveEnvironment.standard,
+      ),
+      isEmpty,
+    );
+  });
+}

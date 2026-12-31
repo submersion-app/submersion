@@ -156,6 +156,8 @@ String planIssueText(
         units.formatDepth(issue.atDepth ?? 0, decimals: 0),
         issue.value?.toStringAsFixed(2) ?? '--',
       );
+    case PlanIssueType.icdRuleOfFifths:
+      return issue.message;
     case PlanIssueType.setpointStageUnreachable:
       final setpoint = issue.value ?? 0;
       final bound = issue.threshold ?? 0;

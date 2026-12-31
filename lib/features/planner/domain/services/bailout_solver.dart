@@ -21,6 +21,7 @@ import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
 import 'package:submersion/features/planner/domain/services/bailout_reserve.dart';
 import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
 import 'package:submersion/features/planner/domain/services/bailout_chart_support.dart';
+import 'package:submersion/features/planner/domain/services/bailout_icd_advisories.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
@@ -661,6 +662,11 @@ class BailoutSolver {
       spentAtWorst: spentAtWorst,
       scheduleRows: ocSchedule.rows,
     );
+    final icdIssues = bailoutIcdRuleOfFifthsAdvisories(
+      loopRows: ccrRows,
+      bailoutRows: ocSchedule.rows,
+      environment: environment,
+    );
     return BailoutOutcome(
       gasGap: bailoutPlan.coversDepth(deepestPoint)
           ? null
@@ -678,11 +684,14 @@ class BailoutSolver {
         model: config.gasModel,
       ),
       reservePressure: config.reservePressure,
-      issues: bailoutGasIssues(
-        usages: usages,
-        reservePressure: config.reservePressure,
-        worstCaseRuntimeSeconds: worst.runtimeSeconds,
-      ),
+      issues: [
+        ...bailoutGasIssues(
+          usages: usages,
+          reservePressure: config.reservePressure,
+          worstCaseRuntimeSeconds: worst.runtimeSeconds,
+        ),
+        ...icdIssues,
+      ],
       ccrRows: ccrRows,
       worstCaseRows: [...ccrRows, ...ocSchedule.rows],
       ocStops: unfoldedOcStops(
