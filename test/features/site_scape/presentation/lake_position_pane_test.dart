@@ -619,9 +619,12 @@ void main() {
     final sea = Completer<SeaGround?>();
     await pumpDive(tester, seaOffered: true, seaLookup: sea.future);
     expect(find.byType(LakePositionPane), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.play_arrow));
     await fail(tester);
     expect(find.byType(LakePositionPane), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Longer than the whole timeline, which waits for a view to show it.
+    await tester.pump(const Duration(seconds: 60));
     sea.complete(const SeaGround(_entry));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 10));
@@ -630,6 +633,7 @@ void main() {
       tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).ground,
       const SeaGround(_entry),
     );
+    expect(find.byIcon(Icons.pause), findsOneWidget);
     await close(tester);
   });
 
