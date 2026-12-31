@@ -414,13 +414,7 @@ class BailoutSolver {
     // #3743) is a plan-level choice, not something that varies by which
     // instant the loop is assumed to die at.
     final stressedAmv = config.sacStressedFor(plan);
-    // Never below the stressed rate: the phase is layered over stressed SAC,
-    // so a low factor or custom AMV must not shrink the bailout requirement
-    // the diver would get with the phase off.
-    final hypercapniaAmv = math.max(
-      config.hypercapniaAmvFor(plan) ?? stressedAmv,
-      stressedAmv,
-    );
+    final hypercapniaAmv = config.bailoutHypercapniaAmvFor(plan);
     final hypercapniaSeconds = config.hypercapniaSecondsFor(plan) ?? 0;
     // The end of the first deco stop is set per failure point below: it
     // depends on that point's own schedule (issue #5628).

@@ -3789,6 +3789,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotók: $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Ez a fotó nem érhető el ezen az eszközön. Kérem, próbáljon meg egy másikat.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Hiba: $error';
   }
@@ -25409,6 +25418,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Tábla exportálása (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Palaformátum kiválasztása';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Nyomtatható';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Kontrasztos, kompakt elrendezés nyomtatáshoz';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Grafikus';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'A tervező felületéhez illő vizuális elrendezés';
 
   @override
   String get plannerCanvas_slate_minGas => 'Minimális gáz';
@@ -65387,6 +65413,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Választás a névjegyekből';
 
   @override
+  String get profilePhoto_source_tagged => 'Választás a megjelölt fotókból';
+
+  @override
   String get profilePhoto_action_remove => 'Fénykép eltávolítása';
 
   @override
@@ -76353,6 +76382,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_immich_scan_failed =>
       'Az utolsó vizsgálat sikertelen volt';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album',
+      one: '$count album',
+    );
+    return 'A vizsgálat hiányos: $_temp0 nem lett beolvasva';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'A vizsgálat hiányos: a megosztott albumok nem lettek beolvasva';
 
   @override
   String get media_immich_scanTooltip => 'Fotók keresése az Immichben';

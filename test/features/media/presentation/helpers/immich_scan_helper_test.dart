@@ -52,6 +52,11 @@ class _FakeScanService extends ImmichScanService {
   /// Held open until completed, so a test can close the page mid-scan.
   Completer<void>? gate;
 
+  /// What a scan could not read, set on the summary it gives: for a sitting
+  /// scan per account id, as [found].
+  void Function(ConnectorScanSummary summary)? unread;
+  Map<String, void Function(ConnectorScanSummary summary)> unreadFor = const {};
+
   /// What [prepareForDives] finds for the dives, per account id.
   Map<String, List<PreparedMedia>> found = const {};
 
@@ -67,11 +72,13 @@ class _FakeScanService extends ImmichScanService {
     albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
-    return ConnectorScanSummary()
+    final summary = ConnectorScanSummary()
       ..attached = 3
       ..suggested = 1
       ..skippedExisting = 2
       ..relinks = relinks;
+    unread?.call(summary);
+    return summary;
   }
 
   // One dive's prepare goes through this too.
@@ -83,6 +90,7 @@ class _FakeScanService extends ImmichScanService {
     bool includePartners = true,
     Iterable<MediaItem> held = const [],
     Set<String> unlinked = const {},
+    ConnectorScanSummary? summary,
   }) async {
     heldAsked.add([for (final item in held) item.id]);
     unlinkedAsked.add(unlinked);
@@ -94,6 +102,7 @@ class _FakeScanService extends ImmichScanService {
     albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
+    if (summary != null) unreadFor[account.id]?.call(summary);
     if (throwFor[account.id] case final error?) throw error;
     return found[account.id] ?? const [];
   }
@@ -321,6 +330,58 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(lastErrorsSet, isEmpty);
+    });
+
+    // Issue #6299: photos missing from albums not read are not passed over.
+    testWidgets('a scan that lost the server says how many albums went '
+        'unread, and keeps the check failure', (tester) async {
+      final service = await pump(tester);
+      service.unread = (summary) => summary
+        ..albumsNotRead = 1030
+        ..stoppedBy = const ImmichApiException(ImmichErrorKind.unreachable);
+      lastErrorsSet.clear();
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          '3 linked, 1 suggested, 2 already linked\n'
+          'Scan incomplete: 1030 albums not read',
+        ),
+        findsOneWidget,
+      );
+      expect(lastErrorsSet, isEmpty);
+    });
+
+    testWidgets('one album the server failed on is told, and the server was '
+        'reached', (tester) async {
+      final service = await pump(tester);
+      service.unread = (summary) => summary.albumsNotRead = 1;
+      lastErrorsSet.clear();
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Scan incomplete: 1 album not read'),
+        findsOneWidget,
+      );
+      expect(lastErrorsSet, [null]);
+    });
+
+    testWidgets('an album list that could not be read is told without a '
+        'number', (tester) async {
+      final service = await pump(tester);
+      service.unread = (summary) => summary.albumListNotRead = true;
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Scan incomplete: shared albums not read'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('words an Immich failure', (tester) async {
@@ -607,6 +668,86 @@ void main() {
 
       expect(sittingMedia(session).added, isEmpty);
       expect(find.text('No new photos found near this dive'), findsOneWidget);
+    });
+
+    // Issue #6299.
+    testWidgets('photos found by a scan that missed albums are held, and the '
+        'albums told, over every account', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..found = {
+          'acc-1': [(item: _found('m1', 'im1'), enrichment: null)],
+        }
+        ..unreadFor = {
+          'acc-1': (summary) => summary.albumsNotRead = 2,
+          'acc-2': (summary) => summary.albumsNotRead = 3,
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(sittingMedia(session).added.map((a) => a.preview.remoteAssetId), [
+        'im1',
+      ]);
+      expect(find.text('Scan incomplete: 5 albums not read'), findsOneWidget);
+    });
+
+    testWidgets('finding nothing with albums missed says both', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+      );
+      service.unreadFor = {'acc-1': (summary) => summary.albumsNotRead = 2};
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'No new photos found near this dive\n'
+          'Scan incomplete: 2 albums not read',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an account that failed is told as its failure, with what '
+        'another missed', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..throwFor = {
+          'acc-1': const ImmichApiException(ImmichErrorKind.unreachable),
+        }
+        ..unreadFor = {
+          'acc-1': (summary) => summary.albumsNotRead = 7,
+          'acc-2': (summary) => summary.albumsNotRead = 2,
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'The server could not be reached\n'
+          'Scan incomplete: 2 albums not read',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('words a failure and holds nothing', (tester) async {

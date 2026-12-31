@@ -24,12 +24,15 @@ import '../../../../helpers/test_database.dart';
 
 /// A server whose timeline is [assets], with no albums. [others] are the
 /// assets it holds besides, which no search of the timeline finds, and
-/// [asked] gets the id of each one asked for by itself.
+/// [asked] gets the id of each one asked for by itself. [failing] is the
+/// status it answers those with, and with [lost] it is gone once the
+/// timeline is read.
 http.Client _server(
   List<Map<String, Object?>> assets, {
   Set<String> others = const {},
   List<String>? asked,
   int? failing,
+  bool lost = false,
 }) => MockClient((request) async {
   const one = '/api/assets/';
   if (request.url.path.startsWith(one)) {
@@ -45,6 +48,9 @@ http.Client _server(
             headers: {'content-type': 'application/json'},
           )
         : http.Response('', 400);
+  }
+  if (lost && request.url.path == '/api/albums') {
+    return http.Response('', 503);
   }
   final body = switch (request.url.path) {
     '/api/search/metadata' => {
@@ -105,12 +111,19 @@ void main() {
     Set<String> others = const {},
     List<String>? asked,
     int? failing,
+    bool lost = false,
     Map<String, String> galleryNames = const {},
   }) => ImmichScanService(
     clientFor: (_) async => ImmichApiClient(
       'https://photos.example.com',
       'test-key',
-      client: _server(assets, others: others, asked: asked, failing: failing),
+      client: _server(
+        assets,
+        others: others,
+        asked: asked,
+        failing: failing,
+        lost: lost,
+      ),
     ),
     relinkFinder: ConnectorRelinkFinder(
       galleryNameOf: (item) async => galleryNames[item.platformAssetId],
@@ -119,6 +132,7 @@ void main() {
     diveRepository: dives,
     enqueueUpload: (_) {},
     now: () => DateTime.utc(2026, 12, 11, 12),
+    albumRetryDelay: Duration.zero,
   );
 
   Future<Dive> dive({int hour = 10}) => dives.createDive(
@@ -384,6 +398,7 @@ void main() {
       String accountId = 'immich1',
       Set<String> others = const {},
       int? failing,
+      bool lost = false,
       List<Map<String, Object?>> more = const [],
     }) async {
       final d = await dive();
@@ -399,6 +414,7 @@ void main() {
         others: others,
         asked: asked,
         failing: failing,
+        lost: lost,
       ).scanDives(account: account, dives: [d]);
       return (summary, asked);
     }
@@ -438,6 +454,13 @@ void main() {
     test('counts as there when the server does not answer', () async {
       final (summary, _) = await scanBeside(failing: 500);
       expectLinked(summary);
+    });
+
+    test('is not asked for from a server the scan has lost', () async {
+      final (summary, asked) = await scanBeside(lost: true);
+      expect(summary.stoppedBy, isNotNull);
+      expectLinked(summary);
+      expect(asked, isEmpty);
     });
 
     test('is offered the copy when its account was removed', () async {

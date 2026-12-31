@@ -3754,6 +3754,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Photos of $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'This photo is not available on this device. Try another one.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Error: $error';
   }
@@ -25152,6 +25161,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Export slate (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Printable';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'High-contrast compact layout for printing';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Visual layout styled like the planner';
 
   @override
   String get plannerCanvas_slate_minGas => 'Min gas';
@@ -64757,6 +64783,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Choose from Contacts';
 
   @override
+  String get profilePhoto_source_tagged => 'Choose from Tagged Photos';
+
+  @override
   String get profilePhoto_action_remove => 'Remove Photo';
 
   @override
@@ -75698,6 +75727,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => 'The last scan failed';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return 'Scan incomplete: $_temp0 not read';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Scan incomplete: shared albums not read';
 
   @override
   String get media_immich_scanTooltip => 'Scan Immich for photos';

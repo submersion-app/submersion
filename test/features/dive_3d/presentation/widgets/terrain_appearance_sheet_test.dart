@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -660,6 +661,40 @@ void main() {
         find.byKey(const ValueKey('seascapeExaggerationReset')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the override is written on release, not while the thumb is '
+        'held still', (tester) async {
+      final container = await pumpSheet(
+        tester,
+        siteId: 'site-1',
+        initial: const AppSettings(
+          seascapeVerticalExaggerationOverrides: {'site-1': 3.0},
+        ),
+      );
+      final finder = find.byKey(const ValueKey('seascapeExaggerationSlider'));
+      await tester.ensureVisible(finder);
+      await tester.pump();
+      double? stored() => container
+          .read(settingsProvider)
+          .seascapeVerticalExaggerationOverrides['site-1'];
+
+      // The thumb jumps to the touch, so the drag starts at the middle.
+      final gesture = await tester.startGesture(tester.getCenter(finder));
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+      // Longer than a lake view waits for the setting to rest.
+      await tester.pump(SettledExaggeration.settle * 2);
+      expect(stored(), 3.0);
+      // The readout still follows the thumb.
+      final slider = tester.widget<Slider>(finder);
+      expect(slider.value, isNot(closeTo(3.0, 0.01)));
+      expect(find.text(slider.label!), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump();
+      expect(stored(), closeTo(slider.value, 0.01));
+      expect(tester.widget<Slider>(finder).value, closeTo(slider.value, 0.01));
     });
 
     testWidgets('a different site keeps its own override separate', (

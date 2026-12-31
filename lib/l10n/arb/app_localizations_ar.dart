@@ -3904,6 +3904,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'صور $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'هذه الصورة غير متاحة على هذا الجهاز. جرّب صورة أخرى.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'خطأ: $error';
   }
@@ -25993,6 +26002,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'تصدير اللوح (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'اختر تنسيق اللوح';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'قابل للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'تخطيط مدمج عالي التباين للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'رسومي';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'تخطيط مرئي بأسلوب المخطط';
 
   @override
   String get plannerCanvas_slate_minGas => 'الحد الأدنى من الغاز';
@@ -66812,6 +66838,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhoto_source_contacts => 'الاختيار من جهات الاتصال';
 
   @override
+  String get profilePhoto_source_tagged => 'الاختيار من الصور الموسومة';
+
+  @override
   String get profilePhoto_action_remove => 'إزالة الصورة';
 
   @override
@@ -78151,6 +78180,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => 'فشل الفحص الأخير';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    return 'الفحص غير مكتمل، عدد الألبومات غير المقروءة: $count';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'الفحص غير مكتمل: لم تُقرأ الألبومات المشتركة';
 
   @override
   String get media_immich_scanTooltip => 'فحص Immich بحثا عن الصور';
