@@ -838,6 +838,7 @@
   "accessibility_label_listPane": "{title}のリストペイン",
   "accessibility_label_mapPane": "{title}のマップペイン",
   "accessibility_label_mapViewTitle": "{title}のマップ表示",
+  "accessibility_label_resetMasterPaneWidth": "リストの幅をリセット",
   "accessibility_label_resizeMasterPane": "メインペインのサイズを変更",
   "accessibility_label_sharedWithProfiles": "他のダイブプロフィールと共有中",
   "accessibility_label_showList": "リストを表示",

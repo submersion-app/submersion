@@ -2875,6 +2875,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Lijstbreedte herstellen';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Hoofdvenster formaat aanpassen';
 

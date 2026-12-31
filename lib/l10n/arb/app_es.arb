@@ -785,6 +785,7 @@
   "accessibility_label_listPane": "Panel de lista de {title}",
   "accessibility_label_mapPane": "Panel de mapa de {title}",
   "accessibility_label_mapViewTitle": "Vista de mapa de {title}",
+  "accessibility_label_resetMasterPaneWidth": "Restablecer el ancho de la lista",
   "accessibility_label_resizeMasterPane": "Cambiar el tamaño del panel principal",
   "accessibility_label_showList": "Mostrar lista",
   "accessibility_label_showMapView": "Mostrar vista de mapa",

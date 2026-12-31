@@ -2840,6 +2840,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'איפוס רוחב הרשימה';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'שינוי גודל החלונית הראשית';
 

@@ -2892,6 +2892,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Reimposta larghezza dell\'elenco';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Ridimensiona riquadro principale';
 

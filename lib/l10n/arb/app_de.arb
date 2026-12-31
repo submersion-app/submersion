@@ -811,6 +811,7 @@
   "accessibility_label_listPane": "{title} Listenbereich",
   "accessibility_label_mapPane": "{title} Kartenbereich",
   "accessibility_label_mapViewTitle": "{title} Kartenansicht",
+  "accessibility_label_resetMasterPaneWidth": "Listenbreite zurücksetzen",
   "accessibility_label_resizeMasterPane": "Hauptbereich in der Größe ändern",
   "accessibility_label_showList": "Liste anzeigen",
   "accessibility_label_showMapView": "Kartenansicht anzeigen",

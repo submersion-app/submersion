@@ -2782,6 +2782,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'リストの幅をリセット';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'メインペインのサイズを変更';
 
   @override

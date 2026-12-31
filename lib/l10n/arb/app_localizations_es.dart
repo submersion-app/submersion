@@ -2886,6 +2886,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Restablecer el ancho de la lista';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Cambiar el tamaño del panel principal';
 

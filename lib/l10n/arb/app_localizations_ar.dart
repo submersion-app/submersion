@@ -2977,6 +2977,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'إعادة تعيين عرض القائمة';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'تغيير حجم اللوحة الرئيسية';
 
