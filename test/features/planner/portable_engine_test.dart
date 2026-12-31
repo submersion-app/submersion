@@ -23,6 +23,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
+
 void main() {
   test(
     'compare real sender and receiver with deliberately different settings',
@@ -31,6 +34,45 @@ void main() {
       addTearDown(() => DatabaseService.instance.resetForTesting());
       final repo = DivePlanRepository();
       const a = PlanEngineConfig(
+        ppO2Working: 1.32,
+        ppO2Deco: 1.55,
+        ppO2DecoBandsEnabled: true,
+        ppO2DecoBand1: 1.39,
+        ppO2DecoBand2: 1.48,
+        ppO2DecoBand3: 1.52,
+        hypercapniaEnabled: true,
+        hypercapniaFactor: 3.7,
+        hypercapniaMinutes: 4,
+        ccrDiluentModPpO2: 1.36,
+        cnsWarningThreshold: 70,
+        o2Narcotic: false,
+        endLimitMeters: 32,
+        bestMixEndMeters: 27,
+        otuLimit: 260,
+        loopVolumeLiters: 7,
+        buddyFactor: 2.2,
+        scrInjectionRateLpm: 11.5,
+        scrVo2Lpm: 1.15,
+        pscrVo2Lpm: 1.35,
+        pscrRatio: 91,
+        descentRate: 17,
+        ascentRate: 8,
+        intermediateAscentRate: 5,
+        shallowAscentRate: 2.5,
+        finalAscentRate: 1.5,
+        lastStopDepth: 6,
+        gasSwitchStopSeconds: 20,
+        sacBottom: 19,
+        sacDeco: 16,
+        sacStressedFactor: 2.8,
+        problemSolvingMinutes: 0,
+        deviationDepthDelta: 4,
+        deviationTimeMinutes: 7,
+        gfLow: 37,
+        gfHigh: 82,
+        reservePressure: 55,
+        batteryReserveFraction: 0.29,
+        walkSpeedMps: 0.71,
         ccrAscentSetpointStages: [
           SetpointStage(depthMeters: 6, setpointBar: 1.1),
         ],
@@ -62,11 +104,13 @@ void main() {
           ).copyWith(
             clearSetpointSwitchDepth: true,
             clearMaxO2DepthMeters: true,
-            tanks: null,
+            clearLastStopDepth: true,
           );
       final p = input.copyWith(
         tanks: [
-          ...input.tanks.take(3),
+          input.tanks.first.copyWith(decoSwitchDepth: 39),
+          input.tanks[1],
+          input.tanks[2].copyWith(decoSwitchDepth: 31),
           input.tanks.last.copyWith(decoSwitchDepth: 16),
         ],
       );
@@ -84,11 +128,53 @@ void main() {
       expect(p.portableEngine, isNull);
       final again = subplanFromJson(utf8.decode(subplanExport(r, b).bytes));
       final before = const PlanEngine(config: a).compute(p);
+      final expectedBailout = const BailoutSolver(config: a).solve(p)!;
+      // The file intentionally renews tank IDs. Compare physical positions.
+      Object rows(DivePlan plan, List<PlanScheduleRow> schedule) => schedule
+          .map(
+            (row) => (
+              row.kind,
+              row.depthMeters,
+              row.durationSeconds,
+              row.runtimeSeconds,
+              row.gasFO2,
+              row.gasFHe,
+              plan.tanks.indexWhere((t) => t.id == row.tankId),
+            ),
+          )
+          .toList();
       for (final plan in [q, r, again, planForEngine(stateFromDivePlan(r))]) {
         expect(plan.portableEngine, a);
         expect(b.resolvedFor(plan), a.resolvedFor(p));
         expect(plan.tanks.last.decoSwitchDepth, 16);
         final after = const PlanEngine(config: b).compute(plan);
+        expect(plan.tanks.map((t) => t.decoSwitchDepth), [39, null, 31, 16]);
+        expect(rows(plan, after.schedule), rows(p, before.schedule));
+        expect(
+          after.issues.map((i) => (i.type, i.severity)),
+          before.issues.map((i) => (i.type, i.severity)),
+        );
+        final bailout = const BailoutSolver(config: b).solve(plan)!;
+        expect(
+          rows(plan, bailout.worstCaseRows),
+          rows(p, expectedBailout.worstCaseRows),
+        );
+        expect(
+          bailout.worstCase.litersRequired,
+          expectedBailout.worstCase.litersRequired,
+        );
+        expect(
+          bailout.worstCase.ttsSeconds,
+          expectedBailout.worstCase.ttsSeconds,
+        );
+        expect(
+          bailout.bailoutTankUsages.map(
+            (u) => (u.litersUsed, u.remainingPressure),
+          ),
+          expectedBailout.bailoutTankUsages.map(
+            (u) => (u.litersUsed, u.remainingPressure),
+          ),
+        );
         expect(after.runtimeSeconds, before.runtimeSeconds);
         expect(after.ttsAtBottom, before.ttsAtBottom);
         expect(after.cnsEnd, before.cnsEnd);
