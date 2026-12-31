@@ -28,7 +28,7 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  testWidgets('the player draws the held colour, not the stored one', (
+  testViewer('the player draws the held colour, not the stored one', (
     tester,
   ) async {
     final platform = FakeVideoPlatform();

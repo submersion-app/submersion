@@ -58,7 +58,7 @@ void main() {
         () => MediaRepository().getMediaById(id),
       ))!;
 
-  testWidgets('locked: no Adjust color or Edit details; tapping the controls '
+  testViewer('locked: no Adjust color or Edit details; tapping the controls '
       'writes nothing', (tester) async {
     await pumpSite(tester);
     final mark = await databaseCall(tester, () => eventCount(db));
@@ -72,7 +72,7 @@ void main() {
     expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
-  testWidgets('unlocked: a colour and new details are held; Save writes both '
+  testViewer('unlocked: a colour and new details are held; Save writes both '
       'in one entry', (tester) async {
     await pumpSite(tester);
     await tapUnlock(tester);
@@ -113,9 +113,7 @@ void main() {
     ]);
   });
 
-  testWidgets('next with changes asks; Keep editing keeps them', (
-    tester,
-  ) async {
+  testViewer('next with changes asks; Keep editing keeps them', (tester) async {
     await pumpSite(tester);
     await tapUnlock(tester);
     controller(
@@ -133,7 +131,7 @@ void main() {
     expect(find.byType(RecordEditBar), findsOneWidget);
   });
 
-  testWidgets('a narrow window: the editing bar folds its actions into the '
+  testViewer('a narrow window: the editing bar folds its actions into the '
       'menu and does not overflow', (tester) async {
     await pumpViewerApp(
       tester,
@@ -151,7 +149,7 @@ void main() {
     expect(find.byKey(const ValueKey('viewer_overflow')), findsOneWidget);
   });
 
-  testWidgets('a viewer built with only its site opens locked', (tester) async {
+  testViewer('a viewer built with only its site opens locked', (tester) async {
     await pumpViewerApp(
       tester,
       const SiteMediaViewerPage(
@@ -191,7 +189,7 @@ void main() {
       await settleViewer(tester);
     }
 
-    testWidgets('held: the strip says the site, editing goes quiet', (
+    testViewer('held: the strip says the site, editing goes quiet', (
       tester,
     ) async {
       await pumpSiteUnlinkable(tester);
@@ -211,7 +209,7 @@ void main() {
       expect(find.byKey(const ValueKey('viewer_unlink')), findsNothing);
     });
 
-    testWidgets('the dive photos taken here unlink from their dive', (
+    testViewer('the dive photos taken here unlink from their dive', (
       tester,
     ) async {
       await tester.runAsync(() async {
@@ -242,7 +240,7 @@ void main() {
       expect(find.byTooltip('Unlink from site'), findsNothing);
     });
 
-    testWidgets('Save unlinks it, and the next attachment shows', (
+    testViewer('Save unlinks it, and the next attachment shows', (
       tester,
     ) async {
       await pumpSiteUnlinkable(tester);
@@ -261,7 +259,7 @@ void main() {
       expect(find.text('1 / 1'), findsOneWidget);
     });
 
-    testWidgets('moved to another site meanwhile, Save unlinks nothing', (
+    testViewer('moved to another site meanwhile, Save unlinks nothing', (
       tester,
     ) async {
       await pumpSiteUnlinkable(tester);
@@ -283,7 +281,7 @@ void main() {
       expect((await stored(tester, 'a1')).siteId, 's2');
     });
 
-    testWidgets('the only attachment closes the viewer', (tester) async {
+    testViewer('the only attachment closes the viewer', (tester) async {
       await tester.runAsync(
         () => MediaRepository().deleteMultipleMedia(['a2']),
       );
