@@ -50,7 +50,13 @@ Future<EditSession<Course>> _pumpOpenCard(WidgetTester tester) async {
   });
   addTearDown(session.dispose);
   await tester.pumpWidget(
-    _wrap(CourseRequirementsSection(courseId: 'course-1', editing: session)),
+    _wrap(
+      CourseRequirementsSection(
+        courseId: 'course-1',
+        diverId: 'diver-1',
+        editing: session,
+      ),
+    ),
   );
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 100)),
