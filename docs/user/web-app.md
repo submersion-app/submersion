@@ -188,9 +188,8 @@ Header always set Access-Control-Allow-Origin "%{SUBMERSION_ORIGIN}e" env=SUBMER
 Header always merge Vary Origin
 ```
 
-Dropbox needs nothing. iCloud Drive has no browser interface and Git is
-not offered in a browser in this release; the connect screen names both
-as unavailable and suggests the alternatives.
+Dropbox needs nothing. iCloud Drive has no browser interface; the connect
+screen names it as unavailable and suggests the alternatives.
 
 ### Amazon S3, Cloudflare R2 and other S3-compatible stores
 
@@ -242,6 +241,33 @@ Older MinIO sets allowed origins server-wide:
 mc admin config set <alias> api cors_allow_origin="https://your-site"
 mc admin service restart <alias>
 ```
+
+### Git repositories
+
+GitHub, GitLab, Codeberg and gitea.com need nothing on the server. Neither does
+a GitLab you host yourself, unless its administrator has changed what other
+sites may do. Create the token as the form says: on GitLab it needs the `api`
+scope.
+
+A Gitea or Forgejo you host yourself refuses other sites until you allow them.
+Add this to its `app.ini`, then restart it:
+
+```ini
+[cors]
+ENABLED = true
+ALLOW_DOMAIN = https://your-site
+HEADERS = Content-Type,User-Agent,Authorization
+```
+
+`ALLOW_DOMAIN` takes a comma-separated list, so to use the beta web app as well
+add `https://beta.web.submersion.app` after a comma.
+
+A server at a private address with its own certificate also needs that
+certificate trusted by the browser: open the server's address in a new tab and
+accept it, or install it.
+
+What differs from Git sync in the installed app is under
+[Git in a browser](multi-device-sync.md#git-in-a-browser).
 
 ### Nextcloud and ownCloud
 

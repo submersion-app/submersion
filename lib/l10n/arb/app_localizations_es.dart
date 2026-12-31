@@ -28975,6 +28975,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cualquier servidor Git';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Los datos eliminados siguen en el historial de este repositorio. Para quitarlos, sincronice desde una app de Submersion instalada.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Antes, permita force push en esta rama en los ajustes de GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea o Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'Historial restablecido por última vez: $date';
   }
@@ -34652,6 +34664,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este token no puede enviar cambios al repositorio. Concédale acceso de escritura al contenido del repositorio.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Este repositorio de GitLab es público, y GitLab publicaría su dirección de correo con cada cambio hecho en un navegador. Haga privado el repositorio o use la app instalada.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Este servidor no está disponible en un navegador. GitHub, GitLab, Gitea y Forgejo sí lo están. Para cualquier otro, use la app instalada.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Cree un repositorio vacío para Submersion, o conecte antes este desde la app instalada.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub no puede añadir una rama a un repositorio vacío desde un navegador. Añada un README al repositorio en GitHub e inténtelo de nuevo.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'El índice de archivos de la rama $branch es de una versión más reciente de Submersion. La sincronización se detuvo para no perder archivos; actualice Submersion o elija otra rama.';
   }
@@ -34761,8 +34789,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'GitLab: cree un token de acceso personal o de proyecto con el ámbito write_repository. Los tokens de GitLab caducan en menos de un año.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: cree un token de acceso personal o de proyecto con el ámbito api. Los tokens de GitLab caducan en menos de un año.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Use un token de acceso o una contraseña que pueda enviar cambios a este repositorio.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'En un navegador, este servidor debe usar GitLab, Gitea o Forgejo. Cree un token de acceso con el ámbito api en GitLab, o write:repository en Gitea y Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Cómo crear un token';
@@ -71196,10 +71232,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'iCloud solo está disponible en la app de Submersion en dispositivos Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Los servidores Git no aceptan solicitudes desde una página web. Usa la app de Submersion en un teléfono u ordenador para un almacén de sincronización Git.';
-
-  @override
   String get web_continueWithoutSync =>
       'Continuar sin un almacén de sincronización';
 
@@ -71222,10 +71254,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Solo la app Submersion en un dispositivo Apple puede acceder a iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Los servidores Git no aceptan solicitudes desde una página web.';
 
   @override
   String get web_googleClientId_title => 'ID de cliente de Google';
@@ -71320,6 +71348,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Una dirección privada por HTTPS falló sin respuesta. El navegador, no la app, decide en qué certificados confiar: abre la dirección del servidor en una pestaña nueva y acepta o instala su certificado, o asegúrate de que el servidor sea accesible desde aquí.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'El navegador aún no puede usar este servidor';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'El navegador no pudo leer ninguna respuesta de esta dirección privada y no indica el motivo. Si no confía en el certificado del servidor, abre la dirección del servidor en una pestaña nueva y acéptalo o instálalo. Si el servidor rechaza las solicitudes de este sitio, añade la regla de abajo.';
 
   @override
   String get web_cors_title_ok => 'La conexión funciona';

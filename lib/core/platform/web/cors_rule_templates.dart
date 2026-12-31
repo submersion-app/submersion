@@ -15,6 +15,7 @@ String corsRuleTemplate(
   StoreKind.minio => _minio(origin, writes),
   StoreKind.nextcloud => _nginx(origin, writes),
   StoreKind.genericWebDav => _apache(origin, writes),
+  StoreKind.gitea => _gitea(origin),
 };
 
 List<String> _s3Methods(bool writes) => [
@@ -67,6 +68,16 @@ b2 bucket update --cors-rules '[
 ]' <bucket-name>
 ''';
 }
+
+/// Gitea and Forgejo allow every method sync uses once this is on.
+String _gitea(String origin) =>
+    '''
+# In app.ini, then restart the server:
+[cors]
+ENABLED = true
+ALLOW_DOMAIN = $origin
+HEADERS = Content-Type,User-Agent,Authorization
+''';
 
 /// MinIO takes the S3 JSON per bucket through `mc cors` on recent
 /// releases; older ones allow origins server-wide, every method included.

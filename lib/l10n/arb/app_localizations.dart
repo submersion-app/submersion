@@ -45224,6 +45224,24 @@ abstract class AppLocalizations {
   /// **'Any Git host'**
   String get settings_cloudSync_provider_git_subtitle;
 
+  /// No description provided for @settings_cloudSync_provider_git_removalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.'**
+  String get settings_cloudSync_provider_git_removalPending;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending_gitlab.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow force push on this branch in GitLab\'s settings.'**
+  String get settings_cloudSync_provider_git_removalPending_gitlab;
+
+  /// No description provided for @settings_cloudSync_provider_git_subtitle_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub, GitLab, Gitea or Forgejo'**
+  String get settings_cloudSync_provider_git_subtitle_browser;
+
   /// No description provided for @settings_cloudSync_provider_git_lastReset.
   ///
   /// In en, this message translates to:
@@ -54565,6 +54583,30 @@ abstract class AppLocalizations {
   /// **'This token cannot push to the repository. Give it write access to the repository\'s contents.'**
   String get settings_gitConfig_error_forbidden;
 
+  /// No description provided for @settings_gitConfig_error_committerExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.'**
+  String get settings_gitConfig_error_committerExposed;
+
+  /// No description provided for @settings_gitConfig_error_hostNotInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.'**
+  String get settings_gitConfig_error_hostNotInBrowser;
+
+  /// No description provided for @settings_gitConfig_error_needsEmptyRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an empty repository for Submersion, or connect this one from the installed app first.'**
+  String get settings_gitConfig_error_needsEmptyRepository;
+
+  /// No description provided for @settings_gitConfig_error_needsFirstCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.'**
+  String get settings_gitConfig_error_needsFirstCommit;
+
   /// No description provided for @settings_gitConfig_error_indexUnreadable.
   ///
   /// In en, this message translates to:
@@ -54727,11 +54769,23 @@ abstract class AppLocalizations {
   /// **'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.'**
   String get settings_gitConfig_host_gitlab;
 
+  /// No description provided for @settings_gitConfig_host_gitlab_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.'**
+  String get settings_gitConfig_host_gitlab_browser;
+
   /// No description provided for @settings_gitConfig_host_other.
   ///
   /// In en, this message translates to:
   /// **'Use an access token or password that can push to this repository.'**
   String get settings_gitConfig_host_other;
+
+  /// No description provided for @settings_gitConfig_host_other_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.'**
+  String get settings_gitConfig_host_other_browser;
 
   /// No description provided for @settings_gitConfig_host_tokenHelp.
   ///
@@ -110540,12 +110594,6 @@ abstract class AppLocalizations {
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.'**
-  String get web_unavailable_reason_git;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
   /// **'Continue without a sync store'**
   String get web_continueWithoutSync;
 
@@ -110578,12 +110626,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the Submersion app on an Apple device can reach iCloud.'**
   String get web_unavailable_offer_icloud;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page.'**
-  String get web_unavailable_offer_git;
 
   /// Web app (issue #4121)
   ///
@@ -110734,6 +110776,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.'**
   String get web_cors_explain_tlsOrUnreachable;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser cannot use this server yet'**
+  String get web_cors_title_blockedOrUntrusted;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.'**
+  String get web_cors_explain_blockedOrUntrusted;
 
   /// Web app (issue #4121)
   ///

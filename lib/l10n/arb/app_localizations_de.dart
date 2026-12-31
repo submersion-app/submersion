@@ -28940,6 +28940,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_cloudSync_provider_git_subtitle => 'Jeder Git-Host';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Gelöschte Daten sind noch im Verlauf dieses Repositorys. Synchronisiere mit einer installierten Submersion-App, um sie zu entfernen.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Erlaube zuerst Force Push für diesen Branch in den GitLab-Einstellungen.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea oder Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'Verlauf zuletzt zurückgesetzt: $date';
   }
@@ -34574,6 +34586,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Token kann nicht in das Repository pushen. Gib ihm Schreibzugriff auf die Inhalte des Repositorys.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Dieses GitLab-Repository ist öffentlich, und GitLab würde deine E-Mail-Adresse bei jeder Änderung aus dem Browser veröffentlichen. Mach das Repository privat oder nutze die installierte App.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Dieser Host ist im Browser nicht verfügbar. GitHub, GitLab, Gitea und Forgejo sind es. Nutze für jeden anderen Host die installierte App.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Erstelle ein leeres Repository für Submersion oder verbinde dieses zuerst in der installierten App.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub kann einem leeren Repository aus dem Browser keinen Branch hinzufügen. Lege auf GitHub eine README im Repository an und versuche es erneut.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'Der Dateiindex im Branch $branch stammt aus einer neueren Submersion-Version. Die Synchronisierung wurde angehalten, damit keine Dateien verloren gehen; aktualisiere Submersion oder wähle einen neuen Branch.';
   }
@@ -34682,8 +34710,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'GitLab: Erstelle ein persönliches oder Projekt-Zugriffstoken mit dem Bereich write_repository. GitLab-Tokens laufen innerhalb eines Jahres ab.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: Erstelle ein persönliches oder Projekt-Zugriffstoken mit dem Bereich api. GitLab-Tokens laufen innerhalb eines Jahres ab.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Verwende ein Zugriffstoken oder Passwort, das in dieses Repository pushen darf.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'Im Browser muss auf diesem Server GitLab, Gitea oder Forgejo laufen. Erstelle ein Zugriffstoken mit dem Bereich api auf GitLab oder write:repository auf Gitea und Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'So erstellst du ein Token';
@@ -71004,10 +71040,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'iCloud ist nur in der Submersion-App auf Apple-Geräten verfügbar.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Git-Hosts nehmen keine Anfragen von einer Webseite an. Nutze für einen Git-Sync-Speicher die Submersion-App auf einem Telefon oder Computer.';
-
-  @override
   String get web_continueWithoutSync => 'Ohne Sync-Speicher fortfahren';
 
   @override
@@ -71029,10 +71061,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'iCloud erreicht nur die Submersion-App auf einem Apple-Gerät.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Git-Hosts nehmen keine Anfragen von einer Webseite an.';
 
   @override
   String get web_googleClientId_title => 'Google-Client-ID';
@@ -71129,6 +71157,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Eine private Adresse über HTTPS ist ohne Antwort fehlgeschlagen. Der Browser, nicht die App, entscheidet, welchen Zertifikaten er vertraut: Öffne die Serveradresse in einem neuen Tab und akzeptiere oder installiere das Zertifikat, oder stelle sicher, dass der Server von hier erreichbar ist.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'Der Browser kann diesen Server noch nicht nutzen';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'Der Browser konnte keine Antwort von dieser privaten Adresse lesen und nennt keinen Grund. Wenn er dem Zertifikat des Servers nicht vertraut, öffne die Serveradresse in einem neuen Tab und akzeptiere oder installiere es. Wenn der Server Anfragen von dieser Seite ablehnt, füge die folgende Regel hinzu.';
 
   @override
   String get web_cors_title_ok => 'Die Verbindung funktioniert';

@@ -29477,6 +29477,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_cloudSync_provider_git_subtitle => 'أي خادم Git';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'لا تزال البيانات المحذوفة في سجل هذا المستودع. لإزالتها، أجرِ المزامنة من تطبيق Submersion مثبّت.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'اسمح أولًا بـ force push على هذا الفرع في إعدادات GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub أو GitLab أو Gitea أو Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'آخر إعادة تعيين للسجل: $date';
   }
@@ -35056,6 +35068,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن لهذا الرمز الدفع إلى المستودع. امنحه صلاحية الكتابة على محتوى المستودع.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'مستودع GitLab هذا عام، وسينشر GitLab عنوان بريدك الإلكتروني مع كل تغيير يُجرى في المتصفح. اجعل المستودع خاصًا، أو استخدم التطبيق المثبّت.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'هذا الخادم غير متاح في المتصفح. المتاح هو GitHub وGitLab وGitea وForgejo. لأي خادم آخر، استخدم التطبيق المثبّت.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'أنشئ مستودعًا فارغًا لـ Submersion، أو اربط هذا المستودع من التطبيق المثبّت أولًا.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'لا يمكن لـ GitHub إضافة فرع إلى مستودع فارغ من المتصفح. أضف ملف README إلى المستودع على GitHub، ثم حاول مجددًا.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'فهرس الملفات في الفرع $branch من إصدار أحدث من Submersion. توقفت المزامنة حتى لا تُفقد أي ملفات؛ حدّث Submersion أو اختر فرعًا جديدًا.';
   }
@@ -35162,8 +35190,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'GitLab: أنشئ رمز وصول شخصيًا أو خاصًا بالمشروع بالنطاق write_repository. تنتهي صلاحية رموز GitLab خلال عام.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: أنشئ رمز وصول شخصيًا أو خاصًا بالمشروع بالنطاق api. تنتهي صلاحية رموز GitLab خلال عام.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'استخدم رمز وصول أو كلمة مرور يمكنها الدفع إلى هذا المستودع.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'في المتصفح، يجب أن يشغّل هذا الخادم GitLab أو Gitea أو Forgejo. أنشئ رمز وصول بالنطاق api على GitLab، أو write:repository على Gitea وForgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'كيفية إنشاء رمز';
@@ -72383,10 +72419,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'iCloud متاح فقط في تطبيق Submersion على أجهزة Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'لا تقبل خوادم Git الطلبات الواردة من صفحة ويب. استخدم تطبيق Submersion على هاتف أو حاسوب لمخزن مزامنة Git.';
-
-  @override
   String get web_continueWithoutSync => 'المتابعة بدون مخزن مزامنة';
 
   @override
@@ -72408,10 +72440,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'لا يصل إلى iCloud سوى تطبيق Submersion على جهاز Apple.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'لا تقبل مستضيفات Git الطلبات من صفحة ويب.';
 
   @override
   String get web_googleClientId_title => 'معرّف عميل Google';
@@ -72505,6 +72533,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'فشل عنوان خاص عبر HTTPS دون أي إجابة. المتصفح، لا التطبيق، هو من يقرر الشهادات الموثوقة: افتح عنوان الخادم في علامة تبويب جديدة واقبل شهادته أو ثبّتها، أو تأكد من إمكانية الوصول إلى الخادم من هنا.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'لا يمكن للمتصفح استخدام هذا الخادم بعد';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'لم يتمكن المتصفح من قراءة أي إجابة من هذا العنوان الخاص، ولا يذكر السبب. إذا كان لا يثق بشهادة الخادم، فافتح عنوان الخادم في علامة تبويب جديدة واقبل الشهادة أو ثبّتها. وإذا كان الخادم يرفض الطلبات من هذا الموقع، فأضف القاعدة أدناه.';
 
   @override
   String get web_cors_title_ok => 'الاتصال يعمل';

@@ -29041,6 +29041,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'N\'importe quel hébergeur Git';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Des données supprimées sont encore dans l\'historique de ce dépôt. Pour les retirer, synchronisez depuis une application Submersion installée.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Autorisez d\'abord le force push sur cette branche dans les réglages de GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea ou Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'Historique réinitialisé le $date';
   }
@@ -34722,6 +34734,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce jeton ne peut pas pousser vers le dépôt. Donnez-lui l\'accès en écriture au contenu du dépôt.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Ce dépôt GitLab est public, et GitLab publierait votre adresse e-mail à chaque modification faite dans un navigateur. Rendez le dépôt privé, ou utilisez l\'application installée.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Cet hébergeur n\'est pas disponible dans un navigateur. GitHub, GitLab, Gitea et Forgejo le sont. Pour tout autre hébergeur, utilisez l\'application installée.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Créez un dépôt vide pour Submersion, ou connectez d\'abord celui-ci depuis l\'application installée.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub ne peut pas ajouter de branche à un dépôt vide depuis un navigateur. Ajoutez un README au dépôt sur GitHub, puis réessayez.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'L\'index des fichiers de la branche $branch est issu d\'une version plus récente de Submersion. La synchronisation s\'est arrêtée pour ne perdre aucun fichier ; mettez Submersion à jour ou choisissez une nouvelle branche.';
   }
@@ -34830,8 +34858,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'GitLab : créez un jeton d\'accès personnel ou de projet avec la portée write_repository. Les jetons GitLab expirent en moins d\'un an.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab : créez un jeton d\'accès personnel ou de projet avec la portée api. Les jetons GitLab expirent en moins d\'un an.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Utilisez un jeton d\'accès ou un mot de passe autorisé à pousser vers ce dépôt.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'Dans un navigateur, ce serveur doit utiliser GitLab, Gitea ou Forgejo. Créez un jeton d\'accès avec la portée api sur GitLab, ou write:repository sur Gitea et Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Comment créer un jeton';
@@ -71294,10 +71330,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'iCloud n\'est disponible que dans l\'application Submersion sur les appareils Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Les hébergeurs Git n\'acceptent pas les requêtes venant d\'une page web. Utilisez l\'application Submersion sur un téléphone ou un ordinateur pour un dépôt de synchronisation Git.';
-
-  @override
   String get web_continueWithoutSync =>
       'Continuer sans espace de synchronisation';
 
@@ -71320,10 +71352,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Seule l\'application Submersion sur un appareil Apple peut accéder à iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Les hébergeurs Git n\'acceptent pas les requêtes d\'une page web.';
 
   @override
   String get web_googleClientId_title => 'Identifiant client Google';
@@ -71419,6 +71447,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Une adresse privée en HTTPS a échoué sans réponse. C\'est le navigateur, pas l\'application, qui décide des certificats de confiance : ouvrez l\'adresse du serveur dans un nouvel onglet et acceptez ou installez son certificat, ou assurez-vous que le serveur est joignable d\'ici.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'Le navigateur ne peut pas encore utiliser ce serveur';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'Le navigateur n\'a pu lire aucune réponse de cette adresse privée et n\'en donne pas la raison. S\'il ne fait pas confiance au certificat du serveur, ouvrez l\'adresse du serveur dans un nouvel onglet et acceptez-le ou installez-le. Si le serveur refuse les requêtes de ce site, ajoutez la règle ci-dessous.';
 
   @override
   String get web_cors_title_ok => 'La connexion fonctionne';
