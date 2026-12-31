@@ -22,6 +22,33 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
+/// Settings still loading: a change waits in line, and [land] runs the line
+/// on the loaded settings, as the real notifier does.
+class _LoadingSettings extends MockSettingsNotifier {
+  _LoadingSettings(super.initial);
+
+  final List<SeascapeAppearance Function(SeascapeAppearance)> _queue = [];
+
+  @override
+  Future<void> setSeascapeAppearance(SeascapeAppearance appearance) async =>
+      _queue.add((_) => appearance);
+
+  @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => _queue.add(change);
+
+  void land(AppSettings loaded) {
+    state = loaded;
+    for (final change in _queue) {
+      state = state.copyWith(
+        seascapeAppearance: change(state.seascapeAppearance),
+      );
+    }
+    _queue.clear();
+  }
+}
+
 void main() {
   /// The custom-level rows own their controllers, so the on-screen text is
   /// read from the controller rather than from a one-shot `initialValue`.
@@ -60,13 +87,16 @@ void main() {
     WidgetTester tester, {
     AppSettings initial = const AppSettings(),
     String? siteId,
+    MockSettingsNotifier? settings,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        settingsProvider.overrideWith((ref) => MockSettingsNotifier(initial)),
+        settingsProvider.overrideWith(
+          (ref) => settings ?? MockSettingsNotifier(initial),
+        ),
         if (siteId != null)
           siteSeascapeProvider(
             siteSeascapeRequest(siteId),
@@ -316,6 +346,124 @@ void main() {
 
   // Issue #1094: a decimal keypad has no submit key, so requiring
   // onFieldSubmitted meant every typed level was silently discarded.
+  group('settings that land after the sheet was built', () {
+    // Differs from the sheet's own state in every field but the contour mode,
+    // which has to be custom for the level rows to show.
+    const stored = SeascapeAppearance(
+      rampMaxDepthMeters: 90,
+      rampBanded: true,
+      contourMode: SeascapeContourMode.custom,
+      customLevels: [
+        SeascapeContourLevel(depthMeters: 5),
+        SeascapeContourLevel(depthMeters: 8),
+      ],
+      wallAngleDeg: 61,
+      mapDepthOverlay: false,
+      surfaceMode: SeascapeSurfaceMode.depth,
+      visibleOverlays: {},
+    );
+
+    /// Taps [target] on a sheet built from two other levels, with [stored]
+    /// already in place but not yet drawn.
+    Future<SeascapeAppearance> tapBeforeRedraw(
+      WidgetTester tester,
+      Finder target,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = await pumpSheet(tester, initial: twoLevels);
+      await container
+          .read(settingsProvider.notifier)
+          .setSeascapeAppearance(stored);
+      await tester.tap(target);
+      await tester.pump();
+      return container.read(settingsProvider).seascapeAppearance;
+    }
+
+    Finder key(String name) => find.byKey(ValueKey(name));
+
+    testWidgets('the banded switch changes only the bands', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeBandedSwitch')),
+        stored.copyWith(rampBanded: true),
+      );
+    });
+
+    testWidgets('the ramp range switch changes only the range', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeRampRangeSwitch')),
+        stored.copyWith(rampMaxDepthMeters: 40),
+      );
+    });
+
+    testWidgets('the surface buttons change only the surface', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, find.text('Map imagery')),
+        stored.copyWith(surfaceMode: SeascapeSurfaceMode.imagery),
+      );
+    });
+
+    testWidgets('the contour buttons change only the mode', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, find.text('Auto')),
+        stored.copyWith(contourMode: SeascapeContourMode.auto),
+      );
+    });
+
+    testWidgets('the wall angle slider changes only the angle', (tester) async {
+      final after = await tapBeforeRedraw(
+        tester,
+        key('seascapeWallAngleSlider'),
+      );
+      expect(after.wallAngleDeg, isNot(stored.wallAngleDeg));
+      expect(after, stored.copyWith(wallAngleDeg: after.wallAngleDeg));
+    });
+
+    testWidgets('a new level joins the stored ones', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeAddLevelButton')),
+        stored.copyWith(
+          customLevels: [
+            ...stored.customLevels,
+            const SeascapeContourLevel(depthMeters: 10),
+          ],
+        ),
+      );
+    });
+
+    testWidgets('deleting a level leaves another one in its place alone', (
+      tester,
+    ) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeLevelRemove0')),
+        stored,
+      );
+    });
+
+    testWidgets('a level edited and then deleted while loading is deleted', (
+      tester,
+    ) async {
+      final settings = _LoadingSettings(twoLevels);
+      await pumpSheet(tester, settings: settings);
+      await tester.enterText(key('seascapeLevelField0'), '27');
+      await tester.tap(key('seascapeLevelRemove0'));
+      await tester.pump();
+      settings.land(
+        twoLevels.copyWith(
+          seascapeAppearance: twoLevels.seascapeAppearance.copyWith(
+            wallAngleDeg: 61,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final after = settings.state.seascapeAppearance;
+      expect(after.customLevels, const [SeascapeContourLevel(depthMeters: 30)]);
+      expect(after.wallAngleDeg, 61);
+    });
+  });
+
   group('custom level editing (issue #1094)', () {
     List<SeascapeContourLevel> levelsOf(ProviderContainer c) =>
         c.read(settingsProvider).seascapeAppearance.customLevels;
