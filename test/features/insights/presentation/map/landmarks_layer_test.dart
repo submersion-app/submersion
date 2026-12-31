@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/landmarks_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -63,6 +64,17 @@ void main() {
 
   Finder markOf(String id) => find.byKey(ValueKey('landmark_mark_$id'));
 
+  Finder inLegend(String text) => find.descendant(
+    of: find.byType(MapLegendBlock),
+    matching: find.text(text),
+  );
+
+  /// The note under the layer's switch in the panel.
+  Finder inOptions(String text) => find.descendant(
+    of: find.byKey(const ValueKey('insights_map_landmarksNotes')),
+    matching: find.text(text),
+  );
+
   testWidgets('nothing is drawn below zoom 14 and the legend says how many '
       'there are to see', (tester) async {
     await pumpMapLayer(
@@ -74,7 +86,27 @@ void main() {
     );
     expect(find.byType(SiteFeatureGlyph), findsNothing);
     expect(find.text('Landmarks'), findsOneWidget);
-    expect(find.text('Zoom in to see 3 landmarks'), findsOneWidget);
+    expect(inLegend('Zoom in to see 3 landmarks'), findsOneWidget);
+  });
+
+  testWidgets('zoomed out, the layer\'s switch says to zoom in as well, '
+      'where a phone with its legend closed still shows it', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring, elsewhere]),
+      center: hooker,
+      zoom: 16,
+    );
+    // While they are drawn there is nothing to explain.
+    expect(
+      find.byKey(const ValueKey('insights_map_landmarksNotes')),
+      findsNothing,
+    );
+
+    await moveMap(tester, zoom: 12);
+    expect(inOptions('Zoom in to see 3 landmarks'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('from zoom 14 each feature in view is drawn with its type\'s '
@@ -193,7 +225,7 @@ void main() {
     expect(find.text('typeFromANewerBuild: 1'), findsOneWidget);
 
     await moveMap(tester, zoom: 10);
-    expect(find.text('Zoom in to see 4 landmarks'), findsOneWidget);
+    expect(inLegend('Zoom in to see 4 landmarks'), findsOneWidget);
     expect(find.text('Wreck: 1'), findsNothing);
   });
 

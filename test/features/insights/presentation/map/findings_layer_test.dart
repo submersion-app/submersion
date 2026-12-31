@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart
 import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/findings_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
@@ -193,7 +194,22 @@ void main() {
       settings: const AppSettings(safetyReviewEnabled: false),
     );
     expect(onMap(find.byType(MapMark)), findsNothing);
-    expect(find.text('Safety review is switched off'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MapLegendBlock),
+        matching: find.text('Safety review is switched off'),
+      ),
+      findsOneWidget,
+    );
+    // Under the layer's switch as well: on a phone the legend starts
+    // closed, and a layer that draws nothing must still say why.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('insights_map_findingsNotes')),
+        matching: find.text('Safety review is switched off'),
+      ),
+      findsOneWidget,
+    );
     expect(
       await readFramePoints(
         tester,
@@ -208,6 +224,16 @@ void main() {
         ],
       ),
       isEmpty,
+    );
+  });
+
+  testWidgets('with the safety review on, the switch carries no note', (
+    tester,
+  ) async {
+    await pumpMapLayer(tester, layer, overrides: data([mixed]));
+    expect(
+      find.byKey(const ValueKey('insights_map_findingsNotes')),
+      findsNothing,
     );
   });
 

@@ -569,3 +569,15 @@ right.
   "always while the layer is on" did not hold there. Both notes now sit
   under "Distance rings" in the panel, in the legend's own words; the
   legend is unchanged.
+- **A layer that draws nothing says why under its switch.** Landmarks
+  zoomed out ("Zoom in to see N landmarks") and Safety findings with the
+  review switched off say so in the panel as the chamber caveats do, for
+  the same reason: a phone's legend starts closed.
+- **The places reads cost what they return.** Asking "is there a dive at
+  this site by this diver" once per site let SQLite answer through an
+  index on the diver and read every dive each time: 7 s for Sites not
+  dived at 15,000 dives and 10,000 sites. The dived sites, the standing
+  wishes and the trips with a dive in scope are now each read once, as a
+  set the rows are tested against, and a lookup that must stay per row
+  filters on the diver without indexing by it (`+wd.diver_id`). A scale
+  test holds each read under a second on a 15,000-dive logbook.

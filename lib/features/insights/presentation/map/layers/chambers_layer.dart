@@ -107,10 +107,6 @@ class _ChambersOptions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,23 +119,13 @@ class _ChambersOptions extends ConsumerWidget {
           onChanged: (v) =>
               ref.read(mapChamberRingsProvider.notifier).state = v,
         ),
-        Padding(
+        mapOptionNotes(
+          context,
           key: const ValueKey('insights_map_chamberCaveats'),
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.s16,
-            0,
-            Spacing.s16,
-            Spacing.s8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.insights_map_legend_straightLine, style: muted),
-              const SizedBox(height: Spacing.s2),
-              Text(l10n.insights_map_legend_chambersIncomplete, style: muted),
-            ],
-          ),
+          notes: [
+            l10n.insights_map_legend_straightLine,
+            l10n.insights_map_legend_chambersIncomplete,
+          ],
         ),
       ],
     );

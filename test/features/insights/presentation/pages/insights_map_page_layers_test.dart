@@ -405,6 +405,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('on a phone a layer that draws nothing says why under its '
+      'switch while the legend is closed', (tester) async {
+    await pumpAt(tester, phone, enabled: {'sites', 'landmarks'});
+    expect(find.byKey(const ValueKey('insights_map_legend')), findsNothing);
+    expect(find.textContaining('Zoom in to see'), findsNothing);
+
+    await tester.tap(find.byTooltip('Show layers'));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('insights_map_landmarksNotes')),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(InsightsMapPanel),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.textContaining('Zoom in to see'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('on a phone the panel scrolls to the last layer and the '
       'legend stays collapsed', (tester) async {
     await pumpAt(tester, phone, embedded: false);

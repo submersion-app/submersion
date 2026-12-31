@@ -86,18 +86,36 @@ class FindingsLayer extends InsightsMapLayer {
   }
 }
 
+/// The info-level switch and, while the safety review is switched off, why
+/// the layer draws nothing: said here as well as in the legend, which a
+/// phone starts closed.
 class _FindingsOptions extends ConsumerWidget {
   const _FindingsOptions();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => mapOptionSwitch(
-    context,
-    key: const ValueKey('insights_map_findingsIncludeInfo'),
-    label: context.l10n.insights_map_option_includeInfo,
-    value: ref.watch(mapFindingsIncludeInfoProvider),
-    onChanged: (v) =>
-        ref.read(mapFindingsIncludeInfoProvider.notifier).state = v,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        mapOptionSwitch(
+          context,
+          key: const ValueKey('insights_map_findingsIncludeInfo'),
+          label: l10n.insights_map_option_includeInfo,
+          value: ref.watch(mapFindingsIncludeInfoProvider),
+          onChanged: (v) =>
+              ref.read(mapFindingsIncludeInfoProvider.notifier).state = v,
+        ),
+        if (!ref.watch(safetyReviewEnabledProvider))
+          mapOptionNotes(
+            context,
+            key: const ValueKey('insights_map_findingsNotes'),
+            notes: [l10n.insights_map_legend_findingsOff],
+          ),
+      ],
+    );
+  }
 }
 
 class _FindingsMapLayer extends ConsumerWidget {

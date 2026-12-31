@@ -14,6 +14,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_frame
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_option_switch.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -56,6 +57,9 @@ class LandmarksLayer extends InsightsMapLayer {
   Widget buildMapLayer(BuildContext context) => const _LandmarksMapLayer();
 
   @override
+  Widget buildOptions(BuildContext context) => const _LandmarksOptions();
+
+  @override
   Widget buildLegend(BuildContext context) => const _LandmarksLegend();
 
   @override
@@ -74,6 +78,25 @@ String _landmarkTitle(AppLocalizations l10n, MapLandmark landmark) =>
     landmark.name.trim().isNotEmpty
     ? landmark.name
     : siteFeatureTypeLabel(l10n, landmark.typeName);
+
+/// While the map is zoomed out too far to draw landmarks, how many there
+/// are to see: said under the layer's switch as well as in the legend,
+/// which a phone starts closed, so the layer never just looks empty.
+class _LandmarksOptions extends ConsumerWidget {
+  const _LandmarksOptions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(mapLandmarksZoomedInProvider)) return const SizedBox.shrink();
+    final count = ref.watch(mapLandmarksProvider).value?.length ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    return mapOptionNotes(
+      context,
+      key: const ValueKey('insights_map_landmarksNotes'),
+      notes: [context.l10n.insights_map_legend_landmarksZoom(count)],
+    );
+  }
+}
 
 class _LandmarksMapLayer extends ConsumerStatefulWidget {
   const _LandmarksMapLayer();
