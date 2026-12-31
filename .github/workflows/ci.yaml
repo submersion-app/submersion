@@ -946,6 +946,8 @@ jobs:
           python3 -m coverage run --append --include="$guards" \
             scripts/datasets/catalogue_contracts/catalogue_contract_drift_test.py
           python3 -m coverage run --append --include="$guards" \
+            scripts/datasets/catalogue_contracts/catalogue_contract_drift_run_test.py
+          python3 -m coverage run --append --include="$guards" \
             scripts/datasets/species_names/check_catalogue_names_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/bots/rerun_failed_ci_test.py

@@ -53,8 +53,9 @@ jobs:
         run: |
           # The REST list, newest first, and not `gh issue list`: that one
           # searches, and the search index can lag behind an issue opened a
-          # moment ago, which would open a second one. The script picks the
-          # issue it wrote from the list by the state saved in its body.
+          # moment ago, which would open a second one. The list holds pull
+          # requests too; the script picks the issues it wrote, and no pull
+          # request, by the state saved in the body.
           gh api "repos/$GITHUB_REPOSITORY/issues?labels=$DRIFT_LABEL&state=open&per_page=100" \
             > "$ISSUES"
           python3 scripts/datasets/catalogue_contracts/catalogue_contract_drift.py \
@@ -95,6 +96,20 @@ jobs:
         run: |
           gh issue close "$ISSUE_NUMBER" --reason completed \
             --comment "The shared contract files match again."
+
+      - name: Close older drift issues
+        # One issue is kept, the newest. A second one is open when somebody
+        # reopened an old one: nothing would update it, and it would be
+        # closed a week after the current one.
+        if: steps.drift.outputs.older != ''
+        env:
+          OLDER: ${{ steps.drift.outputs.older }}
+          CURRENT: ${{ steps.drift.outputs.issue }}
+        run: |
+          for number in $OLDER; do
+            gh issue close "$number" --reason "not planned" \
+              --comment "This check keeps one issue, and #$CURRENT is the current one."
+          done
 
       - name: Explain files in step
         if: steps.drift.outputs.drift == 'false' && steps.drift.outputs.issue == ''

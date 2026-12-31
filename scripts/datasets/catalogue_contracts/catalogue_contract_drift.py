@@ -197,12 +197,14 @@ def _code(text: str) -> str:
     The report becomes an issue body. Past a backtick the rest of a value
     would be read as markdown, where an @name notifies that person.
     """
-    return "`" + re.sub(r"\s", " ", text).replace("`", "'") + "`"
+    # An empty code span is no span at all: the backticks would show.
+    return "`" + (re.sub(r"\s", " ", text).replace("`", "'") or '""') + "`"
 
 
 def compare_names(app: Iterable[str], catalogue: Iterable[str]) -> list[Difference]:
     """Compare two lists of names as sets; the order of a list is not a contract."""
-    app, catalogue = list(app), list(catalogue)
+    # dict.fromkeys: a name listed twice is still one name.
+    app, catalogue = list(dict.fromkeys(app)), list(dict.fromkeys(catalogue))
     return [
         *(
             Difference(f"{_code(name)} is only in the app", APP)
@@ -239,6 +241,21 @@ def _where(path: str) -> str:
     return _code(path) if path else "the whole file"
 
 
+_PLAIN_KEY = re.compile(r"[^\s.\[\]]+")
+
+
+def _child(path: str, key: str) -> str:
+    """Return the path of a key under `path`.
+
+    A key that is empty, or holds a dot, a bracket or a space, is written
+    as `["key"]`: joined with a dot, an empty key at the top would read as
+    the whole file and `a.b` as a key one level down.
+    """
+    if not _PLAIN_KEY.fullmatch(key):
+        return f"{path}[{json.dumps(key, ensure_ascii=False)}]"
+    return f"{path}.{key}" if path else key
+
+
 def _is_plain(values: list[object]) -> bool:
     return not any(isinstance(value, (dict, list)) for value in values)
 
@@ -261,11 +278,19 @@ def _compare_plain_lists(app: list[object], catalogue: list[object], where: str)
             if text not in app_texts
         ),
     ]
-    if added:
+    # The values both sides hold are compared as well: an added value must
+    # not hide that the rest stand in another order.
+    shared_app = [text for text in app_texts if text in catalogue_texts]
+    shared_catalogue = [text for text in catalogue_texts if text in app_texts]
+    if shared_app == shared_catalogue:
         return added
-    if sorted(app_texts) == sorted(catalogue_texts):
-        return [Difference(f"{where} holds the same values in another order", UNCLEAR)]
-    return [Difference(f"{where} holds the same values a different number of times", UNCLEAR)]
+    shared = "the values both sides have" if added else "the same values"
+    how = (
+        "in another order"
+        if sorted(shared_app) == sorted(shared_catalogue)
+        else "a different number of times"
+    )
+    return [*added, Difference(f"{where} holds {shared} {how}", UNCLEAR)]
 
 
 def _compare_item_lists(app: list[object], catalogue: list[object], path: str) -> list[Difference]:
@@ -278,26 +303,54 @@ def _compare_item_lists(app: list[object], catalogue: list[object], path: str) -
     # sort_keys: the order of an object's keys does not make it another item.
     app_texts = [json.dumps(item, sort_keys=True) for item in app]
     catalogue_texts = [json.dumps(item, sort_keys=True) for item in catalogue]
-    differences: list[Difference] = []
     matcher = SequenceMatcher(None, app_texts, catalogue_texts, autojunk=False)
-    for tag, app_from, app_to, catalogue_from, catalogue_to in matcher.get_opcodes():
-        if tag == "equal":
-            continue
-        # A stretch that differs on both sides: its items are paired in
-        # order as changed ones, and the longer side's extra items are new.
-        paired = min(app_to - app_from, catalogue_to - catalogue_from)
-        for offset in range(paired):
-            index = app_from + offset
-            differences.extend(
-                compare_json(app[index], catalogue[catalogue_from + offset], f"{path}[{index}]")
+    # The stretches with no partner on the other side, as positions.
+    stretches = [
+        (range(app_from, app_to), range(catalogue_from, catalogue_to))
+        for tag, app_from, app_to, catalogue_from, catalogue_to in matcher.get_opcodes()
+        if tag != "equal"
+    ]
+    # An item with no partner where it stands may stand elsewhere on the
+    # other side. That is one item that moved, not one added on each side,
+    # so it is taken out before anything is called new.
+    waiting: dict[str, list[int]] = {}
+    for _, catalogue_stretch in stretches:
+        for index in catalogue_stretch:
+            waiting.setdefault(catalogue_texts[index], []).append(index)
+    moved: dict[int, int] = {}
+    for app_stretch, _ in stretches:
+        for index in app_stretch:
+            if waiting.get(app_texts[index]):
+                moved[index] = waiting[app_texts[index]].pop(0)
+    moved_to = set(moved.values())
+
+    differences: list[Difference] = []
+    for app_stretch, catalogue_stretch in stretches:
+        differences.extend(
+            Difference(
+                f"{_code(f'{path}[{index}]')} is at {_code(f'{path}[{moved[index]}]')} "
+                "in the catalogue",
+                UNCLEAR,
             )
+            for index in app_stretch
+            if index in moved
+        )
+        # What is left differs on both sides: its items are paired in order
+        # as changed ones, and the longer side's extra items are new.
+        app_left = [index for index in app_stretch if index not in moved]
+        catalogue_left = [index for index in catalogue_stretch if index not in moved_to]
+        for app_index, catalogue_index in zip(app_left, catalogue_left):
+            differences.extend(
+                compare_json(app[app_index], catalogue[catalogue_index], f"{path}[{app_index}]")
+            )
+        paired = min(len(app_left), len(catalogue_left))
         differences.extend(
             Difference(f"{_code(f'{path}[{index}]')} is only in the app", APP)
-            for index in range(app_from + paired, app_to)
+            for index in app_left[paired:]
         )
         differences.extend(
             Difference(f"{_code(f'{path}[{index}]')} is only in the catalogue", CATALOGUE)
-            for index in range(catalogue_from + paired, catalogue_to)
+            for index in catalogue_left[paired:]
         )
     return differences
 
@@ -311,17 +364,16 @@ def compare_json(app: object, catalogue: object, path: str = "") -> list[Differe
     if isinstance(app, dict) and isinstance(catalogue, dict):
         differences: list[Difference] = []
         for key, value in app.items():
-            child = f"{path}.{key}" if path else str(key)
+            child = _child(path, key)
             if key in catalogue:
                 differences.extend(compare_json(value, catalogue[key], child))
             else:
                 differences.append(Difference(f"{_code(child)} is only in the app", APP))
-        for key in catalogue:
-            if key not in app:
-                child = f"{path}.{key}" if path else str(key)
-                differences.append(
-                    Difference(f"{_code(child)} is only in the catalogue", CATALOGUE)
-                )
+        differences.extend(
+            Difference(f"{_code(_child(path, key))} is only in the catalogue", CATALOGUE)
+            for key in catalogue
+            if key not in app
+        )
         return differences
     if isinstance(app, list) and isinstance(catalogue, list):
         if _is_plain(app) and _is_plain(catalogue):
@@ -337,8 +389,17 @@ def compare_json(app: object, catalogue: object, path: str = "") -> list[Differe
     ]
 
 
+def _text(payload: bytes) -> str:
+    """Decode a file, with or without a byte order mark.
+
+    Refused, a mark would make a file unreadable, and the run would fail
+    every week over a sample that simply differs by three bytes.
+    """
+    return payload.decode("utf-8-sig")
+
+
 def _json(payload: bytes) -> object:
-    return json.loads(payload.decode("utf-8"))
+    return json.loads(_text(payload))
 
 
 def compare_bytes(app: bytes, catalogue: bytes) -> list[Difference]:
@@ -352,8 +413,8 @@ def compare_bytes(app: bytes, catalogue: bytes) -> list[Difference]:
     return compare_json(_json(app), _json(catalogue)) or [
         Difference(
             "the files hold the same JSON but differ byte for byte (whitespace, key "
-            f"order or line endings; sha256 {_digest(app)} in the app and "
-            f"{_digest(catalogue)} in the catalogue)",
+            "order, line endings or a byte order mark; sha256 "
+            f"{_digest(app)} in the app and {_digest(catalogue)} in the catalogue)",
             UNCLEAR,
         )
     ]
@@ -376,8 +437,8 @@ _KINDS: dict[str, tuple[Callable, Callable, Callable]] = {
     BYTES: (_json_file, _json_file, compare_bytes),
     JSON: (_json, _json, compare_json),
     TYPES: (
-        lambda payload: equipment_type_names(payload.decode("utf-8")),
-        lambda payload: schema_equipment_types(payload.decode("utf-8")),
+        lambda payload: equipment_type_names(_text(payload)),
+        lambda payload: schema_equipment_types(_text(payload)),
         compare_names,
     ),
 }
@@ -410,8 +471,10 @@ def check(
 
 def fingerprint(findings: Iterable[Finding]) -> str:
     """Identify a set of differences, so a later run can tell whether it moved."""
+    # Sorted: differences are found in the order of a file's keys, and a
+    # file whose keys were only reordered has not drifted any further.
     drifted = [
-        [finding.contract.key, [[item.detail, item.ahead] for item in finding.differences]]
+        [finding.contract.key, sorted([item.detail, item.ahead] for item in finding.differences)]
         for finding in findings
         if finding.differences
     ]
@@ -428,16 +491,19 @@ def previous_fingerprint(body: str) -> str | None:
     return saved if isinstance(saved, str) else None
 
 
-def watch_issue(issues: Iterable[dict[str, object]]) -> dict[str, object] | None:
-    """Return the first (newest) issue this check wrote, or None.
+def watch_issues(issues: Iterable[dict[str, object]]) -> list[dict[str, object]]:
+    """Return the issues this check wrote, in the order given (newest first).
 
     The label alone does not say who wrote an issue, and the workflow replaces
-    the body of the one it is given, so only a body holding the state counts.
+    the body of the one it keeps, so only a body holding the state counts. A
+    pull request never does: the list of a repository's issues holds those
+    too, and one that quotes the report must not be rewritten or closed.
     """
-    return next(
-        (issue for issue in issues if _STATE.search(str(issue.get("body") or ""))),
-        None,
-    )
+    return [
+        issue
+        for issue in issues
+        if "pull_request" not in issue and _STATE.search(str(issue.get("body") or ""))
+    ]
 
 
 def _pair(contract: Contract) -> str:
@@ -518,9 +584,22 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--issues", type=Path, help="JSON list of open issues (number, body)")
-    parser.add_argument("--report", type=Path, help="where to write the issue body")
+    parser.add_argument(
+        "--report", type=Path, help="where to write the issue body (only when files differ)"
+    )
     parser.add_argument("--github-output", type=Path, help="file to add the step outputs to")
     return parser.parse_args(argv)
+
+
+def _say(line: str) -> None:
+    """Print a line, escaping what the stream cannot encode.
+
+    The differences keep the characters of the files. Piped or redirected on
+    Windows, stdout is the locale's code page, and a run whose comparison
+    succeeded would end in a traceback over one such character.
+    """
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    print(line.encode(encoding, "backslashreplace").decode(encoding))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -542,7 +621,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     issues = json.loads(args.issues.read_text(encoding="utf-8")) if args.issues else []
-    issue = watch_issue(issues)
+    # One issue is kept: the newest. Older ones of its own are named so the
+    # workflow can close them; nothing else would update them.
+    issue, *older = watch_issues(issues) or [None]
     known = (
         fingerprint([]) if issue is None else previous_fingerprint(str(issue.get("body") or ""))
     )
@@ -551,8 +632,10 @@ def main(argv: list[str] | None = None) -> int:
         f"drift={str(drift).lower()}",
         f"changed={str(fingerprint(findings) != known).lower()}",
         f"issue={'' if issue is None else issue['number']}",
+        "older=" + " ".join(str(other["number"]) for other in older),
     ]
-    if args.report:
+    # The report says the files differ, so it is written only when they do.
+    if args.report and drift:
         checked_at = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         args.report.write_text(render_report(findings, checked_at), encoding="utf-8")
     if args.github_output:
@@ -561,7 +644,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n".join(outputs))
     for finding in findings:
         for item in finding.differences:
-            print(f"{finding.contract.key}: {item.detail} ({_AHEAD_LABEL[item.ahead]})")
+            _say(f"{finding.contract.key}: {item.detail} ({_AHEAD_LABEL[item.ahead]})")
     return 0
 
 
