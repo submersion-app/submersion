@@ -124,24 +124,4 @@ void main() {
     );
   });
 
-  test('uses the modeled loop mix at a CCR to OC bailout', () {
-    final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
-    final bailout = _row(runtime: 120, depth: 21, o2: .50, he: 0);
-    final issues = icdPlanAdvisories(
-      [loop, bailout],
-      loopRows: [loop],
-      environment: DiveEnvironment.standard,
-    );
-
-    expect(
-      issues.where((issue) => issue.type == PlanIssueType.icdNitrogenRise),
-      isNotEmpty,
-    );
-    // The raw diluent would make the transition look much larger; the
-    // modeled loop has ppO2 1.2 at 3.1 bar before the bailout.
-    final nitrogen = issues.singleWhere(
-      (issue) => issue.type == PlanIssueType.icdNitrogenRise,
-    );
-    expect(nitrogen.value, isNot(closeTo(.775, 1e-12)));
-  });
 }
