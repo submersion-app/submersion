@@ -24128,14 +24128,14 @@ class AppLocalizationsZh extends AppLocalizations {
     String nitrogenIncrease,
     String heliumDecrease,
   ) {
-    return 'ICD rule-of-fifths $severity: $from → $to at $depth (runtime ${runtime}s); nitrogen $nitrogenIncrease, helium $heliumDecrease';
+    return 'ICD 五分之一规则（$severity）：$from → $to，深度 $depth（运行时间 $runtime 秒）；氮气 $nitrogenIncrease，氦气 $heliumDecrease';
   }
 
   @override
-  String get plannerCanvas_issue_icdViolation => 'violation';
+  String get plannerCanvas_issue_icdViolation => '违规';
 
   @override
-  String get plannerCanvas_issue_icdCaution => 'caution';
+  String get plannerCanvas_issue_icdCaution => '注意';
 
   @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {

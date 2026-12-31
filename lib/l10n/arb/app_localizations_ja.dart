@@ -24472,14 +24472,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String nitrogenIncrease,
     String heliumDecrease,
   ) {
-    return 'ICD rule-of-fifths $severity: $from → $to at $depth (runtime ${runtime}s); nitrogen $nitrogenIncrease, helium $heliumDecrease';
+    return 'ICDの5分の1ルール（$severity）：$from → $to、深度 $depth（経過時間 $runtime秒）；窒素 $nitrogenIncrease、ヘリウム $heliumDecrease';
   }
 
   @override
-  String get plannerCanvas_issue_icdViolation => 'violation';
+  String get plannerCanvas_issue_icdViolation => '違反';
 
   @override
-  String get plannerCanvas_issue_icdCaution => 'caution';
+  String get plannerCanvas_issue_icdCaution => '注意';
 
   @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {

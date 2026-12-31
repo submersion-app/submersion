@@ -25428,14 +25428,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String nitrogenIncrease,
     String heliumDecrease,
   ) {
-    return 'ICD rule-of-fifths $severity: $from → $to at $depth (runtime ${runtime}s); nitrogen $nitrogenIncrease, helium $heliumDecrease';
+    return 'ICD-Fünftelregel ($severity): $from → $to bei $depth (Laufzeit $runtime s); Stickstoff $nitrogenIncrease, Helium $heliumDecrease';
   }
 
   @override
-  String get plannerCanvas_issue_icdViolation => 'violation';
+  String get plannerCanvas_issue_icdViolation => 'Verstoß';
 
   @override
-  String get plannerCanvas_issue_icdCaution => 'caution';
+  String get plannerCanvas_issue_icdCaution => 'Warnung';
 
   @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {

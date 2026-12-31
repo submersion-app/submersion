@@ -25931,14 +25931,14 @@ class AppLocalizationsAr extends AppLocalizations {
     String nitrogenIncrease,
     String heliumDecrease,
   ) {
-    return 'ICD rule-of-fifths $severity: $from → $to at $depth (runtime ${runtime}s); nitrogen $nitrogenIncrease, helium $heliumDecrease';
+    return 'قاعدة الأخماس في ICD ($severity): $from → $to عند $depth (الزمن $runtime ث)؛ النيتروجين $nitrogenIncrease، الهيليوم $heliumDecrease';
   }
 
   @override
-  String get plannerCanvas_issue_icdViolation => 'violation';
+  String get plannerCanvas_issue_icdViolation => 'مخالفة';
 
   @override
-  String get plannerCanvas_issue_icdCaution => 'caution';
+  String get plannerCanvas_issue_icdCaution => 'تحذير';
 
   @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {

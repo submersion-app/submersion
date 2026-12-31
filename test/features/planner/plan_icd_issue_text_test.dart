@@ -9,11 +9,15 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 
 import '../../helpers/test_app.dart';
 
-Future<String> _message(WidgetTester tester, PlanIssue issue) async {
+Future<String> _message(
+  WidgetTester tester,
+  PlanIssue issue, {
+  Locale locale = const Locale('en'),
+}) async {
   late String message;
   await tester.pumpWidget(
     testApp(
-      locale: const Locale('en'),
+      locale: locale,
       child: Builder(
         builder: (context) {
           message = planIssueMessage(
@@ -53,6 +57,31 @@ void main() {
       message,
       'ICD rule-of-fifths violation: Tx 39/54 → EAN50 at 21.0m '
       '(runtime 60s); nitrogen +23.0%, helium −54.0%',
+    );
+  });
+
+  testWidgets('ICD warning uses the German translation', (tester) async {
+    final message = await _message(
+      tester,
+      const PlanIssue(
+        type: PlanIssueType.icdRuleOfFifths,
+        severity: PlanIssueSeverity.warning,
+        message: 'fallback',
+        atRuntime: 60,
+        atDepth: 21,
+        gasMix: GasMix(o2: 50),
+        fromGasMix: GasMix(o2: 39, he: 54),
+        icdHeliumDecreasePercent: 54,
+        value: 23,
+        threshold: 10.8,
+      ),
+      locale: const Locale('de'),
+    );
+
+    expect(
+      message,
+      'ICD-Fünftelregel (Verstoß): Tx 39/54 → EAN50 bei 21.0m '
+      '(Laufzeit 60 s); Stickstoff +23.0%, Helium −54.0%',
     );
   });
 }
