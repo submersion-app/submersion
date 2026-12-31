@@ -173,8 +173,8 @@ of the course on it.
 
 A dive that belongs to a course shows a **Training Signature** section on its
 detail page. Tap **Capture Instructor Signature** to have your instructor sign
-on the screen; the signature is kept with that dive. Buddies can sign your
-dives too; see [Buddies & Dive Centers](buddies-and-dive-centers.md).
+on the screen; the signature is kept with that dive. You and your buddies can
+sign it too; see [Signatures](buddies-and-dive-centers.md#signatures).
 
 ### Finishing a course
 

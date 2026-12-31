@@ -26,6 +26,22 @@ void main() {
     expect(changed, ['repo|main']);
   });
 
+  test(
+    'a wait for another device to reset is reported until it ends',
+    () async {
+      final changed = <String>[];
+      records.changes.listen(changed.add);
+      records.notePending('repo|main', pending: true);
+      records.notePending('repo|main', pending: true);
+      expect(records.statusFor('repo|main').removalPending, isTrue);
+      expect(records.statusFor('repo|other').removalPending, isFalse);
+      records.notePending('repo|main', pending: false);
+      await pumpEventQueue();
+      expect(records.statusFor('repo|main').removalPending, isFalse);
+      expect(changed, ['repo|main', 'repo|main']);
+    },
+  );
+
   test('a reset is recorded and reported', () async {
     final changed = <String>[];
     records.changes.listen(changed.add);

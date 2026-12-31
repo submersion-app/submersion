@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/presentation/pages/lock_escape_dialogs.dart';
+
+import '../../../helpers/folded_duo_window.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Pumps a host with a button that opens [open] and records its result.
@@ -184,5 +186,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('alpha-bravo-charlie'), findsNothing);
     });
+  });
+
+  testWidgets('both fields of the forced reset stay in reach above the '
+      'keyboard in a short window', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await _pumpDialogHost(
+      tester,
+      (context) =>
+          showForcedPasswordResetDialog(context, onSubmit: (_) async {}),
+    );
+    await showFoldedDuoKeyboard(tester);
+    await expectCanReach(tester, find.byType(TextField).first);
+    await expectCanReach(tester, find.byType(TextField).last);
   });
 }

@@ -10,6 +10,9 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_segment_fields.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
 import 'package:submersion/features/planner/presentation/providers/max_segment_duration_provider.dart';
 import 'package:submersion/features/planner/presentation/widgets/max_duration_hint.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -51,8 +54,14 @@ class SegmentEditor extends ConsumerStatefulWidget {
   final double descentRate;
   final double ascentRate;
 
-  /// Callback when segment is saved.
-  final ValueChanged<PlanSegment> onSave;
+  /// The route around the segment on an overhead plan, which shows its
+  /// route fields and then sets where the segment starts (issue #6156).
+  /// Null on any other plan.
+  final SegmentRouteContext? routeContext;
+
+  /// Callback when segment is saved, with what it carries of the route on
+  /// an overhead plan.
+  final void Function(PlanSegment segment, SegmentRoute? route) onSave;
 
   const SegmentEditor({
     super.key,
@@ -62,6 +71,7 @@ class SegmentEditor extends ConsumerStatefulWidget {
     required this.ascentRate,
     required this.availableTanks,
     this.tankLocked = false,
+    this.routeContext,
     required this.onSave,
   });
 
@@ -89,6 +99,29 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   bool _depthEdited = false;
   bool _durationEdited = false;
 
+  /// The route fields as they stand, on an overhead plan.
+  late SegmentRoute? _route = widget.routeContext?.route;
+
+  /// Where the leg begins: at the T the diver starts it at, else as the
+  /// caller says.
+  double get _startDepth {
+    final context = widget.routeContext;
+    return context == null
+        ? widget.startDepth
+        : context.at(_route?.startsAt).startDepth;
+  }
+
+  void _setRoute(SegmentRoute route, UnitFormatter units) => setState(() {
+    final moved = route.startsAt != _route?.startsAt;
+    _route = route;
+    // A new segment starts out level, wherever it starts.
+    if (moved && widget.segment == null && !_depthEdited) {
+      _depthController.text = formatDecimalForInput(
+        units.convertDepth(_startDepth).roundToDouble(),
+      );
+    }
+  });
+
   @override
   void initState() {
     super.initState();
@@ -102,7 +135,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     // it in the diver's unit, and rounding in metres first would land a feet
     // start depth on a different whole foot (_targetMeters).
     _depthController = TextEditingController(
-      text: formatDecimalForInput(segment?.targetDepth ?? widget.startDepth),
+      text: formatDecimalForInput(segment?.targetDepth ?? _startDepth),
     );
     _durationController = TextEditingController(
       text: formatDecimalForInput(
@@ -175,6 +208,18 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                 _DerivedPhaseLine(summary: _phaseSummary(units)),
                 const SizedBox(height: 16),
 
+                // Where it starts, its heading and its current come first,
+                // in the order dived (issue #6156).
+                if (widget.routeContext case final routeContext?) ...[
+                  OverheadSegmentFields(
+                    route: _route!,
+                    context: routeContext,
+                    units: OverheadUnits(units),
+                    onChanged: (route) => _setRoute(route, units),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
                 // Target depth
                 NumberField(
                   controller: _depthController,
@@ -213,7 +258,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
 
                 // Only meaningful when this segment actually changes depth --
                 // a level leg has no travel portion for a rate to govern.
-                if (_targetMeters(units) != widget.startDepth)
+                if (_targetMeters(units) != _startDepth)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
@@ -302,24 +347,21 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     final targetMeters = _targetMeters(units);
     final durationSeconds = _durationSeconds();
     final decimals = _summaryDepthDecimals(units, targetMeters);
-    final startDisplay = units.formatDepth(
-      widget.startDepth,
-      decimals: decimals,
-    );
+    final startDisplay = units.formatDepth(_startDepth, decimals: decimals);
     final targetDisplay = units.formatDepth(targetMeters, decimals: decimals);
 
-    if (targetMeters == widget.startDepth) {
+    if (targetMeters == _startDepth) {
       return l10n.divePlanner_segmentEditor_derivedLevel(targetDisplay);
     }
 
-    final descending = targetMeters > widget.startDepth;
+    final descending = targetMeters > _startDepth;
     final rate = _configuredRate(descending: descending);
     // Checked, the leg is flown the way expandRateSplitSegments flies it:
     // travel at the configured rate, then a hold for whatever time is left,
     // or the travel alone, stretched, when the duration is too short for it.
     if (_splitAtConfiguredRate && rate > 0) {
       final travelSeconds = PlanSegment.travelSeconds(
-        metres: targetMeters - widget.startDepth,
+        metres: targetMeters - _startDepth,
         ratePerMinute: rate,
       );
       final holdSeconds = durationSeconds - travelSeconds;
@@ -362,12 +404,12 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     // instantaneous depth change and only its direction is known.
     final rateDisplay = durationSeconds > 0
         ? units.formatDepthRate(
-            (targetMeters - widget.startDepth).abs() / (durationSeconds / 60),
+            (targetMeters - _startDepth).abs() / (durationSeconds / 60),
             decimals: 1,
           )
         : null;
 
-    if (targetMeters > widget.startDepth) {
+    if (targetMeters > _startDepth) {
       return rateDisplay == null
           ? l10n.divePlanner_segmentEditor_derivedDescentNoRate(
               startDisplay,
@@ -402,7 +444,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// any unit. A typed decimal ("23.0") is taken as typed, and a blank field
   /// is the surface, as it always was.
   double _targetMeters(UnitFormatter units) {
-    final own = widget.segment?.targetDepth ?? widget.startDepth;
+    final own = widget.segment?.targetDepth ?? _startDepth;
     if (!_depthEdited) return own;
     final text = _depthController.text;
     final typed = switch (readNumber(text)) {
@@ -413,7 +455,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     };
     if (typed == null) return 0;
     if (!typedDecimalSeparator(text)) {
-      for (final exact in [own, widget.startDepth]) {
+      for (final exact in [own, _startDepth]) {
         if (typed == units.convertDepth(exact).roundToDouble()) return exact;
       }
     }
@@ -438,8 +480,8 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// target differ by less than one shown unit, which would otherwise read
   /// "Descent 23m → 23m".
   int _summaryDepthDecimals(UnitFormatter units, double targetMeters) {
-    if (targetMeters == widget.startDepth) return 0;
-    final start = units.formatDepth(widget.startDepth, decimals: 0);
+    if (targetMeters == _startDepth) return 0;
+    final start = units.formatDepth(_startDepth, decimals: 0);
     final target = units.formatDepth(targetMeters, decimals: 0);
     return start == target ? 1 : 0;
   }
@@ -450,7 +492,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
 
   /// "Descend at 18m/min" or "Ascend at 9m/min", by the leg's direction.
   String _splitTitle(UnitFormatter units) {
-    final descending = _targetMeters(units) > widget.startDepth;
+    final descending = _targetMeters(units) > _startDepth;
     final rate = _formatRate(units, _configuredRate(descending: descending));
     return descending
         ? context.l10n.divePlanner_segmentEditor_splitDescendAt(rate)
@@ -489,9 +531,13 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     // A hold at the surface is no part of the dive's gas.
     final targetMeters = _targetMeters(units);
     if (targetMeters <= 0) return null;
-    final level = targetMeters == widget.startDepth;
+    final level = targetMeters == _startDepth;
     if (!level && !_splitAtConfiguredRate) return null;
-    return (segment: _segmentFrom(units), isNew: widget.segment == null);
+    return (
+      segment: _segmentFrom(units),
+      isNew: widget.segment == null,
+      route: _route,
+    );
   }
 
   void _save() {
@@ -499,7 +545,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     final settings = ref.read(settingsProvider);
     final units = UnitFormatter(settings);
 
-    widget.onSave(_segmentFrom(units));
+    widget.onSave(_segmentFrom(units), _route);
     Navigator.pop(context);
   }
 

@@ -16321,6 +16321,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdf_signerBuddy => '潜伴';
 
   @override
+  String get pdf_signerDiver => '潜水员';
+
+  @override
   String get pdf_signerInstructor => '教练';
 
   @override
@@ -25582,7 +25585,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveDetailSection_signatures_name => '签名';
 
   @override
-  String get diveDetailSection_signatures_description => '潜伴/教练签名显示和采集';
+  String get diveDetailSection_signatures_description => '潜水员、潜伴和教练的签名';
 
   @override
   String get diveDetailSection_equipment_name => '装备';
@@ -27420,6 +27423,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_cloudSync_provider_git_subtitle => '任意 Git 托管服务';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      '已删除的数据仍保留在此仓库的历史记录中。要将其移除，请从已安装的 Submersion 应用进行同步。';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      '请先在 GitLab 的设置中允许对此分支执行 force push。';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub、GitLab、Gitea 或 Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -32601,6 +32616,22 @@ class AppLocalizationsZh extends AppLocalizations {
       '此令牌无法推送到该仓库。请为其授予仓库内容的写入权限。';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      '此 GitLab 仓库是公开的，在浏览器中所做的每次更改都会让 GitLab 公开你的电子邮件地址。请将仓库设为私有，或使用已安装的应用。';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      '此托管服务无法在浏览器中使用。GitHub、GitLab、Gitea 和 Forgejo 可以。其他托管服务请使用已安装的应用。';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      '请为 Submersion 创建一个空仓库，或先从已安装的应用连接此仓库。';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub 无法从浏览器向空仓库添加分支。请先在 GitHub 上为仓库添加 README，然后重试。';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return '分支 $branch 上的文件索引来自更新版本的 Submersion。同步已停止，以免丢失文件；请更新 Submersion，或选择新的分支。';
   }
@@ -32699,7 +32730,15 @@ class AppLocalizationsZh extends AppLocalizations {
       'GitLab：请创建一个具有 write_repository 范围的个人或项目访问令牌。GitLab 令牌会在一年内过期。';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab：请创建一个具有 api 范围的个人或项目访问令牌。GitLab 令牌会在一年内过期。';
+
+  @override
   String get settings_gitConfig_host_other => '请使用可以推送到此仓库的访问令牌或密码。';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      '在浏览器中，此服务器必须运行 GitLab、Gitea 或 Forgejo。请创建访问令牌：GitLab 使用 api 范围，Gitea 和 Forgejo 使用 write:repository 范围。';
 
   @override
   String get settings_gitConfig_host_tokenHelp => '如何创建令牌';
@@ -33630,6 +33669,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signatures_action_saveSignature => '保存签名';
 
   @override
+  String get signatures_action_sign => '签名';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name 的签名，未签署';
   }
@@ -33678,10 +33720,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signatures_buddySignature => '潜伴签名';
 
   @override
+  String get signatures_diverSignature => '潜水员签名';
+
+  @override
   String get signatures_instructorSignature => '教练签名';
 
   @override
   String get signatures_noSignatureImage => '无签名图片';
+
+  @override
+  String get signatures_selfCard_you => '你';
 
   @override
   String get signatures_notSigned => '未签名';
@@ -33696,7 +33744,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed/$total 位潜伴已签名';
+    return '$signed/$total 人已签名';
   }
 
   @override
@@ -45294,6 +45342,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_seller_clear => '清除卖家';
+
+  @override
+  String get attrLabel_buyer => '买家';
+
+  @override
+  String get equipment_detail_groupSale => '出售';
+
+  @override
+  String get equipment_edit_salePriceLabel => '出售价格';
+
+  @override
+  String get equipment_buyer_clear => '清除买家';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return '出售给$name';
+  }
+
+  @override
+  String get equipment_soldHere_title => '在此出售';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return '出售于 $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => '买家';
+
+  @override
+  String get settings_conflict_field_saleCurrency => '出售货币';
 
   @override
   String equipment_boughtFrom_title(String name) {
@@ -66744,10 +66823,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'iCloud 仅在 Apple 设备上的 Submersion 应用中可用。';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Git 托管服务不接受来自网页的请求。要使用 Git 同步存储，请在手机或电脑上使用 Submersion 应用。';
-
-  @override
   String get web_continueWithoutSync => '不使用同步存储继续';
 
   @override
@@ -66768,9 +66843,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       '只有 Apple 设备上的 Submersion 应用才能访问 iCloud。';
-
-  @override
-  String get web_unavailable_offer_git => 'Git 托管服务不接受来自网页的请求。';
 
   @override
   String get web_googleClientId_title => 'Google 客户端 ID';
@@ -66858,6 +66930,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       '通过 HTTPS 访问私有地址时在收到任何回应前就失败了。决定信任哪些证书的是浏览器而不是应用：请在新标签页中打开服务器地址并接受或安装其证书，或确认服务器可从此处访问。';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted => '浏览器暂时无法使用此服务器';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      '浏览器无法读取来自此私有地址的回应，也没有说明原因。如果浏览器不信任服务器的证书，请在新标签页中打开服务器地址并接受或安装该证书。如果服务器拒绝来自本站的请求，请添加下面的规则。';
 
   @override
   String get web_cors_title_ok => '连接正常';
@@ -71525,7 +71604,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      '折返规则、压力系数和问题处理时间来自计划的应急计划和气体设置。在团队中添加你的潜伴。在各段之间标记岔口，以规划支洞和环路。已知某条通道的航向或水流时，可为其添加。';
+      '折返规则、压力系数和问题处理时间来自计划的应急计划和气体设置。在团队中添加你的潜伴。按下潜顺序输入各段落，已知航向和水流时一并填写，并在到达岔口处添加岔口。若某段落从之前的岔口开始，计划器会计算返回的路程。';
 
   @override
   String get plannerOverhead_enable => '按头顶环境潜水规划';
@@ -71593,19 +71672,105 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => '储备';
 
   @override
-  String get plannerOverhead_entrance => '入口起的通道';
-
-  @override
   String get plannerOverhead_heading => '罗盘航向';
 
   @override
   String get plannerOverhead_current => '水流';
 
   @override
-  String get plannerOverhead_currentOut => '向外流';
+  String get plannerOverhead_t_add => '到达岔口';
 
   @override
-  String get plannerOverhead_currentIn => '向内流';
+  String plannerOverhead_t_row(String label) {
+    return '到达 $label';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return '回到 $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => '编辑岔口';
+
+  @override
+  String get plannerOverhead_t_delete => '移除岔口';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return '有段落从 $label 开始';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个段落从 $label 开始。没有这个岔口，它们将从上一个点继续。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => '起点';
+
+  @override
+  String get plannerOverhead_startsLast => '上一个点';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return '留空：$heading，与之前相同';
+  }
+
+  @override
+  String get plannerOverhead_current_none => '无水流';
+
+  @override
+  String get plannerOverhead_current_against => '逆流';
+
+  @override
+  String get plannerOverhead_current_with => '顺流';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '逆流 $speed';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '顺流 $speed';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return '与之前相同：$current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => '检查水流';
+
+  @override
+  String get plannerOverhead_current_ok => '正确';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '在此段落之前不会到达 $label，因此从上一个点继续';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return '未移动：有段落从 $label 开始，因此必须先到达 $label';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '岔口后有 $count 处水流仅为建议值，请检查',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => '团队速度';
@@ -71614,32 +71779,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_paceHelp => '最慢潜水员的游速。仅用于有水流的通道。';
 
   @override
-  String get plannerOverhead_marker_add => '添加岔口或折返';
-
-  @override
-  String get plannerOverhead_marker_title => '路线标记';
-
-  @override
-  String get plannerOverhead_marker_junction => '岔口';
-
-  @override
-  String get plannerOverhead_marker_turnBack => '返回至';
-
-  @override
   String get plannerOverhead_marker_label => '岔口名称';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       '新名称表示新岔口。已使用的名称表示你经由另一条通道回到了该岔口。';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp => '规划器按原路游回自该岔口起的各条通道。';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => '此标记之后的通道';
-
-  @override
-  String get plannerOverhead_marker_delete => '移除标记';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -71655,37 +71799,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_marker_bend => '转弯';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      '通道在此改变方向，没有岔路。下方的航向和水流从此处开始适用。';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return '转弯，罗盘航向 $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored => '在此点之前不会到达这个岔口，因此该标记被忽略';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return '有标记返回至 $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个标记返回至 $label。没有这个岔口，它们无法到达那里，将被忽略。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => '一并删除';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => '保留';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -71859,7 +71975,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '最坏情况，折返前的每个点：下限之上的气体 ≥ 供气者和最需要的潜伴的脱出气体，按 RMV × 压力系数计算，再加问题处理时间。';
 
   @override
-  String get plannerOverhead_sheet_f6 => '脱出：经由本次潜水所走通道的耗时最短路径。';
+  String get plannerOverhead_sheet_f6 => '脱出：经由本次潜水所走通道、所需气体最少的路径。';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -72055,6 +72171,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => '来自 Immich 的建议';
+
+  @override
+  String get media_immichRelink_title => '已在日志中';
+
+  @override
+  String get media_immichRelink_intro =>
+      '这些照片也在您的 Immich 服务器上。重新关联后，照片会保留其物种、人物和说明，今后将从 Immich 读取。';
+
+  @override
+  String get media_immichRelink_certain => '名称和时间相同';
+
+  @override
+  String get media_immichRelink_check => '请检查这些';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return '在 Immich 中：$time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => '名称或尺寸不同';
+
+  @override
+  String get media_immichRelink_several => '有多个匹配项';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '重新关联 $count 张';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return '已重新关联到 Immich：$count 张';
+  }
 
   @override
   String get settings_immich_albums_title => '要扫描的相册';

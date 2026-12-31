@@ -9,6 +9,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fab_clearance.dart';
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -322,5 +323,17 @@ void main() {
       dive = await DiveTypeRepository().getAllDiveTypes(diverId: 'diver-1');
       expect(dive.firstWhere((t) => t.name == 'Cenote').shortName, isNull);
     });
+  });
+
+  testWidgets('both fields of a new type stay in reach above the keyboard in '
+      'a short window', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await showFoldedDuoKeyboard(tester);
+    await expectCanReach(tester, find.byType(TextFormField).first);
+    await expectCanReach(tester, find.byType(TextFormField).last);
   });
 }

@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
 import 'package:submersion/features/planner/domain/services/max_segment_duration.dart';
@@ -35,7 +36,7 @@ void main() {
     double descentRate = 18,
     double ascentRate = 9,
     AppSettings settings = const AppSettings(),
-    ValueChanged<PlanSegment>? onSave,
+    void Function(PlanSegment, SegmentRoute?)? onSave,
   }) => testApp(
     locale: const Locale('en'),
     overrides: [
@@ -47,7 +48,7 @@ void main() {
       descentRate: descentRate,
       ascentRate: ascentRate,
       availableTanks: const [tank],
-      onSave: onSave ?? (_) {},
+      onSave: onSave ?? (_, _) {},
     ),
   );
 
@@ -56,7 +57,7 @@ void main() {
     PlanSegment? segment,
     double startDepth = 0,
     AppSettings settings = const AppSettings(),
-    required ValueChanged<PlanSegment> onSave,
+    required void Function(PlanSegment, SegmentRoute?) onSave,
   }) => testApp(
     locale: const Locale('en'),
     overrides: [
@@ -98,7 +99,7 @@ void main() {
 
     Widget lockedHarness({
       PlanSegment? segment,
-      ValueChanged<PlanSegment>? onSave,
+      void Function(PlanSegment, SegmentRoute?)? onSave,
     }) => testApp(
       locale: const Locale('en'),
       overrides: [
@@ -110,7 +111,7 @@ void main() {
         ascentRate: 9,
         availableTanks: const [dil],
         tankLocked: true,
-        onSave: onSave ?? (_) {},
+        onSave: onSave ?? (_, _) {},
       ),
     );
 
@@ -134,7 +135,7 @@ void main() {
                 order: 1,
               ),
             ],
-            onSave: (_) {},
+            onSave: (_, _) {},
           ),
         ),
       );
@@ -150,7 +151,7 @@ void main() {
     testWidgets('a locked tank is shown by name with no picker, and the '
         'segment saves on it', (tester) async {
       PlanSegment? saved;
-      await tester.pumpWidget(lockedHarness(onSave: (s) => saved = s));
+      await tester.pumpWidget(lockedHarness(onSave: (s, _) => saved = s));
       await tester.pumpAndSettle();
 
       expect(find.byType(DropdownButton<String>), findsNothing);
@@ -182,7 +183,7 @@ void main() {
             descentRate: 18,
             ascentRate: 9,
             availableTanks: const [dil],
-            onSave: (s) => saved = s,
+            onSave: (s, _) => saved = s,
           ),
         ),
       );
@@ -297,7 +298,7 @@ void main() {
 
   testWidgets('saving writes the target depth and duration', (tester) async {
     PlanSegment? saved;
-    await tester.pumpWidget(dialogHarness(onSave: (s) => saved = s));
+    await tester.pumpWidget(dialogHarness(onSave: (s, _) => saved = s));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -316,7 +317,7 @@ void main() {
   testWidgets('unreadable depth blocks the segment and shows the error '
       '(#1900)', (tester) async {
     PlanSegment? saved;
-    await tester.pumpWidget(dialogHarness(onSave: (s) => saved = s));
+    await tester.pumpWidget(dialogHarness(onSave: (s, _) => saved = s));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
@@ -335,7 +336,7 @@ void main() {
   ) async {
     PlanSegment? saved;
     await tester.pumpWidget(
-      dialogHarness(startDepth: 12, onSave: (s) => saved = s),
+      dialogHarness(startDepth: 12, onSave: (s, _) => saved = s),
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -361,7 +362,7 @@ void main() {
         dialogHarness(
           startDepth: startDepth,
           settings: settings,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));
@@ -393,7 +394,7 @@ void main() {
     );
     PlanSegment? saved;
     await tester.pumpWidget(
-      dialogHarness(segment: segment, onSave: (s) => saved = s),
+      dialogHarness(segment: segment, onSave: (s, _) => saved = s),
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -416,7 +417,7 @@ void main() {
       required PlanSegment? segment,
       double startDepth = 0,
       void Function(MaxDurationRequest)? onRequest,
-      ValueChanged<PlanSegment>? onSave,
+      void Function(PlanSegment, SegmentRoute?)? onSave,
     }) => testApp(
       locale: const Locale('en'),
       overrides: [
@@ -436,7 +437,7 @@ void main() {
         descentRate: 18,
         ascentRate: 9,
         availableTanks: const [tank],
-        onSave: onSave ?? (_) {},
+        onSave: onSave ?? (_, _) {},
       ),
     );
 
@@ -476,7 +477,11 @@ void main() {
       // take the applied minutes, not the segment's own duration (#5431).
       PlanSegment? saved;
       await tester.pumpWidget(
-        hintHarness(segment: level, startDepth: 20, onSave: (s) => saved = s),
+        hintHarness(
+          segment: level,
+          startDepth: 20,
+          onSave: (s, _) => saved = s,
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -623,7 +628,7 @@ void main() {
       await tester.pumpWidget(
         dialogHarness(
           segment: leg(depth: 60, minutes: 29, split: false),
-          onSave: (_) {},
+          onSave: (_, _) {},
         ),
       );
       await tester.tap(find.text('open'));
@@ -719,7 +724,7 @@ void main() {
         dialogHarness(
           segment: seg(depth: 23.4, seconds: 150),
           startDepth: 12,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));
@@ -738,7 +743,7 @@ void main() {
         dialogHarness(
           segment: seg(depth: 23.4, seconds: 150),
           startDepth: 12,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));
@@ -779,7 +784,7 @@ void main() {
           segment: seg(depth: 30, seconds: 600),
           startDepth: 60,
           settings: imperial,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));
@@ -812,7 +817,7 @@ void main() {
         dialogHarness(
           segment: seg(depth: 6, seconds: 120),
           startDepth: 0.4,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));
@@ -834,7 +839,7 @@ void main() {
         dialogHarness(
           segment: seg(depth: 23.4, seconds: 150),
           startDepth: 12,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));
@@ -860,7 +865,7 @@ void main() {
         dialogHarness(
           segment: seg(depth: 30, seconds: 600),
           startDepth: 23.4,
-          onSave: (s) => saved = s,
+          onSave: (s, _) => saved = s,
         ),
       );
       await tester.tap(find.text('open'));

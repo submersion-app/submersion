@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 import '../../helpers/test_database.dart';
 
@@ -362,6 +363,30 @@ void main() {
       await ensureDeviceGearLinks(db);
 
       expect(await itemOfTransmitter('tx1'), 'tx-gear');
+    });
+
+    test('a row with no item adopts the one item with its serial in the '
+        'Identifier, and fills in the serial number (#3367)', () async {
+      await item('tx-gear', type: 'transmitter');
+      await db
+          .into(db.equipmentAttributes)
+          .insert(
+            EquipmentAttributesCompanion.insert(
+              id: 'attr',
+              equipmentId: 'tx-gear',
+              attrKey: EquipmentAttrKeys.identifier,
+              valueText: const Value('076287'),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+      await transmitter('tx1', serial: '76287');
+
+      await ensureDeviceGearLinks(db);
+
+      expect(await itemOfTransmitter('tx1'), 'tx-gear');
+      final adopted = await db.select(db.equipment).getSingle();
+      expect(adopted.serialNumber, '76287');
     });
 
     test(
