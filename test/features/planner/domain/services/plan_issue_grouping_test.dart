@@ -8,6 +8,7 @@ PlanIssue _issue(
   double? value,
   double? depth,
   String? segmentId,
+  String? tankId,
 }) => PlanIssue(
   type: type,
   severity: severity,
@@ -15,6 +16,7 @@ PlanIssue _issue(
   value: value,
   atDepth: depth,
   segmentId: segmentId,
+  tankId: tankId,
 );
 
 void main() {
@@ -159,6 +161,26 @@ void main() {
     final grouped = groupPlanIssues([only]);
     expect(grouped.single.issue, same(only));
     expect(grouped.single.count, 1);
+  });
+
+  test('bailout cylinder alerts remain separate rows', () {
+    final grouped = groupPlanIssues([
+      _issue(
+        PlanIssueType.bailoutReserveViolation,
+        PlanIssueSeverity.alert,
+        value: 30,
+        tankId: 'deep',
+      ),
+      _issue(
+        PlanIssueType.bailoutReserveViolation,
+        PlanIssueSeverity.alert,
+        value: 40,
+        tankId: 'deco',
+      ),
+    ]);
+
+    expect(grouped, hasLength(2));
+    expect(grouped.map((group) => group.issue.tankId), ['deep', 'deco']);
   });
 
   test('empty input yields empty output', () {

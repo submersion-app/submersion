@@ -25,12 +25,14 @@ DiveTank _bailout(
   double volume = 7,
   double pressure = 200,
   GasMix mix = _air,
+  double? switchDepth,
 }) => DiveTank(
   id: id,
   volume: volume,
   startPressure: pressure,
   gasMix: mix,
   role: TankRole.bailout,
+  decoSwitchDepth: switchDepth,
 );
 
 domain.DivePlan _plan(List<DiveTank> bailouts, {List<PlanSegment>? segments}) =>
@@ -161,6 +163,51 @@ void main() {
     // The deco gas takes over the shallow stops, so the air pair gives less.
     expect(a.litersUsed, lessThan(_usage(shared, 'a').litersUsed));
   });
+
+  test(
+    'same-mix cylinders with different switch depths only share when both are eligible',
+    () {
+      final outcome = solver.solve(
+        _plan([
+          _bailout('deep', switchDepth: 40),
+          _bailout('shallow', switchDepth: 20),
+        ]),
+      )!;
+
+      final deep = _usage(outcome, 'deep');
+      final shallow = _usage(outcome, 'shallow');
+      final firstAscent = outcome.worstCaseRows
+          .skip(outcome.ccrRows.length)
+          .firstWhere((row) => row.kind == PlanScheduleRowKind.ascent);
+      expect(firstAscent.tankId, 'deep');
+      expect(deep.litersUsed, greaterThan(0));
+      expect(shallow.litersUsed, greaterThan(0));
+      expect(
+        outcome.bailoutTankUsages.fold<double>(
+          0,
+          (sum, u) => sum + u.litersUsed,
+        ),
+        closeTo(outcome.worstCase.litersRequired, 1.0),
+      );
+    },
+  );
+
+  test(
+    'switch-depth eligibility is independent of same-mix cylinder order',
+    () {
+      final outcome = solver.solve(
+        _plan([
+          _bailout('shallow', switchDepth: 20),
+          _bailout('deep', switchDepth: 40),
+        ]),
+      )!;
+
+      final firstAscent = outcome.worstCaseRows
+          .skip(outcome.ccrRows.length)
+          .firstWhere((row) => row.kind == PlanScheduleRowKind.ascent);
+      expect(firstAscent.tankId, 'deep');
+    },
+  );
 
   test('gas an authored off-loop leg already took is balanced against', () {
     // Ten minutes off the loop on cylinder a at 40 m, then back on the loop:

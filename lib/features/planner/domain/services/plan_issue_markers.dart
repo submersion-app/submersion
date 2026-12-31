@@ -28,7 +28,8 @@ List<PlanIssueMarker> planIssueMarkers(List<PlanIssue> issues) {
   for (final group in groupPlanIssues(issues)) {
     final starts = [
       for (final issue in issues)
-        if ((issue.type, issue.severity) == group.key &&
+        if (GroupedPlanIssue(issue: issue, count: 1).identity ==
+                group.identity &&
             issue.atRuntime != null)
           issue.atRuntime!,
     ];

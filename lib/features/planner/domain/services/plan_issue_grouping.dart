@@ -13,6 +13,11 @@ class GroupedPlanIssue {
   final int count;
 
   PlanIssueKey get key => (issue.type, issue.severity);
+
+  /// Bailout warnings are cylinder-specific even when their type and
+  /// severity match. Other engine warnings retain the historical grouping.
+  String get identity =>
+      '${issue.type.name}:${issue.severity.name}:${_isCylinderSpecific(issue) ? issue.tankId : ''}';
 }
 
 /// Collapses issues the engine raised once per segment (gas density, END,
@@ -22,11 +27,12 @@ class GroupedPlanIssue {
 /// the hard limit, 4 legs" once instead of scrolling past the same line four
 /// times.
 List<GroupedPlanIssue> groupPlanIssues(List<PlanIssue> issues) {
-  final order = <(PlanIssueType, PlanIssueSeverity)>[];
-  final groups = <(PlanIssueType, PlanIssueSeverity), GroupedPlanIssue>{};
+  final order = <String>[];
+  final groups = <String, GroupedPlanIssue>{};
 
   for (final issue in issues) {
-    final key = (issue.type, issue.severity);
+    final key =
+        '${issue.type.name}:${issue.severity.name}:${_isCylinderSpecific(issue) ? issue.tankId : ''}';
     final existing = groups[key];
     if (existing == null) {
       order.add(key);
@@ -39,6 +45,10 @@ List<GroupedPlanIssue> groupPlanIssues(List<PlanIssue> issues) {
 
   return [for (final key in order) groups[key]!];
 }
+
+bool _isCylinderSpecific(PlanIssue issue) =>
+    issue.type == PlanIssueType.bailoutReserveViolation ||
+    issue.type == PlanIssueType.bailoutGasOut;
 
 bool _isWorse(PlanIssue candidate, PlanIssue current) {
   if (candidate.type.ranksByThreshold) {

@@ -31,7 +31,8 @@ class PlanWarningsSection extends ConsumerStatefulWidget {
 }
 
 class _PlanWarningsSectionState extends ConsumerState<PlanWarningsSection> {
-  final _rowKeys = <PlanIssueKey, GlobalKey>{};
+  final _rowKeys = <String, GlobalKey>{};
+  final _rowIssueKeys = <String, PlanIssueKey>{};
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +41,12 @@ class _PlanWarningsSectionState extends ConsumerState<PlanWarningsSection> {
     });
     final theme = Theme.of(context);
     final groups = groupPlanIssues(widget.issues);
-    final shown = {for (final group in groups) group.key};
+    final shown = {for (final group in groups) group.identity};
     _rowKeys.removeWhere((key, _) => !shown.contains(key));
+    _rowIssueKeys.removeWhere((key, _) => !shown.contains(key));
+    for (final group in groups) {
+      _rowIssueKeys[group.identity] = group.key;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -59,7 +64,7 @@ class _PlanWarningsSectionState extends ConsumerState<PlanWarningsSection> {
         else
           for (final group in groups)
             KeyedSubtree(
-              key: _rowKeys.putIfAbsent(group.key, GlobalKey.new),
+              key: _rowKeys.putIfAbsent(group.identity, GlobalKey.new),
               child: _IssueRow(group: group, units: widget.units),
             ),
       ],
@@ -108,7 +113,7 @@ class _PlanWarningsSectionState extends ConsumerState<PlanWarningsSection> {
     final picked = ref.read(highlightedPlanIssuesProvider);
     return [
       for (final MapEntry(:key, value: rowKey) in _rowKeys.entries)
-        if (picked.contains(key))
+        if (picked.contains(_rowIssueKeys[key]))
           if (rowKey.currentContext?.findRenderObject() case final RenderBox row
               when row.hasSize)
             row.localToGlobal(Offset.zero, ancestor: section) & row.size,
@@ -151,7 +156,11 @@ class _IssueRow extends ConsumerWidget {
       highlightedPlanIssuesProvider.select((keys) => keys.contains(group.key)),
     );
     return Material(
-      key: ValueKey('planIssueRow-${issue.type.name}-${issue.severity.name}'),
+      key: ValueKey(
+        issue.tankId == null
+            ? 'planIssueRow-${issue.type.name}-${issue.severity.name}'
+            : 'planIssueRow-${issue.type.name}-${issue.severity.name}-${issue.tankId}',
+      ),
       color: picked ? color.withValues(alpha: 0.12) : Colors.transparent,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
