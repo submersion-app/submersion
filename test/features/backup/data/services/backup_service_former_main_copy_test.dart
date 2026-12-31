@@ -271,7 +271,7 @@ void main() {
       (
         LogLevel.info,
         'Old main backup copy left in an account no longer connected on '
-            'this device: submersion_backup_a.db',
+            'this device: "submersion_backup_a.db"',
       ),
     ]);
   });

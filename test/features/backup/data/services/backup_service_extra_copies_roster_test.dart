@@ -385,7 +385,7 @@ void main() {
         (
           LogLevel.info,
           'Extra backup copy left in an account no longer connected on this '
-              'device: submersion_backup_a.db',
+              'device: "submersion_backup_a.db"',
         ),
       ]);
     });
@@ -428,7 +428,7 @@ void main() {
         everyElement((
           LogLevel.warning,
           'Extra backup copy left in an account this device cannot reach: '
-              'submersion_backup_a.db',
+              '"submersion_backup_a.db"',
         )),
       );
     });
