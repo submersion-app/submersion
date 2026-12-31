@@ -255,62 +255,43 @@ void main() {
   });
 
   group('CardViewConfig', () {
-    test('an optional compact slot survives JSON, a missing one is empty', () {
-      final config = CardViewConfig.defaultCompact();
-      expect(
-        CardViewConfig.fromJson(
-          config.toJson(),
-        ).fieldOf(CardViewConfig.stat3SlotId),
-        isNull,
-      );
+    // An older app lists every entry of 'slots' in its settings and drops
+    // what it does not know when it saves, so the optional ones are kept in
+    // JSON of their own (issue #6240).
+    test('optional compact slots have JSON of their own', () {
+      final compact = CardViewConfig.defaultCompact();
+      expect(compact.optionalSlotsToJson(), isEmpty);
+      expect(compact.withOptionalSlots(compact.optionalSlotsToJson()), compact);
 
-      final filled = config.copyWith(
+      final filled = compact.copyWith(
         slots: [
-          ...config.slots,
+          ...compact.slots,
           const CardSlotConfig(
-            slotId: CardViewConfig.stat3SlotId,
-            field: DiveField.rmv,
+            slotId: CardViewConfig.stat4SlotId,
+            field: DiveField.waterTemp,
           ),
         ],
       );
-      final restored = CardViewConfig.fromJson(filled.toJson());
-      expect(restored, filled);
-      expect(restored.fieldOf(CardViewConfig.stat3SlotId), DiveField.rmv);
-      expect(restored.fieldOf(CardViewConfig.stat4SlotId), isNull);
-    });
+      expect(filled.toJson(), compact.toJson());
+      expect(filled.optionalSlotsToJson(), {'stat4': 'waterTemp'});
 
-    // An older app shows a control for every entry of 'slots', whatever its
-    // id, so the optional ones may not be among them.
-    test('optional slots are stored apart from the others', () {
-      final config = CardViewConfig.defaultCompact();
-      final json = config
-          .copyWith(
-            slots: [
-              ...config.slots,
-              const CardSlotConfig(
-                slotId: CardViewConfig.stat4SlotId,
-                field: DiveField.waterTemp,
-              ),
-            ],
-          )
-          .toJson();
-      expect(json['slots'], config.toJson()['slots']);
-      expect(json['optionalSlots'], {'stat4': 'waterTemp'});
+      final restored = CardViewConfig.fromJson(
+        filled.toJson(),
+      ).withOptionalSlots(filled.optionalSlotsToJson());
+      expect(restored, filled);
+      expect(restored.fieldOf(CardViewConfig.stat3SlotId), isNull);
+      expect(restored.fieldOf(CardViewConfig.stat4SlotId), DiveField.waterTemp);
     });
 
     test('an optional slot that cannot be read is empty', () {
-      final json = CardViewConfig.defaultCompact().toJson();
+      final compact = CardViewConfig.defaultCompact();
       for (final broken in <Object?>[
         null,
         'stat3',
         ['stat3'],
         {'stat3': 7, 'stat4': 'aFieldFromTheFuture', 'stat9': 'rmv'},
       ]) {
-        expect(
-          CardViewConfig.fromJson({...json, 'optionalSlots': broken}),
-          CardViewConfig.defaultCompact(),
-          reason: '$broken',
-        );
+        expect(compact.withOptionalSlots(broken), compact, reason: '$broken');
       }
     });
 

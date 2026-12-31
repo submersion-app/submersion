@@ -159,6 +159,87 @@ void main() {
       });
     });
 
+    // An app from before the optional stats saves the compact layout whole,
+    // so whatever it cannot read is gone from the row it writes, and sync
+    // carries that row to every device (issue #6240).
+    group('optional compact stats', () {
+      CardViewConfig withStat3(DiveField field) {
+        final compact = CardViewConfig.defaultCompact();
+        return compact.copyWith(
+          slots: [
+            ...compact.slots,
+            CardSlotConfig(slotId: CardViewConfig.stat3SlotId, field: field),
+          ],
+        );
+      }
+
+      Future<CardViewConfig> load() =>
+          repository.getCardConfig(testDiverId, ListViewMode.compact);
+
+      Future<Map<String, String>> rows() async => {
+        for (final row in await db.select(db.viewConfigs).get())
+          row.viewMode: row.configJson,
+      };
+
+      test('survive a layout saved by an older app', () async {
+        await repository.saveCardConfig(testDiverId, withStat3(DiveField.rmv));
+
+        final older = {
+          'mode': 'compact',
+          'slots': [
+            for (final slot in CardViewConfig.defaultCompact().slots)
+              slot.slotId == 'stat1'
+                  ? {'slotId': 'stat1', 'field': 'avgDepth'}
+                  : slot.toJson(),
+          ],
+          'extraFields': <String>[],
+          'showTags': true,
+        };
+        await repository.saveRawConfig(
+          testDiverId,
+          'compact',
+          jsonEncode(older),
+        );
+
+        final config = await load();
+        expect(config.fieldOf('stat1'), DiveField.avgDepth);
+        expect(config.fieldOf(CardViewConfig.stat3SlotId), DiveField.rmv);
+      });
+
+      test('are written only once one is filled, and can be emptied', () async {
+        await repository.saveCardConfig(
+          testDiverId,
+          CardViewConfig.defaultCompact(),
+        );
+        expect((await rows()).keys, ['compact']);
+
+        await repository.saveCardConfig(testDiverId, withStat3(DiveField.rmv));
+        expect(await load(), withStat3(DiveField.rmv));
+
+        await repository.saveCardConfig(
+          testDiverId,
+          CardViewConfig.defaultCompact(),
+        );
+        expect(await load(), CardViewConfig.defaultCompact());
+      });
+
+      test('of a newer app stay when only a fixed slot changes', () async {
+        const newer = '{"stat3":"aFieldFromTheFuture"}';
+        await repository.saveRawConfig(
+          testDiverId,
+          ViewConfigRepository.compactOptionalStatsKey,
+          newer,
+        );
+        expect(await load(), CardViewConfig.defaultCompact());
+
+        await repository.saveCardConfig(testDiverId, await load());
+        expect(
+          (await rows())[ViewConfigRepository.compactOptionalStatsKey],
+          newer,
+        );
+      });
+    });
+
     group('ensureBuiltInPresets and getPresetsForMode', () {
       test('returns built-in presets after ensureBuiltInPresets', () async {
         await repository.ensureBuiltInPresets(testDiverId);

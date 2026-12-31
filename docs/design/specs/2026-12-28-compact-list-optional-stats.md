@@ -12,9 +12,11 @@ of the view is to show as many dives as possible at once.
 
 - **Config**: two optional slots, `stat3` and `stat4`, in the compact
   `CardViewConfig`. An empty slot is missing from `slots`, so a layout saved
-  earlier needs no migration. In JSON they are stored apart, under
-  `optionalSlots`: an older app lists every entry of `slots` in its settings,
-  but skips a key it does not know.
+  earlier needs no migration. They are saved in a `view_configs` row of their
+  own, under the view key `compact_optional_stats`. An older app lists every
+  entry of `slots` in its settings, and saves the compact layout whole without
+  what it does not know, which would empty the slots on every synced device. A
+  view key it does not know, it leaves alone.
 - **Line 2** is a widget of its own, `CompactDiveStatLine`. It keeps the rules
   the tile had: the badges' "+N" width is reserved first, the stats share the
   rest and ellipsize only when it is too small.

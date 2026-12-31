@@ -246,6 +246,7 @@ class CardViewConfig extends Equatable {
     );
   }
 
+  /// The layout without its optional slots, which [optionalSlotsToJson] holds.
   Map<String, dynamic> toJson() {
     return {
       'mode': mode.name,
@@ -253,11 +254,6 @@ class CardViewConfig extends Equatable {
         for (final slot in slots)
           if (!optionalSlotIds.contains(slot.slotId)) slot.toJson(),
       ],
-      // Apart from the others: an app from before these slots lists every
-      // entry of 'slots' in its settings, but skips a key it does not know.
-      _optionalSlotsKey: {
-        for (final slotId in optionalSlotIds) slotId: ?fieldOf(slotId)?.name,
-      },
       'extraFields': extraFields.map((f) => f.name).toList(),
       'showTags': showTags,
     };
@@ -269,7 +265,6 @@ class CardViewConfig extends Equatable {
       slots: [
         for (final slot in json['slots'] as List<dynamic>)
           CardSlotConfig.fromJson(slot as Map<String, dynamic>),
-        ..._optionalSlotsFrom(json[_optionalSlotsKey]),
       ],
       extraFields:
           (json['extraFields'] as List<dynamic>?)
@@ -281,16 +276,27 @@ class CardViewConfig extends Equatable {
     );
   }
 
-  static const String _optionalSlotsKey = 'optionalSlots';
+  /// The filled optional slots, for a record of their own. An app from before
+  /// them lists every entry of 'slots' in its settings, and drops a key it
+  /// does not know when it saves the layout.
+  Map<String, String> optionalSlotsToJson() => {
+    for (final slotId in optionalSlotIds) slotId: ?fieldOf(slotId)?.name,
+  };
 
-  /// The filled optional slots. One this version cannot read is empty.
-  static Iterable<CardSlotConfig> _optionalSlotsFrom(Object? json) sync* {
-    if (json is! Map) return;
-    for (final slotId in optionalSlotIds) {
-      final name = json[slotId];
-      final field = name is String ? diveFieldFromName(name) : null;
-      if (field != null) yield CardSlotConfig(slotId: slotId, field: field);
-    }
+  /// This layout with the optional slots of [json], as [optionalSlotsToJson]
+  /// wrote them. One this version cannot read is empty.
+  CardViewConfig withOptionalSlots(Object? json) {
+    final names = json is Map ? json : const <Object?, Object?>{};
+    return copyWith(
+      slots: [
+        for (final slot in slots)
+          if (!optionalSlotIds.contains(slot.slotId)) slot,
+        for (final slotId in optionalSlotIds)
+          if (names[slotId] case final String name)
+            if (diveFieldFromName(name) case final field?)
+              CardSlotConfig(slotId: slotId, field: field),
+      ],
+    );
   }
 
   @override
