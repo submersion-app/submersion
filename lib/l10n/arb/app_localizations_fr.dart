@@ -77040,6 +77040,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_immich_scan_failed => 'La dernière analyse a échoué';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums non lus',
+      one: '$count album non lu',
+    );
+    return 'Analyse incomplète : $_temp0';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Analyse incomplète : albums partagés non lus';
+
+  @override
   String get media_immich_scanTooltip => 'Rechercher des photos dans Immich';
 
   @override

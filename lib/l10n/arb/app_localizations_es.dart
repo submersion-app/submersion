@@ -76923,6 +76923,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_immich_scan_failed => 'El último escaneo falló';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count álbumes',
+      one: '$count álbum',
+    );
+    return 'Escaneo incompleto: $_temp0 sin leer';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Escaneo incompleto: álbumes compartidos sin leer';
+
+  @override
   String get media_immich_scanTooltip => 'Buscar fotos en Immich';
 
   @override

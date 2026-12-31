@@ -21907,6 +21907,8 @@
   "settings_immich_scan_running": "Immichをスキャンしています…",
   "settings_immich_scan_summary": "リンク{attached}件、候補{suggested}件、リンク済み{skipped}件",
   "settings_immich_scan_failed": "前回のスキャンに失敗しました",
+  "settings_immich_scan_incomplete": "スキャンは完了していません。アルバム{count}件を読み込めませんでした",
+  "settings_immich_scan_incompleteList": "スキャンは完了していません。共有アルバムを読み込めませんでした",
   "media_immich_scanTooltip": "Immichから写真をスキャン",
   "media_scanMenu_tooltip": "写真を探す",
   "media_immich_openInImmich": "Immichで開く",

@@ -78198,6 +78198,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_immich_scan_failed => 'فشل الفحص الأخير';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    return 'الفحص غير مكتمل، عدد الألبومات غير المقروءة: $count';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'الفحص غير مكتمل: لم تُقرأ الألبومات المشتركة';
+
+  @override
   String get media_immich_scanTooltip => 'فحص Immich بحثا عن الصور';
 
   @override
