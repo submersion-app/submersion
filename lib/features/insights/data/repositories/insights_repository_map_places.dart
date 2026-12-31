@@ -90,17 +90,27 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
         conjunction: 'AND',
         kind: SharedItemKind.trip,
       );
-      // The dives a fill's trip counts toward: its own, its side trips'
-      // and its parent's, as the trip pages count a ledger.
+      // The trips whose fills count: one with a dive in scope, the parent
+      // of one and the side trips of one, as the trip pages count a ledger.
+      // Worked out once, ahead of the fills, so a fill is tested against a
+      // ready set and never by a search of the dives of its own.
+      final scopeTrips = filtered
+          ? 'WITH scope_trips(id) AS (SELECT DISTINCT d.trip_id FROM dives d '
+                'WHERE d.trip_id IS NOT NULL $diver${df.clause}), '
+                'counted_trips(id) AS (SELECT id FROM scope_trips '
+                'UNION SELECT (${validParentIdSql('st.id')}) '
+                'FROM scope_trips st '
+                'UNION SELECT x.id FROM trips x '
+                'WHERE (${validParentIdSql('x.id')}) '
+                'IN (SELECT id FROM scope_trips)) '
+          : '';
       final inScope = filtered
-          ? 'AND EXISTS (SELECT 1 FROM dives d WHERE (d.trip_id = t.id '
-                'OR d.trip_id IN (${sideTripIdsSql('t.id')}) '
-                'OR d.trip_id IN (${validParentIdSql('t.id')})) '
-                '$diver${df.clause})'
+          ? 'AND t.id IN (SELECT id FROM counted_trips)'
           : '';
       final fillRows = await _db
           .customSelect(
             '''
+        $scopeTrips
         SELECT e.dive_center_id AS centre, e.o2_percent AS o2,
           e.he_percent AS he, e.analyzed_o2 AS ao2, e.analyzed_he AS ahe,
           COUNT(*) AS n
@@ -111,7 +121,8 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
         GROUP BY e.dive_center_id, e.o2_percent, e.he_percent,
           e.analyzed_o2, e.analyzed_he
         ''',
-            variables: [...visible.variables, if (filtered) ...diveVariables],
+            // The trips in scope are named first in the text.
+            variables: [if (filtered) ...diveVariables, ...visible.variables],
           )
           .get();
       final fills = <String, Map<MapFillMix, int>>{};
@@ -217,15 +228,20 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
   }) =>
       'SELECT 1 FROM dives wd WHERE ${tripDivesScopeSql('wd', tripRef)} '
       'AND wd.site_id = $siteRef '
-      '${diverId != null ? 'AND wd.diver_id = ? ' : ''}'
+      // The plus keeps the diver out of the index choice: asked once per
+      // wish, this must be found by its site, not by reading every dive of
+      // the diver (both columns are indexed, and SQLite may pick either).
+      '${diverId != null ? 'AND +wd.diver_id = ? ' : ''}'
       'AND ${undived ? '' : 'NOT '}${diveUndivedSql('wd')}';
 
-  /// Whether a wish for the site [siteRef] still stands on some trip
-  /// [diverId] can see: not ticked off, and not dived on that trip.
+  /// The ids of the sites with a wish that still stands on some trip
+  /// [diverId] can see (not ticked off, and not dived on that trip), as a
+  /// subquery for `s.id IN (...)`. It names no outer row, so SQLite reads
+  /// it once for the whole query: the wish table is indexed by trip, and
+  /// asking it site by site would read every wish for every site.
   // stats-scope-exempt: the trip page's dived rule, not the statistics
   // scope (a dive left out of statistics still meets a wish)
-  ({String sql, List<Variable<Object>> variables}) _standingWishExists(
-    String siteRef,
+  ({String sql, List<Variable<Object>> variables}) _standingWishSites(
     String? diverId,
   ) {
     final trip = VisibilityFilter.sqlFragment(
@@ -236,11 +252,11 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
     );
     return (
       sql:
-          'EXISTS (SELECT 1 FROM trip_site_wishes w '
+          'SELECT w.site_id FROM trip_site_wishes w '
           'JOIN trips wt ON wt.id = w.trip_id '
-          'WHERE w.site_id = $siteRef AND w.checked_off_at IS NULL'
+          'WHERE w.checked_off_at IS NULL'
           '${trip.whereClause} AND NOT EXISTS '
-          '(${_wishDiveSql('wt.id', siteRef, diverId, undived: false)}))',
+          '(${_wishDiveSql('wt.id', 'w.site_id', diverId, undived: false)})',
       variables: [
         ...trip.variables,
         ?(diverId == null ? null : Variable(diverId)),
@@ -267,7 +283,8 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
   Future<List<MapSitePoint>> getMapChamberSites({String? diverId}) async {
     try {
       final visible = _visibleSite('s', diverId);
-      final wish = _standingWishExists('s.id', diverId);
+      final wish = _standingWishSites(diverId);
+      // The dived sites are read once, not looked up site by site.
       final rows = await _db
           .customSelect(
             '''
@@ -275,9 +292,9 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
           s.longitude AS lon
         FROM dive_sites s
         WHERE ${_siteOnMapSql('s')}${visible.whereClause}
-          AND (EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id
+          AND (s.id IN (SELECT d.site_id FROM dives d WHERE 1 = 1
                 ${diverId != null ? 'AND d.diver_id = ?' : ''})
-            OR ${wish.sql})
+            OR s.id IN (${wish.sql}))
         ORDER BY s.id
         ''',
             variables: [
@@ -398,7 +415,9 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
   Future<List<MapUndivedSite>> getMapUndivedSites({String? diverId}) async {
     try {
       final visible = _visibleSite('s', diverId);
-      final wish = _standingWishExists('s.id', diverId);
+      final wish = _standingWishSites(diverId);
+      // The dived sites are read once, not looked up site by site. A dive
+      // with no site is left out: one NULL would empty a NOT IN.
       final rows = await _db
           .customSelect(
             '''
@@ -406,10 +425,11 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
           s.longitude AS lon,
           COALESCE(NULLIF(TRIM(s.region), ''), NULLIF(TRIM(s.country), ''))
             AS place,
-          ${wish.sql} AS wished
+          s.id IN (${wish.sql}) AS wished
         FROM dive_sites s
         WHERE ${_siteOnMapSql('s')}${visible.whereClause}
-          AND NOT EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id
+          AND s.id NOT IN (SELECT d.site_id FROM dives d
+            WHERE d.site_id IS NOT NULL
             ${DiveStatsScope.and(alias: 'd')}
             ${diverId != null ? 'AND d.diver_id = ?' : ''})
         ORDER BY s.name, s.id
@@ -457,9 +477,10 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
       final filtered = _viewFilterOnly(filter, alias: 'd').clause.isNotEmpty;
       final df = _diveFilter(filter, alias: 'd');
       // A dive of the diver's there, counted in statistics and under the
-      // filter: what gives the site its bubble on the Sites layer.
+      // filter: what gives the site its bubble on the Sites layer. The
+      // dived sites are read once, not looked up feature by feature.
       final dived =
-          'EXISTS (SELECT 1 FROM dives d WHERE d.site_id = s.id '
+          's.id IN (SELECT d.site_id FROM dives d WHERE 1 = 1 '
           '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause})';
       final diveVariables = [
         for (final p in [?diverId, ...df.params]) Variable<Object>(p!),
