@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_density_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculator_detail_page.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculators_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/density_calculator_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/density_calculator.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/gas_calculators_list_content.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mod_calculator.dart';
 
 import '../../helpers/mock_providers.dart';
@@ -31,8 +33,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/planning/gas-calculators',
-            builder: (_, _) =>
-                const Scaffold(body: Text('gas calculators hub')),
+            builder: (_, _) => const GasCalculatorsPage(),
             routes: [
               for (final id in kGasCalculatorIds)
                 GoRoute(
@@ -54,7 +55,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      router.go('/planning/gas-calculators/mod');
+      router.go('/planning/gas-calculators?calc=mod');
       await tester.pumpAndSettle();
       expect(find.byType(ModCalculator), findsOneWidget);
 
@@ -77,6 +78,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DensityCalculator), findsOneWidget);
+      // Beside the list, as a calculator picked from it.
+      expect(find.byType(GasCalculatorsListContent), findsOneWidget);
       final container = ProviderScope.containerOf(
         tester.element(find.byType(DensityCalculator)),
       );
