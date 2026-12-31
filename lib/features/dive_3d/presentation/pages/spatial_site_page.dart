@@ -83,9 +83,9 @@ class SpatialSitePage extends ConsumerWidget {
     }
     final dive = diveAsync.valueOrNull;
     final siteId = dive?.site?.id;
-    final ownView = siteId == null
-        ? _DiveSeascapeStandalone(diveId: diveId)
-        : _DiveAtSite(diveId: diveId, siteId: siteId);
+    Widget ownView([ScenePlayer? player]) => siteId == null
+        ? _DiveSeascapeStandalone(diveId: diveId, player: player)
+        : _DiveAtSite(diveId: diveId, siteId: siteId, player: player);
     if (dive?.site?.location == null) {
       // No site to place the dive at: its own start may still lie in a lake
       // of the lake pack (issue #6203).
@@ -96,17 +96,20 @@ class SpatialSitePage extends ConsumerWidget {
         fallback: ownView,
       );
     }
-    return ownView;
+    return ownView();
   }
 }
 
 /// The 3D page of a dive with a site: [SiteTerrainPane] when it has anything
 /// to show there, the standalone view otherwise.
 class _DiveAtSite extends ConsumerWidget {
-  const _DiveAtSite({required this.diveId, required this.siteId});
+  const _DiveAtSite({required this.diveId, required this.siteId, this.player});
 
   final String diveId;
   final String siteId;
+
+  /// See [_DiveSeascapeStandalone.player].
+  final ScenePlayer? player;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -150,7 +153,7 @@ class _DiveAtSite extends ConsumerWidget {
       );
     }
     if (siteSceneAsync.valueOrNull is! SiteSeascapeReady) {
-      return _DiveSeascapeStandalone(diveId: diveId);
+      return _DiveSeascapeStandalone(diveId: diveId, player: player);
     }
     return pane;
   }
@@ -159,7 +162,11 @@ class _DiveAtSite extends ConsumerWidget {
 class _DiveSeascapeStandalone extends ConsumerStatefulWidget {
   final String diveId;
 
-  const _DiveSeascapeStandalone({required this.diveId});
+  /// The timeline shared with the lake view this one takes over from; null
+  /// for one of its own.
+  final ScenePlayer? player;
+
+  const _DiveSeascapeStandalone({required this.diveId, this.player});
 
   @override
   ConsumerState<_DiveSeascapeStandalone> createState() =>
@@ -171,21 +178,19 @@ class _DiveSeascapeStandaloneState
     with SingleTickerProviderStateMixin {
   final ValueNotifier<double> _position = ValueNotifier(0);
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
-  late final ScenePlayer _player;
+  ScenePlayer? _ownPlayer;
 
-  @override
-  void initState() {
-    super.initState();
-    _player = ScenePlayer(
-      vsync: this,
-      duration: const Duration(seconds: 45),
-      position: _position,
-    );
-  }
+  ScenePlayer get _player =>
+      widget.player ??
+      (_ownPlayer ??= ScenePlayer(
+        vsync: this,
+        duration: const Duration(seconds: 45),
+        position: _position,
+      ));
 
   @override
   void dispose() {
-    _player.dispose();
+    _ownPlayer?.dispose();
     _position.dispose();
     _hoverPick.dispose();
     super.dispose();
@@ -264,7 +269,7 @@ class _DiveSeascapeStandaloneState
                           final grid = result.grid;
                           return Dive3dInteractiveViewport(
                             scene: scene,
-                            scrubPosition: _position,
+                            scrubPosition: _player.position,
                             visibleOverlays: visible,
                             drag: ref.watch(terrainDragProvider),
                             contourLabels: result.contourLabels,

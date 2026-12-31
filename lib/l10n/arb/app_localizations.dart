@@ -27088,6 +27088,12 @@ abstract class AppLocalizations {
   /// **'Buddy'**
   String get pdf_signerBuddy;
 
+  /// Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get pdf_signerDiver;
+
   /// No description provided for @pdf_signerInstructor.
   ///
   /// In en, this message translates to:
@@ -42100,7 +42106,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveDetailSection_signatures_description.
   ///
   /// In en, this message translates to:
-  /// **'Buddy/instructor signature display and capture'**
+  /// **'Diver, buddy and instructor signatures'**
   String get diveDetailSection_signatures_description;
 
   /// No description provided for @diveDetailSection_equipment_name.
@@ -45241,6 +45247,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any Git host'**
   String get settings_cloudSync_provider_git_subtitle;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.'**
+  String get settings_cloudSync_provider_git_removalPending;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending_gitlab.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow force push on this branch in GitLab\'s settings.'**
+  String get settings_cloudSync_provider_git_removalPending_gitlab;
+
+  /// No description provided for @settings_cloudSync_provider_git_subtitle_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub, GitLab, Gitea or Forgejo'**
+  String get settings_cloudSync_provider_git_subtitle_browser;
 
   /// No description provided for @settings_cloudSync_provider_git_lastReset.
   ///
@@ -54583,6 +54607,30 @@ abstract class AppLocalizations {
   /// **'This token cannot push to the repository. Give it write access to the repository\'s contents.'**
   String get settings_gitConfig_error_forbidden;
 
+  /// No description provided for @settings_gitConfig_error_committerExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.'**
+  String get settings_gitConfig_error_committerExposed;
+
+  /// No description provided for @settings_gitConfig_error_hostNotInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.'**
+  String get settings_gitConfig_error_hostNotInBrowser;
+
+  /// No description provided for @settings_gitConfig_error_needsEmptyRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an empty repository for Submersion, or connect this one from the installed app first.'**
+  String get settings_gitConfig_error_needsEmptyRepository;
+
+  /// No description provided for @settings_gitConfig_error_needsFirstCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.'**
+  String get settings_gitConfig_error_needsFirstCommit;
+
   /// No description provided for @settings_gitConfig_error_indexUnreadable.
   ///
   /// In en, this message translates to:
@@ -54745,11 +54793,23 @@ abstract class AppLocalizations {
   /// **'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.'**
   String get settings_gitConfig_host_gitlab;
 
+  /// No description provided for @settings_gitConfig_host_gitlab_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.'**
+  String get settings_gitConfig_host_gitlab_browser;
+
   /// No description provided for @settings_gitConfig_host_other.
   ///
   /// In en, this message translates to:
   /// **'Use an access token or password that can push to this repository.'**
   String get settings_gitConfig_host_other;
+
+  /// No description provided for @settings_gitConfig_host_other_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.'**
+  String get settings_gitConfig_host_other_browser;
 
   /// No description provided for @settings_gitConfig_host_tokenHelp.
   ///
@@ -56441,6 +56501,12 @@ abstract class AppLocalizations {
   /// **'Save Signature'**
   String get signatures_action_saveSignature;
 
+  /// Button with which the diver signs their own dive, on their row of the Signatures card
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signatures_action_sign;
+
   /// Accessibility label for a buddy signature card that has not been signed
   ///
   /// In en, this message translates to:
@@ -56525,6 +56591,12 @@ abstract class AppLocalizations {
   /// **'Buddy Signature'**
   String get signatures_buddySignature;
 
+  /// Title of the diver's own signature in its full view
+  ///
+  /// In en, this message translates to:
+  /// **'Diver Signature'**
+  String get signatures_diverSignature;
+
   /// Label for instructor signature section
   ///
   /// In en, this message translates to:
@@ -56536,6 +56608,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No signature image'**
   String get signatures_noSignatureImage;
+
+  /// Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get signatures_selfCard_you;
 
   /// Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked).
   ///
@@ -56555,10 +56633,10 @@ abstract class AppLocalizations {
   /// **'Signed'**
   String get signatures_signed;
 
-  /// Accessibility label for the signed count badge
+  /// Accessibility label for the signed count badge: how many of the diver and their buddies have signed
   ///
   /// In en, this message translates to:
-  /// **'{signed} of {total} buddies have signed'**
+  /// **'{signed} of {total} have signed'**
   String signatures_signedCountSemantics(Object signed, Object total);
 
   /// Timestamp showing when a signature was made
@@ -110582,12 +110660,6 @@ abstract class AppLocalizations {
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.'**
-  String get web_unavailable_reason_git;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
   /// **'Continue without a sync store'**
   String get web_continueWithoutSync;
 
@@ -110620,12 +110692,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the Submersion app on an Apple device can reach iCloud.'**
   String get web_unavailable_offer_icloud;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page.'**
-  String get web_unavailable_offer_git;
 
   /// Web app (issue #4121)
   ///
@@ -110776,6 +110842,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.'**
   String get web_cors_explain_tlsOrUnreachable;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser cannot use this server yet'**
+  String get web_cors_title_blockedOrUntrusted;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.'**
+  String get web_cors_explain_blockedOrUntrusted;
 
   /// Web app (issue #4121)
   ///
@@ -118448,7 +118526,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_plannerOverhead_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.'**
   String get info_plannerOverhead_howToUse;
 
   /// No description provided for @plannerOverhead_enable.
@@ -118564,12 +118642,6 @@ abstract class AppLocalizations {
   /// **'Reserve'**
   String get plannerOverhead_buddy_reserve;
 
-  /// No description provided for @plannerOverhead_entrance.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage from the entrance'**
-  String get plannerOverhead_entrance;
-
   /// No description provided for @plannerOverhead_heading.
   ///
   /// In en, this message translates to:
@@ -118582,17 +118654,131 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plannerOverhead_current;
 
-  /// No description provided for @plannerOverhead_currentOut.
+  /// No description provided for @plannerOverhead_t_add.
   ///
   /// In en, this message translates to:
-  /// **'Flows out'**
-  String get plannerOverhead_currentOut;
+  /// **'T reached'**
+  String get plannerOverhead_t_add;
 
-  /// No description provided for @plannerOverhead_currentIn.
+  /// No description provided for @plannerOverhead_t_row.
   ///
   /// In en, this message translates to:
-  /// **'Flows in'**
-  String get plannerOverhead_currentIn;
+  /// **'{label} reached'**
+  String plannerOverhead_t_row(String label);
+
+  /// No description provided for @plannerOverhead_t_rowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at {label}'**
+  String plannerOverhead_t_rowBack(String label);
+
+  /// No description provided for @plannerOverhead_t_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit T'**
+  String get plannerOverhead_t_edit;
+
+  /// No description provided for @plannerOverhead_t_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove T'**
+  String get plannerOverhead_t_delete;
+
+  /// No description provided for @plannerOverhead_t_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments start at {label}'**
+  String plannerOverhead_t_deleteTitle(String label);
+
+  /// No description provided for @plannerOverhead_t_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One segment starts at {label}. Without this T it carries on from the last point.} other{{count} segments start at {label}. Without this T they carry on from the last point.}}'**
+  String plannerOverhead_t_deleteBody(String label, int count);
+
+  /// No description provided for @plannerOverhead_startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get plannerOverhead_startsAt;
+
+  /// No description provided for @plannerOverhead_startsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last point'**
+  String get plannerOverhead_startsLast;
+
+  /// No description provided for @plannerOverhead_headingAsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: {heading}, as before'**
+  String plannerOverhead_headingAsBefore(String heading);
+
+  /// No description provided for @plannerOverhead_current_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No current'**
+  String get plannerOverhead_current_none;
+
+  /// No description provided for @plannerOverhead_current_against.
+  ///
+  /// In en, this message translates to:
+  /// **'Against me'**
+  String get plannerOverhead_current_against;
+
+  /// No description provided for @plannerOverhead_current_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With me'**
+  String get plannerOverhead_current_with;
+
+  /// No description provided for @plannerOverhead_current_againstValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} against me'**
+  String plannerOverhead_current_againstValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_withValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} with me'**
+  String plannerOverhead_current_withValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_asBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'As before: {current}'**
+  String plannerOverhead_current_asBefore(String current);
+
+  /// No description provided for @plannerOverhead_current_check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the current'**
+  String get plannerOverhead_current_check;
+
+  /// No description provided for @plannerOverhead_current_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get plannerOverhead_current_ok;
+
+  /// No description provided for @plannerOverhead_start_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is not reached before this segment, so it carries on from the last point'**
+  String plannerOverhead_start_ignored(String label);
+
+  /// No description provided for @plannerOverhead_move_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moved: a segment starts at {label}, so {label} has to be reached first'**
+  String plannerOverhead_move_blocked(String label);
+
+  /// No description provided for @plannerOverhead_result_checkCurrents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 current after a T is only suggested: check it} other{{count} currents after a T are only suggested: check them}}'**
+  String plannerOverhead_result_checkCurrents(int count);
 
   /// No description provided for @plannerOverhead_pace.
   ///
@@ -118606,30 +118792,6 @@ abstract class AppLocalizations {
   /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
   String get plannerOverhead_paceHelp;
 
-  /// No description provided for @plannerOverhead_marker_add.
-  ///
-  /// In en, this message translates to:
-  /// **'Add junction or turn'**
-  String get plannerOverhead_marker_add;
-
-  /// No description provided for @plannerOverhead_marker_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Route marker'**
-  String get plannerOverhead_marker_title;
-
-  /// No description provided for @plannerOverhead_marker_junction.
-  ///
-  /// In en, this message translates to:
-  /// **'Junction'**
-  String get plannerOverhead_marker_junction;
-
-  /// No description provided for @plannerOverhead_marker_turnBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to'**
-  String get plannerOverhead_marker_turnBack;
-
   /// No description provided for @plannerOverhead_marker_label.
   ///
   /// In en, this message translates to:
@@ -118641,24 +118803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
   String get plannerOverhead_marker_labelHelp;
-
-  /// No description provided for @plannerOverhead_marker_turnBackHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The planner swims the passages since that junction back the same way.'**
-  String get plannerOverhead_marker_turnBackHelp;
-
-  /// No description provided for @plannerOverhead_marker_nextPassage.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage after this marker'**
-  String get plannerOverhead_marker_nextPassage;
-
-  /// No description provided for @plannerOverhead_marker_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove marker'**
-  String get plannerOverhead_marker_delete;
 
   /// No description provided for @plannerOverhead_marker_junctionChip.
   ///
@@ -118678,47 +118822,11 @@ abstract class AppLocalizations {
   /// **'Bend'**
   String get plannerOverhead_marker_bend;
 
-  /// No description provided for @plannerOverhead_marker_bendHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
-  String get plannerOverhead_marker_bendHelp;
-
   /// No description provided for @plannerOverhead_marker_bendChip.
   ///
   /// In en, this message translates to:
   /// **'Bend, compass heading {heading}°'**
   String plannerOverhead_marker_bendChip(String heading);
-
-  /// No description provided for @plannerOverhead_marker_ignored.
-  ///
-  /// In en, this message translates to:
-  /// **'This junction is not reached before this point, so the marker is ignored'**
-  String get plannerOverhead_marker_ignored;
-
-  /// No description provided for @plannerOverhead_marker_dependentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Markers lead back to {label}'**
-  String plannerOverhead_marker_dependentsTitle(String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
-  String plannerOverhead_marker_dependentsBody(int count, String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove them too'**
-  String get plannerOverhead_marker_dependentsRemove;
-
-  /// No description provided for @plannerOverhead_marker_dependentsKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep them'**
-  String get plannerOverhead_marker_dependentsKeep;
 
   /// No description provided for @plannerOverhead_result_turnAt.
   ///
@@ -118980,7 +119088,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_sheet_f6.
   ///
   /// In en, this message translates to:
-  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  /// **'Exit: the way that needs the least gas, through passages dived on this dive.'**
   String get plannerOverhead_sheet_f6;
 
   /// No description provided for @plannerOverhead_sheet_f7.
@@ -119296,6 +119404,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested from Immich'**
   String get media_immich_suggestions_title;
+
+  /// Title of the page listing photos an Immich scan found on their dives already, attached from the gallery or a file
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your log'**
+  String get media_immichRelink_title;
+
+  /// Explains the page: relinking changes only where the photo is read from
+  ///
+  /// In en, this message translates to:
+  /// **'These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.'**
+  String get media_immichRelink_intro;
+
+  /// Heading over photos whose file name and capture time match the server's copy
+  ///
+  /// In en, this message translates to:
+  /// **'Same name and time'**
+  String get media_immichRelink_certain;
+
+  /// Heading over photos whose match the diver should look at before relinking
+  ///
+  /// In en, this message translates to:
+  /// **'Check these'**
+  String get media_immichRelink_check;
+
+  /// What to check: the capture time the server has, when it is another one
+  ///
+  /// In en, this message translates to:
+  /// **'On Immich: {time}'**
+  String media_immichRelink_otherTime(String time);
+
+  /// What to check: the capture time matches, but the file name is missing or the picture size differs
+  ///
+  /// In en, this message translates to:
+  /// **'Name or size differs'**
+  String get media_immichRelink_timeOnly;
+
+  /// What to check: the photo or the server's copy matches more than one
+  ///
+  /// In en, this message translates to:
+  /// **'More than one match'**
+  String get media_immichRelink_several;
+
+  /// Button that relinks the ticked photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Relink {count}'**
+  String media_immichRelink_apply(int count);
+
+  /// Snackbar after relinking: how many photos and videos moved
+  ///
+  /// In en, this message translates to:
+  /// **'Relinked to Immich: {count}'**
+  String media_immichRelink_done(int count);
 
   /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
   ///

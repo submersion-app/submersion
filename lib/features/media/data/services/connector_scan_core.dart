@@ -10,6 +10,7 @@ import 'package:submersion/features/media/data/services/media_import_service.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/capture_match.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
@@ -20,6 +21,10 @@ class ConnectorScanSummary {
   int suggested = 0;
   int skippedExisting = 0;
   int skippedNoCaptureTime = 0;
+
+  /// Assets whose photo is on its dive already from another source (issue
+  /// #6293): neither attached nor suggested, for the diver to relink.
+  List<ConnectorRelink> relinks = const [];
 
   /// Albums the scan should have read and did not: the service failed on
   /// them, part way through included, or was lost before their turn. An
@@ -63,6 +68,31 @@ class ConnectorAsset {
   final double? latitude;
   final double? longitude;
   final int? durationSeconds;
+}
+
+/// A photo already on a dive and the connector asset that looks like it.
+class ConnectorRelink {
+  const ConnectorRelink({
+    required this.item,
+    required this.asset,
+    required this.diveId,
+    required this.match,
+    required this.several,
+  });
+
+  final domain.MediaItem item;
+  final ConnectorAsset asset;
+
+  /// The dive both were found on.
+  final String diveId;
+  final CaptureMatch match;
+
+  /// Whether [item] or [asset] is in another pair too, so that only the
+  /// diver can say which one is right.
+  final bool several;
+
+  /// Whether the pair may be relinked without the diver looking at it.
+  bool get certain => match == CaptureMatch.same && !several;
 }
 
 /// A dive's profile and the clock its media is placed against.
@@ -260,6 +290,22 @@ class ConnectorScanCore {
       ));
     }
     return matched;
+  }
+
+  /// [matched] without the assets suggested already, which count as skipped:
+  /// for a scan that must see them first ([match] with skipSuggested off).
+  Future<List<(ConnectorAsset, TimestampMatch)>> withoutSuggested(
+    List<(ConnectorAsset, TimestampMatch)> matched, {
+    required ConnectorScanSummary summary,
+  }) async {
+    final suggested = await _mediaRepository
+        .getPendingSuggestionRemoteAssetIds();
+    final rest = [
+      for (final (asset, match) in matched)
+        if (!suggested.contains(asset.id)) (asset, match),
+    ];
+    summary.skippedExisting += matched.length - rest.length;
+    return rest;
   }
 
   /// Attaches the confident matches of [matched] and suggests the ambiguous

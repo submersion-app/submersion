@@ -191,8 +191,9 @@ class TerrainAppearanceSheet extends ConsumerWidget {
     final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
     final unitInMeters = depthUnit == DepthUnit.feet ? 0.3048 : 1.0;
     final notifier = ref.read(settingsProvider.notifier);
-    void update(SeascapeAppearance next) =>
-        notifier.setSeascapeAppearance(next);
+    // Each control changes its own part of the diver's loaded appearance, not
+    // the whole of the one drawn here, which a loading profile may replace.
+    final update = notifier.updateSeascapeAppearance;
 
     String depthText(double meters) =>
         '${_formatDisplay(meters / unitInMeters)} ${depthUnit.symbol}';
@@ -229,7 +230,7 @@ class TerrainAppearanceSheet extends ConsumerWidget {
             ],
             selected: {appearance.surfaceMode},
             onSelectionChanged: (sel) =>
-                update(appearance.copyWith(surfaceMode: sel.single)),
+                update((a) => a.copyWith(surfaceMode: sel.single)),
           ),
           _controlGap,
           SwitchListTile(
@@ -238,11 +239,9 @@ class TerrainAppearanceSheet extends ConsumerWidget {
             title: Text(l10n.dive3d_seascape_appearance_rampRange),
             value: rampMax != null,
             onChanged: (on) => update(
-              on
-                  ? appearance.copyWith(
-                      rampMaxDepthMeters: _defaultRampMaxMeters,
-                    )
-                  : appearance.copyWith(clearRampMax: true),
+              (a) => on
+                  ? a.copyWith(rampMaxDepthMeters: _defaultRampMaxMeters)
+                  : a.copyWith(clearRampMax: true),
             ),
           ),
           if (rampMax != null)
@@ -256,7 +255,7 @@ class TerrainAppearanceSheet extends ConsumerWidget {
                 value: (rampMax / unitInMeters).clamp(5.0, 200.0),
                 onChanged: AppHaptics.of(context).slider(
                   (v) => update(
-                    appearance.copyWith(
+                    (a) => a.copyWith(
                       rampMaxDepthMeters: v.roundToDouble() * unitInMeters,
                     ),
                   ),
@@ -271,7 +270,7 @@ class TerrainAppearanceSheet extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.dive3d_seascape_appearance_banded),
             value: appearance.rampBanded,
-            onChanged: (on) => update(appearance.copyWith(rampBanded: on)),
+            onChanged: (on) => update((a) => a.copyWith(rampBanded: on)),
           ),
           _sectionRule,
           Text(l10n.dive3d_seascape_appearance_contours),
@@ -290,7 +289,7 @@ class TerrainAppearanceSheet extends ConsumerWidget {
             ],
             selected: {appearance.contourMode},
             onSelectionChanged: (sel) =>
-                update(appearance.copyWith(contourMode: sel.single)),
+                update((a) => a.copyWith(contourMode: sel.single)),
           ),
           if (appearance.contourMode == SeascapeContourMode.custom) ...[
             _labelGap,
@@ -308,9 +307,9 @@ class TerrainAppearanceSheet extends ConsumerWidget {
               icon: const Icon(Icons.add),
               label: Text(l10n.dive3d_seascape_appearance_addLevel),
               onPressed: () => update(
-                appearance.copyWith(
+                (a) => a.copyWith(
                   customLevels: [
-                    ...appearance.customLevels,
+                    ...a.customLevels,
                     SeascapeContourLevel(
                       depthMeters: _defaultNewLevelDisplay * unitInMeters,
                     ),
@@ -330,9 +329,8 @@ class TerrainAppearanceSheet extends ConsumerWidget {
               divisions: 85,
               value: appearance.wallAngleDeg.clamp(5.0, 90.0),
               onChanged: AppHaptics.of(context).slider(
-                (v) => update(
-                  appearance.copyWith(wallAngleDeg: v.roundToDouble()),
-                ),
+                (v) =>
+                    update((a) => a.copyWith(wallAngleDeg: v.roundToDouble())),
                 min: 5,
                 max: 90,
                 stepped: true,
@@ -520,26 +518,18 @@ class _LevelRowState extends State<_LevelRow> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
 
-  /// Captured once so a commit deferred past disposal still has a live handle
-  /// to read the settings from; `listen: false` because this runs outside
-  /// build. The app-level container outlives the sheet.
-  late final ProviderContainer _container;
+  /// This row's own last edit, until the row is rebuilt with it: a tap on
+  /// delete first commits the text box, and must then remove that new level.
+  SeascapeContourLevel? _edited;
 
-  double get _display => widget.level.depthMeters / widget.unitInMeters;
+  /// The level this row stands for.
+  SeascapeContourLevel get _level => _edited ?? widget.level;
 
-  /// Null once the scope is gone. The disposal commit runs during teardown,
-  /// which in tests can land after the container has been torn down, and
-  /// reading a disposed container throws. Disposing a container disposes its
-  /// notifiers too, so the notifier's mounted flag is the public proxy for
-  /// "is this container still readable".
-  SeascapeAppearance? get _appearance => widget.notifier.mounted
-      ? _container.read(settingsProvider).seascapeAppearance
-      : null;
+  double get _display => _level.depthMeters / widget.unitInMeters;
 
   @override
   void initState() {
     super.initState();
-    _container = ProviderScope.containerOf(context, listen: false);
     _controller = TextEditingController(text: _formatDisplay(_display));
     _focusNode = FocusNode()..addListener(_onFocusChange);
   }
@@ -550,8 +540,12 @@ class _LevelRowState extends State<_LevelRow> {
     // Rows are keyed by index, so a deleted row shifts its neighbours up and a
     // unit switch restates every level. Re-seed whenever the value this row
     // represents actually moved; mid-typing it never does, so this cannot
-    // clobber the diver's keystrokes.
-    final wasDisplay = oldWidget.level.depthMeters / oldWidget.unitInMeters;
+    // clobber the diver's keystrokes. The row's own last edit counts as its
+    // value before and after: while the settings load, the sheet is rebuilt
+    // without it, by the keyboard opening for one.
+    final was = _edited ?? oldWidget.level;
+    final wasDisplay = was.depthMeters / oldWidget.unitInMeters;
+    if (widget.level != oldWidget.level) _edited = null;
     if ((wasDisplay - _display).abs() > 1e-9) {
       _controller.text = _formatDisplay(_display);
     }
@@ -560,13 +554,14 @@ class _LevelRowState extends State<_LevelRow> {
   @override
   void dispose() {
     _focusNode.removeListener(_onFocusChange);
-    final pending = _pendingAppearance();
+    final pending = _pendingLevel();
     if (pending != null) {
       // Unmounting runs inside a state-locked finalizeTree, so notifying
       // Riverpod here directly would trip markNeedsBuild. Land it after.
       final notifier = widget.notifier;
+      final change = _replacingLevel(pending);
       scheduleMicrotask(() {
-        if (notifier.mounted) notifier.setSeascapeAppearance(pending);
+        if (notifier.mounted) notifier.updateSeascapeAppearance(change);
       });
     }
     _focusNode.dispose();
@@ -576,9 +571,9 @@ class _LevelRowState extends State<_LevelRow> {
 
   void _onFocusChange() {
     if (_focusNode.hasFocus || !mounted) return;
-    final pending = _pendingAppearance();
+    final pending = _pendingLevel();
     if (pending != null) {
-      widget.notifier.setSeascapeAppearance(pending);
+      _write(pending);
     } else {
       // Unparseable or non-positive: put the stored level back on screen
       // rather than leaving a number that will never be adopted.
@@ -586,9 +581,9 @@ class _LevelRowState extends State<_LevelRow> {
     }
   }
 
-  /// The appearance this row's box would produce, or null when the text is
-  /// unusable or already matches what is stored.
-  SeascapeAppearance? _pendingAppearance() {
+  /// The level this row's box would produce, or null when the text is unusable
+  /// or already matches the row's level.
+  SeascapeContourLevel? _pendingLevel() {
     // Read in the diver's locale, matching _formatDisplay. A blanket
     // replaceAll(',', '.') would misread the en_US thousands separator,
     // turning "1,250" into 1.25 (#1091).
@@ -598,44 +593,42 @@ class _LevelRowState extends State<_LevelRow> {
       NumberBlank() || NumberInvalid() => null,
     };
     if (typed == null || !typed.isFinite || typed <= 0) return null;
-    final appearance = _appearance;
-    if (appearance == null || widget.index >= appearance.customLevels.length) {
-      return null;
-    }
-    final current = appearance.customLevels[widget.index];
     // Compare in DISPLAY space at the precision the box actually shows. The
     // box renders one decimal, so 30 m reads as "98.4" ft and parsing that
     // back gives 29.99232 m; a metres comparison would call that an edit and
     // shave the level a little on every blur and every dismissal.
-    if (_formatDisplay(current.depthMeters / widget.unitInMeters) ==
-        _formatDisplay(typed)) {
-      return null;
-    }
-    final meters = typed * widget.unitInMeters;
-    return appearance.copyWith(
-      customLevels: _replace(
-        appearance,
-        SeascapeContourLevel(depthMeters: meters, colorArgb: current.colorArgb),
-      ),
+    if (_formatDisplay(_display) == _formatDisplay(typed)) return null;
+    return SeascapeContourLevel(
+      depthMeters: typed * widget.unitInMeters,
+      colorArgb: _level.colorArgb,
     );
   }
 
-  List<SeascapeContourLevel> _replace(
-    SeascapeAppearance appearance,
+  /// Puts [next] in the place of this row's level, or removes it when null.
+  ///
+  /// The change may run later, on settings that were still loading. Rows above
+  /// this one may have been deleted by then, which moved its level up, so it
+  /// looks there too. A list without the level is left alone: the edit was not
+  /// meant for it.
+  SeascapeAppearance Function(SeascapeAppearance) _replacingLevel(
     SeascapeContourLevel? next,
-  ) => [
-    for (var i = 0; i < appearance.customLevels.length; i++)
-      if (i != widget.index) appearance.customLevels[i] else ?next,
-  ];
+  ) {
+    final index = widget.index;
+    final level = _level;
+    return (a) {
+      final levels = a.customLevels;
+      final at = levels.lastIndexOf(level, index);
+      if (at < 0) return a;
+      return a.copyWith(
+        customLevels: [...levels.take(at), ?next, ...levels.skip(at + 1)],
+      );
+    };
+  }
 
   void _write(SeascapeContourLevel? next) {
-    final appearance = _appearance;
-    if (appearance == null || widget.index >= appearance.customLevels.length) {
-      return;
-    }
-    widget.notifier.setSeascapeAppearance(
-      appearance.copyWith(customLevels: _replace(appearance, next)),
-    );
+    final change = _replacingLevel(next);
+    _edited = next;
+    widget.notifier.updateSeascapeAppearance(change);
   }
 
   @override
@@ -696,7 +689,7 @@ class _LevelRowState extends State<_LevelRow> {
               ],
               onChanged: (c) => _write(
                 SeascapeContourLevel(
-                  depthMeters: widget.level.depthMeters,
+                  depthMeters: _level.depthMeters,
                   colorArgb: c,
                 ),
               ),
@@ -710,6 +703,9 @@ class _LevelRowState extends State<_LevelRow> {
               // text back over the shifted list on the way out.
               _focusNode.unfocus();
               _write(null);
+              // The focus change arrives after this. With the row's own level
+              // back in the box it saves nothing over an equal one.
+              _controller.text = _formatDisplay(_display);
             },
           ),
         ],

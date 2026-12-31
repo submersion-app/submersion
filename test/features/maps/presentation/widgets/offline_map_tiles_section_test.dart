@@ -11,6 +11,7 @@ import 'package:submersion/features/maps/presentation/providers/offline_map_prov
 import 'package:submersion/features/maps/presentation/widgets/offline_map_tiles_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 
 CachedRegion _region({required String id, required String name}) =>
@@ -654,5 +655,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(RegionPickerPage), findsOneWidget);
+  });
+
+  testWidgets('the details sheet scrolls to the bounds in a short window', (
+    tester,
+  ) async {
+    await pumpSection(
+      tester,
+      regions: [_region(id: 'legacy', name: 'Bonaire')],
+      regionStoreIds: const {},
+    );
+    useFoldedDuoLandscape(tester);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Bonaire'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bonaire'));
+    await tester.pumpAndSettle();
+
+    await expectCanReach(tester, find.textContaining('SW:'));
   });
 }

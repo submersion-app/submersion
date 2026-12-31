@@ -16913,6 +16913,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdf_signerBuddy => 'Buddy';
 
   @override
+  String get pdf_signerDiver => 'Diver';
+
+  @override
   String get pdf_signerInstructor => 'Instructor';
 
   @override
@@ -26595,7 +26598,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Buddy/instructor signature display and capture';
+      'Diver, buddy and instructor signatures';
 
   @override
   String get diveDetailSection_equipment_name => 'Equipment';
@@ -28571,6 +28574,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_cloudSync_provider_git_subtitle => 'Any Git host';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'First allow force push on this branch in GitLab\'s settings.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea or Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -34100,6 +34115,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'This token cannot push to the repository. Give it write access to the repository\'s contents.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Create an empty repository for Submersion, or connect this one from the installed app first.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'The file index on the branch $branch is from a newer Submersion version. Syncing stopped so no files are lost; update Submersion, or choose a new branch.';
   }
@@ -34208,8 +34239,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Use an access token or password that can push to this repository.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'How to create a token';
@@ -35193,6 +35232,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signatures_action_saveSignature => 'Save Signature';
 
   @override
+  String get signatures_action_sign => 'Sign';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name signature, not signed';
   }
@@ -35243,10 +35285,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signatures_buddySignature => 'Buddy Signature';
 
   @override
+  String get signatures_diverSignature => 'Diver Signature';
+
+  @override
   String get signatures_instructorSignature => 'Instructor Signature';
 
   @override
   String get signatures_noSignatureImage => 'No signature image';
+
+  @override
+  String get signatures_selfCard_you => 'You';
 
   @override
   String get signatures_notSigned => 'Not signed';
@@ -35261,7 +35309,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed of $total buddies have signed';
+    return '$signed of $total have signed';
   }
 
   @override
@@ -70102,10 +70150,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'iCloud is only available in the Submersion app on Apple devices.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.';
-
-  @override
   String get web_continueWithoutSync => 'Continue without a sync store';
 
   @override
@@ -70127,10 +70171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Only the Submersion app on an Apple device can reach iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Git hosts do not accept requests from a web page.';
 
   @override
   String get web_googleClientId_title => 'Google client id';
@@ -70225,6 +70265,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'The browser cannot use this server yet';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.';
 
   @override
   String get web_cors_title_ok => 'The connection works';
@@ -75258,7 +75306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.';
+      'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.';
 
   @override
   String get plannerOverhead_enable => 'Plan as overhead dive';
@@ -75328,19 +75376,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Reserve';
 
   @override
-  String get plannerOverhead_entrance => 'Passage from the entrance';
-
-  @override
   String get plannerOverhead_heading => 'Compass heading';
 
   @override
   String get plannerOverhead_current => 'Current';
 
   @override
-  String get plannerOverhead_currentOut => 'Flows out';
+  String get plannerOverhead_t_add => 'T reached';
 
   @override
-  String get plannerOverhead_currentIn => 'Flows in';
+  String plannerOverhead_t_row(String label) {
+    return '$label reached';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'Back at $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Edit T';
+
+  @override
+  String get plannerOverhead_t_delete => 'Remove T';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Segments start at $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segments start at $label. Without this T they carry on from the last point.',
+      one:
+          'One segment starts at $label. Without this T it carries on from the last point.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Starts at';
+
+  @override
+  String get plannerOverhead_startsLast => 'Last point';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Left empty: $heading, as before';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'No current';
+
+  @override
+  String get plannerOverhead_current_against => 'Against me';
+
+  @override
+  String get plannerOverhead_current_with => 'With me';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed against me';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed with me';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'As before: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Check the current';
+
+  @override
+  String get plannerOverhead_current_ok => 'Confirm';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label is not reached before this segment, so it carries on from the last point';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Not moved: a segment starts at $label, so $label has to be reached first';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count currents after a T are only suggested: check them',
+      one: '1 current after a T is only suggested: check it',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Team pace';
@@ -75350,33 +75488,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The slowest diver\'s swim speed. Used only where a passage has a current.';
 
   @override
-  String get plannerOverhead_marker_add => 'Add junction or turn';
-
-  @override
-  String get plannerOverhead_marker_title => 'Route marker';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Junction';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Back to';
-
-  @override
   String get plannerOverhead_marker_label => 'Junction name';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'A new name marks a new junction. A name already used means you are back at that junction by another passage.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'The planner swims the passages since that junction back the same way.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'Passage after this marker';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Remove marker';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -75392,41 +75508,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Bend';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'The passage changes direction here, with no junction. The heading and current below apply from here on.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Bend, compass heading $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'This junction is not reached before this point, so the marker is ignored';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Markers lead back to $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count markers lead back to $label. Without this junction they find no way there and are ignored.',
-      one:
-          'A marker leads back to $label. Without this junction it finds no way there and is ignored.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Remove them too';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Keep them';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -75607,7 +75691,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Exit: the shortest way by time through passages dived on this dive.';
+      'Exit: the way that needs the least gas, through passages dived on this dive.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -75822,6 +75906,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'Suggested from Immich';
+
+  @override
+  String get media_immichRelink_title => 'Already in your log';
+
+  @override
+  String get media_immichRelink_intro =>
+      'These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.';
+
+  @override
+  String get media_immichRelink_certain => 'Same name and time';
+
+  @override
+  String get media_immichRelink_check => 'Check these';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'On Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'Name or size differs';
+
+  @override
+  String get media_immichRelink_several => 'More than one match';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'Relink $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Relinked to Immich: $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'Albums to scan';

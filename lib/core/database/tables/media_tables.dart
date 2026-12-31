@@ -51,8 +51,8 @@ class Media extends Table {
   TextColumn get signerId =>
       text().nullable().references(Buddies, #id, onDelete: KeyAction.setNull)();
   TextColumn get signerName => text().nullable()();
-  // Signature type (v22) - distinguishes instructor vs buddy signatures
-  TextColumn get signatureType => text().nullable()(); // 'instructor' | 'buddy'
+  // Signature type (v22) - 'instructor', 'buddy', or 'self' for the diver's own
+  TextColumn get signatureType => text().nullable()();
   // Signature image data (v23) - stores signature as BLOB instead of file
   BlobColumn get imageData => blob().nullable()();
   // Gallery photo fields (v2.0) - for underwater photography feature

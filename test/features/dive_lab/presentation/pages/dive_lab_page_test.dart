@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../domain/support/synthetic_dives.dart';
@@ -142,5 +143,17 @@ void main() {
       find.text('This dive has no profile to branch from.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('keeps clear of the camera on a folded iPhone Duo held '
+      'sideways', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await tester.pumpWidget(_page());
+    await _settle(tester);
+    expectClearOfColumn(tester, find.byType(DiveProfileChart));
+    // Below the controls, so scrolled to before it is built.
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await _settle(tester);
+    expectClearOfColumn(tester, find.byType(LabDeltaPanel));
   });
 }
