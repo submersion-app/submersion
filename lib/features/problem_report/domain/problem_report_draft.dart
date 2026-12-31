@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/problem_report/domain/sent_report.dart';
+
 /// What the diver is sending; decides the issue's type and the form's fields.
 enum ReportKind { bug, change }
 
@@ -25,12 +27,14 @@ abstract final class ReportLimits {
 
 /// A send whose answer never came, by the text that went out. The diver may
 /// have changed the draft since. [textHash] is what the relay knows it by, and
-/// [hasLog] whether the debug log went along.
+/// [hasLog] whether the debug log went along. [sentAt] is in UTC, and null for
+/// a send that an earlier version stored.
 typedef UnconfirmedSend = ({
   String title,
   String fingerprint,
   String textHash,
   bool hasLog,
+  DateTime? sentAt,
 });
 
 List<UnconfirmedSend> _sendsFromJson(List? json) => List.unmodifiable([
@@ -40,6 +44,10 @@ List<UnconfirmedSend> _sendsFromJson(List? json) => List.unmodifiable([
       fingerprint: send['fingerprint'] as String,
       textHash: send['textHash'] as String,
       hasLog: send['hasLog'] as bool? ?? false,
+      sentAt: switch (send['sentAt']) {
+        final String time => DateTime.parse(time).toUtc(),
+        _ => null,
+      },
     ),
 ]);
 
@@ -50,6 +58,7 @@ List<Map<String, dynamic>> _sendsToJson(List<UnconfirmedSend> sends) => [
       'fingerprint': send.fingerprint,
       'textHash': send.textHash,
       'hasLog': send.hasLog,
+      'sentAt': send.sentAt?.toUtc().toIso8601String(),
     },
 ];
 
@@ -78,6 +87,12 @@ class UnsettledReport {
   /// What the diver called it last. Which of [sends] became public, if any,
   /// is not known.
   String get title => sends.last.title;
+
+  /// Whether the maintainers may have a log of this report at [now].
+  bool mayHaveLog(DateTime now) => sends.any((send) {
+    final sentAt = send.sentAt;
+    return send.hasLog && (sentAt == null || isLogStoredSince(sentAt, now));
+  });
 
   Map<String, dynamic> toJson() => {
     'reportId': reportId,

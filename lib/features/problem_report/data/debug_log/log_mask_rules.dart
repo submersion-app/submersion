@@ -45,8 +45,9 @@ final List<(List<String>, RegExp, String? Function(Match match))> _rules = [
   (['\xB0'], _coordinateDegrees, (_) => '[position]'),
   ([':', '-'], _hardwareAddress, (_) => '[address]'),
   (['[REDACTED]'], _redacted, _keep),
-  (['.'], _ipv4, (_) => '[address]'),
+  // First, because it can end in an IPv4 address.
   ([':'], _ipv6, (_) => '[address]'),
+  (['.'], _ipv4, (_) => '[address]'),
   (_hostHints, _namedHost, (match) => _maskHost(match[0]!)),
   (['Bucket "'], _namedBucket, (_) => '[name]'),
   (['.local'], _localHost, (_) => '[host]'),
@@ -97,11 +98,16 @@ final _ipv4 = RegExp(
   r'(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)'
   r'(?!\w|\.\d)',
 );
+
+/// Whole, with zeros left out anywhere and an IPv4 address at the end. A colon
+/// may follow, as in "address: message".
 final _ipv6 = RegExp(
   r'(?<![\w:.])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}'
   r'|(?:[0-9A-Fa-f]{1,4}:){1,6}(?::[0-9A-Fa-f]{1,4}){1,6}'
-  r'|::[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6})'
-  r'(?:%\w{1,16})?(?![\w:])',
+  r'|::[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6}'
+  r'|(?:[0-9A-Fa-f]{1,4}:){1,7}:)'
+  r'(?:(?<=:[0-9]{1,3})(?:\.\d{1,3}){3})?'
+  r'(?:%\w{1,16})?(?!\w|:\w|::)',
 );
 
 final _url = RegExp(

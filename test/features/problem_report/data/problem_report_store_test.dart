@@ -387,12 +387,14 @@ void main() {
         fingerprint: 'abc',
         textHash: 'def',
         hasLog: false,
+        sentAt: null,
       );
       const theirPending = (
         title: 'x',
         fingerprint: 'x',
         textHash: 'x',
         hasLog: false,
+        sentAt: null,
       );
       late ProblemReportData sending;
       setUp(() async {

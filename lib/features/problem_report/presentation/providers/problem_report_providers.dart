@@ -5,6 +5,7 @@ import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/problem_report/data/debug_log/debug_log_builder.dart';
 import 'package:submersion/features/problem_report/data/debug_log/logbook_names.dart';
 import 'package:submersion/features/problem_report/data/debug_log/maintainer_log_keys.dart';
@@ -48,6 +49,14 @@ final reportEnvironmentProvider = FutureProvider<ReportEnvironment>(
 /// Whom a debug log is sealed for. Without anyone the app offers none.
 final maintainerLogKeysProvider = Provider<List<String>>(
   (ref) => maintainerLogKeys,
+);
+
+/// Whether a report can take the debug log along. Not from the sample logbook:
+/// [debugLogSnapshotProvider] cannot prepare one there.
+final isLogOfferedProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(maintainerLogKeysProvider).isNotEmpty &&
+      !ref.watch(demoModeActiveProvider),
 );
 
 /// The debug log for the report in the preview: read once per visit, so that

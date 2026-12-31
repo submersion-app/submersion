@@ -1,6 +1,13 @@
 /// Where the issue behind a report stands.
 enum SentReportState { open, closed }
 
+const _logStoredFor = Duration(days: 90);
+
+/// Whether the maintainers may still have a log sent at [sentAt]. The relay
+/// deletes it after 90 days.
+bool isLogStoredSince(DateTime sentAt, DateTime now) =>
+    now.difference(sentAt) < _logStoredFor;
+
 /// A report the relay has published, as "My reports" lists it.
 class SentReport {
   const SentReport({
@@ -49,12 +56,8 @@ class SentReport {
   /// Whether the debug log went along.
   final bool hasLog;
 
-  static const _logStoredFor = Duration(days: 90);
-
-  /// Whether the maintainers may still have the log at [now]. The relay
-  /// deletes it after 90 days.
-  bool isLogStored(DateTime now) =>
-      hasLog && now.difference(sentAt) < _logStoredFor;
+  /// Whether the maintainers may still have the log at [now].
+  bool isLogStored(DateTime now) => hasLog && isLogStoredSince(sentAt, now);
 
   SentReport copyWith({SentReportState? state}) => SentReport(
     reportId: reportId,

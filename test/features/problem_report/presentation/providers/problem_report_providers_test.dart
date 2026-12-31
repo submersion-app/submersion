@@ -4,6 +4,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
@@ -88,6 +89,23 @@ void main() {
         withLog().read(debugLogSnapshotProvider.future),
         throwsA(isA<DemoModeSealedException>()),
       );
+    });
+
+    test('is offered only with a key and the own logbook open', () {
+      bool isOffered(List<String> keys, {required bool isDemo}) {
+        final container = ProviderContainer(
+          overrides: [
+            maintainerLogKeysProvider.overrideWithValue(keys),
+            demoModeActiveProvider.overrideWithValue(isDemo),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container.read(isLogOfferedProvider);
+      }
+
+      expect(isOffered(['a key'], isDemo: false), isTrue);
+      expect(isOffered(['a key'], isDemo: true), isFalse);
+      expect(isOffered([], isDemo: false), isFalse);
     });
 
     test('is not offered while the logbook cannot be read', () async {

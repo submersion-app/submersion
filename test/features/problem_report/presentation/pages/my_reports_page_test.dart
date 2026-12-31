@@ -154,12 +154,14 @@ void main() {
                   fingerprint: 'a',
                   textHash: 'a',
                   hasLog: false,
+                  sentAt: null,
                 ),
                 (
                   title: 'Chart is empty',
                   fingerprint: 'b',
                   textHash: 'b',
                   hasLog: false,
+                  sentAt: null,
                 ),
               ],
             ),
@@ -236,6 +238,7 @@ void main() {
             fingerprint: 'a',
             textHash: 'a',
             hasLog: false,
+            sentAt: null,
           ),
         ]);
 

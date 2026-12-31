@@ -180,7 +180,13 @@ void main() {
             reportId: 'report',
             token: 'token',
             sends: [
-              (title: 'Lost', fingerprint: 'a', textHash: 'b', hasLog: false),
+              (
+                title: 'Lost',
+                fingerprint: 'a',
+                textHash: 'b',
+                hasLog: false,
+                sentAt: null,
+              ),
             ],
           ),
         ],
@@ -197,7 +203,13 @@ void main() {
       tester,
       store: MemoryReportStore(
         draft: draft.withUnconfirmed(const [
-          (title: 'Lost', fingerprint: 'a', textHash: 'b', hasLog: false),
+          (
+            title: 'Lost',
+            fingerprint: 'a',
+            textHash: 'b',
+            hasLog: false,
+            sentAt: null,
+          ),
         ]),
       ),
     );

@@ -361,7 +361,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                           onChanged: (text) =>
                               _edit((draft) => draft.copyWith(expected: text)),
                         ),
-                        if (ref.watch(maintainerLogKeysProvider).isNotEmpty)
+                        if (ref.watch(isLogOfferedProvider))
                           ReportLogSwitch(
                             // The preview can switch it off as well.
                             value: includeLog ?? _draft.includeLog,

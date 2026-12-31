@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/domain/debug_log_snapshot.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
@@ -101,6 +102,7 @@ class ProblemReportHarness {
     FakeReportRelay? relay,
     this.logKeys = const [],
     this.isDebugMode = false,
+    this.isDemo = false,
   }) : store = store ?? MemoryReportStore(),
        relay = relay ?? FakeReportRelay();
 
@@ -111,6 +113,9 @@ class ProblemReportHarness {
   /// Whom a log is sealed for. Without a key there is no log to offer.
   final List<String> logKeys;
   final bool isDebugMode;
+
+  /// Whether the sample logbook is open.
+  final bool isDemo;
 
   /// Answers each reading of the debug log.
   Future<DebugLogSnapshot> Function() readLog = () async => fakeLog();
@@ -200,6 +205,7 @@ class ProblemReportHarness {
             (ref) async => fakeEnvironment,
           ),
           maintainerLogKeysProvider.overrideWithValue(logKeys),
+          demoModeActiveProvider.overrideWithValue(isDemo),
           fakeDebugMode(isOn: isDebugMode),
           debugLogSnapshotProvider.overrideWith((ref) {
             logReads++;

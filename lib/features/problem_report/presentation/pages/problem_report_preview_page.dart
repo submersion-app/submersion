@@ -97,9 +97,7 @@ class _ProblemReportPreviewPageState
     final l10n = context.l10n;
     final draft = state?.data.draft;
     final log =
-        draft != null &&
-            draft.wantsLog &&
-            ref.watch(maintainerLogKeysProvider).isNotEmpty
+        draft != null && draft.wantsLog && ref.watch(isLogOfferedProvider)
         ? ref.watch(debugLogSnapshotProvider)
         : null;
     final hasLog = !(log?.current?.isEmpty ?? true);

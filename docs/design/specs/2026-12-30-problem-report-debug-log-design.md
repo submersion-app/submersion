@@ -243,7 +243,8 @@ log is not stored after all, the relay keeps a keyed hash of the removed report'
 key for up to 24 hours and refuses a send with that key. The privacy policy names
 this hash.
 
-Scheduled deletions run daily, as now. Cloudflare can restore a D1 database to an
+Expired logs go hourly, so that none is kept longer than 90 days. The other
+scheduled deletions run daily, as now. Cloudflare can restore a D1 database to an
 earlier time for 7 days on the free plan and 30 on the paid one, so an encrypted
 log can remain in those recovery copies for up to 30 days more. The privacy
 policy says so.

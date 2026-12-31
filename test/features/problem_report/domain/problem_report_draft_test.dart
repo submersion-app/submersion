@@ -37,13 +37,22 @@ void main() {
 
     test('knows no log when an earlier version saved it', () {
       final json = valid.withUnconfirmed([
-        (title: 'Sent', fingerprint: 'abc', textHash: 'def', hasLog: true),
+        (
+          title: 'Sent',
+          fingerprint: 'abc',
+          textHash: 'def',
+          hasLog: true,
+          sentAt: null,
+        ),
       ]).toJson()..remove('includeLog');
-      (json['unconfirmed'] as List).first.remove('hasLog');
+      (json['unconfirmed'] as List).first
+        ..remove('hasLog')
+        ..remove('sentAt');
       final draft = ProblemReportDraft.fromJson(json);
 
       expect(draft.includeLog, isFalse);
       expect(draft.unconfirmed.single.hasLog, isFalse);
+      expect(draft.unconfirmed.single.sentAt, isNull);
     });
 
     test('the log is not part of the text', () {
@@ -65,7 +74,13 @@ void main() {
             includeLog: true,
           )
           .withUnconfirmed([
-            (title: 'Sent', fingerprint: 'abc', textHash: 'def', hasLog: false),
+            (
+              title: 'Sent',
+              fingerprint: 'abc',
+              textHash: 'def',
+              hasLog: false,
+              sentAt: null,
+            ),
           ]);
 
       final json = jsonDecode(jsonEncode(draft.toJson()));
@@ -77,9 +92,35 @@ void main() {
       expect(back.reportId, draft.reportId);
       expect(back.token, draft.token);
       expect(back.unconfirmed, [
-        (title: 'Sent', fingerprint: 'abc', textHash: 'def', hasLog: false),
+        (
+          title: 'Sent',
+          fingerprint: 'abc',
+          textHash: 'def',
+          hasLog: false,
+          sentAt: null,
+        ),
       ]);
     });
+  });
+
+  // Another tab compares the sends to tell which ones it has not seen.
+  test('a send is the same after storage, time included', () {
+    final sends = [
+      (
+        title: 'Sent',
+        fingerprint: 'abc',
+        textHash: 'def',
+        hasLog: true,
+        sentAt: DateTime.now().toUtc(),
+      ),
+    ];
+    final json = jsonEncode(
+      ProblemReportDraft.create().withUnconfirmed(sends).toJson(),
+    );
+    final back = ProblemReportDraft.fromJson(
+      jsonDecode(json) as Map<String, dynamic>,
+    );
+    expect(back.unconfirmed, sends);
   });
 
   // Another browser tab knows the draft by this (issue #5979).

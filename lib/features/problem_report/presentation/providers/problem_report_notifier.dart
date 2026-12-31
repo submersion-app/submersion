@@ -258,6 +258,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
           fingerprint: draftFingerprint(draft),
           textHash: textHash,
           hasLog: log != null,
+          sentAt: DateTime.now().toUtc(),
         ),
       ];
       if (!await _replaceDraft(draft.withUnconfirmed(sends))) {
@@ -333,7 +334,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   /// The log that goes with [draft]: the one the preview showed. Null when
   /// there is none, which the preview has said as well.
   Future<DebugLogSnapshot?> _logFor(ProblemReportDraft draft) async {
-    if (!draft.wantsLog || ref.read(maintainerLogKeysProvider).isEmpty) {
+    if (!draft.wantsLog || !ref.read(isLogOfferedProvider)) {
       return null;
     }
     try {
@@ -447,7 +448,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       title: (arrived ?? report.sends.first).title,
       issueNumber: result.issueNumber,
       issueUrl: result.issueUrl,
-      sentAt: DateTime.now().toUtc(),
+      sentAt: arrived?.sentAt ?? DateTime.now().toUtc(),
       isComment: result.isComment,
       hasLog: arrived?.hasLog ?? false,
     );

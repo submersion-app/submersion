@@ -32,10 +32,12 @@ void main() {
     ProblemReportDraft draft, {
     List<String> logKeys = const [_key],
     bool isDebugMode = false,
+    bool isDemo = false,
   }) => ProblemReportHarness(
     store: MemoryReportStore(draft: draft),
     logKeys: logKeys,
     isDebugMode: isDebugMode,
+    isDemo: isDemo,
   );
 
   Future<void> tapText(WidgetTester tester, String text) async {
@@ -58,6 +60,21 @@ void main() {
     testWidgets('is hidden while nobody could read a log', (tester) async {
       await harnessFor(off, logKeys: const []).pump(tester);
       expect(theSwitch, findsNothing);
+    });
+
+    testWidgets('is hidden in the sample logbook, as is a log chosen before', (
+      tester,
+    ) async {
+      final harness = harnessFor(draft, isDemo: true);
+      await harness.pump(tester);
+      expect(theSwitch, findsNothing);
+
+      await tapText(tester, 'Preview');
+      expect(find.text(_publishConsent), findsOneWidget);
+      expect(find.text(_logConsent), findsNothing);
+      expect(find.textContaining('debug log could not'), findsNothing);
+      expect(harness.logReads, 0);
+      expect(harness.store.data.draft?.includeLog, isTrue);
     });
 
     testWidgets('is off at first and remembers the choice', (tester) async {
@@ -506,27 +523,62 @@ void main() {
       expect(find.textContaining('debug log'), findsNothing);
     });
 
-    testWidgets('a log that may have arrived can be removed too', (
+    testWidgets(
+      'a log that may have arrived can be removed too',
+      (tester) async {
+        await ProblemReportHarness(
+          store: MemoryReportStore(
+            unsettled: const [
+              UnsettledReport(
+                reportId: 'r',
+                token: 't',
+                sends: [
+                  (
+                    title: 'Lost',
+                    fingerprint: 'a',
+                    textHash: 'b',
+                    hasLog: true,
+                    sentAt: null,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ).pump(tester, path: ProblemReportPaths.myReports);
+        await remove(tester);
+        expect(
+          find.textContaining('The debug log is deleted at once.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('nor about one that may have arrived but has expired', (
       tester,
     ) async {
       await ProblemReportHarness(
         store: MemoryReportStore(
-          unsettled: const [
+          unsettled: [
             UnsettledReport(
               reportId: 'r',
               token: 't',
               sends: [
-                (title: 'Lost', fingerprint: 'a', textHash: 'b', hasLog: true),
+                (
+                  title: 'Lost',
+                  fingerprint: 'a',
+                  textHash: 'b',
+                  hasLog: true,
+                  sentAt: DateTime.now().toUtc().subtract(
+                    const Duration(days: 91),
+                  ),
+                ),
               ],
             ),
           ],
         ),
       ).pump(tester, path: ProblemReportPaths.myReports);
       await remove(tester);
-      expect(
-        find.textContaining('The debug log is deleted at once.'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('debug log'), findsNothing);
     });
   });
 }

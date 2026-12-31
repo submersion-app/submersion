@@ -132,6 +132,7 @@ void main() {
             fingerprint: 'other',
             textHash: 'first',
             hasLog: false,
+            sentAt: null,
           ),
         ]),
       ),

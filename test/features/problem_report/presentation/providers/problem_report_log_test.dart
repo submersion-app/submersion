@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/domain/debug_log_snapshot.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
+import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 
@@ -37,13 +39,17 @@ void main() {
         DebugLogSnapshot(text: 'log ${++reads}', lineCount: 1, bytes: 5);
   });
 
-  Future<ProviderContainer> open({List<String>? keys}) async {
+  Future<ProviderContainer> open({
+    List<String>? keys,
+    bool isDemo = false,
+  }) async {
     final container = ProviderContainer(
       overrides: [
         problemReportStoreProvider.overrideWithValue(store),
         reportRelayClientProvider.overrideWithValue(relay),
         reportEnvironmentProvider.overrideWith((ref) async => fakeEnvironment),
         maintainerLogKeysProvider.overrideWithValue(keys ?? [key.public]),
+        demoModeActiveProvider.overrideWithValue(isDemo),
         debugLogSnapshotProvider.overrideWith((ref) => readLog()),
       ],
     );
@@ -77,8 +83,8 @@ void main() {
   });
 
   group('sends no log', () {
-    Future<void> expectNone({List<String>? keys}) async {
-      final container = await open(keys: keys);
+    Future<void> expectNone({List<String>? keys, bool isDemo = false}) async {
+      final container = await open(keys: keys, isDemo: isDemo);
       await notifier(container).send(const TargetUndecided());
       expect(relay.logs, [null]);
       expect(state(container).published?.hasLog, isFalse);
@@ -97,6 +103,11 @@ void main() {
 
     test('while the app has no key', () async {
       await expectNone(keys: const []);
+    });
+
+    test('while the sample logbook is open', () async {
+      await expectNone(isDemo: true);
+      expect(reads, 0);
     });
 
     test('when it is empty', () async {
@@ -122,6 +133,41 @@ void main() {
 
     expect(await sentLogs(), ['log 1', 'log 1', 'log 1']);
     expect(state(container).phase, SendPhase.published);
+  });
+
+  // The maintainers have the log for 90 days from then, not from the day the
+  // diver looks at My reports.
+  test('a report found later is listed with the time it was sent', () async {
+    final container = await open();
+    relay.onSend = (text) {
+      relay
+        ..found = fakePublished(12, text: text, hasLog: true)
+        ..states = {draft.token: SentReportState.open};
+      throw offline;
+    };
+    await notifier(container).send(const TargetUndecided());
+    final noted = store.data.draft!.unconfirmed.single;
+    expect(DateTime.now().difference(noted.sentAt!).inMinutes, 0);
+
+    final sentAt = DateTime.now().toUtc().subtract(const Duration(days: 100));
+    store = MemoryReportStore(
+      draft: draft.withUnconfirmed([
+        (
+          title: noted.title,
+          fingerprint: noted.fingerprint,
+          textHash: noted.textHash,
+          hasLog: noted.hasLog,
+          sentAt: sentAt,
+        ),
+      ]),
+    );
+    final later = await open();
+    expect(await notifier(later).refreshStatuses(), isTrue);
+
+    final report = store.data.sent.single;
+    expect(report.sentAt, sentAt);
+    expect(report.hasLog, isTrue);
+    expect(report.isLogStored(DateTime.now()), isFalse);
   });
 
   test('a new visit to the preview reads the log again', () async {

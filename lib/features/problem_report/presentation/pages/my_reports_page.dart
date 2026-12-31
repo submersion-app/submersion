@@ -170,7 +170,7 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
                 context.l10n.problemReport_removeUnconfirmedBody(
                   privacyContactEmail,
                 ),
-                hasLog: report.sends.any((send) => send.hasLog),
+                hasLog: report.mayHaveLog(DateTime.now()),
               ),
             ),
       onTap: isDraft ? openForm : null,
