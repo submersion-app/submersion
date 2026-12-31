@@ -2977,6 +2977,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'إعادة تعيين عرض القائمة';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'تغيير حجم اللوحة الرئيسية';
 
@@ -47163,6 +47167,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'ملف الغواص';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'لا يذكر هذا الملف عملة أسعاره. سيتم استيرادها بعملة $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'تغيير';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'عملة الأسعار';
+
+  @override
   String get universalImport_label_options => 'خيارات';
 
   @override
@@ -69234,6 +69249,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'المدة الكلية';
+
+  @override
+  String get query_dives_runtimeSeconds => 'المدة الكلية (s)';
 
   @override
   String get query_dives_sightings => 'المشاهدات';

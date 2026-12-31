@@ -1645,6 +1645,10 @@
   "accessibility_label_listPane": "{title} list pane",
   "accessibility_label_mapPane": "{title} map pane",
   "accessibility_label_mapViewTitle": "{title} map view",
+  "accessibility_label_resetMasterPaneWidth": "Reset list width",
+  "@accessibility_label_resetMasterPaneWidth": {
+    "description": "Screen reader action on the divider between the list and detail panes that puts the list back to its default width"
+  },
   "accessibility_label_resizeMasterPane": "Resize master pane",
   "@accessibility_label_resizeMasterPane": {
     "description": "Semantics label for the draggable divider between the master and detail panes in master-detail scaffold"
@@ -27941,6 +27945,24 @@
   "@universalImport_computerOwner_profileLabel": {
     "description": "Label of the profile picker beside the computer owner notice on the review step"
   },
+  "universalImport_priceCurrency_notice": "This file does not say which currency its prices are in. They will be imported as {currency}.",
+  "@universalImport_priceCurrency_notice": {
+    "description": "Import review step: shown when the file has prices but no currency; the currency the import assumes",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "EUR"
+      }
+    }
+  },
+  "universalImport_priceCurrency_change": "Change",
+  "@universalImport_priceCurrency_change": {
+    "description": "Button beside the assumed currency that opens the currency picker"
+  },
+  "universalImport_priceCurrency_pickerTitle": "Currency of the prices",
+  "@universalImport_priceCurrency_pickerTitle": {
+    "description": "Title of the picker for the currency of the prices in an imported file"
+  },
   "universalImport_label_options": "Options",
   "@universalImport_label_options": {
     "description": "Label for the import options button"
@@ -40658,6 +40680,8 @@
   "@query_dives_finalStopDuration": {"description": "Field label in the query builder"},
   "query_dives_runtime": "Runtime",
   "@query_dives_runtime": {"description": "Field label in the query builder"},
+  "query_dives_runtimeSeconds": "Runtime (s)",
+  "@query_dives_runtimeSeconds": {"description": "Measured dive runtime in seconds in the query builder"},
   "query_dives_sightings": "Sightings",
   "@query_dives_sightings": {"description": "Field label in the query builder"},
   "query_dives_site": "Site",

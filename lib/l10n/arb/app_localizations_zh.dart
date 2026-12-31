@@ -2731,6 +2731,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => '重置列表宽度';
+
+  @override
   String get accessibility_label_resizeMasterPane => '调整主窗格大小';
 
   @override
@@ -43604,6 +43607,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => '潜水员档案';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return '此文件未注明价格的货币。价格将以 $currency 导入。';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => '更改';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => '价格的货币';
+
+  @override
   String get universalImport_label_options => '选项';
 
   @override
@@ -63877,6 +63891,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_dives_runtime => '总时长';
+
+  @override
+  String get query_dives_runtimeSeconds => '总时长 (s)';
 
   @override
   String get query_dives_sightings => '观察记录';

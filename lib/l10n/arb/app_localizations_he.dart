@@ -2840,6 +2840,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'איפוס רוחב הרשימה';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'שינוי גודל החלונית הראשית';
 
@@ -45325,6 +45328,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'פרופיל';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'הקובץ אינו מציין את מטבע המחירים. הם ייובאו במטבע $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'שינוי';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'מטבע המחירים';
+
+  @override
   String get universalImport_label_options => 'אפשרויות';
 
   @override
@@ -66707,6 +66721,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'משך כולל';
+
+  @override
+  String get query_dives_runtimeSeconds => 'משך כולל (s)';
 
   @override
   String get query_dives_sightings => 'תצפיות';
