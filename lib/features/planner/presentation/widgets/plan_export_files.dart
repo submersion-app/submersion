@@ -30,7 +30,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// stored before the diver's rates changed carries them at the old ones,
 /// and an older build reads them in place of the route (issue #5534).
 PlanExportFile subplanExport(DivePlan plan, PlanEngineConfig config) => (
-  bytes: utf8.encode(planToSubplanJson(planForStorage(plan, config))),
+  bytes: utf8.encode(planToSubplanJson(planForStorage(plan, config), config)),
   fileName: subplanFileName(plan.name),
   mimeType: 'application/json',
 );
@@ -46,6 +46,7 @@ PlanExportFile seriesExport(StoredSeries series, PlanEngineConfig config) => (
             dive.copyWith(plan: planForStorage(dive.plan, config)),
         ],
       ),
+      config,
     ),
   ),
   fileName: subplanFileName(series.name),

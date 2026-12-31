@@ -19,6 +19,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_pl
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/route_entry_migration.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
 /// The `.subplan` file format: versioned JSON around the plan aggregate.
 /// Every version carries the engine-relevant inputs; schedules are never
@@ -55,7 +56,7 @@ import 'package:submersion/features/planner/domain/services/plan_breathing_tanks
 /// a file without them still imports, and an older install that does not
 /// know them opens the file without its times.
 const subplanFormat = 'submersion-plan';
-const subplanVersion = 4;
+const subplanVersion = 5;
 const subplanMinReadableVersion = 1;
 const subplanExtension = 'subplan';
 
@@ -68,19 +69,27 @@ const _subplanVersionWithoutMission = 2;
 const _subplanVersionWithMission = 3;
 
 /// Serializes [plan] into a shareable `.subplan` JSON string.
-String planToSubplanJson(domain.DivePlan plan) {
+String planToSubplanJson(
+  domain.DivePlan plan, [
+  PlanEngineConfig? engineConfig,
+]) {
   final map = {
     'format': subplanFormat,
-    'version': plan.mission == null
-        ? _subplanVersionWithoutMission
-        : _subplanVersionWithMission,
-    'plan': _planToMap(plan),
+    'version': engineConfig == null
+        ? (plan.mission == null
+              ? _subplanVersionWithoutMission
+              : _subplanVersionWithMission)
+        : subplanVersion,
+    'plan': _planToMap(plan, engineConfig: engineConfig?.resolvedFor(plan)),
   };
   return const JsonEncoder.withIndent('  ').convert(map);
 }
 
 /// [plan]'s inputs as a file map.
-Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
+Map<String, dynamic> _planToMap(
+  domain.DivePlan plan, {
+  PlanEngineConfig? engineConfig,
+}) => {
   'name': plan.name,
   'notes': plan.notes,
   if (plan.startDateTime case final start?)
@@ -108,6 +117,10 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'sacBottom': plan.sacBottom,
   'sacDeco': plan.sacDeco,
   'sacStressed': plan.sacStressed,
+  'sacFactor': plan.sacFactor,
+  'problemSolvingMinutes': plan.problemSolvingMinutes,
+  'ppO2Bottom': plan.ppO2Bottom,
+  'ppO2Deco': plan.ppO2Deco,
   // Per-plan deco ppO2 layers (issue #3580) and hypercapnia phase
   // (issue #3743): absent from an older file, which imports as "follow
   // Settings".
@@ -120,6 +133,8 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'hypercapniaAmv': plan.hypercapniaAmv,
   'hypercapniaMinutes': plan.hypercapniaMinutes,
   'hypercapniaExplicitlyOff': plan.hypercapniaExplicitlyOff,
+  'bestMixEndMeters': plan.bestMixEndMeters,
+  'o2Narcotic': plan.o2Narcotic,
   'reservePressure': plan.reservePressure,
   'setpointLow': plan.setpointLow,
   'setpointHigh': plan.setpointHigh,
@@ -135,6 +150,11 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'deviationTimeMinutes': plan.deviationTimeMinutes,
   'turnPressureRule': plan.turnPressureRule?.name,
   'turnPressureFraction': plan.turnPressureFraction,
+  'stopMinimums': {
+    for (final entry in plan.stopMinimums.entries)
+      entry.key.toString(): entry.value,
+  },
+  if (engineConfig != null) 'engine': _engineConfigToMap(engineConfig),
   'tanks': [
     for (final tank in plan.tanks)
       {
@@ -150,6 +170,7 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         // Issue #5499. Written only when set, so a file from a plan without
         // it reads the same in an app that predates it.
         if (tank.diluentAlsoBailout) 'diluentAlsoBailout': true,
+        'decoSwitchDepth': tank.decoSwitchDepth,
         'order': tank.order,
       },
   ],
@@ -187,11 +208,17 @@ String _wallClockToFile(DateTime wallClockUtc) {
 }
 
 /// Serializes [series] into a shareable `.subplan` JSON string.
-String seriesToSubplanJson(StoredSeries series) {
+String seriesToSubplanJson(
+  StoredSeries series, [
+  PlanEngineConfig? engineConfig,
+]) {
   final map = {
     'format': subplanFormat,
-    'version': subplanVersion,
-    'plan': _planToMap(series.dives.first.plan),
+    'version': engineConfig == null ? 4 : subplanVersion,
+    'plan': _planToMap(
+      series.dives.first.plan,
+      engineConfig: engineConfig?.resolvedFor(series.dives.first.plan),
+    ),
     'series': {
       'name': series.name,
       'dives': [
@@ -199,6 +226,7 @@ String seriesToSubplanJson(StoredSeries series) {
           _seriesDiveToMap(
             dive,
             previous: index == 0 ? null : series.dives[index - 1],
+            engineConfig: engineConfig?.resolvedFor(dive.plan),
           ),
       ],
     },
@@ -209,11 +237,12 @@ String seriesToSubplanJson(StoredSeries series) {
 Map<String, dynamic> _seriesDiveToMap(
   StoredSeriesDive dive, {
   required StoredSeriesDive? previous,
+  PlanEngineConfig? engineConfig,
 }) {
   final tanks = dive.plan.tanks;
   final before = previous?.plan.tanks ?? const <DiveTank>[];
   return {
-    'plan': _planToMap(dive.plan),
+    'plan': _planToMap(dive.plan, engineConfig: engineConfig),
     'diveName': dive.name,
     'surfaceIntervalSeconds': dive.plan.surfaceInterval?.inSeconds,
     if (dive.fixedStart) 'fixedStart': true,
@@ -342,6 +371,169 @@ domain.DivePlan subplanFromJson(String source, {DateTime? now}) {
   }
 }
 
+Map<String, dynamic> _engineConfigToMap(PlanEngineConfig config) => {
+  'ppO2Working': config.ppO2Working,
+  'ppO2Deco': config.ppO2Deco,
+  'ppO2DecoBandsEnabled': config.ppO2DecoBandsEnabled,
+  'ppO2DecoBand1': config.ppO2DecoBand1,
+  'ppO2DecoBand2': config.ppO2DecoBand2,
+  'ppO2DecoBand3': config.ppO2DecoBand3,
+  'maxO2DepthEnabled': config.maxO2DepthEnabled,
+  'maxO2DepthMeters': config.maxO2DepthMeters,
+  'hypercapniaEnabled': config.hypercapniaEnabled,
+  'hypercapniaFactor': config.hypercapniaFactor,
+  'hypercapniaMinutes': config.hypercapniaMinutes,
+  'ccrDiluentModPpO2': config.ccrDiluentModPpO2,
+  'ccrSetpointLow': config.ccrSetpointLow,
+  'ccrSetpointHigh': config.ccrSetpointHigh,
+  'cnsWarningThreshold': config.cnsWarningThreshold,
+  'o2Narcotic': config.o2Narcotic,
+  'endLimitMeters': config.endLimitMeters,
+  'bestMixEndMeters': config.bestMixEndMeters,
+  'otuLimit': config.otuLimit,
+  'o2MetabolicRateLpm': config.o2MetabolicRateLpm,
+  'loopVolumeLiters': config.loopVolumeLiters,
+  'buddyFactor': config.buddyFactor,
+  'scrInjectionRateLpm': config.scrInjectionRateLpm,
+  'scrVo2Lpm': config.scrVo2Lpm,
+  'pscrVo2Lpm': config.pscrVo2Lpm,
+  'pscrRatio': config.pscrRatio,
+  'cnsMethod': config.cnsMethod.name,
+  'gasModel': config.gasModel.name,
+  'descentRate': config.descentRate,
+  'ascentRate': config.ascentRate,
+  'intermediateAscentRate': config.intermediateAscentRate,
+  'shallowAscentRate': config.shallowAscentRate,
+  'finalAscentRate': config.finalAscentRate,
+  'lastStopDepth': config.lastStopDepth,
+  'gasSwitchStopSeconds': config.gasSwitchStopSeconds,
+  'sacBottom': config.sacBottom,
+  'sacDeco': config.sacDeco,
+  'sacStressedFactor': config.sacStressedFactor,
+  'problemSolvingMinutes': config.problemSolvingMinutes,
+  'deviationDepthDelta': config.deviationDepthDelta,
+  'deviationTimeMinutes': config.deviationTimeMinutes,
+  'turnPressureRule': config.turnPressureRule?.name,
+  'turnPressureFraction': config.turnPressureFraction,
+  'airBreakPolicy': config.airBreakPolicy == null
+      ? null
+      : {
+          'o2Seconds': config.airBreakPolicy!.o2Seconds,
+          'breakSeconds': config.airBreakPolicy!.breakSeconds,
+        },
+  'gfLow': config.gfLow,
+  'gfHigh': config.gfHigh,
+  'reservePressure': config.reservePressure,
+  'batteryReserveFraction': config.batteryReserveFraction,
+  'walkSpeedMps': config.walkSpeedMps,
+};
+
+Map<String, dynamic> _materializeEngineSnapshot(Map<String, dynamic> source) {
+  final raw = source['engine'];
+  if (raw == null) return source;
+  if (raw is! Map<String, dynamic>) {
+    throw const FormatException('Plan engine snapshot is malformed');
+  }
+  final engine = raw;
+  final plan = {...source};
+  void inherit(String planKey, String engineKey) {
+    if (plan[planKey] == null && engine.containsKey(engineKey)) {
+      plan[planKey] = engine[engineKey];
+    }
+  }
+
+  for (final key in [
+    'descentRate',
+    'ascentRate',
+    'intermediateAscentRate',
+    'shallowAscentRate',
+    'finalAscentRate',
+    'lastStopDepth',
+    'gasSwitchStopSeconds',
+    'sacBottom',
+    'sacDeco',
+    'problemSolvingMinutes',
+    'deviationDepthDelta',
+    'deviationTimeMinutes',
+    'gfLow',
+    'gfHigh',
+    'reservePressure',
+    'ppO2Working',
+    'ppO2Deco',
+    'bestMixEndMeters',
+    'o2Narcotic',
+    'ccrSetpointLow',
+    'ccrSetpointHigh',
+    'scrInjectionRateLpm',
+    'scrVo2Lpm',
+    'pscrVo2Lpm',
+  ]) {
+    final planKey = switch (key) {
+      'ppO2Working' => 'ppO2Bottom',
+      'scrInjectionRateLpm' => 'scrInjectionRate',
+      'scrVo2Lpm' => 'scrVo2',
+      'pscrVo2Lpm' => 'pscrVo2',
+      _ => key,
+    };
+    inherit(planKey, key);
+  }
+  inherit('sacFactor', 'buddyFactor');
+  if (plan['sacStressed'] == null &&
+      engine['sacBottom'] is num &&
+      engine['sacStressedFactor'] is num) {
+    plan['sacStressed'] =
+        (engine['sacBottom'] as num).toDouble() *
+        (engine['sacStressedFactor'] as num).toDouble();
+  }
+  if (plan['ppO2DecoBand1'] == null) {
+    inherit('ppO2DecoBand1', 'ppO2DecoBand1');
+    inherit('ppO2DecoBand2', 'ppO2DecoBand2');
+    inherit('ppO2DecoBand3', 'ppO2DecoBand3');
+  }
+  if (engine['ppO2DecoBandsEnabled'] == false &&
+      plan['ppO2DecoBandsExplicitlyOff'] != true) {
+    plan['ppO2DecoBandsExplicitlyOff'] = true;
+  }
+  if (engine['maxO2DepthEnabled'] == false &&
+      plan['maxO2DepthExplicitlyOff'] != true) {
+    plan['maxO2DepthExplicitlyOff'] = true;
+  } else {
+    inherit('maxO2DepthMeters', 'maxO2DepthMeters');
+  }
+  if (plan['hypercapniaExplicitlyOff'] != true) {
+    if (engine['hypercapniaEnabled'] == false) {
+      plan['hypercapniaExplicitlyOff'] = true;
+    } else {
+      inherit('hypercapniaMinutes', 'hypercapniaMinutes');
+      if (plan['hypercapniaAmv'] == null &&
+          engine['sacBottom'] is num &&
+          engine['hypercapniaFactor'] is num) {
+        plan['hypercapniaAmv'] =
+            (engine['sacBottom'] as num).toDouble() *
+            (engine['hypercapniaFactor'] as num).toDouble();
+      }
+    }
+  }
+  if (plan['airBreaks'] == null && plan['airBreaksExplicitlyOff'] != true) {
+    final breaks = engine['airBreakPolicy'];
+    if (breaks == null) {
+      plan['airBreaksExplicitlyOff'] = true;
+    } else {
+      plan['airBreaks'] = breaks;
+    }
+  }
+  return plan;
+}
+
+Map<int, int> _stopMinimums(Object? raw) {
+  if (raw == null) return const {};
+  if (raw is! Map) throw const FormatException('Stop minimums are malformed');
+  return {
+    for (final entry in raw.entries)
+      int.parse(entry.key.toString()): (entry.value as num).toInt(),
+  };
+}
+
 domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   // Fresh tank ids, remembering the export keys for segment references.
   final tankIdByKey = <String, String>{};
@@ -368,6 +560,7 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
         isTravelGas: tank['isTravelGas'] as bool? ?? false,
         // Anything but a JSON true (missing, null, a foreign type) is off.
         diluentAlsoBailout: tank['diluentAlsoBailout'] == true,
+        decoSwitchDepth: (tank['decoSwitchDepth'] as num?)?.toDouble(),
         order: (tank['order'] as num?)?.toInt() ?? index,
       ),
     );
@@ -454,6 +647,7 @@ domain.DivePlan _importedPlan(
   List<DiveTank> tanks,
   List<PlanSegment> segments,
 ) {
+  plan = _materializeEngineSnapshot(plan);
   final airBreaks = plan['airBreaks'];
   return domain.DivePlan(
     id: _uuid.v4(),
@@ -490,11 +684,16 @@ domain.DivePlan _importedPlan(
           )
         : null,
     airBreaksExplicitlyOff: plan['airBreaksExplicitlyOff'] as bool? ?? false,
+    stopMinimums: _stopMinimums(plan['stopMinimums']),
     // The pSCR loop divides by the bottom RMV (issue #4660), so like a loop
     // flow it must be positive; the UI and agent writes refuse anything else.
     sacBottom: _positive(plan['sacBottom']),
     sacDeco: _positive(plan['sacDeco']),
     sacStressed: (plan['sacStressed'] as num?)?.toDouble(),
+    sacFactor: (plan['sacFactor'] as num?)?.toDouble(),
+    problemSolvingMinutes: (plan['problemSolvingMinutes'] as num?)?.toInt(),
+    ppO2Bottom: (plan['ppO2Bottom'] as num?)?.toDouble(),
+    ppO2Deco: (plan['ppO2Deco'] as num?)?.toDouble(),
     ppO2DecoBand1: (plan['ppO2DecoBand1'] as num?)?.toDouble(),
     ppO2DecoBand2: (plan['ppO2DecoBand2'] as num?)?.toDouble(),
     ppO2DecoBand3: (plan['ppO2DecoBand3'] as num?)?.toDouble(),
@@ -506,6 +705,8 @@ domain.DivePlan _importedPlan(
     hypercapniaMinutes: (plan['hypercapniaMinutes'] as num?)?.toInt(),
     hypercapniaExplicitlyOff:
         plan['hypercapniaExplicitlyOff'] as bool? ?? false,
+    bestMixEndMeters: (plan['bestMixEndMeters'] as num?)?.toDouble(),
+    o2Narcotic: plan['o2Narcotic'] as bool?,
     reservePressure: (plan['reservePressure'] as num?)?.toDouble(),
     setpointLow: (plan['setpointLow'] as num?)?.toDouble(),
     setpointHigh: (plan['setpointHigh'] as num?)?.toDouble(),

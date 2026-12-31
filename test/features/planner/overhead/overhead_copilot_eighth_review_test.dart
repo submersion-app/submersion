@@ -433,7 +433,10 @@ void main() {
           ],
         ),
       );
-      final expected = planToSubplanJson(planForStorage(stored, config));
+      final expected = planToSubplanJson(
+        planForStorage(stored, config),
+        config,
+      );
       expect(expected, isNot(planToSubplanJson(stored)));
       expect(utf8.decode(subplanExport(stored, config).bytes), expected);
 
@@ -449,6 +452,7 @@ void main() {
           series.copyWith(
             dives: [StoredSeriesDive(plan: planForStorage(stored, config))],
           ),
+          config,
         ),
       );
       expect(exported, isNot(seriesToSubplanJson(series)));

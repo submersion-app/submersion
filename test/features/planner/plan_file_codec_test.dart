@@ -132,6 +132,79 @@ void main() {
     expect(b.stops.length, a.stops.length);
   });
 
+  test(
+    'round-trip preserves gas-option overrides, stop minimums, and tank MODs',
+    () {
+      final original = _plan().copyWith(
+        problemSolvingMinutes: 0,
+        ppO2Bottom: 1.3,
+        ppO2Deco: 1.5,
+        sacFactor: 3,
+        stopMinimums: {6: 3600, 9: 120},
+        o2Narcotic: false,
+        bestMixEndMeters: 20,
+        tanks: [
+          _plan().tanks.first.copyWith(decoSwitchDepth: 15),
+          _plan().tanks[1].copyWith(decoSwitchDepth: 21),
+        ],
+      );
+      final restored = subplanFromJson(planToSubplanJson(original));
+
+      expect(restored.problemSolvingMinutes, 0);
+      expect(restored.ppO2Bottom, 1.3);
+      expect(restored.ppO2Deco, 1.5);
+      expect(restored.sacFactor, 3);
+      expect(restored.stopMinimums, {6: 3600, 9: 120});
+      expect(restored.o2Narcotic, isFalse);
+      expect(restored.bestMixEndMeters, 20);
+      expect(restored.tanks.map((tank) => tank.decoSwitchDepth), [15, 21]);
+    },
+  );
+
+  test('portable export materializes inherited engine settings on import', () {
+    final original = _plan().copyWith(
+      clearProblemSolvingMinutes: true,
+      clearPpO2Bottom: true,
+      clearPpO2Deco: true,
+      clearSacFactor: true,
+      clearO2Narcotic: true,
+      clearBestMixEndMeters: true,
+    );
+    const sender = PlanEngineConfig(
+      problemSolvingMinutes: 6,
+      ppO2Working: 1.3,
+      ppO2Deco: 1.5,
+      buddyFactor: 3,
+      o2Narcotic: false,
+      bestMixEndMeters: 20,
+    );
+    final json = planToSubplanJson(original, sender);
+    final file = jsonDecode(json) as Map<String, dynamic>;
+    final imported = subplanFromJson(json);
+
+    expect(file['version'], 5);
+    expect((file['plan'] as Map)['engine'], isA<Map<String, dynamic>>());
+    expect(imported.problemSolvingMinutes, 6);
+    expect(imported.ppO2Bottom, 1.3);
+    expect(imported.ppO2Deco, 1.5);
+    expect(imported.sacFactor, 3);
+    expect(imported.o2Narcotic, isFalse);
+    expect(imported.bestMixEndMeters, 20);
+
+    const receiver = PlanEngineConfig(
+      problemSolvingMinutes: 1,
+      ppO2Working: 1.4,
+      ppO2Deco: 1.6,
+      buddyFactor: 2,
+      o2Narcotic: true,
+      bestMixEndMeters: 30,
+    );
+    final expected = const PlanEngine(config: sender).compute(original);
+    final actual = const PlanEngine(config: receiver).compute(imported);
+    expect(actual.ttsAtBottom, expected.ttsAtBottom);
+    expect(actual.stops.length, expected.stops.length);
+  });
+
   test('round-trip preserves the per-plan deco ppO2 layers (#3580) and '
       'hypercapnia phase (#3743)', () {
     final original = _plan().copyWith(
