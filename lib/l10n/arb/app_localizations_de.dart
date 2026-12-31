@@ -2886,6 +2886,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Listenbreite zurücksetzen';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Hauptbereich in der Größe ändern';
 
@@ -46315,6 +46319,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Profil';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Diese Datei nennt keine Währung für ihre Preise. Der Import übernimmt sie in $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Ändern';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Währung der Preise';
+
+  @override
   String get universalImport_label_options => 'Optionen';
 
   @override
@@ -67975,6 +67990,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'Gesamtzeit';
+
+  @override
+  String get query_dives_runtimeSeconds => 'Gesamtzeit (s)';
 
   @override
   String get query_dives_sightings => 'Sichtungen';

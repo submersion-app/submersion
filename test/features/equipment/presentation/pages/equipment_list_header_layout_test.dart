@@ -92,7 +92,9 @@ Future<List<Override>> _overrides({
       ),
     ),
     if (paneWidth != null)
-      masterPaneWidthProvider.overrideWith((ref) => paneWidth),
+      masterPaneWidthProvider.overrideWith(
+        (ref) => MasterPaneWidthNotifier.unstored(paneWidth),
+      ),
     if (accent) accentSectionHeadersProvider.overrideWith((ref) => true),
   ];
 }
