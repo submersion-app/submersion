@@ -1479,7 +1479,7 @@ class SyncService {
   SyncResult _runFailure(Object e, StackTrace stackTrace) {
     switch (e) {
       case TimeoutException():
-        _log.warning('Sync timed out');
+        _log.warning('Sync timed out: $e');
         return SyncResult(
           status: SyncResultStatus.networkError,
           message: _l10n.settings_cloudSync_result_timedOut,

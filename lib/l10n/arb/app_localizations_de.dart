@@ -76718,6 +76718,21 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die letzte Suche ist fehlgeschlagen';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Alben',
+      one: '$count Album',
+    );
+    return 'Suche unvollständig: $_temp0 nicht gelesen';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Suche unvollständig: geteilte Alben nicht gelesen';
+
+  @override
   String get media_immich_scanTooltip => 'Immich nach Fotos durchsuchen';
 
   @override
