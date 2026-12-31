@@ -8,6 +8,7 @@ import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
+import 'package:submersion/features/dive_day/domain/manual_pressure_observation.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_status_line.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -149,6 +150,8 @@ class DiveDayReadyControls {
     required Future<void> Function()? onEnterWater,
     required String? notice,
     Widget? summary,
+    Future<void> Function()? onRecordPressure,
+    Widget? pressureSummary,
   }) {
     final l10n = context.l10n;
     return [
@@ -167,6 +170,14 @@ class DiveDayReadyControls {
         onPressed: onEnterWater,
       ),
       if (onEnterWater == null) const _ChooseDiver(),
+      if (onRecordPressure != null)
+        DiveDayActionButton(
+          label: 'Record pressure',
+          icon: Icons.speed,
+          primary: false,
+          onPressed: onRecordPressure,
+        ),
+      ?pressureSummary,
       ?summary,
     ];
   }
@@ -183,6 +194,8 @@ class DiveDayBetweenDivesControls {
     required Future<void> Function() onEnd,
     required DateTime? lastSurfacedAt,
     Future<void> Function()? onSaveSpot,
+    Future<void> Function()? onRecordPressure,
+    Widget? pressureSummary,
   }) {
     final l10n = context.l10n;
     return [
@@ -199,6 +212,14 @@ class DiveDayBetweenDivesControls {
           primary: false,
           onPressed: onSaveSpot,
         ),
+      if (onRecordPressure != null)
+        DiveDayActionButton(
+          label: 'Record pressure',
+          icon: Icons.speed,
+          primary: false,
+          onPressed: onRecordPressure,
+        ),
+      ?pressureSummary,
       DiveDayActionButton(
         key: const ValueKey(_StepButton.end),
         label: l10n.diveDay_end,
@@ -207,6 +228,41 @@ class DiveDayBetweenDivesControls {
         onPressed: onEnd,
       ),
     ];
+  }
+}
+
+class ManualPressureDaySummary extends ConsumerWidget {
+  const ManualPressureDaySummary({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final readings =
+        ref.watch(manualPressureObservationsForDayProvider).value ??
+        const <ManualPressureObservation>[];
+    if (readings.isEmpty) return const SizedBox.shrink();
+    final formatter = ref.watch(unitFormatterProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Pressure readings',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final reading in readings)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.speed),
+                title: Text(formatter.formatPressure(reading.pressureBar)),
+                subtitle: Text(formatter.formatDateTime(reading.observedAt)),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

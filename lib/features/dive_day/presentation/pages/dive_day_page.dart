@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_step.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
+import 'package:submersion/features/dive_day/presentation/manual_pressure_capture.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
 import 'package:submersion/features/dive_day/presentation/save_spot_as_site.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_dives_list.dart';
@@ -349,6 +350,8 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
           onEnd: _end,
           lastSurfacedAt: lastOut == null ? null : surfacedAt(lastOut),
           onSaveSpot: () => saveSpotAsSite(context, ref),
+          onRecordPressure: () => showManualPressureCapture(context, ref),
+          pressureSummary: const ManualPressureDaySummary(),
         ),
         list: _listBuilder(dives),
       ),
@@ -360,6 +363,8 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
               ? null
               : () => _enterWaterFromReady(diverId),
           notice: _startNotice(_startProblem, l10n),
+          onRecordPressure: () => showManualPressureCapture(context, ref),
+          pressureSummary: const ManualPressureDaySummary(),
           summary: dives.isEmpty
               ? null
               : DiveDaySummaryCard(

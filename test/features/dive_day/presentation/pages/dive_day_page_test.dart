@@ -63,6 +63,7 @@ void main() {
 
       expect(day.recorder.log, isEmpty);
       expect(_button('Start dive day'), findsOneWidget);
+      expect(_button('Record pressure'), findsOneWidget);
       expect(find.textContaining('Location is off'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
     });
@@ -179,6 +180,7 @@ void main() {
     testWidgets('Entered water marks the current diver', (tester) async {
       final day = await pumpDiveDay(tester, recording: true);
 
+      expect(_button('Record pressure'), findsOneWidget);
       expect(find.textContaining('214'), findsOneWidget);
       final enter = tester.getSize(_button('Entered water'));
       expect(enter.height, greaterThanOrEqualTo(kDiveDayPrimaryMinHeight));

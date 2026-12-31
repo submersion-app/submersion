@@ -1,0 +1,63 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/dive_day/domain/manual_pressure_matcher.dart';
+import 'package:submersion/features/dive_day/domain/manual_pressure_observation.dart';
+
+void main() {
+  final base = DateTime.utc(2026, 12, 31, 7);
+  ManualPressureObservation observation(
+    String id,
+    int minutes,
+    double bar, {
+    String? boundary,
+    bool confirmed = false,
+  }) {
+    final at = base.add(Duration(minutes: minutes));
+    return ManualPressureObservation(
+      id: id,
+      pressureBar: bar,
+      observedAt: at,
+      boundary: boundary,
+      assignmentConfirmed: confirmed,
+      createdAt: at,
+      updatedAt: at,
+    );
+  }
+
+  test('proposes a late pre-entry reading without a narrow time window', () {
+    final result = candidatesForBoundary(
+      observations: [observation('start', -120, 200)],
+      entry: base,
+      exit: base.add(const Duration(hours: 1)),
+      endpoint: 'start',
+    );
+
+    expect(result.map((o) => o.id), ['start']);
+    expect(result.single.observedAt, base.subtract(const Duration(hours: 2)));
+  });
+
+  test('does not choose an independently tied endpoint candidate', () {
+    final result = candidatesForBoundary(
+      observations: [
+        observation('end-a', 30, 70, boundary: 'end'),
+        observation('end-b', 30, 210, boundary: 'start'),
+      ],
+      entry: base.subtract(const Duration(hours: 1)),
+      exit: base.add(const Duration(hours: 1)),
+      endpoint: 'end',
+    );
+
+    expect(result, isEmpty);
+  });
+
+  test('confirmed allocation is never proposed again', () {
+    final result = candidatesForBoundary(
+      observations: [observation('used', -1, 200, confirmed: true)],
+      entry: base,
+      exit: base.add(const Duration(hours: 1)),
+      endpoint: 'start',
+    );
+
+    expect(result, isEmpty);
+  });
+}

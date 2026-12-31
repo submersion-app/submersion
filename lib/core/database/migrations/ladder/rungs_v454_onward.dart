@@ -241,5 +241,10 @@ extension RungsFromV454 on AppDatabase {
     // Numbered 790: main holds 700, and open PRs claim 701 to 780.
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
+
+    // v793: standalone, timestamped manual pressure facts captured from Dive
+    // Day without a draft, cylinder inventory or connectivity (#6339).
+    if (from < 793) await _assertManualPressureObservationSchema();
+    if (from < 793) await reportProgress();
   }
 }

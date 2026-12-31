@@ -204,6 +204,7 @@ part 'helpers/naming_level_migrations.dart';
 part 'helpers/dive_detail_order_migrations.dart';
 part 'helpers/profile_zoom_migrations.dart';
 part 'helpers/quality_migrations.dart';
+part 'helpers/manual_pressure_migrations.dart';
 part 'helpers/query_migrations.dart';
 part 'helpers/rule_migrations.dart';
 part 'helpers/safety_migrations.dart';
