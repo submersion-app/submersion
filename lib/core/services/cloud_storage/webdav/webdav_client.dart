@@ -170,7 +170,7 @@ class WebDavClient {
       maxAttempts: _maxAttempts,
     );
     for (var attempt = 0; ; attempt++) {
-      final transferring = attempts.begin();
+      final current = attempts.begin();
       final http.BaseRequest request;
       if (stream != null) {
         request = _LazyBodyRequest(
@@ -179,7 +179,7 @@ class WebDavClient {
           !isUploadBody(streamLength)
               ? stream
               : () => stream().map((chunk) {
-                  transferring();
+                  current.progressed();
                   return chunk;
                 }),
         )..contentLength = streamLength;
@@ -188,7 +188,7 @@ class WebDavClient {
           method,
           uri,
           body: bytes,
-          onSending: transferring,
+          onProgress: current.progressed,
         );
       } else {
         final plain = http.Request(method, uri);

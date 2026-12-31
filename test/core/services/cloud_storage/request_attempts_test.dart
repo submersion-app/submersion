@@ -22,17 +22,33 @@ const _partBytes = 8 * 1024 * 1024;
 
 /// A transport whose connection attempts take time, as a socket's do.
 class _SlowSocket extends http.BaseClient {
-  _SlowSocket.neverConnects() : _connects = false, _dropsAfter = null;
+  _SlowSocket.neverConnects() : _connects = false, _serve = _readAll;
 
-  /// Connects, takes the body, then drops the connection after [_dropsAfter].
-  _SlowSocket.dropsUploadsAfter(Duration this._dropsAfter) : _connects = true;
+  /// Reads a piece of the body a second, then drops the connection.
+  _SlowSocket.dropsUploads() : _connects = true, _serve = _readThenDrop;
 
-  /// Connects and takes the body, then stays silent.
-  _SlowSocket.goesQuiet() : _connects = true, _dropsAfter = null;
+  /// Reads the whole body, then stays silent.
+  _SlowSocket.goesQuiet() : _connects = true, _serve = _readAll;
+
+  /// Reads the start of the body, then nothing more.
+  _SlowSocket.stopsReading() : _connects = true, _serve = _readSome;
 
   final bool _connects;
-  final Duration? _dropsAfter;
+  final Future<void> Function(Stream<List<int>> body) _serve;
   int sends = 0;
+
+  static Future<void> _readAll(Stream<List<int>> body) => body.drain<void>();
+
+  static Future<void> _readThenDrop(Stream<List<int>> body) async {
+    await for (final _ in body.take(100)) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    throw const SocketException('Broken pipe');
+  }
+
+  static Future<void> _readSome(Stream<List<int>> body) async {
+    await for (final _ in body.take(5)) {}
+  }
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -43,11 +59,8 @@ class _SlowSocket extends http.BaseClient {
       await Future<void>.delayed(const Duration(seconds: 15));
       throw const SocketException('HTTP connection timed out after 0:00:15');
     }
-    await body.drain<void>();
-    final dropsAfter = _dropsAfter;
-    if (dropsAfter == null) return Completer<http.StreamedResponse>().future;
-    await Future<void>.delayed(dropsAfter);
-    throw const SocketException('Broken pipe');
+    await _serve(body);
+    return Completer<http.StreamedResponse>().future;
   }
 }
 
@@ -134,8 +147,34 @@ void main() {
         async.elapse(const Duration(seconds: 30));
         expect(a.failed(TimeoutException('quiet')), isTrue);
         a.begin();
-        abandoned();
+        abandoned.progressed();
+        abandoned.answered();
         async.elapse(const Duration(seconds: 30));
+        expect(a.failed(TimeoutException('quiet')), isFalse);
+      });
+    });
+
+    test('only the time since an upload last moved is silence', () {
+      fakeAsync((async) {
+        final a = attempts();
+        for (var i = 1; i < 6; i++) {
+          final upload = a.begin();
+          async.elapse(const Duration(minutes: 5));
+          upload.progressed();
+          async.elapse(const Duration(seconds: 1));
+          expect(a.failed(const SocketException('Broken pipe')), isTrue);
+        }
+      });
+    });
+
+    test('taking the body again does not make up for a missing reply', () {
+      fakeAsync((async) {
+        final a = attempts();
+        a.begin().progressed();
+        async.elapse(const Duration(minutes: 10));
+        expect(a.failed(TimeoutException('quiet')), isTrue);
+        a.begin().progressed();
+        async.elapse(const Duration(minutes: 10));
         expect(a.failed(TimeoutException('quiet')), isFalse);
       });
     });
@@ -202,6 +241,7 @@ void main() {
         ({
           Future<Object?> Function(http.Client socket) read,
           Future<Object?> Function(http.Client socket) upload,
+          Future<Object?> Function(http.Client socket) uploadSmall,
           Matcher unreachable,
         })
       >{
@@ -209,6 +249,10 @@ void main() {
           read: (socket) => _webDav(socket).stat('x'),
           upload: (socket) async {
             await _webDav(socket).putBytes('part', Uint8List(_partBytes));
+            return null;
+          },
+          uploadSmall: (socket) async {
+            await _webDav(socket).putBytes('part', Uint8List(1024));
             return null;
           },
           unreachable: isA<WebDavException>().having(
@@ -221,6 +265,10 @@ void main() {
           read: (socket) => _s3(socket).getObject('x'),
           upload: (socket) async {
             await _s3(socket).putObject('part', Uint8List(_partBytes));
+            return null;
+          },
+          uploadSmall: (socket) async {
+            await _s3(socket).putObject('part', Uint8List(1024));
             return null;
           },
           unreachable: isA<CloudStorageException>().having(
@@ -251,10 +299,28 @@ void main() {
         expect(result.took, lessThan(const Duration(seconds: 65)));
       });
 
+      test('a server that never answers an upload gets two of them', () {
+        for (final socket in [
+          _SlowSocket.goesQuiet(),
+          _SlowSocket.stopsReading(),
+        ]) {
+          final result = _run(() => client.upload(socket));
+          expect(result.error, client.unreachable);
+          expect(socket.sends, 2);
+          expect(result.took, lessThan(const Duration(minutes: 21)));
+        }
+      });
+
+      test('a small body waits no longer than a read', () {
+        final socket = _SlowSocket.goesQuiet();
+        final result = _run(() => client.uploadSmall(socket));
+        expect(result.error, client.unreachable);
+        expect(socket.sends, 2);
+        expect(result.took, lessThan(const Duration(seconds: 65)));
+      });
+
       test('an upload cut off while it was moving keeps every attempt', () {
-        final socket = _SlowSocket.dropsUploadsAfter(
-          const Duration(minutes: 2),
-        );
+        final socket = _SlowSocket.dropsUploads();
         final result = _run(() => client.upload(socket));
         expect(result.error, client.unreachable);
         expect(socket.sends, 6);
@@ -282,6 +348,51 @@ void main() {
     });
   }
 
+  test('an upload body is taken in pieces, whole and in order', () async {
+    final body = Uint8List.fromList(List.generate(200000, (i) => i % 251));
+    var pieces = 0;
+    final upload = ObservedUpload(
+      'PUT',
+      Uri.parse('https://dav.test/part'),
+      body: body,
+      onProgress: () => pieces++,
+    );
+    expect(upload.contentLength, body.length);
+    expect(await upload.finalize().toBytes(), body);
+    expect(pieces, 4);
+  });
+
+  test('a streamed WebDAV upload is held to the same limit', () {
+    final socket = _SlowSocket.goesQuiet();
+    final result = _run(() async {
+      await _webDav(socket).putFile('part', _MemoryFile(Uint8List(_partBytes)));
+      return null;
+    });
+    expect(result.error, isA<WebDavException>());
+    expect(socket.sends, 2);
+  });
+
+  test('finishing an S3 multipart upload has minutes, not ten of them', () {
+    // The server may join the parts before it answers.
+    http.Client answersAfter(Duration wait) => _Client((_) async {
+      await Future<void>.delayed(wait);
+      return http.StreamedResponse(const Stream.empty(), 200);
+    });
+    ({Object? error, Duration took}) finish(http.Client socket) =>
+        _run(() async {
+          await _s3(socket).completeMultipartUpload(
+            'x',
+            uploadId: 'u',
+            parts: const [S3PartInfo(partNumber: 1, etag: 'e')],
+          );
+          return null;
+        });
+    expect(finish(answersAfter(const Duration(seconds: 90))).error, isNull);
+    final silent = finish(_SlowSocket.goesQuiet());
+    expect(silent.error, isA<CloudStorageException>());
+    expect(silent.took, lessThan(const Duration(minutes: 5)));
+  });
+
   test('a long S3 download that stalls keeps every attempt', () {
     // Headers and part of the body arrive; the body then goes quiet.
     var sends = 0;
@@ -308,4 +419,17 @@ class _Client extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) =>
       _answer(request);
+}
+
+/// A file the fake clock can read: real file IO never completes under it.
+class _MemoryFile extends Fake implements File {
+  _MemoryFile(this._bytes);
+
+  final Uint8List _bytes;
+
+  @override
+  Future<int> length() async => _bytes.length;
+
+  @override
+  Stream<List<int>> openRead([int? start, int? end]) => Stream.value(_bytes);
 }

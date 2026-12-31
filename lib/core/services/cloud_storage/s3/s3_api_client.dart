@@ -135,11 +135,12 @@ class S3ApiClient {
   /// How long to wait for the TCP connection itself.
   static const Duration defaultConnectTimeout = Duration(seconds: 15);
 
-  /// How long to wait for a response's status and headers on a request with
-  /// no body. Covers TLS setup and the server's own think time.
+  /// How long to wait for a response's status and headers on a request that
+  /// carries no meaningful body. Covers TLS setup and the server's own think
+  /// time.
   static const Duration defaultResponseTimeout = Duration(seconds: 30);
 
-  /// The same deadline for a request that CARRIES a body.
+  /// The same deadline for a request that CARRIES an upload ([isUploadBody]).
   ///
   /// Separate and far more generous, because `Client.send` does not complete
   /// until the body has been written: for a PUT the "wait for a response"
@@ -149,6 +150,12 @@ class S3ApiClient {
   /// times in ten (#942). Ten minutes still bounds a socket that has genuinely
   /// wedged, which is all this needs to do.
   static const Duration defaultUploadTimeout = Duration(minutes: 10);
+
+  /// How long to wait for the reply to a multipart completion.
+  ///
+  /// Its body is small, but the server may join the parts before it answers,
+  /// and giving up on that would throw away the whole upload.
+  static const Duration completionTimeout = Duration(minutes: 2);
 
   /// How long a response body may go without delivering a single byte.
   ///
@@ -422,6 +429,7 @@ class S3ApiClient {
       key,
       queryParams: {'uploadId': uploadId},
       body: Uint8List.fromList(utf8.encode(manifest.toString())),
+      deadline: completionTimeout,
     );
     if (response.statusCode != 200) _throwFor('finish upload', key, response);
     // S3 reports completion errors inside a 200 body. The Code is what
@@ -579,6 +587,9 @@ class S3ApiClient {
   /// returns that last response, so the caller still reports the real HTTP
   /// code rather than a generic reachability message.
   ///
+  /// [deadline] is how long each attempt waits for the reply's status line; by
+  /// default a transfer gets the upload deadline and all else the response one.
+  ///
   /// Every operation routed through here is safe to repeat: the object writes
   /// are idempotent by key, and the two multipart POSTs were already retried
   /// before this budget existed (a duplicated session is reaped by the
@@ -589,7 +600,12 @@ class S3ApiClient {
     Map<String, String> queryParams = const {},
     Uint8List? body,
     Map<String, String> extraHeaders = const {},
+    Duration? deadline,
   }) async {
+    // A small body is written in one go, so it waits no longer than a read.
+    final replyDeadline =
+        deadline ??
+        (isUploadBody(body?.length) ? _uploadTimeout : _responseTimeout);
     final attempts = RequestAttempts(
       log: _log,
       request:
@@ -599,7 +615,7 @@ class S3ApiClient {
     );
     for (var attempt = 1; ; attempt++) {
       final Object transportError;
-      final transferring = attempts.begin();
+      final current = attempts.begin();
       try {
         var response = await _send(
           method,
@@ -607,7 +623,8 @@ class S3ApiClient {
           queryParams: queryParams,
           body: body,
           extraHeaders: extraHeaders,
-          onTransferring: transferring,
+          current: current,
+          deadline: replyDeadline,
         );
         if (response.statusCode >= 300) {
           final corrected = await _replayWithRegionHint(
@@ -617,7 +634,8 @@ class S3ApiClient {
             queryParams,
             body,
             extraHeaders,
-            transferring,
+            current,
+            replyDeadline,
           );
           // The replay flows through the retry decision below, whose next
           // attempt signs with the corrected region.
@@ -702,7 +720,8 @@ class S3ApiClient {
     Map<String, String> queryParams,
     Uint8List? body,
     Map<String, String> extraHeaders,
-    void Function() onTransferring,
+    RequestAttempt current,
+    Duration replyDeadline,
   ) async {
     final hint = _regionHint(response);
     if (hint == null || hint == _region) return null;
@@ -713,7 +732,8 @@ class S3ApiClient {
       queryParams: queryParams,
       body: body,
       extraHeaders: extraHeaders,
-      onTransferring: onTransferring,
+      current: current,
+      deadline: replyDeadline,
     );
     if (replay.statusCode < 300) onRegionCorrected?.call(hint);
     return replay;
@@ -753,12 +773,12 @@ class S3ApiClient {
     return (region == null || region.isEmpty) ? null : region;
   }
 
-  /// [onTransferring] is called once an upload's body or the reply is on its
-  /// way, which means the server is there.
+  /// Tells [current] when an upload moves and when the reply arrives.
   Future<http.Response> _send(
     String method,
     String key, {
-    required void Function() onTransferring,
+    required RequestAttempt current,
+    required Duration deadline,
     Map<String, String> queryParams = const {},
     Uint8List? body,
     Map<String, String> extraHeaders = const {},
@@ -788,7 +808,12 @@ class S3ApiClient {
     headers.remove('host');
 
     final request = body != null && isUploadBody(body.length)
-        ? ObservedUpload(method, uri, body: body, onSending: onTransferring)
+        ? ObservedUpload(
+            method,
+            uri,
+            body: body,
+            onProgress: current.progressed,
+          )
         : (http.Request(method, uri)..bodyBytes = body ?? Uint8List(0));
     request.headers.addAll(headers);
     // Unsigned extras (e.g. Range): only signed headers participate in the
@@ -801,11 +826,8 @@ class S3ApiClient {
     // _sendWithRetry already classifies TimeoutException as a retryable
     // transport fault, so both surface as an ordinary retry and then, at
     // budget exhaustion, as a CloudStorageException.
-    final hasBody = body != null && body.isNotEmpty;
-    final streamed = await _http
-        .send(request)
-        .timeout(hasBody ? _uploadTimeout : _responseTimeout);
-    onTransferring();
+    final streamed = await _http.send(request).timeout(deadline);
+    current.answered();
     final bytes = await http.ByteStream(
       streamed.stream.timeout(_idleTimeout),
     ).toBytes();
