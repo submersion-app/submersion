@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/presentation/query_tree_edit.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/groups/refine_custom_fields_group.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/groups/refine_conditions_group.dart';
@@ -13,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/refine/groups/
 import 'package:submersion/features/dive_log/presentation/widgets/refine/groups/refine_organization_group.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/groups/refine_people_group.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/groups/refine_rules_group.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_count_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
@@ -77,6 +77,13 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
     _draft = widget.initialDraft ?? ref.read(widget.filterProvider);
   }
 
+  /// Whose records the groups offer: the dive list's own diver when it shows
+  /// another profile's dives. The panel over any other filter (Insights,
+  /// Connections) stays with the active diver.
+  String? get _ownerId => widget.filterProvider == diveFilterProvider
+      ? ref.read(otherDiveListOwnerProvider)
+      : null;
+
   void _update(DiveFilterState next) => setState(() => _draft = next);
 
   void _clearAll() => setState(() {
@@ -88,7 +95,7 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
   /// went stale while the panel was open.
   DiveFilterState _resolvedDraft() => RefineGasEquipmentGroup.resolveOnApply(
     _draft,
-    ref.read(allDiveComputersProvider),
+    ref.read(refineDiveComputers(_ownerId)),
   );
 
   void _close() => Navigator.of(context).pop();
@@ -108,7 +115,7 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
     // computers, as Show writes it.
     final resolved = RefineGasEquipmentGroup.resolveOnApply(
       d,
-      ref.watch(allDiveComputersProvider),
+      ref.watch(refineDiveComputers(_ownerId)),
     );
     Widget tile(String title, int active, Widget child) =>
         RefineGroupTile(title: title, activeCount: active, child: child);
@@ -117,6 +124,7 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
         RefineRulesGroup.title(l10n),
         RefineRulesGroup.activeCount(d),
         RefineRulesGroup(
+          ownerId: _ownerId,
           draft: d,
           onChanged: _update,
           startOnBuilder: widget.startOnRulesBuilder,
@@ -135,7 +143,7 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
       tile(
         RefineLocationGroup.title(l10n),
         RefineLocationGroup.activeCount(d),
-        RefineLocationGroup(draft: d, onChanged: _update),
+        RefineLocationGroup(draft: d, onChanged: _update, ownerId: _ownerId),
       ),
       tile(
         RefineConditionsGroup.title(l10n),
@@ -147,22 +155,34 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
         // A computer deleted since the filter was set shows as All in the
         // group, so it is not counted either.
         RefineGasEquipmentGroup.activeCount(resolved),
-        RefineGasEquipmentGroup(draft: d, onChanged: _update),
+        RefineGasEquipmentGroup(
+          draft: d,
+          onChanged: _update,
+          ownerId: _ownerId,
+        ),
       ),
       tile(
         RefinePeopleGroup.title(l10n),
         RefinePeopleGroup.activeCount(d),
-        RefinePeopleGroup(draft: d, onChanged: _update),
+        RefinePeopleGroup(draft: d, onChanged: _update, ownerId: _ownerId),
       ),
       tile(
         RefineOrganizationGroup.title(l10n),
         RefineOrganizationGroup.activeCount(d),
-        RefineOrganizationGroup(draft: d, onChanged: _update),
+        RefineOrganizationGroup(
+          draft: d,
+          onChanged: _update,
+          ownerId: _ownerId,
+        ),
       ),
       tile(
         RefineCustomFieldsGroup.title(l10n),
         RefineCustomFieldsGroup.activeCount(d),
-        RefineCustomFieldsGroup(draft: d, onChanged: _update),
+        RefineCustomFieldsGroup(
+          draft: d,
+          onChanged: _update,
+          ownerId: _ownerId,
+        ),
       ),
     ];
   }
@@ -171,6 +191,8 @@ class _RefinePanelState extends ConsumerState<RefinePanel> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // Watched here for [_ownerId], which the callbacks read too.
+    ref.watch(otherDiveListOwnerProvider);
     final count = ref.watch(refineMatchCountProvider(_draft));
     if (count.hasValue) _lastCount = count.value;
     final shown = count.hasError ? null : (count.value ?? _lastCount);

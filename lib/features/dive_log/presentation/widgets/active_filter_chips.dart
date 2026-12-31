@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/presentation/query_tree_edit.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/active_filter_chip_labels.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_date_chip_label.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_display.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
@@ -33,6 +32,9 @@ List<Widget> activeDiveFilterChips(
   final filter = ref.watch(filterProvider);
   final units = ref.watch(unitFormatterProvider);
   final chips = <Widget>[];
+  final owner = filterProvider == diveFilterProvider
+      ? ref.watch(otherDiveListOwnerProvider)
+      : null;
 
   // "All dives" (#2773): the axes stay visible but dimmed and locked, so
   // the diver sees what will come back when the search returns to them.
@@ -180,7 +182,7 @@ List<Widget> activeDiveFilterChips(
     speciesName: (id) =>
         ref.watch(speciesProvider(id)).value?.localizedCommonName(context.l10n),
     computerName: (id) => ref
-        .watch(allDiveComputersProvider)
+        .watch(refineDiveComputers(owner))
         .value
         ?.where((c) => c.id == id)
         .firstOrNull
@@ -197,7 +199,7 @@ List<Widget> activeDiveFilterChips(
   // get a removable chip each, so they are never stuck behind Clear all.
   if (filter.buddyId != null) {
     final name = ref
-        .watch(allBuddiesProvider)
+        .watch(refineBuddies(owner))
         .value
         ?.where((b) => b.id == filter.buddyId)
         .firstOrNull

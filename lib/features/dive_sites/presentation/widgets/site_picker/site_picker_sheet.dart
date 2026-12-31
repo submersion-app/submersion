@@ -64,6 +64,7 @@ final class SitePickerCreateRequested extends SitePickerResult {
 /// it is for callers whose pick may create a site, never a filter.
 /// [areaAnchor] is where a dive with no GPS probably was, taken from its
 /// trip: the trip's sites lead, and "near here" is measured from it.
+/// [ownerId] lists another diver's sites instead of the active one's.
 Future<SitePickerResult?> showSitePicker(
   BuildContext context, {
   String? selectedSiteId,
@@ -74,6 +75,7 @@ Future<SitePickerResult?> showSitePicker(
   bool allowClear = false,
   bool useDeviceLocation = true,
   bool showBuiltIn = false,
+  String? ownerId,
 }) {
   return showModalBottomSheet<SitePickerResult>(
     context: context,
@@ -92,6 +94,7 @@ Future<SitePickerResult?> showSitePicker(
         areaAnchor: areaAnchor,
         useDeviceLocation: useDeviceLocation,
         showBuiltIn: showBuiltIn,
+        ownerId: ownerId,
         onSiteSelected: (site) =>
             Navigator.of(sheetContext).pop(SitePicked(site)),
         onCreateNewSite: allowCreate
@@ -192,6 +195,9 @@ class SitePickerSheet extends ConsumerStatefulWidget {
   /// creates a site of the diver's, then selects it.
   final bool showBuiltIn;
 
+  /// Whose sites to list, or null for the active diver's.
+  final String? ownerId;
+
   const SitePickerSheet({
     super.key,
     required this.scrollController,
@@ -204,6 +210,7 @@ class SitePickerSheet extends ConsumerStatefulWidget {
     this.onClear,
     this.useDeviceLocation = true,
     this.showBuiltIn = false,
+    this.ownerId,
   });
 
   @override
@@ -378,7 +385,7 @@ class _SitePickerSheetState extends ConsumerState<SitePickerSheet>
 
   @override
   Widget build(BuildContext context) {
-    final sitesAsync = ref.watch(sitesProvider);
+    final sitesAsync = ref.watch(sitePickerSites(widget.ownerId));
     final units = ref.watch(unitFormatterProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final query = SiteQuery(_searchQuery);

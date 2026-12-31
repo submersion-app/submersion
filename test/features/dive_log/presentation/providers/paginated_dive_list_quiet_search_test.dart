@@ -96,6 +96,37 @@ void main() {
     expect(seen.where((s) => s.isLoading), isEmpty);
   });
 
+  test(
+    'a list that changes diver as well does not keep the old rows',
+    () async {
+      final other = await DiverRepository().createDiver(
+        Diver(
+          id: '',
+          name: 'Other',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+        ),
+      );
+      await DiveRepository().createDive(
+        Dive(
+          id: 'theirs',
+          diverId: other.id,
+          dateTime: DateTime(2026, 1, 4),
+          notes: 'manta',
+        ),
+      );
+      final (container, seen) = await loaded();
+      container.read(pushedDiveOwnerProvider.notifier).state = other.id;
+      // Delivered before the filter changes, whose own reload is a quiet one.
+      container.read(diveListDiverIdProvider);
+      container.read(diveFilterProvider.notifier).state = DiveFilterState(
+        query: TextNode(['manta']),
+      );
+      await waitForIds(container, {'theirs'});
+      expect(seen.where((s) => s.isLoading), isNotEmpty);
+    },
+  );
+
   // Code review: each typing pause queued its own load, and every queued
   // load re-ran the same latest filter.
   test('filter changes queued behind one load run it once', () async {

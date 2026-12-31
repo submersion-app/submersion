@@ -45,32 +45,40 @@ final diveSearchBarVisibleProvider = Provider<bool>(
 );
 
 /// The jump-to-dive rows for [query]: the typed query ALONE over every dive
-/// of the diver, ignoring the list's other axes, newest first. A query of
-/// only a number puts the dives with that number first (#3455). A failure
-/// hides the rows rather than surfacing an error over the list.
+/// of the diver the list shows, ignoring the list's other axes, newest first.
+/// A query of only a number puts the dives with that number first (#3455). A
+/// failure hides the rows rather than surfacing an error over the list.
 final diveJumpResultsProvider = FutureProvider.autoDispose
     .family<List<DiveSummary>, QueryNode>((ref, query) async {
-      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      final diverId =
+          ref.watch(otherDiveListOwnerProvider) ??
+          await ref.watch(validatedCurrentDiverIdProvider.future);
       final repository = ref.watch(diveRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchDivesChanges());
       final disabledRules = ref.watch(safetyReviewDisabledRulesProvider);
-      Future<List<DiveSummary>> fetch(QueryNode node) =>
-          repository.getDiveSummaries(
-            diverId: diverId,
-            filter: DiveFilterState(query: node),
-            limit: kDiveJumpResultLimit,
-            disabledSafetyRules: disabledRules,
-          );
       try {
         // A query naming `deco` or `gear.serviceDue` reads a cache of engine
         // verdicts (#2365, #4461): wait for it, and re-run when it is
         // written. Inside the try, so a failed cache write hides the rows
         // like any other failure.
-        await awaitAndFollowQueryCaches(
+        final touched = diveFilterTablesTouched(DiveFilterState(query: query));
+        final prepared = await prepareDiveListQuery(
           ref,
-          diveFilterTablesTouched(DiveFilterState(query: query)),
-          repository.watchTables,
+          repository,
+          diverId,
+          touched,
         );
+        final caches = touched.intersection(queryCacheTables);
+        if (caches.isNotEmpty) {
+          ref.invalidateSelfWhen(repository.watchTables(caches));
+        }
+        Future<List<DiveSummary>> fetch(QueryNode node) =>
+            prepared.getDiveSummaries(
+              diverId: diverId,
+              filter: DiveFilterState(query: node),
+              limit: kDiveJumpResultLimit,
+              disabledSafetyRules: disabledRules,
+            );
         final number = bareDiveNumber(query);
         if (number == null) return await fetch(query);
         final (numbered, text) = await (

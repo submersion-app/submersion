@@ -3,6 +3,9 @@ import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/domain/career_totals.dart';
+import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 
 /// Overview totals for the Dive Log Summary pane, scoped by the dive list's
 /// filter (issue #1078): the pane sits beside the list, so it describes the
@@ -40,6 +43,20 @@ final diveListScopedRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   );
   return prepared.getRecords(diverId: currentDiverId, filter: filter);
 });
+
+/// Career totals of the diver a pushed list shows, for the unfiltered pane:
+/// the listed diver's counterpart of `careerTotalsProvider`, prior dives
+/// included. Null without another diver's list.
+final otherDiverCareerTotalsProvider =
+    FutureProvider.autoDispose<CareerTotals?>((ref) async {
+      final owner = ref.watch(otherDiveListOwnerProvider);
+      if (owner == null) return null;
+      final (stats, diver) = await (
+        ref.watch(diveListScopedStatisticsProvider.future),
+        ref.watch(diverByIdProvider(owner).future),
+      ).wait;
+      return careerTotalsOf(stats, diver);
+    });
 
 /// ONE debounced tick over every table the query reads (`dives` and the
 /// `dive_sites` name join) plus every table [filter] joins (#2365), so a site

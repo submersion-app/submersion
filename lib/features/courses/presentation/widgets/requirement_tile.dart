@@ -168,7 +168,6 @@ class _DerivedRequirementTile extends ConsumerWidget {
       title: Text(requirement.name),
       subtitle: Semantics(
         button: canOpen,
-        label: _progressText(context),
         child: InkWell(
           onTap: canOpen
               ? () => openDiveList(context, ref, filter, diverId: diverId)

@@ -1,6 +1,8 @@
 import 'package:submersion/core/providers/provider.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/domain/career_totals.dart';
 
@@ -25,12 +27,17 @@ final careerTotalsProvider = FutureProvider<CareerTotals>((ref) async {
   final stats = await statsFuture;
   final diver = await diverFuture;
 
-  return CareerTotals.from(
-    loggedDives: stats.totalDives,
-    loggedTimeSeconds: stats.totalTimeSeconds,
-    firstLoggedDive: stats.firstDiveDate,
-    priorDives: diver?.priorDiveCount,
-    priorTimeSeconds: diver?.priorDiveTimeSeconds,
-    divingSince: diver?.divingSince,
-  );
+  return careerTotalsOf(stats, diver);
 });
+
+/// [stats], a diver's unfiltered totals, combined with the prior experience
+/// [diver] entered.
+CareerTotals careerTotalsOf(DiveStatistics stats, Diver? diver) =>
+    CareerTotals.from(
+      loggedDives: stats.totalDives,
+      loggedTimeSeconds: stats.totalTimeSeconds,
+      firstLoggedDive: stats.firstDiveDate,
+      priorDives: diver?.priorDiveCount,
+      priorTimeSeconds: diver?.priorDiveTimeSeconds,
+      divingSince: diver?.divingSince,
+    );

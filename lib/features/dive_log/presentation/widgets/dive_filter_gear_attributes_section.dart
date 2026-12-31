@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -28,11 +29,17 @@ class DiveFilterGearAttributesSection extends ConsumerWidget {
     required this.category,
     required this.conditions,
     required this.onChanged,
+    this.ownerId,
   });
+
+  /// Whose gear decides the categories, or null for the active diver's.
+  final String? ownerId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final owned = ref.watch(diveGearTypesProvider);
+    final owned = diveGearTypesIn(
+      ref.watch(refineEquipment(ownerId)).value ?? const [],
+    );
     final categories = [
       for (final type in EquipmentType.values)
         if ((owned.contains(type) || type == category) &&

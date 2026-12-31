@@ -4,8 +4,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/dive_log/presentation/utils/filter_option_search.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_filter_gear_attributes_section.dart';
@@ -14,7 +14,6 @@ import 'package:submersion/features/dive_types/domain/favourite_dive_types.dart'
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
-import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
@@ -95,10 +94,15 @@ class RefineGasEquipmentGroup extends ConsumerStatefulWidget {
     super.key,
     required this.draft,
     required this.onChanged,
+    this.ownerId,
   });
 
   final DiveFilterState draft;
   final ValueChanged<DiveFilterState> onChanged;
+
+  /// Whose records the group offers, or null for the active diver's; see
+  /// [RefineChoices].
+  final String? ownerId;
 
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {
@@ -213,7 +217,7 @@ class _RefineGasEquipmentGroupState
       children: [
         RefineSubLabel(l10n.diveLog_filter_sectionDiveType),
         ref
-            .watch(diveTypesProvider)
+            .watch(refineDiveTypes(widget.ownerId))
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text(l10n.diveLog_listPage_errorLoading(e)),
@@ -281,7 +285,7 @@ class _RefineGasEquipmentGroupState
         ),
         RefineSubLabel(l10n.diveLog_search_label_equipment),
         ref
-            .watch(allEquipmentProvider)
+            .watch(refineEquipment(widget.ownerId))
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => Text(l10n.diveLog_search_errorLoadingEquipment),
@@ -366,6 +370,7 @@ class _RefineGasEquipmentGroupState
         ),
         const SizedBox(height: 8),
         DiveFilterGearAttributesSection(
+          ownerId: widget.ownerId,
           category: _gearCategory,
           conditions: _gearConditions,
           onChanged: (category, conditions) {
@@ -378,7 +383,7 @@ class _RefineGasEquipmentGroupState
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionDiveComputer),
         ref
-            .watch(allDiveComputersProvider)
+            .watch(refineDiveComputers(widget.ownerId))
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => Text(l10n.transfer_computers_errorLoading),

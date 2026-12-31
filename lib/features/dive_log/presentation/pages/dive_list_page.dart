@@ -317,7 +317,6 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                   const PopupMenuDivider(),
                   PopupMenuItem(
                     value: 'numbering',
-                    enabled: ref.read(pushedDiveOwnerProvider) == null,
                     child: Row(
                       children: [
                         const Icon(Icons.format_list_numbered, size: 20),
@@ -374,6 +373,8 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                     ),
                   ),
                 ],
+                // These work on the active diver's whole logbook.
+                canChange: ref.read(otherDiveListOwnerProvider) == null,
                 changing: const {
                   'numbering',
                   'match_sites',

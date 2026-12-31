@@ -16,10 +16,15 @@ class RefineCustomFieldsGroup extends ConsumerStatefulWidget {
     super.key,
     required this.draft,
     required this.onChanged,
+    this.ownerId,
   });
 
   final DiveFilterState draft;
   final ValueChanged<DiveFilterState> onChanged;
+
+  /// Whose records the group offers, or null for the active diver's; see
+  /// [RefineChoices].
+  final String? ownerId;
 
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {'customFieldKey', 'customFieldValue'};
@@ -51,7 +56,7 @@ class _RefineCustomFieldsGroupState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final d = widget.draft;
-    final diverId = ref.watch(currentDiverIdProvider);
+    final diverId = widget.ownerId ?? ref.watch(currentDiverIdProvider);
     // `.value` keeps the last keys through a reload, failed or pending, so
     // the controls never blink out to the "no custom fields" text.
     final keys = diverId == null

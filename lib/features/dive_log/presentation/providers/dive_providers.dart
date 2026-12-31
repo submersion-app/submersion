@@ -35,6 +35,7 @@ import 'package:submersion/features/dive_log/domain/entities/source_profile.dart
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_list_owner_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_readers.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
@@ -51,14 +52,8 @@ export 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 // Re-export diveRepositoryProvider (declared in its own dependency-only module
 // to avoid import cycles) so existing consumers can keep importing it from here.
 export 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
-
-/// Only the pushed logbook changes scope. Creating a dive and all other
-/// profile operations still use the active diver.
-final pushedDiveOwnerProvider = StateProvider<String?>((ref) => null);
-final diveListDiverIdProvider = Provider<String?>(
-  (ref) =>
-      ref.watch(pushedDiveOwnerProvider) ?? ref.watch(currentDiverIdProvider),
-);
+// Whose dives the list shows, in a dependency-only module for the same reason.
+export 'package:submersion/features/dive_log/presentation/providers/dive_list_owner_providers.dart';
 
 /// Keep the ordinary logbook's live cache writers. A pushed course can
 /// belong to a different diver, whose service verdicts are query-local.
@@ -876,6 +871,10 @@ class PaginatedDiveListNotifier
   /// Counts active-diver switches, so an operation spanning an await can tell
   /// the loaded rows changed owner under it, even across a switch back.
   int _diverSwitches = 0;
+
+  /// [_diverSwitches] when the rows on screen were asked for: a quiet reload
+  /// keeps those rows, which it may not do once they are another diver's.
+  int _rowsDiverSwitches = 0;
   int _currentOffset = 0;
   int _revision = 0;
   static const _pageSize = 50;
@@ -895,9 +894,10 @@ class PaginatedDiveListNotifier
   /// a time means each reads a snapshot that is still current when it writes.
   Future<void> _pagingQueue = Future<void>.value();
 
-  /// Counts filter changes, so only the newest queued first-page load for
-  /// them runs; each reads the filter when it runs, so the others repeat it.
-  int _filterLoads = 0;
+  /// Counts filter and diver changes, so only the newest queued first-page
+  /// load for them runs; each reads both when it runs, so the others repeat
+  /// it.
+  int _scopeLoads = 0;
 
   PaginatedDiveListNotifier(this._repository, this._ref)
     : super(const AsyncValue.loading()) {
@@ -906,7 +906,7 @@ class PaginatedDiveListNotifier
       if (previous != next) {
         _currentDiverId = next;
         _diverSwitches++;
-        loadFirstPage();
+        _enqueueScopeLoad();
       }
     });
     _ref.listen<DiveFilterState>(diveFilterProvider, (previous, next) {
@@ -922,13 +922,7 @@ class PaginatedDiveListNotifier
                   axesSuspended: next.axesSuspended,
                 ) ==
                 next;
-        final load = ++_filterLoads;
-        _enqueuePaging(() async {
-          // A later change is queued too: it runs the same latest filter,
-          // so this one would only repeat the query.
-          if (load != _filterLoads) return;
-          await _loadFirstPage(quiet: searchOnly);
-        });
+        _enqueueScopeLoad(quiet: searchOnly);
       }
     });
     _followFilterTicks(_ref.read(diveFilterProvider));
@@ -998,6 +992,23 @@ class PaginatedDiveListNotifier
 
   Future<void> loadFirstPage() => _enqueuePaging(_loadFirstPage);
 
+  /// Queues the first page again for a changed filter or diver.
+  void _enqueueScopeLoad({bool quiet = false}) {
+    final load = ++_scopeLoads;
+    _enqueuePaging(() async {
+      if (!mounted) return;
+      // A pushed list sets its owner and its filter together, but the owner
+      // reaches this notifier through a derived provider, which refreshes
+      // only later. Reading it here delivers that change now, so this load
+      // gives way to the one it queues rather than run for the last diver.
+      _ref.read(diveListDiverIdProvider);
+      // A later change is queued too: it runs the same latest filter and
+      // diver, so this one would only repeat the query.
+      if (load != _scopeLoads) return;
+      await _loadFirstPage(quiet: quiet);
+    });
+  }
+
   /// Whether the loaded rows came from a filtered query. An add or an edit
   /// can then move a dive into or out of the filter, which only the query can
   /// tell, so those reload the loaded pages rather than patch them (#2669).
@@ -1022,13 +1033,17 @@ class PaginatedDiveListNotifier
       );
 
   /// A [quiet] load keeps the current rows until the new first page lands,
-  /// instead of showing a spinner.
+  /// instead of showing a spinner, unless they are another diver's.
   Future<void> _loadFirstPage({bool quiet = false}) async {
     // Queued work can reach its turn after the notifier is gone: this provider
     // is invalidated from half a dozen places (imports, merges, renumbering),
     // and writing state on a disposed StateNotifier throws.
     if (!mounted) return;
-    if (!quiet || !state.hasValue) state = const AsyncValue.loading();
+    final sameDiver = _rowsDiverSwitches == _diverSwitches;
+    if (!quiet || !state.hasValue || !sameDiver) {
+      state = const AsyncValue.loading();
+    }
+    _rowsDiverSwitches = _diverSwitches;
     _currentOffset = 0;
     try {
       final filter = _ref.read(diveFilterProvider);
@@ -1130,11 +1145,11 @@ class PaginatedDiveListNotifier
       // A change of query meanwhile queues its own reload behind this; the
       // rows read so far no longer answer it, so stop rather than page the
       // new query from the old one's cursor.
-      final filterLoads = _filterLoads;
+      final scopeLoads = _scopeLoads;
       final diverSwitches = _diverSwitches;
       final sort = _ref.read(diveSortProvider);
       bool queryChanged() =>
-          filterLoads != _filterLoads ||
+          scopeLoads != _scopeLoads ||
           diverSwitches != _diverSwitches ||
           sort != _ref.read(diveSortProvider);
       var limit = _pageSize;
@@ -1171,11 +1186,11 @@ class PaginatedDiveListNotifier
   /// diver changed before or while it runs queues its own reload; reading on
   /// would page the new query from the old one's cursor, so it stops.
   Future<void> loadRest() {
-    final filterLoads = _filterLoads;
+    final scopeLoads = _scopeLoads;
     final diverSwitches = _diverSwitches;
     final sort = _ref.read(diveSortProvider);
     bool queryChanged() =>
-        filterLoads != _filterLoads ||
+        scopeLoads != _scopeLoads ||
         diverSwitches != _diverSwitches ||
         sort != _ref.read(diveSortProvider);
     return _enqueuePaging(() => _loadRest(queryChanged));

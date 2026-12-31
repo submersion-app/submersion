@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/filter_option_search.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/searchable_filter_dropdown.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_field.dart';
-import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_choices.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -19,10 +18,15 @@ class RefineLocationGroup extends ConsumerWidget {
     super.key,
     required this.draft,
     required this.onChanged,
+    this.ownerId,
   });
 
   final DiveFilterState draft;
   final ValueChanged<DiveFilterState> onChanged;
+
+  /// Whose records the group offers, or null for the active diver's; see
+  /// [RefineChoices].
+  final String? ownerId;
 
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {'siteId', 'tripId', 'diveCenterId'};
@@ -44,11 +48,12 @@ class RefineLocationGroup extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ref
-            .watch(sitesProvider)
+            .watch(sitePickerSites(ownerId))
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => Text(l10n.diveLog_filter_errorLoadingSites),
               data: (_) => SitePickerField(
+                ownerId: ownerId,
                 value: draft.siteId,
                 onChanged: (v) => onChanged(
                   draft.copyWith(siteId: v, clearSiteId: v == null),
@@ -57,7 +62,7 @@ class RefineLocationGroup extends ConsumerWidget {
             ),
         gap,
         ref
-            .watch(allTripsProvider)
+            .watch(refineTrips(ownerId))
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => Text(l10n.diveLog_search_errorLoadingTrips),
@@ -87,7 +92,7 @@ class RefineLocationGroup extends ConsumerWidget {
             ),
         gap,
         ref
-            .watch(allDiveCentersProvider)
+            .watch(refineDiveCenters(ownerId))
             .when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => Text(l10n.diveLog_search_errorLoadingCenters),

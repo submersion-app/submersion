@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/query/dive_column_filter_edits.dart
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/query/presentation/entity_query_editor.dart';
+import 'package:submersion/features/query/presentation/providers/query_name_index_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_menu.dart';
@@ -98,7 +99,20 @@ Future<void> _addColumnFilter(
   StateProvider<DiveFilterState> filterProvider,
 ) async {
   final spec = kDiveColumnFilters[field]!;
-  final editor = readQueryEditorContext(context, ref, diveQueryEntity);
+  final owner = filterProvider == diveFilterProvider
+      ? ref.read(otherDiveListOwnerProvider)
+      : null;
+  if (owner != null) {
+    // Nothing else may have loaded this diver's names yet.
+    await ref.read(queryNameIndexForDiverProvider(owner).future);
+    if (!context.mounted) return;
+  }
+  final editor = readQueryEditorContext(
+    context,
+    ref,
+    diveQueryEntity,
+    namesDiverId: owner,
+  );
   final target = resolvePath(editor.registry, editor.root, spec.path);
   final op = opsFor(target).first;
   final QueryNode rule;

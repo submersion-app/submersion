@@ -260,6 +260,19 @@ void main() {
       expect(find.byType(Checkbox), findsNothing);
     });
 
+    testWidgets('the progress is announced once', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpDerived(
+        tester,
+        derived(RequirementKind.diveQuery, targetCount: 5, derivedAmount: 3),
+      );
+      final label = tester
+          .getSemantics(find.text('3 of 5 matching dives'))
+          .label;
+      expect('3 of 5 matching dives'.allMatches(label), hasLength(1));
+      semantics.dispose();
+    });
+
     testWidgets('a positive derived count opens the matching dive list', (
       tester,
     ) async {

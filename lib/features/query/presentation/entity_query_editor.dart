@@ -67,6 +67,7 @@ class EntityQueryEditor extends ConsumerWidget {
     this.canSave,
     this.initialTab = 0,
     this.onValidityChanged,
+    this.namesDiverId,
   });
 
   final QueryEntity root;
@@ -81,10 +82,19 @@ class EntityQueryEditor extends ConsumerWidget {
   /// See [QueryEditor.onValidityChanged].
   final ValueChanged<bool>? onValidityChanged;
 
+  /// Whose names the editor offers and resolves, or null for the active
+  /// diver's.
+  final String? namesDiverId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return QueryEditor(
-      context: watchQueryEditorContext(context, ref, root),
+      context: watchQueryEditorContext(
+        context,
+        ref,
+        root,
+        namesDiverId: namesDiverId,
+      ),
       value: value,
       onChanged: onChanged,
       strings: queryEditorStringsOf(context.l10n),
@@ -102,12 +112,13 @@ class EntityQueryEditor extends ConsumerWidget {
 QueryEditorContext watchQueryEditorContext(
   BuildContext context,
   WidgetRef ref,
-  QueryEntity root,
-) => QueryEditorContext(
+  QueryEntity root, {
+  String? namesDiverId,
+}) => QueryEditorContext(
   registry: appQueryRegistry,
   root: root,
   prefs: ref.watch(queryUnitPrefsProvider),
-  names: ref.watch(queryNameIndexProvider).value ?? NameIndex.empty,
+  names: ref.watch(queryNamesOf(namesDiverId)).value ?? NameIndex.empty,
   labels: AppQueryLabels(context),
   now: DateTime.now,
   language: ref.watch(queryLanguageProvider),
@@ -118,12 +129,13 @@ QueryEditorContext watchQueryEditorContext(
 QueryEditorContext readQueryEditorContext(
   BuildContext context,
   WidgetRef ref,
-  QueryEntity root,
-) => QueryEditorContext(
+  QueryEntity root, {
+  String? namesDiverId,
+}) => QueryEditorContext(
   registry: appQueryRegistry,
   root: root,
   prefs: ref.read(queryUnitPrefsProvider),
-  names: ref.read(queryNameIndexProvider).value ?? NameIndex.empty,
+  names: ref.read(queryNamesOf(namesDiverId)).value ?? NameIndex.empty,
   labels: AppQueryLabels(context),
   now: DateTime.now,
   language: ref.read(queryLanguageProvider),

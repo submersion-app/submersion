@@ -90,6 +90,7 @@ class _RecordingExportService implements ExportService {
   /// The personalization the bulk sheet routed through, for assertions.
   Diver? pdfDiver;
   Uint8List? pdfDiverPhoto;
+  List<Certification>? pdfCertifications;
 
   /// The dive types the last CSV or PDF export was handed (#1834).
   Map<String, DiveTypeEntity>? diveTypesById;
@@ -120,6 +121,7 @@ class _RecordingExportService implements ExportService {
     pdfOptions = options;
     pdfDiver = diver;
     pdfDiverPhoto = diverPhoto;
+    pdfCertifications = certifications;
     this.diveTypesById = diveTypesById;
     return _share('pdf');
   }
@@ -143,6 +145,7 @@ class _RecordingExportService implements ExportService {
     pdfOptions = options;
     pdfDiver = diver;
     pdfDiverPhoto = diverPhoto;
+    pdfCertifications = certifications;
     this.diveTypesById = diveTypesById;
     return _save('pdf');
   }
@@ -314,6 +317,8 @@ void main() {
   Future<void> pumpAndOpenExportSheet(
     WidgetTester tester, {
     Diver? diver,
+    Diver? listOwner,
+    List<Certification> ownerCertifications = const [],
     DiverPhotoLoader? photoLoader,
     Map<String, List<BuddyWithRole>> linkedBuddies = const {},
     Future<List<DiveTypeEntity>>? diveTypes,
@@ -356,6 +361,15 @@ void main() {
           ),
           allCertificationsProvider.overrideWith((ref) async => const []),
           currentDiverProvider.overrideWith((ref) async => diver),
+          if (listOwner != null) ...[
+            pushedDiveOwnerProvider.overrideWith((ref) => listOwner.id),
+            diverByIdProvider(
+              listOwner.id,
+            ).overrideWith((ref) async => listOwner),
+            diverCertificationsLoaderProvider.overrideWithValue(
+              (id) async => id == listOwner.id ? ownerCertifications : const [],
+            ),
+          ],
           // The real loader reads the file system, and a dart:io await never
           // completes inside testWidgets' FakeAsync zone.
           if (photoLoader != null)
@@ -556,6 +570,47 @@ void main() {
 
       expect(exportService.pdfDiver?.id, 'me');
       expect(exportService.pdfDiverPhoto, portrait);
+    });
+
+    testWidgets('a list of another diver\'s dives exports as theirs', (
+      tester,
+    ) async {
+      final card = Certification(
+        id: 'theirs',
+        name: 'Rescue',
+        agency: 'padi',
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      );
+      await pumpAndOpenExportSheet(
+        tester,
+        diver: diver,
+        listOwner: Diver(
+          id: 'other',
+          name: 'Grace',
+          photoPath: '/portraits/grace.jpg',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+        ownerCertifications: [card],
+        photoLoader: (path) async =>
+            path == '/portraits/grace.jpg' ? portrait : null,
+      );
+      await tester.tap(find.text('PDF Logbook'));
+      await tester.pumpAndSettle();
+      final cards = find.text('Include Certification Cards');
+      await tester.ensureVisible(cards);
+      await tester.pumpAndSettle();
+      await tester.tap(cards);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Export PDF'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+
+      expect(exportService.pdfDiver?.id, 'other');
+      expect(exportService.pdfDiverPhoto, portrait);
+      expect(exportService.pdfCertifications, [card]);
     });
 
     testWidgets('reaches the export service on save', (tester) async {
