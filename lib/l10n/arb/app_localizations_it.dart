@@ -60230,6 +60230,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra l’attrezzatura di ogni immersione su un subacqueo nella scheda Attrezzatura';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Mostra l\'assetto calcolato nelle immersioni';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Aggiunge l\'assetto calcolato sotto la zavorra';
+
+  @override
   String get settings_appearance_tissueColorScheme =>
       'Colori del carico tissutale';
 

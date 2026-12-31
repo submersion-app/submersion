@@ -17435,6 +17435,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Mostrar la atribución de origen en las métricas de inmersión",
   "settings_appearance_showDiveFigure": "Mostrar la figura del buceador en las inmersiones",
   "settings_appearance_showDiveFigure_subtitle": "Mostrar el equipo de cada inmersión sobre un buceador en su tarjeta de equipo",
+  "settings_appearance_showModeledBuoyancy": "Mostrar la flotabilidad calculada en las inmersiones",
+  "settings_appearance_showModeledBuoyancy_subtitle": "Añade la flotabilidad calculada debajo de los lastres",
   "settings_appearance_tissueColorScheme": "Colores de la carga tisular",
   "settings_appearance_tissueColorScheme_subtitle": "Escala de colores de los mapas de calor de tejidos y de la vista 3D",
   "diveLog_detail_gearFigureName": "Equipo de esta inmersión",
