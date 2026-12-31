@@ -112,13 +112,13 @@ void main() {
     await tester.pump();
     expect(find.text('Headings from true north'), findsOneWidget);
     expect(
-      find.text('1–2: 90 m (90 m along the bottom) · 000° N'),
+      find.text('1–2: 000° N · 90 m (90 m along the bottom)'),
       findsOneWidget,
     );
     // Two points on the same place: no heading.
     expect(find.text('2–3: 120 m (121 m along the bottom)'), findsOneWidget);
     expect(
-      find.text('3–4: 90 m (90 m along the bottom) · 180° S'),
+      find.text('3–4: 180° S · 90 m (90 m along the bottom)'),
       findsOneWidget,
     );
   });

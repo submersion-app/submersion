@@ -312,9 +312,11 @@ class _Details extends StatelessWidget {
             distance,
             units.formatGeoDistance(bed, decimals: 2),
           );
-    return [
-      '${i + 1}–${i + 2}: $length',
+    // The heading first: a phone shows only the start of the line.
+    final parts = [
       if (headings[i] case final heading?) localizedBearing(l10n, heading),
-    ].join(' · ');
+      length,
+    ];
+    return '${i + 1}–${i + 2}: ${parts.join(' · ')}';
   }
 }
