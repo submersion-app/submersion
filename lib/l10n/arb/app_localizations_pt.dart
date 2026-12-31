@@ -46390,6 +46390,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Perfil';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Este arquivo não indica a moeda dos preços. Eles serão importados em $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Alterar';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Moeda dos preços';
+
+  @override
   String get universalImport_label_options => 'Opções';
 
   @override

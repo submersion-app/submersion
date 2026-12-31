@@ -46109,6 +46109,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Profiel';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Dit bestand vermeldt niet in welke valuta de prijzen zijn. Ze worden geïmporteerd in $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Wijzigen';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle =>
+      'Valuta van de prijzen';
+
+  @override
   String get universalImport_label_options => 'Opties';
 
   @override

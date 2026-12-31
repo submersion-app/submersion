@@ -29,7 +29,8 @@ import 'package:submersion/features/universal_import/presentation/providers/univ
 /// real one over the current test database; only the parsed payload, the
 /// active diver and the settings are supplied. Every item the review does
 /// not flag is selected, and each flagged duplicate gets [duplicateAction].
-/// [onReview] sees the bundle the Review step would show.
+/// [onReview] sees the bundle the Review step would show, and [adjust]
+/// returns it as the diver changed it there.
 ///
 /// [state] adjusts the import state the payload is loaded into (a Garmin
 /// download's files and pending marker, say), [overrides] adds providers,
@@ -44,6 +45,8 @@ Future<UnifiedImportResult> importThroughWizard(
   required Diver diver,
   DuplicateAction duplicateAction = DuplicateAction.skip,
   void Function(ImportBundle reviewed)? onReview,
+  ImportBundle Function(ImportBundle reviewed)? adjust,
+  AppSettings settings = const AppSettings(),
   UniversalImportState Function(UniversalImportState state)? state,
   List<Override> overrides = const [],
   bool selectNothing = false,
@@ -58,7 +61,7 @@ Future<UnifiedImportResult> importThroughWizard(
         universalImportNotifierProvider.overrideWith(
           (ref) => _PayloadImportNotifier(ref, payload, state),
         ),
-        settingsProvider.overrideWith((ref) => _DefaultSettings()),
+        settingsProvider.overrideWith((ref) => _FixedSettings(settings)),
         currentDiverProvider.overrideWith((ref) async => diver),
         // The review's duplicate check reads the diver's gear, tags and dive
         // centers through these; the other libraries stay empty.
@@ -91,8 +94,9 @@ Future<UnifiedImportResult> importThroughWizard(
   await tester.pumpAndSettle();
 
   final result = await tester.runAsync(() async {
-    final bundle = await adapter.checkDuplicates(await adapter.buildBundle());
-    onReview?.call(bundle);
+    final reviewed = await adapter.checkDuplicates(await adapter.buildBundle());
+    onReview?.call(reviewed);
+    final bundle = adjust?.call(reviewed) ?? reviewed;
     final selections = <ImportEntityType, Set<int>>{};
     final actions = <ImportEntityType, Map<int, DuplicateAction>>{};
     for (final MapEntry(key: type, value: group) in bundle.groups.entries) {
@@ -121,9 +125,9 @@ class _PayloadImportNotifier extends UniversalImportNotifier {
   }
 }
 
-class _DefaultSettings extends StateNotifier<AppSettings>
+class _FixedSettings extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _DefaultSettings() : super(const AppSettings());
+  _FixedSettings(super.settings);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

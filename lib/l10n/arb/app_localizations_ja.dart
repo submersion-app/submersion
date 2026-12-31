@@ -44343,6 +44343,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'プロフィール';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'このファイルには価格の通貨が記載されていません。$currency としてインポートされます。';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => '変更';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => '価格の通貨';
+
+  @override
   String get universalImport_label_options => 'オプション';
 
   @override

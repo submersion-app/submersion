@@ -104,6 +104,7 @@ import 'package:submersion/features/universal_import/presentation/widgets/file_s
 import 'package:submersion/features/universal_import/presentation/widgets/file_triage_step.dart';
 import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -605,7 +606,21 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
           ? _labelTargets(groups, payload, targets)
           : groups,
       nextDiveNumberByTarget: await _nextDiveNumbers(targets.keys),
+      priceCurrency: hasPricesWithoutCurrency(payload)
+          ? await _defaultCurrency()
+          : null,
     );
+  }
+
+  /// The active diver's default currency, once their settings have loaded: a
+  /// file opened right after launch would otherwise offer the built-in one.
+  Future<String> _defaultCurrency() async {
+    try {
+      await readProvider(settingsProvider.notifier).settingsLoaded;
+    } catch (_) {
+      // Already logged by the notifier; the defaults are the fallback.
+    }
+    return readProvider(settingsProvider).defaultCurrency;
   }
 
   /// What the Review step shows about where this import came from (issue
@@ -811,11 +826,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       await _fillsAlreadyHere(payload.entitiesOf(ui.ImportEntityType.fills)),
     );
 
-    return ImportBundle(
-      source: bundle.source,
-      groups: updatedGroups,
-      nextDiveNumberByTarget: bundle.nextDiveNumberByTarget,
-    );
+    return bundle.copyWith(groups: updatedGroups);
   }
 
   /// One importer run: [payload] with the review state that indexes it,
@@ -834,7 +845,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
     required bool retainSourceDiveNumbers,
     ImportProgressCallback? onProgress,
     ImportCancellationToken? cancelToken,
-  }) {
+  }) async {
     // Resolve selections for all entity types: include duplicate items
     // whose action is importAsNew (not just the base selection set).
     Set<int> resolve(wizard.ImportEntityType type) =>
@@ -902,6 +913,10 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       repositories: repos,
       diverId: diverId,
       retainSourceDiveNumbers: retainSourceDiveNumbers,
+      courseCostCurrency: await _courseCostCurrency(
+        bundle.priceCurrency,
+        diverId,
+      ),
       // The confirmed options, not the raw auto-detection: Source
       // Confirmation lets the diver override a wrong guess, the parse
       // already ran on the override, and a resync later picks its parser
@@ -949,8 +964,34 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
     );
   }
 
+  /// What to write to a course [diverId] gets with a cost but no currency:
+  /// [priceCurrency], or null when that is the profile's own default.
+  ///
+  /// A course without a currency follows the default, and Submersion's own
+  /// UDDF export leaves it out for that reason, so writing the default would
+  /// pin a course that was restored unchanged.
+  Future<String?> _courseCostCurrency(
+    String? priceCurrency,
+    String diverId,
+  ) async {
+    if (priceCurrency == null) return null;
+    final active = await readProvider(currentDiverProvider.future);
+    final settings = diverId == active?.id
+        ? readProvider(settingsProvider)
+        : await readProvider(
+                diverSettingsRepositoryProvider,
+              ).getSettingsForDiver(diverId) ??
+              const AppSettings();
+    return priceCurrency == settings.defaultCurrency ? null : priceCurrency;
+  }
+
   /// [diverId] is the active diver, whose settings [settingsProvider] holds.
-  Future<UddfEntityImporter> _buildImporter({required String diverId}) async {
+  /// [priceCurrency] is the review step's currency for prices the file gives
+  /// without one (issue #6235).
+  Future<UddfEntityImporter> _buildImporter({
+    required String diverId,
+    required String? priceCurrency,
+  }) async {
     final settings = readProvider(settingsProvider);
     final resolver = DefaultTankPresetResolver(
       repository: readProvider(tankPresetRepositoryProvider),
@@ -964,6 +1005,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       defaultStartPressure: settings.defaultStartPressure,
       applyDefaultTankToImports: settings.applyDefaultTankToImports,
       defaultPurchaseCurrency: settings.defaultCurrency,
+      priceCurrency: priceCurrency,
       placeNameLanguage: settings.placeNameLanguage,
       shareCustomAgenciesByDefault: await readProvider(
         shareByDefaultProvider.future,
@@ -1184,7 +1226,10 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
 
     final skipped = _countSkipped(selections, duplicateActions);
     final repos = universalImportRepositories(_container);
-    final importer = await _buildImporter(diverId: currentDiver.id);
+    final importer = await _buildImporter(
+      diverId: currentDiver.id,
+      priceCurrency: bundle.priceCurrency,
+    );
 
     // Every profile this import writes to, the active one first (#1893). A
     // payload the Divers step never split is one untargeted slice, imported

@@ -47151,6 +47151,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'ملف الغواص';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'لا يذكر هذا الملف عملة أسعاره. سيتم استيرادها بعملة $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'تغيير';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'عملة الأسعار';
+
+  @override
   String get universalImport_label_options => 'خيارات';
 
   @override

@@ -45312,6 +45312,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'פרופיל';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'הקובץ אינו מציין את מטבע המחירים. הם ייובאו במטבע $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'שינוי';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'מטבע המחירים';
+
+  @override
   String get universalImport_label_options => 'אפשרויות';
 
   @override

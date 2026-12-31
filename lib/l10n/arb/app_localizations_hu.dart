@@ -46153,6 +46153,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Profil';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Ez a fájl nem adja meg az árak pénznemét. Az importálás pénzneme: $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Módosítás';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Az árak pénzneme';
+
+  @override
   String get universalImport_label_options => 'Beállítások';
 
   @override
