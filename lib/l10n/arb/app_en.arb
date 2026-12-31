@@ -10474,6 +10474,7 @@
   "pdf_unknownSite": "Unknown Site",
   "pdf_signaturePlaceholder": "[Signature]",
   "pdf_signerBuddy": "Buddy",
+  "pdf_signerDiver": "Diver",
   "pdf_signerInstructor": "Instructor",
   "pdf_officialStamp": "Official Stamp",
   "pdf_certifications": "Certifications",
@@ -10737,6 +10738,9 @@
         "type": "String"
       }
     }
+  },
+  "@pdf_signerDiver": {
+    "description": "Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive"
   },
   "@pdf_tripDiveTitle": {
     "placeholders": {
@@ -17352,7 +17356,7 @@
   "diveDetailSection_buddies_name": "Buddies",
   "diveDetailSection_buddies_description": "Buddy list with roles",
   "diveDetailSection_signatures_name": "Signatures",
-  "diveDetailSection_signatures_description": "Buddy/instructor signature display and capture",
+  "diveDetailSection_signatures_description": "Diver, buddy and instructor signatures",
   "diveDetailSection_equipment_name": "Equipment",
   "diveDetailSection_health_description": "Heart rate, recovery and sleep from Apple Health",
   "diveDetailSection_equipment_description": "Equipment used in dive",
@@ -21009,6 +21013,7 @@
   "signatures_action_readyToSign": "Ready to Sign",
   "signatures_action_request": "Request",
   "signatures_action_saveSignature": "Save Signature",
+  "signatures_action_sign": "Sign",
   "signatures_buddyCard_notSignedSemantics": "{name} signature, not signed",
   "signatures_buddyCard_signedSemantics": "{name} signature, signed",
   "signatures_captureInstructorSignature": "Capture Instructor Signature",
@@ -21023,15 +21028,17 @@
   "signatures_field_instructorNameHint": "Enter instructor name",
   "signatures_handoff_title": "Hand your device to",
   "signatures_buddySignature": "Buddy Signature",
+  "signatures_diverSignature": "Diver Signature",
   "signatures_instructorSignature": "Instructor Signature",
   "signatures_noSignatureImage": "No signature image",
+  "signatures_selfCard_you": "You",
   "signatures_notSigned": "Not signed",
   "@signatures_notSigned": {
     "description": "Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked)."
   },
   "signatures_signHere": "{name} - Sign Here",
   "signatures_signed": "Signed",
-  "signatures_signedCountSemantics": "{signed} of {total} buddies have signed",
+  "signatures_signedCountSemantics": "{signed} of {total} have signed",
   "signatures_signedDate": "Signed {date}",
   "signatures_title": "Signatures",
   "signatures_viewSignature": "View signature",
@@ -21114,6 +21121,15 @@
   "@signatures_handoff_title": {
     "description": "Instruction text before handing device to buddy for signing"
   },
+  "@signatures_action_sign": {
+    "description": "Button with which the diver signs their own dive, on their row of the Signatures card"
+  },
+  "@signatures_diverSignature": {
+    "description": "Title of the diver's own signature in its full view"
+  },
+  "@signatures_selfCard_you": {
+    "description": "Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role"
+  },
   "@signatures_buddySignature": {
     "description": "Title of a saved buddy signature card and its full view"
   },
@@ -21136,7 +21152,7 @@
     "description": "Badge label indicating a dive has been signed"
   },
   "@signatures_signedCountSemantics": {
-    "description": "Accessibility label for the signed count badge",
+    "description": "Accessibility label for the signed count badge: how many of the diver and their buddies have signed",
     "placeholders": {
       "signed": {
         "type": "Object",

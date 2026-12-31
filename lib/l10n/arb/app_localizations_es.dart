@@ -17141,6 +17141,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pdf_signerBuddy => 'Compañero';
 
   @override
+  String get pdf_signerDiver => 'Buceador';
+
+  @override
   String get pdf_signerInstructor => 'Instructor';
 
   @override
@@ -26956,7 +26959,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Visualización y captura de firma de compañero/instructor';
+      'Firmas del buceador, el compañero y el instructor';
 
   @override
   String get diveDetailSection_equipment_name => 'Equipo';
@@ -35762,6 +35765,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signatures_action_saveSignature => 'Guardar Firma';
 
   @override
+  String get signatures_action_sign => 'Firmar';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'Firma de $name, no firmado';
   }
@@ -35814,10 +35820,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signatures_buddySignature => 'Firma del compañero';
 
   @override
+  String get signatures_diverSignature => 'Firma del buceador';
+
+  @override
   String get signatures_instructorSignature => 'Firma del Instructor';
 
   @override
   String get signatures_noSignatureImage => 'Sin imagen de firma';
+
+  @override
+  String get signatures_selfCard_you => 'Tú';
 
   @override
   String get signatures_notSigned => 'Sin firmar';
@@ -35832,7 +35844,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed de $total compañeros han firmado';
+    return '$signed de $total han firmado';
   }
 
   @override

@@ -17094,6 +17094,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pdf_signerBuddy => 'Búvártárs';
 
   @override
+  String get pdf_signerDiver => 'Búvár';
+
+  @override
   String get pdf_signerInstructor => 'Oktató';
 
   @override
@@ -26853,7 +26856,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Partner/oktató aláírás megjelenítése és rögzítése';
+      'A búvár, a partner és az oktató aláírása';
 
   @override
   String get diveDetailSection_equipment_name => 'Felszerelés';
@@ -35571,6 +35574,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get signatures_action_saveSignature => 'Aláírás mentése';
 
   @override
+  String get signatures_action_sign => 'Aláírás';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name aláírás, nincs aláírva';
   }
@@ -35621,10 +35627,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get signatures_buddySignature => 'Búvártárs aláírása';
 
   @override
+  String get signatures_diverSignature => 'Búvár aláírása';
+
+  @override
   String get signatures_instructorSignature => 'Oktató aláírása';
 
   @override
   String get signatures_noSignatureImage => 'Nincs aláírás kép';
+
+  @override
+  String get signatures_selfCard_you => 'Te';
 
   @override
   String get signatures_notSigned => 'Nincs aláírva';
@@ -35639,7 +35651,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed búvártárs írt alá a(z) $total-ból';
+    return '$total főből $signed írta alá';
   }
 
   @override

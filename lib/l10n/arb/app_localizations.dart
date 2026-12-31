@@ -27064,6 +27064,12 @@ abstract class AppLocalizations {
   /// **'Buddy'**
   String get pdf_signerBuddy;
 
+  /// Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get pdf_signerDiver;
+
   /// No description provided for @pdf_signerInstructor.
   ///
   /// In en, this message translates to:
@@ -42076,7 +42082,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveDetailSection_signatures_description.
   ///
   /// In en, this message translates to:
-  /// **'Buddy/instructor signature display and capture'**
+  /// **'Diver, buddy and instructor signatures'**
   String get diveDetailSection_signatures_description;
 
   /// No description provided for @diveDetailSection_equipment_name.
@@ -56417,6 +56423,12 @@ abstract class AppLocalizations {
   /// **'Save Signature'**
   String get signatures_action_saveSignature;
 
+  /// Button with which the diver signs their own dive, on their row of the Signatures card
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signatures_action_sign;
+
   /// Accessibility label for a buddy signature card that has not been signed
   ///
   /// In en, this message translates to:
@@ -56501,6 +56513,12 @@ abstract class AppLocalizations {
   /// **'Buddy Signature'**
   String get signatures_buddySignature;
 
+  /// Title of the diver's own signature in its full view
+  ///
+  /// In en, this message translates to:
+  /// **'Diver Signature'**
+  String get signatures_diverSignature;
+
   /// Label for instructor signature section
   ///
   /// In en, this message translates to:
@@ -56512,6 +56530,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No signature image'**
   String get signatures_noSignatureImage;
+
+  /// Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get signatures_selfCard_you;
 
   /// Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked).
   ///
@@ -56531,10 +56555,10 @@ abstract class AppLocalizations {
   /// **'Signed'**
   String get signatures_signed;
 
-  /// Accessibility label for the signed count badge
+  /// Accessibility label for the signed count badge: how many of the diver and their buddies have signed
   ///
   /// In en, this message translates to:
-  /// **'{signed} of {total} buddies have signed'**
+  /// **'{signed} of {total} have signed'**
   String signatures_signedCountSemantics(Object signed, Object total);
 
   /// Timestamp showing when a signature was made

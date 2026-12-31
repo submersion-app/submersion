@@ -16783,6 +16783,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pdf_signerBuddy => 'שותף';
 
   @override
+  String get pdf_signerDiver => 'צולל';
+
+  @override
   String get pdf_signerInstructor => 'מדריך';
 
   @override
@@ -26397,7 +26400,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'הצגה ולכידה של חתימות חבר/מדריך';
+      'חתימות הצולל, החבר והמדריך';
 
   @override
   String get diveDetailSection_equipment_name => 'ציוד';
@@ -34880,6 +34883,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signatures_action_saveSignature => 'שמור חתימה';
 
   @override
+  String get signatures_action_sign => 'חתימה';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'חתימת $name, לא נחתם';
   }
@@ -34929,10 +34935,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signatures_buddySignature => 'חתימת שותף';
 
   @override
+  String get signatures_diverSignature => 'חתימת צולל';
+
+  @override
   String get signatures_instructorSignature => 'חתימת מדריך';
 
   @override
   String get signatures_noSignatureImage => 'אין תמונת חתימה';
+
+  @override
+  String get signatures_selfCard_you => 'אתה';
 
   @override
   String get signatures_notSigned => 'לא נחתם';
@@ -34947,7 +34959,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed מתוך $total חברי צוללים חתמו';
+    return '$signed מתוך $total חתמו';
   }
 
   @override

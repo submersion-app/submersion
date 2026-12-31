@@ -17045,6 +17045,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pdf_signerBuddy => 'Buddy';
 
   @override
+  String get pdf_signerDiver => 'Duiker';
+
+  @override
   String get pdf_signerInstructor => 'Instructeur';
 
   @override
@@ -26807,7 +26810,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Weergave en vastlegging van buddy-/instructeurshandtekening';
+      'Handtekeningen van duiker, buddy en instructeur';
 
   @override
   String get diveDetailSection_equipment_name => 'Uitrusting';
@@ -35530,6 +35533,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get signatures_action_saveSignature => 'Handtekening opslaan';
 
   @override
+  String get signatures_action_sign => 'Tekenen';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name handtekening, niet ondertekend';
   }
@@ -35581,10 +35587,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get signatures_buddySignature => 'Handtekening buddy';
 
   @override
+  String get signatures_diverSignature => 'Handtekening duiker';
+
+  @override
   String get signatures_instructorSignature => 'Handtekening instructeur';
 
   @override
   String get signatures_noSignatureImage => 'Geen handtekeningafbeelding';
+
+  @override
+  String get signatures_selfCard_you => 'Jij';
 
   @override
   String get signatures_notSigned => 'Niet ondertekend';
@@ -35599,7 +35611,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed van $total buddies hebben ondertekend';
+    return '$signed van $total hebben ondertekend';
   }
 
   @override
