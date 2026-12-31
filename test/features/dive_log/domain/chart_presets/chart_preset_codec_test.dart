@@ -136,7 +136,7 @@ void main() {
   group('a rule this build cannot read never matches', () {
     for (final (name, rule) in [
       ('an unknown key', '{"modes":["oc"],"site":"reef"}'),
-      ('an unknown mode', '{"modes":["oc","freedive"]}'),
+      ('an unknown mode', '{"modes":["oc","futureMode"]}'),
       ('an unknown helium value', '{"helium":"some"}'),
       ('an unknown deco value', '{"deco":"maybe"}'),
       ('modes of the wrong type', '{"modes":"oc"}'),

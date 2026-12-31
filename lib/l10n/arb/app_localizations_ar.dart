@@ -9126,15 +9126,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_freediveDescription =>
-      'Breath-hold diving without breathing gas';
+      'غوص بحبس النفس دون غاز للتنفس';
 
   @override
   String get diveLog_diveMode_snorkelingDescription =>
-      'Surface swimming with optional breath-hold dives';
+      'سباحة على السطح مع غوص اختياري بحبس النفس';
 
   @override
   String get diveLog_diveMode_unspecifiedDescription =>
-      'The source did not identify a reliable dive mode';
+      'لم يحدد المصدر وضع الغوص بشكل موثوق';
 
   @override
   String get diveLog_diveMode_title => 'وضع الغوص';
@@ -15996,13 +15996,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveMode_scr => 'جهاز إعادة تنفس شبه مغلق';
 
   @override
-  String get enum_diveMode_freedive => 'Freedive';
+  String get enum_diveMode_freedive => 'غوص حر';
 
   @override
-  String get enum_diveMode_snorkeling => 'Snorkeling';
+  String get enum_diveMode_snorkeling => 'غطس سطحي';
 
   @override
-  String get enum_diveMode_unspecified => 'Unspecified';
+  String get enum_diveMode_unspecified => 'غير محدد';
 
   @override
   String get enum_entryMethod_backRoll => 'دحرجة خلفية';

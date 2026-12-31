@@ -8937,15 +8937,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_freediveDescription =>
-      'Breath-hold diving without breathing gas';
+      'Szabadtüdős merülés légzőgáz nélkül';
 
   @override
   String get diveLog_diveMode_snorkelingDescription =>
-      'Surface swimming with optional breath-hold dives';
+      'Felszíni úszás opcionális szabadtüdős merülésekkel';
 
   @override
   String get diveLog_diveMode_unspecifiedDescription =>
-      'The source did not identify a reliable dive mode';
+      'A forrás nem azonosított megbízható merülési módot';
 
   @override
   String get diveLog_diveMode_title => 'Merülési mód';
@@ -15667,13 +15667,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_diveMode_scr => 'Félig zárt visszalélegeztető';
 
   @override
-  String get enum_diveMode_freedive => 'Freedive';
+  String get enum_diveMode_freedive => 'Szabadtüdős merülés';
 
   @override
-  String get enum_diveMode_snorkeling => 'Snorkeling';
+  String get enum_diveMode_snorkeling => 'Búvárkodás légzőcsővel';
 
   @override
-  String get enum_diveMode_unspecified => 'Unspecified';
+  String get enum_diveMode_unspecified => 'Nincs megadva';
 
   @override
   String get enum_entryMethod_backRoll => 'Hátragurulás';

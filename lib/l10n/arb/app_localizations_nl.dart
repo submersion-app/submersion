@@ -8912,15 +8912,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_freediveDescription =>
-      'Breath-hold diving without breathing gas';
+      'Apneuduiken zonder ademgas';
 
   @override
   String get diveLog_diveMode_snorkelingDescription =>
-      'Surface swimming with optional breath-hold dives';
+      'Zwemmen aan de oppervlakte met optionele apneuduiken';
 
   @override
   String get diveLog_diveMode_unspecifiedDescription =>
-      'The source did not identify a reliable dive mode';
+      'De bron heeft geen betrouwbare duikmodus vastgesteld';
 
   @override
   String get diveLog_diveMode_title => 'Duikmodus';
@@ -15617,13 +15617,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_diveMode_scr => 'Semi-gesloten Rebreather';
 
   @override
-  String get enum_diveMode_freedive => 'Freedive';
+  String get enum_diveMode_freedive => 'Apneuduiken';
 
   @override
-  String get enum_diveMode_snorkeling => 'Snorkeling';
+  String get enum_diveMode_snorkeling => 'Snorkelen';
 
   @override
-  String get enum_diveMode_unspecified => 'Unspecified';
+  String get enum_diveMode_unspecified => 'Niet gespecificeerd';
 
   @override
   String get enum_entryMethod_backRoll => 'Achterwaartse rol';

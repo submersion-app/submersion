@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -55,6 +56,8 @@ final seriesFollowProvider = FutureProvider.autoDispose
         analysis = followedEnd.difference(end) < otuCarryWindow
             ? await ref.watch(profileAnalysisProvider(dive.id).future)
             : null;
+        final oxygenKnown =
+            analysis != null && analysis.esotGas != EsotGas.unknown;
         logged.add(
           SeriesLoggedDive(
             id: dive.id,
@@ -63,9 +66,9 @@ final seriesFollowProvider = FutureProvider.autoDispose
             start: dive.effectiveEntryTime,
             end: end,
             endInstant: diveEndInstant(dive),
-            otu: analysis?.o2Exposure.otu,
+            otu: oxygenKnown ? analysis.o2Exposure.otu : null,
             maxDepth: dive.maxDepth,
-            esot: analysis?.o2Exposure.esot,
+            esot: oxygenKnown ? analysis.o2Exposure.esot : null,
             esotGas: analysis?.esotGas,
           ),
         );

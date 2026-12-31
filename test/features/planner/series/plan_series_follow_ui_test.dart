@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -408,6 +409,27 @@ void main() {
 
     gate.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('an unknown oxygen analysis does not claim OTU or ESOT', (
+    tester,
+  ) async {
+    await pumpPlan(
+      tester,
+      dayDives,
+      analysis: (ref, id) async => ProfileAnalysis.empty().copyWith(
+        esotGas: EsotGas.unknown,
+        o2Exposure: const O2Exposure(cnsEnd: 23, otu: 34, esot: 56),
+      ),
+    );
+
+    final follow = await containerOf(
+      tester,
+    ).read(seriesFollowProvider('d42').future);
+
+    expect(follow!.loggedDives.last.otu, isNull);
+    expect(follow.loggedDives.last.esot, isNull);
+    expect(follow.endCns, 23);
   });
 
   testWidgets('a logged dive stays on screen while it reloads', (tester) async {

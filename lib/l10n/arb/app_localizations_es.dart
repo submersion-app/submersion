@@ -8959,15 +8959,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_freediveDescription =>
-      'Breath-hold diving without breathing gas';
+      'Buceo en apnea sin gas respirable';
 
   @override
   String get diveLog_diveMode_snorkelingDescription =>
-      'Surface swimming with optional breath-hold dives';
+      'Natación en superficie con inmersiones opcionales en apnea';
 
   @override
   String get diveLog_diveMode_unspecifiedDescription =>
-      'The source did not identify a reliable dive mode';
+      'La fuente no identificó un modo de buceo fiable';
 
   @override
   String get diveLog_diveMode_title => 'Modo de buceo';
@@ -15701,13 +15701,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_diveMode_scr => 'Rebreather semicerrado';
 
   @override
-  String get enum_diveMode_freedive => 'Freedive';
+  String get enum_diveMode_freedive => 'Apnea';
 
   @override
-  String get enum_diveMode_snorkeling => 'Snorkeling';
+  String get enum_diveMode_snorkeling => 'Esnórquel';
 
   @override
-  String get enum_diveMode_unspecified => 'Unspecified';
+  String get enum_diveMode_unspecified => 'No especificado';
 
   @override
   String get enum_entryMethod_backRoll => 'Volteo hacia atrás';

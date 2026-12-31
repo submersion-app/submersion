@@ -8616,16 +8616,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_diveMode_scrDescription => 'ppO₂が変動するセミクローズド・リブリーザー';
 
   @override
-  String get diveLog_diveMode_freediveDescription =>
-      'Breath-hold diving without breathing gas';
+  String get diveLog_diveMode_freediveDescription => '呼吸ガスを使わない息止め潜水';
 
   @override
-  String get diveLog_diveMode_snorkelingDescription =>
-      'Surface swimming with optional breath-hold dives';
+  String get diveLog_diveMode_snorkelingDescription => '任意の息止め潜水を含む水面遊泳';
 
   @override
   String get diveLog_diveMode_unspecifiedDescription =>
-      'The source did not identify a reliable dive mode';
+      '情報源が信頼できる潜水モードを特定できませんでした';
 
   @override
   String get diveLog_diveMode_title => 'ダイブモード';
@@ -15122,13 +15120,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveMode_scr => '半閉鎖式リブリーザー（SCR）';
 
   @override
-  String get enum_diveMode_freedive => 'Freedive';
+  String get enum_diveMode_freedive => 'フリーダイビング';
 
   @override
-  String get enum_diveMode_snorkeling => 'Snorkeling';
+  String get enum_diveMode_snorkeling => 'シュノーケリング';
 
   @override
-  String get enum_diveMode_unspecified => 'Unspecified';
+  String get enum_diveMode_unspecified => '未指定';
 
   @override
   String get enum_entryMethod_backRoll => 'バックロール';

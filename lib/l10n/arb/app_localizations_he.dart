@@ -8769,15 +8769,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_freediveDescription =>
-      'Breath-hold diving without breathing gas';
+      'צלילה בעצירת נשימה ללא גז נשימה';
 
   @override
   String get diveLog_diveMode_snorkelingDescription =>
-      'Surface swimming with optional breath-hold dives';
+      'שחייה על פני המים עם צלילות עצירת נשימה אפשריות';
 
   @override
   String get diveLog_diveMode_unspecifiedDescription =>
-      'The source did not identify a reliable dive mode';
+      'המקור לא זיהה מצב צלילה מהימן';
 
   @override
   String get diveLog_diveMode_title => 'מצב צלילה';
@@ -15372,13 +15372,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveMode_scr => 'ריברידר חצי סגור';
 
   @override
-  String get enum_diveMode_freedive => 'Freedive';
+  String get enum_diveMode_freedive => 'צלילה חופשית';
 
   @override
-  String get enum_diveMode_snorkeling => 'Snorkeling';
+  String get enum_diveMode_snorkeling => 'שנירקול';
 
   @override
-  String get enum_diveMode_unspecified => 'Unspecified';
+  String get enum_diveMode_unspecified => 'לא צוין';
 
   @override
   String get enum_entryMethod_backRoll => 'גלגול אחורה';
