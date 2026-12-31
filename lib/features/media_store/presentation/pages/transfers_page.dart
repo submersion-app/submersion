@@ -108,13 +108,12 @@ class _TransfersPageState extends ConsumerState<TransfersPage> {
                       id: 'retry',
                       icon: Icons.refresh,
                       label: l10n.settings_mediaStorage_transfers_retry,
-                      isEnabled: (ids) {
-                        final checked = rows.where(
-                          (e) => ids.contains(e.id.toString()),
-                        );
-                        return checked.isNotEmpty &&
-                            checked.every(_isRetryable);
-                      },
+                      // One retryable row is enough: Select all takes in
+                      // done and waiting rows too, and _retrySelected skips
+                      // them (issue #6291).
+                      isEnabled: (ids) => rows.any(
+                        (e) => ids.contains(e.id.toString()) && _isRetryable(e),
+                      ),
                       onInvoke: () => _retrySelected(rows),
                     ),
                   ],
@@ -164,21 +163,24 @@ class _TransfersPageState extends ConsumerState<TransfersPage> {
     );
   }
 
-  /// Retry every checked entry, lifting the per-row retry wholesale -- the
-  /// negative-cache clear included, or the requeue drains straight back into
+  /// Retry every checked entry that [_isRetryable], leaving the rest of the
+  /// selection alone. Lifts the per-row retry wholesale, including the
+  /// negative-cache clear: without it the requeue drains straight back into
   /// the same failure.
   Future<BulkActionOutcome> _retrySelected(
     List<MediaTransferQueueEntry> rows,
   ) async {
     final ids = _selectedIds.map(int.parse).toSet();
-    final checked = rows.where((e) => ids.contains(e.id)).toList();
-    if (checked.isEmpty) return BulkActionOutcome.cancelled;
+    final retryable = rows
+        .where((e) => ids.contains(e.id) && _isRetryable(e))
+        .toList();
+    if (retryable.isEmpty) return BulkActionOutcome.cancelled;
 
     final assetCache = ref.read(localAssetCacheRepositoryProvider);
     final queue = ref.read(mediaTransferQueueRepositoryProvider);
     _selection.exit();
 
-    for (final entry in checked) {
+    for (final entry in retryable) {
       await assetCache.clearEntry(entry.mediaId);
       await queue.retry(entry.id);
     }

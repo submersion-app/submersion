@@ -369,8 +369,9 @@ void main() {
     () async {
       // The registry links a transmitter to the gear item it is; that link
       // writes no dive_equipment row, so the item's dives are the tanks that
-      // carried one of its serials. Only its diver's, and a blank or all-zero
-      // serial matches nothing.
+      // carried one of its serials, with or without the leading zero its label
+      // prints (#3367). Only its diver's, and a blank or all-zero serial
+      // matches nothing.
       final tx = await repo.createEquipment(
         const EquipmentItem(
           id: '',
@@ -385,7 +386,7 @@ void main() {
       await db.customStatement(
         'INSERT INTO transmitters (id, diver_id, transmitter_serial, label, '
         'tank_role, transmitter_equipment_id, created_at, updated_at) VALUES '
-        "('r1', 'me', ' 180777 ', 'Left', 'backGas', '${tx.id}', 1, 1), "
+        "('r1', 'me', ' 0180777 ', 'Left', 'backGas', '${tx.id}', 1, 1), "
         "('r2', 'me', '000', 'Unset', 'backGas', '${tx.id}', 1, 1)",
       );
       for (final (id, date, diver) in [
@@ -409,6 +410,45 @@ void main() {
 
       final samples = await repo.getExposureSamplesForEquipment(tx.id);
       expect(samples.map((s) => s.diveId), ['mine', 'logged']);
+    },
+  );
+
+  test(
+    'a serial two items share is exposure for the one set up (#3367)',
+    () async {
+      final items = [
+        for (final name in ['Mine', 'Placeholder'])
+          await repo.createEquipment(
+            EquipmentItem(id: '', name: name, type: EquipmentType.transmitter),
+          ),
+      ];
+      await db.customStatement(
+        "INSERT INTO divers (id, name, created_at, updated_at) "
+        "VALUES ('me', 'Me', 1, 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO transmitters (id, diver_id, transmitter_serial, label, '
+        'tank_role, transmitter_equipment_id, is_configured, created_at, '
+        'updated_at) VALUES '
+        "('r1', 'me', '076287', 'Left', 'backGas', '${items.first.id}', 1, 1, 1), "
+        "('r2', 'me', '76287', 'T', 'backGas', '${items.last.id}', 0, 1, 2)",
+      );
+      await insertDive('d', dateMs: t1);
+      await db.customStatement("UPDATE dives SET diver_id = 'me'");
+      await db.customStatement(
+        'INSERT INTO dive_tanks (id, dive_id, transmitter_serial) '
+        "VALUES ('a', 'd', '76287')",
+      );
+
+      final batched = await repo.getItemExposures(items);
+      for (final (item, dives) in [
+        (items.first, ['d']),
+        (items.last, <String>[]),
+      ]) {
+        final single = await repo.getExposureSamplesForEquipment(item.id);
+        expect([for (final s in single) s.diveId], dives, reason: item.name);
+        expect([for (final s in batched[item.id]!.samples) s.diveId], dives);
+      }
     },
   );
 
