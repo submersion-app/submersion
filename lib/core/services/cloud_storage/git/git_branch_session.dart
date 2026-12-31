@@ -86,8 +86,6 @@ class GitBranchSession implements GitBranchClient {
   final DateTime Function() _clock;
   final Duration Function(int attempt) _retryDelay;
 
-  static final _log = LoggerService.forClass(GitBranchSession);
-
   GitBranchSnapshot? _current;
   @override
   GitBranchSnapshot? get current => _current;
@@ -118,6 +116,7 @@ class GitBranchSession implements GitBranchClient {
   int _appliedLook = 0;
 
   static final Random _random = Random();
+  static final _log = LoggerService.forClass(GitBranchSession);
   static Duration _jitter(int attempt) =>
       Duration(milliseconds: 200 * attempt + _random.nextInt(300));
 
