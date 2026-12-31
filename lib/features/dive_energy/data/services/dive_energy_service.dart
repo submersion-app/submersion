@@ -19,16 +19,23 @@ class DiveEnergyService {
   final DiverWeightEntryRepository _weights;
   final DiveEnergyEstimator _estimator;
 
+  /// The workout's own reading of a dive's start and length, so calories
+  /// cover exactly the interval they are saved in.
+  static const _mapper = DiveWorkoutMapper();
+
   /// Recalculates only the estimator's candidate. Imported, measured and
   /// manual candidates remain intact and still win resolution.
+  ///
+  /// When no estimate can be made, an earlier one is deleted: it would keep
+  /// standing for a weight or a runtime the dive no longer has.
   Future<DiveEnergyRecord?> recalculate(Dive dive) async {
-    final duration = dive.measuredRuntime;
-    if (duration == null || dive.diverId == null) return null;
+    final duration = _mapper.measuredLength(dive);
+    if (duration == null || dive.diverId == null) return _clear(dive);
     final weight = await _weights.entryAtOrBefore(
       dive.diverId!,
-      const DiveWorkoutMapper().instantReader(
-        dive.entryLocation ?? dive.site?.location,
-      )(dive.effectiveEntryTime),
+      _mapper.instantReader(dive.entryLocation ?? dive.site?.location)(
+        dive.effectiveEntryTime,
+      ),
     );
     final configuredMet = _estimator is MetEnergyEstimator
         ? _estimator.met
@@ -40,7 +47,7 @@ class DiveEnergyService {
         met: configuredMet,
       ),
     );
-    if (!result.isSuccess) return null;
+    if (!result.isSuccess) return _clear(dive);
     await _energy.upsertEstimate(
       diveId: dive.id,
       activeKilocalories: result.activeKilocalories!,
@@ -53,6 +60,11 @@ class DiveEnergyService {
       parameters: result.parameters,
     );
     return _energy.resolvedForDive(dive.id);
+  }
+
+  Future<DiveEnergyRecord?> _clear(Dive dive) async {
+    await _energy.clearEstimate(dive.id, method: _estimator.method);
+    return null;
   }
 
   /// Historical backfill entry point. A missing historical weight is skipped;

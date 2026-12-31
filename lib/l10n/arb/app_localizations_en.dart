@@ -44479,12 +44479,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.';
+      'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. With a body weight logged, estimated active energy is saved too and counts toward the Move ring.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Dives from $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Allow active energy';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Dives are saved without calories until Submersion may save active energy.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Allow Submersion to save active energy in Settings > Privacy & Security > Health';
 
   @override
   String get settings_appleHealth_backfill_title => 'Also save earlier dives';
@@ -63435,6 +63446,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Water Temperature - water temperature samples recorded during dives';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Active Energy - energy recorded with your dive workouts';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

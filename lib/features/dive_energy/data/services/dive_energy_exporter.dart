@@ -20,6 +20,7 @@ class DiveEnergyExporter {
     // A historical weight may have been removed since the last estimate.
     if (revision?.startsWith('estimate:') == true &&
         candidate.inputs.containsKey('weightMeasuredAt')) {
+      await repository.clearEstimate(dive.id);
       return null;
     }
     return candidate.activeKilocalories;

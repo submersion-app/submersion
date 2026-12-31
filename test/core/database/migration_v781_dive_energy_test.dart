@@ -29,7 +29,11 @@ void main() {
     addTearDown(db.close);
 
     expect(await tables(db), {'dive_energy_records', 'dive_energy_exports'});
-    expect(changeLogTables['dive_energy_records'], ChangeLogClass.excluded);
+    // A deleted dive's calories come back with it, as its other readings do.
+    expect(
+      changeLogTables['dive_energy_records'],
+      ChangeLogClass.deleteCopyOnly,
+    );
     expect(changeLogTables['dive_energy_exports'], ChangeLogClass.excluded);
   });
 

@@ -28,11 +28,13 @@ class WorkoutPayload extends Equatable {
     required this.start,
     required this.end,
     required this.syncVersion,
+    int? diveVersion,
     this.activeKilocalories,
+    this.energyOmitted = false,
     this.depth = const [],
     this.temperature = const [],
     this.heartRate = const [],
-  });
+  }) : diveVersion = diveVersion ?? syncVersion;
 
   /// The workout's sync identifier: Health replaces an earlier workout with
   /// the same one rather than adding a second.
@@ -42,11 +44,20 @@ class WorkoutPayload extends Equatable {
   final DateTime start;
   final DateTime end;
 
-  /// The dive's version (see `healthExportRowVersion`). A workout saved
-  /// with a lower version is the one that gets replaced.
+  /// The workout's version: the dive's, or higher once its calories were
+  /// corrected. A workout saved with a lower version is the one that gets
+  /// replaced.
   final int syncVersion;
 
+  /// The dive's own version (see `healthExportRowVersion`), so Health can
+  /// tell a later edit of the dive from a correction of its calories.
+  final int diveVersion;
+
   final double? activeKilocalories;
+
+  /// True when the dive has calories Submersion may not share: the workout
+  /// is saved without them, and energy already in Health is left alone.
+  final bool energyOmitted;
   final List<WorkoutSample> depth;
   final List<WorkoutSample> temperature;
   final List<WorkoutSample> heartRate;
@@ -56,7 +67,9 @@ class WorkoutPayload extends Equatable {
     DateTime? start,
     DateTime? end,
     int? syncVersion,
+    int? diveVersion,
     double? activeKilocalories,
+    bool? energyOmitted,
     List<WorkoutSample>? depth,
     List<WorkoutSample>? temperature,
     List<WorkoutSample>? heartRate,
@@ -65,7 +78,9 @@ class WorkoutPayload extends Equatable {
     start: start ?? this.start,
     end: end ?? this.end,
     syncVersion: syncVersion ?? this.syncVersion,
+    diveVersion: diveVersion ?? this.diveVersion,
     activeKilocalories: activeKilocalories ?? this.activeKilocalories,
+    energyOmitted: energyOmitted ?? this.energyOmitted,
     depth: depth ?? this.depth,
     temperature: temperature ?? this.temperature,
     heartRate: heartRate ?? this.heartRate,
@@ -79,7 +94,9 @@ class WorkoutPayload extends Equatable {
     'start': start.millisecondsSinceEpoch,
     'end': end.millisecondsSinceEpoch,
     'syncVersion': syncVersion,
+    'diveVersion': diveVersion,
     'activeKilocalories': ?activeKilocalories,
+    if (energyOmitted) 'energyOmitted': true,
     'depth': _columns(depth),
     'temperature': _columns(temperature),
     'heartRate': _columns(heartRate),
@@ -96,7 +113,9 @@ class WorkoutPayload extends Equatable {
     start,
     end,
     syncVersion,
+    diveVersion,
     activeKilocalories,
+    energyOmitted,
     depth,
     temperature,
     heartRate,

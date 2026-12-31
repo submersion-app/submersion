@@ -109,6 +109,10 @@ class HealthKitService implements HealthImportService {
   /// are the dive-specific series an Apple Watch Ultra records; without them
   /// an imported dive has no profile and a max depth of zero.
   ///
+  /// [HealthDataType.ACTIVE_ENERGY_BURNED] is for the workout's own energy
+  /// total: Health may hold that back from an app not allowed to read energy,
+  /// and says nothing when it does.
+  ///
   /// Safe to request wholesale below iOS 16, where the plugin never registers
   /// those two. Its `requestAuthorization` logs an unknown type and moves on,
   /// leaving it out of the read set, then authorises the types it did resolve.
@@ -118,6 +122,7 @@ class HealthKitService implements HealthImportService {
     HealthDataType.HEART_RATE,
     HealthDataType.UNDERWATER_DEPTH,
     HealthDataType.WATER_TEMPERATURE,
+    HealthDataType.ACTIVE_ENERGY_BURNED,
   ];
 
   /// Read for heart rate, recovery and sleep on dives (issue #637).

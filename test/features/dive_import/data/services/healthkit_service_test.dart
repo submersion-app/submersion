@@ -324,6 +324,8 @@ void main() {
             HealthDataType.HEART_RATE,
             HealthDataType.UNDERWATER_DEPTH,
             HealthDataType.WATER_TEMPERATURE,
+            // A workout's energy total may be held back without it.
+            HealthDataType.ACTIVE_ENERGY_BURNED,
           ]),
         );
       });

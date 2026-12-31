@@ -58,6 +58,9 @@ class DiverWeightEntryRepository {
 
   /// The latest measurement made on or before [at]. A later measurement is
   /// never applied to a historical dive.
+  ///
+  /// Entries picked for the same day share a time, so the one changed last
+  /// wins, then the id. `readDiveExportFactsFor` orders them the same way.
   Future<DiverWeightEntry?> entryAtOrBefore(String diverId, DateTime at) async {
     final rows =
         await (_db.select(_db.diverWeightEntries)
@@ -68,7 +71,11 @@ class DiverWeightEntryRepository {
                       at.millisecondsSinceEpoch,
                     ),
               )
-              ..orderBy([(t) => OrderingTerm.desc(t.measuredAt)])
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.measuredAt),
+                (t) => OrderingTerm.desc(t.updatedAt),
+                (t) => OrderingTerm.desc(t.id),
+              ])
               ..limit(1))
             .get();
     return rows.isEmpty ? null : _mapRow(rows.first);

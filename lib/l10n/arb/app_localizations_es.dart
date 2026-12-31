@@ -45229,12 +45229,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Las inmersiones nuevas y editadas se convierten en entrenamientos de buceo en Apple Health y Fitness. No se guarda energía quemada, así que apenas suman al anillo de Moverse.';
+      'Las inmersiones nuevas y editadas se convierten en entrenamientos de buceo en Apple Health y Fitness. Si hay un peso corporal registrado, también se guarda la energía activa estimada, que suma al anillo de Moverse.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Inmersiones desde el $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Permitir energía activa';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Las inmersiones se guardan sin calorías hasta que Submersion pueda guardar la energía activa.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Permite que Submersion guarde la energía activa en Ajustes > Privacidad y seguridad > Salud';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -64456,6 +64467,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Temperatura del agua - muestras de temperatura registradas durante las inmersiones';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Energía activa - energía registrada con tus entrenamientos de buceo';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

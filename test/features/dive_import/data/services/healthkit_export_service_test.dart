@@ -102,7 +102,45 @@ void main() {
       isTrue,
     );
     expect(calls.single.method, 'deleteDive');
-    expect(calls.single.arguments, {'diveId': 'd1'});
+    expect(calls.single.arguments, {'diveId': 'd1', 'mayHoldEnergy': true});
+  });
+
+  test('says when a dive never had energy saved', () async {
+    handle((_) async => true);
+
+    await HealthKitExportService(
+      isPlatformSupported: true,
+    ).deleteWorkout('d1', mayHoldEnergy: false);
+    expect(calls.single.arguments, {'diveId': 'd1', 'mayHoldEnergy': false});
+  });
+
+  test('asks about active energy apart from workouts', () async {
+    handle((call) async => call.method == 'canSave');
+    final service = HealthKitExportService(isPlatformSupported: true);
+
+    expect(await service.canSave(), isTrue);
+    expect(await service.canSaveEnergy(), isFalse);
+    expect(calls.map((c) => c.method), ['canSave', 'canSaveEnergy']);
+  });
+
+  test('passes on the version Health holds with other calories', () async {
+    handle(
+      (_) async =>
+          throw PlatformException(code: 'energyVersionConflict', details: 9),
+    );
+
+    expect(
+      () => HealthKitExportService(
+        isPlatformSupported: true,
+      ).saveWorkout(payload),
+      throwsA(
+        isA<HealthExportException>().having(
+          (e) => e.heldVersion,
+          'heldVersion',
+          9,
+        ),
+      ),
+    );
   });
 
   test('reports no Apple Health off iOS, without asking', () async {

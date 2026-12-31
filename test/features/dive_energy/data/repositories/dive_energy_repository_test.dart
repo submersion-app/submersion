@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_version.dart';
 import '../../../dive_import/fakes/fake_health_export_service.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
@@ -145,13 +146,18 @@ void main() {
       expect(await export(), HealthExportOutcome.failed);
       expect(
         health.workouts.values.single.syncVersion,
-        interrupted.syncVersion + 1,
+        nextHealthExportVersion(interrupted.syncVersion),
       );
       health.interrupt = false;
       await set(320);
       expect(await export(), HealthExportOutcome.saved);
       final repaired = health.workouts.values.single;
-      expect(repaired.syncVersion, interrupted.syncVersion + 2);
+      expect(
+        repaired.syncVersion,
+        nextHealthExportVersion(
+          nextHealthExportVersion(interrupted.syncVersion),
+        ),
+      );
       expect(repaired.activeKilocalories, 320);
       expect(
         await repository.exportedFingerprint('dive-1'),

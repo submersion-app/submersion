@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
@@ -276,7 +277,7 @@ void main() {
     }
 
     test('reverted from History takes the folded series off the target and '
-        'puts the Apple Health record back', () async {
+        'puts the Apple Health record and active energy back', () async {
       await seedDownload(
         't',
         entry: DateTime.utc(2026, 7, 1, 9),
@@ -312,6 +313,13 @@ void main() {
               updatedAt: 1000,
             ),
           );
+      await DiveEnergyRepository().upsertImported(
+        diveId: 's',
+        activeKilocalories: 120,
+        sourceId: 'com.apple.workout',
+        sourceName: 'Apple Watch',
+      );
+      final energyBefore = await db.select(db.diveEnergyRecords).get();
 
       await DiveConsolidationService(
         diveRepo,
@@ -330,6 +338,14 @@ void main() {
       expect((await profileSeries.getSeriesForDive('s')).map((s) => s.id), [
         secondarySeries,
       ]);
+      // Every column but the stamp of the move back.
+      expect(
+        [
+          for (final r in await db.select(db.diveEnergyRecords).get())
+            r.copyWith(updatedAt: 0),
+        ],
+        [for (final r in energyBefore) r.copyWith(updatedAt: 0)],
+      );
       final health = await (db.select(
         db.diveHealthRecords,
       )..where((t) => t.id.equals('health-s'))).getSingle();

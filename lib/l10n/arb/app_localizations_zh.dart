@@ -42465,12 +42465,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      '新建和编辑的潜水会成为 Apple Health 与健身中的潜水体能训练。不会保存消耗的能量，因此对活动圆环几乎没有贡献。';
+      '新建和编辑的潜水会成为 Apple Health 与健身中的潜水体能训练。记录体重后，还会保存估算的活动能量，并计入活动圆环。';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return '自 $date 起的潜水';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => '允许保存活动能量';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      '在允许 Submersion 保存活动能量之前，潜水记录不含卡路里。';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      '请在“设置 > 隐私与安全性 > 健康”中允许 Submersion 保存活动能量';
 
   @override
   String get settings_appleHealth_backfill_title => '同时保存更早的潜水';
@@ -60381,6 +60392,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       '水温 - 潜水过程中记录的水温采样';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      '活动能量 - 随潜水体能训练记录的能量';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

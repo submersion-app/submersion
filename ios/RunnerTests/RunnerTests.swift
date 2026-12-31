@@ -156,6 +156,38 @@ final class DiveEnergySampleTests: XCTestCase {
     XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: nil, hasSample: false, requested: 300))
   }
 
+  func testANewerWorkoutIsKeptOnlyForANewerDiveOrTheSameCalories() {
+    XCTAssertTrue(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 9, diveVersion: 5, energyMatches: false))
+    XCTAssertTrue(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 5, diveVersion: 5, energyMatches: true))
+    XCTAssertFalse(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 5, diveVersion: 5, energyMatches: false))
+    XCTAssertFalse(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 4, diveVersion: 5, energyMatches: false))
+  }
+
+  func testDeletingNeedsEnergyOnlyWhereSomeMayBeLeft() {
+    XCTAssertTrue(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: false, workoutHasEnergy: false, mayHoldEnergy: true))
+    XCTAssertFalse(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: false, workoutHasEnergy: false, mayHoldEnergy: false))
+    XCTAssertTrue(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: true, workoutHasEnergy: true, mayHoldEnergy: false))
+    XCTAssertFalse(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: true, workoutHasEnergy: false, mayHoldEnergy: true))
+  }
+
+  func testVersionsCompareAsHealthStoresThem() {
+    let version: Int64 = 1_798_690_377_347_000_000
+    let stored = HealthExportHandler.storedVersion
+    XCTAssertEqual(stored(7), 7)
+    XCTAssertEqual(stored(version), stored(version + 1))
+    XCTAssertGreaterThan(stored(version + 1024), stored(version))
+    XCTAssertEqual(stored(stored(version)), stored(version))
+    XCTAssertEqual(stored(.max), .max)
+  }
+
   func testActiveEnergyUsesTheWholeDiveAndStableIdentity() throws {
     let start = Date(timeIntervalSince1970: 1700000000)
     let end = start.addingTimeInterval(2400)

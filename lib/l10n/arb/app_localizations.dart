@@ -70113,7 +70113,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_appleHealth_export_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.'**
+  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. With a body weight logged, estimated active energy is saved too and counts toward the Move ring.'**
   String get settings_appleHealth_export_subtitle;
 
   /// Under the Save dives to Apple Health switch: the first date saved
@@ -70121,6 +70121,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dives from {date}'**
   String settings_appleHealth_export_since(String date);
+
+  /// No description provided for @settings_appleHealth_energy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow active energy'**
+  String get settings_appleHealth_energy_title;
+
+  /// No description provided for @settings_appleHealth_energy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives are saved without calories until Submersion may save active energy.'**
+  String get settings_appleHealth_energy_subtitle;
+
+  /// No description provided for @settings_appleHealth_energy_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Submersion to save active energy in Settings > Privacy & Security > Health'**
+  String get settings_appleHealth_energy_denied;
 
   /// No description provided for @settings_appleHealth_backfill_title.
   ///
@@ -100170,6 +100188,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Water Temperature - water temperature samples recorded during dives'**
   String get settings_dataSources_appleHealth_dataTypeWaterTemp;
+
+  /// No description provided for @settings_dataSources_appleHealth_dataTypeActiveEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Energy - energy recorded with your dive workouts'**
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy;
 
   /// Permission row shown when the platform will not disclose read access.
   ///

@@ -220,6 +220,50 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('says that estimated active energy is saved', (tester) async {
+    await pump(tester, export: FakeHealthExportService());
+
+    expect(find.textContaining('No energy burned'), findsNothing);
+    expect(find.textContaining('estimated active energy'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('offers active energy only while saving lacks it, and saves the '
+      'dives waiting for it', (tester) async {
+    final export = FakeHealthExportService()..energyAuthorized = false;
+    var sweeps = 0;
+    final scheduler = HealthExportScheduler(run: () async => sweeps++);
+    addTearDown(scheduler.dispose);
+    await pump(tester, export: export, scheduler: scheduler);
+    expect(find.text('Allow active energy'), findsNothing);
+    await turnOnSaving(tester);
+    expect(find.text('Allow active energy'), findsOneWidget);
+    final before = sweeps;
+
+    export.energyAnswer = true;
+    await tester.tap(find.text('Allow active energy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Allow active energy'), findsNothing);
+    expect(sweeps, before + 1);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('says where to allow active energy once it was refused', (
+    tester,
+  ) async {
+    final export = FakeHealthExportService()..energyAuthorized = false;
+    await pump(tester, export: export);
+    await turnOnSaving(tester);
+
+    await tester.tap(find.text('Allow active energy'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('save active energy in Settings'),
+      findsOneWidget,
+    );
+    expect(find.text('Allow active energy'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('turning saving off unbinds the diver', (tester) async {
     await pump(tester, export: FakeHealthExportService());
     await turnOnSaving(tester);

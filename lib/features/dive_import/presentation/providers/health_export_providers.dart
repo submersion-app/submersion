@@ -19,6 +19,16 @@ final healthExportServiceProvider = Provider<HealthExportService?>((ref) {
   return HealthKitExportService();
 });
 
+/// Whether Submersion may save active energy to Apple Health. It is asked for
+/// with the workouts, but a diver can refuse it alone, and one who turned
+/// saving on before energy was saved was never asked.
+// no-tick: a HealthKit permission, not a query result. Read again after each
+// request for it.
+final healthExportEnergyAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) async =>
+      await ref.watch(healthExportServiceProvider)?.canSaveEnergy() ?? false,
+);
+
 // no-tick: the records are device preferences, read when asked for.
 final healthExportRecordStoreProvider = Provider<HealthExportRecordStore>(
   (ref) => HealthExportRecordStore(ref.watch(sharedPreferencesProvider)),

@@ -26,6 +26,16 @@ int healthExportRowVersion({String? hlc, required int updatedAt}) {
   return updatedAt * _counterSpan;
 }
 
+/// How far apart two versions must be for Apple Health to tell them apart. It
+/// keeps a sync version as a double, whose neighbours at the size of today's
+/// versions are 256 apart (512 from the year 2043, 1024 from 2116). A save it
+/// cannot tell is newer is dropped without an error.
+const _versionStep = 1024;
+
+/// The next version after [version] that Apple Health sees as newer, for a
+/// workout that changed while its dive did not.
+int nextHealthExportVersion(int version) => version + _versionStep;
+
 /// The columns [readHealthExportVersion] reads, from a query over `dives d`
 /// joined with [healthExportSiteJoin].
 const healthExportVersionColumns =

@@ -14,6 +14,10 @@ abstract class HealthExportService {
   /// saves, which must never put a permission sheet in front of the diver.
   Future<bool> canSave();
 
+  /// Whether active energy may be saved now, without asking. The diver can
+  /// allow workouts and refuse this.
+  Future<bool> canSaveEnergy();
+
   /// Saves [payload] and returns the saved workout's identifier. A workout
   /// this app saved earlier for the same dive is replaced. Throws
   /// [HealthExportException] when the store refuses it.
@@ -21,16 +25,25 @@ abstract class HealthExportService {
 
   /// Deletes the workout this app saved for [diveId], with its series. True
   /// when there was one. Workouts other apps saved are never touched.
-  Future<bool> deleteWorkout(String diveId);
+  ///
+  /// [mayHoldEnergy] is false for a dive never saved with active energy. A
+  /// workout the diver deleted in Health can leave its energy behind, so
+  /// otherwise the delete is refused until Submersion may delete energy.
+  Future<bool> deleteWorkout(String diveId, {bool mayHoldEnergy = true});
 }
 
 /// A save or delete the health store refused.
 class HealthExportException implements Exception {
-  const HealthExportException(this.code, [this.message]);
+  const HealthExportException(this.code, [this.message, this.heldVersion]);
 
-  /// `notAuthorized`, `unavailable`, `invalidArguments` or `saveFailed`.
+  /// `notAuthorized`, `unavailable`, `invalidArguments`, `saveFailed`,
+  /// `seriesDenied`, `energyNotAuthorized` or `energyVersionConflict`.
   final String code;
   final String? message;
+
+  /// For `energyVersionConflict`, the version of the workout Health holds
+  /// with other calories.
+  final int? heldVersion;
 
   @override
   String toString() =>

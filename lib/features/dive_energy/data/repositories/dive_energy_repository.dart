@@ -36,6 +36,16 @@ class DiveEnergyRepository {
     return candidates.first;
   }
 
+  /// Orders one dive's rows as [resolvedForDive] prefers them, best first.
+  static int compareRows(DiveEnergyRecordRow a, DiveEnergyRecordRow b) {
+    int rank(DiveEnergyRecordRow r) =>
+        _precedence(DiveEnergyProvenance.values.byName(r.provenance));
+    final byProvenance = rank(a).compareTo(rank(b));
+    return byProvenance != 0
+        ? byProvenance
+        : b.updatedAt.compareTo(a.updatedAt);
+  }
+
   Future<void> upsertEstimate({
     required String diveId,
     required double activeKilocalories,
@@ -138,6 +148,35 @@ class DiveEnergyRepository {
           (t) => t.diveId.equals(diveId) & t.candidateKey.equals('manual'),
         ))
         .go();
+  }
+
+  /// Deletes the estimate [method] made for [diveId], for when one can no
+  /// longer be made: it would outlive the weight or runtime it came from.
+  Future<void> clearEstimate(String diveId, {String? method}) async {
+    await (_db.delete(_db.diveEnergyRecords)..where(
+          (t) =>
+              t.diveId.equals(diveId) &
+              t.provenance.equals(DiveEnergyProvenance.estimated.name) &
+              (method == null ? const Constant(true) : t.method.equals(method)),
+        ))
+        .go();
+  }
+
+  /// The active kilocalories saved with workout [workoutUuid], or null when
+  /// the receipt is missing or stands for another workout.
+  Future<double?> exportedEnergy(
+    String diveId, {
+    required String workoutUuid,
+  }) async {
+    final row =
+        await (_db.select(_db.diveEnergyExports)..where(
+              (t) =>
+                  t.diveId.equals(diveId) &
+                  t.destination.equals(_destinationHealthKit) &
+                  t.externalRecordId.equals(workoutUuid),
+            ))
+            .getSingleOrNull();
+    return row?.activeKilocalories;
   }
 
   Future<String?> exportedFingerprint(String diveId) async {
@@ -271,12 +310,13 @@ class DiveEnergyRepository {
     return value.map((key, value) => MapEntry(key.toString(), value));
   }
 
-  int _precedence(DiveEnergyProvenance provenance) => switch (provenance) {
-    DiveEnergyProvenance.manual => 0,
-    DiveEnergyProvenance.measured => 1,
-    DiveEnergyProvenance.imported => 2,
-    DiveEnergyProvenance.estimated => 3,
-  };
+  static int _precedence(DiveEnergyProvenance provenance) =>
+      switch (provenance) {
+        DiveEnergyProvenance.manual => 0,
+        DiveEnergyProvenance.measured => 1,
+        DiveEnergyProvenance.imported => 2,
+        DiveEnergyProvenance.estimated => 3,
+      };
 
   void _validateKilocalories(double value) {
     if (!value.isFinite || value <= 0) {

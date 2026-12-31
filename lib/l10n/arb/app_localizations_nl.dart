@@ -44910,12 +44910,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Nieuwe en bewerkte duiken worden duiktrainingen in Apple Health en Conditie. Er wordt geen verbruikte energie bewaard, dus ze tellen weinig mee voor de Beweegring.';
+      'Nieuwe en bewerkte duiken worden duiktrainingen in Apple Health en Conditie. Als er een lichaamsgewicht is vastgelegd, wordt ook de geschatte actieve energie bewaard en die telt mee voor de Beweegring.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Duiken vanaf $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Actieve energie toestaan';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Duiken worden zonder calorieën bewaard totdat Submersion actieve energie mag bewaren.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Sta Submersion toe actieve energie te bewaren via Instellingen > Privacy en beveiliging > Gezondheid';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -64015,6 +64026,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Watertemperatuur - temperatuurmetingen die tijdens duiken zijn vastgelegd';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Actieve energie - energie die met je duiktrainingen is vastgelegd';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

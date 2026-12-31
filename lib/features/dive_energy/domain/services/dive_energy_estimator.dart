@@ -53,6 +53,8 @@ abstract interface class DiveEnergyEstimator {
 class MetEnergyEstimator implements DiveEnergyEstimator {
   const MetEnergyEstimator({this.met = defaultMet});
 
+  /// Within the 5 ± 1 MET that air consumption gave over 959 recreational
+  /// dives. See docs/developer/dive-energy.md.
   static const double defaultMet = 5.5;
 
   final double met;

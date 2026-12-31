@@ -6,6 +6,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -151,6 +152,45 @@ void main() {
 
     expect((await readDiveExportFacts(db, 'd1'))!.diverId, 'ann');
     expect((await readDiveExportFacts(db, 'd2'))!.diverId, isNull);
+  });
+
+  test('names the weight changed last among those of one day', () async {
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'ann',
+            name: 'Ann',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    final weights = DiverWeightEntryRepository(db);
+    // Whichever way the ids sort, the later change wins.
+    for (final (id, updated) in [('a', 2), ('b', 3), ('c', 1)]) {
+      await db
+          .into(db.diverWeightEntries)
+          .insert(
+            DiverWeightEntriesCompanion.insert(
+              id: id,
+              diverId: 'ann',
+              measuredAt: -Duration.millisecondsPerDay * 2,
+              weightKg: 70,
+              createdAt: 1,
+              updatedAt: updated,
+            ),
+          );
+    }
+    await addDive('d1', diverId: 'ann');
+
+    expect((await readDiveExportFacts(db, 'd1'))!.energyRevision, 'weight:b:3');
+    expect(
+      (await weights.entryAtOrBefore(
+        'ann',
+        DateTime.fromMillisecondsSinceEpoch(0),
+      ))!.id,
+      'b',
+    );
   });
 
   test('reads the facts of many dives at once, leaving out the gone', () async {

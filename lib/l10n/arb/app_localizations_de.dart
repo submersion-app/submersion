@@ -45107,12 +45107,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Neue und geänderte Tauchgänge werden zu Tauch-Trainings in Apple Health und Fitness. Es wird kein Energieverbrauch gesichert, daher tragen sie kaum zum Bewegungsring bei.';
+      'Neue und geänderte Tauchgänge werden zu Tauch-Trainings in Apple Health und Fitness. Ist ein Körpergewicht erfasst, wird auch die geschätzte Aktivitätsenergie gesichert und zählt zum Bewegungsring.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Tauchgänge ab $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Aktivitätsenergie erlauben';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Tauchgänge werden ohne Kalorien gesichert, bis Submersion Aktivitätsenergie sichern darf.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Erlaube Submersion unter Einstellungen > Datenschutz & Sicherheit > Health, Aktivitätsenergie zu sichern';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -64264,6 +64275,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Wassertemperatur - während Tauchgängen aufgezeichnete Temperaturwerte';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Aktivitätsenergie - mit deinen Tauch-Trainings aufgezeichnete Energie';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

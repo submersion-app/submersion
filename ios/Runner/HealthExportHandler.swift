@@ -8,16 +8,23 @@ import UIKit
 ///   - isAvailable() -> Bool            HealthKit, on iOS 17 or later
 ///   - requestAuthorization() -> Bool   true when workouts may be saved
 ///   - canSave() -> Bool                the same, without asking
+///   - canSaveEnergy() -> Bool          true when active energy may be saved
 ///   - saveDive(Dictionary) -> String   the saved workout's UUID
 ///       diveId       String, the workout's sync identifier
 ///       start, end   epoch milliseconds
-///       syncVersion  the dive's last-modified epoch milliseconds
+///       syncVersion  the workout's version, at least the dive's own
+///       diveVersion  the dive's last-modified epoch milliseconds
+///       energyOmitted  true when the dive has calories this app may not
+///                    share, so energy already in Health is left alone
 ///       depth, temperature, heartRate
 ///                    { offsets: Int32 seconds from start, values: Float64 }
 ///                    in metres, degrees Celsius and beats per minute
-///   - deleteDive({diveId}) -> Bool     true when a workout was deleted
+///   - deleteDive({diveId, mayHoldEnergy}) -> Bool
+///                                      true when a workout was deleted
 ///
-/// Errors: notAuthorized, unavailable, invalidArguments, saveFailed.
+/// Errors: notAuthorized, energyNotAuthorized, energyVersionConflict (its
+/// details are the version Health holds), seriesDenied, unavailable,
+/// invalidArguments, saveFailed.
 ///
 /// The `health` plugin reads; this writes, because the plugin saves a bare
 /// workout with no metadata and samples that are not associated with it.
@@ -33,7 +40,9 @@ import UIKit
 /// that fails is discarded, so the samples it took do not linger in Health
 /// unassociated. When Health already holds a newer version of the dive
 /// (saved from another of the diver's devices), that one is kept and nothing
-/// is written.
+/// is written. A calorie correction raises only the workout's version, so a
+/// newer workout of the same dive version with other calories is a conflict
+/// to resolve, not a newer dive.
 ///
 /// The Underwater Diving activity type is iOS 17's, so below that there is
 /// nothing to save to and the channel reports Health unavailable. If
@@ -66,6 +75,8 @@ class HealthExportHandler: NSObject {
             requestAuthorization(result: result)
         case "canSave":
             result(Self.canSaveDives && canShare(Self.workoutType))
+        case "canSaveEnergy":
+            result(Self.canSaveDives && canShare(Self.energyType))
         case "saveDive":
             guard let args = call.arguments as? [String: Any] else {
                 result(Self.error("invalidArguments", "saveDive takes a map"))
@@ -79,7 +90,10 @@ class HealthExportHandler: NSObject {
                 result(Self.error("invalidArguments", "deleteDive takes a diveId"))
                 return
             }
-            Task { await self.deleteDive(diveId, result: result) }
+            let mayHoldEnergy = args["mayHoldEnergy"] as? Bool ?? true
+            Task {
+                await self.deleteDive(diveId, mayHoldEnergy: mayHoldEnergy, result: result)
+            }
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -195,6 +209,35 @@ class HealthExportHandler: NSObject {
         hasSample == (requested != nil) && saved == requested
     }
 
+    /// [version] as Health hands it back. Health keeps metadata numbers and
+    /// sync versions as doubles, so at the size of a dive's version it only
+    /// tells versions some hundreds apart. Compare in its terms, or a save it
+    /// takes for a repeat looks like a newer one.
+    static func storedVersion(_ version: Int64) -> Int64 {
+        Int64(exactly: Double(version)) ?? version
+    }
+
+    /// The dive's own version, which calorie corrections do not raise.
+    private static let diveVersionKey = "SubmersionDiveVersion"
+
+    /// Whether a workout Health already holds, at the requested version or a
+    /// later one, may stand for the dive as it is now: it was saved from a
+    /// later edit of the dive, or its calories are the ones asked for.
+    static func keepsSaved(
+        savedDiveVersion: Int64, diveVersion: Int64, energyMatches: Bool
+    ) -> Bool {
+        savedDiveVersion > diveVersion || energyMatches
+    }
+
+    /// Whether deleting a dive's workout has active energy to delete too. A
+    /// workout the diver deleted in Health can leave its energy sample
+    /// behind, but only if this app ever saved one ([mayHoldEnergy]).
+    static func deletionNeedsEnergy(
+        hasWorkout: Bool, workoutHasEnergy: Bool, mayHoldEnergy: Bool
+    ) -> Bool {
+        hasWorkout ? workoutHasEnergy : mayHoldEnergy
+    }
+
     // MARK: - Save
 
     private func saveDive(_ args: [String: Any], result: @escaping FlutterResult) async {
@@ -210,7 +253,7 @@ class HealthExportHandler: NSObject {
         guard let diveId = args["diveId"] as? String,
               let startMillis = (args["start"] as? NSNumber)?.doubleValue,
               let endMillis = (args["end"] as? NSNumber)?.doubleValue,
-              let syncVersion = (args["syncVersion"] as? NSNumber)?.int64Value,
+              let version = (args["syncVersion"] as? NSNumber)?.int64Value,
               endMillis > startMillis
         else {
             reply(result, Self.error("invalidArguments", "Incomplete dive"))
@@ -221,6 +264,10 @@ class HealthExportHandler: NSObject {
             return
         }
         let requested = args["activeKilocalories"] as? NSNumber
+        let energyOmitted = args["energyOmitted"] as? Bool ?? false
+        let syncVersion = Self.storedVersion(version)
+        let diveVersion = Self.storedVersion(
+            (args["diveVersion"] as? NSNumber)?.int64Value ?? syncVersion)
         if let code = Self.permissionError(workouts: canShare(Self.workoutType),
                                            energy: canShare(Self.energyType),
                                            needsEnergy: requested != nil) {
@@ -232,31 +279,47 @@ class HealthExportHandler: NSObject {
 
         do {
             let existing = try await ownWorkouts(diveId: diveId)
-            if let newer = existing.first(where: { Self.syncVersion(of: $0) > syncVersion }) {
-                reply(result, newer.uuid.uuidString)
-                return
-            }
+            let newest = existing.max { Self.syncVersion(of: $0) < Self.syncVersion(of: $1) }
 
-            if !canShare(Self.energyType),
-               existing.contains(where: { seriesTypes(of: $0).contains(Self.energyType) }) {
-                throw Self.seriesNotDeleted
-            }
-
-            // A workout of this version is already there when an earlier
-            // save could not delete the workouts it replaced: keep it, and
-            // only try those deletes again.
             let workout: HKWorkout
-            if let same = existing.first(where: { Self.syncVersion(of: $0) == syncVersion }) {
-                guard Self.matchesEnergy(saved: same.metadata?[Self.kcalKey] as? NSNumber,
-                                         hasSample: seriesTypes(of: same).contains(Self.energyType),
-                                         requested: requested) else {
-                    reply(result, Self.error("energyVersionConflict", nil))
+            if let held = newest, Self.syncVersion(of: held) >= syncVersion {
+                let energyMatches = energyOmitted || Self.matchesEnergy(
+                    saved: held.metadata?[Self.kcalKey] as? NSNumber,
+                    hasSample: seriesTypes(of: held).contains(Self.energyType),
+                    requested: requested)
+                guard Self.keepsSaved(savedDiveVersion: Self.diveVersion(of: held),
+                                      diveVersion: diveVersion,
+                                      energyMatches: energyMatches) else {
+                    reply(result, FlutterError(
+                        code: "energyVersionConflict", message: nil,
+                        details: NSNumber(value: Self.syncVersion(of: held))))
                     return
                 }
-                workout = same
+                if Self.syncVersion(of: held) > syncVersion {
+                    reply(result, held.uuid.uuidString)
+                    return
+                }
+                // A workout of this version is already there when an earlier
+                // save could not delete the workouts it replaced: keep it,
+                // and only try those deletes again.
+                workout = held
             } else {
+                // The replaced workout's energy could not be deleted.
+                if !canShare(Self.energyType),
+                   existing.contains(where: { seriesTypes(of: $0).contains(Self.energyType) }) {
+                    throw Self.seriesNotDeleted
+                }
                 workout = try await build(
-                    diveId: diveId, syncVersion: syncVersion, start: start, end: end, args: args)
+                    diveId: diveId, syncVersion: syncVersion, diveVersion: diveVersion,
+                    start: start, end: end, args: args)
+                // Health drops a save it does not take for a newer version,
+                // without an error, and hands back the workout it kept.
+                if existing.contains(where: { $0.uuid == workout.uuid }) {
+                    reply(result, FlutterError(
+                        code: "energyVersionConflict", message: nil,
+                        details: NSNumber(value: syncVersion)))
+                    return
+                }
             }
 
             // Saved: only now do the earlier workouts go. If Health will not
@@ -280,7 +343,8 @@ class HealthExportHandler: NSObject {
     /// the builder is discarded, which removes the samples it already saved.
     @available(iOS 17.0, *)
     private func build(
-        diveId: String, syncVersion: Int64, start: Date, end: Date, args: [String: Any]
+        diveId: String, syncVersion: Int64, diveVersion: Int64,
+        start: Date, end: Date, args: [String: Any]
     ) async throws -> HKWorkout {
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .underwaterDiving
@@ -318,6 +382,7 @@ class HealthExportHandler: NSObject {
                 HKMetadataKeySyncVersion: NSNumber(value: syncVersion),
                 HKMetadataKeyExternalUUID: diveId,
                 HKMetadataKeyIndoorWorkout: false,
+                Self.diveVersionKey: NSNumber(value: diveVersion),
                 Self.seriesMetadataKey: written.joined(separator: ","),
             ]
             metadata[Self.kcalKey] = args["activeKilocalories"]
@@ -395,16 +460,23 @@ class HealthExportHandler: NSObject {
 
     // MARK: - Delete
 
-    private func deleteDive(_ diveId: String, result: @escaping FlutterResult) async {
+    /// With [mayHoldEnergy] false, Submersion never saved energy for the
+    /// dive, so a workout already gone from Health leaves nothing to delete.
+    private func deleteDive(
+        _ diveId: String, mayHoldEnergy: Bool, result: @escaping FlutterResult
+    ) async {
         guard HKHealthStore.isHealthDataAvailable() else {
             reply(result, false)
             return
         }
         do {
             let existing = try await ownWorkouts(diveId: diveId)
-            let needsEnergy = existing.isEmpty || existing.contains {
-                seriesTypes(of: $0).contains(Self.energyType)
-            }
+            let needsEnergy = Self.deletionNeedsEnergy(
+                hasWorkout: !existing.isEmpty,
+                workoutHasEnergy: existing.contains {
+                    seriesTypes(of: $0).contains(Self.energyType)
+                },
+                mayHoldEnergy: mayHoldEnergy)
             if let code = Self.permissionError(workouts: canShare(Self.workoutType),
                                                energy: canShare(Self.energyType),
                                                needsEnergy: needsEnergy) {
@@ -514,6 +586,12 @@ class HealthExportHandler: NSObject {
 
     private static func syncVersion(of workout: HKWorkout) -> Int64 {
         (workout.metadata?[HKMetadataKeySyncVersion] as? NSNumber)?.int64Value ?? 0
+    }
+
+    /// The dive's version [workout] was saved from. A workout saved before
+    /// this was kept carries only its sync version, which was the dive's.
+    private static func diveVersion(of workout: HKWorkout) -> Int64 {
+        (workout.metadata?[diveVersionKey] as? NSNumber)?.int64Value ?? syncVersion(of: workout)
     }
 
     private func call(_ body: (@escaping @Sendable (Bool, Error?) -> Void) -> Void) async throws {

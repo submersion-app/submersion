@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_energy/data/services/dive_energy_fold.dart';
 import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -785,6 +786,15 @@ class DiveMergeService {
         );
       }
 
+      // 11c. Active energy: the segments' sum. Device-local, so nothing is
+      // marked for sync.
+      await DiveEnergyFold(_db).carry(
+        rows: snapshot.energyRows,
+        segmentIds: sourceOrder,
+        toDiveId: mergedId,
+        now: now,
+      );
+
       // 12. Move the media links BEFORE deleting sources (they cascade).
       await moveMediaDiveLinks(_db, _sync, snapshot.mediaDiveIds, mergedId);
       // Their species tags follow the sightings step 9 carried across under
@@ -916,6 +926,10 @@ class DiveMergeService {
           _db.diveHealthRecords,
           (t) => t.diveId.equals(mergedId),
         );
+        batch.deleteWhere(
+          _db.diveEnergyRecords,
+          (t) => t.diveId.equals(mergedId),
+        );
       });
       // cascadeMedia: false - this undo re-points the merged dive's media
       // back to the restored sources below; the cascade would delete (and
@@ -985,6 +999,13 @@ class DiveMergeService {
         for (final r in snapshot.healthRows) {
           batch.insert(
             _db.diveHealthRecords,
+            r.toCompanion(false),
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        for (final r in snapshot.energyRows) {
+          batch.insert(
+            _db.diveEnergyRecords,
             r.toCompanion(false),
             mode: InsertMode.insertOrReplace,
           );

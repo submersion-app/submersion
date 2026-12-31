@@ -71,7 +71,7 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
                 WHERE e.dive_id=d.id AND e.provenance='manual'),
               (SELECT 'weight:' || w.id || ':' || w.updated_at FROM diver_weight_entries w
                 WHERE w.diver_id=d.diver_id AND w.measured_at <= starts.instant
-                ORDER BY w.measured_at DESC LIMIT 1),
+                ORDER BY w.measured_at DESC, w.updated_at DESC, w.id DESC LIMIT 1),
               (SELECT 'estimate:' || MAX(e.updated_at) FROM dive_energy_records e
                 WHERE e.dive_id=d.id AND e.provenance='estimated')
             )

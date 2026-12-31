@@ -111,17 +111,21 @@ class HealthExportSweep {
     }
     final candidates = await _loadCandidates(diverId, since);
     final candidateIds = {for (final c in candidates) c.id};
+    final canSaveEnergy = await _service.canSaveEnergy();
     final due = [
       for (final c in candidates)
         if (_isDue(c) ||
-            savedFacts[c.id]?.energyRevision !=
-                _records.recordFor(c.id)?.energyRevision)
+            _isEnergyDue(c.id, savedFacts[c.id], canSaveEnergy: canSaveEnergy))
           c.id,
       // Saved dives no longer listed that changed since they were saved:
       // each is checked, and its workout deleted if Health must no longer
-      // hold it, as for a dive now another diver's.
+      // hold it, as for a dive now another diver's. One whose calories
+      // changed is saved again, as an edited dive is.
       for (final MapEntry(key: id, value: facts) in savedFacts.entries)
-        if (!candidateIds.contains(id) && _changed(id, facts, diverId)) id,
+        if (!candidateIds.contains(id) &&
+            (_changed(id, facts, diverId) ||
+                _isEnergyDue(id, facts, canSaveEnergy: canSaveEnergy)))
+          id,
     ];
     var saved = 0, skipped = 0, failed = 0, dropped = 0;
     HealthExportSweepResult result({bool notAllowed = false}) =>
@@ -199,6 +203,22 @@ class HealthExportSweep {
         (owner != null && facts.diverId != owner);
   }
 
+  /// Whether saved dive [id], described by [facts], needs its calories
+  /// looked at again. Asked only with the switch on: off, nothing is saved.
+  bool _isEnergyDue(
+    String id,
+    DiveExportFacts? facts, {
+    required bool canSaveEnergy,
+  }) =>
+      facts != null &&
+      (_records
+              .recordFor(id)
+              ?.isEnergyDue(
+                facts.energyRevision,
+                canSaveEnergy: canSaveEnergy,
+              ) ??
+          false);
+
   /// Whether [candidate] changed since it was saved, or since it was found
   /// to be a dive Health must not hold.
   bool _isDue(HealthExportCandidate candidate) {
@@ -212,7 +232,8 @@ class HealthExportSweep {
   /// keeps its record, so the next sweep tries again.
   Future<({int removed, Map<String, DiveExportFacts> saved})>
   _removeDeleted() async {
-    final ids = _records.all().keys.toList();
+    final records = _records.all();
+    final ids = records.keys.toList();
     if (ids.isEmpty) {
       return (removed: 0, saved: const <String, DiveExportFacts>{});
     }
@@ -220,7 +241,10 @@ class HealthExportSweep {
     var removed = 0;
     for (final id in ids.where((id) => !saved.containsKey(id))) {
       try {
-        await _service.deleteWorkout(id);
+        await _service.deleteWorkout(
+          id,
+          mayHoldEnergy: records[id]!.mayHoldEnergy,
+        );
         await _records.remove(id);
         removed++;
       } on HealthExportException catch (e) {

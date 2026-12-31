@@ -1567,6 +1567,10 @@ class DiveConsolidationService {
           _db.diveHealthRecords,
           (t) => t.diveId.equals(mergedId),
         );
+        batch.deleteWhere(
+          _db.diveEnergyRecords,
+          (t) => t.diveId.equals(mergedId),
+        );
       });
 
       // Re-insert dives with ORIGINAL ids; newer HLC beats the tombstones.
@@ -1636,6 +1640,13 @@ class DiveConsolidationService {
         for (final r in snapshot.healthRows) {
           batch.insert(
             _db.diveHealthRecords,
+            r.toCompanion(false),
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        for (final r in snapshot.energyRows) {
+          batch.insert(
+            _db.diveEnergyRecords,
             r.toCompanion(false),
             mode: InsertMode.insertOrReplace,
           );

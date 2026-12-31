@@ -6,6 +6,16 @@ class FakeHealthExportService implements HealthExportService {
   bool available = true;
   bool authorized = true;
 
+  /// Whether the diver allowed active energy beside workouts.
+  bool energyAuthorized = true;
+
+  /// What the next permission request sets [energyAuthorized] to, as the
+  /// diver answers Health's sheet. Null leaves it.
+  bool? energyAnswer;
+
+  /// Dive ids Health holds at this version with other calories.
+  final Map<String, int> conflicts = {};
+
   /// Dive ids whose save throws this code.
   final Map<String, String> failures = {};
 
@@ -15,6 +25,9 @@ class FakeHealthExportService implements HealthExportService {
   final Map<String, WorkoutPayload> workouts = {};
   final List<String> saveCalls = [];
   final List<String> deleteCalls = [];
+
+  /// Dive id to whether its delete said Health may hold its energy.
+  final Map<String, bool> deletedEnergy = {};
   int authorizationRequests = 0;
 
   @override
@@ -23,6 +36,7 @@ class FakeHealthExportService implements HealthExportService {
   @override
   Future<bool> requestAuthorization() async {
     authorizationRequests++;
+    energyAuthorized = energyAnswer ?? energyAuthorized;
     return authorized;
   }
 
@@ -30,17 +44,44 @@ class FakeHealthExportService implements HealthExportService {
   Future<bool> canSave() async => available && authorized;
 
   @override
+  Future<bool> canSaveEnergy() async => available && energyAuthorized;
+
+  @override
   Future<String> saveWorkout(WorkoutPayload payload) async {
     saveCalls.add(payload.diveId);
     final failure = failures[payload.diveId];
     if (failure != null) throw HealthExportException(failure);
+    if (payload.activeKilocalories != null && !energyAuthorized) {
+      throw const HealthExportException('energyNotAuthorized');
+    }
+    final held = conflicts[payload.diveId];
+    if (held != null && payload.syncVersion <= held) {
+      throw HealthExportException('energyVersionConflict', null, held);
+    }
+    // Health keeps a sync version as a double, so near-equal versions of
+    // today's size are one version to it.
+    final saved = workouts[payload.diveId];
+    if (saved != null &&
+        payload.syncVersion.toDouble() <= saved.syncVersion.toDouble()) {
+      if (!payload.energyOmitted &&
+          saved.diveVersion <= payload.diveVersion &&
+          saved.activeKilocalories != payload.activeKilocalories) {
+        throw HealthExportException(
+          'energyVersionConflict',
+          null,
+          saved.syncVersion.toDouble().toInt(),
+        );
+      }
+      return 'workout-${saved.diveId}-${saved.syncVersion}';
+    }
     workouts[payload.diveId] = payload;
     return 'workout-${payload.diveId}-${payload.syncVersion}';
   }
 
   @override
-  Future<bool> deleteWorkout(String diveId) async {
+  Future<bool> deleteWorkout(String diveId, {bool mayHoldEnergy = true}) async {
     deleteCalls.add(diveId);
+    deletedEnergy[diveId] = mayHoldEnergy;
     if (deleteFailures.contains(diveId)) {
       throw const HealthExportException('deleteFailed');
     }

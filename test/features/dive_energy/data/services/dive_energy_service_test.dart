@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
+import 'package:submersion/features/dive_energy/data/services/dive_energy_exporter.dart';
 import 'package:submersion/features/dive_energy/data/services/dive_energy_service.dart';
 import 'package:submersion/features/dive_energy/domain/services/dive_energy_estimator.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
@@ -186,6 +187,58 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('an estimate goes with the weight or the length it came from', () async {
+    final service = DiveEnergyService(energy: energy, weights: weights);
+    await service.recalculate(dive());
+    expect(await energy.candidatesForDive('dive-1'), hasLength(1));
+
+    await service.recalculate(
+      Dive(id: 'dive-1', diverId: 'diver-1', dateTime: DateTime(2026, 1, 1, 9)),
+    );
+    expect(await energy.candidatesForDive('dive-1'), isEmpty);
+
+    await service.recalculate(dive());
+    await db.delete(db.diverWeightEntries).go();
+    final revision = (await readDiveExportFacts(db, 'dive-1'))!.energyRevision;
+    expect(revision, startsWith('estimate:'));
+    expect(await DiveEnergyExporter(energy).resolve(dive(), revision), isNull);
+    expect(await energy.candidatesForDive('dive-1'), isEmpty);
+  });
+
+  test('clearing an estimate keeps the diver\'s own value', () async {
+    final service = DiveEnergyService(energy: energy, weights: weights);
+    await service.recalculate(dive());
+    await energy.setManualOverride(diveId: 'dive-1', activeKilocalories: 400);
+
+    await energy.clearEstimate('dive-1');
+
+    expect(
+      (await energy.candidatesForDive('dive-1')).single.provenance.name,
+      'manual',
+    );
+  });
+
+  test('calories cover the length of the workout', () async {
+    final result = await DiveEnergyService(energy: energy, weights: weights)
+        .recalculate(
+          Dive(
+            id: 'dive-1',
+            diverId: 'diver-1',
+            dateTime: DateTime.utc(2026, 1, 2, 9),
+            entryTime: DateTime.utc(2026, 1, 2, 9),
+            // Mistyped: the profile says 40 minutes.
+            exitTime: DateTime.utc(2026, 1, 2, 10, 40),
+            profile: const [
+              DiveProfilePoint(timestamp: 0, depth: 0),
+              DiveProfilePoint(timestamp: 1200, depth: 18),
+              DiveProfilePoint(timestamp: 2400, depth: 0),
+            ],
+          ),
+        );
+
+    expect(result!.activeKilocalories, closeTo(220.5, 0.001));
   });
 
   test('custom estimators receive the default MET parameter', () async {

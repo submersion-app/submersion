@@ -46,7 +46,6 @@ const Set<String> kSqlDeniedTables = {
 const Set<String> kSqlReadableExcludedTables = {
   'dive_deco_status',
   'dive_energy_exports',
-  'dive_energy_records',
   'media_identification_runs',
   'media_identifications',
   'dive_derived_metrics',

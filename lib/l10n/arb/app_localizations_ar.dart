@@ -45933,12 +45933,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. لا تُحفظ الطاقة المحروقة، لذا تضيف القليل إلى حلقة الحركة.';
+      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. عند تسجيل وزن الجسم تُحفظ أيضًا الطاقة النشطة المقدّرة وتُحتسب في حلقة الحركة.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'الغطسات منذ $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'السماح بالطاقة النشطة';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'تُحفظ الغطسات بدون سعرات حتى يُسمح لـ Submersion بحفظ الطاقة النشطة.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'اسمح لـ Submersion بحفظ الطاقة النشطة من الإعدادات > الخصوصية والأمن > صحتي';
 
   @override
   String get settings_appleHealth_backfill_title => 'حفظ الغطسات الأقدم أيضًا';
@@ -65474,6 +65485,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'درجة حرارة الماء - عينات درجة الحرارة المسجلة أثناء الغطسات';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'الطاقة النشطة - الطاقة المسجلة مع تمارين الغوص';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

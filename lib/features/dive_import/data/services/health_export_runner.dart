@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_energy/data/services/dive_energy_export
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_version.dart';
 import 'package:submersion/features/dive_import/domain/entities/health_export_record.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_workout_mapper.dart';
 import 'package:submersion/features/dive_import/domain/services/health_export_service.dart';
@@ -99,9 +100,12 @@ class HealthExportRunner {
             : HealthExportOutcome.upToDate;
       }
       final record = _records.recordFor(diveId);
-      if (record != null &&
-          record.syncVersion >= version &&
-          record.energyRevision == facts.energyRevision) {
+      final onlyEnergy = record != null && record.syncVersion >= version;
+      if (onlyEnergy &&
+          !record.isEnergyDue(
+            facts.energyRevision,
+            canSaveEnergy: await _service.canSaveEnergy(),
+          )) {
         return HealthExportOutcome.upToDate;
       }
       if ((_records.skippedVersion(diveId) ?? -1) >= version) {
@@ -117,56 +121,117 @@ class HealthExportRunner {
       if (!allowed) {
         return HealthExportOutcome.denied;
       }
-      final kcal = await energy?.resolve(dive, facts.energyRevision);
+      final wanted = await energy?.resolve(dive, facts.energyRevision);
+      // Asked after any prompt above. A diver who allows workouts alone still
+      // gets the workout, and its calories once they are allowed.
+      final canSaveEnergy = await _service.canSaveEnergy();
+      final kcal = canSaveEnergy ? wanted : null;
+      final omitted = wanted != null && !canSaveEnergy;
+      if (onlyEnergy && await _holdsEnergy(record, kcal)) {
+        // The inputs changed and the calories did not (a height on the weight
+        // entry), so the workout Health has is still right.
+        await _records.save(
+          record.copyWith(
+            energyRevision: () => facts.energyRevision,
+            energyOmitted: omitted,
+          ),
+        );
+        return HealthExportOutcome.upToDate;
+      }
       // The native version must advance even when only local energy changed.
       // Derive it from the last successful receipt so a failed retry reuses it.
       var nativeVersion = record == null
           ? version
           : math.max(
               version,
-              (record.workoutVersion ?? record.syncVersion) + 1,
+              nextHealthExportVersion(
+                record.workoutVersion ?? record.syncVersion,
+              ),
             );
       nativeVersion = math.max(nativeVersion, _records.versionFloor(diveId));
       Future<String> save() => _service.saveWorkout(
-        payload.copyWith(activeKilocalories: kcal, syncVersion: nativeVersion),
+        payload.copyWith(
+          activeKilocalories: kcal,
+          energyOmitted: omitted,
+          syncVersion: nativeVersion,
+        ),
       );
       late final String uuid;
       try {
         uuid = await save();
       } on HealthExportException catch (e) {
-        // Health saved an earlier correction but its receipt never committed.
-        // Do not acknowledge a different calorie value at the same version.
+        // Health holds this dive with other calories, at this version or a
+        // later one: a correction whose receipt never committed, or was lost
+        // with the app. Do not acknowledge a value Health does not have.
         if (e.code != 'energyVersionConflict') rethrow;
-        nativeVersion++;
+        nativeVersion = nextHealthExportVersion(
+          math.max(nativeVersion, e.heldVersion ?? 0),
+        );
         await _records.reserveVersion(diveId, nativeVersion);
         uuid = await save();
       }
-      if (kcal != null) {
-        await energy!.repository.recordExport(
-          diveId: diveId,
-          fingerprint: '$nativeVersion',
-          activeKilocalories: kcal,
-          externalRecordId: uuid,
-        );
-      } else {
-        await energy?.repository.forgetExport(diveId);
-      }
+      // Before the receipt below: this record is what cleanup goes by, so a
+      // workout Health holds must never be left without it.
       await _records.save(
         HealthExportRecord(
           diveId: diveId,
           workoutUuid: uuid,
           energyRevision: facts.energyRevision,
           workoutVersion: nativeVersion == version ? null : nativeVersion,
+          mayHoldEnergy:
+              kcal != null ||
+              (!canSaveEnergy && (record?.mayHoldEnergy ?? false)),
+          energyOmitted: omitted,
           syncVersion: version,
           exportedAt: _clock().toUtc(),
           diverId: facts.diverId,
         ),
       );
+      await _saveReceipt(diveId, uuid, nativeVersion, kcal);
       return HealthExportOutcome.saved;
     } on HealthExportException catch (e) {
       return _refused(diveId, e);
     } catch (e, stackTrace) {
       return _crashed(diveId, e, stackTrace);
+    }
+  }
+
+  /// Whether the workout [record] stands for already has [kcal], or has no
+  /// energy when that is null. False when that is not known for certain.
+  Future<bool> _holdsEnergy(HealthExportRecord record, double? kcal) async {
+    if (kcal == null) return !record.mayHoldEnergy;
+    final saved = await energy?.repository.exportedEnergy(
+      record.diveId,
+      workoutUuid: record.workoutUuid,
+    );
+    return saved == kcal;
+  }
+
+  /// Notes the calories saved with workout [uuid]. Never fails the export:
+  /// the workout is in Health and recorded, and a missing receipt only means
+  /// the next energy change saves it again without comparing.
+  Future<void> _saveReceipt(
+    String diveId,
+    String uuid,
+    int version,
+    double? kcal,
+  ) async {
+    final repository = energy?.repository;
+    if (repository == null) return;
+    try {
+      if (kcal == null) return await repository.forgetExport(diveId);
+      await repository.recordExport(
+        diveId: diveId,
+        fingerprint: '$version',
+        activeKilocalories: kcal,
+        externalRecordId: uuid,
+      );
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not note the calories saved for dive $diveId',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -234,10 +299,9 @@ class HealthExportRunner {
   /// switch be bound to its new diver. A delete Health refuses throws,
   /// keeping the record so a later run tries again.
   Future<HealthExportOutcome> _release(String diveId) async {
-    if (_records.recordFor(diveId) == null) {
-      return HealthExportOutcome.notExportable;
-    }
-    await _service.deleteWorkout(diveId);
+    final record = _records.recordFor(diveId);
+    if (record == null) return HealthExportOutcome.notExportable;
+    await _service.deleteWorkout(diveId, mayHoldEnergy: record.mayHoldEnergy);
     await energy?.repository.forgetExport(diveId);
     await _records.remove(diveId);
     return HealthExportOutcome.removed;
@@ -247,12 +311,13 @@ class HealthExportRunner {
   /// deleting the workout saved for it earlier. A delete Health refuses
   /// throws, keeping the record so a later run tries again.
   Future<HealthExportOutcome> _drop(String diveId, int version) async {
-    final saved = _records.recordFor(diveId) != null;
+    final record = _records.recordFor(diveId);
+    final saved = record != null;
     if (!saved && _records.skippedVersion(diveId) == version) {
       return HealthExportOutcome.notExportable;
     }
     if (saved) {
-      await _service.deleteWorkout(diveId);
+      await _service.deleteWorkout(diveId, mayHoldEnergy: record.mayHoldEnergy);
       await energy?.repository.forgetExport(diveId);
       await _records.remove(diveId);
     }

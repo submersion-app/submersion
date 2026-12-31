@@ -151,7 +151,7 @@ void main() {
 
     expect(result.saved, 1);
     expect(health.saveCalls, ['edited', 'same', 'edited']);
-    expect(health.workouts['edited']!.syncVersion, 2);
+    expect(health.workouts['edited']!.diveVersion, 2);
   });
 
   test(

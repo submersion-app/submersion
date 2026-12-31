@@ -43196,12 +43196,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。消費エネルギーは保存しないため、ムーブリングへの寄与はわずかです。';
+      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。体重を記録していると、推定アクティブエネルギーも保存され、ムーブリングに加算されます。';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return '$date以降のダイビング';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'アクティブエネルギーを許可';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Submersion にアクティブエネルギーの保存を許可するまで、ダイビングはカロリーなしで保存されます。';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      '設定 > プライバシーとセキュリティ > ヘルスケアで Submersion にアクティブエネルギーの保存を許可してください';
 
   @override
   String get settings_appleHealth_backfill_title => '以前のダイビングも保存';
@@ -61709,6 +61720,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       '水温：ダイブ中に記録された水温のサンプル';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'アクティブエネルギー：ダイビングのワークアウトとともに記録されたエネルギー';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
