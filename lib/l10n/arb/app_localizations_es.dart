@@ -60259,6 +60259,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar el equipo de cada inmersión sobre un buceador en su tarjeta de equipo';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Mostrar la flotabilidad calculada en las inmersiones';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Añade la flotabilidad calculada debajo de los lastres';
+
+  @override
   String get settings_appearance_tissueColorScheme =>
       'Colores de la carga tisular';
 

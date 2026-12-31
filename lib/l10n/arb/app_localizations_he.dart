@@ -58960,6 +58960,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצגת הציוד של כל צלילה על צולל בכרטיס הציוד';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'הצגת הציפה המחושבת בצלילות';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'מוסיף את הציפה המחושבת מתחת למשקולות';
+
+  @override
   String get settings_appearance_tissueColorScheme => 'צבעי עומס הרקמות';
 
   @override

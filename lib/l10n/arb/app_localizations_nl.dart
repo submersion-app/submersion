@@ -59858,6 +59858,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'De uitrusting van elke duik op een duiker tonen in de uitrustingskaart';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Berekend drijfvermogen bij duiken tonen';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Toont het berekende drijfvermogen onder de gewichten';
+
+  @override
   String get settings_appearance_tissueColorScheme =>
       'Kleuren weefselbelasting';
 

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v781: local active-energy candidates and HealthKit export receipts.
+/// Schema v791: local active-energy candidates and HealthKit export receipts.
 /// Neither table syncs, so the compatibility floor remains at v780.
 void main() {
   Future<Set<String>> tables(AppDatabase db) async => {
@@ -18,9 +18,9 @@ void main() {
       row.read<String>('name'),
   };
 
-  test('v781 is in the migration ladder and leaves the v780 floor alone', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(781));
-    expect(AppDatabase.migrationVersions, contains(781));
+  test('v791 is in the migration ladder and leaves the v780 floor alone', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(791));
+    expect(AppDatabase.migrationVersions, contains(791));
     expect(AppDatabase.minimumCompatibleSchemaVersion, 780);
   });
 
@@ -37,7 +37,7 @@ void main() {
     expect(changeLogTables['dive_energy_exports'], ChangeLogClass.excluded);
   });
 
-  for (final from in [690, 780]) {
+  for (final from in [690, 780, 790]) {
     test('upgrading from v$from creates both energy tables', () async {
       final db = AppDatabase(
         NativeDatabase.memory(
@@ -64,7 +64,7 @@ void main() {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
-          raw.execute('PRAGMA user_version = 781');
+          raw.execute('PRAGMA user_version = 791');
           raw.execute('CREATE TABLE dives (id TEXT NOT NULL PRIMARY KEY)');
           raw.execute(
             'CREATE TABLE species (id TEXT NOT NULL PRIMARY KEY, '

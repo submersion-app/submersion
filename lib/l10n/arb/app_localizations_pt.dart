@@ -60214,6 +60214,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar o equipamento de cada mergulho num mergulhador no cartão de equipamento';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Mostrar a flutuabilidade calculada nos mergulhos';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Adiciona a flutuabilidade calculada abaixo dos pesos';
+
+  @override
   String get settings_appearance_tissueColorScheme => 'Cores da carga tecidual';
 
   @override
