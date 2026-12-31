@@ -133,7 +133,7 @@ Tap a pin for a card about the site. **Add to my sites** keeps it, and **Details
 
 ### Built-in site pages
 
-Every site in the built-in catalogue has a page you can read without adding the site. Open it with **Details** on a pin's card, or by tapping a result on the Import page. It shows:
+Every site in the built-in catalogue has a page you can read without adding the site. Open it with **Details** on a pin's card, or by tapping a site in the [site catalogue](#site-catalogue). It shows:
 
 - A map of the position, with depth contours when that switch is on. The button in its corner opens a map you can move and zoom.
 - The site's name, where it is, and whether it is a **Built-in dive site**, a **Charted wreck** or a **Charted reef**. **Not in your sites** says the page is the catalogue's and not one of yours.
@@ -184,24 +184,41 @@ Map tiles are cached locally after the first load, so the map remains usable in 
 
 A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
-## 3D lake map
+## 3D seascape overlays
 
-For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. The web version does not have it.
+The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, to the [terrain at sea](#terrain-at-sea-in-3d), and to the lake map, which has no dive paths or features to switch. A dive or an underwater track opened in a lake or on the terrain at sea always shows its own path, so its buttons there leave out **Dive paths**.
+
+The grip above the buttons folds them away, so the terrain gets their room: tap it, or swipe it down. Tap it again or swipe it up to bring them back; in the card on a site's page only the tap works, since a swipe scrolls the page. On a phone they start folded. Each device remembers this on its own.
+
+The sliders button opens the **3D view settings** in every 3D terrain view: the terrain's appearance, and under **Controls** three switches that reverse the drag directions, also for the lake map.
+
+## Lake map
+
+For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and many more), the **lake map** lets you fly freely over the lake bed and its shore. The web version does not have it.
 
 **Opening it:**
 
-- On the dive sites map, the cube button of the map opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
-- From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button. The info button in the lower corner of the map names the surveys the lakes in view come from.
-- On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
+- In the [site catalogue](#site-catalogue), choose **Lakes**, then a country, then a lake.
+- From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **Lake map of <lake>** button. The info button in the lower corner of the map names the surveys the lakes in view come from.
+- On a site in such a lake, the site's 3D seascape is drawn from the same data. You can fly over the whole lake from there, and the home button, **Back to the start view**, brings you back to the site.
+- A dive without a site opens its **3D Seascape** in the lake map too, when its GPS entry point, or the start of its linked underwater track, lies in such a lake. An underwater track without a site does the same from its start point.
 
 **On a device whose graphics cannot draw it** (an Intel Mac, for example):
 
-- The dive sites map shows neither the cube button nor the lake outlines.
-- A site in such a lake keeps the 3D seascape, without **Open in the 3D lake map**.
-- The lake map itself, if you reach it another way, says "This device cannot draw the 3D lake map."
-- Lakes downloaded under **Offline maps** still serve the 3D seascape and the depth contours.
+- The site catalogue still lists the lakes, so you can download them, but a lake does not open a map. The dive sites map shows no lake outlines.
+- A site in such a lake keeps the 3D seascape.
+- The lake map itself, if you reach it another way, says "This device cannot draw the lake map."
+- Lakes downloaded from the site catalogue still serve the 3D seascape and the depth contours.
 
-**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
+**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The sliders button opens the 3D view settings, which explain this under **Controls** and can reverse the drag directions. The home button goes back to the start view.
+
+**Chart view:** where a site, a dive or an underwater track is drawn from the lake data, or as [terrain at sea](#terrain-at-sea-in-3d), the grid button shows the same terrain straight from above, with north up. A drag moves the map, a pinch or the mouse wheel zooms it around the fingers or the pointer, and a scale bar shows distances in your unit. The mountain button goes back to the 3D view, at the spot you were looking at. On a device that cannot draw the lake, the chart is the simple one of the 3D seascape.
+
+**Depth at a spot:** tap the terrain to see the depth and the coordinates there, in your units and coordinate format; on land it is the height above the water. A dot marks the spot, and the display stays with it while you move the view. Tap another spot to move it, or the cross to close it. With a mouse, the depth also shows under the pointer. From far away the terrain is drawn coarsely, so the depth becomes more exact as you zoom in.
+
+**Measuring:** in the depth display, tap **Measure from here** to start at that spot. Every further tap on the terrain adds a point, as many as you like; a tap on a marker measures to it instead of opening it. Moving and turning the view adds none. Drag a point to move it, also by the small ring at the height of the triangle's upper edge. Below the terrain you see the horizontal distance and the distance along the bottom, both also for each section, the greatest depth, the straight line between the points and a cross-section. For two points the cross-section draws the triangle of horizontal distance, depth difference and straight line; for more points it draws the straight line from each point to the next, and a dashed line from the level one down to each point. The same lines stand on the terrain. Each section carries its horizontal distance on the level line, its straight distance on the slanted one, and how much deeper (↓) or shallower (↑) the point is than the one before it; a number that has no room is left out. The way along the bottom is drawn in amber. In the cross-section, height and width have different scales; move along the cross-section to see that spot on the terrain. To take out a single point, tap its number above the cross-section and choose **Remove point**; where points are so close together that not every number fits, the number shown offers the hidden ones as well. The buttons beside the distances fold the cross-section away, remove the last point or all of them, and **Done** ends measuring. A gap in the cross-section means there is no depth data there. Measurements are not saved.
+
+**Compass:** the rose in the lower corner lies level like the water, so it turns and tilts with the view; the red point is north. Tap it to turn the view to the north; the spot in the middle of the view stays where it is. In the chart view north is always up.
 
 **Your dive sites** in the lake are shown as markers; tap one to open the site. The place button in the toolbar lists them by name, and picking one flies the camera there.
 
@@ -215,7 +232,34 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 The map is your basemap (Street Map, Topographic or Satellite). Steep slopes keep their depth and land colours, since a map seen from above would be stretched into streaks there. Nautical has no data inland, so with it the lake keeps its depth colours. Offline, or where a map tile cannot be loaded, the ground shows depth colours there and tries again later. Contour lines, the depth ramp and your own contour levels come from the same settings; the legend shows the depth scale in your depth unit, and the credits below name the depth data and the map.
 
-**Offline:** **Settings > Data > Offline maps** has a **3D lake map** section: download a lake to view it without a connection, update or remove an offline copy, and delete the lake tiles kept from viewing. The lakes are grouped by country; tap a country to open it, and the ones you open stay open. A folded country says how many of its lakes are offline and how many downloads are unfinished. The search field finds lakes by their name or their country, with or without accents. The map imagery is not part of an offline lake.
+**Offline:** download a lake from its row in the site catalogue's **Lakes** section to view it without a connection. **Settings > Data > Offline maps** has a **Lake maps** section that lists the lakes on this device: update or remove an offline copy there, resume or remove a download that stopped, and delete the lake tiles kept from viewing. **Find lakes to download** at the end of the list opens the catalogue's lakes. The map imagery is not part of an offline lake.
+
+## Terrain at sea in 3D
+
+A site with depth data that lies outside the app's lake data (at sea, or in a lake the lake data does not have) is drawn in the same view as a lake. You fly freely over the sea floor and the coast, switch to the chart view, read the depth at a spot, measure, and turn to north with the compass, all as described under [Lake map](#lake-map). The web version does not have it.
+
+**What opens in it:**
+
+- A site's 3D view, in the card on its page and full screen.
+- The **3D Seascape** of a dive at such a site, and of an underwater track there.
+- A dive without a site, when its GPS entry point, or the start of its linked underwater track, has depth data. An underwater track without a site does the same from its start point.
+
+**What you see:**
+
+- The view opens close to the site, on the 8 km square of depth data around it.
+- When you move and then stop, the squares around the spot you are looking at load, and the ones you left are let go. A small spinner beside the legend shows while they load. You can fly about 30 km from the site.
+- Close to the site, a sharper patch loads where a finer survey covers it (the NOAA coastal elevation models for the United States, swissBATHY3D, or the app's lake data): zoom in to within a few kilometres of the site, and then to within one.
+- Depths are drawn at true scale, so the sea floor looks flatter than in the older 3D seascape. **Vertical exaggeration** in the 3D view settings raises it for a site.
+- **Your dive sites** within about 30 km are shown as markers; tap one to open the site.
+- The credit below the terrain names the surveys of the depth data in view (GMRT, EMODnet, NOAA and others). Tap it for their licences.
+
+**Offline:** the depth data a view loaded is kept on the device until the depth cache fills, so a site you have opened before opens without a connection. The depth of a downloaded map region serves the squares around such a site as you fly, but it does not by itself open a site you have never opened. A square that cannot be loaded is tried again later; the terrain you already have stays in place.
+
+**A site keeps the simpler 3D seascape** when:
+
+- it has no depth data, or its depth data could not be loaded;
+- the device's graphics cannot draw the lake map (an Intel Mac, for example), or the view could not start;
+- it lies within about 70 km of the 180 degree meridian, or beyond about 84 degrees of latitude.
 
 ## List, table, and filter views
 
@@ -235,20 +279,27 @@ Use the filter icon to narrow the list by:
 
 The filter also takes a written query: `gps is blank` lists the sites with no GPS location.
 
-The search field searches your own sites. While you type plain words in it, a row beneath offers **Search built-in sites for** what you typed: tap it to run the same search on the Import page, over the whole built-in catalogue. It is how you look up a site you do not have yet.
+The search field searches your own sites. While you type plain words in it, a row beneath offers **Search the site catalogue for** what you typed: tap it to run the same search in the [site catalogue](#site-catalogue), over every built-in site, wreck and lake. It is how you look up a site you do not have yet.
 
 Use the sort icon to order by name, rating, difficulty, max depth, dive count, or when you last dived there.
 
-## Importing sites
+## Site catalogue
 
-Choose **Import** from the overflow menu on the Sites list. Type a site name, a place (a country in any language, a region or an island) or a sea, or choose a quick-search chip (Caribbean, Red Sea, Thailand, Indonesia, Maldives, Philippines). Results appear in two sections:
+The site catalogue is everything built into the app, to look through without a map: about 4,000 dive sites, 17,000 charted wrecks and reefs, and the lakes that have a [lake map](#lake-map). Open it with **Site catalogue** in the overflow menu on the Sites list, from the same button on an empty Sites list or the Sites overview, or from the last row of the built-in layers menu on the dive sites map.
 
-- **My Sites**: matches from your own site database, shown with a "Saved" badge. Tapping one opens its detail page.
-- **Import from Database**: results from the built-in site catalogue, up to 200 at a time; a note says when there are more, and a more specific search shows them. Tap a result card to open the site's [built-in page](#built-in-site-pages) and read about it, or tap **Import** on the card to add it straight away. A site you have already added shows **Imported**, in this session or any later one, and tapping it opens your own site.
+It has three sections, each with its number of entries: **Dive sites**, **Wrecks and reefs** and **Lakes**. The web version has no **Lakes** section.
 
-An imported site arrives with everything the catalogue holds for it: name, description, country, region, island, body of water, GPS coordinates, depth, site types, entry method, and hazards. You can edit any field after import.
+**Browsing:** choose a section to list its countries, each with its count. A country with more than 50 entries in more than one region lists its regions first (the states of the United States, for example); any other lists its entries straight away. Entries with no country, and those of a country with no region, are under **Other**. In a list of entries, the field at the top narrows it as you type: to the entries with every word in their name, their locality, their island or their sea. A region's name narrows only a list of a whole country, and the country's name narrows nothing, since every entry of the list has it.
 
-The same overflow menu offers **Fill in missing location details** (looks up country and region for sites that have coordinates but no place names) and **Refresh place names** (looks them up again, in your chosen place-name language).
+**Searching:** type in the field at the top of the catalogue to search all three sections at once. Dive sites and wrecks match on their name and their place (a country in any language, a region, an island or a sea). A lake matches when every word is in its name or its country's name, in any order, so "lac gerardmer" finds Lac de Gérardmer; a country's name alone, in any language, lists all of its lakes. Each section shows up to 50 results, with a note when it has more. Lakes are searched once the app has its lake data, which it loads the first time you open **Lakes** or a view that draws a lake; a search itself loads nothing.
+
+**A dive site or a wreck** shows its place and its maximum depth, in your depth unit, when the catalogue knows them. Tap it to open its [built-in page](#built-in-site-pages), where **Add to my sites** adds it. One you have already added is marked **In my sites**, and tapping it opens your own site. On a wide window the page opens beside the list.
+
+A site you add arrives with everything the catalogue holds for it: name, description, country, region, island, body of water, GPS coordinates, depth, site types, entry method, and hazards. You can edit any field afterwards.
+
+**A lake** opens its lake map. Its row says how many of your own sites lie in it, shows the size of its download, and has the button that downloads it for use without a connection. A lake on a border is listed under each of its countries.
+
+The overflow menu on the Sites list also offers **Fill in missing location details** (looks up country and region for sites that have coordinates but no place names) and **Refresh place names** (looks them up again, in your chosen place-name language).
 
 ## Picking a site for a dive
 
@@ -283,7 +334,7 @@ The built-in catalogue holds two kinds of record:
 
 A register record is a charted position, not a dive guide: its position and depth are the register's own, and nothing says the wreck is worth diving or open to divers. A wreck is included only with a position its register stands behind, and never when its register says it shows above water, lies deeper than 60 m (197 ft), or is closed to divers. Not every register states a depth, so a record with no depth can lie deeper. Wrecks from OpenStreetMap and Wikidata are also left out when they lie on dry land (a crashed aircraft on a hillside, a hull in a museum). Where a register notes a restriction or a protection, it is shown as the site's hazards; check before you dive.
 
-A site researched for Submersion is marked **Not verified** wherever you can choose it: in the picker, on its card and its page, on the Import page, in the review of your own sites and in GPS match review. Its facts were read from published sources (local dive operators, marine parks, survey records, dive guides, a wreck register, an encyclopedia), and nobody checked them on site. The first researched sites each rest on a single page. Every later one is named by at least two independent pages, and its position is either written on a page or read off a page's own map; the Submersion source repository cites each page. A position read off a map can be up to 2 km (1.2 mi) out, so GPS matching offers such a site for a dive up to 2 km away. GPS matching never selects a researched site for you. Once you add it, it is a site of yours like any other.
+A site researched for Submersion is marked **Not verified** wherever you can choose it: in the picker, on its card and its page, in the review of your own sites and in GPS match review. Its facts were read from published sources (local dive operators, marine parks, survey records, dive guides, a wreck register, an encyclopedia), and nobody checked them on site. The first researched sites each rest on a single page. Every later one is named by at least two independent pages, and its position is either written on a page or read off a page's own map; the Submersion source repository cites each page. A position read off a map can be up to 2 km (1.2 mi) out, so GPS matching offers such a site for a dive up to 2 km away. GPS matching never selects a researched site for you. Once you add it, it is a site of yours like any other.
 
 If a researched site turns out to be wrong, a later version of the app withdraws it. A site you added from it stays as it is, and its page says **Built-in record withdrawn** and why, with a link to the corrected site when there is one.
 

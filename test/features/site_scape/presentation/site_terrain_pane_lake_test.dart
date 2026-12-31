@@ -90,10 +90,14 @@ void main() {
     expect(find.byType(SiteLakeScene), findsOneWidget);
     expect(find.byType(Dive3dInteractiveViewport), findsNothing);
     expect(
-      find.byKey(const ValueKey('seascapeOpenLakeMap')),
+      find.byKey(const ValueKey('seascapeHomeButton')),
       findsOneWidget,
-      reason: 'the way into the full-screen lake map',
+      reason: 'the way back to the start view',
     );
+    // The site's own view shows the lake: it carries no link to the lake
+    // map, which the site catalogue lists (issue #6219).
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byIcon(Icons.open_in_full), findsNothing);
 
     // The test device has no Flutter GPU: the lake view reports it and the
     // pane keeps the seascape from then on.
@@ -104,8 +108,34 @@ void main() {
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
   });
 
+  for (final insidePage in [false, true]) {
+    testWidgets('the home button sends the lake camera to its start view '
+        '(${insidePage ? 'card on the site page' : 'full screen'})', (
+      tester,
+    ) async {
+      withRendererLoading();
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          ownLake: true,
+          insideScrollingPage: insidePage,
+          extraOverrides: await lakeOverrides(inLake: true),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      var asked = 0;
+      tester
+          .widget<LakeTerrainView>(find.byType(LakeTerrainView))
+          .homeRequests!
+          .addListener(() => asked++);
+      await tester.tap(find.byKey(const ValueKey('seascapeHomeButton')));
+      expect(asked, 1);
+    });
+  }
+
   testWidgets('a lake whose terrain could not be loaded keeps the seascape, '
-      'without the way into the lake map', (tester) async {
+      'without a camera to send home', (tester) async {
     await tester.pumpWidget(
       page(
         readyState(),
@@ -120,7 +150,7 @@ void main() {
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsNothing);
   });
 
   group('after its terrain could not be loaded, an open pane', () {
@@ -257,7 +287,7 @@ void main() {
         await settle(tester);
         expect(finder, findsOneWidget);
         final now = tester.widget<LakeTerrainView>(finder);
-        expect(now.water.asset.sha256, 'c' * 64);
+        expect(now.terrain.revision, startsWith('c' * 12));
         // The new archive's own report does count, the same status included.
         now.onStatus!(status);
         await settle(tester);
@@ -342,10 +372,12 @@ void main() {
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsNothing);
   });
 
-  testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
+  testWidgets('chart mode in a lake keeps the lake view, seen from above', (
+    tester,
+  ) async {
     // A renderer still preparing: the lake map is offered until it is
     // known not to draw.
     withRendererLoading();
@@ -358,15 +390,35 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    LakeTerrainView view() =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+    expect(view().chart, isFalse);
+    expect(view().showWater, isTrue);
+    final state = tester.state(find.byType(LakeTerrainView));
+    await tester.tap(find.byKey(const ValueKey('seascapeChartButton')));
     await tester.pump();
     await tester.pump();
-    final viewport = tester.widget<Dive3dInteractiveViewport>(
-      find.byType(Dive3dInteractiveViewport),
+    expect(find.byType(Dive3dInteractiveViewport), findsNothing);
+    expect(view().chart, isTrue);
+    expect(view().showWater, isFalse);
+    expect(
+      tester.state(find.byType(LakeTerrainView)),
+      same(state),
+      reason: 'the loaded terrain is kept',
     );
-    expect(viewport.chartMode, isTrue);
-    // The lake map stays one tap away.
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+    // The home button centres the chart again.
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);
+
+    // The mountain is the way back to 3D, and selected while it is shown.
+    IconButton button(String key) =>
+        tester.widget<IconButton>(find.byKey(ValueKey(key)));
+    expect(button('seascapeTerrainButton').isSelected, isFalse);
+    expect(button('seascapeChartButton').isSelected, isTrue);
+    await tester.tap(find.byKey(const ValueKey('seascapeTerrainButton')));
+    await tester.pump();
+    expect(view().chart, isFalse);
+    expect(button('seascapeTerrainButton').isSelected, isTrue);
+    expect(button('seascapeChartButton').isSelected, isFalse);
   });
 
   /// With the renderer still loading the pane keeps the lake view.
@@ -424,6 +476,31 @@ void main() {
       await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
       expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
       expect(find.byType(ScenePlayerBar), findsOneWidget);
+    });
+
+    testWidgets('has no switch for its path, which is always drawn', (
+      tester,
+    ) async {
+      await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
+      expect(find.widgetWithText(FilterChip, 'Markers'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsNothing);
+    });
+
+    testWidgets('the site on its own still has one for its dives', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          ownLake: true,
+          extraOverrides: await lakeOverrides(inLake: true),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsOneWidget);
     });
 
     testWidgets('names the device of a recorded one', (tester) async {

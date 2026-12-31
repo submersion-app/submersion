@@ -165,13 +165,15 @@ class UnitFormatter {
   /// distance unit (issue #2030): kilometres -> m under 1 km else km; miles ->
   /// ft under 1 mile else mi. Unit symbols are latin (m/km/ft/mi),
   /// consistent with [formatDepth].
-  String formatGeoDistance(double meters) {
+  ///
+  /// [decimals] is for less than 10 km or mi; from there on one fewer.
+  String formatGeoDistance(double meters, {int decimals = 1}) {
     if (settings.distanceUnit == DistanceUnit.kilometers) {
       if (meters < 1000) return '${meters.round()} m';
       final km = meters / 1000;
       final text = km < 10
-          ? formatFixedForDisplay(km, 1)
-          : km.round().toString();
+          ? formatFixedForDisplay(km, decimals)
+          : formatFixedForDisplay(km, decimals - 1);
       return '$text km';
     }
     final miles = DistanceUnit.kilometers.convert(
@@ -183,8 +185,8 @@ class UnitFormatter {
       return '${feet.round()} ft';
     }
     final text = miles < 10
-        ? formatFixedForDisplay(miles, 1)
-        : miles.round().toString();
+        ? formatFixedForDisplay(miles, decimals)
+        : formatFixedForDisplay(miles, decimals - 1);
     return '$text mi';
   }
 

@@ -73,6 +73,7 @@ void main() {
     final b = await device('B');
     await pairNearbyTestDevices(a, b);
     await foregroundNearbyTestDevices([a, b]);
+    await nearbySynced(a, b);
     expect(a.engine.recordedAcks, hasLength(1), reason: 'met once');
     // B answers every hello with a refusal that names no reason.
     await b.manager.dispose();

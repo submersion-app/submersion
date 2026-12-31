@@ -238,6 +238,15 @@ final Map<String, ConflictField> equipmentFields = {
     (l) => l.settings_conflict_field_ratedCapacityCuft,
     FieldKind.ratedCapacityCuft,
   ),
+  // What a sold item sold for (issue #6254).
+  'saleCurrency': ConflictField(
+    (l) => l.settings_conflict_field_saleCurrency,
+    FieldKind.shortText,
+  ),
+  'salePrice': ConflictField(
+    (l) => l.equipment_edit_salePriceLabel,
+    FieldKind.number,
+  ),
   'serialNumber': ConflictField(
     (l) => EquipmentField.serialNumber.localizedDisplayName(l),
     FieldKind.shortText,

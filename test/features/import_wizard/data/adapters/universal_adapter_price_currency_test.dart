@@ -171,6 +171,55 @@ void main() {
     ]);
   });
 
+  testWidgets('a sale price takes the picked currency when the file names '
+      'none for the item', (tester) async {
+    await importThroughWizard(
+      tester,
+      payload: const ImportPayload(
+        entities: {
+          ui.ImportEntityType.equipment: [
+            {
+              'uddfId': 'g1',
+              'name': 'Fins',
+              'status': 'sold',
+              'salePrice': 40.0,
+              'purchaseCurrency': 'GBP',
+            },
+            {
+              'uddfId': 'g2',
+              'name': 'Mask',
+              'status': 'sold',
+              'salePrice': 20.0,
+            },
+            {
+              'uddfId': 'g3',
+              'name': 'Regulator',
+              'status': 'sold',
+              'salePrice': 250.0,
+              'saleCurrency': 'SEK',
+            },
+          ],
+        },
+      ),
+      diver: diver,
+      settings: settings,
+      adjust: (bundle) => bundle.copyWith(priceCurrency: 'CHF'),
+    );
+
+    expect(
+      await rows(
+        tester,
+        'SELECT name, sale_price AS amount, sale_currency AS code '
+        'FROM equipment ORDER BY name',
+      ),
+      [
+        ('Fins', 40.0, 'GBP'),
+        ('Mask', 20.0, 'CHF'),
+        ('Regulator', 250.0, 'SEK'),
+      ],
+    );
+  });
+
   testWidgets('a course for another profile follows that profile only where '
       'its default is the currency shown', (tester) async {
     Future<Diver> profile(String name, String currency) async {

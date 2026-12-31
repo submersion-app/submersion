@@ -479,6 +479,16 @@ class UddfEntityImporter {
       (isPrice(amount) ? _priceCurrency : null) ??
       _defaultPurchaseCurrency;
 
+  /// The currency of a sold item's price. Null leaves it to the save, which
+  /// takes the item's purchase currency: right when the file names that one,
+  /// but otherwise the price takes the currency the diver picked.
+  String? _saleCurrency(Map<String, dynamic> item) =>
+      statedCurrency(item['saleCurrency']) ??
+      (isPrice(item['salePrice']) &&
+              statedCurrency(item['purchaseCurrency']) == null
+          ? _priceCurrency
+          : null);
+
   /// A payload site's or item's link to its built-in catalogue record, or
   /// null when the file carries none.
   static String? _catalogueIdOf(Map<String, dynamic> siteData) {
@@ -1288,6 +1298,9 @@ class UddfEntityImporter {
           equipData['purchaseCurrency'],
           equipData['purchasePrice'],
         ),
+        // Kept by the save only when the item is Sold (issue #6254).
+        salePrice: equipData['salePrice'] as double?,
+        saleCurrency: _saleCurrency(equipData),
         lastServiceDate: equipData['lastServiceDate'] as DateTime?,
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
         notes: equipData['notes'] as String? ?? '',

@@ -411,6 +411,35 @@ void main() {
       expect(await nameOf(db, 'tank'), 'T1');
     });
 
+    // The builds that filed the names compared serials with their zeros
+    // kept, so a label they never filed there is the diver's own word.
+    test('a leading zero is another serial, as it was when names were filed '
+        '(#3367)', () async {
+      await insertTransmitter(db, 'e1', label: 'Zeagle', serial: '076287');
+      await insertTank(db, 'typed', name: 'Zeagle', serial: '76287');
+      await insertTank(db, 'filed', name: 'Zeagle', serial: ' 076287 ');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'typed'), 'Zeagle');
+      expect(await nameOf(db, 'filed'), isNull);
+    });
+
+    test('nor does a newer entry with the other spelling hide a filed label '
+        '(#3367)', () async {
+      await insertTransmitter(db, 'old', label: 'Left', serial: '076287');
+      await insertTransmitter(
+        db,
+        'new',
+        label: 'Right',
+        serial: '76287',
+        updatedAt: 1,
+      );
+      await insertTank(db, 'tank', name: 'Left', serial: '076287');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'tank'), isNull);
+    });
+
     test('another diver\'s transmitter is not the cylinder\'s', () async {
       await insertTransmitter(
         db,

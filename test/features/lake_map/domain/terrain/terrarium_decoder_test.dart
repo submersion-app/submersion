@@ -35,4 +35,25 @@ void main() {
     final wide = img.Image(width: 4, height: 2);
     expect(decodeTileImage(Uint8List.fromList(img.encodePng(wide))), isNull);
   });
+
+  test('an elevation written as Terrarium reads back within a 256th of a '
+      'metre', () {
+    final rgba = Uint8List(8);
+    for (final e in [-10994.0, -25.5, 0.0, 0.004, 8848.86]) {
+      writeTerrarium(rgba, 4, e);
+      expect(
+        terrariumElevation(rgba[4], rgba[5], rgba[6]),
+        closeTo(e, 1 / 256),
+      );
+      expect(rgba[7], 255);
+    }
+    expect(rgba.sublist(0, 4), [0, 0, 0, 0], reason: 'only its own pixel');
+    writeTerrarium(rgba, 4, double.nan);
+    expect(rgba.sublist(4), [0, 0, 0, 0]);
+  });
+
+  test('a decoded tile has no border unless it says so', () {
+    expect(DecodedTile(Uint8List(4), 1).pad, 0);
+    expect(DecodedTile(Uint8List(36), 3, pad: 1).pad, 1);
+  });
 }

@@ -106,14 +106,11 @@ void main() {
       if (await open(tester, id)) offered.add(id);
       expect(pencilOf(id), findsNothing, reason: '${id.name} stays shut');
     }
-    // Signatures needs a buddy or a course, and the safety review a
-    // finding: this dive has neither.
+    // The safety review needs a finding, and this dive has none. Signatures
+    // is offered on a solo dive too: the diver can sign it (issue #6303).
     expect(
       offered,
-      cards.toSet().difference({
-        DiveDetailSectionId.signatures,
-        DiveDetailSectionId.safetyReview,
-      }),
+      cards.toSet().difference({DiveDetailSectionId.safetyReview}),
     );
   });
 

@@ -12,9 +12,12 @@
   the lake pack's list and outlines (Submersion/lake_pack/), 15 MB in December
   2026 and kept by every device whose Sites map was zoomed in: with a logbook
   of 10 MB they alone would pass the limit.
+  Problem reports (problem_report/) are small, but hold an ID that belongs to
+  this phone alone, so a new phone starts its own.
 -->
 <full-backup-content>
     <exclude domain="file" path="species_id/pack/" />
+    <exclude domain="file" path="problem_report/" />
     <exclude domain="file" path="Submersion/media_kept/" />
     <exclude domain="file" path="Submersion/lake_offline/" />
     <exclude domain="file" path="Submersion/lake_pack/" />

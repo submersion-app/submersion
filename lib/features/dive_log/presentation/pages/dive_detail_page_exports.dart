@@ -23,50 +23,54 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
     final action = await showModalBottomSheet<_ProfileExportAction>(
       context: context,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 32,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.outline,
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              Container(
+                width: 32,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.outline,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              context.l10n.diveLog_exportImage_titleProfile,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: Text(context.l10n.diveLog_exportImage_saveToPhotos),
-              subtitle: Text(
-                context.l10n.diveLog_exportImage_saveToPhotosDescription,
+              const SizedBox(height: 16),
+              Text(
+                context.l10n.diveLog_exportImage_titleProfile,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              onTap: () =>
-                  Navigator.pop(context, _ProfileExportAction.saveToPhotos),
-            ),
-            ListTile(
-              leading: const Icon(Icons.folder),
-              title: Text(context.l10n.diveLog_exportImage_saveToFiles),
-              subtitle: Text(
-                context.l10n.diveLog_exportImage_saveToFilesDescription,
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: Text(context.l10n.diveLog_exportImage_saveToPhotos),
+                subtitle: Text(
+                  context.l10n.diveLog_exportImage_saveToPhotosDescription,
+                ),
+                onTap: () =>
+                    Navigator.pop(context, _ProfileExportAction.saveToPhotos),
               ),
-              onTap: () =>
-                  Navigator.pop(context, _ProfileExportAction.saveToFile),
-            ),
-            ListTile(
-              leading: const Icon(Icons.share),
-              title: Text(context.l10n.diveLog_exportImage_share),
-              subtitle: Text(context.l10n.diveLog_exportImage_shareDescription),
-              onTap: () => Navigator.pop(context, _ProfileExportAction.share),
-            ),
-            const SizedBox(height: 8),
-          ],
+              ListTile(
+                leading: const Icon(Icons.folder),
+                title: Text(context.l10n.diveLog_exportImage_saveToFiles),
+                subtitle: Text(
+                  context.l10n.diveLog_exportImage_saveToFilesDescription,
+                ),
+                onTap: () =>
+                    Navigator.pop(context, _ProfileExportAction.saveToFile),
+              ),
+              ListTile(
+                leading: const Icon(Icons.share),
+                title: Text(context.l10n.diveLog_exportImage_share),
+                subtitle: Text(
+                  context.l10n.diveLog_exportImage_shareDescription,
+                ),
+                onTap: () => Navigator.pop(context, _ProfileExportAction.share),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -168,50 +172,54 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
     final action = await showModalBottomSheet<_ProfileExportAction>(
       context: context,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 32,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.outline,
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              Container(
+                width: 32,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.outline,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              context.l10n.diveLog_exportImage_titleDetails,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: Text(context.l10n.diveLog_exportImage_saveToPhotos),
-              subtitle: Text(
-                context.l10n.diveLog_exportImage_saveToPhotosDescription,
+              const SizedBox(height: 16),
+              Text(
+                context.l10n.diveLog_exportImage_titleDetails,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              onTap: () =>
-                  Navigator.pop(context, _ProfileExportAction.saveToPhotos),
-            ),
-            ListTile(
-              leading: const Icon(Icons.folder),
-              title: Text(context.l10n.diveLog_exportImage_saveToFiles),
-              subtitle: Text(
-                context.l10n.diveLog_exportImage_saveToFilesDescription,
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: Text(context.l10n.diveLog_exportImage_saveToPhotos),
+                subtitle: Text(
+                  context.l10n.diveLog_exportImage_saveToPhotosDescription,
+                ),
+                onTap: () =>
+                    Navigator.pop(context, _ProfileExportAction.saveToPhotos),
               ),
-              onTap: () =>
-                  Navigator.pop(context, _ProfileExportAction.saveToFile),
-            ),
-            ListTile(
-              leading: const Icon(Icons.share),
-              title: Text(context.l10n.diveLog_exportImage_share),
-              subtitle: Text(context.l10n.diveLog_exportImage_shareDescription),
-              onTap: () => Navigator.pop(context, _ProfileExportAction.share),
-            ),
-            const SizedBox(height: 8),
-          ],
+              ListTile(
+                leading: const Icon(Icons.folder),
+                title: Text(context.l10n.diveLog_exportImage_saveToFiles),
+                subtitle: Text(
+                  context.l10n.diveLog_exportImage_saveToFilesDescription,
+                ),
+                onTap: () =>
+                    Navigator.pop(context, _ProfileExportAction.saveToFile),
+              ),
+              ListTile(
+                leading: const Icon(Icons.share),
+                title: Text(context.l10n.diveLog_exportImage_share),
+                subtitle: Text(
+                  context.l10n.diveLog_exportImage_shareDescription,
+                ),
+                onTap: () => Navigator.pop(context, _ProfileExportAction.share),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -527,180 +535,182 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
     showModalBottomSheet(
       context: context,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              // A planned or draft entry has no number yet (issues #3565
-              // and #637).
-              child: Text(
-                unfilledDiveTitle(
-                      context,
-                      isPlanned: dive.isPlanned,
-                      isDraft: dive.isDraft,
-                    ) ??
-                    context.l10n.diveLog_export_titleDiveNumber(
-                      dive.diveNumber ?? 0,
-                    ),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.picture_as_pdf),
-              title: Text(context.l10n.diveLog_export_pdfLogbookEntry),
-              subtitle: Text(context.l10n.diveLog_export_pdfDescription),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _exportDivePdf(dive, shareAnchor);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.table_chart),
-              title: Text(context.l10n.diveLog_export_csv),
-              subtitle: Text(context.l10n.diveLog_export_csvDescription),
-              onTap: () {
-                final saveTitle =
-                    context.l10n.settings_export_saveDivesCsvDialogTitle;
-                Navigator.of(sheetContext).pop();
-                // getDiveById does not hydrate the buddy junction, which the
-                // Buddy and Dive Master columns read (#1861). Unlike the PDF
-                // route's best-effort enrichment, a failed lookup fails the
-                // export: those columns are data, and blanking them silently
-                // would ship a wrong file.
-                Future<List<Dive>> csvDives() async {
-                  final buddies = await ref.read(
-                    buddiesForDiveProvider(dive.id).future,
-                  );
-                  return [dive.copyWith(buddies: buddies)];
-                }
-
-                CsvExportUnits csvUnitsFor(ExportChoice choice) =>
-                    CsvExportUnits.forMode(
-                      choice.csvUnitMode,
-                      ref.read(settingsProvider),
-                    );
-
-                _handleSingleDiveExport(
-                  title: context.l10n.diveLog_export_csv,
-                  offerCsvUnits: true,
-                  shareFn: (choice) async => ref
-                      .read(exportServiceProvider)
-                      .exportDivesToCsv(
-                        await csvDives(),
-                        units: csvUnitsFor(choice),
-                        diveTypesById: await diveTypesByIdOrEmpty(
-                          ref.read(diveTypesByIdProvider.future),
-                        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                // A planned or draft entry has no number yet (issues #3565
+                // and #637).
+                child: Text(
+                  unfilledDiveTitle(
+                        context,
+                        isPlanned: dive.isPlanned,
+                        isDraft: dive.isDraft,
+                      ) ??
+                      context.l10n.diveLog_export_titleDiveNumber(
+                        dive.diveNumber ?? 0,
                       ),
-                  saveFn: (choice) async => ref
-                      .read(exportServiceProvider)
-                      .saveDivesCsvToFile(
-                        await csvDives(),
-                        dialogTitle: saveTitle,
-                        units: csvUnitsFor(choice),
-                        diveTypesById: await diveTypesByIdOrEmpty(
-                          ref.read(diveTypesByIdProvider.future),
-                        ),
-                      ),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.code),
-              title: Text(context.l10n.diveLog_export_uddf),
-              subtitle: Text(context.l10n.diveLog_export_uddfDescription),
-              onTap: () {
-                final sites = [if (dive.site != null) dive.site!];
-                Navigator.of(sheetContext).pop();
-                _handleSingleDiveExport(
-                  title: context.l10n.diveLog_export_uddf,
-                  offerRawData: true,
-                  offerDiveContent: true,
-                  shareFn: (choice) async => ref
-                      .read(exportServiceProvider)
-                      .exportDivesToUddf(
-                        [dive],
-                        sites: sites,
-                        options: choice.options,
-                        extras: await ref.read(uddfDivesExtrasFetchProvider)([
-                          dive.id,
-                        ], choice.options),
-                        loadDiveChunk: ref.read(uddfDiveChunksProvider)(
-                          choice.options,
-                        ),
-                        certificationCatalog: await ref.read(
-                          allCustomCertificationsCatalogProvider.future,
-                        ),
-                      ),
-                  saveFn: (choice) async => ref
-                      .read(exportServiceProvider)
-                      .saveDivesToUddfFile(
-                        [dive],
-                        sites: sites,
-                        options: choice.options,
-                        extras: await ref.read(uddfDivesExtrasFetchProvider)([
-                          dive.id,
-                        ], choice.options),
-                        loadDiveChunk: ref.read(uddfDiveChunksProvider)(
-                          choice.options,
-                        ),
-                        certificationCatalog: await ref.read(
-                          allCustomCertificationsCatalogProvider.future,
-                        ),
-                      ),
-                );
-              },
-            ),
-            const Divider(height: 1),
-            // Only offered when there is a chart to capture. The profile
-            // section does not build for an empty profile, and the diver can
-            // hide or fold it, so the RepaintBoundary _exportProfileChart
-            // reads may not exist, and then the export could only fail.
-            if (_profileChartExportKey.currentContext != null)
-              ListTile(
-                leading: const Icon(Icons.show_chart),
-                title: Text(context.l10n.diveLog_export_profileAsImage),
-                subtitle: Text(
-                  context.l10n.diveLog_export_profileAsImageDescription,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                trailing: _isExportingProfile
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.picture_as_pdf),
+                title: Text(context.l10n.diveLog_export_pdfLogbookEntry),
+                subtitle: Text(context.l10n.diveLog_export_pdfDescription),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _exportDivePdf(dive, shareAnchor);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.table_chart),
+                title: Text(context.l10n.diveLog_export_csv),
+                subtitle: Text(context.l10n.diveLog_export_csvDescription),
+                onTap: () {
+                  final saveTitle =
+                      context.l10n.settings_export_saveDivesCsvDialogTitle;
+                  Navigator.of(sheetContext).pop();
+                  // getDiveById does not hydrate the buddy junction, which the
+                  // Buddy and Dive Master columns read (#1861). Unlike the PDF
+                  // route's best-effort enrichment, a failed lookup fails the
+                  // export: those columns are data, and blanking them silently
+                  // would ship a wrong file.
+                  Future<List<Dive>> csvDives() async {
+                    final buddies = await ref.read(
+                      buddiesForDiveProvider(dive.id).future,
+                    );
+                    return [dive.copyWith(buddies: buddies)];
+                  }
+
+                  CsvExportUnits csvUnitsFor(ExportChoice choice) =>
+                      CsvExportUnits.forMode(
+                        choice.csvUnitMode,
+                        ref.read(settingsProvider),
+                      );
+
+                  _handleSingleDiveExport(
+                    title: context.l10n.diveLog_export_csv,
+                    offerCsvUnits: true,
+                    shareFn: (choice) async => ref
+                        .read(exportServiceProvider)
+                        .exportDivesToCsv(
+                          await csvDives(),
+                          units: csvUnitsFor(choice),
+                          diveTypesById: await diveTypesByIdOrEmpty(
+                            ref.read(diveTypesByIdProvider.future),
+                          ),
+                        ),
+                    saveFn: (choice) async => ref
+                        .read(exportServiceProvider)
+                        .saveDivesCsvToFile(
+                          await csvDives(),
+                          dialogTitle: saveTitle,
+                          units: csvUnitsFor(choice),
+                          diveTypesById: await diveTypesByIdOrEmpty(
+                            ref.read(diveTypesByIdProvider.future),
+                          ),
+                        ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.code),
+                title: Text(context.l10n.diveLog_export_uddf),
+                subtitle: Text(context.l10n.diveLog_export_uddfDescription),
+                onTap: () {
+                  final sites = [if (dive.site != null) dive.site!];
+                  Navigator.of(sheetContext).pop();
+                  _handleSingleDiveExport(
+                    title: context.l10n.diveLog_export_uddf,
+                    offerRawData: true,
+                    offerDiveContent: true,
+                    shareFn: (choice) async => ref
+                        .read(exportServiceProvider)
+                        .exportDivesToUddf(
+                          [dive],
+                          sites: sites,
+                          options: choice.options,
+                          extras: await ref.read(uddfDivesExtrasFetchProvider)([
+                            dive.id,
+                          ], choice.options),
+                          loadDiveChunk: ref.read(uddfDiveChunksProvider)(
+                            choice.options,
+                          ),
+                          certificationCatalog: await ref.read(
+                            allCustomCertificationsCatalogProvider.future,
+                          ),
+                        ),
+                    saveFn: (choice) async => ref
+                        .read(exportServiceProvider)
+                        .saveDivesToUddfFile(
+                          [dive],
+                          sites: sites,
+                          options: choice.options,
+                          extras: await ref.read(uddfDivesExtrasFetchProvider)([
+                            dive.id,
+                          ], choice.options),
+                          loadDiveChunk: ref.read(uddfDiveChunksProvider)(
+                            choice.options,
+                          ),
+                          certificationCatalog: await ref.read(
+                            allCustomCertificationsCatalogProvider.future,
+                          ),
+                        ),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              // Only offered when there is a chart to capture. The profile
+              // section does not build for an empty profile, and the diver can
+              // hide or fold it, so the RepaintBoundary _exportProfileChart
+              // reads may not exist, and then the export could only fail.
+              if (_profileChartExportKey.currentContext != null)
+                ListTile(
+                  leading: const Icon(Icons.show_chart),
+                  title: Text(context.l10n.diveLog_export_profileAsImage),
+                  subtitle: Text(
+                    context.l10n.diveLog_export_profileAsImageDescription,
+                  ),
+                  trailing: _isExportingProfile
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : null,
+                  onTap: _isExportingProfile
+                      ? null
+                      : () {
+                          Navigator.of(sheetContext).pop();
+                          _exportProfileChart(dive, shareAnchor);
+                        },
+                ),
+              ListTile(
+                leading: const Icon(Icons.image),
+                title: Text(context.l10n.diveLog_export_pageAsImage),
+                subtitle: Text(
+                  context.l10n.diveLog_export_pageAsImageDescription,
+                ),
+                trailing: _isExportingPage
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : null,
-                onTap: _isExportingProfile
+                onTap: _isExportingPage
                     ? null
                     : () {
                         Navigator.of(sheetContext).pop();
-                        _exportProfileChart(dive, shareAnchor);
+                        _exportDiveDetailsPage(dive, shareAnchor);
                       },
               ),
-            ListTile(
-              leading: const Icon(Icons.image),
-              title: Text(context.l10n.diveLog_export_pageAsImage),
-              subtitle: Text(
-                context.l10n.diveLog_export_pageAsImageDescription,
-              ),
-              trailing: _isExportingPage
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : null,
-              onTap: _isExportingPage
-                  ? null
-                  : () {
-                      Navigator.of(sheetContext).pop();
-                      _exportDiveDetailsPage(dive, shareAnchor);
-                    },
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );

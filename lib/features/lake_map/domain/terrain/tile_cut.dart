@@ -5,10 +5,22 @@ import 'dart:typed_data';
 ///
 /// The cut carries one border pixel on each side (repeated at the parent's
 /// edge), so neighbouring cut-outs interpolate and shade without seams. The
-/// result is `(rgba, edge)` with `edge = (size >> dz) + 2`; pass it to a
-/// mesh job with `pad: 1`.
-(Uint8List, int) cutTile(Uint8List rgba, int size, int dz, int fx, int fy) {
-  if (dz < 1 || (size >> dz) < 1) {
+/// result is `(rgba, edge)` with `edge = (inner >> dz) + 2`, where `inner`
+/// is the parent's own pixels; pass it to a mesh job with `pad: 1`.
+///
+/// A parent with a border of its own ([pad] pixels on every side, see
+/// `DecodedTile.pad`) is cut from its inner pixels, and at its edge the cut
+/// takes the parent's border, the real neighbour, in place of a repeat.
+(Uint8List, int) cutTile(
+  Uint8List rgba,
+  int size,
+  int dz,
+  int fx,
+  int fy, {
+  int pad = 0,
+}) {
+  final inner = size - 2 * pad;
+  if (pad < 0 || dz < 1 || inner < 1 || (inner >> dz) < 1) {
     throw ArgumentError.value(dz, 'dz', 'tile too small to cut');
   }
   if (rgba.length != size * size * 4) {
@@ -18,10 +30,10 @@ import 'dart:typed_data';
   if (fx < 0 || fy < 0 || fx >= splits || fy >= splits) {
     throw RangeError('cut ($fx, $fy) outside the $splits x $splits split');
   }
-  final k = size >> dz;
+  final k = inner >> dz;
   final m = k + 2;
   final out = Uint8List(m * m * 4);
-  final x0 = fx * k - 1, y0 = fy * k - 1;
+  final x0 = pad + fx * k - 1, y0 = pad + fy * k - 1;
   for (var y = 0; y < m; y++) {
     final sy = (y0 + y).clamp(0, size - 1);
     for (var x = 0; x < m; x++) {

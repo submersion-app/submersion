@@ -51,56 +51,58 @@ class _KeepSheetState extends State<_KeepSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-          child: Text(
-            l10n.media_identify_keepTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-        if (widget.unkeptCount > 1)
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: SegmentedButton<bool>(
-              key: const ValueKey('media_identify_keep_scope'),
-              segments: [
-                ButtonSegment(
-                  value: false,
-                  label: Text(l10n.media_identify_keepThis),
-                ),
-                ButtonSegment(
-                  value: true,
-                  label: Text(l10n.media_identify_keepAll),
-                ),
-              ],
-              selected: {_all},
-              onSelectionChanged: (s) => setState(() => _all = s.single),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+            child: Text(
+              l10n.media_identify_keepTitle,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
-        ListTile(
-          key: const ValueKey('media_identify_keep_dive'),
-          leading: const Icon(Icons.scuba_diving),
-          title: Text(l10n.media_identify_keepOnDive),
-          onTap: _onDive,
-        ),
-        ListTile(
-          key: const ValueKey('media_identify_keep_site'),
-          leading: const Icon(Icons.place_outlined),
-          title: Text(l10n.media_identify_keepOnSite),
-          onTap: _onSite,
-        ),
-        ListTile(
-          key: const ValueKey('media_identify_keep_unplaced'),
-          leading: const Icon(Icons.inventory_2_outlined),
-          title: Text(l10n.media_identify_keepUnplaced),
-          onTap: () => _done(const UnplacedAttachTarget()),
-        ),
-        const SizedBox(height: 8),
-      ],
+          if (widget.unkeptCount > 1)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              child: SegmentedButton<bool>(
+                key: const ValueKey('media_identify_keep_scope'),
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(l10n.media_identify_keepThis),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(l10n.media_identify_keepAll),
+                  ),
+                ],
+                selected: {_all},
+                onSelectionChanged: (s) => setState(() => _all = s.single),
+              ),
+            ),
+          ListTile(
+            key: const ValueKey('media_identify_keep_dive'),
+            leading: const Icon(Icons.scuba_diving),
+            title: Text(l10n.media_identify_keepOnDive),
+            onTap: _onDive,
+          ),
+          ListTile(
+            key: const ValueKey('media_identify_keep_site'),
+            leading: const Icon(Icons.place_outlined),
+            title: Text(l10n.media_identify_keepOnSite),
+            onTap: _onSite,
+          ),
+          ListTile(
+            key: const ValueKey('media_identify_keep_unplaced'),
+            leading: const Icon(Icons.inventory_2_outlined),
+            title: Text(l10n.media_identify_keepUnplaced),
+            onTap: () => _done(const UnplacedAttachTarget()),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 }

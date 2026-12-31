@@ -5,8 +5,30 @@ allprojects {
     }
 }
 
+// Flutter's integration_test asks for open versions ("1.2+"), so Gradle asks
+// every repository for the newest one again once its answer is a day old, and
+// Maven Central refused CI with HTTP 429 (issue #6280). These are the versions
+// "1.2+" and "3.3+" came to: espresso-core 3.3.0 itself needs runner 1.3.0.
+// Only these exact requests are answered. A force would also replace the newer
+// runner that libdivecomputer_plugin names for its instrumented tests.
+// test/architecture/android_open_versions_test.dart fails when a build script
+// asks for an open version that is not listed here.
+fun ResolutionStrategy.pinOpenVersions() {
+    eachDependency {
+        when ("${requested.group}:${requested.name}:${requested.version}") {
+            "androidx.test:runner:1.2+" -> useVersion("1.3.0")
+            "androidx.test:rules:1.2+" -> useVersion("1.2.0")
+            "androidx.test.espresso:espresso-core:3.3+" -> useVersion("3.3.0")
+        }
+    }
+}
+
 // Force consistent dependency versions to resolve AAR metadata conflicts
 subprojects {
+    // configurations.all below leaves out what a build script itself runs on.
+    buildscript.configurations.all {
+        resolutionStrategy { pinOpenVersions() }
+    }
     configurations.all {
         resolutionStrategy {
             // Force compatible versions of media libraries
@@ -20,6 +42,7 @@ subprojects {
             force("androidx.media3:media3-exoplayer:$media3")
             force("androidx.media3:media3-exoplayer-dash:$media3")
             force("androidx.media3:media3-exoplayer-hls:$media3")
+            pinOpenVersions()
         }
     }
 }

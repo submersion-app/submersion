@@ -4,21 +4,27 @@ import 'package:submersion/core/utils/currency_catalog.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 
-/// Where each kind of record keeps an amount and the currency it is in.
-const _priceFields = {
-  ImportEntityType.equipment: ('purchasePrice', 'purchaseCurrency'),
-  ImportEntityType.serviceRecords: ('cost', 'currency'),
-  ImportEntityType.courses: ('cost', 'costCurrency'),
-};
+/// Where each kind of record keeps its amounts and the currency each is in.
+const _priceFields = [
+  (ImportEntityType.equipment, 'purchasePrice', 'purchaseCurrency'),
+  (ImportEntityType.equipment, 'salePrice', 'saleCurrency'),
+  (ImportEntityType.serviceRecords, 'cost', 'currency'),
+  (ImportEntityType.courses, 'cost', 'costCurrency'),
+];
 
 /// Whether [payload] holds an amount whose currency the file does not name
 /// (issue #6235), so the import has to assume one.
 bool hasPricesWithoutCurrency(ImportPayload payload) {
-  for (final MapEntry(key: type, value: (amountKey, currencyKey))
-      in _priceFields.entries) {
+  for (final (type, amountKey, currencyKey) in _priceFields) {
     for (final item in payload.entitiesOf(type)) {
       if (!isPrice(item[amountKey])) continue;
-      if (statedCurrency(item[currencyKey]) == null) return true;
+      // A sale price without a currency is in the item's purchase currency.
+      final named =
+          statedCurrency(item[currencyKey]) ??
+          (amountKey == 'salePrice'
+              ? statedCurrency(item['purchaseCurrency'])
+              : null);
+      if (named == null) return true;
     }
   }
   return false;
@@ -53,11 +59,11 @@ bool splitsPriceFromCurrency(
   Map<String, dynamic> survivor,
   Map<String, dynamic> item,
   String key,
-) => _priceFields.values.any(
+) => _priceFields.any(
   (fields) =>
-      fields.$2 == key &&
-      survivor[fields.$1] != null &&
-      survivor[fields.$1] != item[fields.$1],
+      fields.$3 == key &&
+      survivor[fields.$2] != null &&
+      survivor[fields.$2] != item[fields.$2],
 );
 
 /// The currencies of [survivor] that must not label the amount [item],
@@ -68,7 +74,7 @@ Set<String> currenciesReplacedBy(
   Map<String, dynamic> survivor,
   Map<String, dynamic> item,
 ) => {
-  for (final (amountKey, currencyKey) in _priceFields.values)
+  for (final (_, amountKey, currencyKey) in _priceFields)
     if (item[amountKey] != null &&
         survivor[currencyKey] != null &&
         (survivor[amountKey] == null ||

@@ -77,6 +77,22 @@ void main() {
     );
   });
 
+  test(
+    'a sale price asks only when the file names no currency for the item',
+    () {
+      const sale = {'salePrice': 250.0};
+      expect(asks(ImportEntityType.equipment, sale), isTrue);
+      for (final key in ['saleCurrency', 'purchaseCurrency']) {
+        expect(
+          asks(ImportEntityType.equipment, {...sale, key: 'EUR'}),
+          isFalse,
+          reason: key,
+        );
+      }
+      expect(splits(sale, {'salePrice': 90.0}, 'saleCurrency'), isTrue);
+    },
+  );
+
   test('no price, or a zero, does not ask', () {
     expect(asks(ImportEntityType.equipment, {'name': 'Fins'}), isFalse);
     expect(asks(ImportEntityType.equipment, {'purchasePrice': 0.0}), isFalse);

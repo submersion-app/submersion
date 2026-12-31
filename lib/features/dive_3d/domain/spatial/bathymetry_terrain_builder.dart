@@ -206,9 +206,10 @@ class BathymetryTerrainBuilder {
           uvs[uvi + 1] = (mercatorY(lat) - f.v0MercY) / (f.v1MercY - f.v0MercY);
         }
         final Color color;
-        if (surfaceMode == SeascapeSurfaceMode.imagery) {
+        if (surfaceMode == SeascapeSurfaceMode.imagery && uvs != null) {
           // The photo carries the surface; vertex colors stay neutral so
-          // only the baked flat shading modulates it.
+          // only the baked flat shading modulates it. Without one (still
+          // loading, offline) the depth colors stand in.
           color = const Color(0xFFFFFFFF);
         } else if (raw == null || raw <= 0) {
           color = landColor;
