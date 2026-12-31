@@ -38,14 +38,20 @@ class LakePositionPage extends ConsumerStatefulWidget {
   final SeascapePlaybackContext playbackContext;
   final String title;
 
-  /// The whole page to show instead, with its own app bar.
-  final Widget fallback;
+  /// The whole page to show instead, with its own app bar. Given the page's
+  /// timeline, for a view that plays the same path: it then runs on from one
+  /// view to the other.
+  final Widget Function(ScenePlayer player) fallback;
 
   @override
   ConsumerState<LakePositionPage> createState() => _LakePositionPageState();
 }
 
-class _LakePositionPageState extends ConsumerState<LakePositionPage> {
+class _LakePositionPageState extends ConsumerState<LakePositionPage>
+    with SingleTickerProviderStateMixin {
+  final ValueNotifier<double> _scrub = ValueNotifier(0);
+  late final ScenePlayer _player;
+
   /// Whether the page has shown anything but the loading page yet.
   bool _opened = false;
 
@@ -54,8 +60,25 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
   /// Its view stays, as [_opened] does, while the ground of another position
   /// is looked up: "Show underwater track" moves a dive between its track's
   /// start and its GPS entry, and a loading page in between would end the
-  /// view, with its timeline and playback.
+  /// view.
   GeoPoint? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _player = ScenePlayer(
+      vsync: this,
+      duration: const Duration(seconds: 45),
+      position: _scrub,
+    );
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    _scrub.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(LakePositionPage oldWidget) {
@@ -64,6 +87,8 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
     if (widget.position != oldWidget.position) {
       _opened = false;
       _shown = null;
+      _player.stop();
+      _scrub.value = 0;
     }
   }
 
@@ -75,7 +100,7 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(lakeMapUsableProvider)) return widget.fallback;
+    if (!ref.watch(lakeMapUsableProvider)) return widget.fallback(_player);
     // Both waited for: the fallback fetches terrain of its own, which would
     // be thrown away a frame later.
     final loading = Scaffold(
@@ -87,6 +112,8 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
     // The value kept through a reload, as the ground below is.
     var position = positionAsync.hasValue ? positionAsync.value : null;
     var groundAsync = _watchGround(position);
+    // Read again, the dive may start elsewhere.
+    var moving = positionAsync.isLoading;
     if (groundAsync.hasValue) {
       _opened = true;
       _shown = position;
@@ -94,19 +121,22 @@ class _LakePositionPageState extends ConsumerState<LakePositionPage> {
       // Watched on, not remembered: a view that fails meanwhile still gives
       // way, and a lake that failed is known to have for the next position.
       position = _shown;
+      moving = true;
       groundAsync = _watchGround(position);
     }
     // Also for a position shown already, whose lake failed and whose sea
     // terrain is looked up now: its view has nothing to show.
     if (!groundAsync.hasValue) return loading;
     final ground = groundAsync.value;
-    if (position == null || ground == null) return widget.fallback;
+    if (position == null || ground == null) return widget.fallback(_player);
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: LakePositionPane(
         position: position,
         ground: ground,
         playbackContext: widget.playbackContext,
+        player: _player,
+        moving: moving,
       ),
     );
   }
@@ -121,32 +151,33 @@ class LakePositionPane extends ConsumerStatefulWidget {
     required this.position,
     required this.ground,
     required this.playbackContext,
+    required this.player,
+    this.moving = false,
   });
 
   final GeoPoint position;
   final SceneGround ground;
   final SeascapePlaybackContext playbackContext;
+  final ScenePlayer player;
+
+  /// Whether the path may be about to start elsewhere than at [position]:
+  /// the one drawn is kept until that is known, as [ground] is.
+  final bool moving;
 
   @override
   ConsumerState<LakePositionPane> createState() => _LakePositionPaneState();
 }
 
-class _LakePositionPaneState extends ConsumerState<LakePositionPane>
-    with SingleTickerProviderStateMixin {
-  final ValueNotifier<double> _scrub = ValueNotifier(0);
+class _LakePositionPaneState extends ConsumerState<LakePositionPane> {
   final ValueNotifier<SiteTerrainDockSize?> _dock = ValueNotifier(null);
   final LakeHomeRequests _home = LakeHomeRequests();
   bool _chartMode = false;
-  late final ScenePlayer _player = ScenePlayer(
-    vsync: this,
-    duration: const Duration(seconds: 45),
-    position: _scrub,
-  );
+
+  /// The path drawn last; null before the first one is known.
+  HeldLakePath? _drawn;
 
   @override
   void dispose() {
-    _player.dispose();
-    _scrub.dispose();
     _dock.dispose();
     _home.dispose();
     super.dispose();
@@ -155,22 +186,38 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
   @override
   Widget build(BuildContext context) {
     final playbackContext = widget.playbackContext;
+    final player = widget.player;
+    final path = switch (playbackContext) {
+      DivePlaybackContext(:final diveId) => (
+        pathId: diveId,
+        source: PathOverlaySource.dive,
+      ),
+      NavTrackPlaybackContext(:final trackId) => (
+        pathId: trackId,
+        source: PathOverlaySource.navTrack,
+      ),
+    };
+    // Watched here as well, so that it is ready when a held one is let go.
+    final current = lakePositionPathProvider((
+      position: widget.position,
+      path: path,
+    ));
+    final pathAsync = ref.watch(current);
+    // Here, not in the body: while the dive moves, that sees the held path.
+    ref.listen(current, (_, next) {
+      if (next.hasSettled && next.value == null) player.stop();
+    });
+    if (!widget.moving) {
+      _drawn = pathAsync.hasSettled ? HeldLakePath(pathAsync.value) : null;
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
         SiteLakePaneBody(
           subject: LakePositionSubject(
             widget.position,
-            path: switch (playbackContext) {
-              DivePlaybackContext(:final diveId) => (
-                pathId: diveId,
-                source: PathOverlaySource.dive,
-              ),
-              NavTrackPlaybackContext(:final trackId) => (
-                pathId: trackId,
-                source: PathOverlaySource.navTrack,
-              ),
-            },
+            path: path,
+            held: widget.moving ? _drawn : null,
           ),
           ground: widget.ground,
           visible: ref.watch(
@@ -178,12 +225,11 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               (s) => s.seascapeAppearance.visibleOverlays,
             ),
           ),
-          scrub: _scrub,
+          scrub: player.position,
           dock: _dock,
           chartMode: _chartMode,
           playbackContext: playbackContext,
-          player: _player,
-          onNoPath: _player.stop,
+          player: player,
           homeRequests: _home,
           chips: (hasLinkedRoute) => SiteTerrainOverlayChips(
             playbackContext: playbackContext,
