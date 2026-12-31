@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -184,6 +183,6 @@ class ModDepthCard extends ConsumerWidget {
     ref.read(densityWaterTypeProvider.notifier).state = inputs.waterType;
     ref.read(densityTemperatureProvider.notifier).state =
         result.densityTemperature;
-    context.go('$kGasCalculatorsRoutePrefix/density');
+    openGasCalculator(context, 'density');
   }
 }
