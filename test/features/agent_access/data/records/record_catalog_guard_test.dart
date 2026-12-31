@@ -73,6 +73,9 @@ const _foldedTables = {
 
 /// Tracked tables an agent has no reason to read, each for a stated reason.
 const _unexposedTables = {
+  // Dive Day readings can be unassigned or awaiting confirmation (#6339).
+  // Agents read confirmed pressures on the dive's tanks, not the capture log.
+  'manual_pressure_observations',
   // A host's own connection details, device-local by design.
   'dive_computer_connections',
   // Which lines the dive profile chart draws (issue #5504): screen state.
