@@ -7,6 +7,7 @@ catalogue_contract_drift_test.py. No test touches the network.
 """
 
 import json
+import re
 import runpy
 import sys
 import tempfile
@@ -242,6 +243,23 @@ class ReportTest(unittest.TestCase):
         report = drift.render_report(self.sides.check(), "now")
         self.assertIn("- Side unclear: `tank.volume_l.kind` is", report)
 
+    def test_the_guidance_covers_every_case_given_no_side(self):
+        # A moved item, another order and other bytes carry the same label
+        # as a changed value, so the advice must not speak of values alone.
+        guidance = self.report.split("## What to do", 1)[1]
+        unclear = next(line for line in guidance.splitlines() if "Side unclear" in line)
+        for case in ("differs", "another order or position", "other bytes"):
+            self.assertIn(case, unclear)
+
+    def test_sides_in_step_are_reported_as_in_step(self):
+        report = drift.render_report(_Sides().check(), "2026-12-31T08:00:00Z")
+        self.assertIn("found no differences", report)
+        self.assertNotIn("no longer match", report)
+        self.assertNotIn("## Out of step", report)
+        self.assertNotIn("## What to do", report)
+        self.assertIn("test/fixtures/firmware_catalogue/sample.json", report)
+        self.assertIn("Last checked: `2026-12-31T08:00:00Z`.", report)
+
     def test_lists_the_contracts_that_are_in_step(self):
         in_step = self.report.split("## In step", 1)[1]
         self.assertIn("test/fixtures/equipment_catalogue/sample.json", in_step)
@@ -393,10 +411,33 @@ class MainTest(unittest.TestCase):
         )
         self.assertIn("drift=false", stdout)
 
-    def test_sides_in_step_write_no_report(self):
-        # The report says the files differ, which would be false here.
+    def test_sides_in_step_write_a_report_that_says_so(self):
         self.run_main()
-        self.assertFalse(self.report.exists())
+        report = self.report.read_text(encoding="utf-8")
+        self.assertIn("found no differences", report)
+        self.assertNotIn("no longer match", report)
+
+    def test_a_run_in_step_replaces_the_report_of_an_earlier_run(self):
+        # Left in place, the file would go on listing differences that the
+        # run it was just named in did not find.
+        self.add_drift()
+        self.run_main()
+        self.assertIn("fillCard", self.report.read_text(encoding="utf-8"))
+        self.sides = _Sides()
+        self.run_main()
+        self.assertNotIn("fillCard", self.report.read_text(encoding="utf-8"))
+
+    def test_the_workflow_reads_only_outputs_the_script_writes(self):
+        # An output the script does not write is an empty string to the
+        # workflow: every step's condition would be false, and the weekly
+        # job would stay green while never opening an issue.
+        workflow = REPO_ROOT.joinpath(".github", "workflows", drift.WORKFLOW_URL.rsplit("/", 1)[1])
+        steps = workflow.read_text(encoding="utf-8")
+        self.assertIn("id: drift\n", steps)
+        read = set(re.findall(r"steps\.drift\.outputs\.(\w+)", steps))
+        self.run_main()
+        written = {line.split("=", 1)[0] for line in self.output_lines()}
+        self.assertEqual(read, written)
 
     def test_drift_writes_the_report_and_asks_for_an_issue(self):
         self.add_drift()

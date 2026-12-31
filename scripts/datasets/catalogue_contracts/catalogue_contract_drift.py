@@ -293,6 +293,15 @@ def _compare_plain_lists(app: list[object], catalogue: list[object], where: str)
     return [*added, Difference(f"{where} holds {shared} {how}", UNCLEAR)]
 
 
+def _positions(texts: list[str], stretches: Iterable[range]) -> dict[str, list[int]]:
+    """Return where each text stands within the stretches, in ascending order."""
+    loose = [index for stretch in stretches for index in stretch]
+    return {
+        text: [index for index in loose if texts[index] == text]
+        for text in {texts[index] for index in loose}
+    }
+
+
 def _compare_item_lists(app: list[object], catalogue: list[object], path: str) -> list[Difference]:
     """Compare two lists that hold objects, lining up the items they share.
 
@@ -312,16 +321,15 @@ def _compare_item_lists(app: list[object], catalogue: list[object], path: str) -
     ]
     # An item with no partner where it stands may stand elsewhere on the
     # other side. That is one item that moved, not one added on each side,
-    # so it is taken out before anything is called new.
-    waiting: dict[str, list[int]] = {}
-    for _, catalogue_stretch in stretches:
-        for index in catalogue_stretch:
-            waiting.setdefault(catalogue_texts[index], []).append(index)
-    moved: dict[int, int] = {}
-    for app_stretch, _ in stretches:
-        for index in app_stretch:
-            if waiting.get(app_texts[index]):
-                moved[index] = waiting[app_texts[index]].pop(0)
+    # so it is taken out before anything is called new. Equal items are
+    # paired in order: the first loose one here with the first loose one there.
+    app_loose = _positions(app_texts, [app_stretch for app_stretch, _ in stretches])
+    catalogue_loose = _positions(catalogue_texts, [stretch for _, stretch in stretches])
+    moved = {
+        app_index: catalogue_index
+        for item, app_indices in app_loose.items()
+        for app_index, catalogue_index in zip(app_indices, catalogue_loose.get(item, []))
+    }
     moved_to = set(moved.values())
 
     differences: list[Difference] = []
@@ -517,8 +525,28 @@ def _pair(contract: Contract) -> str:
 
 
 def render_report(findings: Iterable[Finding], checked_at: str) -> str:
+    """Render the issue body, or a short note when nothing differs."""
     findings = list(findings)
     state = json.dumps({"fingerprint": fingerprint(findings)}, separators=(",", ":"))
+    in_step = [f"- {_pair(finding.contract)}" for finding in findings if not finding.differences]
+    last_checked = f"Last checked: `{checked_at}`."
+    if len(in_step) == len(findings):
+        return "\n".join(
+            [
+                f"<!-- {STATE_MARKER} {state} -->",
+                "# Catalogue contracts in step",
+                "",
+                "The check compared the contract files the app shares with the "
+                "catalogue repositories and found no differences.",
+                "",
+                "## In step",
+                "",
+                *in_step,
+                "",
+                last_checked,
+                "",
+            ]
+        )
     lines = [
         f"<!-- {STATE_MARKER} {state} -->",
         "# Catalogue contract drift",
@@ -541,7 +569,6 @@ def render_report(findings: Iterable[Finding], checked_at: str) -> str:
         hidden = len(finding.differences) - MAX_LISTED
         if hidden > 0:
             lines.extend(["", f"The first {MAX_LISTED} are listed, and {hidden} more are not."])
-    in_step = [f"- {_pair(finding.contract)}" for finding in findings if not finding.differences]
     lines.extend(["", "## In step", "", *(in_step or ["None."])])
     lines.extend(
         [
@@ -553,13 +580,14 @@ def render_report(findings: Iterable[Finding], checked_at: str) -> str:
             "- **Catalogue ahead:** the catalogue has something the app lacks. "
             "Find out whether the app dropped it or the catalogue was edited "
             "on its own, then bring the two together.",
-            "- **Side unclear:** a value differs on both sides. The files alone "
-            "do not say which one moved; compare the history of each.",
+            "- **Side unclear:** both sides have it, but not alike: a value that "
+            "differs, another order or position, or the same JSON in other bytes. "
+            "The files alone do not say which side moved; compare the history of each.",
             "",
             f"The [weekly workflow]({WORKFLOW_URL}) rewrites this issue while the "
             "files differ and closes it once they match again.",
             "",
-            f"Last checked: `{checked_at}`.",
+            last_checked,
         ]
     )
     return "\n".join(lines) + "\n"
@@ -585,7 +613,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--issues", type=Path, help="JSON list of open issues (number, body)")
     parser.add_argument(
-        "--report", type=Path, help="where to write the issue body (only when files differ)"
+        "--report", type=Path, help="where to write the report (the issue body when files differ)"
     )
     parser.add_argument("--github-output", type=Path, help="file to add the step outputs to")
     return parser.parse_args(argv)
@@ -634,8 +662,9 @@ def main(argv: list[str] | None = None) -> int:
         f"issue={'' if issue is None else issue['number']}",
         "older=" + " ".join(str(other["number"]) for other in older),
     ]
-    # The report says the files differ, so it is written only when they do.
-    if args.report and drift:
+    # Written in step or not: a report left from an earlier run would go on
+    # listing differences this run did not find.
+    if args.report:
         checked_at = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         args.report.write_text(render_report(findings, checked_at), encoding="utf-8")
     if args.github_output:
