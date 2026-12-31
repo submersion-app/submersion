@@ -689,7 +689,12 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         store: store,
         attachedStoreId: attachedId,
       );
+      // One question for every connector row of a drain: it can take its whole
+      // limit, and the rows, other photos and deletes behind them included,
+      // are taken one at a time.
+      Future<bool>? accountsAsked;
       final worker = MediaStoreWorker(
+        onDrainStart: () => accountsAsked = null,
         queue: MediaTransferQueueRepository(),
         pipeline: pipeline,
         deleteProcessor: deleteProcessor,
@@ -710,15 +715,13 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
             final item = await mediaRepository.getMediaById(entry.mediaId);
             // Whether this device can send it is not known yet, and the
             // pipeline would take that for a no and finish the row. Asked
-            // again each time, since accounts that load later need not
-            // rebuild this runtime; one that is rebuilt disposes this
-            // worker, which hands the row over instead of deferring it.
+            // again, since accounts that load later need not rebuild this
+            // runtime; one that is rebuilt disposes this worker, which
+            // hands the row over instead of deferring it.
             if (!accountsLoaded &&
                 item?.sourceType == MediaSourceType.serviceConnector) {
-              if (await connectorAccountsLoaded(ref, quiet: true) &&
-                  ref.mounted) {
-                ref.invalidateSelf();
-              }
+              final loadedNow = accountsAsked ??= connectorAccountsLoaded(ref);
+              if (await loadedNow && ref.mounted) ref.invalidateSelf();
               return WorkerGate.deferEntry;
             }
             if (kind != NetworkKind.cellular) return WorkerGate.proceed;

@@ -24,6 +24,7 @@ class MediaStoreWorker {
     Future<MediaTransferHoldKind?> Function()? preflight,
     Future<bool> Function()? isOffline,
     Future<WorkerGate> Function(MediaTransferQueueEntry entry)? gate,
+    void Function()? onDrainStart,
     Duration entryBudget = defaultEntryBudget,
     Duration preflightBudget = defaultPreflightBudget,
     Duration preflightRetryWindow = defaultPreflightRetryWindow,
@@ -33,6 +34,7 @@ class MediaStoreWorker {
        _preflight = preflight,
        _isOffline = isOffline,
        _gate = gate,
+       _onDrainStart = onDrainStart,
        _entryBudget = entryBudget,
        _preflightBudget = preflightBudget,
        _preflightRetryWindow = preflightRetryWindow {
@@ -74,6 +76,10 @@ class MediaStoreWorker {
 
   /// Network/policy admission (design spec section 9). Null admits all.
   final Future<WorkerGate> Function(MediaTransferQueueEntry entry)? _gate;
+
+  /// Called as each drain starts, so the gate can ask something slow once
+  /// per drain rather than once per row.
+  final void Function()? _onDrainStart;
 
   /// Deferral window for policy/connectivity-blocked entries.
   static const Duration deferWindow = Duration(minutes: 10);
@@ -186,6 +192,7 @@ class MediaStoreWorker {
     // about it even though the UI must not.
     var preflightBlocked = false;
     try {
+      _onDrainStart?.call();
       // Rows a dead process or a superseded worker left in 'transferring'
       // are invisible to nextPending. Leases keep this off any row a live
       // transfer in this process owns, so it runs on every drain: launch,
@@ -213,6 +220,8 @@ class MediaStoreWorker {
         // back here.
         var handedOff = false;
         try {
+          // Superseded while the claim was being taken.
+          if (_disposed) return;
           if (_gate != null) {
             final WorkerGate decision;
             try {

@@ -68,7 +68,9 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
 /// How long [connectorAccountsLoaded] waits. The accounts come from this
 /// device's database and keychain, so a longer wait is a failing one, and
 /// the store's photos are not shown until it ends.
-const Duration _accountsLoadLimit = Duration(seconds: 3);
+final connectorAccountsWaitProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 3),
+);
 
 /// Waits for the accounts [connectorMediaResolverProvider] decides by, and
 /// says whether they loaded.
@@ -78,22 +80,29 @@ const Duration _accountsLoadLimit = Duration(seconds: 3);
 /// over it would call the row ineligible and finish it unsent (issue #6292).
 ///
 /// Bounded, because the future of a provider that keeps failing (a keychain
-/// still locked) does not settle while it is being retried. [quiet] keeps a
-/// failure out of the log, for a caller that asks once per photo.
-Future<bool> connectorAccountsLoaded(Ref ref, {bool quiet = false}) async {
+/// still locked) does not settle while it is being retried. Once Riverpod has
+/// given up on one, it is started afresh here: nothing else would read it
+/// again before the app restarts.
+Future<bool> connectorAccountsLoaded(Ref ref) async {
   if (!ref.mounted) return false;
   try {
+    void restartIfGivenUp<T>(FutureProvider<T> provider) {
+      final state = ref.read(provider);
+      if (state.hasError && !state.isLoading) ref.invalidate(provider);
+    }
+
+    restartIfGivenUp(lightroomAccountProvider);
+    restartIfGivenUp(immichAccountsProvider);
+    restartIfGivenUp(immichSignedInIdsProvider);
     await Future.wait([
       ref.read(lightroomAccountProvider.future),
       ref.read(immichSignedInIdsProvider.future),
-    ]).timeout(_accountsLoadLimit);
+    ]).timeout(ref.read(connectorAccountsWaitProvider));
     return true;
   } on Object catch (e) {
-    if (!quiet) {
-      LoggerService.forClass(
-        ConnectorMediaResolver,
-      ).warning('Connector accounts did not load: $e');
-    }
+    LoggerService.forClass(
+      ConnectorMediaResolver,
+    ).warning('Connector accounts did not load: $e');
     return false;
   }
 }

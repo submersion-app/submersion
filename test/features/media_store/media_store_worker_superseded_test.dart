@@ -43,6 +43,22 @@ class _RecordingPipeline extends MediaUploadPipeline {
   }
 }
 
+/// Holds a claim it has taken until [hold] completes.
+class _SlowClaimQueue extends MediaTransferQueueRepository {
+  _SlowClaimQueue(LocalCacheDatabase database) : super(database: database);
+
+  final hold = Completer<void>();
+  int? claimed;
+
+  @override
+  Future<MediaTransferQueueEntry?> claimNextPending(DateTime now) async {
+    final entry = await super.claimNextPending(now);
+    claimed = entry?.id;
+    await hold.future;
+    return entry;
+  }
+}
+
 /// Issue #6292: a runtime rebuild leaves the worker it replaces draining,
 /// with the resolvers and accounts it was built with. The transfer it is on
 /// finishes; every row after it belongs to the replacement, which knows the
@@ -144,6 +160,24 @@ void main() {
     await drain;
 
     expect(pipeline.started, isEmpty);
+  });
+
+  // No gate, so nothing else is asked between the claim and the transfer.
+  test('a worker disposed while claiming starts nothing', () async {
+    final claiming = _SlowClaimQueue(cacheDb);
+    await claiming.enqueueUpload(mediaId: 'm1');
+    final pipeline = buildPipeline();
+    final worker = MediaStoreWorker(queue: claiming, pipeline: pipeline);
+
+    final drain = worker.drain();
+    await waitUntil(() => claiming.claimed != null);
+    worker.dispose();
+    claiming.hold.complete();
+    await drain;
+
+    expect(pipeline.started, isEmpty);
+    expect(claiming.isClaimedForTesting(claiming.claimed!), isFalse);
+    expect((await queue.allForTesting()).single.state, 'pending');
   });
 
   // The replacement's drain skipped the row while it was claimed and armed

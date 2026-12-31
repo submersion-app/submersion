@@ -27,6 +27,7 @@ import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/connector_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
@@ -120,6 +121,9 @@ void main() {
         ),
         attachedMediaObjectStoreProvider.overrideWith((ref) async => store),
         networkStatusServiceProvider.overrideWithValue(_Online()),
+        connectorAccountsWaitProvider.overrideWithValue(
+          const Duration(milliseconds: 500),
+        ),
         lightroomAccountProvider.overrideWith((ref) async {
           if (lightroomFails) throw StateError('locked');
           return null;
@@ -159,6 +163,27 @@ void main() {
     );
     await queue.enqueueUpload(mediaId: id);
   }
+
+  Future<void> enqueueLocal(String id) async {
+    final file = File(p.join(support.path, '$id.jpg'));
+    await file.writeAsBytes(jpeg);
+    await mediaRepository.createMedia(
+      MediaItem(
+        id: id,
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        localPath: file.path,
+        originalFilename: '$id.jpg',
+        takenAt: DateTime.utc(2026),
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    await queue.enqueueUpload(mediaId: id);
+  }
+
+  Future<String> stateOf(String id) async =>
+      (await queue.allForTesting()).singleWhere((r) => r.mediaId == id).state;
 
   Future<void> waitUntil(FutureOr<bool> Function() condition) async {
     for (var i = 0; i < 400; i++) {
@@ -260,32 +285,32 @@ void main() {
 
   // Only the connector rows need the accounts.
   test('other photos still go out while the accounts cannot be read', () async {
-    final file = File(p.join(support.path, 'reef.jpg'));
-    await file.writeAsBytes(jpeg);
-    await mediaRepository.createMedia(
-      MediaItem(
-        id: 'local',
-        mediaType: MediaType.photo,
-        sourceType: MediaSourceType.localFile,
-        localPath: file.path,
-        originalFilename: 'reef.jpg',
-        takenAt: DateTime.utc(2026),
-        createdAt: DateTime.utc(2026),
-        updatedAt: DateTime.utc(2026),
-      ),
-    );
     await enqueue('m1');
-    await queue.enqueueUpload(mediaId: 'local');
+    await enqueueLocal('local');
     accountsFail = true;
 
     await container.read(mediaTransferResumeProvider)();
 
-    Future<String> stateOf(String id) async =>
-        (await queue.allForTesting()).singleWhere((r) => r.mediaId == id).state;
     await waitUntil(() async => await stateOf('local') == 'done');
     final item = await mediaRepository.getMediaById('local');
     expect(item!.remoteUploadedAt, isNotNull);
     expect(await stateOf('m1'), 'pending');
+  });
+
+  // The drain takes one row at a time, so a wait per connector row adds up:
+  // a dozen here outlast [waitUntil], where one wait does not.
+  test('accounts that never load hold a drain up once', () async {
+    for (var i = 1; i <= 12; i++) {
+      await enqueue('m$i');
+    }
+    await enqueueLocal('local');
+    accountsHold = Completer<void>();
+
+    await container.read(mediaTransferResumeProvider)();
+
+    await waitUntil(() async => await stateOf('local') == 'done');
+    expect(await stateOf('m1'), 'pending');
+    accountsHold!.complete();
   });
 
   /// Waits for the only row to be deferred, then makes it due again: its
@@ -308,6 +333,21 @@ void main() {
 
     accountsFail = false;
     container.invalidate(immichAccountsProvider);
+    await runtime!.worker!.drain();
+
+    await expectAllBackedUp(['m1']);
+  });
+
+  // Riverpod gives up on a failing provider after some tries, and then
+  // nothing reads the accounts again: a keychain that stayed locked that long.
+  test('a waiting photo is sent after the retries ran out', () async {
+    await enqueue('m1');
+    accountsFail = true;
+    await container.read(mediaTransferResumeProvider)();
+    final runtime = await container.read(mediaStoreRuntimeProvider.future);
+    await deferredThenDue();
+
+    accountsFail = false;
     await runtime!.worker!.drain();
 
     await expectAllBackedUp(['m1']);
