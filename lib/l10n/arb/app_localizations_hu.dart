@@ -76656,6 +76656,21 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az utolsó vizsgálat sikertelen volt';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album',
+      one: '$count album',
+    );
+    return 'A vizsgálat hiányos: $_temp0 nem lett beolvasva';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'A vizsgálat hiányos: a megosztott albumok nem lettek beolvasva';
+
+  @override
   String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
 
   @override

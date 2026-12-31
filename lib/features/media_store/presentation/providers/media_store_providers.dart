@@ -28,6 +28,7 @@ import 'package:submersion/core/services/sync/peer_sync_snapshot.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/resolvers/media_bytes_memory.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
+import 'package:submersion/features/media/presentation/providers/connector_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_cache_purge.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -86,6 +87,12 @@ class MediaStoreRuntime {
 /// resolver, for the life of the page.
 final mediaBytesMemoryProvider = Provider<MediaBytesMemory>(
   (ref) => MediaBytesMemory(),
+);
+
+/// What the transfer gate asks about the connection; a provider so tests
+/// swap in a fake.
+final networkStatusServiceProvider = Provider<NetworkStatusService>(
+  (ref) => NetworkStatusService(),
 );
 
 final mediaStoreCredentialsStoreProvider = Provider<MediaStoreCredentialsStore>(
@@ -560,12 +567,6 @@ final FutureProvider<MediaStoreResolver?> mediaStoreProbeResolverProvider =
       return resolver;
     });
 
-/// The connection transfers check before they run. A seam so tests can
-/// choose one without the platform plugin.
-final mediaTransferNetworkProvider = Provider<NetworkStatusService>(
-  (ref) => NetworkStatusService(),
-);
-
 /// The configured media store runtime, or null when this device has no
 /// store attached. Lazy: the first watcher (a media view or the settings
 /// page) triggers construction and a queue drain. Invalidate after connect
@@ -653,8 +654,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
 
       final mediaRepository = ref.watch(mediaRepositoryProvider);
       final policies = ref.watch(mediaStorePoliciesProvider);
-      final network = ref.watch(mediaTransferNetworkProvider);
+      final network = ref.watch(networkStatusServiceProvider);
       final stores = ref.watch(mediaStoresRepositoryProvider);
+      // Before the registry, whose connector resolver is built from them:
+      // the launch resume can be the first to ask for either.
+      final accountsLoaded = await connectorAccountsLoaded(ref);
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
@@ -680,12 +684,27 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         store: store,
         mediaRepository: mediaRepository,
       );
+      // One question for every connector row of a drain: it can take its whole
+      // limit, and the rows, other photos and deletes behind them included,
+      // are taken one at a time.
+      Future<bool>? accountsAsked;
       final gate = MediaTransferGate(
         network: network.current,
         mediaById: mediaRepository.getMediaById,
         policies: policies,
         caughtUp: () =>
             ref.read(orphanDeletePolicyFactoryProvider)().deletesAllowed,
+        // Asked again, since accounts that load later need not rebuild this
+        // runtime; one that is rebuilt disposes this worker, which hands the
+        // row over instead of deferring it.
+        askForAccounts: accountsLoaded
+            ? null
+            : () async {
+                final loadedNow = accountsAsked ??= connectorAccountsLoaded(
+                  ref,
+                );
+                if (await loadedNow && ref.mounted) ref.invalidateSelf();
+              },
       );
       // Only a device with a photo library can vouch for a photo in it.
       final removalProcessor = ref.watch(photoLibraryKindProvider) == null
@@ -711,6 +730,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         attachedStoreId: attachedId,
       );
       final worker = MediaStoreWorker(
+        onDrainStart: () => accountsAsked = null,
         queue: MediaTransferQueueRepository(),
         pipeline: pipeline,
         deleteProcessor: deleteProcessor,
@@ -755,10 +775,16 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         if (kind != NetworkKind.offline) unawaited(worker.drain());
       });
       ref.onDispose(connectivitySub.cancel);
-      // Cancels only the retry wakeup, not an in-flight drain: a rebuild
-      // has never cancelled one, and a superseded worker's timer must not
-      // keep re-draining behind the runtime that replaced it.
-      ref.onDispose(worker.dispose);
+      // Lets the transfer in flight finish and stops there: the rows after
+      // it are for the runtime that replaces this one. With nothing
+      // listening (the launch resume only reads this provider) Riverpod
+      // builds none until someone asks, so the queue is resumed here.
+      final container = ref.container;
+      ref.onDispose(() {
+        worker.dispose();
+        // No provider may be read inside a life-cycle.
+        scheduleMicrotask(() => _resumeAfterDispose(container));
+      });
       unawaited(worker.drain());
 
       return MediaStoreRuntime(
@@ -769,6 +795,20 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         worker: worker,
       );
     });
+
+/// Resumes the queue a disposed runtime left behind. Does nothing once the
+/// device has detached or the queue is empty, and costs one local read when
+/// a listener has the runtime rebuilt already.
+void _resumeAfterDispose(ProviderContainer container) {
+  final Future<void> Function() resume;
+  try {
+    resume = container.read(mediaTransferResumeProvider);
+  } on StateError {
+    // The whole container is gone, and the queue waits for the next one.
+    return;
+  }
+  unawaited(resume());
+}
 
 /// Whether the worker's last preflight suspended the transfer queue (issue
 /// #1356). False without a runtime, and it follows the live worker from then

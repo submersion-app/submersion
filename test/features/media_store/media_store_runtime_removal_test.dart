@@ -155,7 +155,7 @@ void main() {
         cloudStorageProviderProvider.overrideWithValue(null),
         photoLibraryKindProvider.overrideWithValue(library),
         libraryPhotoCheckProvider.overrideWithValue(_PhotoCheck()),
-        mediaTransferNetworkProvider.overrideWithValue(network),
+        networkStatusServiceProvider.overrideWithValue(network),
         // The real one is rebuilt, and the runtime with it, once the
         // connected accounts have loaded.
         mediaSourceResolverRegistryProvider.overrideWithValue(

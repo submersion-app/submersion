@@ -119369,6 +119369,18 @@ abstract class AppLocalizations {
   /// **'The last scan failed'**
   String get settings_immich_scan_failed;
 
+  /// Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read'**
+  String settings_immich_scan_incomplete(int count);
+
+  /// As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: shared albums not read'**
+  String get settings_immich_scan_incompleteList;
+
   /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
   ///
   /// In en, this message translates to:

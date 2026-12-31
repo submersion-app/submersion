@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/services/media_store/media_store_policies.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media_store/data/media_store_worker.dart';
 import 'package:submersion/features/media_store/data/media_transfer_gate.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
@@ -18,27 +19,33 @@ void main() {
     await policies.setVideosOnCellular(false);
   });
 
-  MediaItem item({MediaType type = MediaType.photo, bool thumb = false}) =>
-      MediaItem(
-        id: 'm',
-        mediaType: type,
-        remoteThumbUploadedAt: thumb ? DateTime(2026) : null,
-        takenAt: DateTime(2026),
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-      );
+  MediaItem item({
+    MediaType type = MediaType.photo,
+    bool thumb = false,
+    MediaSourceType source = MediaSourceType.platformGallery,
+  }) => MediaItem(
+    id: 'm',
+    mediaType: type,
+    sourceType: source,
+    remoteThumbUploadedAt: thumb ? DateTime(2026) : null,
+    takenAt: DateTime(2026),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+  );
 
   Future<WorkerGate> admit(
     String direction, {
     NetworkKind network = NetworkKind.cellular,
     MediaItem? media,
     bool caughtUp = true,
+    Future<void> Function()? askForAccounts,
   }) =>
       MediaTransferGate(
         network: () async => network,
         mediaById: (_) async => media,
         policies: policies,
         caughtUp: () => caughtUp,
+        askForAccounts: askForAccounts,
       ).admit(
         MediaTransferQueueEntry(
           id: 1,
@@ -90,6 +97,38 @@ void main() {
     await policies.setPhotosOnCellular(true);
     expect(await may(NetworkKind.cellular), isTrue);
     expect(await may(NetworkKind.offline), isFalse);
+  });
+
+  // Until then the pipeline cannot tell whether this device can send it.
+  test('an upload from a service waits for its accounts', () async {
+    final photo = item(source: MediaSourceType.serviceConnector);
+    var asked = 0;
+    Future<WorkerGate> on(
+      String direction,
+      MediaItem? media, {
+      NetworkKind network = NetworkKind.unmetered,
+    }) => admit(
+      direction,
+      network: network,
+      media: media,
+      askForAccounts: () async => asked++,
+    );
+    expect(await on('upload', photo), WorkerGate.deferEntry);
+    expect(asked, 1);
+    expect(
+      await on('upload', photo, network: NetworkKind.offline),
+      WorkerGate.stopDraining,
+    );
+    // Nothing else waits with it.
+    expect(await on('upload', item()), WorkerGate.proceed);
+    expect(await on('upload', null), WorkerGate.proceed);
+    expect(await on('delete', photo), WorkerGate.proceed);
+    expect(asked, 1);
+    // Loaded, it goes.
+    expect(
+      await admit('upload', network: NetworkKind.unmetered, media: photo),
+      WorkerGate.proceed,
+    );
   });
 
   test('a delete always runs on cellular', () async {
