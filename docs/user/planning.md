@@ -206,9 +206,16 @@ asks first when segments start at it.
 The way back always leads through passages dived on this dive, and takes the one
 that needs the least gas: a longer passage at 10 m can need less than a short one
 at 40 m. Until you enter the same T again, a loop is not closed and the way back
-leads through all of it. Once a segment starts at an earlier T, waypoints are
-edited in the segment list; the chart then only shows the profile. Plans made
-before this change are converted when you open them.
+leads through all of it. The last climb to the surface counts at the ascent rate,
+also when that passage was dropped down faster. Once a segment starts at an
+earlier T, waypoints are edited in the segment list; the chart then only shows
+the profile.
+
+Plans made before this change are converted when you open them. Where one ended
+with a way back to a T that the exit does not pass, a segment of 0 minutes at
+that T keeps it. A device with an older version of the app opens a plan that comes
+back to a T at the entrance as plain segments, without its overhead settings;
+do not save it there.
 
 The result shows when the team turns, each diver's pressure at the start, the
 turn and the worst case: the gas above the reserve against the gas needed to

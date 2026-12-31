@@ -38,6 +38,10 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 
+/// The id the segment being added is worked out under before it has its own:
+/// an empty one would stand for the entrance ([RouteJunction.atStart]).
+const _newSegmentId = 'new-segment';
+
 /// Whether a long press anywhere on a segment starts a reorder: on the
 /// platforms where Flutter's own reorderable list does so.
 bool get _reorderOnLongPress => switch (defaultTargetPlatform) {
@@ -304,11 +308,9 @@ class SegmentList extends ConsumerWidget {
                     ),
                   ),
                 )
-            else if (planState.segments.isEmpty)
-              _EmptyState(
-                onAddSimplePlan: () => _showSimplePlanDialog(context, ref),
-              )
-            else
+            // A T can be left without a segment, and is edited here all the
+            // same.
+            else if (rows.isNotEmpty)
               ReorderableListView.builder(
                 onReorderStart: AppHaptics.of(context).reorderLifted,
                 onReorderEnd: AppHaptics.of(context).reorderDropped,
@@ -398,6 +400,10 @@ class SegmentList extends ConsumerWidget {
                         )
                       : KeyedSubtree(key: key, child: item);
                 },
+              ),
+            if (!readOnly && planState.segments.isEmpty)
+              _EmptyState(
+                onAddSimplePlan: () => _showSimplePlanDialog(context, ref),
               ),
             // Where the next row goes: at the end, as the dive goes on.
             if (overhead && planState.segments.isNotEmpty)
@@ -492,7 +498,7 @@ class SegmentList extends ConsumerWidget {
     final candidate =
         segment ??
         PlanSegment(
-          id: '',
+          id: _newSegmentId,
           targetDepth: state.segments.lastOrNull?.targetDepth ?? 0,
           durationSeconds: 60,
           tankId: state.tanks.first.id,

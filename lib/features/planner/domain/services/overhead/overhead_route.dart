@@ -408,7 +408,7 @@ class OverheadRoute {
     Iterable<int> seconds, {
     bool withCurrent = true,
   }) {
-    final searched = <String, Map<String, WayOut>>{};
+    final searched = <String, Map<String, List<WayOut>>>{};
     return {
       for (final t in seconds)
         t: switch (_exitLegsAt(
@@ -453,7 +453,7 @@ class OverheadRoute {
   List<RouteLeg>? _exitLegsAt(
     int seconds, {
     required bool withCurrent,
-    Map<String, Map<String, WayOut>>? searched,
+    Map<String, Map<String, List<WayOut>>>? searched,
   }) {
     if (wayIn.isEmpty) return const [];
     final clamped = seconds.clamp(0, wayInSeconds);
@@ -473,10 +473,16 @@ class OverheadRoute {
       for (final p in passages)
         if (p.doneSeconds <= clamped) p.index,
     };
-    Map<String, WayOut> search() => _waysOut([
-      for (final p in passages)
-        if (complete.contains(p.index)) p,
-    ], withCurrent: withCurrent);
+    Map<String, List<WayOut>> search() => cheapestExits(
+      [
+        for (final p in passages)
+          if (complete.contains(p.index)) p,
+      ],
+      paceMpm,
+      pressureAt: pressureAt,
+      withCurrent: withCurrent,
+      ascentRate: ascentRate,
+    );
     final distances = searched == null
         ? search()
         : searched.putIfAbsent((complete.toList()..sort()).join(','), search);
@@ -501,31 +507,27 @@ class OverheadRoute {
     List<RouteLeg>? best;
     double? bestCost;
     for (final option in options) {
-      final tail = distances[option.node];
-      if (tail == null) continue;
       final factor = option.passageForward
           ? 1.0
           : step.passage.backwardFactor(paceMpm, withCurrent: withCurrent);
       if (factor == null) continue;
       final head = [for (final l in option.legs) l.scaled(factor)];
-      final cost = legsCost(head, pressureAt) + tail.cost;
-      if (bestCost == null || cost < bestCost) {
-        bestCost = cost;
-        best = [...head, ...tail.legs];
+      for (final tail in distances[option.node] ?? const <WayOut>[]) {
+        final swum = legsCost(
+          head,
+          pressureAt,
+          ascentRate: ascentRate,
+          climbs: tail.climbs,
+        );
+        final cost = swum.cost + tail.cost;
+        if (bestCost == null || cost < bestCost) {
+          bestCost = cost;
+          best = [...head, ...tail.legs];
+        }
       }
     }
     return best;
   }
-
-  Map<String, WayOut> _waysOut(
-    List<RoutePassage> graph, {
-    required bool withCurrent,
-  }) => cheapestExits(
-    graph,
-    paceMpm,
-    pressureAt: pressureAt,
-    withCurrent: withCurrent,
-  );
 
   static int? _stepsSeconds(
     List<PassageStep> steps,
@@ -785,6 +787,7 @@ class OverheadRoute {
           usable,
           pace,
           pressureAt: pressureAt,
+          ascentRate: ascentRate,
           from: wayIn.isEmpty ? overheadEntranceNode : endNode,
           to: overheadEntranceNode,
         ) ??

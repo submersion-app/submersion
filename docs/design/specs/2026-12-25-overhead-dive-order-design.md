@@ -45,6 +45,12 @@ out. Five minutes at 40 m cost 500 L at 20 L/min, eight at 10 m cost 320 L: the
 planner takes the second. A loop counts as closed once the same T is entered
 again; until then the way back leads through all of it.
 
+The last climb of an exit, all the legs at its end that only rise to the surface,
+is flown no faster than the ascent rate, and the ways out are compared with it at
+that rate. A passage dropped down in two minutes is no two-minute way up: by its
+time on the way in, it could win against a direct climb that needs less gas. A
+way back to a T has no such climb and keeps its times.
+
 ## Moving and deleting
 
 - A row moves alone. A segment takes what was entered on it along; what it took
@@ -89,6 +95,16 @@ names only the T, not the way to it, so such a plan shows another run time and
 gas need until the device is updated. The retraced way is one of those this build
 chooses from, so it never needs less gas for the swim.
 
+Nor can the older form name a T at the entrance: a marker there needs a segment
+to follow, and one naming it reads as no marker. Left out, the older build would
+skip the way back to that T and start the next segment at the wrong depth. So a
+marker that comes back to such a T is written without a label. An older build
+that knows overhead plans then sees that it cannot read the block whole, keeps
+the stored ways back and exit as the diver's own segments, and drops the overhead
+settings. It shows the dive as planned; if it saves the plan, the settings are
+gone for the other devices too. A plan with a T at the entrance that nothing
+comes back to is read as before.
+
 A plan or plan file without `route` is migrated when it is read
 (`withRouteEntry`):
 
@@ -102,7 +118,7 @@ A plan or plan file without `route` is migrated when it is read
 | Bend without a heading | "Not known" on the segment after it, so it does not take over the heading before the bend |
 | "Back to T1" | "Starts at T1" on the segment after it |
 | A junction after a "Back to" on the same segment | A new name: a T right after the one gone back to. A name known already: only the start of the segment after it |
-| A last "Back to" with no segment after it | Dropped: the exit swims that way itself |
+| A last "Back to" with no segment after it | Dropped where the exit passes that T itself. Where it does not, as in a loop, a segment without time at that T, which "Starts at" it |
 
 The result depends on the stored plan alone, so two devices agree. An older
 build that saves the plan drops `route`; its markers are migrated again.
@@ -115,8 +131,9 @@ build that saves the plan drops `route`; its markers are migrated again.
 | 2 | Engine | Compile the entry into the existing markers | Rewrite the route builder | The builder and what reads it are well tested; only the input changes. |
 | 3 | Which way back | Least gas | Shortest time (D17); the same way in | Gas is what runs out. At one depth both are the same. |
 | 4 | Sign rule for older plans | Which passages led out is still decided by time | Decide it by gas | The stored sign was read that way; deciding anew would turn currents round in old plans. |
-| 5 | Last "Back to" of an older plan | Dropped | A row for it | There is nothing after it to start, and the total swim is the same. The way in now ends at the end of the side passage, which is where the team turns. |
+| 5 | Last "Back to" of an older plan | Dropped where the exit passes that T | A row for it in every plan | There is nothing after it to start, and the exit swims that way itself. The way in now ends at the end of the side passage, which is where the team turns. Where the exit would not pass that T, dropping it would leave out swimming the diver planned, so it stays on a segment without time. |
 | 6 | "Confirm" on a suggested current | Writes the suggestion as the segment's own value | A separate "checked" flag | One value to store, and moving the segment keeps what the diver confirmed. |
 | 7 | A segment that starts at a T not reached, as a file can hold | It carries on from the last point, and its row says so | Drop the start | The T can be named again later. |
 | 8 | A change of current alone | No line in the schedule | A "bend" line | The team does not turn there. |
-| 9 | Profile notes | Unchanged | Move them into the list | They belong to a time, not to the route. |
+| 9 | A T at the entrance that the dive comes back to, on an older build | It keeps the stored dive and drops the overhead settings | A marker it ignores | A plan without its settings still shows the right depths and gas; one without the way back does not. |
+| 10 | Profile notes | Unchanged | Move them into the list | They belong to a time, not to the route. |

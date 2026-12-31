@@ -296,7 +296,7 @@ void main() {
       expect(again.overhead!.route.segments, migrated.overhead!.route.segments);
     });
 
-    test('a last "back to" goes: the exit swims that way itself', () {
+    test('a last "back to" on the way out goes: the exit swims it itself', () {
       final last = _plan(segments.take(5).toList(), old);
       final migrated = withRouteEntry(last);
       expect(migrated.overhead!.route.segment('side').startsAt, isNull);

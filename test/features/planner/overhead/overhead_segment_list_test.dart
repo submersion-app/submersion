@@ -385,6 +385,64 @@ void main() {
     expect(find.byType(OverheadReturnRow), findsNothing);
   });
 
+  testWidgets('a start whose way back a current bars is previewed as such', (
+    tester,
+  ) async {
+    // T0 is at the entrance, and the current with the team in the passage from
+    // it cannot be swum against.
+    final container = await _sidePassage(tester);
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead(
+          (o) => o.copyWith(
+            entry: const RouteEntry(
+              junctions: [
+                RouteJunction(
+                  id: 't0',
+                  afterSegmentId: RouteJunction.atStart,
+                  label: 'T0',
+                ),
+              ],
+              segments: {'descent': SegmentRoute(againstMetersPerMinute: -30)},
+            ),
+          ),
+        );
+    await tester.pumpAndSettle();
+    await openNew(tester);
+    await startAt(tester, 'T0');
+    // The team stays at 15 m, where the side passage ended.
+    final depth = find
+        .descendant(
+          of: find.byType(SegmentEditor),
+          matching: find.byType(TextField),
+        )
+        .at(1);
+    expect(tester.widget<TextField>(depth).controller!.text, '15');
+    await save(tester);
+    final last = container.read(divePlanNotifierProvider).segments.last;
+    expect(last.targetDepth, 15);
+    expect(entryOf(container).segment(last.id).startsAt, 'T0');
+  });
+
+  testWidgets('a T left without a segment can still be renamed and removed', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    for (final id in ['up', 'passage', 'descent']) {
+      notifier.removeSegment(id);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('T1 reached'), findsOneWidget);
+    // The quick plan is still offered.
+    expect(find.text('Quick Plan'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove T'));
+    await tester.pumpAndSettle();
+    expect(entryOf(container).junctions, isEmpty);
+    expect(find.byType(OverheadJunctionTile), findsNothing);
+  });
+
   testWidgets('a weak current keeps its value when the segment is edited', (
     tester,
   ) async {
