@@ -43,6 +43,7 @@ class ImmichScanService {
     EnrichmentService enrichmentService = const EnrichmentService(),
     DivePhotoMatcher matcher = const DivePhotoMatcher(),
     DateTime Function()? now,
+    this.albumRetryDelay = const Duration(seconds: 2),
   }) : _clientFor = clientFor,
        _diveRepository = diveRepository,
        _now = now ?? DateTime.now,
@@ -59,6 +60,16 @@ class ImmichScanService {
   /// stored as UTC. Offsets run from -12 h to +14 h, so 14 h each side
   /// catches every asset; [ImmichAsset.takenAt] then filters exactly.
   static const Duration utcOffsetMargin = Duration(hours: 14);
+
+  /// The pause before a request for albums that found the server out of
+  /// reach is made once more, for a connection that only changed networks.
+  final Duration albumRetryDelay;
+
+  /// How many albums in a row may fail before a scan takes it for the
+  /// server's failure, not each album's own: without an answer from a server
+  /// that answers otherwise, or with an error of a server that fails on more
+  /// than its albums.
+  static const int maxFailedInARow = 3;
 
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
   final DiveRepository _diveRepository;
@@ -125,6 +136,10 @@ class ImmichScanService {
   /// Scans the dives of the last [pollLookback] with [state]'s albums and
   /// stamps the poll time. The same pipeline as a manual scan, so a run
   /// that fails part way leaves nothing a later run would not reconcile.
+  ///
+  /// One whose reads ended early ([ConnectorScanSummary.stoppedBy]) links
+  /// what it had read, then fails without the stamp: the next start checks
+  /// again, instead of leaving the unread albums until the check is due.
   Future<ConnectorScanSummary> poll({
     required ConnectedAccount account,
     required ConnectorScanState state,
@@ -145,38 +160,44 @@ class ImmichScanService {
         includePartners: includePartners,
       ),
     );
+    if (summary.stoppedBy case final failure?) throw failure;
     await state.setLastPollAt(until);
     return summary;
   }
 
   /// See [ConnectorScanCore.prepareForDive]. [albumIds] and
-  /// [includePartners] as for [scanDives].
+  /// [includePartners] as for [scanDives], [summary] as for
+  /// [prepareForDives].
   Future<List<PreparedMedia>> prepareForDive({
     required ConnectedAccount account,
     required Dive dive,
     List<String> albumIds = const [],
     bool includePartners = true,
+    ConnectorScanSummary? summary,
   }) => prepareForDives(
     account: account,
     dives: [dive],
     albumIds: albumIds,
     includePartners: includePartners,
+    summary: summary,
   );
 
   /// See [ConnectorScanCore.prepareForDives]: one read of the server for
-  /// all of [dives] (a trip's), matched against them together.
+  /// all of [dives] (a trip's), matched against them together. [summary],
+  /// when given, counts what was read, and which albums were not.
   Future<List<PreparedMedia>> prepareForDives({
     required ConnectedAccount account,
     required List<Dive> dives,
     List<String> albumIds = const [],
     bool includePartners = true,
+    ConnectorScanSummary? summary,
   }) async {
     // A dive listed twice would make every photo of it fit "two" dives.
     final unique = {for (final dive in dives) dive.id: dive}.values.toList();
     final matched = await _matched(
       account,
       [for (final dive in unique) ConnectorScanCore.boundsFor(dive)],
-      ConnectorScanSummary(),
+      summary ?? ConnectorScanSummary(),
       skipSuggested: false,
       albumIds: albumIds,
       includePartners: includePartners,
@@ -216,7 +237,7 @@ class ImmichScanService {
     final api = await _clientFor(account);
     if (api == null) throw const ImmichNotSignedInException();
     final spans = ConnectorScanCore.mergeWindows(bounds);
-    final assets = await _fetch(api, spans, albumIds, includePartners);
+    final assets = await _fetch(api, spans, albumIds, includePartners, summary);
     return _core.match(
       [
         for (final asset in assets)
@@ -236,11 +257,15 @@ class ImmichScanService {
   /// Immich's timeline search also returns the assets of partners who share
   /// their library with the user, when the user shows them in the timeline.
   /// Without [includePartners] those are left out, by owner.
+  ///
+  /// [summary] is told of the albums that should have been read and were
+  /// not.
   Future<Iterable<ImmichAsset>> _fetch(
     ImmichApiClient api,
     List<ConnectorScanSpan> spans,
     List<String> albumIds,
     bool includePartners,
+    ConnectorScanSummary summary,
   ) async {
     final byId = <String, ImmichAsset>{};
     void addAll(List<ImmichAsset> assets) {
@@ -267,70 +292,192 @@ class ImmichScanService {
     final after = spans.first.start.subtract(utcOffsetMargin);
     final before = spans.last.end.add(utcOffsetMargin);
     final albums = albumIds.isEmpty
-        ? await _sharedAlbumIds(api, timelineRead: readTimeline)
+        ? await _sharedAlbumIds(api, summary)
         : albumIds;
-    ImmichApiException? albumFailure;
-    var albumsRead = 0;
-    for (final albumId in albums) {
-      // An album deleted or unshared meanwhile skips only that album.
-      try {
-        var truncated = false;
-        final found = await api.albumAssets(
-          albumId,
-          after: after,
-          before: before,
-          onTruncated: () => truncated = true,
-        );
-        if (!truncated) {
-          addAll(found);
-        } else {
-          // Too busy to read whole over the range within the page limit:
-          // read again over the timeline's own bounded searches, which
-          // lose nothing past the limit.
-          for (final span in searches) {
-            addAll(
-              await api.albumAssets(
-                albumId,
-                after: span.start,
-                before: span.end,
-              ),
-            );
-          }
+    await _readAlbums(
+      albums,
+      read: (albumId, onPart) async {
+        // Whether the range was read whole, not up to the page limit.
+        Future<bool> readWhole(DateTime after, DateTime before) async {
+          var whole = true;
+          await _onceMore(
+            () => api.albumAssets(
+              albumId,
+              after: after,
+              before: before,
+              onTruncated: () => whole = false,
+              onPage: (page) {
+                addAll(page);
+                onPart();
+              },
+            ),
+          );
+          return whole;
         }
-        albumsRead++;
-      } on ImmichApiException catch (e) {
-        albumFailure ??= e;
-        _log.warning('Immich album skipped: ${e.kind.name}');
-      }
-    }
-    // Chosen albums are all such a scan reads: with none of them readable
-    // it found nothing for a reason the diver must hear, not "0 linked".
-    // A refused key or a server out of reach says so itself.
-    if (!readTimeline && albumsRead == 0 && albumFailure != null) {
-      throw switch (albumFailure.kind) {
-        ImmichErrorKind.keyRejected ||
-        ImmichErrorKind.unreachable => albumFailure,
-        _ => const ImmichAlbumsUnreadableException(),
-      };
-    }
+
+        if (await readWhole(after, before)) return;
+        // Too busy to read whole over the range within the page limit:
+        // read again over the timeline's own bounded searches, which
+        // lose nothing past the limit.
+        for (final span in searches) {
+          await readWhole(span.start, span.end);
+        }
+      },
+      serverFailure: () => _serverFailure(api),
+      summary: summary,
+      chosen: !readTimeline,
+    );
     return byId.values;
   }
 
-  /// The ids of the shared albums the user sees. Once the timeline was
-  /// read, a list the server refuses (a key without `album.read`) or fails
-  /// to give reads as none: the timeline's matches still count.
-  Future<List<String>> _sharedAlbumIds(
-    ImmichApiClient api, {
-    required bool timelineRead,
+  /// Reads each of [albumIds] with [read], which reports each part it gets.
+  /// An album gone from the server (deleted, or no longer shared) is
+  /// skipped, and one the server fails on is counted in [summary], what it
+  /// gave before that kept. A refused key or a lost server ends the reads
+  /// there: each album after it would only fail the same way (issue #6299).
+  ///
+  /// One album's search can take longer than a request waits, or break on
+  /// that album alone, and must not hide every album after it. So a failure
+  /// is the server's only when [serverFailure], which asks it for something
+  /// else, bears that out:
+  /// - no answer: when the server gives none there either, or after
+  ///   [maxFailedInARow] albums whatever it says, as each is a long wait;
+  /// - an error of the server's: when it fails there too, after
+  ///   [maxFailedInARow] albums. Fewer may be those albums' own, on a server
+  ///   whose other endpoint is broken.
+  ///
+  /// [chosen] albums are all such a scan reads: with none of them readable
+  /// it found nothing for a reason the diver must hear, not "0 linked".
+  Future<void> _readAlbums(
+    List<String> albumIds, {
+    required Future<void> Function(String albumId, void Function() onPart) read,
+    required Future<ImmichApiException?> Function() serverFailure,
+    required ConnectorScanSummary summary,
+    required bool chosen,
   }) async {
+    final failures = <ImmichApiException>[];
+    var albumsRead = 0;
+    var partlyRead = 0;
+    var gone = 0;
+    // Albums in a row the server gave no answer for, and failed on at all.
+    var unanswered = 0;
+    var failed = 0;
+
+    Future<bool> serverLost(ImmichApiException e) async {
+      if (e.kind == ImmichErrorKind.keyRejected) return true;
+      if (unanswered >= maxFailedInARow) return true;
+      final manyFailed = failed >= maxFailedInARow;
+      if (!_outOfReach(e) && !manyFailed) return false;
+      final failure = await serverFailure();
+      return failure != null && (manyFailed || _outOfReach(failure));
+    }
+
+    for (final albumId in albumIds) {
+      var gotPart = false;
+      try {
+        await read(albumId, () => gotPart = true);
+        albumsRead++;
+        unanswered = failed = 0;
+      } on ImmichApiException catch (e) {
+        failures.add(e);
+        if (gotPart) {
+          partlyRead++;
+          // The search did answer.
+          unanswered = failed = 0;
+        } else if (e.kind == ImmichErrorKind.tooOld) {
+          gone++;
+        }
+        unanswered = _outOfReach(e) ? unanswered + 1 : 0;
+        failed = _serverFailed(e) ? failed + 1 : 0;
+        if (await serverLost(e)) {
+          summary.stoppedBy = e;
+          break;
+        }
+      }
+    }
+    if (failures.isEmpty) return;
+    final unread = albumIds.length - albumsRead - gone;
+    summary.albumsNotRead += unread;
+    // One line for them all: a library can share a thousand albums.
+    _log.warning(
+      'Immich albums: $albumsRead of ${albumIds.length} read, $gone gone, '
+      '$unread not read '
+      '(${{for (final e in failures) _failureName(e)}.join(', ')})'
+      '${summary.stoppedBy == null ? '' : ', stopped early'}',
+    );
+    if (!chosen || albumsRead > 0) return;
+    // A refused key or a failing server says so itself: an album it failed
+    // on is no bad choice.
+    final failure =
+        summary.stoppedBy ??
+        failures.where(_serverFailed).firstOrNull ??
+        const ImmichAlbumsUnreadableException();
+    // What one of them gave before it failed is still worth linking.
+    if (partlyRead == 0) throw failure;
+    summary.stoppedBy = failure;
+  }
+
+  /// The ids of the shared albums the user sees, read after the timeline,
+  /// whose matches count without them. A list the key may not read (403: it
+  /// lacks `album.read`) or the server does not have reads as none. One it
+  /// fails to give, or refuses the key itself for (401: revoked since the
+  /// timeline was read), does too, and [summary] says so.
+  Future<List<String>> _sharedAlbumIds(
+    ImmichApiClient api,
+    ConnectorScanSummary summary,
+  ) async {
     try {
-      return [for (final album in await api.albums()) album.id];
+      return [for (final album in await _onceMore(api.albums)) album.id];
     } on ImmichApiException catch (e) {
-      if (!timelineRead) rethrow;
-      _log.warning('Immich shared albums not read: ${e.kind.name}');
+      _log.warning('Immich shared albums not read: ${_failureName(e)}');
+      if (e.statusCode != 403 && e.kind != ImmichErrorKind.tooOld) {
+        summary
+          ..albumListNotRead = true
+          ..stoppedBy = e;
+      }
       return const [];
     }
   }
+
+  /// [request], made once more after [albumRetryDelay] when it finds the
+  /// server out of reach.
+  Future<T> _onceMore<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on ImmichApiException catch (e) {
+      if (!_outOfReach(e)) rethrow;
+    }
+    await Future<void>.delayed(albumRetryDelay);
+    return request();
+  }
+
+  /// How the server fails on a request that has nothing to do with albums,
+  /// or null when it works. A refusal is a working answer (a key without
+  /// `user.read`).
+  Future<ImmichApiException?> _serverFailure(ImmichApiClient api) async {
+    try {
+      await api.me();
+      return null;
+    } on ImmichApiException catch (e) {
+      return _serverFailed(e) ? e : null;
+    }
+  }
+
+  /// Whether [e] says the server is not there: no answer, or a proxy in
+  /// front of it answering that it has none (502 to 504).
+  static bool _outOfReach(ImmichApiException e) =>
+      e.kind == ImmichErrorKind.unreachable ||
+      const {502, 503, 504}.contains(e.statusCode);
+
+  /// Whether [e] may be the server's failure, not the request's: out of
+  /// reach, or an error of its own (5xx).
+  static bool _serverFailed(ImmichApiException e) =>
+      _outOfReach(e) || (e.statusCode ?? 0) >= 500;
+
+  static String _failureName(ImmichApiException e) => switch (e.statusCode) {
+    final code? => '${e.kind.name} $code',
+    null => e.kind.name,
+  };
 
   /// Whether [t] lies in one of [spans], which are sorted and disjoint
   /// ([ConnectorScanCore.mergeWindows]): a binary search, as a scan of a

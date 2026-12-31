@@ -11,6 +11,7 @@ import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.d
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_store.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_push_log.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart';
 import 'package:submersion/core/services/cloud_storage/git/pack_writer.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -223,15 +224,19 @@ class GitBranchSession {
         look,
       );
     }
+    final pushLog = _pushLog();
     try {
-      final created = await _create(isDefault: refs.isEmpty);
+      final created = await _create(pushLog, isDefault: refs.isEmpty);
       return await _apply(created, _look());
     } on GitException catch (e) {
       // Another device created it first; adopt theirs.
       if (e.code != GitErrorCode.staleTip) rethrow;
       final lookAgain = _look();
       final again = await transport.lsRefs(branch);
-      if (again.branchTip == null) rethrow;
+      if (again.branchTip == null) {
+        pushLog.staleTipStands();
+        rethrow;
+      }
       return _apply(
         await _load(
           again.branchTip!,
@@ -453,7 +458,10 @@ class GitBranchSession {
 
   // ---- Writing --------------------------------------------------------------
 
-  Future<GitBranchSnapshot> _create({required bool isDefault}) async {
+  Future<GitBranchSnapshot> _create(
+    GitPushLog pushLog, {
+    required bool isDefault,
+  }) async {
     const meta = GitBranchMeta();
     final metaBytes = meta.encode();
     final indexBytes = GitIndex.empty.encode();
@@ -471,6 +479,7 @@ class GitBranchSession {
     );
     final who = await identity();
     final commitId = await _pushCommit(
+      pushLog: pushLog,
       tree: edit.root,
       parents: const [],
       message: 'Create Submersion sync branch',
@@ -499,7 +508,10 @@ class GitBranchSession {
     return (id: id, source: PackEntrySource.bytes(GitObjectType.blob, body));
   }
 
+  GitPushLog _pushLog() => GitPushLog(_log, transport.remote.host);
+
   Future<GitObjectId> _pushCommit({
+    required GitPushLog pushLog,
     required GitObjectId tree,
     required List<GitObjectId> parents,
     required String message,
@@ -516,15 +528,20 @@ class GitBranchSession {
       message: message,
     ).encode();
     final commitId = hashGitObject(GitObjectType.commit, commit);
-    await transport.push(
-      branch: branch,
-      oldTip: oldTip,
-      newTip: commitId,
-      pack: await preparePack([
-        ...objects,
-        PackEntrySource.bytes(GitObjectType.commit, commit),
-      ]),
-      packBytes: objects.fold(commit.length, (sum, o) => sum + o.size),
+    final pack = await preparePack([
+      ...objects,
+      PackEntrySource.bytes(GitObjectType.commit, commit),
+    ]);
+    final packBytes = objects.fold(commit.length, (sum, o) => sum + o.size);
+    await pushLog.watch(
+      packBytes,
+      () => transport.push(
+        branch: branch,
+        oldTip: oldTip,
+        newTip: commitId,
+        pack: pack,
+        packBytes: packBytes,
+      ),
     );
     await store.put(
       GitStoredObject(id: commitId, type: GitObjectType.commit, body: commit),
@@ -577,6 +594,7 @@ class GitBranchSession {
     required String messagePrefix,
   }) async {
     final prepared = await _prepare(change.puts);
+    final pushLog = _pushLog();
     for (var attempt = 1; ; attempt++) {
       final snap = _current ?? await open();
       // A path the change also puts is replaced, not deleted.
@@ -626,6 +644,7 @@ class GitBranchSession {
       final who = await identity();
       try {
         final tip = await _pushCommit(
+          pushLog: pushLog,
           tree: edit.root,
           parents: [snap.tip],
           message: '$messagePrefix from ${who.messageLabel}',
@@ -662,7 +681,10 @@ class GitBranchSession {
           );
         }
         if (e.code == GitErrorCode.staleTip) {
-          if (attempt >= maxAttempts) rethrow;
+          if (attempt >= maxAttempts) {
+            pushLog.staleTipStands();
+            rethrow;
+          }
           await Future<void>.delayed(_retryDelay(attempt));
           await refresh();
           continue;
@@ -687,6 +709,7 @@ class GitBranchSession {
   /// throws [GitErrorCode.staleTip]. Throws [GitErrorCode.protectedBranch]
   /// when the host refuses the rewrite itself.
   Future<bool> resetHistoryIfDue({bool force = false}) async {
+    final pushLog = _pushLog();
     for (var attempt = 1; ; attempt++) {
       var snap = _current ?? await open();
       if (!force && snap.meta.deletedBytesSinceReset < resetThresholdBytes) {
@@ -717,6 +740,7 @@ class GitBranchSession {
       final who = await identity();
       try {
         final tip = await _pushCommit(
+          pushLog: pushLog,
           tree: edit.root,
           parents: const [],
           message: 'Reset history from ${who.messageLabel}',
@@ -744,6 +768,7 @@ class GitBranchSession {
         // history rewrite itself (receive.denyNonFastForwards, or a branch
         // rule worded as a non-fast-forward).
         if (now.tip == snap.tip) {
+          pushLog.staleTipStands();
           throw GitException(
             'The Git host refused to reset the branch history.',
             code: GitErrorCode.protectedBranch,
@@ -753,6 +778,7 @@ class GitBranchSession {
         }
         if (!force) return false;
         if (attempt >= maxAttempts) {
+          pushLog.staleTipStands();
           throw GitException(
             'Other devices kept changing the branch, so its history was not '
             'reset.',
