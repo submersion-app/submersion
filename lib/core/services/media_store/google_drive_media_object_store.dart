@@ -115,7 +115,7 @@ class GoogleDriveMediaObjectStore
     var sessionUri = _parseResume(resumeStateJson, length);
     var offset = 0;
     if (sessionUri != null) {
-      final probed = await _probeSession(sessionUri, length);
+      final probed = await _probeSession(sessionUri, key, length);
       if (probed == null) {
         sessionUri = null; // stale session: start over
       } else if (probed == length) {
@@ -163,13 +163,20 @@ class GoogleDriveMediaObjectStore
 
   /// The server-confirmed byte count for a session, null when the session
   /// is stale, or the total when the upload already completed.
-  Future<int?> _probeSession(String sessionUri, int total) async {
+  ///
+  /// Throws on a transient failure, which says nothing about the session:
+  /// starting over would drop the progress and delete an upload that finished.
+  Future<int?> _probeSession(String sessionUri, String key, int total) async {
     final response = await _send(
       http.Request('PUT', Uri.parse(sessionUri))
         ..headers['Content-Range'] = 'bytes */$total',
     );
     if (response.statusCode == 200 || response.statusCode == 201) return total;
-    if (response.statusCode != 308) return null;
+    if (response.statusCode != 308) {
+      final failure = _forStatus('check upload of', key, response);
+      if (failure.kind == MediaStoreErrorKind.transient) throw failure;
+      return null;
+    }
     final range = response.headers['range'];
     if (range == null) return 0;
     final match = RegExp(r'bytes=0-(\d+)').firstMatch(range);
@@ -598,15 +605,35 @@ class GoogleDriveMediaObjectStore
       );
     }
     if (!refreshed) return response;
-    // A sent request cannot be sent again, so the retry is a copy. Every
-    // request here carries its whole body in memory, so nothing is lost.
-    final retry = http.Request(request.method, request.url)
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.bodyBytes;
-    return _sendWith(await _resolveClient(), retry);
+    return _sendWith(await _resolveClient(), _copyOf(request));
   }
 
+  /// A sent request cannot be sent again, so a retry is a copy. Every request
+  /// here carries its whole body in memory, so nothing is lost.
+  static http.Request _copyOf(http.Request request) =>
+      http.Request(request.method, request.url)
+        ..headers.addAll(request.headers)
+        ..bodyBytes = request.bodyBytes;
+
+  /// Sends [request], and once more on a 400 that did not come from Drive.
+  /// One such answer to the marker read would otherwise hold the whole
+  /// transfer queue (issue #6300).
+  ///
+  /// Not a POST: the 400 can be meant for an earlier request on the same
+  /// connection, so this one may have gone through, and a second POST would
+  /// create a second media folder.
   Future<http.Response> _sendWith(
+    http.Client client,
+    http.Request request,
+  ) async {
+    final response = await _attempt(client, request);
+    if (request.method == 'POST' || !_isBareBadRequest(response)) {
+      return response;
+    }
+    return _attempt(client, _copyOf(request));
+  }
+
+  Future<http.Response> _attempt(
     http.Client client,
     http.Request request,
   ) async {
@@ -684,7 +711,7 @@ class GoogleDriveMediaObjectStore
       kind = MediaStoreErrorKind.auth;
     } else if (status == 404) {
       kind = MediaStoreErrorKind.notFound;
-    } else if (status == 429 || status >= 500) {
+    } else if (status == 429 || status >= 500 || _isBareBadRequest(response)) {
       kind = MediaStoreErrorKind.transient;
     } else {
       kind = MediaStoreErrorKind.fatal;
@@ -705,6 +732,19 @@ class GoogleDriveMediaObjectStore
       );
     }
     return MediaStoreException(detail, kind: kind);
+  }
+
+  /// Whether [response] is a 400 without the `error` every Drive API error
+  /// carries. That is Google's front end refusing the request as malformed,
+  /// which says nothing about the object asked for.
+  static bool _isBareBadRequest(http.Response response) {
+    if (response.statusCode != 400) return false;
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is! Map<String, Object?> || decoded['error'] == null;
+    } on FormatException {
+      return true;
+    }
   }
 
   /// Google's own explanation for the failure, pulled from the `{"error":

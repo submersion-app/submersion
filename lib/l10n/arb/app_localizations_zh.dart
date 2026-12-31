@@ -3587,6 +3587,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return '$name的照片';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable => '此照片在本设备上不可用。请换一张试试。';
+
+  @override
   String buddies_detail_error(Object error) {
     return '错误：$error';
   }
@@ -24194,6 +24202,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => '导出潜水板（PDF）';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => '选择潜水板格式';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => '可打印';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle => '适合打印的高对比度紧凑布局';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => '图形';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle => '采用规划器风格的可视化布局';
 
   @override
   String get plannerCanvas_slate_minGas => '最低气量';
@@ -61638,6 +61661,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePhoto_source_contacts => '从通讯录中选择';
 
   @override
+  String get profilePhoto_source_tagged => '从已标记的照片中选择';
+
+  @override
   String get profilePhoto_action_remove => '移除照片';
 
   @override
@@ -71997,6 +72023,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_immich_scan_failed => '上次扫描失败';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    return '扫描不完整：$count 个相册未读取';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList => '扫描不完整：共享相册未读取';
 
   @override
   String get media_immich_scanTooltip => '在 Immich 中扫描照片';

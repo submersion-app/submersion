@@ -1,5 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+/// How far the crop screen zooms in.
+const double profilePhotoMaxZoom = 5;
+
+/// The square a starting frame is shown in, against the frame's longer side.
+const double profilePhotoFrameMargin = 1.25;
+
 /// Maps the square crop viewport back into source-image pixel coordinates.
 ///
 /// The result is the part of the image inside the viewport, so it is square
@@ -61,4 +67,48 @@ Rect cropRectInSourcePixels({
     width,
     height,
   );
+}
+
+/// The view the crop screen opens on, as the InteractiveViewer transform.
+///
+/// [startFrame] is the part of the photo to open on, normalised 0 to 1
+/// against the photo as it is seen: centred, with [profilePhotoFrameMargin]
+/// around it, as near as the photo's edges and [profilePhotoMaxZoom] allow.
+/// Without one the middle of the photo shows.
+///
+/// [childSize] is the photo laid out to cover [viewport], so the zoom never
+/// goes under 1 and the square is always filled.
+Matrix4 initialCropTransform({
+  required Size viewport,
+  required Size childSize,
+  Rect? startFrame,
+}) {
+  final frame = startFrame == null
+      ? Offset.zero & childSize
+      : Rect.fromLTRB(
+          startFrame.left * childSize.width,
+          startFrame.top * childSize.height,
+          startFrame.right * childSize.width,
+          startFrame.bottom * childSize.height,
+        );
+  final scale = startFrame == null || frame.longestSide <= 0
+      ? 1.0
+      : (viewport.shortestSide / (frame.longestSide * profilePhotoFrameMargin))
+            .clamp(1.0, profilePhotoMaxZoom);
+
+  // The translation that centres the frame, kept where the photo's edges
+  // stay outside the viewport.
+  double shift(double centre, double view, double child) {
+    final least = view - child * scale;
+    return (view / 2 - centre * scale).clamp(least < 0 ? least : 0.0, 0.0);
+  }
+
+  return Matrix4.identity()
+    ..translateByDouble(
+      shift(frame.center.dx, viewport.width, childSize.width),
+      shift(frame.center.dy, viewport.height, childSize.height),
+      0,
+      1,
+    )
+    ..scaleByDouble(scale, scale, 1, 1);
 }

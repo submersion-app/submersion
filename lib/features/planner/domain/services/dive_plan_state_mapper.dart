@@ -202,13 +202,16 @@ double _startCns(DivePlanState state) {
 /// annotation or a save and never change an outcome. Compare these to tell
 /// whether anything computed from the plan is out of date.
 domain.DivePlan planForEngine(DivePlanState state) =>
-    divePlanFromState(state).copyWith(
-      name: '',
-      notes: '',
-      annotations: const [],
-      createdAt: _epoch,
-      updatedAt: _epoch,
-    );
+    calculationPlan(divePlanFromState(state));
+
+/// Strip display metadata for both background snapshots and slate comparisons.
+domain.DivePlan calculationPlan(domain.DivePlan plan) => plan.copyWith(
+  name: '',
+  notes: '',
+  annotations: const [],
+  createdAt: _epoch,
+  updatedAt: _epoch,
+);
 
 final _epoch = DateTime.utc(2000);
 

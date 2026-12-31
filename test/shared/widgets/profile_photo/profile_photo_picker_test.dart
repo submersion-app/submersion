@@ -622,4 +622,99 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   });
+
+  group('tagged photos', () {
+    const label = 'Choose from Tagged Photos';
+
+    /// Opens the sheet with [loader]; the returned list gets the result.
+    Future<List<ProfilePhotoResult?>> open(
+      WidgetTester tester, {
+      Future<({Uint8List bytes, Rect? startFrame})?> Function(BuildContext)?
+      loader,
+    }) async {
+      final results = <ProfilePhotoResult?>[];
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async => results.add(
+                await pickProfilePhoto(
+                  context: context,
+                  hasPhoto: false,
+                  allowContacts: false,
+                  taggedPhotoLoader: loader,
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return results;
+    }
+
+    testWidgets('are not offered without a loader', (tester) async {
+      await open(tester);
+      expect(find.text('Choose from Library'), findsOneWidget);
+      expect(find.text(label), findsNothing);
+    });
+
+    testWidgets('are the first choice with one', (tester) async {
+      await open(tester, loader: (_) async => null);
+      expect(
+        tester.getTopLeft(find.text(label)).dy,
+        lessThan(tester.getTopLeft(find.text('Choose from Library')).dy),
+      );
+    });
+
+    testWidgets('choosing none of them opens no crop', (tester) async {
+      final results = await open(tester, loader: (_) async => null);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(results, [null]);
+      expect(find.text('Adjust Photo'), findsNothing);
+    });
+
+    testWidgets('the crop opens on the part the photo came with', (
+      tester,
+    ) async {
+      const frame = Rect.fromLTWH(0.7, 0.1, 0.2, 0.2);
+      final source = img.Image(width: 400, height: 300);
+      img.fill(source, color: img.ColorRgb8(0, 0, 255));
+      img.fillRect(
+        source,
+        x1: 280,
+        y1: 30,
+        x2: 360,
+        y2: 90,
+        color: img.ColorRgb8(255, 0, 0),
+      );
+      final bytes = Uint8List.fromList(img.encodeJpg(source, quality: 95));
+      final results = await open(
+        tester,
+        loader: (_) async => (bytes: bytes, startFrame: frame),
+      );
+      await tester.tap(find.text(label));
+      Future<void> settle(int rounds) async {
+        for (var i = 0; i < rounds; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 30));
+        }
+      }
+
+      await settle(25);
+      await tester.tap(find.text('Save'));
+      await settle(30);
+
+      final out = img.decodeImage(results.single!.bytes!)!;
+      final centre = out.getPixel(out.width ~/ 2, out.height ~/ 2);
+      expect(centre.r, greaterThan(200));
+      expect(centre.b, lessThan(60));
+    });
+  });
 }

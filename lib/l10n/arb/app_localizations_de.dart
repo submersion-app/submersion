@@ -3798,6 +3798,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotos von $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Dieses Foto ist auf diesem Gerät nicht verfügbar. Versuche ein anderes.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Fehler: $error';
   }
@@ -25488,6 +25497,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'Slate exportieren (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'Format auswählen';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Druckversion';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Kompaktes kontrastreiches Layout zum Drucken';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Grafisch';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Visuelles Layout im Stil des Planers';
 
   @override
   String get plannerCanvas_slate_minGas => 'Min-Gas';
@@ -65612,6 +65638,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Aus Kontakten wählen';
 
   @override
+  String get profilePhoto_source_tagged => 'Aus markierten Fotos wählen';
+
+  @override
   String get profilePhoto_action_remove => 'Foto entfernen';
 
   @override
@@ -76687,6 +76716,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_immich_scan_failed =>
       'Die letzte Suche ist fehlgeschlagen';
+
+  @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Alben',
+      one: '$count Album',
+    );
+    return 'Suche unvollständig: $_temp0 nicht gelesen';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Suche unvollständig: geteilte Alben nicht gelesen';
 
   @override
   String get media_immich_scanTooltip => 'Immich nach Fotos durchsuchen';
