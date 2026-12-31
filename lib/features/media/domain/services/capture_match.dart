@@ -11,6 +11,14 @@ class Capture {
     this.height,
   }) : name = _baseName(fileName);
 
+  const Capture._({
+    required this.isVideo,
+    required this.takenAt,
+    required this.name,
+    required this.width,
+    required this.height,
+  });
+
   final bool isVideo;
   final DateTime takenAt;
 
@@ -19,6 +27,14 @@ class Capture {
   final String? name;
   final int? width;
   final int? height;
+
+  Capture _movedBy(Duration shift) => Capture._(
+    isVideo: isVideo,
+    takenAt: takenAt.add(shift),
+    name: name,
+    width: width,
+    height: height,
+  );
 }
 
 /// How surely two captures are one picture.
@@ -62,6 +78,25 @@ CaptureMatch matchCaptures(Capture a, Capture b) {
         : CaptureMatch.none;
   }
   return sameSecond && !sizesDiffer ? CaptureMatch.same : CaptureMatch.possible;
+}
+
+/// [matchCaptures] for an [asset] of this device's photo library, which
+/// dates a photo on the clock the device is on now. A whole time zone shift
+/// from [stored] is no difference, so a photo of a trip is still known back
+/// home.
+CaptureMatch matchLibraryCapture(Capture stored, Capture asset) {
+  final shift = _zoneShift(stored.takenAt.difference(asset.takenAt));
+  return matchCaptures(stored, shift == null ? asset : asset._movedBy(shift));
+}
+
+/// The time zone shift that [apart] is to within a second, or null. Zones
+/// lie whole quarters of an hour apart, 26 hours at most.
+Duration? _zoneShift(Duration apart) {
+  const quarter = Duration(minutes: 15);
+  final quarters = (apart.inMilliseconds / quarter.inMilliseconds).round();
+  if (quarters == 0 || quarters.abs() > 26 * 4) return null;
+  final shift = quarter * quarters;
+  return (apart - shift).abs() < const Duration(seconds: 1) ? shift : null;
 }
 
 /// [item] as a capture. A row that kept no name is known by its file's.

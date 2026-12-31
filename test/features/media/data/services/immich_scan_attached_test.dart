@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, MediaCompanion;
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/connector_relink_finder.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
@@ -20,24 +22,45 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 
 import '../../../../helpers/test_database.dart';
 
-/// A server whose timeline is [assets], with no albums.
-http.Client _server(List<Map<String, Object?>> assets) =>
-    MockClient((request) async {
-      final body = switch (request.url.path) {
-        '/api/search/metadata' => {
-          'assets': {'items': assets, 'nextPage': null},
-        },
-        '/api/albums' => const <Object>[],
-        _ => null,
-      };
-      return body == null
-          ? http.Response('', 404)
-          : http.Response(
-              jsonEncode(body),
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-    });
+/// A server whose timeline is [assets], with no albums. [others] are the
+/// assets it holds besides, which no search of the timeline finds, and
+/// [asked] gets the id of each one asked for by itself.
+http.Client _server(
+  List<Map<String, Object?>> assets, {
+  Set<String> others = const {},
+  List<String>? asked,
+  int? failing,
+}) => MockClient((request) async {
+  const one = '/api/assets/';
+  if (request.url.path.startsWith(one)) {
+    final id = request.url.path.substring(one.length);
+    asked?.add(id);
+    if (failing != null) return http.Response('', failing);
+    return others.contains(id)
+        ? http.Response(
+            jsonEncode(
+              _asset(id, '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG'),
+            ),
+            200,
+            headers: {'content-type': 'application/json'},
+          )
+        : http.Response('', 400);
+  }
+  final body = switch (request.url.path) {
+    '/api/search/metadata' => {
+      'assets': {'items': assets, 'nextPage': null},
+    },
+    '/api/albums' => const <Object>[],
+    _ => null,
+  };
+  return body == null
+      ? http.Response('', 404)
+      : http.Response(
+          jsonEncode(body),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+});
 
 Map<String, Object?> _asset(
   String id,
@@ -77,18 +100,26 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
-  ImmichScanService service(List<Map<String, Object?>> assets) =>
-      ImmichScanService(
-        clientFor: (_) async => ImmichApiClient(
-          'https://photos.example.com',
-          'test-key',
-          client: _server(assets),
-        ),
-        mediaRepository: media,
-        diveRepository: dives,
-        enqueueUpload: (_) {},
-        now: () => DateTime.utc(2026, 12, 11, 12),
-      );
+  ImmichScanService service(
+    List<Map<String, Object?>> assets, {
+    Set<String> others = const {},
+    List<String>? asked,
+    int? failing,
+    Map<String, String> galleryNames = const {},
+  }) => ImmichScanService(
+    clientFor: (_) async => ImmichApiClient(
+      'https://photos.example.com',
+      'test-key',
+      client: _server(assets, others: others, asked: asked, failing: failing),
+    ),
+    relinkFinder: ConnectorRelinkFinder(
+      galleryNameOf: (item) async => galleryNames[item.platformAssetId],
+    ),
+    mediaRepository: media,
+    diveRepository: dives,
+    enqueueUpload: (_) {},
+    now: () => DateTime.utc(2026, 12, 11, 12),
+  );
 
   Future<Dive> dive({int hour = 10}) => dives.createDive(
     Dive(
@@ -109,6 +140,7 @@ void main() {
     int? width,
     int? height,
     String? remoteAssetId,
+    String accountId = 'immich1',
   }) => media.createMedia(
     domain.MediaItem(
       id: '',
@@ -119,7 +151,7 @@ void main() {
           ? 'gallery-$name-$takenAt'
           : null,
       localPath: source == MediaSourceType.localFile ? '/dives/$name' : null,
-      connectorAccountId: remoteAssetId == null ? null : 'immich1',
+      connectorAccountId: remoteAssetId == null ? null : accountId,
       remoteAssetId: remoteAssetId,
       originalFilename: name,
       takenAt: takenAt ?? DateTime.utc(2026, 7, 1, 10, 30),
@@ -345,22 +377,153 @@ void main() {
     });
   }
 
-  test('another copy of a photo Immich holds here counts as linked', () async {
-    final d = await dive();
-    await attach(
-      d.id,
-      source: MediaSourceType.serviceConnector,
-      remoteAssetId: 'partner1',
-    );
+  group('a photo a server holds here', () {
+    final copy = [_asset('a1', '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG')];
 
-    final summary = await scan(
-      [d],
-      [_asset('a1', '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG')],
-    );
+    Future<(ConnectorScanSummary, List<String>)> scanBeside({
+      String accountId = 'immich1',
+      Set<String> others = const {},
+      int? failing,
+      List<Map<String, Object?>> more = const [],
+    }) async {
+      final d = await dive();
+      await attach(
+        d.id,
+        source: MediaSourceType.serviceConnector,
+        remoteAssetId: 'partner1',
+        accountId: accountId,
+      );
+      final asked = <String>[];
+      final summary = await service(
+        [...copy, ...more],
+        others: others,
+        asked: asked,
+        failing: failing,
+      ).scanDives(account: account, dives: [d]);
+      return (summary, asked);
+    }
 
-    expect(summary.attached, 0);
-    expect(summary.skippedExisting, 1);
-    expect(summary.relinks, isEmpty);
+    void expectLinked(ConnectorScanSummary summary) {
+      expect(summary.attached, 0);
+      expect(summary.skippedExisting, greaterThan(0));
+      expect(summary.relinks, isEmpty);
+    }
+
+    test('makes another copy count as linked', () async {
+      final (summary, asked) = await scanBeside(others: {'partner1'});
+      expectLinked(summary);
+      expect(asked, ['partner1']);
+    });
+
+    test('is not asked for when the scan has just seen it', () async {
+      final (summary, asked) = await scanBeside(
+        more: [
+          _asset('partner1', '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG'),
+        ],
+      );
+      expectLinked(summary);
+      expect(asked, isEmpty);
+    });
+
+    // As after the library was uploaded anew.
+    test('is offered the copy when the server no longer has it', () async {
+      final (summary, _) = await scanBeside();
+      expect(summary.attached, 0);
+      expect(summary.skippedExisting, 0);
+      expect(summary.relinks.single.item.remoteAssetId, 'partner1');
+      expect(summary.relinks.single.asset.id, 'a1');
+      expect(summary.relinks.single.certain, isTrue);
+    });
+
+    test('counts as there when the server does not answer', () async {
+      final (summary, _) = await scanBeside(failing: 500);
+      expectLinked(summary);
+    });
+
+    test('is offered the copy when its account was removed', () async {
+      final (summary, asked) = await scanBeside(accountId: 'old');
+      expect(summary.attached, 0);
+      expect(summary.relinks.single.certain, isTrue);
+      // This server cannot say anything about another one's asset.
+      expect(asked, isEmpty);
+    });
+
+    test('stays with another account of the library', () async {
+      await ConnectedAccountsRepository().create(
+        kind: AccountKind.immich,
+        label: 'other.example.com',
+        id: 'other',
+      );
+      final (summary, asked) = await scanBeside(accountId: 'other');
+      expectLinked(summary);
+      expect(asked, isEmpty);
+    });
+
+    test('asks once for a photo with two copies, and stops asking a server '
+        'that fails', () async {
+      final d = await dive();
+      for (final (id, name) in [('x1', 'IMG_1.JPG'), ('x2', 'IMG_2.JPG')]) {
+        await attach(
+          d.id,
+          name: name,
+          source: MediaSourceType.serviceConnector,
+          remoteAssetId: id,
+        );
+      }
+      final copies = [
+        for (final (id, name) in [
+          ('a1', 'IMG_1.JPG'),
+          ('a2', 'IMG_1.JPG'),
+          ('a3', 'IMG_2.JPG'),
+        ])
+          _asset(id, '2026-07-01T10:30:00.000Z', name: name),
+      ];
+
+      final asked = <String>[];
+      await service(
+        copies,
+        asked: asked,
+      ).scanDives(account: account, dives: [d]);
+      expect(asked, ['x1', 'x2']);
+
+      asked.clear();
+      await service(
+        copies,
+        asked: asked,
+        failing: 500,
+      ).scanDives(account: account, dives: [d]);
+      expect(asked, ['x1']);
+    });
+  });
+
+  // An Apple photo is stored without its name.
+  group('a gallery photo without a name, looked up in the library', () {
+    Future<ConnectorScanSummary> scanNamed(String? name) async {
+      final d = await dive();
+      final row = await attach(d.id, name: '');
+      return service(
+        [_asset('a1', '2026-07-01T10:30:00.000Z', name: 'IMG_1.JPG')],
+        galleryNames: {row.platformAssetId!: ?name},
+      ).scanDives(account: account, dives: [d]);
+    }
+
+    test('is certain when it is the name the server has', () async {
+      final summary = await scanNamed('img_1.jpg');
+      expect(summary.attached, 0);
+      expect(summary.relinks.single.certain, isTrue);
+    });
+
+    test('is another photo when it is not', () async {
+      final summary = await scanNamed('IMG_2.JPG');
+      expect(summary.attached, 1);
+      expect(summary.relinks, isEmpty);
+    });
+
+    test('is left to check when the library gives none', () async {
+      final summary = await scanNamed(null);
+      expect(summary.attached, 0);
+      expect(summary.relinks.single.certain, isFalse);
+    });
   });
 
   test('a photo that fits two dives is found on the one it is on, though it '

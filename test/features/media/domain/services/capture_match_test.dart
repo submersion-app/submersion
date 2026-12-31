@@ -109,6 +109,70 @@ void main() {
     }
   });
 
+  group('matchLibraryCapture', () {
+    Capture asset(Duration shift, {String? name = 'IMG_1.JPG', int? width}) =>
+        _capture(
+          name: name,
+          takenAt: _taken.add(shift),
+          width: width,
+          height: width,
+        );
+
+    // The library dates a photo on the clock the device is on now.
+    for (final shift in const [
+      Duration.zero,
+      Duration(hours: -2),
+      Duration(hours: 5, minutes: 45),
+      Duration(hours: 26),
+      Duration(hours: -2, milliseconds: 400),
+    ]) {
+      test('one photo dated $shift off is the same', () {
+        expect(
+          matchLibraryCapture(_capture(), asset(shift)),
+          CaptureMatch.same,
+        );
+      });
+    }
+
+    for (final shift in const [
+      Duration(minutes: 5),
+      Duration(hours: 2, seconds: 3),
+      Duration(hours: 27),
+    ]) {
+      test('$shift is no time zone', () {
+        expect(
+          matchLibraryCapture(_capture(), asset(shift)),
+          CaptureMatch.possible,
+        );
+      });
+    }
+
+    test('another name, or another size, is not made one by it', () {
+      const shift = Duration(hours: 2);
+      expect(
+        matchLibraryCapture(_capture(), asset(shift, name: 'IMG_2.JPG')),
+        CaptureMatch.none,
+      );
+      expect(
+        matchLibraryCapture(
+          _capture(width: 4000, height: 4000),
+          asset(shift, width: 2000),
+        ),
+        CaptureMatch.possible,
+      );
+    });
+
+    test('without a name it is one to look up', () {
+      expect(
+        matchLibraryCapture(
+          _capture(),
+          asset(const Duration(hours: 2), name: ''),
+        ),
+        CaptureMatch.possible,
+      );
+    });
+  });
+
   group('captureOf', () {
     MediaItem item({String? name, String? localPath, String? filePath}) =>
         MediaItem(

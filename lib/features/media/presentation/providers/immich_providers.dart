@@ -15,6 +15,7 @@ import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/media/data/services/connector_relink_finder.dart';
 import 'package:submersion/features/media/data/services/connector_relink_service.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
@@ -318,6 +319,9 @@ final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
     diveRepository: ref.watch(diveRepositoryProvider),
     enrichmentService: ref.watch(enrichmentServiceProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
+    relinkFinder: ConnectorRelinkFinder(
+      galleryNameOf: ref.watch(galleryTitlesProvider).ofRow,
+    ),
   );
 });
 

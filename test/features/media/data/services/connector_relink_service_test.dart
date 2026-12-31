@@ -209,6 +209,134 @@ void main() {
     expect(uploads, isEmpty);
   });
 
+  group('a photo that kept no name', () {
+    Future<MediaItem> nameless({String? name, String? localPath}) =>
+        media.createMedia(
+          MediaItem(
+            id: 'm1',
+            diveId: 'd1',
+            mediaType: MediaType.photo,
+            sourceType: localPath == null
+                ? MediaSourceType.platformGallery
+                : MediaSourceType.localFile,
+            platformAssetId: localPath == null ? 'gallery-m1' : null,
+            localPath: localPath,
+            originalFilename: name,
+            takenAt: taken,
+            createdAt: taken,
+            updatedAt: taken,
+          ),
+        );
+
+    ConnectorRelink onto(MediaItem item, {String? fileName = 'IMG_1.HEIC'}) =>
+        ConnectorRelink(
+          item: item,
+          asset: ConnectorAsset(
+            id: 'a1',
+            fileName: fileName,
+            isVideo: false,
+            takenAt: taken,
+          ),
+          diveId: 'd1',
+          match: CaptureMatch.same,
+          several: false,
+        );
+
+    // Nothing else tells a gallery scan that this is the photo it found.
+    for (final (title, name, path) in [
+      ('from an Apple gallery', '', null),
+      ('from a file', null, '/dives/IMG_1.HEIC'),
+    ]) {
+      test('$title takes the name the server has', () async {
+        final item = await nameless(name: name, localPath: path);
+
+        await service().apply([onto(item)], account: account);
+
+        final after = (await media.getMediaById('m1'))!;
+        expect(after.remoteAssetId, 'a1');
+        expect(after.originalFilename, 'IMG_1.HEIC');
+      });
+    }
+
+    // The store keeps an original under its extension, taken from the name.
+    test(
+      'stays without one while its original is in the media store',
+      () async {
+        await nameless(name: '');
+        await db
+            .update(db.media)
+            .write(
+              MediaCompanion(
+                contentHash: const Value('hash-1'),
+                remoteUploadedAt: Value(taken.millisecondsSinceEpoch),
+                remoteThumbUploadedAt: Value(taken.millisecondsSinceEpoch),
+              ),
+            );
+        final item = (await media.getMediaById('m1'))!;
+
+        expect(await service().apply([onto(item)], account: account), 1);
+
+        final after = (await media.getMediaById('m1'))!;
+        expect(after.remoteAssetId, 'a1');
+        expect(after.originalFilename, '');
+      },
+    );
+
+    test('is relinked all the same when the server has none', () async {
+      final item = await nameless(name: '');
+
+      expect(
+        await service().apply([onto(item, fileName: null)], account: account),
+        1,
+      );
+
+      expect((await media.getMediaById('m1'))!.originalFilename, '');
+    });
+  });
+
+  group('a photo of a server that is gone', () {
+    Future<MediaItem> onServer({
+      String accountId = 'old',
+      String assetId = 'x1',
+    }) => media.createMedia(
+      MediaItem(
+        id: 'm1',
+        diveId: 'd1',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.serviceConnector,
+        connectorAccountId: accountId,
+        remoteAssetId: assetId,
+        originalFilename: 'm1.JPG',
+        takenAt: taken,
+        createdAt: taken,
+        updatedAt: taken,
+      ),
+    );
+
+    test('moves to its new copy', () async {
+      final item = await onServer();
+
+      expect(await service().apply([relink(item, 'a1')], account: account), 1);
+
+      final after = (await media.getMediaById('m1'))!;
+      expect(after.connectorAccountId, 'immich1');
+      expect(after.remoteAssetId, 'a1');
+      final logged = (await MediaRepairLogRepository().recent()).single;
+      expect(logged.oldValue, 'x1');
+    });
+
+    test('is left alone when it moved to another since the scan', () async {
+      final asked = await onServer();
+      await db
+          .update(db.media)
+          .write(const MediaCompanion(remoteAssetId: Value('x2')));
+
+      expect(await service().apply([relink(asked, 'a1')], account: account), 0);
+
+      expect((await media.getMediaById('m1'))!.remoteAssetId, 'x2');
+    });
+  });
+
   test('one uploaded without a thumbnail since the scan is left alone, so '
       'the store keeps its original', () async {
     final asked = await gallery('m1');

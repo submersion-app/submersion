@@ -174,6 +174,9 @@ void main() {
       id: '',
       mediaType: MediaType.photo,
       sourceType: source,
+      connectorAccountId: source == MediaSourceType.serviceConnector
+          ? 'immich1'
+          : null,
       originalFilename: 'IMG_1.HEIC',
       diveId: 'd1',
       takenAt: DateTime.utc(2026, 7, 18, 10, 0, 5),
@@ -188,5 +191,7 @@ void main() {
     expect(link.id, held.id);
     expect(link.sourceType, MediaSourceType.serviceConnector);
     expect(link.platformAssetId, isNull);
+    // Tells a row whose account was removed, which keeps no photo out.
+    expect(link.connectorAccountId, 'immich1');
   });
 }

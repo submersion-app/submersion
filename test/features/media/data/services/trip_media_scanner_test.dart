@@ -668,6 +668,53 @@ void main() {
           });
         }
 
+        test('is not offered on the dive this device dates it in when Immich '
+            'holds it on another', () async {
+          final earlier = Dive(
+            id: 'dive-0',
+            dateTime: DateTime.utc(2024, 1, 15, 8),
+            entryTime: DateTime.utc(2024, 1, 15, 8),
+            exitTime: DateTime.utc(2024, 1, 15, 8, 45),
+          );
+          final read = <String>[];
+          final result = await TripMediaScanner.scanGalleryForTrip(
+            dives: [earlier, dive],
+            tripStartDate: DateTime.utc(2024, 1, 15),
+            tripEndDate: DateTime.utc(2024, 1, 15),
+            linked: [
+              MediaItem(
+                id: 'onServer',
+                diveId: 'dive-1',
+                sourceType: MediaSourceType.serviceConnector,
+                remoteAssetId: 'im1',
+                originalFilename: 'IMG_1.HEIC',
+                mediaType: MediaType.photo,
+                takenAt: DateTime.utc(2024, 1, 15, 10, 30),
+                createdAt: DateTime.utc(2024, 1, 15),
+                updatedAt: DateTime.utc(2024, 1, 15),
+              ),
+            ],
+            linkedGalleryAssets: const LinkedGalleryAssets(),
+            photoPickerService: _StubPhotoPicker(
+              assets: [
+                _testAsset(
+                  'home',
+                  createdAt: DateTime(2024, 1, 15, 8, 30),
+                  filename: 'IMG_1.HEIC',
+                ),
+              ],
+            ),
+            assetMetadataResolver: (asset) async {
+              read.add(asset.id);
+              return null;
+            },
+          );
+
+          expect(result!.totalNewPhotos, 0);
+          expect(result.alreadyLinkedCount, 1);
+          expect(read, isEmpty);
+        });
+
         test('keeps that time when it matched no dive, in case the diver '
             'assigns it by hand', () async {
           final result = await scan(

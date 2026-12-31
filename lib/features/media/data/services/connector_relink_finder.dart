@@ -8,12 +8,16 @@ import 'package:submersion/features/media/domain/services/dive_photo_matcher.dar
 /// A connector asset matched to dives by its capture time.
 typedef MatchedAsset = (ConnectorAsset, TimestampMatch);
 
+/// Whether the scanned server still holds an asset of its account.
+typedef ConnectorAssetCheck = Future<bool> Function(String remoteAssetId);
+
 /// What [ConnectorRelinkFinder.split] made of a scan's matches.
 typedef SplitMatches = ({
   /// Not on their dives yet.
   List<MatchedAsset> fresh,
 
-  /// On their dives already, from another source.
+  /// On their dives already, from another source or from a server that no
+  /// longer has them.
   List<ConnectorRelink> relinks,
 
   /// How many are another copy of a photo that stays where it is: one a
@@ -25,17 +29,34 @@ typedef SplitMatches = ({
 /// Tells the assets of a connector scan that are new from those the diver
 /// attached already, from the gallery, a file or the media store (issue
 /// #6293). A scan knows its own rows by their asset id; those carry none.
+///
+/// A connector's row whose photo is gone from there is one of them: its
+/// account was removed, or the library was uploaded anew, which gives every
+/// photo another id.
 class ConnectorRelinkFinder {
-  ConnectorRelinkFinder({ConnectorLinkRepository? repository})
-    : _repository = repository ?? ConnectorLinkRepository();
+  ConnectorRelinkFinder({
+    ConnectorLinkRepository? repository,
+    Future<String?> Function(MediaItem item)? galleryNameOf,
+  }) : _repository = repository ?? ConnectorLinkRepository(),
+       _galleryNameOf = galleryNameOf;
 
   final ConnectorLinkRepository _repository;
 
+  /// The file name the photo library has for a gallery row that kept none,
+  /// as every row from an Apple gallery.
+  final Future<String?> Function(MediaItem item)? _galleryNameOf;
+
+  /// Splits what a scan of the account [accountId] [matched]. [stillThere]
+  /// asks its server about a photo a row links to; a photo of another
+  /// account is taken to be there as long as that account is in the library.
+  ///
   /// [held] are photos a sitting adds to the dives and has not saved, and
   /// [unlinked] the ids of those it takes off: a photo the diver has just
   /// removed must not keep its replacement out.
   Future<SplitMatches> split(
     List<MatchedAsset> matched, {
+    required String accountId,
+    required ConnectorAssetCheck stillThere,
     Iterable<MediaItem> held = const [],
     Set<String> unlinked = const {},
   }) async {
@@ -57,6 +78,16 @@ class ConnectorRelinkFinder {
       if (item.diveId case final diveId?) attach(diveId, item);
     }
 
+    late final accounts = _repository.accountIds();
+    Future<bool> isGone(MediaItem item) async {
+      final account = item.connectorAccountId;
+      final asset = item.remoteAssetId;
+      if (account == null || asset == null) return false;
+      if (account == accountId) return !await stillThere(asset);
+      return !(await accounts).contains(account);
+    }
+
+    final named = <String, Future<Capture>>{};
     final fresh = <MatchedAsset>[];
     final pairs = <_Pair>[];
     var copies = 0;
@@ -67,16 +98,28 @@ class ConnectorRelinkFinder {
       for (final diveId in _divesOf(match)) {
         for (final (item, itemCapture)
             in attached[diveId] ?? const <(MediaItem, Capture)>[]) {
-          final likeness = matchCaptures(capture, itemCapture);
+          var likeness = matchCaptures(capture, itemCapture);
+          if (likeness == CaptureMatch.possible &&
+              capture.name != null &&
+              itemCapture.name == null) {
+            likeness = matchCaptures(
+              capture,
+              await (named[item.id] ??= _withGalleryName(item, itemCapture)),
+            );
+          }
           if (likeness == CaptureMatch.none) continue;
-          if (item.sourceType == MediaSourceType.serviceConnector ||
-              (kRelinkableSources.contains(item.sourceType) &&
-                  storedWithoutThumb(item))) {
+          final onConnector =
+              item.sourceType == MediaSourceType.serviceConnector;
+          if (!onConnector && !kRelinkableSources.contains(item.sourceType)) {
+            continue;
+          }
+          if (storedWithoutThumb(item) ||
+              (onConnector && !await isGone(item))) {
             // A connector's own row: the same photo from a partner, or
             // uploaded twice. Or one that stays in the media store. Neither
             // is up for review, so only a sure copy is left out.
             isCopy = isCopy || likeness == CaptureMatch.same;
-          } else if (kRelinkableSources.contains(item.sourceType)) {
+          } else {
             found.putIfAbsent(
               item.id,
               () => (item: item, asset: asset, diveId: diveId, match: likeness),
@@ -93,6 +136,14 @@ class ConnectorRelinkFinder {
       }
     }
     return (fresh: fresh, relinks: _relinks(pairs), copies: copies);
+  }
+
+  Future<Capture> _withGalleryName(MediaItem item, Capture capture) async {
+    if (item.sourceType != MediaSourceType.platformGallery) return capture;
+    final name = await _galleryNameOf?.call(item);
+    return name == null
+        ? capture
+        : captureOf(item.copyWith(originalFilename: name));
   }
 
   static List<ConnectorRelink> _relinks(List<_Pair> pairs) {

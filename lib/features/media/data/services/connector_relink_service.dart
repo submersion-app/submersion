@@ -55,6 +55,7 @@ class ConnectorRelinkService {
             item: relink.item,
             accountId: account.id,
             remoteAssetId: relink.asset.id,
+            fileName: relink.asset.fileName,
           ),
       ]),
     );
@@ -90,6 +91,7 @@ class ConnectorRelinkService {
             oldValue:
                 relink.item.platformAssetId ??
                 relink.item.localPath ??
+                relink.item.remoteAssetId ??
                 relink.item.filePath,
             newValue: relink.asset.fileName ?? relink.asset.id,
             source: RepairLogSource.manual,

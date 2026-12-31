@@ -205,7 +205,7 @@ class TripMediaScanner {
     );
     // A connector's row has the camera's time, which only now is known here
     // (issue #6293). Compared as it was read, not on this device's clock.
-    final onConnector = LinkedGalleryAssets.idsOnConnector(
+    final onConnector = await linkedGalleryAssets.idsOnConnector(
       candidates: [
         for (final MapEntry(key: id, value: file)
             in fallbackExtractedById.entries)

@@ -36,6 +36,9 @@ typedef ConnectorLinkWrite = ({
   domain.MediaItem item,
   String accountId,
   String remoteAssetId,
+
+  /// The asset's file name, for a row that kept none.
+  String? fileName,
 });
 
 /// The media a connector's scan finds already attached, and their move onto
@@ -83,9 +86,22 @@ class ConnectorLinkRepository {
     return byDive;
   }
 
+  /// The ids of the accounts in the library. Removing one leaves the rows
+  /// of its photos.
+  Future<Set<String>> accountIds() async {
+    final id = _db.connectedAccounts.id;
+    final rows = await (_db.selectOnly(
+      _db.connectedAccounts,
+    )..addColumns([id])).get();
+    return {for (final row in rows) row.read(id)!};
+  }
+
   /// Moves each row of [writes] onto its connector asset, all or none.
   /// Only where the row's bytes come from changes, so its species, people,
   /// caption, tags and place on the profile stay with it.
+  ///
+  /// A row without a file name gets the asset's: nothing else tells a
+  /// gallery scan later that the photo it found is this one.
   ///
   /// A row that no longer points where it did when the diver was asked
   /// (relinked meanwhile, or gone) is left alone, and so are one whose asset
@@ -114,6 +130,10 @@ class ConnectorLinkRepository {
                       m.sourceType.equals(item.sourceType.name) &
                       m.platformAssetId.equalsNullable(item.platformAssetId) &
                       m.localPath.equalsNullable(item.localPath) &
+                      m.connectorAccountId.equalsNullable(
+                        item.connectorAccountId,
+                      ) &
+                      m.remoteAssetId.equalsNullable(item.remoteAssetId) &
                       // As [storedWithoutThumb], on the row as it is now.
                       (m.remoteThumbUploadedAt.isNotNull() |
                           (m.remoteUploadedAt.isNull() &
@@ -135,6 +155,7 @@ class ConnectorLinkRepository {
                   ),
                 );
         if (written == 0) continue;
+        await _nameNameless(item.id, write.fileName);
         await _sync.markRecordPending(
           entityType: 'media',
           recordId: item.id,
@@ -148,6 +169,21 @@ class ConnectorLinkRepository {
     });
     if (moved.isNotEmpty) SyncEventBus.notifyLocalChange();
     return moved;
+  }
+
+  /// Gives the row [id] the name [fileName] when it has none. Not while the
+  /// media store has its original: that is found by the extension of the
+  /// row's name (`StoreKeys.objectKey`), so a name would lose it.
+  Future<void> _nameNameless(String id, String? fileName) async {
+    if (fileName == null || fileName.trim().isEmpty) return;
+    await (_db.update(_db.media)..where(
+          (m) =>
+              m.id.equals(id) &
+              (m.originalFilename.isNull() |
+                  m.originalFilename.trim().equals('')) &
+              m.remoteUploadedAt.isNull(),
+        ))
+        .write(MediaCompanion(originalFilename: Value(fileName)));
   }
 
   /// The assets connector rows link, under any account: a shared asset is
