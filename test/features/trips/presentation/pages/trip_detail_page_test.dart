@@ -938,17 +938,20 @@ void main() {
     Future<void> pumpExportPage(
       WidgetTester tester, {
       List<Dive> dives = const [],
+      TripWithStats? stats,
     }) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final exportStats = TripWithStats(
-        trip: exportTrip,
-        diveCount: dives.length,
-        totalRuntime: dives.fold<int>(
-          0,
-          (sum, d) => sum + (d.runtime?.inSeconds ?? 0),
-        ),
-      );
+      final exportStats =
+          stats ??
+          TripWithStats(
+            trip: exportTrip,
+            diveCount: dives.length,
+            totalRuntime: dives.fold<int>(
+              0,
+              (sum, d) => sum + (d.runtime?.inSeconds ?? 0),
+            ),
+          );
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -1014,9 +1017,10 @@ void main() {
     Future<void> openExportSheet(
       WidgetTester tester, {
       List<Dive> dives = const [],
+      TripWithStats? stats,
     }) async {
       _setMobileTestSurfaceSize(tester);
-      await pumpExportPage(tester, dives: dives);
+      await pumpExportPage(tester, dives: dives, stats: stats);
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Export'));
@@ -1058,6 +1062,44 @@ void main() {
         expect(reports.single, contains('Duration: 32 min'));
         expect(reports.single, contains('Duration: 45 min'));
         expect(find.text('Exporting...'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'PDF qualifies the runtime when only some side-trip entries count',
+      (tester) async {
+        await openExportSheet(
+          tester,
+          stats: TripWithStats(
+            trip: exportTrip,
+            diveCount: 1,
+            totalRuntime: 32 * 60,
+          ),
+          dives: [
+            for (final minutes in [32, 45, 50, 60])
+              Dive(
+                id: 'd$minutes',
+                tripId: 'side-trip',
+                dateTime: DateTime(2024, 5, 2, 10, minutes),
+                runtime: Duration(minutes: minutes),
+                excludedFromStats: minutes == 45,
+                isPlanned: minutes == 50,
+                isDraft: minutes == 60,
+                notes: 'Entry $minutes',
+              ),
+          ],
+        );
+        await exportPdf(tester);
+        final report = reports.single;
+        expect(report, contains('4 Dives'));
+        for (final minutes in [32, 45, 50, 60]) {
+          expect(report, contains('Entry $minutes'));
+        }
+        expect(report, contains('Duration: 32 min'));
+        expect(report, contains('Duration: 45 min'));
+        expect(report, contains('Duration: 50 min'));
+        expect(report, isNot(contains('Duration: 60 min')));
+        expect(report, contains('Total Runtime (1 Dive): 32m'));
       },
     );
 

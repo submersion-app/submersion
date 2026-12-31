@@ -446,6 +446,61 @@ void main() {
       expect(dives.map((d) => d.id), [onSideTrip.id, first.id]);
       expect(dives.map((d) => d.profile), everyElement(isEmpty));
     });
+
+    test(
+      'trip report keeps side-trip entries outside the runtime statistics',
+      () async {
+        final diver = await diverRepo.createDiver(
+          Diver(
+            id: '',
+            name: 'Me',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+          ),
+        );
+        await prefs.setString(currentDiverIdKey, diver.id);
+        final trip = await tripRepo.createTrip(_makeTrip(name: 'Parent'));
+        final side = await tripRepo.createTrip(_makeTrip(name: 'Side'));
+        await db.customStatement(
+          'UPDATE trips SET parent_trip_id = ? WHERE id = ?',
+          [trip.id, side.id],
+        );
+        for (final minutes in [32, 45, 50, 60]) {
+          await diveRepo.createDive(
+            Dive(
+              id: '',
+              diverId: diver.id,
+              tripId: side.id,
+              dateTime: DateTime.utc(2024, 1, 1, 10, minutes),
+              runtime: Duration(minutes: minutes),
+              excludedFromStats: minutes == 45,
+              isPlanned: minutes == 50,
+              isDraft: minutes == 60,
+            ),
+          );
+        }
+        final container = makeContainer();
+        addTearDown(container.dispose);
+        final dives = await container.read(
+          divesForTripProvider(trip.id).future,
+        );
+        final stats = await container.read(
+          tripWithStatsProvider(trip.id).future,
+        );
+        expect(dives, hasLength(4));
+        expect(
+          dives.singleWhere((d) => d.excludedFromStats).measuredRuntime,
+          const Duration(minutes: 45),
+        );
+        expect(
+          dives.singleWhere((d) => d.isPlanned).measuredRuntime,
+          const Duration(minutes: 50),
+        );
+        expect(dives.singleWhere((d) => d.isDraft).measuredRuntime, isNull);
+        expect(stats.diveCount, 1);
+        expect(stats.totalRuntime, 32 * 60);
+      },
+    );
   });
 
   group('tripWithStatsProvider reactivity', () {

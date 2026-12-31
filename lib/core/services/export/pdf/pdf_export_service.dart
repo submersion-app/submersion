@@ -133,7 +133,11 @@ class PdfExportService {
                 pw.SizedBox(height: 10),
                 pw.Text(
                   l10n.pdf_labelValue(
-                    l10n.pdf_totalRuntime,
+                    // The report lists every trip entry, but statistics omit
+                    // excluded dives, plans and drafts.
+                    stats.diveCount == dives.length
+                        ? l10n.pdf_totalRuntime
+                        : '${l10n.pdf_totalRuntime} (${l10n.pdf_coverDiveCount(stats.diveCount)})',
                     stats.formattedRuntime,
                   ),
                   style: const pw.TextStyle(fontSize: 14),
