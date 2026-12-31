@@ -94,6 +94,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/settings/presentation/widgets/adopt_replaced_library_dialog.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/features/planner/presentation/plan_import_action.dart';
+import 'package:submersion/features/planner/presentation/services/plan_document_dispatcher.dart';
 import 'package:submersion/shared/services/file_share_handler.dart';
 import 'package:submersion/shared/services/incoming_file_handler.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
@@ -178,7 +179,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final FileShareHandler _fileShareHandler;
   late final PassportLinkDispatcher _passportLinks;
   late final SharedIncomingLinks _incomingLinks;
-  StreamSubscription<String>? _planDocuments;
+  late final PlanDocumentDispatcher _planDocuments;
   late final BuddyCardLinkDispatcher _buddyCardLinks;
   late final LastDiveLinkDispatcher _lastDiveLinks;
 
@@ -258,32 +259,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // subscription, made once every dispatcher listens, so none misses the
     // launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
-    // Files opens a file URL through the iOS scene delegate. The share
-    // extension plugin listens to its own custom URL scheme instead.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-      final opening = <String>{};
-      _planDocuments = _incomingLinks.links.listen((link) async {
-        final uri = Uri.tryParse(link);
-        if (uri == null ||
-            !uri.isScheme('file') ||
-            uri.host.isNotEmpty ||
-            !uri.hasAbsolutePath ||
-            uri.hasQuery ||
-            uri.hasFragment ||
-            !isSubplanFileName(uri.path) ||
-            !opening.add(uri.path)) {
-          return;
-        }
-        try {
-          final bytes = await File.fromUri(uri).readAsBytes();
-          await shareGate.run(SharedFile(bytes, uri.pathSegments.last));
-        } catch (error) {
-          if (mounted) _reportShareError(error);
-        } finally {
-          opening.remove(uri.path);
-        }
-      }, onError: _reportShareError);
-    }
+    _planDocuments = PlanDocumentDispatcher(
+      source: _incomingLinks,
+      open: (bytes, fileName) => shareGate.run(SharedFile(bytes, fileName)),
+      onError: _reportShareError,
+    )..start();
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
       open: _openBuddyCardLink,
@@ -462,7 +442,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     unawaited(_noFlyLinks.dispose());
     _surfaceStatus?.dispose();
     unawaited(_diveCables.dispose());
-    unawaited(_planDocuments?.cancel());
+    unawaited(_planDocuments.dispose());
     unawaited(_incomingLinks.dispose());
     _fileShareHandler.dispose();
     _lifecycleListener.dispose();
