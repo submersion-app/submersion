@@ -1645,6 +1645,10 @@
   "accessibility_label_listPane": "{title} list pane",
   "accessibility_label_mapPane": "{title} map pane",
   "accessibility_label_mapViewTitle": "{title} map view",
+  "accessibility_label_resetMasterPaneWidth": "Reset list width",
+  "@accessibility_label_resetMasterPaneWidth": {
+    "description": "Screen reader action on the divider between the list and detail panes that puts the list back to its default width"
+  },
   "accessibility_label_resizeMasterPane": "Resize master pane",
   "@accessibility_label_resizeMasterPane": {
     "description": "Semantics label for the draggable divider between the master and detail panes in master-detail scaffold"
@@ -35374,6 +35378,8 @@
   "settings_appearance_showDataSourceBadges_subtitle": "Display source attribution on dive metrics",
   "settings_appearance_showDiveFigure": "Show diver figure on dives",
   "settings_appearance_showDiveFigure_subtitle": "Draw each dive's gear on a diver in its equipment card",
+  "settings_appearance_showModeledBuoyancy": "Show modeled buoyancy on dives",
+  "settings_appearance_showModeledBuoyancy_subtitle": "Add the calculated buoyancy below the weights",
   "settings_appearance_tissueColorScheme": "Tissue loading colors",
   "settings_appearance_tissueColorScheme_subtitle": "Color scale for tissue heat maps and the 3D view",
   "diveLog_detail_gearFigureName": "Gear on this dive",

@@ -2892,6 +2892,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Reimposta larghezza dell\'elenco';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Ridimensiona riquadro principale';
 
@@ -60228,6 +60232,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Mostra l’attrezzatura di ogni immersione su un subacqueo nella scheda Attrezzatura';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Mostra l\'assetto calcolato nelle immersioni';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Aggiunge l\'assetto calcolato sotto la zavorra';
 
   @override
   String get settings_appearance_tissueColorScheme =>

@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'{title} map view'**
   String accessibility_label_mapViewTitle(Object title);
 
+  /// Screen reader action on the divider between the list and detail panes that puts the list back to its default width
+  ///
+  /// In en, this message translates to:
+  /// **'Reset list width'**
+  String get accessibility_label_resetMasterPaneWidth;
+
   /// Semantics label for the draggable divider between the master and detail panes in master-detail scaffold
   ///
   /// In en, this message translates to:
@@ -94213,6 +94219,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw each dive\'s gear on a diver in its equipment card'**
   String get settings_appearance_showDiveFigure_subtitle;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show modeled buoyancy on dives'**
+  String get settings_appearance_showModeledBuoyancy;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the calculated buoyancy below the weights'**
+  String get settings_appearance_showModeledBuoyancy_subtitle;
 
   /// No description provided for @settings_appearance_tissueColorScheme.
   ///

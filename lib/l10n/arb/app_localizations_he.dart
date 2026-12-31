@@ -2840,6 +2840,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'איפוס רוחב הרשימה';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'שינוי גודל החלונית הראשית';
 
@@ -58947,6 +58950,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'הצגת הציוד של כל צלילה על צולל בכרטיס הציוד';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'הצגת הציפה המחושבת בצלילות';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'מוסיף את הציפה המחושבת מתחת למשקולות';
 
   @override
   String get settings_appearance_tissueColorScheme => 'צבעי עומס הרקמות';

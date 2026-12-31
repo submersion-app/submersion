@@ -2782,6 +2782,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'リストの幅をリセット';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'メインペインのサイズを変更';
 
   @override
@@ -57740,6 +57743,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       '器材カードで、各ダイブの器材をダイバーの図に描画';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy => 'ダイブに計算上の浮力を表示';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'ウェイトの下に計算上の浮力を表示します';
 
   @override
   String get settings_appearance_tissueColorScheme => '組織負荷の配色';

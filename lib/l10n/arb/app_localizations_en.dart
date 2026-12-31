@@ -2856,6 +2856,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'Reset list width';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'Resize master pane';
 
   @override
@@ -59339,6 +59342,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Draw each dive\'s gear on a diver in its equipment card';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Show modeled buoyancy on dives';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Add the calculated buoyancy below the weights';
 
   @override
   String get settings_appearance_tissueColorScheme => 'Tissue loading colors';

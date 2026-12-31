@@ -2893,6 +2893,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Réinitialiser la largeur de la liste';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Redimensionner le panneau principal';
 
@@ -60332,6 +60336,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Représenter l’équipement de chaque plongée sur un plongeur dans sa carte Équipement';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Afficher la flottabilité calculée sur les plongées';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Ajoute la flottabilité calculée sous le lestage';
 
   @override
   String get settings_appearance_tissueColorScheme =>

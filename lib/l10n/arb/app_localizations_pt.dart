@@ -2888,6 +2888,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Redefinir largura da lista';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Redimensionar painel principal';
 
@@ -60201,6 +60205,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Mostrar o equipamento de cada mergulho num mergulhador no cartão de equipamento';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Mostrar a flutuabilidade calculada nos mergulhos';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Adiciona a flutuabilidade calculada abaixo dos pesos';
 
   @override
   String get settings_appearance_tissueColorScheme => 'Cores da carga tecidual';

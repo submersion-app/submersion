@@ -2886,6 +2886,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Listenbreite zurücksetzen';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Hauptbereich in der Größe ändern';
 
@@ -60087,6 +60091,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Die Ausrüstung jedes Tauchgangs in seiner Ausrüstungskarte an einem Taucher zeigen';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Berechneten Auftrieb bei Tauchgängen anzeigen';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Zeigt die Auftriebsberechnung unter den Gewichten';
 
   @override
   String get settings_appearance_tissueColorScheme =>

@@ -2731,6 +2731,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => '重置列表宽度';
+
+  @override
   String get accessibility_label_resizeMasterPane => '调整主窗格大小';
 
   @override
@@ -56506,6 +56509,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       '在装备卡片中将每次潜水的装备显示在潜水员图上';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy => '在潜水中显示计算的浮力';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle => '在配重下方显示计算的浮力';
 
   @override
   String get settings_appearance_tissueColorScheme => '组织饱和度颜色';

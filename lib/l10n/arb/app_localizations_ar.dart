@@ -2977,6 +2977,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'إعادة تعيين عرض القائمة';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'تغيير حجم اللوحة الرئيسية';
 
@@ -61153,6 +61157,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'عرض معدات كل غطسة على غواص في بطاقة المعدات';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'عرض الطفو المحسوب في الغطسات';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'يضيف الطفو المحسوب أسفل الأوزان';
 
   @override
   String get settings_appearance_tissueColorScheme => 'ألوان تحميل الأنسجة';

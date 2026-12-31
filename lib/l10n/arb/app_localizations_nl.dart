@@ -2875,6 +2875,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Lijstbreedte herstellen';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Hoofdvenster formaat aanpassen';
 
@@ -59845,6 +59849,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'De uitrusting van elke duik op een duiker tonen in de uitrustingskaart';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Berekend drijfvermogen bij duiken tonen';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Toont het berekende drijfvermogen onder de gewichten';
 
   @override
   String get settings_appearance_tissueColorScheme =>

@@ -2881,6 +2881,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Lista szélességének visszaállítása';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'Fő panel átméretezése';
 
   @override
@@ -59879,6 +59883,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Minden merülés felszerelésének megjelenítése egy búváron a felszerelés kártyán';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Számított felhajtóerő megjelenítése a merüléseknél';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'A számított felhajtóerő a súlyok alatt jelenik meg';
 
   @override
   String get settings_appearance_tissueColorScheme => 'Szövetterheltség színei';
