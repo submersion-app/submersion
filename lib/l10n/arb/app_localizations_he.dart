@@ -23956,7 +23956,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_filter_any => 'הכול';
 
   @override
-  String get media_library_filter_noneSpecies => 'None';
+  String get media_library_filter_noneSpecies => 'ללא';
 
   @override
   String get media_library_filter_title => 'סינון מדיה';

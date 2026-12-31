@@ -7259,6 +7259,7 @@
   "media_library_filter_notPlacedInDive": "未定位到潜水时间点",
   "media_library_filter_clear": "清除筛选",
   "media_library_filter_any": "任意",
+  "media_library_filter_noneSpecies": "无",
   "media_library_filter_title": "筛选媒体",
   "media_library_filter_apply": "应用",
   "media_library_thumbnailSize": "缩略图大小",

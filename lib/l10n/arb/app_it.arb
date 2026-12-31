@@ -6829,6 +6829,7 @@
   "media_library_filter_notPlacedInDive": "Non collocato nell'immersione",
   "media_library_filter_clear": "Cancella filtri",
   "media_library_filter_any": "Qualsiasi",
+  "media_library_filter_noneSpecies": "Nessuna",
   "media_library_filter_title": "Filtra media",
   "media_library_filter_apply": "Applica",
   "media_library_thumbnailSize": "Dimensione delle miniature",

@@ -24938,7 +24938,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_filter_any => 'أي';
 
   @override
-  String get media_library_filter_noneSpecies => 'None';
+  String get media_library_filter_noneSpecies => 'لا شيء';
 
   @override
   String get media_library_filter_title => 'تصفية الوسائط';

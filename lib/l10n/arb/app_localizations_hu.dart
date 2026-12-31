@@ -24375,7 +24375,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_filter_any => 'Bármely';
 
   @override
-  String get media_library_filter_noneSpecies => 'None';
+  String get media_library_filter_noneSpecies => 'Egyik sem';
 
   @override
   String get media_library_filter_title => 'Média szűrése';

@@ -23535,7 +23535,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_filter_any => 'すべて';
 
   @override
-  String get media_library_filter_noneSpecies => 'None';
+  String get media_library_filter_noneSpecies => 'なし';
 
   @override
   String get media_library_filter_title => 'メディアを絞り込む';

@@ -6829,6 +6829,7 @@
   "media_library_filter_notPlacedInDive": "Nincs elhelyezve a merülésben",
   "media_library_filter_clear": "Szűrők törlése",
   "media_library_filter_any": "Bármely",
+  "media_library_filter_noneSpecies": "Egyik sem",
   "media_library_filter_title": "Média szűrése",
   "media_library_filter_apply": "Alkalmaz",
   "media_library_thumbnailSize": "Bélyegképek mérete",

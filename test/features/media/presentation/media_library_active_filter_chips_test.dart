@@ -128,6 +128,28 @@ void main() {
     expect(filter.siteId, 'site-1');
   });
 
+  testWidgets('the None species chip displays and removes its facet', (
+    tester,
+  ) async {
+    container.read(mediaLibraryFilterProvider.notifier).state =
+        const MediaLibraryFilter(noSpecies: true, siteId: 'site-1');
+    await pump(tester);
+
+    expect(find.text('None'), findsOneWidget);
+    final chip = find.ancestor(
+      of: find.text('None'),
+      matching: find.byType(InputChip),
+    );
+    await tester.tap(
+      find.descendant(of: chip, matching: find.byIcon(Icons.clear)),
+    );
+    await tester.pumpAndSettle();
+
+    final filter = container.read(mediaLibraryFilterProvider);
+    expect(filter.noSpecies, isFalse);
+    expect(filter.siteId, 'site-1');
+  });
+
   testWidgets('the source chip shows the localized label, not the enum', (
     tester,
   ) async {
