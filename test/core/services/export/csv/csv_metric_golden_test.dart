@@ -21,6 +21,9 @@ import 'csv_test_fixtures.dart';
 /// The equipment golden moved once, for equipment locations (v268): a
 /// Location column is APPENDED after Notes, for the same reason.
 ///
+/// It moved again for gear sales (issue #6254): Sale Price and Sale Currency
+/// are APPENDED after Status.
+///
 /// The dives golden moved three times, each time by APPENDING after Dive
 /// Type IDs so every earlier column keeps its position: for issue #3229 (Dive
 /// Operator, Boat Name, Boat Captain and Surface Conditions), then for

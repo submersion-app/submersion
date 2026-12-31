@@ -24,7 +24,6 @@ class WebUnavailablePage extends StatelessWidget {
       WebUnavailableReason.background => l10n.web_unavailable_reason_background,
       WebUnavailableReason.files => l10n.web_unavailable_reason_files,
       WebUnavailableReason.icloud => l10n.web_unavailable_reason_icloud,
-      WebUnavailableReason.git => l10n.web_unavailable_reason_git,
     };
     return ExplainedPage(
       icon: Icons.web_asset_off_outlined,

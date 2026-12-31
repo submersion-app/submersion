@@ -146,6 +146,7 @@ class _LocationMoveEditDialogState
         ref.watch(allEquipmentLocationsByIdProvider).value ??
         const <String, EquipmentLocation>{};
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.equipment_location_editMove_title),
       content: Column(
         mainAxisSize: MainAxisSize.min,

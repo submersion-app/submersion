@@ -2,10 +2,12 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 
-/// Type of signature (instructor for training courses, buddy for dive verification)
+/// Type of signature (instructor for training courses, buddy for dive
+/// verification, self for the diver's own on their dive)
 enum SignatureType {
   instructor,
-  buddy;
+  buddy,
+  self;
 
   String get value {
     switch (this) {
@@ -13,6 +15,8 @@ enum SignatureType {
         return 'instructor';
       case SignatureType.buddy:
         return 'buddy';
+      case SignatureType.self:
+        return 'self';
     }
   }
 
@@ -23,6 +27,8 @@ enum SignatureType {
         return SignatureType.instructor;
       case 'buddy':
         return SignatureType.buddy;
+      case 'self':
+        return SignatureType.self;
       default:
         return null;
     }
@@ -56,6 +62,9 @@ class Signature extends Equatable {
 
   /// Check if this is a buddy signature
   bool get isBuddySignature => type == SignatureType.buddy;
+
+  /// Whether the diver signed their own dive (issue #6303)
+  bool get isSelfSignature => type == SignatureType.self;
 
   /// Check if this is an instructor signature (or legacy null type)
   bool get isInstructorSignature =>

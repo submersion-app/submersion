@@ -39,6 +39,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/dive_log/domain/entities/dive_tank_pressure_export.dart';
 
 import '../../../../helpers/dive_participants.dart';
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/test_app.dart';
@@ -828,5 +829,14 @@ void main() {
 
     expect(extrasCalls.single.$1.toSet(), {'d1', 'd2'});
     expect(identical(exportService.uddfExtras, extrasSentinel), isTrue);
+  });
+
+  testWidgets('the last bulk format stays in reach in a short window', (
+    tester,
+  ) async {
+    await pumpAndOpenExportSheet(tester);
+    useFoldedDuoLandscape(tester);
+    await tester.pumpAndSettle();
+    await expectCanReach(tester, find.byIcon(Icons.code));
   });
 }

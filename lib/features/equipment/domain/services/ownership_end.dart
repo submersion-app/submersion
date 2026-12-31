@@ -5,10 +5,13 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 
 /// The end of ownership to hold once an item's status changes from [from]
 /// to [status] (issue #5588): [current] when both statuses end ownership
-/// and a date is there (Retired to Sold), else [restore] (the date the item
+/// and a date is there (Lost to Retired), else [restore] (the date the item
 /// had before an undo of the change), else today's calendar date; none for
 /// any other status, so an item brought back carries no stale end into a
 /// later retirement.
+///
+/// Sold never keeps [current] from another status: the day gear was retired
+/// is not the day it sold (issue #6254).
 ///
 /// A date found on gear that was still owned ([from] does not end
 /// ownership) is stale, left by an older app or a write that kept it, and
@@ -26,7 +29,11 @@ EquipmentAttribute? ownershipEndAfterStatus(
   EquipmentAttribute? restore,
 }) {
   if (!endsOwnership(status)) return null;
-  if (current?.valueNum != null && endsOwnership(from)) return current;
+  final soldNow =
+      status == EquipmentStatus.sold && from != EquipmentStatus.sold;
+  if (current?.valueNum != null && endsOwnership(from) && !soldNow) {
+    return current;
+  }
   if (restore?.valueNum != null) return restore;
   final day = DateTime(now.year, now.month, now.day);
   return EquipmentAttribute.curated(
