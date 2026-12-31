@@ -282,9 +282,13 @@ class DecompressionSettingsContent extends ConsumerWidget {
             child: Card(
               child: ListTile(
                 leading: const Icon(Icons.tune),
-                title: Text(context.l10n.settings_decompression_icdWarnings),
+                title: Text(
+                  context.l10n.settings_decompression_icdNitrogenRiseLimit,
+                ),
                 subtitle: Text(
-                  context.l10n.settings_decompression_icdWarnings_subtitle,
+                  context
+                      .l10n
+                      .settings_decompression_icdNitrogenRiseLimit_subtitle,
                 ),
                 trailing: Text(
                   UnitFormatter(settings).formatPressure(
@@ -782,7 +786,7 @@ class DecompressionSettingsContent extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(context.l10n.settings_decompression_icdWarnings),
+          title: Text(context.l10n.settings_decompression_icdNitrogenRiseLimit),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

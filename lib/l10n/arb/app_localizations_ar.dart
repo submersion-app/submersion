@@ -34342,6 +34342,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'يعرض في حاسبة ICD وفي طبقة الانتشار العكسي في مخطط الغوص تقييمًا وفق قاعدة الخُمس عند التبديل من غاز أغنى بالهيليوم إلى غاز أغنى بالنيتروجين.';
 
   @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Nitrogen-rise threshold';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+
+  @override
   String get settings_decompression_cnsMethodTitle => 'حساب الـ CNS';
 
   @override

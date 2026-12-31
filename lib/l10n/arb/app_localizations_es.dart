@@ -33933,6 +33933,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Muestra una evaluación según la regla del quinto en la calculadora ICD y en la capa de contradifusión del perfil al cambiar de un gas más rico en helio a uno más rico en nitrógeno.';
 
   @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Nitrogen-rise threshold';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+
+  @override
   String get settings_decompression_cnsMethodTitle => 'Cálculo de CNS';
 
   @override

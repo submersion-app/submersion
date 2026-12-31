@@ -33383,6 +33383,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows a rule-of-fifths assessment in the ICD calculator, and on the dive profile\'s counterdiffusion overlay, when switching from a more helium-rich to a more nitrogen-rich gas.';
 
   @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Nitrogen-rise threshold';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+
+  @override
   String get settings_decompression_cnsMethodTitle => 'CNS calculation';
 
   @override

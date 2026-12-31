@@ -33852,6 +33852,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt im ICD-Rechner und in der Gegendiffusionsanzeige des Tauchprofils eine Bewertung nach der Fünftel-Regel beim Wechsel von einem heliumreicheren zu einem stickstoffreicheren Gas.';
 
   @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Nitrogen-rise threshold';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+
+  @override
   String get settings_decompression_cnsMethodTitle => 'CNS-Berechnung';
 
   @override

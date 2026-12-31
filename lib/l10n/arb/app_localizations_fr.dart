@@ -33996,6 +33996,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche une évaluation selon la règle du cinquième dans le calculateur ICD et sur la couche de contre-diffusion du profil lors d\'un passage d\'un gaz plus riche en hélium à un gaz plus riche en azote.';
 
   @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Nitrogen-rise threshold';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+
+  @override
   String get settings_decompression_cnsMethodTitle => 'Calcul du CNS';
 
   @override
