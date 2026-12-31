@@ -400,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 702;
+  static const int currentSchemaVersion = 782;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -684,7 +684,14 @@ class AppDatabase extends _$AppDatabase {
   /// below 690 are held until they update. Their own payloads still arrive
   /// here and decode cleanly: a missing key keeps this device's link, or is
   /// none for a tank new here.
-  static const int minimumCompatibleSchemaVersion = 690;
+  ///
+  /// Raised 690 -> 780 by gear sales (#6254): v780 adds the synced columns
+  /// equipment.buyer_buddy_id, buyer_dive_center_id, sale_price and
+  /// sale_currency, where null is no sale recorded. A peer below 780 would
+  /// drop them and later erase them on every device, as with the fill cards
+  /// above, so it is held until it updates. Its own payloads still arrive
+  /// here and decode cleanly: a missing key keeps this device's sale.
+  static const int minimumCompatibleSchemaVersion = 780;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2361,13 +2368,17 @@ class AppDatabase extends _$AppDatabase {
     // dive to the nearest own site (issue #5967). Defaulted on, no
     // backfill; the floor does not move. Renumbered from 461, 496, 551, 630
     // and then 670 as main passed them; numbered 700: main holds 690, and
-    // #6048 is reserved for v701.
+    // open #6048 claims it too.
     700,
-    // v702 (issue #5786): Apple Health body-measurement provenance rows.
-    // Additive and local to a diver; the compatibility floor is already 690
-    // because v690 changed the synced dive-tank schema. #6048 is reserved
-    // for v701.
-    702,
+    // v780: equipment.buyer_buddy_id, buyer_dive_center_id, sale_price and
+    // sale_currency, what a gear item sold for and to whom (issue #6254).
+    // Synced columns, and the floor moves to it. Numbered 780: main holds
+    // 700, and open pull requests claim up to 760.
+    780,
+
+    // v782: Local Apple Health body measurements.
+    // #6048 takes v781 and #6045 follows at v782. The floor stays at v780.
+    782,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

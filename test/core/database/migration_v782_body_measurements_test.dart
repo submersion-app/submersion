@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 
 void main() {
-  test('v702 adds one migration after v701 without raising the v690 floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(702));
-    expect(AppDatabase.migrationVersions.where((v) => v == 702), hasLength(1));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, 690);
+  test('v782 adds one migration after v781 without raising the v780 floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(782));
+    expect(AppDatabase.migrationVersions.where((v) => v == 782), hasLength(1));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, 780);
   });
 
-  for (final from in [700, 701, 702]) {
+  for (final from in [700, 780, 781, 782]) {
     test(
       'opening v$from restores measurement storage and reports each upgrade step',
       () async {

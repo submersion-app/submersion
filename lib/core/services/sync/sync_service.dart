@@ -4462,6 +4462,10 @@ class SyncService {
       // item outlives its seller, whose name stays in `retailer`.
       (field: 'sellerBuddyId', parent: 'buddies', nullable: true),
       (field: 'sellerDiveCenterId', parent: 'diveCenters', nullable: true),
+      // v780: who bought it (issue #6254), the same way; the name stays in
+      // `buyer`.
+      (field: 'buyerBuddyId', parent: 'buddies', nullable: true),
+      (field: 'buyerDiveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'diveTanks': [
       (field: 'diveId', parent: 'dives', nullable: false),

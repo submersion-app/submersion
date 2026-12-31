@@ -227,11 +227,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
 
-    // v702 (issue #5786): diver_health_measurements, the provenance retained
-    // for body measurements imported from Apple Health. The table is additive
-    // and local to a diver; the compatibility floor is already 690 because
-    // v690 changed the synced dive-tank schema. #6048 is reserved for v701.
-    if (from < 702) await _assertDiverHealthMeasurementsTable();
-    if (from < 702) await reportProgress();
+    // v780 (issue #6254): equipment.buyer_buddy_id, buyer_dive_center_id,
+    // sale_price and sale_currency, what a gear item sold for and to whom.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 780: an older reader would drop the sale and later publish it as
+    // null. Numbered 780: main holds 700, and open PRs claim up to 760.
+    if (from < 780) await _assertEquipmentSaleColumns();
+    if (from < 780) await reportProgress();
+
+    // v782: Local Apple Health body measurements.
+    // #6048 takes v781 and #6045 follows at v782. The floor stays at v780.
+    if (from < 782) await _assertDiverHealthMeasurementsTable();
+    if (from < 782) await reportProgress();
   }
 }

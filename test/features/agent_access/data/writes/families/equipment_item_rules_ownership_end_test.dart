@@ -40,8 +40,14 @@ void main() {
     expect(next.ownershipEndDate, isNull);
   });
 
-  test('from Retired to Sold the date stays', () {
+  test('from Retired to Sold the date is today (issue #6254)', () {
     final next = nextItem(retired, {'status': 'sold'});
+    final now = DateTime.now();
+    expect(next.ownershipEndDate, DateTime(now.year, now.month, now.day));
+  });
+
+  test('from Retired to Lost the date stays', () {
+    final next = nextItem(retired, {'status': 'lost'});
     expect(next.ownershipEndDate, gone);
   });
 

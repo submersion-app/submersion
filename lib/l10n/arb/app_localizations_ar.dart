@@ -17435,6 +17435,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pdf_signerBuddy => 'زميل الغوص';
 
   @override
+  String get pdf_signerDiver => 'الغواص';
+
+  @override
   String get pdf_signerInstructor => 'المدرب';
 
   @override
@@ -27456,7 +27459,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'عرض توقيعات الرفيق/المدرب والتقاطها';
+      'توقيعات الغواص والرفيق والمدرب';
 
   @override
   String get diveDetailSection_equipment_name => 'المعدات';
@@ -29472,6 +29475,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_cloudSync_provider_git_subtitle => 'أي خادم Git';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'لا تزال البيانات المحذوفة في سجل هذا المستودع. لإزالتها، أجرِ المزامنة من تطبيق Submersion مثبّت.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'اسمح أولًا بـ force push على هذا الفرع في إعدادات GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub أو GitLab أو Gitea أو Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -35053,6 +35068,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن لهذا الرمز الدفع إلى المستودع. امنحه صلاحية الكتابة على محتوى المستودع.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'مستودع GitLab هذا عام، وسينشر GitLab عنوان بريدك الإلكتروني مع كل تغيير يُجرى في المتصفح. اجعل المستودع خاصًا، أو استخدم التطبيق المثبّت.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'هذا الخادم غير متاح في المتصفح. المتاح هو GitHub وGitLab وGitea وForgejo. لأي خادم آخر، استخدم التطبيق المثبّت.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'أنشئ مستودعًا فارغًا لـ Submersion، أو اربط هذا المستودع من التطبيق المثبّت أولًا.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'لا يمكن لـ GitHub إضافة فرع إلى مستودع فارغ من المتصفح. أضف ملف README إلى المستودع على GitHub، ثم حاول مجددًا.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'فهرس الملفات في الفرع $branch من إصدار أحدث من Submersion. توقفت المزامنة حتى لا تُفقد أي ملفات؛ حدّث Submersion أو اختر فرعًا جديدًا.';
   }
@@ -35159,8 +35190,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'GitLab: أنشئ رمز وصول شخصيًا أو خاصًا بالمشروع بالنطاق write_repository. تنتهي صلاحية رموز GitLab خلال عام.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: أنشئ رمز وصول شخصيًا أو خاصًا بالمشروع بالنطاق api. تنتهي صلاحية رموز GitLab خلال عام.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'استخدم رمز وصول أو كلمة مرور يمكنها الدفع إلى هذا المستودع.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'في المتصفح، يجب أن يشغّل هذا الخادم GitLab أو Gitea أو Forgejo. أنشئ رمز وصول بالنطاق api على GitLab، أو write:repository على Gitea وForgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'كيفية إنشاء رمز';
@@ -36143,6 +36182,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signatures_action_saveSignature => 'حفظ التوقيع';
 
   @override
+  String get signatures_action_sign => 'توقيع';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'توقيع $name، غير موقع';
   }
@@ -36192,10 +36234,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signatures_buddySignature => 'توقيع زميل الغوص';
 
   @override
+  String get signatures_diverSignature => 'توقيع الغواص';
+
+  @override
   String get signatures_instructorSignature => 'توقيع المدرب';
 
   @override
   String get signatures_noSignatureImage => 'لا توجد صورة توقيع';
+
+  @override
+  String get signatures_selfCard_you => 'أنت';
 
   @override
   String get signatures_notSigned => 'غير موقّع';
@@ -36210,7 +36258,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed من $total رفاق وقعوا';
+    return 'وقّع $signed من $total';
   }
 
   @override
@@ -48995,6 +49043,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_seller_clear => 'مسح البائع';
+
+  @override
+  String get attrLabel_buyer => 'المشتري';
+
+  @override
+  String get equipment_detail_groupSale => 'البيع';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'سعر البيع';
+
+  @override
+  String get equipment_buyer_clear => 'مسح المشتري';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'تم البيع إلى $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'تم البيع هنا';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'تاريخ البيع $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'المشتري';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'عملة البيع';
 
   @override
   String equipment_boughtFrom_title(String name) {
@@ -72340,10 +72419,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'iCloud متاح فقط في تطبيق Submersion على أجهزة Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'لا تقبل خوادم Git الطلبات الواردة من صفحة ويب. استخدم تطبيق Submersion على هاتف أو حاسوب لمخزن مزامنة Git.';
-
-  @override
   String get web_continueWithoutSync => 'المتابعة بدون مخزن مزامنة';
 
   @override
@@ -72365,10 +72440,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'لا يصل إلى iCloud سوى تطبيق Submersion على جهاز Apple.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'لا تقبل مستضيفات Git الطلبات من صفحة ويب.';
 
   @override
   String get web_googleClientId_title => 'معرّف عميل Google';
@@ -72462,6 +72533,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'فشل عنوان خاص عبر HTTPS دون أي إجابة. المتصفح، لا التطبيق، هو من يقرر الشهادات الموثوقة: افتح عنوان الخادم في علامة تبويب جديدة واقبل شهادته أو ثبّتها، أو تأكد من إمكانية الوصول إلى الخادم من هنا.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'لا يمكن للمتصفح استخدام هذا الخادم بعد';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'لم يتمكن المتصفح من قراءة أي إجابة من هذا العنوان الخاص، ولا يذكر السبب. إذا كان لا يثق بشهادة الخادم، فافتح عنوان الخادم في علامة تبويب جديدة واقبل الشهادة أو ثبّتها. وإذا كان الخادم يرفض الطلبات من هذا الموقع، فأضف القاعدة أدناه.';
 
   @override
   String get web_cors_title_ok => 'الاتصال يعمل';
@@ -77635,7 +77714,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'تأتي قاعدة الاستدارة وعامل الإجهاد وزمن حل المشكلة من خطط الطوارئ وإعدادات الغاز في الخطة. أضف زملاءك ضمن الفريق. ضع علامات على التقاطعات بين المقاطع لتخطيط الممرات الجانبية والحلقات. أضف اتجاهًا أو تيارًا إلى ممر تعرفه.';
+      'تأتي قاعدة الاستدارة وعامل الإجهاد وزمن حل المشكلة من خطط الطوارئ وإعدادات الغاز في الخطة. أضف زملاءك ضمن الفريق. أدخل المقاطع بالترتيب الذي تغوصها به، مع الاتجاه والتيار حيث تعرفهما، وأضف تقاطعًا حيث تبلغه. إذا بدأ مقطع من تقاطع سابق، يحسب المخطط طريق العودة إليه.';
 
   @override
   String get plannerOverhead_enable => 'التخطيط كغطسة في بيئة مغلقة';
@@ -77705,19 +77784,114 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'الاحتياطي';
 
   @override
-  String get plannerOverhead_entrance => 'الممر من المدخل';
-
-  @override
   String get plannerOverhead_heading => 'اتجاه البوصلة';
 
   @override
   String get plannerOverhead_current => 'التيار';
 
   @override
-  String get plannerOverhead_currentOut => 'يتدفق إلى الخارج';
+  String get plannerOverhead_t_add => 'تم بلوغ تقاطع';
 
   @override
-  String get plannerOverhead_currentIn => 'يتدفق إلى الداخل';
+  String plannerOverhead_t_row(String label) {
+    return 'تم بلوغ $label';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'العودة عند $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'تعديل التقاطع';
+
+  @override
+  String get plannerOverhead_t_delete => 'إزالة التقاطع';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'مقاطع تبدأ من $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'عدد المقاطع التي تبدأ من $label: $count. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      many: '$count مقطعًا تبدأ من $label. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      few: '$count مقاطع تبدأ من $label. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      two: 'مقطعان يبدآن من $label. بدون هذا التقاطع يُكملان من آخر نقطة.',
+      one: 'مقطع واحد يبدأ من $label. بدون هذا التقاطع يُكمل من آخر نقطة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'يبدأ من';
+
+  @override
+  String get plannerOverhead_startsLast => 'آخر نقطة';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'فارغ: $heading كما سبق';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'لا تيار';
+
+  @override
+  String get plannerOverhead_current_against => 'عكس اتجاهي';
+
+  @override
+  String get plannerOverhead_current_with => 'مع اتجاهي';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed عكس اتجاهي';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed مع اتجاهي';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'كما سبق: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'تحقق من التيار';
+
+  @override
+  String get plannerOverhead_current_ok => 'صحيح';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'لا يُبلغ $label قبل هذا المقطع، لذا يُكمل من آخر نقطة';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'لم يُنقل: يبدأ مقطع من $label، لذا يجب بلوغ $label أولًا';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد التيارات المقترحة فقط بعد التقاطعات: $count. تحقق منها',
+      many: '$count تيارًا بعد التقاطعات مقترحة فقط: تحقق منها',
+      few: '$count تيارات بعد التقاطعات مقترحة فقط: تحقق منها',
+      two: 'تياران بعد التقاطعات مقترحان فقط: تحقق منهما',
+      one: 'تيار واحد بعد تقاطع مقترح فقط: تحقق منه',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'سرعة الفريق';
@@ -77727,33 +77901,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'سرعة سباحة أبطأ غواص. تُستخدم فقط حيث يكون في الممر تيار.';
 
   @override
-  String get plannerOverhead_marker_add => 'إضافة تقاطع أو استدارة';
-
-  @override
-  String get plannerOverhead_marker_title => 'علامة المسار';
-
-  @override
-  String get plannerOverhead_marker_junction => 'تقاطع';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'العودة إلى';
-
-  @override
   String get plannerOverhead_marker_label => 'اسم التقاطع';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'الاسم الجديد يحدد تقاطعًا جديدًا. الاسم المستخدم سابقًا يعني أنك عدت إلى ذلك التقاطع عبر ممر آخر.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'يسبح المخطط عائدًا عبر الممرات منذ ذلك التقاطع بالطريق نفسه.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'الممر بعد هذه العلامة';
-
-  @override
-  String get plannerOverhead_marker_delete => 'إزالة العلامة';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -77769,47 +77921,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'انعطاف';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'يغيّر الممر اتجاهه هنا دون تفرّع. ينطبق الاتجاه والتيار أدناه من هنا فصاعدًا.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'انعطاف، اتجاه البوصلة $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'لا يُبلغ هذا التقاطع قبل هذه النقطة، لذا تُتجاهل العلامة';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'علامات تعود إلى $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count علامة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-      many:
-          '$count علامة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-      few:
-          '$count علامات تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-      two:
-          'علامتان تعودان إلى $label. من دون هذا التقاطع لا تجدان طريقًا إليه فتُتجاهلان.',
-      one:
-          'علامة واحدة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'إزالتها أيضًا';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'الإبقاء عليها';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -77990,7 +78104,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'الخروج: أقصر طريق زمنًا عبر ممرات جرى الغوص فيها في هذه الغطسة.';
+      'الخروج: الطريق الذي يحتاج أقل كمية غاز عبر ممرات جرى الغوص فيها في هذه الغطسة.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -78198,6 +78312,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'مقترحة من Immich';
+
+  @override
+  String get media_immichRelink_title => 'موجودة بالفعل في سجلك';
+
+  @override
+  String get media_immichRelink_intro =>
+      'هذه الصور موجودة أيضا على خادم Immich. تحتفظ الصورة بعد إعادة ربطها بالأنواع والأشخاص والتعليق، وتُقرأ من Immich من الآن فصاعدا.';
+
+  @override
+  String get media_immichRelink_certain => 'الاسم والوقت نفسهما';
+
+  @override
+  String get media_immichRelink_check => 'تحقق من هذه';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'في Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'الاسم أو الحجم مختلف';
+
+  @override
+  String get media_immichRelink_several => 'أكثر من تطابق';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'إعادة ربط $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'أعيد ربطها بـ Immich: $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'الألبومات المراد فحصها';

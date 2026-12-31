@@ -35,6 +35,6 @@ void main() {
     records.noteReset('repo|main', at);
     await pumpEventQueue();
 
-    expect(seen, [(lastResetAt: at, refused: false)]);
+    expect(seen, [(lastResetAt: at, refused: false, removalPending: false)]);
   });
 }

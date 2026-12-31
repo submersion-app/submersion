@@ -2,7 +2,10 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/database.dart' hide CylinderConfigItem;
+import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/equipment/data/services/equipment_item_fold.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
@@ -146,6 +149,13 @@ void main() {
       );
     });
 
+    test('reads the leading zero a label prints as the same serial', () {
+      expect(
+        isUnclaimedKeyFor(keyOn('mine', transmitterSerial: '076287'), holder()),
+        isTrue,
+      );
+    });
+
     test('a serial the diver set up elsewhere is theirs to keep', () {
       expect(
         isUnclaimedKeyFor(keyOn('mine'), holder(isConfigured: true)),
@@ -187,13 +197,155 @@ void main() {
     });
   });
 
+  group('two keys of one item', () {
+    // The item had the serial number, and its key the label's leading zero,
+    // when a download registered the number as a second key (#3367).
+    test('saves a key beside another spelling of its serial on the same '
+        'item', () async {
+      for (final (id, spelling) in [('typed', '0$serial'), ('dl', serial)]) {
+        await db
+            .into(db.transmitters)
+            .insert(
+              TransmittersCompanion.insert(
+                id: id,
+                diverId: const Value('d1'),
+                label: id,
+                tankRole: 'backGas',
+                transmitterSerial: Value(spelling),
+                transmitterEquipmentId: const Value('mine'),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+      final typed = (await repo.getById('typed'))!;
+
+      await repo.update(typed.copyWith(role: TankRole.sidemountLeft));
+
+      expect((await repo.getById('typed'))!.role, TankRole.sidemountLeft);
+    });
+
+    // The diver typed 076287, saw no download match it, and set up the
+    // download's 76287 as well.
+    test('saves either of two items set up with one serial', () async {
+      await insertItem('other');
+      for (final (id, spelling) in [('mine', '0$serial'), ('other', serial)]) {
+        await db
+            .into(db.transmitters)
+            .insert(
+              TransmittersCompanion.insert(
+                id: id,
+                diverId: const Value('d1'),
+                label: id,
+                tankRole: 'backGas',
+                transmitterSerial: Value(spelling),
+                transmitterEquipmentId: Value(id),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+
+      for (final id in ['mine', 'other']) {
+        final key = (await repo.getById(id))!;
+        await repo.update(key.copyWith(role: TankRole.sidemountLeft));
+        expect((await repo.getById(id))!.role, TankRole.sidemountLeft);
+      }
+    });
+
+    // A download's key stays unconfigured once its item is placed on a
+    // configuration, which is how the diver set that one up.
+    test('leaves a key whose item is on a configuration', () async {
+      await insertItem('doubles');
+      for (final (id, spelling, configured) in [
+        ('mine', '0$serial', true),
+        ('doubles', serial, false),
+      ]) {
+        await db
+            .into(db.transmitters)
+            .insert(
+              TransmittersCompanion.insert(
+                id: id,
+                diverId: const Value('d1'),
+                label: id,
+                tankRole: 'backGas',
+                transmitterSerial: Value(spelling),
+                transmitterEquipmentId: Value(id),
+                isConfigured: Value(configured),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+      final configs = CylinderConfigRepository();
+      final config = await configs.createConfig(diverId: 'd1', name: 'Doubles');
+      await configs.saveItems(config, [
+        CylinderConfigItem(
+          id: '',
+          configId: config,
+          tankRole: TankRole.backGas,
+          transmitterEquipmentId: 'doubles',
+          createdAt: at,
+          updatedAt: at,
+        ),
+      ]);
+      final mine = (await repo.getById('mine'))!;
+
+      await saveTransmitterKey(
+        mine.copyWith(role: TankRole.sidemountLeft),
+        isNew: false,
+        repository: repo,
+      );
+
+      expect((await repo.getById('mine'))!.role, TankRole.sidemountLeft);
+      expect(
+        (await repo.getForEquipment('doubles')).single.transmitterSerial,
+        serial,
+      );
+    });
+
+    test('a setup reaches a key whose serial a placeholder holds', () async {
+      await registerFromDownload();
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: 'typed',
+              diverId: const Value('d1'),
+              label: 'Mine',
+              tankRole: 'backGas',
+              transmitterSerial: const Value('0$serial'),
+              transmitterEquipmentId: const Value('mine'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+
+      await repo.saveSetup('mine', role: TankRole.sidemountLeft, volumeL: 10);
+
+      final typed = (await repo.getById('typed'))!;
+      expect((typed.role, typed.volumeL), (TankRole.sidemountLeft, 10));
+    });
+
+    test('refuses a serial the item already has as another key', () async {
+      await repo.create(keyOn('mine', id: 'a'));
+      await repo.create(keyOn('mine', id: 'b', transmitterSerial: '99001'));
+      final b = (await repo.getById('b'))!;
+
+      await expectLater(
+        repo.update(b.copyWith(transmitterSerial: '0$serial')),
+        throwsA(isA<TransmitterConflictException>()),
+      );
+    });
+  });
+
   // The diver typed the serial wrong, downloaded, then corrected it: the
   // corrected key lands on the download's row, and the typed one goes.
   group('takeOverKey, for an edited key', () {
     test('replaces the key that was edited', () async {
       await registerFromDownload();
       await repo.create(
-        keyOn('mine', id: 'typed-key', transmitterSerial: '076287'),
+        keyOn('mine', id: 'typed-key', transmitterSerial: '76278'),
       );
       final editing = await repo.getById('typed-key');
       final unclaimed = await holderOfSerial();
@@ -217,7 +369,7 @@ void main() {
         keyOn(
           'mine',
           id: 'typed-key',
-          transmitterSerial: '076287',
+          transmitterSerial: '76278',
           diveComputerId: 'dc',
           channelIndex: 3,
         ),
@@ -304,7 +456,7 @@ void main() {
     test('a placeholder gone meanwhile saves the edited key', () async {
       await registerFromDownload();
       await repo.create(
-        keyOn('mine', id: 'typed-key', transmitterSerial: '076287'),
+        keyOn('mine', id: 'typed-key', transmitterSerial: '76278'),
       );
       final editing = await repo.getById('typed-key');
       final unclaimed = await holderOfSerial();
@@ -388,6 +540,36 @@ void main() {
 
       expect(await itemExists(placeholder), isFalse);
       expect(await itemExists('mine'), isTrue);
+    });
+
+    // An earlier version derived the ids from the serial as it was stored.
+    test('the fold folds a placeholder minted with the leading zero', () async {
+      final minted = transmitterGearSeedId('d1', '0$serial');
+      await insertItem(minted, name: 'Transmitter 0$serial');
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: autoTransmitterRowId('d1', '0$serial'),
+              diverId: const Value('d1'),
+              label: 'Transmitter 0$serial',
+              tankRole: 'backGas',
+              transmitterSerial: const Value('0$serial'),
+              transmitterEquipmentId: Value(minted),
+              isConfigured: const Value(false),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+
+      await saveTransmitterKey(
+        keyOn('mine', transmitterSerial: '0$serial'),
+        isNew: true,
+        repository: repo,
+      );
+
+      expect(await itemExists(minted), isFalse);
+      expect(await repo.getForEquipment('mine'), hasLength(1));
     });
 
     test('the fold keeps an item the diver made, which the download only '

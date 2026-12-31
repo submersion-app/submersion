@@ -183,6 +183,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
 
+    // v780 backstop: what a gear item sold for and to whom (issue #6254;
+    // idempotent).
+    await _assertEquipmentSaleColumns();
+
     // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).
     await _assertMediaIdentificationTables();
@@ -252,7 +256,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
 
-    // v702 backstop: normalized Apple Health body measurements (issue #5786).
+    // v782 backstop: normalized Apple Health body measurements (issue #5786).
     await _assertDiverHealthMeasurementsTable();
   }
 }

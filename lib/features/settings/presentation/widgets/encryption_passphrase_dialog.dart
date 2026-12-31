@@ -201,6 +201,7 @@ class _ChangePassphraseDialogState extends State<_ChangePassphraseDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.settings_cloudSync_encryption_changePassphrase),
       content: Column(
         mainAxisSize: MainAxisSize.min,

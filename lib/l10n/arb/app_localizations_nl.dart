@@ -17045,6 +17045,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pdf_signerBuddy => 'Buddy';
 
   @override
+  String get pdf_signerDiver => 'Duiker';
+
+  @override
   String get pdf_signerInstructor => 'Instructeur';
 
   @override
@@ -26807,7 +26810,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Weergave en vastlegging van buddy-/instructeurshandtekening';
+      'Handtekeningen van duiker, buddy en instructeur';
 
   @override
   String get diveDetailSection_equipment_name => 'Uitrusting';
@@ -28809,6 +28812,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_cloudSync_provider_git_subtitle => 'Elke Git-host';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Verwijderde gegevens staan nog in de geschiedenis van deze repository. Synchroniseer vanuit een geïnstalleerde Submersion-app om ze te verwijderen.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Sta eerst force push toe op deze branch in de instellingen van GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea of Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -34425,6 +34440,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit token mag niet naar de repository pushen. Geef het schrijftoegang tot de inhoud van de repository.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Deze GitLab-repository is openbaar, en GitLab zou je e-mailadres publiceren bij elke wijziging vanuit een browser. Maak de repository privé, of gebruik de geïnstalleerde app.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Deze host is niet beschikbaar in een browser. GitHub, GitLab, Gitea en Forgejo wel. Gebruik voor elke andere host de geïnstalleerde app.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Maak een lege repository aan voor Submersion, of verbind deze eerst vanuit de geïnstalleerde app.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub kan vanuit een browser geen branch toevoegen aan een lege repository. Voeg op GitHub een README toe aan de repository en probeer het opnieuw.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'De bestandsindex op de branch $branch komt van een nieuwere Submersion-versie. De synchronisatie is gestopt zodat er geen bestanden verloren gaan; werk Submersion bij of kies een nieuwe branch.';
   }
@@ -34534,8 +34565,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'GitLab: maak een persoonlijk of projecttoegangstoken aan met het bereik write_repository. GitLab-tokens verlopen binnen een jaar.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: maak een persoonlijk of projecttoegangstoken aan met het bereik api. GitLab-tokens verlopen binnen een jaar.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Gebruik een toegangstoken of wachtwoord dat naar deze repository mag pushen.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'In een browser moet op deze server GitLab, Gitea of Forgejo draaien. Maak een toegangstoken aan met het bereik api op GitLab, of write:repository op Gitea en Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Zo maakt u een token aan';
@@ -35530,6 +35569,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get signatures_action_saveSignature => 'Handtekening opslaan';
 
   @override
+  String get signatures_action_sign => 'Tekenen';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name handtekening, niet ondertekend';
   }
@@ -35581,10 +35623,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get signatures_buddySignature => 'Handtekening buddy';
 
   @override
+  String get signatures_diverSignature => 'Handtekening duiker';
+
+  @override
   String get signatures_instructorSignature => 'Handtekening instructeur';
 
   @override
   String get signatures_noSignatureImage => 'Geen handtekeningafbeelding';
+
+  @override
+  String get signatures_selfCard_you => 'Jij';
 
   @override
   String get signatures_notSigned => 'Niet ondertekend';
@@ -35599,7 +35647,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed van $total buddies hebben ondertekend';
+    return '$signed van $total hebben ondertekend';
   }
 
   @override
@@ -47910,6 +47958,37 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_seller_clear => 'Verkoper wissen';
+
+  @override
+  String get attrLabel_buyer => 'Koper';
+
+  @override
+  String get equipment_detail_groupSale => 'Verkoop';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Verkoopprijs';
+
+  @override
+  String get equipment_buyer_clear => 'Koper wissen';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Verkocht aan $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Hier verkocht';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Verkocht $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Verkocht aan';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Verkoopvaluta';
 
   @override
   String equipment_boughtFrom_title(String name) {
@@ -70683,10 +70762,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'iCloud is alleen beschikbaar in de Submersion-app op Apple-apparaten.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Git-hosts accepteren geen verzoeken van een webpagina. Gebruik de Submersion-app op een telefoon of computer voor een Git-synchronisatieopslag.';
-
-  @override
   String get web_continueWithoutSync => 'Doorgaan zonder synchronisatieopslag';
 
   @override
@@ -70708,10 +70783,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Alleen de Submersion-app op een Apple-apparaat kan bij iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Git-hosts accepteren geen verzoeken van een webpagina.';
 
   @override
   String get web_googleClientId_title => 'Google-client-id';
@@ -70807,6 +70878,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Een privéadres via HTTPS mislukte zonder antwoord. De browser, niet de app, bepaalt welke certificaten hij vertrouwt: open het serveradres in een nieuw tabblad en accepteer of installeer het certificaat, of zorg dat de server van hieruit bereikbaar is.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'De browser kan deze server nog niet gebruiken';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'De browser kon geen antwoord van dit privéadres lezen en zegt niet waarom. Vertrouwt hij het certificaat van de server niet, open dan het serveradres in een nieuw tabblad en accepteer of installeer het. Weigert de server verzoeken van deze site, voeg dan de regel hieronder toe.';
 
   @override
   String get web_cors_title_ok => 'De verbinding werkt';
@@ -75879,7 +75958,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'De keerregel, de stressfactor en de tijd voor probleemoplossing komen uit de noodplannen en gasinstellingen van het plan. Voeg je buddies toe onder Team. Markeer splitsingen tussen de segmenten om zijgangen en lussen te plannen. Voeg een koers of een stroming toe aan een gang waar je die kent.';
+      'De keerregel, de stressfactor en de tijd voor probleemoplossing komen uit de noodplannen en gasinstellingen van het plan. Voeg je buddies toe onder Team. Voer de segmenten in in de volgorde waarin je ze duikt, met koers en stroming waar je die kent, en voeg een splitsing toe waar je er een bereikt. Begint een segment bij een eerdere splitsing, dan berekent de planner de weg terug.';
 
   @override
   String get plannerOverhead_enable => 'Plannen als overheadduik';
@@ -75949,19 +76028,110 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Reserve';
 
   @override
-  String get plannerOverhead_entrance => 'Gang vanaf de ingang';
-
-  @override
   String get plannerOverhead_heading => 'Kompaskoers';
 
   @override
   String get plannerOverhead_current => 'Stroming';
 
   @override
-  String get plannerOverhead_currentOut => 'Stroomt naar buiten';
+  String get plannerOverhead_t_add => 'Splitsing bereikt';
 
   @override
-  String get plannerOverhead_currentIn => 'Stroomt naar binnen';
+  String plannerOverhead_t_row(String label) {
+    return '$label bereikt';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'Terug bij $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Splitsing bewerken';
+
+  @override
+  String get plannerOverhead_t_delete => 'Splitsing verwijderen';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Segmenten beginnen bij $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segmenten beginnen bij $label. Zonder deze splitsing gaan ze verder vanaf het laatste punt.',
+      one:
+          'Eén segment begint bij $label. Zonder deze splitsing gaat het verder vanaf het laatste punt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Begint bij';
+
+  @override
+  String get plannerOverhead_startsLast => 'Laatste punt';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Leeg: $heading, zoals hiervoor';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Geen stroming';
+
+  @override
+  String get plannerOverhead_current_against => 'Tegen mij';
+
+  @override
+  String get plannerOverhead_current_with => 'Met mij mee';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed tegen mij';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed met mij mee';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Zoals hiervoor: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Controleer de stroming';
+
+  @override
+  String get plannerOverhead_current_ok => 'Klopt';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label wordt niet vóór dit segment bereikt, dus het gaat verder vanaf het laatste punt';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Niet verplaatst: een segment begint bij $label, dus $label moet eerst bereikt zijn';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count stromingen na een splitsing zijn alleen een voorstel: controleer ze',
+      one: '1 stroming na een splitsing is alleen een voorstel: controleer die',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Teamtempo';
@@ -75971,33 +76141,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De zwemsnelheid van de langzaamste duiker. Alleen gebruikt waar een gang stroming heeft.';
 
   @override
-  String get plannerOverhead_marker_add => 'Splitsing of keerpunt toevoegen';
-
-  @override
-  String get plannerOverhead_marker_title => 'Routemarkering';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Splitsing';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Terug naar';
-
-  @override
   String get plannerOverhead_marker_label => 'Naam van de splitsing';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Een nieuwe naam markeert een nieuwe splitsing. Een al gebruikte naam betekent dat je via een andere gang terug bent bij die splitsing.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'De planner zwemt de gangen sinds die splitsing langs dezelfde weg terug.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'Gang na deze markering';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Markering verwijderen';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76013,41 +76161,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Bocht';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'De gang verandert hier van richting, zonder splitsing. Koers en stroming hieronder gelden vanaf hier.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Bocht, kompaskoers $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Deze splitsing wordt voor dit punt niet bereikt, dus de markering wordt genegeerd';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Markeringen leiden terug naar $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count markeringen leiden terug naar $label. Zonder deze splitsing vinden ze geen weg meer en worden ze genegeerd.',
-      one:
-          'Eén markering leidt terug naar $label. Zonder deze splitsing vindt ze geen weg meer en wordt ze genegeerd.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Ook verwijderen';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Behouden';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76228,7 +76344,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Uitgang: de qua tijd kortste weg door gangen die tijdens deze duik worden bedoken.';
+      'Uitgang: de weg die het minste gas kost, door gangen die tijdens deze duik worden bedoken.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -76443,6 +76559,40 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'Voorgesteld uit Immich';
+
+  @override
+  String get media_immichRelink_title => 'Al in je logboek';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Deze foto\'s staan ook op je Immich-server. Een opnieuw gekoppelde foto houdt zijn soorten, personen en bijschrift, en wordt voortaan uit Immich gelezen.';
+
+  @override
+  String get media_immichRelink_certain => 'Zelfde naam en tijd';
+
+  @override
+  String get media_immichRelink_check => 'Controleer deze';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'In Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'Naam of formaat verschilt';
+
+  @override
+  String get media_immichRelink_several => 'Meer dan één overeenkomst';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '$count opnieuw koppelen';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Opnieuw gekoppeld aan Immich: $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'Te doorzoeken albums';
