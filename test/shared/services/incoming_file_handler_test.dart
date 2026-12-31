@@ -54,6 +54,22 @@ void main() {
   });
 
   group('handleIncomingFile', () {
+    test(
+      'routes a native plan by extension before generic JSON detection',
+      () async {
+        final result = await handleIncomingFile(
+          bytes: Uint8List.fromList('{"not":"a dive log"}'.codeUnits),
+          fileName: 'received.SUBPLAN',
+          currentPath: '/planning',
+          notifier: notifier,
+          messenger: null,
+        );
+
+        expect(result, IncomingFileOutcome.navigateToPlanImport);
+        expect(notifier.state.fileBytes, isNull);
+      },
+    );
+
     testWidgets('returns false and shows snackbar when wizard is active', (
       tester,
     ) async {

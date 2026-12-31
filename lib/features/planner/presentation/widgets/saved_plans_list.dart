@@ -11,6 +11,7 @@ import 'package:submersion/features/planner/domain/utils/plan_mode_grouping.dart
 import 'package:submersion/features/planner/domain/utils/plan_summary_sort.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
+import 'package:submersion/features/planner/presentation/plan_import_action.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_series_dive_lines.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -58,11 +59,26 @@ class SavedPlansList extends ConsumerWidget {
     final plans = plansAsync.requireValue;
     if (plans.isEmpty) {
       return Card(
-        child: ListTile(
-          leading: const Icon(Icons.route),
-          title: Text(context.l10n.planning_summary_noPlans),
-          subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
-          onTap: () => context.push('/planning/dive-planner'),
+        child: Column(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.route),
+              title: Text(context.l10n.planning_summary_noPlans),
+              subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
+              onTap: () => context.push('/planning/dive-planner'),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: TextButton.icon(
+                  icon: const Icon(Icons.file_open),
+                  label: Text(context.l10n.plannerCanvas_share_import),
+                  onPressed: () => pickAndImportSubplan(context, ref),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -79,6 +95,17 @@ class SavedPlansList extends ConsumerWidget {
     return Card(
       child: Column(
         children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+              child: TextButton.icon(
+                icon: const Icon(Icons.file_open),
+                label: Text(context.l10n.plannerCanvas_share_import),
+                onPressed: () => pickAndImportSubplan(context, ref),
+              ),
+            ),
+          ),
           for (final group in groups) ...[
             _ModeHeader(group.mode),
             for (final plan in group.plans) ...[

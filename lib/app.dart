@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -60,6 +61,9 @@ import 'package:submersion/features/settings/presentation/providers/nearby_provi
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/adopt_replaced_library_dialog.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
+import 'package:submersion/features/planner/data/services/plan_file_importer.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
 import 'package:submersion/shared/services/file_share_handler.dart';
 import 'package:submersion/shared/services/incoming_file_handler.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
@@ -136,6 +140,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final GoRouter _linkRouter;
   bool _hasDivers = false;
   bool _navigationReadyRetryScheduled = false;
+  final _handledIncomingPlanFiles = <String>{};
 
   /// This root's hold on the share gate, which outlives it (see
   /// [incomingShareGateProvider]).
@@ -657,6 +662,39 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (!mounted) return false;
 
     switch (outcome) {
+      case IncomingFileOutcome.navigateToPlanImport:
+        final key = sha256.convert(bytes).toString();
+        if (_handledIncomingPlanFiles.contains(key)) return true;
+        _handledIncomingPlanFiles.add(key);
+        try {
+          final planId = await importSubplanBytes(
+            bytes: bytes,
+            diverId: ref.read(currentDiverIdProvider),
+            plans: ref.read(divePlanRepositoryProvider),
+            series: ref.read(divePlanSeriesRepositoryProvider),
+          );
+          router.push('/planning/dive-planner/$planId');
+        } on FormatException catch (e) {
+          _handledIncomingPlanFiles.remove(key);
+          _scaffoldMessengerKey.currentState?.showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n?.plannerCanvas_share_importFailed(e.message) ??
+                    'Could not import plan: ${e.message}',
+              ),
+            ),
+          );
+        } catch (e) {
+          _handledIncomingPlanFiles.remove(key);
+          _scaffoldMessengerKey.currentState?.showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n?.plannerCanvas_share_importFailed(e.toString()) ??
+                    'Could not import plan: $e',
+              ),
+            ),
+          );
+        }
       case IncomingFileOutcome.navigateToWizard:
         // PUSH (not go): the wizard is a sub-page, so system back returns
         // to wherever the drop happened instead of closing the app (#647).

@@ -14,6 +14,9 @@ const _log = LoggerService('IncomingFileHandler');
 /// What the caller should do once [handleIncomingFile] has processed a
 /// file.
 enum IncomingFileOutcome {
+  /// A native Submersion planner document; open it in the planner importer.
+  navigateToPlanImport,
+
   /// A dive-log format was recognised; push the universal import wizard.
   navigateToWizard,
 
@@ -48,6 +51,9 @@ bool isImportWizardRoute(String path) =>
     path.startsWith(shortcutLocation('import-wizard')) ||
     path.startsWith('/transfer/import-file/');
 
+bool isSubplanFileName(String fileName) =>
+    fileName.toLowerCase().endsWith('.subplan');
+
 /// Shared logic for handling an incoming file from drag-and-drop or
 /// share-sheet intents. Both [GlobalDropTarget] and [SubmersionApp]
 /// delegate to this function.
@@ -80,6 +86,12 @@ Future<IncomingFileOutcome> handleIncomingFile({
       ),
     );
     return IncomingFileOutcome.none;
+  }
+
+  // The extension is the native document contract. Do this before generic
+  // JSON detection: a .subplan is planner input, never a dive-log export.
+  if (isSubplanFileName(fileName)) {
+    return IncomingFileOutcome.navigateToPlanImport;
   }
 
   final detection = await notifier.loadFileFromBytes(bytes, fileName);

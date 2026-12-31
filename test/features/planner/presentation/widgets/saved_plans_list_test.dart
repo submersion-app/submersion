@@ -69,6 +69,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No saved plans yet'), findsOneWidget);
+    expect(find.text('Import'), findsOneWidget);
+  });
+
+  testWidgets('shows Import alongside populated saved plans', (tester) async {
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Import'), findsOneWidget);
   });
 
   testWidgets("a single plan's link badge opens its dive in the log", (
