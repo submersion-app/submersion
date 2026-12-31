@@ -92,6 +92,9 @@ import workmanager_apple
         guard let observer, let rootView = registrar.viewController?.view else { return }
         observer.frame = rootView.bounds
         rootView.addSubview(observer)
+        (registrar.viewController as? RunnerViewController)?.onStatusBarUpdate = {
+          [weak observer] in observer?.setNeedsLayout()
+        }
       }
     }
 
@@ -171,6 +174,19 @@ import workmanager_apple
       let splashBoard = libraryDir.appendingPathComponent("SplashBoard")
       try? FileManager.default.removeItem(at: splashBoard)
     }
+  }
+}
+
+/// The storyboard's Flutter view controller. Flutter asks it to update the
+/// status bar whenever a page hides or shows it. A view has no signal of its
+/// own for that, and UIKit does not promise a layout pass, so the rail's
+/// layout is told from here (#6252).
+final class RunnerViewController: FlutterViewController {
+  var onStatusBarUpdate: (() -> Void)?
+
+  override func setNeedsStatusBarAppearanceUpdate() {
+    super.setNeedsStatusBarAppearanceUpdate()
+    onStatusBarUpdate?()
   }
 }
 

@@ -44,6 +44,24 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(railTop(statusBarHidden: true), 0)
   }
 
+  // Without a reserved region nothing else is sure to lay the rail out again
+  // when a viewer hides the status bar or gives it back.
+  @MainActor
+  func testHidingOrShowingTheStatusBarRefreshesTheRail() throws {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let root = scenes.flatMap(\.windows).compactMap(\.rootViewController).first
+    let controller = try XCTUnwrap(root as? RunnerViewController)
+    let refresh = controller.onStatusBarUpdate
+    defer { controller.onStatusBarUpdate = refresh }
+    XCTAssertNotNil(refresh)
+    var refreshes = 0
+    controller.onStatusBarUpdate = { refreshes += 1 }
+
+    controller.setNeedsStatusBarAppearanceUpdate()
+
+    XCTAssertEqual(refreshes, 1)
+  }
+
   func testAHiddenStatusBarStillLeavesTheCameraToClear() {
     let camera = CGRect(x: 382, y: 0, width: 84, height: 82)
     XCTAssertEqual(railTop(statusBarHidden: true, occlusions: [camera]), 82)
