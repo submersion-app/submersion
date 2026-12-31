@@ -47,6 +47,33 @@ void main() {
     expect(answers, [true]);
   });
 
+  // Issue #4574: the dialog says what the promotion changes.
+  testWidgets('states the effect it is given', (tester) async {
+    final answers = <bool>[];
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        locale: const Locale('en'),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async => answers.add(
+                await confirmSetPrimarySource(
+                  context,
+                  source: 'Perdix',
+                  effect: 'The dive time becomes 8 min.',
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The dive time becomes 8 min.'), findsOneWidget);
+  });
+
   testWidgets('cancel answers no', (tester) async {
     final answers = await open(tester, source: 'Shearwater Perdix 2');
     await tester.tap(find.text('Cancel'));

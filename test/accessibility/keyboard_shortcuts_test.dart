@@ -201,6 +201,20 @@ void main() {
       expect(labels, contains('Switch diver'));
     });
 
+    // Cmd/Ctrl+F is the customary find key, so it searches everything and
+    // the Dives search row takes Cmd/Ctrl+K (#5230).
+    test('search shortcuts pair F with everything and K with dives', () {
+      LogicalKeyboardKey triggerOf(String label) {
+        final entry = ShortcutCatalog.instance.entries.singleWhere(
+          (e) => e.label == label,
+        );
+        return entry.activator.trigger;
+      }
+
+      expect(triggerOf('Search everything'), LogicalKeyboardKey.keyF);
+      expect(triggerOf('Search dives'), LogicalKeyboardKey.keyK);
+    });
+
     test('ensureRegistered is idempotent', () {
       AppShortcuts.ensureRegistered();
       final countAfterFirst = ShortcutCatalog.instance.entries.length;

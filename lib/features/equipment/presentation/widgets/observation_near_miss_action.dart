@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -25,6 +26,10 @@ class ObservationNearMissAction extends ConsumerWidget {
         .valueOrNull;
     if (byCheckIn == null) return const SizedBox.shrink();
     final reports = byCheckIn[observation.id] ?? const <Incident>[];
+    // A view-only browser logs none, and lists the ones there are.
+    if (reports.isEmpty && !offersLogbookChanges) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.l10n;
     return TileSubtitleAction(
       label: reports.isEmpty
@@ -32,7 +37,7 @@ class ObservationNearMissAction extends ConsumerWidget {
           : l10n.equipmentObservation_card_nearMissLinked(reports.length),
       onPressed: () => context.push(switch (reports) {
         [] => '/incidents/new?observationId=${observation.id}',
-        [final only] => '/incidents/${only.id}',
+        [final only] when offersLogbookChanges => '/incidents/${only.id}',
         _ => '/incidents',
       }),
     );

@@ -113,9 +113,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Site is the first Logistics row, gated and not set', (
-    tester,
-  ) async {
+  testWidgets('Site is the first Logistics row, gated, and reads Not set '
+      'once its gate is on', (tester) async {
     await pumpBulk(tester);
 
     expect(siteGate(), findsOneWidget);
@@ -132,6 +131,13 @@ void main() {
             .dy,
       ),
     );
+    // Left alone, the field writes nothing, so its blank says nothing
+    // (issue #5936); turned on, it reads the value a save would write.
+    expect(
+      find.descendant(of: siteGate(), matching: find.text('Not set')),
+      findsNothing,
+    );
+    await enableSiteGate(tester);
     expect(
       find.descendant(of: siteGate(), matching: find.text('Not set')),
       findsOneWidget,
@@ -169,7 +175,9 @@ void main() {
     for (final id in ['d1', 'd2']) {
       final dive = (await repository.getDiveById(id))!;
       expect(dive.site?.id, 's1');
-      expect(dive.waterType, WaterType.salt);
+      // Read through from the site, not copied (issue #5040).
+      expect(dive.waterType, isNull);
+      expect(dive.effectiveWaterType, WaterType.salt);
     }
   });
 

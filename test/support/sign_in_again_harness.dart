@@ -2,6 +2,7 @@
 // sync and backup, and a host that runs them through real providers.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -130,6 +131,7 @@ AccountGroup accountGroup({
   bool holdsCopy = false,
   String? key,
   bool usagesKnown = true,
+  String? providerAccountId,
 }) {
   final at = DateTime.utc(2026);
   final row = ConnectedAccount(
@@ -139,12 +141,14 @@ AccountGroup accountGroup({
     accountIdentifier: identifier,
     createdAt: at,
     updatedAt: at,
+    providerAccountId: providerAccountId,
   );
   return AccountGroup(
     key: key ?? kind.name,
     kind: kind,
     label: kind.name,
     identifier: identifier,
+    providerAccountId: providerAccountId,
     rows: [row],
     status: AccountStatus.needsSignIn,
     usages: [
@@ -160,7 +164,13 @@ AccountGroup accountGroup({
   );
 }
 
-DropboxStorageProvider fakeDropbox() {
+/// A Dropbox whose sign-in lands on [email], with [accountId] and, for a
+/// workspace account, [teamName] where given.
+DropboxStorageProvider fakeDropbox({
+  String email = 'other@example.com',
+  String? accountId,
+  String? teamName,
+}) {
   final mock = MockClient((request) async {
     if (request.url.path == '/oauth2/token') {
       return http.Response(
@@ -170,7 +180,12 @@ DropboxStorageProvider fakeDropbox() {
       );
     }
     return http.Response(
-      '{"email":"other@example.com","name":{"display_name":"Other"}}',
+      jsonEncode({
+        'email': email,
+        'name': {'display_name': 'Other'},
+        'account_id': ?accountId,
+        if (teamName != null) 'team': {'id': 'dbtid:1', 'name': teamName},
+      }),
       200,
       headers: {'content-type': 'application/json'},
     );

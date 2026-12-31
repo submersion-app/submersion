@@ -43,27 +43,27 @@ extension ProfileSeriesHistoryMigrations on AppDatabase {
   /// Backfill history rows for existing series using the safest classifier
   /// the current schema supports.
   ///
-  /// Runs on every open, so only series that still lack a history row are
+  /// Runs on a full pass, so only series that still lack a history row are
   /// classified: the per-row source lookup is skipped for the rest.
   ///
   /// Minimal old-schema fixtures do not all carry `source_id`,
   /// `dive_data_sources`, or `source_format`, so the classifier degrades in
   /// layers rather than assuming the richest shape is always present.
-  Future<void> _backfillProfileSeriesHistoryRows() async {
+  Future<int> _backfillProfileSeriesHistoryRows() async {
     final historyCols = await customSelect(
       "PRAGMA table_info('dive_profile_series_history')",
     ).get();
-    if (historyCols.isEmpty) return;
+    if (historyCols.isEmpty) return 0;
 
     final seriesCols = await customSelect(
       "PRAGMA table_info('dive_profile_series')",
     ).get();
-    if (seriesCols.isEmpty) return;
+    if (seriesCols.isEmpty) return 0;
     final seriesNames = seriesCols.map((c) => c.read<String>('name')).toSet();
     if (!seriesNames.contains('id') ||
         !seriesNames.contains('dive_id') ||
         !seriesNames.contains('created_at')) {
-      return;
+      return 0;
     }
 
     final hasSeriesComputerId = seriesNames.contains('computer_id');
@@ -103,7 +103,7 @@ extension ProfileSeriesHistoryMigrations on AppDatabase {
       _ => "'legacy'",
     };
 
-    await customStatement('''
+    return customUpdate('''
       INSERT OR IGNORE INTO dive_profile_series_history (
         series_id,
         dive_id,

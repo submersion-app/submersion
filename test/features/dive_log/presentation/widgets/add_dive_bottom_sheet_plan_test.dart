@@ -5,7 +5,9 @@ import 'package:submersion/features/dive_log/presentation/widgets/add_dive_botto
 import '../../../../helpers/test_app.dart';
 
 void main() {
-  testWidgets('Plan a dive calls onPlanDive and nothing else', (tester) async {
+  testWidgets('Log in advance calls onPlanDive and nothing else', (
+    tester,
+  ) async {
     var planned = false;
     var manual = false;
     await tester.pumpWidget(
@@ -25,9 +27,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Plan a dive'), findsOneWidget);
+    expect(find.text('Log in advance'), findsOneWidget);
 
-    await tester.tap(find.text('Plan a dive'));
+    await tester.tap(find.text('Log in advance'));
     await tester.pumpAndSettle();
     expect(planned, isTrue);
     expect(manual, isFalse);

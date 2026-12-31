@@ -210,43 +210,6 @@ void main() {
     });
   });
 
-  group('calculateMaxDepth', () {
-    test('returns the deepest sample', () {
-      final profile = [
-        sample(time: 0, depth: 5.0),
-        sample(time: 30, depth: 22.5),
-        sample(time: 60, depth: 18.0),
-      ];
-      expect(parser.calculateMaxDepth(profile), 22.5);
-    });
-
-    test('returns 0 for an empty profile', () {
-      expect(parser.calculateMaxDepth(const []), 0.0);
-    });
-  });
-
-  group('calculateAvgDepth', () {
-    test('weights depth by time interval', () {
-      // 10m for 60s, then 20m for 60s, last sample assumed 1s at 20m.
-      final profile = [
-        sample(time: 0, depth: 10.0),
-        sample(time: 60, depth: 20.0),
-        sample(time: 120, depth: 20.0),
-      ];
-
-      // (10*60 + 20*60 + 20*1) / (60 + 60 + 1) = 1820 / 121
-      expect(parser.calculateAvgDepth(profile), closeTo(1820 / 121, 1e-9));
-    });
-
-    test('returns 0 for an empty profile', () {
-      expect(parser.calculateAvgDepth(const []), 0.0);
-    });
-
-    test('handles a single sample', () {
-      expect(parser.calculateAvgDepth([sample(time: 0, depth: 15.0)]), 15.0);
-    });
-  });
-
   group('extractTemperatureRange', () {
     test('returns min and max of available temperatures', () {
       final profile = [
@@ -280,95 +243,6 @@ void main() {
 
       expect(range.min, isNull);
       expect(range.max, isNull);
-    });
-  });
-
-  group('detectSafetyStop', () {
-    test('detects a safety stop held at ~5m before surfacing', () {
-      final profile = <ProfileSample>[
-        sample(time: 0, depth: 0.0),
-        sample(time: 60, depth: 20.0),
-        // Safety stop window: 5m from 120s to 300s (180s > 120s minimum).
-        sample(time: 120, depth: 5.0),
-        sample(time: 180, depth: 5.0),
-        sample(time: 240, depth: 5.0),
-        sample(time: 300, depth: 5.0),
-        // Surface afterwards.
-        sample(time: 360, depth: 0.0),
-      ];
-
-      final stop = parser.detectSafetyStop(profile);
-
-      expect(stop, isNotNull);
-      expect(stop!.startTime, 120);
-      expect(stop.duration, greaterThanOrEqualTo(120));
-      expect(stop.depth, 5.0);
-    });
-
-    test('returns null when the stop is too short', () {
-      final profile = <ProfileSample>[
-        sample(time: 0, depth: 0.0),
-        sample(time: 60, depth: 20.0),
-        sample(time: 120, depth: 5.0),
-        sample(time: 160, depth: 5.0), // only 40s at 5m
-        sample(time: 220, depth: 0.0),
-      ];
-
-      expect(parser.detectSafetyStop(profile), isNull);
-    });
-
-    test('returns null when there is no shallow stop', () {
-      final profile = <ProfileSample>[
-        sample(time: 0, depth: 0.0),
-        sample(time: 60, depth: 25.0),
-        sample(time: 120, depth: 25.0),
-        sample(time: 180, depth: 0.0),
-      ];
-
-      expect(parser.detectSafetyStop(profile), isNull);
-    });
-  });
-
-  group('calculateAscentRates', () {
-    test('reports rate and severity for ascending segments only', () {
-      final profile = <ProfileSample>[
-        sample(time: 0, depth: 30.0),
-        // Descending segment is ignored.
-        sample(time: 30, depth: 32.0),
-        // Ascend 5m in 60s -> 5 m/min (safe).
-        sample(time: 90, depth: 27.0),
-        // Ascend 15m in 60s -> 15 m/min (critical).
-        sample(time: 150, depth: 12.0),
-      ];
-
-      final rates = parser.calculateAscentRates(profile);
-
-      expect(rates, hasLength(2));
-      expect(rates[0].rateMetersPerMin, closeTo(5.0, 1e-9));
-      expect(rates[0].severity, AscentRateSeverity.safe);
-      expect(rates[1].rateMetersPerMin, closeTo(15.0, 1e-9));
-      expect(rates[1].severity, AscentRateSeverity.critical);
-    });
-
-    test('classifies the warning band (9-12 m/min)', () {
-      final profile = <ProfileSample>[
-        sample(time: 0, depth: 20.0),
-        sample(time: 60, depth: 10.0), // 10 m/min
-      ];
-
-      final rates = parser.calculateAscentRates(profile);
-
-      expect(rates, hasLength(1));
-      expect(rates.single.severity, AscentRateSeverity.warning);
-    });
-
-    test('returns empty when there is no ascent', () {
-      final profile = <ProfileSample>[
-        sample(time: 0, depth: 5.0),
-        sample(time: 60, depth: 20.0),
-      ];
-
-      expect(parser.calculateAscentRates(profile), isEmpty);
     });
   });
 }

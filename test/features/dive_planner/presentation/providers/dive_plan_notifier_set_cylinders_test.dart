@@ -166,6 +166,20 @@ void main() {
     expect(state.isDirty, isFalse);
   });
 
+  test('applying a hose plus pony keeps the starter tank (#5753)', () async {
+    // The hose is the dive's main supply, but a plan cannot hold it: the
+    // plan keeps its default cylinder and gains the pony beside it.
+    final container = await makeContainer();
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.addSetCylinders([
+      cylinder('h', role: TankRole.surfaceSupply),
+      cylinder('p', role: TankRole.pony, volume: 3),
+    ]);
+
+    final state = container.read(divePlanNotifierProvider);
+    expect(state.tanks.map((t) => t.role), [TankRole.backGas, TankRole.pony]);
+  });
+
   test('no cylinders means no change', () async {
     final container = await makeContainer();
     final notifier = container.read(divePlanNotifierProvider.notifier);

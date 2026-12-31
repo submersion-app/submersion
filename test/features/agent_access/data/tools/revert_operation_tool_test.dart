@@ -191,8 +191,8 @@ void main() {
         .insert(
           DocumentsCompanion.insert(
             id: 'doc-1',
-            diverId: kDiverA,
-            diveId: const Value('d1'),
+            diverId: const Value(kDiverA),
+            legacyDiveId: const Value('d1'),
             type: 'other',
             createdAt: kSeedTime,
             updatedAt: kSeedTime,

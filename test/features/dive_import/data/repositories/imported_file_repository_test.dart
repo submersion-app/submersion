@@ -41,6 +41,18 @@ void main() {
     expect(await repository.read(id), bytes);
   });
 
+  test('reads the bytes back with the name the file was stored under '
+      '(issue #5521)', () async {
+    final bytes = bytesOf('<dive>${'0123456789' * 400}</dive>');
+
+    final id = await repository.store(bytes: bytes, fileName: 'big.uddf');
+    final file = await repository.readFile(id);
+
+    expect(file?.bytes, bytes);
+    expect(file?.fileName, 'big.uddf');
+    expect(await repository.readFile('not-a-stored-file'), isNull);
+  });
+
   test('compresses at rest behind the shared raw-data header', () async {
     final bytes = bytesOf('<dive>${'0123456789' * 400}</dive>');
 

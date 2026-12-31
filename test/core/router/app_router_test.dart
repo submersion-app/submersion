@@ -3,7 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
+import 'package:submersion/features/certifications/presentation/pages/certification_detail_page.dart';
+import 'package:submersion/features/courses/presentation/pages/course_detail_page.dart';
+import 'package:submersion/features/dive_centers/presentation/pages/dive_center_detail_page.dart';
+import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/documents/presentation/pages/document_detail_page.dart';
+import 'package:submersion/features/documents/presentation/pages/document_edit_routes.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_detail_page.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
 import 'package:submersion/features/gps_log/presentation/pages/gps_track_detail_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_edit_routes.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_align_page.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_detail_page.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_seascape_page.dart';
@@ -15,6 +28,7 @@ import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/router/app_router.dart';
+import 'package:submersion/core/router/retired_planning_tools.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_template_edit_page.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_templates_page.dart';
@@ -27,6 +41,7 @@ import 'package:submersion/features/marine_life/presentation/pages/species_page.
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 import 'package:submersion/features/settings/presentation/pages/manage_currency_rules_page.dart';
@@ -42,9 +57,7 @@ import 'package:submersion/features/shared_library/presentation/pages/connect_sh
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_members_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
 import 'package:submersion/features/settings/presentation/pages/raw_dive_data_page.dart';
-import 'package:submersion/features/trips/presentation/helpers/trip_edit_navigation.dart';
-import 'package:submersion/features/trips/domain/services/trip_day_notes.dart';
-import 'package:submersion/features/trips/presentation/pages/trip_edit_page.dart';
+import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
@@ -63,6 +76,11 @@ import 'package:submersion/shared/widgets/record_editing/record_sitting_exit_blo
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/courses/presentation/pages/course_edit_routes.dart';
+import 'package:submersion/features/trips/presentation/pages/trip_edit_routes.dart';
+import 'package:submersion/features/trips/presentation/pages/trip_detail_page.dart';
+import 'package:submersion/features/trips/domain/services/trip_draft.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_set_edit_routes.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
 
@@ -194,61 +212,6 @@ void main() {
 
   tearDown(() {
     container.dispose();
-  });
-
-  group('trip edit (#2880)', () {
-    test('openTripEdit pushes the editTrip route', () {
-      // openTripEdit writes the path by hand; it must stay this route's.
-      expect(
-        _locationOfRoute(router.configuration.routes, 'editTrip'),
-        '/trips/:tripId/edit',
-      );
-    });
-
-    testWidgets('editTrip opens the form at the section in the URL', (
-      tester,
-    ) async {
-      late BuildContext capturedContext;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) {
-              capturedContext = context;
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-      );
-      TripEditPage build(String location) =>
-          _findRouteByName(router.configuration.routes, 'editTrip')!.builder!(
-                capturedContext,
-                GoRouterState(
-                  router.configuration,
-                  uri: Uri.parse(location),
-                  matchedLocation: Uri.parse(location).path,
-                  fullPath: '/trips/:tripId/edit',
-                  pathParameters: const {'tripId': 't1'},
-                  pageKey: ValueKey(location),
-                ),
-              )
-              as TripEditPage;
-
-      final planning = build('/trips/t1/edit?section=planning');
-      expect(planning.tripId, 't1');
-      expect(planning.initialSection, TripEditSection.planning);
-      expect(build('/trips/t1/edit').initialSection, isNull);
-
-      // Add note on a day opens the form at that day's note (#4625).
-      final dayNote = build(
-        '/trips/t1/edit?section=notes&noteDate=2026-11-05&noteDay=3',
-      );
-      expect(dayNote.initialSection, TripEditSection.notes);
-      expect(
-        dayNote.noteDay,
-        TripNoteDay(date: DateTime(2026, 11, 5), dayNumber: 3),
-      );
-      expect(build('/trips/t1/edit').noteDay, isNull);
-    });
   });
 
   group('universal import wizard (#4223)', () {
@@ -410,7 +373,7 @@ void main() {
 
   // The old dive centre, buddy and certification edit addresses open the
   // page unlocked (issue #4527, phase 3).
-  test('the dive centre edit address redirects with the switch', () {
+  test('the dive centre edit address opens the page unlocked', () {
     final route = _findRouteByName(
       router.configuration.routes,
       'editDiveCenter',
@@ -423,7 +386,7 @@ void main() {
     expect(detail?.onExit, same(confirmLeaveRecordSitting));
   });
 
-  test('the buddy edit address redirects with the switch', () {
+  test('the buddy edit address opens the page unlocked', () {
     final route = _findRouteByName(router.configuration.routes, 'editBuddy');
     expect(route?.redirect, same(buddyEditRedirect));
     final detail = _findRouteByName(router.configuration.routes, 'buddyDetail');
@@ -432,7 +395,7 @@ void main() {
     expect(merge?.redirect, same(buddyMergeRedirect));
   });
 
-  test('the certification edit address redirects with the switch', () {
+  test('the certification edit address opens the page unlocked', () {
     final route = _findRouteByName(
       router.configuration.routes,
       'editCertification',
@@ -445,13 +408,72 @@ void main() {
     expect(detail?.onExit, same(confirmLeaveRecordSitting));
   });
 
-  test('the course edit address redirects with the switch', () {
+  test('the course edit address opens the page unlocked', () {
     final route = _findRouteByName(router.configuration.routes, 'editCourse');
     expect(route?.redirect, same(courseEditRedirect));
     for (final name in const ['courses', 'courseDetail']) {
       final route = _findRouteByName(router.configuration.routes, name);
       expect(route?.onExit, same(confirmLeaveRecordSitting), reason: name);
     }
+  });
+
+  test('the trip edit address opens the page unlocked', () {
+    final route = _findRouteByName(router.configuration.routes, 'editTrip');
+    expect(route?.redirect, same(tripEditRedirect));
+    // The cylinder board has a lock of its own (issue #4527, plan 10).
+    for (final name in const ['trips', 'tripDetail', 'tripCylinders']) {
+      final route = _findRouteByName(router.configuration.routes, name);
+      expect(route?.onExit, same(confirmLeaveRecordSitting), reason: name);
+    }
+  });
+
+  test('the equipment set edit address opens the page unlocked', () {
+    expect(equipmentSetEditLocation('s1'), '/equipment/sets/s1?mode=edit');
+    final route = _findRouteByName(
+      router.configuration.routes,
+      'editEquipmentSet',
+    );
+    expect(route?.redirect, same(equipmentSetEditRedirect));
+    // The sets pane lives under the equipment list.
+    for (final name in const [
+      'equipment',
+      'equipmentSets',
+      'equipmentSetDetail',
+    ]) {
+      final route = _findRouteByName(router.configuration.routes, name);
+      expect(route?.onExit, same(confirmLeaveRecordSitting), reason: name);
+    }
+  });
+
+  // Every phase 3 type's old edit address is a redirect with no builder:
+  // the page opens unlocked (issue #4527, plan 12).
+  test('every old edit address opens the page unlocked', () {
+    final redirects = <String, GoRouterRedirect>{
+      'editBuddy': buddyEditRedirect,
+      'editDiveCenter': diveCenterEditRedirect,
+      'editCertification': certificationEditRedirect,
+      'editCourse': courseEditRedirect,
+      'editDocument': documentEditRedirect,
+      'editEquipment': gearItemEditRedirect,
+      'editEquipmentSet': equipmentSetEditRedirect,
+      'editTrip': tripEditRedirect,
+      'editSpecies': speciesEditRedirect,
+    };
+    for (final MapEntry(key: name, value: redirect) in redirects.entries) {
+      final route = _findRouteByName(router.configuration.routes, name);
+      expect(route, isNotNull, reason: name);
+      expect(route!.builder, isNull, reason: name);
+      expect(route.redirect, same(redirect), reason: name);
+    }
+    expect(buddyEditLocation('x1'), '/buddies/x1?mode=edit');
+    expect(diveCenterEditLocation('x1'), '/dive-centers/x1?mode=edit');
+    expect(certificationEditLocation('x1'), '/certifications/x1?mode=edit');
+    expect(courseEditLocation('x1'), '/courses/x1?mode=edit');
+    expect(documentEditLocation('x1'), '/documents/x1?mode=edit');
+    expect(gearItemEditLocation('x1'), '/equipment/x1?mode=edit');
+    expect(equipmentSetEditLocation('x1'), '/equipment/sets/x1?mode=edit');
+    expect(tripEditLocation('x1'), '/trips/x1?mode=edit');
+    expect(speciesEditLocation('x1'), '/species/x1?mode=edit');
   });
 
   // The merge address handed fewer than two sites goes back to the list
@@ -464,6 +486,134 @@ void main() {
   test('leaving a site page goes through its sitting check', () {
     // A new site with something entered asks too (issue #4527, plan 6).
     for (final name in const ['sites', 'siteDetail', 'newSite']) {
+      final route = _findRouteByName(router.configuration.routes, name);
+      expect(route?.onExit, same(confirmLeaveRecordSitting), reason: name);
+    }
+  });
+
+  // A new record opens on its own page (issue #4527, phase 3, plan 11).
+  test('a new document opens the page', () {
+    const query = {'ownerKind': 'trip', 'ownerId': 't1', 'type': 'permit'};
+    final page = newDocumentPage(query);
+    expect(page, isA<DocumentDetailPage>());
+    final request = (page as DocumentDetailPage).newDocument!;
+    expect(request.owner, const DocumentOwner(DocumentOwnerKind.trip, 't1'));
+    expect(request.type, DocumentType.permit);
+    final route = _findRouteByName(router.configuration.routes, 'newDocument');
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new species opens the page', () {
+    final page = newSpeciesPage();
+    expect(page, isA<SpeciesDetailPage>());
+    expect((page as SpeciesDetailPage).newSpecies, isTrue);
+    final route = _findRouteByName(router.configuration.routes, 'newSpecies');
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new buddy opens the page', () {
+    const extra = {'name': 'Kai', 'email': 'kai@example.com'};
+    final page = newBuddyPage(extra);
+    expect(page, isA<BuddyDetailPage>());
+    final seed = (page as BuddyDetailPage).newBuddy!.seed!;
+    expect(seed.name, 'Kai');
+    expect(seed.email, 'kai@example.com');
+    final route = _findRouteByName(router.configuration.routes, 'newBuddy');
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+    // Still on the root navigator, over a dialog it is opened from.
+    expect(route?.parentNavigatorKey, isNotNull);
+  });
+
+  test('a new dive centre opens the page', () {
+    final page = newDiveCenterPage();
+    expect(page, isA<DiveCenterDetailPage>());
+    expect((page as DiveCenterDetailPage).newDiveCenter, isTrue);
+    final route = _findRouteByName(
+      router.configuration.routes,
+      'newDiveCenter',
+    );
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new certification opens the page', () {
+    final page = newCertificationPage();
+    expect(page, isA<CertificationDetailPage>());
+    expect((page as CertificationDetailPage).newCertification, isTrue);
+    final route = _findRouteByName(
+      router.configuration.routes,
+      'newCertification',
+    );
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new course opens the page', () {
+    final page = newCoursePage();
+    expect(page, isA<CourseDetailPage>());
+    expect((page as CourseDetailPage).newCourse, isTrue);
+    final route = _findRouteByName(router.configuration.routes, 'newCourse');
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new gear item opens the page, every seed '
+      'carried', () {
+    const query = {
+      'type': 'computer',
+      'serial': 'S9',
+      'parent': 'host',
+      'cloneFrom': 'src',
+    };
+    final page = newGearItemPage(query);
+    expect(page, isA<EquipmentDetailPage>());
+    final request = (page as EquipmentDetailPage).newItem!;
+    expect(request.type, EquipmentType.computer);
+    expect(request.serial, 'S9');
+    expect(request.parentId, 'host');
+    expect(request.cloneFromId, 'src');
+    final route = _findRouteByName(router.configuration.routes, 'newEquipment');
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new trip opens the page, a draft carried', () {
+    final draft = TripDraft(
+      trip: Trip(
+        id: '',
+        name: 'Bonaire',
+        startDate: DateTime(2030, 5, 1),
+        endDate: DateTime(2030, 5, 4),
+        createdAt: DateTime(2030),
+        updatedAt: DateTime(2030),
+      ),
+      diveIds: const ['a'],
+    );
+    final page = newTripPage(draft);
+    expect(page, isA<TripDetailPage>());
+    expect((page as TripDetailPage).newTrip?.draft, same(draft));
+    final blank = newTripPage(null) as TripDetailPage;
+    expect(blank.newTrip, isNotNull);
+    expect(blank.newTrip?.draft, isNull);
+    final route = _findRouteByName(router.configuration.routes, 'newTrip');
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  test('a new set opens the page, a clone carried', () {
+    final page = newEquipmentSetPage(cloneFromId: 's1');
+    expect(page, isA<EquipmentSetDetailPage>());
+    expect((page as EquipmentSetDetailPage).newSet?.cloneFromId, 's1');
+    final route = _findRouteByName(
+      router.configuration.routes,
+      'newEquipmentSet',
+    );
+    expect(route?.onExit, same(confirmLeaveRecordSitting));
+  });
+
+  // A track's sitting is asked about before a `go` leaves it (issue #4527,
+  // phase 3, plan 5).
+  test('leaving a track page goes through its sitting check', () {
+    for (final name in const [
+      'gpsTrackDetail',
+      'underwaterTrackDetail',
+      'underwaterTrackAlign',
+    ]) {
       final route = _findRouteByName(router.configuration.routes, name);
       expect(route?.onExit, same(confirmLeaveRecordSitting), reason: name);
     }
@@ -1144,6 +1294,28 @@ void main() {
     expect(route.builder!(context, state), isA<RawDiveDataPage>());
   });
 
+  // Settings > Data > Data tools > Repair database (issue #6053).
+  testWidgets('repairDatabase builds its page at /settings/repair-database', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    final context = tester.element(find.byType(SizedBox));
+    final config = router.configuration;
+    final route = _findRouteByName(config.routes, 'repairDatabase');
+    expect(route, isNotNull);
+    expect(route!.path, 'repair-database');
+
+    final state = GoRouterState(
+      config,
+      uri: Uri.parse('/settings/repair-database'),
+      matchedLocation: '/settings/repair-database',
+      fullPath: '/settings/repair-database',
+      pathParameters: const {},
+      pageKey: const ValueKey('/settings/repair-database'),
+    );
+    expect(route.builder!(context, state), isA<RepairDatabasePage>());
+  });
+
   group('app_router checklist templates routes', () {
     testWidgets(
       'newChecklistTemplate and editChecklistTemplate builders return '
@@ -1328,6 +1500,35 @@ void main() {
       );
     });
 
+    testWidgets('a widget tap opens no-fly outside the tabs, behind the '
+        'planning disclaimer (#5255)', (tester) async {
+      final route = router.configuration.routes
+          .whereType<GoRoute>()
+          .singleWhere((route) => route.name == 'noFlyLink');
+      late BuildContext context;
+      await tester.pumpWidget(
+        Builder(
+          builder: (built) {
+            context = built;
+            return const SizedBox();
+          },
+        ),
+      );
+      final state = GoRouterState(
+        router.configuration,
+        uri: Uri.parse('/no-fly'),
+        matchedLocation: '/no-fly',
+        fullPath: '/no-fly',
+        pathParameters: const {},
+        pageKey: const ValueKey('/no-fly'),
+      );
+
+      final page = route.builder!(context, state);
+
+      expect(page, isA<PlanningDisclaimerGate>());
+      expect((page as PlanningDisclaimerGate).child, isA<NoFlyPage>());
+    });
+
     test('no-fly is a direct child of /planning (matches the hub tile)', () {
       // Regression: the "Flying after diving" hub tile navigates to
       // '/planning/no-fly'. The route used to live under 'dive-planner'
@@ -1408,6 +1609,28 @@ void main() {
       expect(cnsOtu!.builder!(context, state), isA<CnsOtuPage>());
     });
 
+    testWidgets('unitConverter route builds the UnitConverterPage', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      final context = tester.element(find.byType(SizedBox));
+
+      final route = _findRouteByName(
+        router.configuration.routes,
+        'unitConverter',
+      );
+      expect(route, isNotNull);
+      final state = GoRouterState(
+        router.configuration,
+        uri: Uri.parse('/planning/unit-converter'),
+        matchedLocation: '/planning/unit-converter',
+        fullPath: '/planning/unit-converter',
+        pathParameters: const {},
+        pageKey: const ValueKey('/planning/unit-converter'),
+      );
+      expect(route!.builder!(context, state), isA<UnitConverterPage>());
+    });
+
     testWidgets(
       'editPlan builder threads planId; divePlanner builds a new plan',
       (tester) async {
@@ -1448,7 +1671,7 @@ void main() {
     // Regression: the gate used to live inside PlanningPage's and
     // GasCalculatorsPage's own build() methods. A plain GoRoute only renders
     // its own exact-match page, so a deep link straight to a leaf route below
-    // them (the deco calculator, a gas calculator detail page, ...) replaced
+    // them (the weight calculator, a gas calculator detail page, ...) replaced
     // those pages outright and never reached the gate. It now lives in a
     // ShellRoute around the whole /planning subtree, so whichever leaf route
     // matched is still wrapped.
@@ -1478,12 +1701,12 @@ void main() {
               shell.routes.any((r) => r is GoRoute && r.name == 'planning'),
         );
 
-    test('deco-calculator and the gas calculators share one gated shell', () {
-      final decoShell = shellContaining('decoCalculator');
+    test('weight-calculator and the gas calculators share one gated shell', () {
+      final weightShell = shellContaining('weightCalculator');
       final gasShell = shellContaining('gasCalculators');
-      expect(decoShell, same(gatedShell()));
+      expect(weightShell, same(gatedShell()));
       expect(
-        decoShell,
+        weightShell,
         same(gasShell),
         reason:
             'One shell must cover the whole /planning subtree, not a '
@@ -1497,14 +1720,14 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       final context = tester.element(find.byType(SizedBox));
 
-      final shell = shellContaining('decoCalculator');
+      final shell = shellContaining('weightCalculator');
       final state = GoRouterState(
         router.configuration,
-        uri: Uri.parse('/planning/deco-calculator'),
-        matchedLocation: '/planning/deco-calculator',
-        fullPath: '/planning/deco-calculator',
+        uri: Uri.parse('/planning/weight-calculator'),
+        matchedLocation: '/planning/weight-calculator',
+        fullPath: '/planning/weight-calculator',
         pathParameters: const {},
-        pageKey: const ValueKey('/planning/deco-calculator'),
+        pageKey: const ValueKey('/planning/weight-calculator'),
       );
       const leaf = SizedBox(key: Key('leaf'));
       // A NoTransitionPage, like every other top-level tab: a builder-only
@@ -1518,6 +1741,57 @@ void main() {
       expect((wrapped as PlanningDisclaimerGate).child, same(leaf));
     });
 
+    // The Deco Calculator was removed in favour of the Dive Planner (#6135):
+    // its page address and its hub selection both go to the planner.
+    testWidgets('the retired deco calculator addresses redirect to the dive '
+        'planner', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      final context = tester.element(find.byType(SizedBox));
+
+      Future<String?> redirect(String path, String location) async {
+        final route = _findRouteByPath(router.configuration.routes, path);
+        expect(route?.redirect, isNotNull, reason: path);
+        return route!.redirect!(
+          context,
+          GoRouterState(
+            router.configuration,
+            uri: Uri.parse(location),
+            matchedLocation: Uri.parse(location).path,
+            fullPath: path,
+            pathParameters: const {},
+            pageKey: ValueKey(location),
+          ),
+        );
+      }
+
+      // Each retired tool has both of its addresses redirected: the router
+      // builds the page route from the same map the hub redirect reads.
+      expect(kRetiredPlanningToolLocations, contains('deco-calculator'));
+      for (final MapEntry(key: id, value: target)
+          in kRetiredPlanningToolLocations.entries) {
+        expect(await redirect(id, '/planning/$id'), target, reason: id);
+        expect(
+          await redirect('/planning', '/planning?tool=$id'),
+          target,
+          reason: id,
+        );
+      }
+      expect(
+        kRetiredPlanningToolLocations['deco-calculator'],
+        '/planning/dive-planner',
+      );
+      expect(await redirect('/planning', '/planning?tool=no-fly'), isNull);
+      // The hub's redirect also runs for its children, which it must leave
+      // alone or the planner would redirect to itself.
+      expect(
+        await redirect(
+          '/planning',
+          '/planning/dive-planner?tool=deco-calculator',
+        ),
+        isNull,
+      );
+    });
+
     test('every tool under /planning is inside the gated shell', () {
       // Each of these is reachable by a direct deep link that bypasses
       // PlanningPage/GasCalculatorsPage entirely, so each needs its OWN
@@ -1527,7 +1801,6 @@ void main() {
         'planning',
         'divePlanner',
         'editPlan',
-        'decoCalculator',
         'gasCalculators',
         'weightCalculator',
         'surfaceInterval',
@@ -1559,7 +1832,7 @@ void main() {
   // The GaugeStrip widget test navigates through a stub router, so a chip
   // pointing at a path that does not exist in the real app would still pass
   // there. These assert the destinations resolve against the real config.
-  group('home gauge-strip chip destinations resolve', () {
+  group('home status light and header destinations resolve', () {
     const destinations = <String>[
       '/equipment',
       '/equipment/new',
@@ -1583,6 +1856,20 @@ void main() {
       '/settings/backup',
       '/settings/cloud-sync',
       '/dives/quality',
+      // Home header actions and its More menu (issue #4824).
+      '/dives/new',
+      '/planning/dive-planner',
+      '/settings/diver-profile/emergency-card',
+      '/buddies/swap',
+      '/trips/t1',
+      // Home panel destinations (issue #4824).
+      '/insights',
+      '/sites',
+      '/buddies',
+      '/species',
+      '/certifications/c1',
+      '/transfer/import-wizard',
+      '/settings/appearance/home/key-numbers',
     ];
 
     for (final destination in destinations) {
@@ -1593,6 +1880,20 @@ void main() {
           isFalse,
           reason: '$destination does not resolve to any route',
         );
+      });
+    }
+  });
+
+  group('buddy groups (issue #5814)', () {
+    for (final (location, name) in const [
+      ('/buddies/groups', 'buddyGroups'),
+      ('/buddies/groups/new', 'newBuddyGroup'),
+      ('/buddies/groups/g1', 'buddyGroup'),
+    ]) {
+      test('$location opens $name, not a buddy', () {
+        final match = router.configuration.findMatch(Uri.parse(location));
+        expect(match.isError, isFalse);
+        expect(match.last.route.name, name);
       });
     }
   });
@@ -2440,6 +2741,7 @@ void main() {
       '/settings/import-options',
       '/settings/data-tools',
       '/settings/agent-access',
+      '/settings/immich',
       '/settings/setup',
       '/settings/setup?step=sync',
       '/settings/setup?again=true',

@@ -13,6 +13,7 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set_geofence.dart';
+import 'package:submersion/features/equipment/domain/services/geofence_radius_scale.dart';
 import 'package:submersion/features/equipment/domain/services/set_bundle_resolver.dart';
 import 'package:submersion/features/equipment/domain/services/set_history_diff.dart';
 
@@ -44,7 +45,10 @@ class EquipmentSetWrites extends WritableEntry with PlannedDiveRescan {
       'latitude': FieldCodec.number(min: -90, max: 90),
       'longitude': FieldCodec.number(min: -180, max: 180),
       // The geofence editor's slider range.
-      'radius_m': FieldCodec.number(min: 500, max: 100000),
+      'radius_m': FieldCodec.number(
+        min: GeofenceRadiusScale.minMeters,
+        max: GeofenceRadiusScale.maxMeters,
+      ),
     }, maxItems: 20),
   };
 
@@ -101,7 +105,7 @@ class EquipmentSetWrites extends WritableEntry with PlannedDiveRescan {
     if (added.isNotEmpty) {
       final rows = await DatabaseService.instance.database
           .customSelect(
-            'SELECT id, is_active FROM equipment WHERE id IN '
+            'SELECT id, is_active, status FROM equipment WHERE id IN '
             '(${List.filled(added.length, '?').join(', ')})',
             variables: [for (final id in added) Variable.withString(id)],
           )
@@ -112,14 +116,15 @@ class EquipmentSetWrites extends WritableEntry with PlannedDiveRescan {
             check.soFar,
             row.read<String>('id'),
             stored: row.read<bool>('is_active'),
+            storedStatus: row.read<String>('status'),
           ))
             row.read<String>('id'),
       ];
       if (out.isNotEmpty) {
         return PlanBlock(
           BlockReason.invalidValue,
-          'equipment_ids: ${out.join(', ')} is not in the kit (retired, sold '
-          'or wanted).',
+          'equipment_ids: ${out.join(', ')} is not in the kit (retired, sold, '
+          'wanted, or not owned and not kept with the diver\'s gear).',
         );
       }
     }

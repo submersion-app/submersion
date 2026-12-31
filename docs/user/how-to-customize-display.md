@@ -30,6 +30,8 @@ Open **Settings > Appearance**. The first group holds the settings that change t
 > [!TIP]
 > On a computer, a large display size can make the window behave like a narrower screen, so some pages switch to their phone layout. Turn the size down a step if a page looks cramped.
 
+**Turn vibrations on or off.** On a phone, Submersion gives a short vibration when something happens that you would otherwise only see: a list reaches its top or bottom, a slider moves one step, the scrubber at the edge of the dive list or media library passes an entry (a short pulse) or a label such as a month or a year (a firm step, also at either end), you pull to refresh or lift a row to reorder it, a copy or a delete is done, a dive computer download or an import, backup or sync you started finishes or fails, and a plan edit crosses a limit such as ppO₂ or CNS. **Haptic feedback**, under **Haptics** at the end of **Settings > Notifications**, turns them all off. It shows only on iPhone and Android, and your phone's own vibration settings still apply.
+
 ## 2. Units and date format
 
 You chose metric or imperial units when you first set up Submersion. To change them, open **Settings > Units**.
@@ -38,7 +40,7 @@ You chose metric or imperial units when you first set up Submersion. To change t
 
 **Switch everything at once.** Under **Quick Select**, tap **Metric** or **Imperial**. The seven units listed below it in the same card (depth, temperature, pressure, volume, weight, altitude and distance) all change together. Nothing else on the page changes with them.
 
-**Mix and match.** In the same card, tap a unit to pick it on its own. For example, keep metres for depth but use **PSI** for tank pressure. **Quick Select** then shows **Custom** by itself; tapping **Custom** does nothing on its own.
+**Mix and match.** In the same card, tap a unit to pick it on its own. For example, keep metres for depth but use **PSI** for cylinder pressure. **Quick Select** then shows **Custom** by itself; tapping **Custom** does nothing on its own.
 
 **Set the time and date format.** Under **Time & Date**, tap **Time Format** to choose **12-hour** or **24-hour**, and **Date Format** to choose how dates are written. Each choice shows an example.
 
@@ -48,13 +50,15 @@ You chose metric or imperial units when you first set up Submersion. To change t
 
 The Dashboard is the **Home** screen. To choose what it shows, open **Settings > Appearance**, then under **Sections** tap **Home**.
 
-![Home screen settings with Home cards, their drag handles and switches](images/how-to/customize-display/04-home-screen.png)
+![Home screen settings with the layout picker and the panel list, with drag handles and switches](images/how-to/customize-display/04-home-screen.png)
 
-**Choose and order the cards.** Under **Home cards**, turn a card's switch off to hide it, and drag the handle beside a card to move it up or down. Some cards, such as **Milestones** and **On this day**, hide themselves while they have nothing to show.
+**Pick a layout.** Under **Layout**, choose **Balanced**, **Ready**, **Trends** or **Logbook** as a starting point.
 
-**Choose the status chips.** The small chips across the top of the Dashboard, such as **No-fly timer** and **Gear service**, each have a switch under **Status chips**. A safety warning, such as gear that is overdue for service, still shows even if you hid its chip.
+**Choose and order the panels.** Under **Panels**, turn a panel's switch off to hide it, and drag the handle beside a panel to move it up or down. Some panels, such as **On this day** and **Recent media**, hide themselves while they have nothing to show. **Quick Actions**, large buttons for logging and planning dives, starts at the top right; it is Home's way to those actions, so hide it only if you reach them elsewhere. Tap **Key numbers** to choose the numbers in the row at the top.
 
-Changed too much? **Reset to default** puts the cards back as they were.
+**Choose the status lights.** The lights in the Dashboard's header, such as **No-fly timer** and **Gear service**, each have a switch under **Status chips**. A safety warning, such as gear that is overdue for service, still shows even if you hid its light.
+
+Changed too much? **Reset to default** returns to the Balanced layout.
 
 ## 4. Your dive list
 
@@ -88,6 +92,8 @@ Choose **Phone** or **Desktop** at the top; each has its own order.
 
 **Reset to defaults** restores the original order.
 
+The layout is saved on this device only. Arrange it on each phone and computer you use; changing the **Phone** tab on a computer does not change your phone.
+
 ## Check it worked
 
 - The app shows your theme, light or dark choice and text size everywhere.
@@ -104,8 +110,9 @@ If you sync between devices (see [Set Up Sync, Backups and Photos](how-to-sync-b
 |-----|-----|
 | Colour theme | Light or dark |
 | Units, time and date format | Display size |
-| Dive list layout, fields and card colours | Dashboard cards and status chips |
+| Dive list layout, fields and card colours | Dashboard header, layout, panels and status lights |
 | | Navigation order and labels |
+| | Haptic feedback |
 
 ## If something goes wrong
 

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/presentation/utils/dive_type_autofill.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
 void main() {
@@ -202,6 +203,162 @@ void main() {
         selectedTypeIds: const ['recreational', 'wreck'],
       );
       expect(afterRetick, isEmpty);
+    });
+  });
+
+  // Issue #2026: the editable mapping and a site's own list.
+  SiteTypeDiveTypeLink link(String site, String dive, {bool linked = true}) =>
+      SiteTypeDiveTypeLink(
+        id: '$site-$dive',
+        diverId: 'd1',
+        siteTypeId: site,
+        diveTypeId: dive,
+        linked: linked,
+        createdAt: epoch,
+        updatedAt: epoch,
+      );
+
+  final withTraining = [...diveTypes, diveType('training', 'Training')];
+
+  group('resolveSiteDiveTypeIds', () {
+    test('no rows and null list equal the name match', () {
+      final siteTypes = [siteType('wreck', 'Wreck'), siteType('reef', 'Reef')];
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: null,
+          siteTypes: siteTypes,
+          diveTypes: diveTypes,
+          links: const [],
+        ),
+        diveTypeIdsForSiteTypes(siteTypes: siteTypes, diveTypes: diveTypes),
+      );
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: null,
+          siteTypes: siteTypes,
+          diveTypes: diveTypes,
+          links: const [],
+        ),
+        ['wreck'],
+      );
+    });
+
+    test('a linked row adds a pair the names do not match', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: null,
+          siteTypes: [siteType('quarry', 'Quarry')],
+          diveTypes: withTraining,
+          links: [link('quarry', 'training')],
+        ),
+        ['training'],
+      );
+    });
+
+    test('an unlinked row switches a name match off', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: null,
+          siteTypes: [siteType('wreck', 'Wreck')],
+          diveTypes: diveTypes,
+          links: [link('wreck', 'wreck', linked: false)],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('own list replaces the site types', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: ['cave'],
+          siteTypes: [siteType('cenote', 'Cenote')],
+          diveTypes: diveTypes,
+          links: [link('cenote', 'cavern')],
+        ),
+        ['cave'],
+      );
+    });
+
+    test('own empty list adds nothing', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: const [],
+          siteTypes: [siteType('wreck', 'Wreck')],
+          diveTypes: diveTypes,
+          links: const [],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('own list drops ids the diver does not have', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: ['cave', 'custom-gone'],
+          siteTypes: const [],
+          diveTypes: diveTypes,
+          links: const [],
+        ),
+        ['cave'],
+      );
+    });
+
+    test('result follows dive type order', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: ['night', 'cave'],
+          siteTypes: const [],
+          diveTypes: diveTypes,
+          links: const [],
+        ),
+        ['cave', 'night'],
+      );
+    });
+
+    test('a link to a dive type the diver lacks adds nothing', () {
+      expect(
+        resolveSiteDiveTypeIds(
+          siteDiveTypeIds: null,
+          siteTypes: [siteType('quarry', 'Quarry')],
+          diveTypes: diveTypes,
+          links: [link('quarry', 'training')],
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('mappedDiveTypeIds', () {
+    final custom = [...diveTypes, diveType('sump_x1', 'Sump', builtIn: false)];
+    final sump = siteType('sump_y2', 'Sump', builtIn: false);
+
+    test('a custom site type maps to the custom dive type named alike', () {
+      expect(
+        mappedDiveTypeIds(siteType: sump, diveTypes: custom, links: const []),
+        {'sump_x1'},
+      );
+    });
+
+    test('an unlinked row takes the custom name match away', () {
+      expect(
+        mappedDiveTypeIds(
+          siteType: sump,
+          diveTypes: custom,
+          links: [link('sump_y2', 'sump_x1', linked: false)],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('rows of other site types are ignored', () {
+      expect(
+        mappedDiveTypeIds(
+          siteType: siteType('wreck', 'Wreck'),
+          diveTypes: diveTypes,
+          links: [link('reef', 'night')],
+        ),
+        {'wreck'},
+      );
     });
   });
 }

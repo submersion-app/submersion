@@ -3,9 +3,11 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/gps_log/data/repositories/track_geometry_cache_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -179,6 +181,56 @@ void main() {
     );
     expect(layer.polylines.last.hitValue, 'gps:t1');
     expect(layer.polylines.last.strokeWidth, 4.0);
+  });
+
+  testWidgets('the selected track carries its dark edge, the rest a light '
+      'edge alone', (tester) async {
+    await _pump(
+      tester,
+      items: [GpsTrackItem(_gps('t1', 20)), GpsTrackItem(_gps('t2', 25))],
+      selectedKey: 'gps:t1',
+    );
+    final lines = tester
+        .widget<PolylineLayer<String>>(find.byType(PolylineLayer<String>))
+        .polylines;
+    final [other, selected] = lines;
+
+    // The dark edge drawn just before the selected line, above every other
+    // track, so none of them cuts through it.
+    expect(selected.color, MapTrackColors.track);
+    expect(selected.borderColor, MapTrackColors.casing);
+    expect(selected.borderStrokeWidth, MapTrackStyle.edgeWidth * 2);
+
+    // The rest muted, on a light edge they carry themselves: all of them
+    // share one style, so flutter_map draws every edge before any line.
+    expect(other.color, MapTrackColors.inactive);
+    expect(other.borderColor, MapTrackColors.halo);
+    expect(other.borderStrokeWidth, MapTrackStyle.haloWidth * 2);
+
+    // Only the selected track's light edge, outside its dark one, is drawn
+    // in the layer below the tracks.
+    final halo = tester
+        .widget<PolylineLayer>(find.byKey(MapTrackStyle.underlayKey))
+        .polylines
+        .single;
+    expect(halo.points, selected.points);
+    expect(halo.color, MapTrackColors.halo);
+    expect(
+      halo.strokeWidth,
+      selected.strokeWidth +
+          MapTrackStyle.edgeWidth * 2 +
+          MapTrackStyle.haloWidth * 2,
+    );
+    expect(halo.hitValue, isNull);
+  });
+
+  testWidgets('with nothing selected there is no edge layer', (tester) async {
+    await _pump(
+      tester,
+      items: [GpsTrackItem(_gps('t1', 20)), GpsTrackItem(_gps('t2', 25))],
+    );
+    expect(find.byType(PolylineLayer<String>), findsOneWidget);
+    expect(find.byKey(MapTrackStyle.underlayKey), findsNothing);
   });
 
   testWidgets('an underwater-only map has no GPS layer', (tester) async {

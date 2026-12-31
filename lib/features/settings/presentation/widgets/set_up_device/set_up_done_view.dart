@@ -73,13 +73,24 @@ class _SetUpDoneViewState extends ConsumerState<SetUpDoneView> {
         progress != null &&
         progress.total > progress.copied;
 
-    Widget outcome(IconData icon, String title, DataRowStatus status) =>
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(icon),
-          title: Text(title),
-          subtitle: Text(dataRowStatusText(l10n, status, now)),
-        );
+    Widget outcome(IconData icon, String title, DataRowStatus status) {
+      final sentence = dataRowStatusText(l10n, status, now);
+      // A problem sync outcome keeps when it last synced, as the Data
+      // page's Sync row does (#2064).
+      final detail = dataRowDetailText(l10n, status, now);
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: detail == null
+            ? Text(sentence)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(sentence), Text(detail)],
+              ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

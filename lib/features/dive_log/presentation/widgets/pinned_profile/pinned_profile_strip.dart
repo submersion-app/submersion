@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -13,6 +15,7 @@ import 'package:submersion/features/dive_log/presentation/providers/active_sourc
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_consumption_tooltip.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_band.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/pinned_strip_layer_animator.dart';
@@ -23,6 +26,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_marker_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_geometry.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_hidden_metrics.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_lift.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_values.dart';
@@ -156,6 +160,28 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
           sourceProfileAnalysisProvider((diveId: _diveId, sourceId: sourceId)),
         )
         .value;
+    final hidesStops =
+        analysis?.hasComputerStopInfo == false &&
+        hidesDecoStops(
+          hasComputerStopInfo: false,
+          decoStopSource: ref.watch(
+            profileLegendProvider.select((s) => s.decoStopSource),
+          ),
+          others: [
+            for (final id in ref.watch(overlaySourcesProvider(_diveId)))
+              ref.watch(
+                sourceProfileAnalysisProvider((
+                  diveId: _diveId,
+                  sourceId: id,
+                )).select((a) => a.value?.hasComputerStopInfo),
+              ),
+          ],
+        );
+    final hidesNdl = watchHiddenComputerMetrics(
+      ref,
+      _diveId,
+      analysis,
+    ).contains(ComputerMetric.ndl);
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -173,6 +199,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       chartProfile: profile,
       analysis: analysis,
       cursorIndex: cursor,
+      hidesNdl: hidesNdl,
     );
     final selectedSeconds =
         cursor != null && cursor >= 0 && cursor < profile.length
@@ -188,6 +215,9 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
               units,
               context.l10n,
               palette: palette,
+              // Nor a stop the computer did not record: on DC without one
+              // the strip draws none, though the model may be in deco.
+              hidesStops: hidesStops || analysis?.decoStopFallback != null,
             ),
             ...stripLayerTooltipRows(
               layers: layers,
@@ -218,6 +248,9 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
     // frame either way.
     final lift = background >= 1 ? condense : 0.0;
     final showTooltip = rows.isNotEmpty && condense >= 1;
+    final showDecoZone = ref.watch(
+      profileLegendProvider.select((legend) => legend.showDecoZone),
+    );
     final stripPainter = PinnedStripPainter(
       profile: profile,
       curveColor: depthColor,
@@ -225,12 +258,14 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       fillColors: GasColors.gradientColors(depthColor),
       from: widget.morphFrom,
       morph: condense,
-      ndlCurve: analysis?.ndlCurve,
+      ndlCurve: hidesNdl ? null : analysis?.displayNdlCurve,
       ceilingCurve: analysis?.ceilingCurve,
-      decoStopCurve: analysis?.decoStopCurve,
+      decoZoneCurve: showDecoZone ? analysis?.decoZoneCurve : null,
+      decoStopCurve: hidesStops ? null : analysis?.decoStopCurve,
       surfaceColor: card.fill,
       ndlColor: palette.colorOf(ProfileMetric.ndl),
       ceilingColor: palette.colorOf(ProfileMetric.ceiling),
+      decoZoneColor: palette.colorOf(ProfileMetric.decoZone),
       maxDepthColor: palette.colorOf(ProfileMetric.maxDepth),
       curveHeight: stripHeight,
       extraMaxDepthMeters: _ghostDepth(profile, layers),

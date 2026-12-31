@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_hosts.dart';
+import 'private_system_temp.dart';
+import 'redirect_following.dart';
 
 /// Whether [host] is this machine: `localhost` or a name under `.localhost`,
 /// a loopback address such as 127.0.0.1, ::1 or ::ffff:127.0.0.1 (as text, an
@@ -136,7 +138,8 @@ String Function(Uri) _guardedProxy([String Function(Uri)? chosen]) => (uri) {
 
 /// A real [HttpClient] that answers declared fake hosts (fake_hosts.dart) from
 /// memory, and otherwise can only reach this machine. A caller that sets its
-/// own findProxy cannot lift the refusal.
+/// own findProxy cannot lift the refusal. It follows redirects itself
+/// (redirect_following.dart), so each hop is routed the same way.
 class _RoutingHttpClient implements HttpClient {
   _RoutingHttpClient(this._inner) {
     _inner.findProxy = _guardedProxy();
@@ -144,9 +147,19 @@ class _RoutingHttpClient implements HttpClient {
 
   final HttpClient _inner;
 
+  /// Not async: dart:io throws some errors (an unsupported scheme, a closed
+  /// client) synchronously, and those must still escape the same way.
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) =>
-      isFakeHost(url.host)
+  Future<HttpClientRequest> openUrl(String method, Uri url) => _openHop(
+    method,
+    url,
+  ).then((request) => RedirectFollowingRequest(request, _openHop));
+
+  /// One request to [url] that does not follow redirects on its own. A fake
+  /// host answers only over HTTP or HTTPS; any other scheme goes to the inner
+  /// client, which rejects it as dart:io does.
+  Future<HttpClientRequest> _openHop(String method, Uri url) =>
+      (url.isScheme('http') || url.isScheme('https')) && isFakeHost(url.host)
       ? Future.value(FakeHostClientRequest(method, url))
       : _inner.openUrl(method, url);
 
@@ -295,13 +308,23 @@ class _RoutingHttpClient implements HttpClient {
   void close({bool force = false}) => _inner.close(force: force);
 }
 
-/// Sockets that can only reach this machine.
+/// Sockets that can only reach this machine, and a temp directory no other
+/// test process uses.
 ///
 /// Covers `Socket.connect` and `Socket.startConnect`. A secure socket connects
 /// below this hook, so an HTTPS request is refused by
 /// [BlockedNetworkHttpOverrides] instead, and a TLS socket opened directly with
 /// `SecureSocket.connect` is not refused at all; nothing in lib/ opens one.
 final class BlockedNetworkIOOverrides extends IOOverrides {
+  /// What `Directory.systemTemp` answers. `test/flutter_test_config.dart`
+  /// deletes it once every test has run.
+  late final privateTemp = PrivateSystemTemp(
+    () => super.getSystemTempDirectory(),
+  );
+
+  @override
+  Directory getSystemTempDirectory() => privateTemp.directory;
+
   @override
   Future<Socket> socketConnect(
     host,

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
@@ -131,6 +132,9 @@ void main() {
 
       expect(find.text('Wing'), findsOneWidget);
       expect(find.text('Travel kit'), findsNothing);
+      // Compact mode draws the compact card, not the detailed one.
+      expect(find.byType(CompactEquipmentListTile), findsNWidgets(2));
+      expect(find.byType(EquipmentListTile), findsNothing);
     });
 
     testWidgets('a tag filter keeps only items carrying a selected tag', (

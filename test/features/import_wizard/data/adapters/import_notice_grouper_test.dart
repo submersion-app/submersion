@@ -189,6 +189,7 @@ void main() {
           ImportNoticeKind.macdiveProfileUndecodable,
       ImportWarningCode.profileUndecodableOnPlatform:
           ImportNoticeKind.profileUndecodableOnPlatform,
+      ImportWarningCode.macdiveLogKept: ImportNoticeKind.macdiveLogKept,
       ImportWarningCode.columnsNotImported: ImportNoticeKind.columnsNotImported,
       ImportWarningCode.valuesNotConverted: ImportNoticeKind.valuesNotConverted,
       ImportWarningCode.gasMixesCapped: ImportNoticeKind.gasMixesCapped,
@@ -239,6 +240,7 @@ void main() {
       ImportWarningCode.profileUnreadable,
       ImportWarningCode.macdiveProfileUndecodable,
       ImportWarningCode.profileUndecodableOnPlatform,
+      ImportWarningCode.macdiveLogKept,
     ]) {
       final notices = groupImportNotices([_coded(code, count: 9)], 2);
       expect(notices.single.count, 2, reason: '$code');

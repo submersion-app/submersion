@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_sites/data/catalogue/catalogue_enum_nam
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
 
 /// A catalogue file, read.
 class ParsedSiteCatalogue {
@@ -17,11 +18,16 @@ class ParsedSiteCatalogue {
   /// The researched records this catalogue no longer ships, and why.
   final List<CatalogueWithdrawal> withdrawn;
 
+  /// When the file was generated (`metadata.generated_at`), in UTC; null
+  /// when it does not say (issue #5218).
+  final DateTime? generatedAt;
+
   const ParsedSiteCatalogue({
     required this.format,
     required this.sites,
     required this.sources,
     this.withdrawn = const [],
+    this.generatedAt,
   });
 }
 
@@ -64,11 +70,6 @@ const Set<String> kParsedCatalogueFields = {
 /// Names the sea at a position, or null when it is inland or unknown.
 typedef SeaNamer = String? Function(double latitude, double longitude);
 
-/// Site types that are fresh water wherever they are. The sea table
-/// reaches a few kilometres inland, to catch sites recorded from a beach,
-/// and one of these that close to a coast is still not in the sea.
-const _inlandTypeIds = {'lake', 'quarry', 'river', 'spring', 'cenote', 'pool'};
-
 /// Reads the text of `assets/data/site_catalogue.json`.
 ///
 /// Forgiving by record: a record without an id, a name or a source is
@@ -97,8 +98,12 @@ ParsedSiteCatalogue parseSiteCatalogue(String json, {SeaNamer? seaAt}) {
       ? metadata
       : const <String, dynamic>{};
 
+  final generatedAt = meta['generated_at'];
   return ParsedSiteCatalogue(
     format: _int(meta['format']) ?? 0,
+    generatedAt: generatedAt is String
+        ? DateTime.tryParse(generatedAt)?.toUtc()
+        : null,
     sites: [
       for (final raw in rawSites)
         if (raw is Map<String, dynamic>) ?_site(raw, seaAt),
@@ -193,7 +198,8 @@ String? _sea(
   SeaNamer? seaAt,
 ) {
   if (location == null || seaAt == null) return null;
-  if (waterType == WaterType.fresh || typeIds.any(_inlandTypeIds.contains)) {
+  if (waterType == WaterType.fresh ||
+      typeIds.any(kInlandSiteTypeIds.contains)) {
     return null;
   }
   return seaAt(location.latitude, location.longitude);

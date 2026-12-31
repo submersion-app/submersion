@@ -113,6 +113,24 @@ void main() {
     expect((ruleActionsToJson(back)['actions']! as List).take(4), raws);
   });
 
+  // A temperature is bulk-edit only (#5888): a rule naming one would write
+  // NULL, since a rule's values never carry it, so it is kept, never run.
+  test('keeps a set of a field no rule can set as unknown', () {
+    for (final field in ['airTemp', 'waterTemp']) {
+      final raw = {
+        'kind': 'setDiveField',
+        'field': field,
+        'values': {field: 20},
+      };
+      final back = ruleActionsFromJson({
+        'version': 1,
+        'actions': [raw],
+      });
+      expect(back.single, isA<UnknownRuleAction>(), reason: field);
+      expect((back.single as UnknownRuleAction).raw, raw, reason: field);
+    }
+  });
+
   test('keeps an unknown kind', () {
     final raw = {'kind': 'addTank', 'volume': 12};
     final back = ruleActionsFromJson({

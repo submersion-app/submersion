@@ -62,6 +62,23 @@ enum HealthReason {
   /// A store attached here could not be opened with this device's keys
   /// (#4561).
   mediaStoreUnreachable,
+
+  /// A photo subscription (a shared album) cannot be read on this device
+  /// until its password is entered: none saved here, or the saved one was
+  /// refused. Passwords never sync.
+  mediaSubscriptionNeedsPassword,
+
+  /// A photo subscription's last poll on this device failed for another
+  /// reason (a changed feed format, an unreachable server).
+  mediaSubscriptionFailing,
+
+  /// An Immich server refused this device's API key on its last check here
+  /// (revoked, expired, or missing a permission). Keys never sync.
+  mediaImmichKeyRejected,
+
+  /// An Immich server's last check on this device failed for another reason
+  /// (unreachable, an answer the app cannot read).
+  mediaImmichFailing,
 }
 
 /// One feature's health: its level, the reason behind it, and any values the
@@ -139,16 +156,19 @@ class FeatureHealth extends Equatable {
 
 /// The most severe finding of [health] whose reason is one of [reasons];
 /// ties go to the earliest. With [subjectId], only findings about that
-/// subject count. Null when none matches.
+/// subject count; with [subjectIds], only findings about one of them. Null
+/// when none matches.
 FeatureHealth? findingFor(
   FeatureHealth health,
   Set<HealthReason> reasons, {
   String? subjectId,
+  Set<String>? subjectIds,
 }) {
   FeatureHealth? best;
   for (final f in health.findings) {
     if (!reasons.contains(f.reason)) continue;
     if (subjectId != null && f.subjectId != subjectId) continue;
+    if (subjectIds != null && !subjectIds.contains(f.subjectId)) continue;
     if (best == null || f.level.severity > best.level.severity) best = f;
   }
   return best;

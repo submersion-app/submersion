@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
@@ -11,8 +14,11 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
 
 import '../../../../helpers/bound_variables.dart';
+import '../../../../helpers/changeset_test_helpers.dart';
 import '../../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../../helpers/peer_pull.dart';
 import '../../../../helpers/test_database.dart';
@@ -108,6 +114,7 @@ void main() {
             diveId: Value('d1'),
             timestamp: Value(10),
             tankId: Value('kept'),
+            computerId: Value('c1'),
             createdAt: Value(nowMs),
           ),
         );
@@ -216,7 +223,9 @@ void main() {
         hasLength(1),
         reason: 'every replaced event is gone',
       );
-      // One tombstone for the dive's events, not one per event (#1926).
+      // One tombstone for the computer's events, not one per event
+      // (#1926), and not one for the whole dive, which a peer would also
+      // apply to another computer's events there.
       final tombstones = await db.select(db.deletionLog).get();
       expect(
         tombstones.where((d) => d.entityType == 'diveProfileEvents'),
@@ -226,7 +235,7 @@ void main() {
         tombstones
             .where((d) => d.entityType == EventScopeTombstone.entityType)
             .map((d) => d.recordId),
-        ['d1'],
+        ['d1|c1'],
       );
     },
   );
@@ -282,7 +291,7 @@ void main() {
         (deletions[entity] ?? const []).map((d) => d.id).toList();
     expect(ids('diveTanks'), ['gone']);
     expect(ids('diveProfileEvents'), isEmpty);
-    expect(ids(EventScopeTombstone.entityType), ['d1']);
+    expect(ids(EventScopeTombstone.entityType), ['d1|c1']);
     expect(ids('gasSwitches'), ['old-switch']);
   });
 
@@ -305,8 +314,9 @@ void main() {
     }
   });
 
-  test('keeps a user-authored annotation and re-stamps it newer than the '
-      'events tombstone', () async {
+  test('keeps a user-authored annotation without re-stamping it', () async {
+    // No scope reaches a user event on a peer inside the compatibility
+    // floor, and a fresh stamp would let this copy beat a peer's move of it.
     await seedPublishedDive();
     await db
         .into(db.diveProfileEvents)
@@ -322,18 +332,19 @@ void main() {
           ),
         );
     await publishEverything();
+    final before = await (db.select(
+      db.diveProfileEvents,
+    )..where((e) => e.id.equals('ann-1'))).getSingle();
 
     await reparse();
 
     final events = await db.select(db.diveProfileEvents).get();
     expect(events.map((e) => e.id), isNot(contains('old-event')));
     final kept = events.singleWhere((e) => e.id == 'ann-1');
-    final scope = (await db.select(db.deletionLog).get()).singleWhere(
-      (d) => d.entityType == EventScopeTombstone.entityType,
-    );
+    expect(kept.hlc, before.hlc);
     expect(
-      Hlc.parse(kept.hlc!).compareTo(Hlc.parse(scope.originHlc!)),
-      greaterThan(0),
+      (await db.select(db.syncRecords).get()).map((r) => r.recordId),
+      isNot(contains('ann-1')),
     );
   });
 
@@ -404,5 +415,102 @@ void main() {
     expect(result.status, isNot(SyncResultStatus.error));
     final onPeer = (await serializer.fetchRecord('diveTanks', 'kept'))!;
     expect(onPeer['transmitterSerial'], isNull);
+  });
+
+  test('a peer drops the pressure series the re-parse replaces or removes, '
+      'and keeps the one of a cylinder it keeps unpaired (#5524)', () async {
+    addTearDown(SyncClock.instance.reset);
+    await seedPublishedDive();
+    // A cylinder with a value the diver set by hand, which the parse no
+    // longer reports: kept, unpaired.
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('marked'),
+            diveId: Value('d1'),
+            computerId: Value('c1'),
+            tankOrder: Value(3),
+            sourceTankIndex: Value(3),
+            startPressure: Value(190),
+            handSetFields: Value('["startPressure"]'),
+          ),
+        );
+    final tankSeries = TankPressureSeriesRepository(
+      database: db,
+      syncRepository: SyncRepository(database: db),
+    );
+    Future<String> series(String tankId) => tankSeries.insertSeries(
+      diveId: 'd1',
+      tankId: tankId,
+      computerId: 'c1',
+      sourceId: 'src-1',
+      samples: const [
+        TankPressureSample(timestamp: 0, pressure: 180),
+        TankPressureSample(timestamp: 600, pressure: 120),
+      ],
+    );
+    final paired = await series('kept');
+    final removed = await series('gone');
+    final keptUnpaired = await series('marked');
+    final watermark = await publishEverything();
+    final goneTank = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('gone'))).getSingle();
+    final published = await (db.select(
+      db.tankPressureSeries,
+    )..where((t) => t.id.isIn([paired, removed]))).get();
+
+    await reparse();
+
+    final tombstones =
+        (await nextChangeset(
+          watermark,
+        )).deletions[TankPressureSeriesRepository.entityType] ??
+        const <SyncDeletion>[];
+    expect(
+      {for (final d in tombstones) d.id},
+      {paired, removed},
+      reason:
+          'the paired series is replaced and the removed one goes; '
+          'the kept cylinder keeps its own',
+    );
+
+    // A peer still holding the series as they were published.
+    await db.into(db.diveTanks).insert(goneTank);
+    for (final row in published) {
+      await db.into(db.tankPressureSeries).insert(row);
+    }
+    await db.customStatement('DELETE FROM sync_records');
+    final cloud = FakeCloudStorageProvider();
+    const data = SyncData();
+    await seedPeerBaseFromPayload(
+      cloud,
+      'peer-b',
+      SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 9000,
+        deviceId: 'peer-b',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: {TankPressureSeriesRepository.entityType: tombstones},
+      ),
+    );
+
+    final result = await SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+      cloudProvider: cloud,
+    ).performSync();
+
+    expect(result.status, isNot(SyncResultStatus.error));
+    final onPeer = {
+      for (final row in await db.select(db.tankPressureSeries).get()) row.id,
+    };
+    expect(onPeer, contains(keptUnpaired));
+    expect(onPeer, isNot(contains(paired)));
+    expect(onPeer, isNot(contains(removed)));
   });
 }

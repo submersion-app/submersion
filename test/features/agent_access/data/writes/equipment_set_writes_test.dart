@@ -74,6 +74,22 @@ void main() {
   });
   tearDown(() => tearDownTestDatabase());
 
+  test('an item kept out of the kit is refused, saying why (#3326)', () async {
+    await gear('rent');
+    await (db.update(db.equipment)..where((e) => e.id.equals('rent'))).write(
+      const EquipmentCompanion(status: Value('rental'), isActive: Value(false)),
+    );
+    final id = await created({'name': 'Red Sea'});
+
+    final plan = await h.preview([
+      members(id, add: ['rent']),
+    ]);
+    expect(
+      plan.items.single.block!.detail,
+      contains('not owned and not kept with the diver\'s gear'),
+    );
+  });
+
   test('a set is created, renamed and deleted with its geofences', () async {
     final id = await created({
       'name': 'Red Sea',
@@ -397,15 +413,31 @@ void main() {
     expect(again.unchanged.single.id, id);
   });
 
-  test('a geofence radius outside 500 m to 100 km is refused', () async {
+  test('a geofence radius outside 500 m to 500 km is refused', () async {
     final plan = await h.preview([
       createOp('equipment_sets', {
         'name': 'Tiny',
         'geofences': [fence(27.0, radius: 50)],
       }),
+      createOp('equipment_sets', {
+        'name': 'Huge',
+        'geofences': [fence(27.0, radius: 600000)],
+      }),
     ]);
 
-    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    expect(plan.items[0].block!.reason, BlockReason.invalidValue);
+    expect(plan.items[1].block!.reason, BlockReason.invalidValue);
+  });
+
+  test('a regional geofence up to 500 km is allowed (issue #5380)', () async {
+    final plan = await h.preview([
+      createOp('equipment_sets', {
+        'name': 'Red Sea',
+        'geofences': [fence(27.0, radius: 500000)],
+      }),
+    ]);
+
+    expect(plan.items.single.block, isNull);
   });
 
   group('what a set carries besides gear (issue #4525)', () {

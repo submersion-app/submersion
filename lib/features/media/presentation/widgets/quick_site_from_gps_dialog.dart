@@ -121,7 +121,14 @@ class _QuickSiteFromGpsDialogState
         children: [
           Icon(Icons.add_location_alt, color: colorScheme.primary),
           const SizedBox(width: 8),
-          Text(context.l10n.media_quickSiteDialog_title),
+          // Shrinks a translation too long for a narrow dialog (#5811).
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(context.l10n.media_quickSiteDialog_title),
+            ),
+          ),
         ],
       ),
       content: Form(

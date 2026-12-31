@@ -181,9 +181,13 @@ class _EquipmentLocationEditDialogState
                 ),
         ),
         // None means no link. A link to a buddy not on this device yet is
-        // still a link, so it reads blank and can still be cleared.
+        // still a link, so it reads blank and can still be cleared. The
+        // buddy reads with its suffix (issue #5795); the place name the
+        // pick fills in stays bare.
         child: Text(
-          id == null ? l10n.equipment_locations_buddyNone : buddy?.name ?? '',
+          id == null
+              ? l10n.equipment_locations_buddyNone
+              : buddy?.labelWithSuffix ?? '',
         ),
       ),
     );

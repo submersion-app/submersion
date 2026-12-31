@@ -27,6 +27,7 @@ import 'package:submersion/features/data_quality/presentation/widgets/quality_fi
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_gas_mix_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -803,7 +804,7 @@ void main() {
     expect(find.text('Time (1)'), findsOneWidget);
     expect(find.text('Duplicates (1)'), findsOneWidget);
     expect(find.text('Profile (0)'), findsOneWidget);
-    expect(find.text('Tanks (0)'), findsOneWidget);
+    expect(find.text('Cylinders (0)'), findsOneWidget);
   });
 
   testWidgets('chip counts leave out closed findings on the filtered dive', (
@@ -926,9 +927,9 @@ void main() {
     }
 
     await openInbox();
-    await tester.tap(find.widgetWithText(FilterChip, 'Tanks (0)'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (0)'));
     await tester.pumpAndSettle();
-    expect(chipSelected(tester, 'Tanks (0)'), isTrue);
+    expect(chipSelected(tester, 'Cylinders (0)'), isTrue);
 
     navigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
@@ -1011,7 +1012,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Tanks (0)'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (0)'));
     await tester.pumpAndSettle();
 
     unawaited(
@@ -1027,7 +1028,7 @@ void main() {
 
     navigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
-    expect(chipSelected(tester, 'Tanks (0)'), isTrue);
+    expect(chipSelected(tester, 'Cylinders (0)'), isTrue);
   });
 
   testWidgets('a chip that hides every finding says so and offers the rest', (
@@ -1049,7 +1050,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Tanks (0)'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (0)'));
     await tester.pumpAndSettle();
 
     // The dive still has a Time finding, so the page must not call it clean.
@@ -1070,7 +1071,7 @@ void main() {
     final prefs = await _prefs();
     await tester.pumpWidget(_scope(prefs));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Tanks (0)'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (0)'));
     await tester.pumpAndSettle();
 
     expect(find.text('All clear'), findsOneWidget);
@@ -1696,6 +1697,12 @@ void main() {
       category: QualityCategory.pressure,
       params: const {'tankId': 't1', 'recordBar': 200.0, 'seriesBar': 50.0},
     ),
+    'remove starter cylinder': _f(
+      id: 'r-starter',
+      detectorId: 'starter_cylinder',
+      category: QualityCategory.tank,
+      params: const {'tankId': 't1', 'tankPosition': 0},
+    ),
     'swap pressure series': _f(
       id: 'r-swapseries',
       detectorId: 'tank_assignment',
@@ -1840,6 +1847,62 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 6));
   });
 
+  testWidgets('a crossed pair moves each series to its cylinder and keeps '
+      'the records (#5500)', (tester) async {
+    final entry = DateTime.utc(2026, 11, 7, 10);
+    await DiveRepository().createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: entry,
+        entryTime: entry,
+        tanks: const [
+          domain.DiveTank(id: 't1', startPressure: 207, endPressure: 63),
+          domain.DiveTank(id: 't2', startPressure: 201, endPressure: 76),
+        ],
+      ),
+    );
+    final tankRepo = TankPressureRepository();
+    await tankRepo.insertTankPressures('d1', {
+      't1': const [(timestamp: 0, pressure: 201.0)],
+      't2': const [(timestamp: 0, pressure: 207.0)],
+    });
+    final prefs = await _prefs();
+    await tester.pumpWidget(
+      _scope(
+        prefs,
+        findings: [
+          _f(
+            id: 'r-crossed',
+            detectorId: 'pressure_anomaly',
+            category: QualityCategory.pressure,
+            params: const {
+              'tankId': 't1',
+              'crossedTankIdB': 't2',
+              'tankPositionA': 0,
+              'tankPositionB': 1,
+            },
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Move each series to its cylinder'), findsOneWidget);
+    await tester.tap(find.byType(FilledButton).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Repair applied'), findsOneWidget);
+    expect(
+      (await tankRepo.getPressuresForTank('d1', 't1')).single.pressure,
+      207,
+    );
+    final t1 = (await DiveRepository().getDiveById(
+      'd1',
+    ))!.tanks.firstWhere((t) => t.id == 't1');
+    expect((t1.startPressure, t1.endPressure), (207.0, 63.0));
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+  });
+
   // Which computer a source finding is about used to show nowhere when the
   // source named no saved computer (issue #4209).
   group('source findings name their source (#4209)', () {
@@ -1924,7 +1987,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Suunto EON Core)',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Make Suunto EON Core the primary source'));
@@ -1968,7 +2034,10 @@ void main() {
 
       // Every action after the first shows on the expanded card.
       await tester.tap(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Suunto EON Core)',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Remove Suunto EON Core'));
@@ -2004,11 +2073,14 @@ void main() {
       await tester.pumpWidget(_scope(prefs, findings: [conflict()]));
       await tester.pumpAndSettle();
 
+      // With a computer, the source is named after it, not the model.
       await tester.tap(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Teric)',
+        ),
       );
       await tester.pumpAndSettle();
-      // With a computer, the source is named after it, not the model.
       final remove = find.textContaining(RegExp(r'^Remove '));
       await tester.ensureVisible(remove);
       await tester.tap(remove);
@@ -2044,7 +2116,10 @@ void main() {
 
       // Every action after the first shows on the expanded card.
       await tester.tap(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Suunto EON Core)',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Remove Suunto EON Core'));
@@ -2807,7 +2882,7 @@ void main() {
 
     // The picker lists the dive's other tank; choosing it dispatches the
     // reassignment (reported via a SnackBar).
-    await tester.tap(find.text('Tank 2'));
+    await tester.tap(find.text('Cylinder 2 (Air)'));
     await tester.pumpAndSettle();
 
     expect(find.byType(SnackBar), findsWidgets);
@@ -2835,7 +2910,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(bulkRemoveDuplicatesKey), findsNothing);
-      await tester.tap(find.widgetWithText(FilterChip, 'Tanks (1)'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (1)'));
       await tester.pumpAndSettle();
       expect(find.byKey(bulkRemoveDuplicatesKey), findsOneWidget);
       expect(
@@ -2849,7 +2924,7 @@ void main() {
       await tester.pumpWidget(await _wrap(repo));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Tanks (1)'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (1)'));
       await tester.pumpAndSettle();
       expect(find.byKey(bulkRemoveDuplicatesKey), findsNothing);
     });
@@ -2866,7 +2941,7 @@ void main() {
       await tester.pumpWidget(await _wrap(repo));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Tanks (1)'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (1)'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(inboxOverflowMenuKey));
       await tester.pumpAndSettle();
@@ -2908,7 +2983,7 @@ void main() {
       final repo = _FakeFindingsRepository([twin()]);
       await tester.pumpWidget(await _wrap(repo));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Tanks (1)'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (1)'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(bulkRemoveDuplicatesKey));
@@ -3001,7 +3076,7 @@ void main() {
       final prefs = await _prefs();
       await tester.pumpWidget(_scope(prefs, findings: [twin()]));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Tanks (1)'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Cylinders (1)'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(bulkRemoveDuplicatesKey));

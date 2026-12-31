@@ -106,8 +106,8 @@ void main() {
             TripsCompanion.insert(
               id: id,
               name: id,
-              startDate: t,
-              endDate: t,
+              startDate: const Value(t),
+              endDate: const Value(t),
               createdAt: t,
               updatedAt: t,
               diverId: Value(owner),

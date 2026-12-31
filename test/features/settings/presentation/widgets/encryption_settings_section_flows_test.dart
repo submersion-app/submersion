@@ -22,6 +22,7 @@ import 'package:submersion/features/backup/presentation/providers/backup_provide
 import 'package:submersion/features/settings/presentation/providers/git_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/features/settings/presentation/widgets/encryption_settings_section.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -279,6 +280,52 @@ void main() {
     expect(backupService.deleteCalls, 1);
     expect(syncNotifier.performSyncCalls, 1);
     expect(await keyStore.loadKey(), isNotNull);
+  });
+
+  // Both record a library Replace, which is dropped when the Google project
+  // of the sync records turns out to have changed (issue #4167).
+  testWidgets('turning encryption on or off settles the Google project '
+      'first', (tester) async {
+    for (final on in [true, false]) {
+      await setUpProviders(encryptionEnabled: !on, withStoredKey: !on);
+      final callsWhenSettled = <int>[];
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: wrap(
+            extra: [
+              settleBeforeReplaceProvider.overrideWithValue(
+                () async => callsWhenSettled.add(
+                  on ? service.enableCalls : service.disableCalls,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (on) {
+        await tester.tap(find.text('Enable encryption'));
+        await tester.pumpAndSettle();
+        for (final field in ['Passphrase', 'Confirm passphrase']) {
+          await tester.enterText(
+            find.widgetWithText(TextField, field),
+            _passphrase,
+          );
+        }
+        await tester.tap(find.text('Continue'));
+      } else {
+        await tester.tap(find.text('Turn off encryption'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Turn off encryption'),
+        );
+      }
+      await tester.pumpAndSettle();
+
+      expect(on ? service.enableCalls : service.disableCalls, 1);
+      expect(callsWhenSettled, [0], reason: on ? 'on' : 'off');
+    }
   });
 
   testWidgets('unlock flow on a locked device recovers the key and syncs', (

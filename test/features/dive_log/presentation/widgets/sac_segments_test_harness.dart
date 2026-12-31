@@ -59,7 +59,6 @@ SacRateDisplay sacRates({
 }) => SacRateDisplay(
   units: const UnitFormatter(AppSettings()),
   lane: lane,
-  normalizationFactor: 1.0,
   volumeFor: volumeFor ?? (_) => 10.0,
 );
 
@@ -72,6 +71,7 @@ Future<void> pumpSacSegmentsView(
   int? selectedTimestamp,
   ValueChanged<int?>? onCursorSeconds,
   Widget? laneSelector,
+  String? Function(String tankId)? cylinderTitle,
   double width = 342,
   Locale locale = const Locale('en'),
   TextScaler textScaler = TextScaler.noScaling,
@@ -97,6 +97,7 @@ Future<void> pumpSacSegmentsView(
                   selectedTimestamp: selectedTimestamp,
                   onCursorSeconds: onCursorSeconds,
                   laneSelector: laneSelector,
+                  cylinderTitle: cylinderTitle,
                 ),
               ),
             ),

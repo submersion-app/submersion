@@ -12,8 +12,9 @@ with a key derived from a passphrase only you know. Your storage provider then
 sees nothing but unreadable data. It is optional and off by default.
 
 > [!TIP]
-> **You still own your storage, and now you also hold the only key.** There is
-> still no Submersion server and no Submersion account. Encryption adds a
+> **You still own your storage, and now you also hold the only key.** Your
+> logbook still never goes to a Submersion server, and there is still no
+> Submersion account. Encryption adds a
 > passphrase that never leaves your devices, so not even your storage provider
 > can read your logbook.
 

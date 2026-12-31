@@ -34,14 +34,17 @@ class _EncryptedBackupOp extends StateNotifier<BackupOperationState>
   _EncryptedBackupOp() : super(const BackupOperationState());
 
   final secretsSeen = <String?>[];
+  final namesSeen = <String?>[];
 
   @override
   Future<void> restoreFromFilePath(
     String filePath, {
     RestoreMode mode = RestoreMode.merge,
     String? encryptionSecret,
+    RestoredBackup? restoredFrom,
   }) async {
     secretsSeen.add(encryptionSecret);
+    namesSeen.add(restoredFrom?.fileName);
     if (encryptionSecret == null) throw const BackupEncryptedException();
     state = const BackupOperationState(
       status: BackupOperationStatus.restoreComplete,
@@ -227,6 +230,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(fake.secretsSeen, [null, 'correct horse']);
+    // Both attempts name the picked file for the Restore Complete screen
+    // (issue #5347), not the picker's cached path.
+    expect(fake.namesSeen, ['backup.sbe', 'backup.sbe']);
   });
 
   // Restore completion (RestoreCompletePage + restartApp) is now handled at the

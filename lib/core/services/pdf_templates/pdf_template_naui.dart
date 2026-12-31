@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/pdf_templates.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
@@ -54,6 +55,7 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
     Map<String, PdfProfileSeries>? profiles,
     Uint8List? diverPhoto,
     bool includeVerificationAreas = false,
+    bool printCenterStamps = false,
     EquipmentArrangement gearArrangement = EquipmentArrangement.defaults,
     Map<String, DiveTypeEntity> diveTypesById = const {},
     Map<String, DiveRole> diveRolesById = const {},
@@ -295,6 +297,9 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
     // The dive's gas is its first breathing cylinder's, never a suit
     // inflation bottle's (issue #4243).
     final tank = dive.breathingTanks.firstOrNull;
+    final selfSignature = signatures
+        ?.where((s) => s.isSelfSignature)
+        .firstOrNull;
 
     return pw.Container(
       decoration: pw.BoxDecoration(
@@ -391,7 +396,7 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
                                 if (tank != null) ...[
                                   _buildNauiField(
                                     l10n.pdf_gas,
-                                    tank.gasMix.name,
+                                    tank.gasMix.localizedName(l10n),
                                   ),
                                   _buildNauiField(
                                     l10n.pdf_pressureStart,
@@ -480,7 +485,7 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
                             _buildVerificationLine(
                               l10n.pdf_signerInstructor,
                               signatures
-                                  ?.where((s) => !s.isBuddySignature)
+                                  ?.where((s) => s.isInstructorSignature)
                                   .firstOrNull,
                             ),
                             pw.SizedBox(height: 2),
@@ -496,6 +501,15 @@ class PdfTemplateNaui extends PdfTemplateBuilder {
                                   ?.where((s) => s.isBuddySignature)
                                   .firstOrNull,
                             ),
+                            // Only once the diver signed their own dive
+                            // (issue #6303).
+                            if (selfSignature != null) ...[
+                              pw.SizedBox(height: 2),
+                              _buildVerificationLine(
+                                l10n.pdf_signerDiver,
+                                selfSignature,
+                              ),
+                            ],
                           ],
                         ),
                       ),

@@ -39,6 +39,19 @@ jobs:
           github-token: ${{ github.token }}
           path: ./pr-meta
 
+      # A push that only merges main skips the iOS, macOS and Windows builds
+      # (the merge_only gate in ci.yaml) and uploads the id of the earlier run
+      # whose builds it reused. Absent on every other run, hence
+      # continue-on-error.
+      - name: Download reused-builds-run artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: reused-builds-run
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ./reused-meta
+
       - name: Upsert artifact-links comment
         uses: actions/github-script@v9
         with:
@@ -110,17 +123,69 @@ jobs:
             });
             const jobByName = new Map(jobsResp.data.jobs.map(j => [j.name, j]));
 
-            // 4. Render one row per platform.
+            // 3b. The earlier run whose builds this run reused, if it named
+            // one. The id comes from the untrusted PR run, like pr-number, so
+            // it is only believed when the run it names is a pull_request run
+            // of the same workflow, from the same repository and branch as
+            // this one. A forged id can then point at nothing but another
+            // build of the same pull request branch.
             const serverUrl = process.env.GITHUB_SERVER_URL || 'https://github.com';
+            let reused = null;
+            const reusedPath = './reused-meta/reused-builds-run.txt';
+            if (fs.existsSync(reusedPath)) {
+              const reusedId = fs.readFileSync(reusedPath, 'utf8').trim();
+              try {
+                if (!/^[0-9]{1,18}$/.test(reusedId)) {
+                  throw new Error('not a run id');
+                }
+                const source = (await github.rest.actions.getWorkflowRun({
+                  owner, repo, run_id: Number(reusedId),
+                })).data;
+                const sameBranch =
+                  source.id !== run.id &&
+                  source.event === 'pull_request' &&
+                  source.workflow_id === run.workflow_id &&
+                  source.head_branch === run.head_branch &&
+                  source.head_repository && run.head_repository &&
+                  source.head_repository.id === run.head_repository.id;
+                if (!sameBranch) {
+                  throw new Error('not an earlier run of this pull request branch');
+                }
+                const sourceArtifacts = await github.rest.actions.listWorkflowRunArtifacts({
+                  owner, repo, run_id: source.id, per_page: 100,
+                });
+                reused = {
+                  runUrl: `${serverUrl}/${owner}/${repo}/actions/runs/${source.id}`,
+                  shortSha: source.head_sha.substring(0, 7),
+                  artifactByName: new Map(
+                    sourceArtifacts.data.artifacts.map(a => [a.name, a]),
+                  ),
+                };
+              } catch (e) {
+                core.info(`Ignoring reused-builds-run '${reusedId}': ${e.message}`);
+              }
+            }
+
+            // 4. Render one row per platform.
             const runUrl = `${serverUrl}/${owner}/${repo}/actions/runs/${run.id}`;
+            let anyReused = false;
             const rows = PLATFORMS.map(p => {
               const artifact = artifactByName.get(p.artifact);
               const job = jobByName.get(p.job);
+              const earlier = reused && reused.artifactByName.get(p.artifact);
               let cell;
               if (artifact) {
                 cell = `[${p.artifact}](${runUrl}/artifacts/${artifact.id})`;
               } else if (job && job.conclusion === 'failure') {
                 cell = `❌ [build failed](${job.html_url})`;
+              } else if (job && job.conclusion === 'skipped' && earlier && !earlier.expired) {
+                // Not rebuilt for a merge of main: keep the download from the
+                // run whose build was reused, labelled with its commit.
+                anyReused = true;
+                cell = `[${p.artifact}](${reused.runUrl}/artifacts/${earlier.id}) ` +
+                  `from \`${reused.shortSha}\``;
+              } else if (job && job.conclusion === 'skipped' && earlier) {
+                cell = `⚠️ skipped (the build from \`${reused.shortSha}\` has expired)`;
               } else if (job && (job.conclusion === 'cancelled' || job.conclusion === 'skipped')) {
                 cell = '⚠️ skipped';
               } else if (job && job.conclusion === 'success') {
@@ -147,6 +212,14 @@ jobs:
             // 5. Build the comment body with the hidden sticky marker.
             const MARKER = '<!-- submersion-artifact-links -->';
             const shortSha = run.head_sha.substring(0, 7);
+            const reusedNote = anyReused
+              ? [
+                  'A download marked "from" a commit was built at that commit. ' +
+                  'This push only merged main, with no change that affects that ' +
+                  'platform alone, so it was not rebuilt.',
+                  '',
+                ]
+              : [];
             const body = [
               `**📦 Build artifacts for this PR** · commit \`${shortSha}\``,
               '',
@@ -154,6 +227,7 @@ jobs:
               '| --- | --- |',
               rows,
               '',
+              ...reusedNote,
               'Artifacts expire in 7 days. Downloading requires being signed in to GitHub. ' +
               'macOS needs two extractions: unzip the downloaded artifact, then unzip the ' +
               '`submersion-macos.zip` inside it to get a runnable `submersion.app`. ' +

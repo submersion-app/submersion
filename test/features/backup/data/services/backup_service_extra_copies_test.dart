@@ -714,8 +714,9 @@ void main() {
         record.filename,
         folderId: _folder,
       );
-      await preferences.updateRecord(
-        record.copyWith(
+      await preferences.changeRecord(
+        record.id,
+        (stored) => stored.copyWith(
           extraCloudCopies: [
             ExtraCloudCopy(
               accountId: copy.accountId,

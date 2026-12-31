@@ -103,6 +103,18 @@ class KeyboardListNavigator extends StatefulWidget {
 
   final Widget child;
 
+  /// Gives the list keyboard focus with the cursor on [key], as a pointer
+  /// down on that row's [KeyboardListItem] does: for a control that belongs
+  /// to a row but sits outside its item, such as an assembly's fold strip
+  /// in the Equipment list (issue #5869). [context] must sit below the
+  /// navigator.
+  static void focusRow(BuildContext context, String key) {
+    context
+        .getInheritedWidgetOfExactType<_KeyboardListScope>()
+        ?.state
+        ._pointerDownOn(key);
+  }
+
   /// Scrolls the row registered under [key] to the top of the list, building
   /// it first when it is off screen. Moves neither the cursor nor the
   /// selection. [context] must sit below the navigator.

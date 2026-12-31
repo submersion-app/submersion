@@ -138,12 +138,12 @@ class SubmersionCsvTable {
         : parseCsvTime(value, timeFormatForSuffix(_header(base)?.suffix));
   }
 
-  /// One warning per cell in [row] that has text but cannot be read as the
-  /// kind its column holds: a number under [numbers], a date under [dates],
-  /// a time under [times]. Such a cell is left out of the import, so a
-  /// spreadsheet edit never drops a value without saying so. [rowIndex] is
-  /// the row's index in [rows]; messages name the row as the spreadsheet
-  /// numbers it.
+  /// One warning per cell in [row] that has text but cannot be read as the kind
+  /// its column holds: a number under [numbers], a date under [dates], a time
+  /// under [times], a value one of [choices] reads. Such a cell is left out of
+  /// the import, so a spreadsheet edit never drops a value without saying so.
+  /// [rowIndex] is the row's index in [rows]; messages name the row as the
+  /// spreadsheet numbers it.
   List<ImportWarning> cellWarnings(
     List<String> row,
     int rowIndex,
@@ -151,6 +151,7 @@ class SubmersionCsvTable {
     Iterable<String> numbers = const [],
     Iterable<String> dates = const [],
     Iterable<String> times = const [],
+    Map<String, Enum? Function(String text)> choices = const {},
   }) {
     ImportWarning warn(String base, String value) => ImportWarning(
       severity: ImportWarningSeverity.warning,
@@ -172,6 +173,9 @@ class SubmersionCsvTable {
           warn(base, value),
       for (final base in times)
         if (text(row, base) case final value? when time(row, base) == null)
+          warn(base, value),
+      for (final MapEntry(key: base, value: read) in choices.entries)
+        if (text(row, base) case final value? when read(value) == null)
           warn(base, value),
     ];
   }

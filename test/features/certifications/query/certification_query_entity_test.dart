@@ -93,6 +93,25 @@ void main() {
     expect(await ids('course.name = AOW'), {'c1'});
   });
 
+  test(
+    'a bare word finds an extra credential\'s card number (#5734)',
+    () async {
+      await db.customStatement(
+        'UPDATE certifications SET credential_card_numbers = '
+        "'{\"cmas\":\"GER/F00-123456\"}' WHERE id = 'c1'",
+      );
+      // A malformed row reads as no numbers rather than failing the search.
+      await db.customStatement(
+        "UPDATE certifications SET credential_card_numbers = 'not json' "
+        "WHERE id = 'c3'",
+      );
+      expect(await ids('"ger/f00-123456"'), {'c1'});
+      expect(await ids('F00'), {'c1'});
+      expect(await ids('"px-1"'), {'c1'});
+      expect(await ids('json'), isEmpty);
+    },
+  );
+
   test('an unknown stored level is set but equals nothing', () async {
     expect(await ids('level:any'), {'c1', 'c2', 'c3'});
     expect(await ids('level = other'), isEmpty);

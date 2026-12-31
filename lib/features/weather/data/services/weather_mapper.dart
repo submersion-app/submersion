@@ -22,7 +22,11 @@ class WeatherMapper {
   /// - 71-77, 85-86: snow
   /// - 66-67: sleet (freezing rain)
   /// - 96-99: hail (thunderstorm with hail)
-  static Precipitation mapPrecipitation(num? mmPerHour, {int? weatherCode}) {
+  ///
+  /// Returns null when neither an amount nor a weather code was read: an
+  /// hour the archive has nothing for is not a dry one (#5427).
+  static Precipitation? mapPrecipitation(num? mmPerHour, {int? weatherCode}) {
+    if (mmPerHour == null && weatherCode == null) return null;
     // Check weather code for special precipitation types
     if (weatherCode != null) {
       if ((weatherCode >= 71 && weatherCode <= 77) ||

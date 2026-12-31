@@ -53,6 +53,20 @@ void main() {
       );
     });
 
+    test('saveSelfSignature rethrows on database error', () async {
+      await DatabaseService.instance.database.close();
+      DatabaseService.instance.resetForTesting();
+
+      await expectLater(
+        service.saveSelfSignature(
+          diveId: 'x',
+          imageBytes: Uint8List.fromList([0, 1, 2, 3]),
+          signerName: 'Diver',
+        ),
+        throwsA(anything),
+      );
+    });
+
     test('read methods rethrow on database error', () async {
       await DatabaseService.instance.database.close();
       DatabaseService.instance.resetForTesting();
@@ -63,6 +77,10 @@ void main() {
       await expectLater(service.hasSignature('x'), throwsA(anything));
       await expectLater(
         service.getBuddySignaturesForDive('x'),
+        throwsA(anything),
+      );
+      await expectLater(
+        service.getSelfSignaturesForDive('x'),
         throwsA(anything),
       );
       await expectLater(

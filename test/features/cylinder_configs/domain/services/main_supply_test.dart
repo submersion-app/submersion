@@ -47,6 +47,18 @@ void main() {
     expect(mainSupplyRoles.length + 5, TankRole.values.length);
   });
 
+  test('a hose plus pony brings a main supply (#5753)', () {
+    // A hookah configuration replaces the starter cylinder, so the dive does
+    // not keep a phantom back gas row beside the hose.
+    expect(
+      bringsMainSupply([
+        cylinder(TankRole.surfaceSupply),
+        cylinder(TankRole.pony),
+      ]),
+      isTrue,
+    );
+  });
+
   test('one main cylinder among others is enough', () {
     expect(
       bringsMainSupply([cylinder(TankRole.deco), cylinder(TankRole.backGas)]),

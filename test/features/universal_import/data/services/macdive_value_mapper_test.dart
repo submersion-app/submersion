@@ -101,25 +101,6 @@ void main() {
     });
   });
 
-  group('MacDiveValueMapper.normalizeDiveType', () {
-    test('trims whitespace', () {
-      expect(
-        MacDiveValueMapper.normalizeDiveType('  Recreational  '),
-        'Recreational',
-      );
-      expect(MacDiveValueMapper.normalizeDiveType('\tNight\n'), 'Night');
-    });
-
-    test('passes through arbitrary strings', () {
-      expect(MacDiveValueMapper.normalizeDiveType('Night'), 'Night');
-      expect(MacDiveValueMapper.normalizeDiveType('Cave'), 'Cave');
-      expect(
-        MacDiveValueMapper.normalizeDiveType('custom-dive-type'),
-        'custom-dive-type',
-      );
-    });
-  });
-
   group('MacDiveValueMapper.equipmentType', () {
     // MacDive's type field is free text, so real libraries carry values that
     // match no enum name. Before this mapping nearly everything imported as
@@ -306,6 +287,44 @@ void main() {
       expect(MacDiveValueMapper.equipmentType('Sock bag'), EquipmentType.bag);
     });
 
+    test('reads shorts ahead of the suit they go over (#5548)', () {
+      const shorts = [
+        'Shorts',
+        'Neoprene shorts',
+        'Board shorts',
+        'Boardshorts',
+        'Tech shorts',
+        'Drysuit shorts',
+        'Wetsuit shorts',
+        '1.5mm shorts',
+        'Neosport 1.5mm Xspan Shorts',
+        'Kurze Neoprenhose',
+        'Badeshorts',
+      ];
+      for (final name in shorts) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.shorts,
+          reason: name,
+        );
+      }
+      // A shorty and a short john are wetsuit styles, not shorts.
+      for (final name in ['Shorty', 'Shorty 3mm', 'Short john', 'Shortie']) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.wetsuit,
+          reason: name,
+        );
+      }
+      // A bare "Neoprenhose" also names long neoprene trousers.
+      expect(
+        MacDiveValueMapper.equipmentType('Neoprenhose'),
+        isNot(EquipmentType.shorts),
+      );
+      // A bag named for what it holds is still a bag.
+      expect(MacDiveValueMapper.equipmentType('Shorts bag'), EquipmentType.bag);
+    });
+
     test('is case- and whitespace-insensitive', () {
       expect(
         MacDiveValueMapper.equipmentType('  WETSUIT  '),
@@ -391,6 +410,31 @@ void main() {
           reason: input,
         );
       });
+    });
+
+    test('a prepaid card is a fill card, whatever it fills (#6093)', () {
+      for (final name in [
+        'Fill card',
+        'Nitrox fill card',
+        'Tank fill card',
+        'Air card',
+        'Gas card (Dive Shack)',
+        'Punch card 10x',
+        'Fillcard',
+      ]) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.fillCard,
+          reason: name,
+        );
+      }
+      for (final name in ['SD card', 'Memory card', 'Certification card']) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          isNot(EquipmentType.fillCard),
+          reason: name,
+        );
+      }
     });
 
     test('a bag named for what it holds is a bag (#2952)', () {

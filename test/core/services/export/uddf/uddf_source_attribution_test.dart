@@ -334,8 +334,23 @@ void main() {
             XmlDocument.parse(xml).findAllElements('tankpressure'),
             isEmpty,
           );
-          // One source owns every tank, so the tank rows stay unwritten.
-          expect(xml, isNot(contains('<tanksources>')));
+          // One source owns every tank, but a restore needs the row to give
+          // the tank back its computer, which a re-parse pairs it by. The
+          // other source's tank and the hand-added one name no source here.
+          expect(
+            [
+              for (final block in XmlDocument.parse(
+                xml,
+              ).findAllElements('tanksources'))
+                for (final row in block.findElements('tank'))
+                  (
+                    row.getAttribute('tankref'),
+                    row.getAttribute('source'),
+                    row.getAttribute('computer'),
+                  ),
+            ],
+            [('tank_tank-1', '0', '0')],
+          );
         });
 
         test('keeps the time of a reading the samples would move', () async {
@@ -674,11 +689,13 @@ void main() {
       String? sourceId,
       String? computerId,
       bool isPrimary = false,
+      bool isEdit = false,
     }) => SourceSeriesExport(
       blob: blob,
       sourceId: sourceId,
       computerId: computerId,
       isPrimary: isPrimary,
+      isEdit: isEdit,
     );
 
     DiveSourceExport withSeries(
@@ -724,6 +741,29 @@ void main() {
       ('full backup', full),
     ]) {
       group(name, () {
+        test('marks the diver\'s edit on a dive of several sources, and only '
+            'it, so a restore keeps it an edit', () async {
+          final xml = await generate([
+            withSeries('src-primary', 0, [
+              // The diver's edit, live over the primary's recording.
+              series(sourceId: 'src-primary', isPrimary: true, isEdit: true),
+              // A Combine's surface filler: no computer, yet no edit.
+              series(isPrimary: true),
+            ], computerId: 'comp-a'),
+            withSeries('src-other', 1, [
+              series(sourceId: 'src-other'),
+            ], computerId: 'comp-b'),
+          ]);
+          final written = XmlDocument.parse(xml)
+              .findAllElements('sourceprofiles')
+              .expand((block) => block.findElements('series'));
+
+          expect(
+            [for (final s in written) s.getAttribute('edit')],
+            ['true', null, null],
+          );
+        });
+
         test('names the source, computer and flag of each series', () async {
           final xml = await generate(owned);
           final written = XmlDocument.parse(xml)

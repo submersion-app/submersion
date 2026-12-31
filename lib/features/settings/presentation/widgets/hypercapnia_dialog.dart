@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Picks the hypercapnia-bailout phase (issue #3743): an elevated RMV for a
 /// configurable duration at the start of an OC bailout during a CCR/SCR
@@ -98,9 +99,12 @@ class _HypercapniaDialogState extends State<HypercapniaDialog> {
                     max: _factorMax,
                     divisions: _factorDivisions,
                     label: '${formatRoundedForInput(_factor, 1)}×',
-                    onChanged: _enabled
-                        ? (v) => setState(() => _factor = v)
-                        : null,
+                    onChanged: AppHaptics.of(context).slider(
+                      _enabled ? (v) => setState(() => _factor = v) : null,
+                      min: _factorMin,
+                      max: _factorMax,
+                      stepped: true,
+                    ),
                   ),
                 ],
               ),
@@ -130,9 +134,14 @@ class _HypercapniaDialogState extends State<HypercapniaDialog> {
                     max: _minutesMax.toDouble(),
                     divisions: _minutesDivisions,
                     label: '$_minutes ${l10n.divePlanner_label_minutesUnit}',
-                    onChanged: _enabled
-                        ? (v) => setState(() => _minutes = v.round())
-                        : null,
+                    onChanged: AppHaptics.of(context).slider(
+                      _enabled
+                          ? (v) => setState(() => _minutes = v.round())
+                          : null,
+                      min: _minutesMin.toDouble(),
+                      max: _minutesMax.toDouble(),
+                      stepped: true,
+                    ),
                   ),
                 ],
               ),

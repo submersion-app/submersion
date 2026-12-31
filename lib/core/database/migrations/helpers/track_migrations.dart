@@ -42,7 +42,7 @@ extension TrackMigrations on AppDatabase {
 
   /// v285: nav_tracks.source_metadata (issue #3047). Idempotent; called
   /// from the v285 onUpgrade step and from [_assertNavTracksSchema], which
-  /// the beforeOpen backstop runs on every open.
+  /// the beforeOpen backstop runs on a full pass.
   Future<void> _assertNavTrackSourceMetadataColumn() async {
     if (!await _tableExists('nav_tracks')) return;
     await _addColumnIfMissing('nav_tracks', 'source_metadata', 'TEXT');
@@ -50,7 +50,7 @@ extension TrackMigrations on AppDatabase {
 
   /// v335: nav_tracks.scale_factor (issue #3823). Idempotent; called from the
   /// v335 onUpgrade step and from [_assertNavTracksSchema], which the
-  /// beforeOpen backstop runs on every open.
+  /// beforeOpen backstop runs on a full pass.
   Future<void> _assertNavTrackScaleFactorColumn() async {
     if (!await _tableExists('nav_tracks')) return;
     await _addColumnIfMissing(

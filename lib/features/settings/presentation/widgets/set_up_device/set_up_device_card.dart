@@ -8,6 +8,7 @@ import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_usage_service.dart';
 import 'package:submersion/core/services/accounts/pending_setup_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/presentation/widgets/share_password_flow.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/widgets/media_store_reconnect_sheet.dart';
 import 'package:submersion/features/settings/domain/setup/set_up_progress.dart';
@@ -109,6 +110,7 @@ class SetUpDeviceCard extends ConsumerWidget {
                 onChooseAccount: () => _open(context, item.route),
               ),
               onDismiss: (item) => _dismiss(context, item),
+              onEnterPassword: (item) => _enterPassword(context, ref, item),
             ),
         ],
       ),
@@ -124,8 +126,8 @@ class SetUpDeviceCard extends ConsumerWidget {
     }
   }
 
-  /// The account's own sign-in when this build can run it; otherwise (a
-  /// connector, a row no account holds, a kind this build cannot sign in
+  /// The account's own sign-in when this build can run it; otherwise
+  /// (Lightroom, a row no account holds, a kind this build cannot sign in
   /// to, a lookup that failed) the page that resolves the item.
   Future<void> _signIn(
     BuildContext context,
@@ -134,6 +136,9 @@ class SetUpDeviceCard extends ConsumerWidget {
   ) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final kind = item.accountKind;
+    // Lightroom signs in on its own page. An Immich account signs in here,
+    // to its own server: its page shows only the newest account signed in,
+    // which with two in the library may be the other one.
     final group = kind == null || kind == AccountKind.adobeLightroom
         ? null
         : await _groupOf(container, item, kind);
@@ -175,6 +180,39 @@ class SetUpDeviceCard extends ConsumerWidget {
     } finally {
       subscription.close();
     }
+  }
+
+  /// Asks for the shared album's password and polls it again, the same way
+  /// the subscription's own Poll now does; the item goes once a poll gets
+  /// past the password. A subscription that is gone opens its page.
+  Future<void> _enterPassword(
+    BuildContext context,
+    WidgetRef ref,
+    PendingSetupItem item,
+  ) async {
+    final id = item.subscriptionId;
+    if (id == null) {
+      _open(context, item.route);
+      return;
+    }
+    final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      await resolveSharePassword(context, ref, subscriptionId: id);
+    } on SharePasswordSaveException catch (e) {
+      // The keychain refused the password: the item stays, and the diver
+      // hears why instead of a tap doing nothing.
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.media_credentials_saveError('${e.cause}'))),
+      );
+    } catch (_) {
+      // The subscription could not be read: nothing was saved.
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.common_error_tryAgain)),
+      );
+    }
+    container.invalidate(pendingSetupItemsProvider);
   }
 
   /// Records the dismissal, then refreshes every card through the

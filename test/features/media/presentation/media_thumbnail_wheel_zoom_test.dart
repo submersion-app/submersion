@@ -212,7 +212,7 @@ void main() {
   test('stepBy keeps a held height when the step cannot move', () {
     final notifier = container.read(mediaThumbnailScaleProvider.notifier);
     notifier.setStep(kMediaThumbnailSteps - 1);
-    notifier.hold(400);
+    notifier.hold(400, step: kMediaThumbnailSteps - 1);
 
     notifier.stepBy(1);
 

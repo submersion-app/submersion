@@ -319,6 +319,47 @@ void main() {
       });
     });
 
+    group('rebreather supply cylinders (#5933)', () {
+      // Shearwater Cloud writes the first gas profile on every tank row.
+      Map<String, dynamic> row(int index, String name, String psi) => {
+        'StartPressurePSI': psi,
+        'EndPressurePSI': psi,
+        'GasProfile': {'O2Percent': 10, 'HePercent': 70},
+        'DiveTransmitter': {'TankIndex': index, 'IsOn': true, 'Name': name},
+      };
+
+      ShearwaterRawDive dive(String apparatus) => ShearwaterRawDive(
+        diveId: 'ccr',
+        footerJson: const {'UnitSystem': 1},
+        apparatus: apparatus,
+        tankProfileData: {
+          'TankData': [row(0, 'D1', '2900'), row(1, 'O2', '2000')],
+        },
+      );
+
+      test('on a CCR dive the O2 transmitter holds oxygen', () {
+        final tanks =
+            ShearwaterDiveMapper.mapDiveMetadata(
+                  dive('Closed Circuit'),
+                )['tanks']
+                as List<Map<String, dynamic>>;
+
+        expect(tanks[0]['gasMix'], const GasMix(o2: 10, he: 70));
+        expect(tanks[0]['role'], TankRole.diluent.name);
+        expect(tanks[1]['gasMix'], const GasMix(o2: 100, he: 0));
+        expect(tanks[1]['role'], TankRole.oxygenSupply.name);
+      });
+
+      test('on an open-circuit dive the names change nothing', () {
+        final tanks =
+            ShearwaterDiveMapper.mapDiveMetadata(dive('Open Circuit'))['tanks']
+                as List<Map<String, dynamic>>;
+
+        expect(tanks[1]['gasMix'], const GasMix(o2: 10, he: 70));
+        expect(tanks[1].containsKey('role'), isFalse);
+      });
+    });
+
     group('mapTanks', () {
       test('maps active tanks with gas mix and pressures', () {
         const rawDive = ShearwaterRawDive(

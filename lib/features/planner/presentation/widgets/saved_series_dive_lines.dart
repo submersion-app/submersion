@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
@@ -20,7 +21,12 @@ String savedPlanRowSubtitle(
   UnitFormatter units,
 ) {
   final depth = row.maxDepth;
-  final runtime = row.runtimeSeconds;
+  // Each dive's runtime as the planner prints it, added up, so a series row
+  // reads the sum of its dive lines (#5038).
+  final runtimes = [for (final dive in row.dives) ?dive.listedRuntimeMinutes];
+  final runtime = runtimes.isEmpty
+      ? null
+      : runtimes.fold(0, (sum, minutes) => sum + minutes);
   // Dived: linked to an entry still in the log that is no longer planned.
   final dived = row.dives
       .where(
@@ -39,7 +45,7 @@ String savedPlanRowSubtitle(
               row.dives.length,
             ),
     if (depth != null) units.formatDepth(depth),
-    if (runtime != null) '${(runtime / 60).ceil()}′',
+    if (runtime != null) '$runtime′',
   ].join(' · ');
 }
 
@@ -85,8 +91,8 @@ class SavedSeriesDiveLines extends ConsumerWidget {
                     [
                       if (dive.maxDepth != null)
                         units.formatDepth(dive.maxDepth!),
-                      if (dive.runtimeSeconds != null)
-                        '${(dive.runtimeSeconds! / 60).ceil()}′',
+                      if (dive.listedRuntimeMinutes case final minutes?)
+                        '$minutes′',
                     ].join(' · '),
                   ),
                   if (planLinkBadge(context.l10n, dive, units)
@@ -100,7 +106,9 @@ class SavedSeriesDiveLines extends ConsumerWidget {
                     ),
                 ],
               ),
-              trailing: linkActions ? _LinkMenu(dive: dive) : null,
+              trailing: linkActions && offersLogbookChanges
+                  ? _LinkMenu(dive: dive)
+                  : null,
               onTap: () => onOpen(dive.id),
             ),
         ],

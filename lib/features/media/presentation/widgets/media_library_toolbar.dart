@@ -9,6 +9,7 @@ import 'package:submersion/features/media/presentation/providers/media_thumbnail
 import 'package:submersion/features/media/presentation/widgets/media_library_filter_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 
@@ -219,9 +220,13 @@ class _ThumbnailSizeSlider extends ConsumerWidget {
             value: step.toDouble(),
             max: kMediaThumbnailSteps - 1,
             divisions: kMediaThumbnailSteps - 1,
-            onChanged: (value) => ref
-                .read(mediaThumbnailScaleProvider.notifier)
-                .setStep(value.round()),
+            onChanged: AppHaptics.of(context).slider(
+              (value) => ref
+                  .read(mediaThumbnailScaleProvider.notifier)
+                  .setStep(value.round()),
+              max: kMediaThumbnailSteps - 1,
+              stepped: true,
+            ),
           ),
         ),
       ),

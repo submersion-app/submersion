@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/entities/condition_trend.dart';
@@ -33,6 +36,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/service_clock_snapshot_override.dart';
 
 void main() {
   // Dates format through the process-global Intl.defaultLocale, which
@@ -549,6 +553,7 @@ void main() {
       EquipmentItem equipment, {
       List<ServiceClockStatus>? clocks,
       bool embedded = false,
+      List<Object> extraOverrides = const [],
     }) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = const Size(600, 1600);
@@ -562,6 +567,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...overrides,
+            ...extraOverrides.cast(),
             // No diver profile: the page treats every item as the viewer's own
             // (issue #2046), and the menu waits for this to resolve.
             validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
@@ -608,6 +614,8 @@ void main() {
               serviceClockStatusesProvider(
                 equipment.id,
               ).overrideWith((ref) async => clocks),
+            if (clocks != null)
+              serviceClockSnapshotOverride(equipment.id, statuses: clocks),
           ].cast(),
           child: MaterialApp(
             locale: const Locale('en'),
@@ -794,12 +802,70 @@ void main() {
     // Retiring and reactivating go through the Edit page's Status field;
     // the overflow menu offers only History, Open in Connections, Clone and Delete,
     // whatever the item's state.
+    // A live link names a record of the bundled catalogue; a dead one names
+    // a record this copy lacks (final review). An unlinked item the
+    // catalogue names already is not missing from it (code review).
+    for (final (link, brand, model, shown) in [
+      (null, 'Kraken Sports', 'Hydra 3000', true),
+      (null, 'Lumo', 'Quad', false),
+      ('lumo-quad', 'Lumo', 'Quad', false),
+      ('gone-record', 'Kraken Sports', 'Hydra 3000', true),
+    ]) {
+      testWidgets(
+        'the menu offers Suggest for the catalogue only for a model the '
+        'catalogue does not name (link: $link, $model, issue #5301)',
+        (tester) async {
+          final equipment = EquipmentItem(
+            id: 'equip-suggest-$link-$model',
+            name: 'Primary light',
+            type: EquipmentType.light,
+            brand: brand,
+            model: model,
+            catalogueId: link,
+          );
+          await pumpWithEquipment(
+            tester,
+            equipment,
+            extraOverrides: [
+              equipmentCatalogueProvider.overrideWith(
+                (ref) async => EquipmentCatalogue(
+                  EquipmentCatalogueFile(
+                    format: 1,
+                    generatedAt: DateTime.utc(2026, 11, 30),
+                    records: const [
+                      EquipmentCatalogueRecord(
+                        id: 'lumo-quad',
+                        manufacturer: 'Lumo',
+                        model: 'Quad',
+                        type: EquipmentType.light,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(PopupMenuButton<String>),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Suggest for the catalogue'),
+            shown ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
     for (final embedded in [false, true]) {
       for (final isActive in [true, false]) {
         final state = isActive ? 'an active' : 'a retired';
         final layout = embedded ? 'embedded' : 'standalone';
         testWidgets(
-          'the $layout overflow menu of $state item offers only History, Connections, Clone and Delete',
+          'the $layout overflow menu of $state item offers only History, Connections, Clone and Delete, Delete under the lock',
           (tester) async {
             final equipment = EquipmentItem(
               id: 'equip-menu-$layout-$isActive',
@@ -830,18 +896,13 @@ void main() {
             expect(find.text('Retire Equipment'), findsNothing);
             expect(find.text('Reactivate'), findsNothing);
             expect(find.text('History'), findsOneWidget);
-            expect(find.byType(PopupMenuItem<String>), findsNWidgets(4));
-
-            // Selecting Delete still reaches the handler: it asks first,
-            // and cancelling leaves the item in place.
-            await tester.tap(find.text('Delete'));
-            await tester.pumpAndSettle();
-            expect(find.text('Delete Equipment'), findsOneWidget);
-
-            await tester.tap(find.text('Cancel'));
-            await tester.pumpAndSettle();
-            expect(find.text('Delete Equipment'), findsNothing);
-            expect(find.byType(EquipmentDetailPage), findsOneWidget);
+            // Locked, a caption over Delete says it needs the unlock (issue
+            // #4527): it is the fifth entry, and Delete is off.
+            expect(find.byType(PopupMenuItem<String>), findsNWidgets(5));
+            final delete = tester.widget<PopupMenuItem<String>>(
+              find.widgetWithText(PopupMenuItem<String>, 'Delete'),
+            );
+            expect(delete.enabled, isFalse);
           },
         );
       }
@@ -1036,7 +1097,7 @@ void main() {
       );
       expect(find.text('Product number (SKU)'), findsOneWidget);
       expect(find.text('SP-MK25-EVO'), findsOneWidget);
-      expect(find.text('Retailer'), findsOneWidget);
+      expect(find.text('Seller'), findsOneWidget);
       expect(find.text('Dive Shop Ltd'), findsOneWidget);
       expect(find.text('Web link'), findsOneWidget);
       expect(find.text('https://shop.example.com/mk25'), findsOneWidget);
@@ -1048,7 +1109,7 @@ void main() {
       await pump(tester, itemWith(const {}));
 
       expect(find.text('Product number (SKU)'), findsNothing);
-      expect(find.text('Retailer'), findsNothing);
+      expect(find.text('Seller'), findsNothing);
       expect(find.text('Web link'), findsNothing);
     });
 
@@ -1299,7 +1360,7 @@ void main() {
     });
 
     // Issue #2520: a battery has no colour, so one that reached it shows
-    // as the diver's own field, the way the edit form keeps it.
+    // as the diver's own field, the way the Details editor keeps it.
     testWidgets('a colour on a battery shows as a custom field', (
       tester,
     ) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -17,10 +18,12 @@ import 'package:submersion/features/species_id/domain/entities/species_pack_mani
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_banner.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../helpers/global_test_defaults.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../domain/manifest_fixture.dart';
 
@@ -43,8 +46,25 @@ class _FixedRun extends DiveSpeciesRun {
 class _RecordingRun extends _FixedRun {
   final started = <String>[];
 
+  /// Whether each started run was a fresh one (issue #4825).
+  final fresh = <bool>[];
+
+  /// Whether each started run deletes its downloads again (issue #5127).
+  final discard = <bool>[];
+
   @override
-  Future<void> start(String diveId) async => started.add(diveId);
+  Future<void> start(
+    String diveId, {
+    bool fresh = false,
+    bool onDeviceOnly = false,
+    bool discardDownloads = false,
+    Future<String> Function()? operationId,
+    MediaType? only,
+  }) async {
+    started.add(diveId);
+    this.fresh.add(fresh);
+    discard.add(discardDownloads);
+  }
 }
 
 /// Find species on a dive, and the ways to Species to review (issue #4727).
@@ -68,12 +88,14 @@ void main() {
     InstalledPack? installed,
     Map<String, DiveSpeciesRunState> runs = const {},
     bool checked = false,
+    bool diversNeeded = false,
     bool unlocked = false,
     DiveSpeciesRun? run,
     List<MediaItem>? media,
     Set<String> upToDate = const {},
     bool autoApply = false,
     Future<bool> Function(MediaItem item)? libraryOriginalHere,
+    bool promptWanted = false,
   }) async {
     final controller = RecordEditController<Dive>(onSave: (_) async {});
     addTearDown(controller.dispose);
@@ -82,7 +104,7 @@ void main() {
       await mediaTestApp(
         overrides: [
           diveSightingsProvider('d1').overrideWith((ref) async => const []),
-          diveSpeciesPhotoCountsProvider(
+          diveSpeciesMediaCountsProvider(
             'd1',
           ).overrideWith((ref) async => const {}),
           speciesReviewCountProvider(
@@ -100,7 +122,11 @@ void main() {
             libraryOriginalHere ?? (_) async => true,
           ),
           diveSpeciesCheckedProvider('d1').overrideWith((ref) async => checked),
+          diveDiversNeededProvider(
+            'd1',
+          ).overrideWith((ref) async => diversNeeded),
           diveSpeciesRunProvider.overrideWith((ref) => run ?? _FixedRun(runs)),
+          speciesDownloadPromptProvider.overrideWithValue(promptWanted),
         ],
         home: Scaffold(
           body: SingleChildScrollView(
@@ -134,6 +160,29 @@ void main() {
     await pumpCard(tester);
     expect(find.byKey(const ValueKey('dive_species_find')), findsNothing);
     expect(find.text('Marine life'), findsNothing);
+  });
+
+  group('with no model (#4773)', () {
+    final prompt = find.byKey(const ValueKey('species_download_prompt'));
+
+    testWidgets('a dive with photos offers the download', (tester) async {
+      await pumpCard(tester, promptWanted: true);
+      expect(prompt, findsOneWidget);
+      expect(find.text('Species'), findsOneWidget);
+    });
+
+    testWidgets('a dive with no photos or videos offers nothing', (
+      tester,
+    ) async {
+      await pumpCard(tester, promptWanted: true, media: const []);
+      expect(prompt, findsNothing);
+      expect(find.text('Species'), findsNothing);
+    });
+
+    testWidgets('no offer while the dive is unlocked', (tester) async {
+      await pumpCard(tester, promptWanted: true, unlocked: true);
+      expect(prompt, findsNothing);
+    });
   });
 
   testWidgets('with the feature off, the app\'s tags still lead to the '
@@ -211,10 +260,21 @@ void main() {
     expect(find.text('Find species in photos'), findsOneWidget);
   });
 
+  testWidgets('offers Find when only divers are missing (issue #5887)', (
+    tester,
+  ) async {
+    await pumpCard(tester, installed: pack, checked: true, diversNeeded: true);
+    expect(find.text('Find species in photos'), findsOneWidget);
+    expect(find.text('Check again'), findsNothing);
+  });
+
   testWidgets('all checked with something to review, but auto-apply off: '
-      'a run would do nothing', (tester) async {
+      'a run would do nothing, so the dive can only be checked again', (
+    tester,
+  ) async {
     await pumpCard(tester, installed: pack, toReview: 2, checked: true);
-    expect(find.text('All photos checked'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
+    expect(find.text('Find species in photos'), findsNothing);
   });
 
   testWidgets('all checked with something to review, but the pack is never '
@@ -238,12 +298,118 @@ void main() {
       checked: true,
       autoApply: true,
     );
-    expect(find.text('All photos checked'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
   });
 
-  testWidgets('all checked and nothing to review', (tester) async {
-    await pumpCard(tester, installed: pack, checked: true);
-    expect(find.text('All photos checked'), findsOneWidget);
+  group('an up to date dive (issue #4825)', () {
+    final again = find.byKey(const ValueKey('dive_species_check_again'));
+    final confirm = find.byKey(
+      const ValueKey('dive_species_check_again_confirm'),
+    );
+    // In the photo library, with its original on this device.
+    final here = testMediaItem(
+      id: 'p1',
+      diveId: 'd1',
+    ).copyWith(platformAssetId: 'asset-1');
+
+    testWidgets('offers Check again, enabled', (tester) async {
+      await pumpCard(tester, installed: pack, checked: true);
+      expect(find.text('Check again'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(again).onPressed, isNotNull);
+      expect(find.byKey(const ValueKey('dive_species_find')), findsNothing);
+    });
+
+    testWidgets('asks first, saying dismissed suggestions come back', (
+      tester,
+    ) async {
+      final run = _RecordingRun();
+      await pumpCard(tester, installed: pack, checked: true, run: run);
+      await tester.tap(again);
+      await tester.pumpAndSettle();
+      expect(find.text('Check this dive again?'), findsOneWidget);
+      expect(
+        find.textContaining('Suggestions you dismissed come back.'),
+        findsOneWidget,
+      );
+      expect(run.started, isEmpty);
+    });
+
+    testWidgets('confirmed, it starts a fresh run', (tester) async {
+      final run = _RecordingRun();
+      await pumpCard(
+        tester,
+        installed: pack,
+        checked: true,
+        run: run,
+        media: [here],
+      );
+      await tester.tap(again);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(run.started, ['d1']);
+      expect(run.fresh, [true]);
+    });
+
+    testWidgets('cancelled, it starts nothing', (tester) async {
+      final run = _RecordingRun();
+      await pumpCard(tester, installed: pack, checked: true, run: run);
+      await tester.tap(again);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(run.started, isEmpty);
+    });
+
+    testWidgets('counts every item away from this device, checked or not, '
+        'before it starts', (tester) async {
+      final run = _RecordingRun();
+      // A path no test machine has: the photo is not on this device.
+      final away = testMediaItem(
+        id: 'p1',
+        diveId: 'd1',
+        originalFilename: 'check-again-not-on-this-device-4825.jpg',
+      );
+      await pumpCard(
+        tester,
+        installed: pack,
+        checked: true,
+        run: run,
+        media: [away],
+        upToDate: {'p1'},
+      );
+      await tester.tap(again);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('dive_species_download')),
+        findsOneWidget,
+      );
+      expect(run.started, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('dive_species_download')));
+      await tester.pumpAndSettle();
+      expect(run.fresh, [true]);
+    });
+  });
+
+  testWidgets('a dive not yet checked still offers Find species, and an '
+      'ordinary run', (tester) async {
+    final run = _RecordingRun();
+    await pumpCard(
+      tester,
+      installed: pack,
+      run: run,
+      media: [
+        testMediaItem(
+          id: 'p1',
+          diveId: 'd1',
+        ).copyWith(platformAssetId: 'asset-1'),
+      ],
+    );
+    await tester.tap(find.byKey(const ValueKey('dive_species_find')));
+    await tester.pumpAndSettle();
+    expect(run.fresh, [false]);
   });
 
   testWidgets('paused in the background offers Resume too', (tester) async {
@@ -321,6 +487,23 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('dive_species_download')));
       await tester.pumpAndSettle();
       expect(run.started, ['d1']);
+      expect(run.discard, [false]);
+    });
+
+    testWidgets('Download, look and delete again starts a run that deletes '
+        'its downloads (issue #5127)', (tester) async {
+      final run = _RecordingRun();
+      await pumpCard(tester, installed: pack, run: run, media: [away]);
+
+      await tester.tap(find.byKey(const ValueKey('dive_species_find')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('dive_species_download_discard')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(run.started, ['d1']);
+      expect(run.discard, [true]);
     });
 
     testWidgets('a library photo held only in iCloud is counted too', (
@@ -405,5 +588,19 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(run.started, ['d1']);
     });
+  });
+
+  testWidgets('a view-only browser reviews no species (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpCard(tester, toReview: 3, installed: pack);
+
+    expect(
+      find.byKey(const ValueKey('dive_species_review_link')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('dive_species_find')), findsNothing);
   });
 }

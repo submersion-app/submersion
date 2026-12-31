@@ -56,6 +56,22 @@ void main() {
     expect(find.textContaining('Surface by'), findsOneWidget);
   });
 
+  testWidgets('open state names the flight it counts to', (tester) async {
+    final flight = DateTime(2126, 8, 10, 9);
+    await pumpCard(
+      tester,
+      FlightWindowStatus(
+        state: FlightWindowState.open,
+        flightAt: flight.toUtc(),
+        deadline: flight.subtract(const Duration(hours: 18)).toUtc(),
+        category: NoFlyCategory.repetitive,
+        interval: const Duration(hours: 18),
+      ),
+    );
+    expect(find.text('Surface by Fri 3:00 PM'), findsOneWidget);
+    expect(find.text('Flight departs Sat 9:00 AM'), findsOneWidget);
+  });
+
   testWidgets('counts down to a true instant', (tester) async {
     await pumpCard(
       tester,
@@ -99,5 +115,6 @@ void main() {
       find.text('Your no-fly time extends past your flight departure'),
       findsOneWidget,
     );
+    expect(find.textContaining('Flight departs'), findsOneWidget);
   });
 }

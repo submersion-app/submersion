@@ -37,12 +37,26 @@ class SecureStorageBackend {
 
   /// Memoised probe: resolves `true` once the data-protection keychain is
   /// known to be unavailable (the no-sandbox build). The same [Future] is
-  /// shared by concurrent first callers, so the probe runs at most once.
+  /// shared by concurrent first callers, so the probe runs at most once
+  /// for a verdict. A probe that failed gave none (a keychain still locked
+  /// at launch) and is forgotten, so the next caller asks again.
   Future<bool>? _useLegacy;
 
   /// Whether this build must use the legacy file-based keychain, i.e.
   /// whether the data-protection keychain rejects writes with -34018.
-  Future<bool> legacyKeychainRequired() => _useLegacy ??= _probe();
+  Future<bool> legacyKeychainRequired() {
+    final known = _useLegacy;
+    if (known != null) return known;
+    final probe = _probe();
+    _useLegacy = probe;
+    probe.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (identical(_useLegacy, probe)) _useLegacy = null;
+      },
+    );
+    return probe;
+  }
 
   Future<bool> _probe() async {
     try {

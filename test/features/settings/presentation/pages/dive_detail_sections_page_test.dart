@@ -18,6 +18,14 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   ) async => state = state.copyWith(diveDetailSections: sections);
 
   @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
+
+  @override
   Future<void> resetDiveDetailSections() async =>
       state = state.copyWith(clearDiveDetailSections: true);
 
@@ -40,6 +48,14 @@ class _MockSettingsNotifierWithSections extends StateNotifier<AppSettings>
   Future<void> setDiveDetailSections(
     List<DiveDetailSectionConfig> sections,
   ) async => state = state.copyWith(diveDetailSections: sections);
+
+  @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
 
   @override
   Future<void> resetDiveDetailSections() async =>
@@ -114,16 +130,23 @@ void main() {
       expect(find.textContaining('Dive Profile'), findsOneWidget);
     });
 
-    testWidgets('all switches are initially on', (tester) async {
+    testWidgets('every switch starts as its section does', (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(_buildTestWidget());
       await tester.pumpAndSettle();
 
-      final switches = tester.widgetList<Switch>(find.byType(Switch));
-      for (final s in switches) {
-        expect(s.value, true);
+      // Every section but Near-misses, which starts off.
+      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
+      const defaults = DiveDetailSectionConfig.defaultSections;
+      expect(switches, hasLength(defaults.length));
+      for (var i = 0; i < switches.length; i++) {
+        expect(
+          switches[i].value,
+          defaults[i].visible,
+          reason: defaults[i].id.name,
+        );
       }
     });
 
@@ -168,7 +191,7 @@ void main() {
       expect(opacityList[1].opacity, 1.0);
     });
 
-    testWidgets('reset to default restores all sections visible', (
+    testWidgets('reset to default restores every section as it starts', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
@@ -193,10 +216,16 @@ void main() {
       await tester.tap(find.text('Reset to Default'));
       await tester.pumpAndSettle();
 
-      // All switches should be back on
+      // Every switch is back as its section starts: on, but Near-misses.
       switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-      for (final s in switches) {
-        expect(s.value, true);
+      const defaults = DiveDetailSectionConfig.defaultSections;
+      expect(switches, hasLength(defaults.length));
+      for (var i = 0; i < switches.length; i++) {
+        expect(
+          switches[i].value,
+          defaults[i].visible,
+          reason: defaults[i].id.name,
+        );
       }
     });
 
@@ -400,6 +429,28 @@ void main() {
       for (final id in DiveDetailSectionId.values) {
         expect(find.text(id.description), findsOneWidget);
       }
+    });
+
+    testWidgets('a drag marks the order as the diver\'s own', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(_buildTestWidget());
+      await tester.pumpAndSettle();
+
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView))
+          .onReorderItem!(0, 1);
+      await tester.pumpAndSettle();
+
+      final settings = ProviderScope.containerOf(
+        tester.element(find.byType(DiveDetailSectionsPage)),
+      ).read(settingsProvider);
+      expect(settings.diveDetailOrderCustomised, isTrue);
+      expect(
+        settings.diveDetailSections.first.id,
+        DiveDetailSectionId.decoStatus,
+      );
     });
   });
 }

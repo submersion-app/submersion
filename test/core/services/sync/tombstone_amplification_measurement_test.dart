@@ -190,7 +190,11 @@ void main() {
       ),
     );
 
-    expect(minted, 1);
+    // One per event: a file's events carry no computer, and a dive-wide
+    // scope also took, on a peer, the events of a computer another device
+    // had combined into the dive before the two synced. A re-parse, whose
+    // events name their computer, still mints one scope for them.
+    expect(minted, 300);
   });
 
   test('splitting a long dive', () async {

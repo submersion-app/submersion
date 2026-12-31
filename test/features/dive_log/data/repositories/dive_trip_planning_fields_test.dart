@@ -18,8 +18,8 @@ void main() {
           TripsCompanion.insert(
             id: 't1',
             name: 'Red Sea',
-            startDate: DateTime(2026, 6, 1).millisecondsSinceEpoch,
-            endDate: DateTime(2026, 6, 8).millisecondsSinceEpoch,
+            startDate: Value(DateTime(2026, 6, 1).millisecondsSinceEpoch),
+            endDate: Value(DateTime(2026, 6, 8).millisecondsSinceEpoch),
             createdAt: 1,
             updatedAt: 1,
           ).copyWith(

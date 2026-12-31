@@ -21,6 +21,50 @@ void main() {
     updatedAt: DateTime(2026),
   );
 
+  group('on rental cylinders (issue #5838)', () {
+    test('withSetup carries the switch and clears the cylinder', () {
+      final result = other.withSetup(
+        role: TankRole.backGas,
+        cylinderId: 'gear-old',
+        volumeL: 11.1,
+        onRentalCylinders: true,
+      );
+
+      expect(result.onRentalCylinders, isTrue);
+      expect(result.equipmentId, isNull);
+      expect(result.volumeL, 11.1);
+      expect(result.isConfigured, isTrue);
+    });
+
+    test('withSetup without it turns the switch off', () {
+      final rental = other.copyWith(onRentalCylinders: true);
+
+      final result = rental.withSetup(
+        role: TankRole.backGas,
+        cylinderId: 'gear-new',
+      );
+
+      expect(result.onRentalCylinders, isFalse);
+      expect(result.equipmentId, 'gear-new');
+    });
+
+    test('withSetupOf passes the switch to the other keys', () {
+      final source = Transmitter(
+        id: 'sn-1',
+        transmitterSerial: '180777',
+        label: 'Back gas',
+        onRentalCylinders: true,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+
+      final result = other.withSetupOf(source);
+
+      expect(result.onRentalCylinders, isTrue);
+      expect(result.equipmentId, isNull);
+    });
+  });
+
   test('takes the setup and keeps the key itself', () {
     final source = Transmitter(
       id: 'sn-1',

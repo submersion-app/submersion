@@ -86,11 +86,13 @@ enum StartupLocationCheck {
 class DatabaseLocationService {
   final SharedPreferences _prefs;
 
-  // SharedPreferences keys
-  static const _modeKey = 'db_storage_mode';
-  static const _customPathKey = 'db_custom_path';
+  // SharedPreferences keys. The first, second and fourth are public so an
+  // isolated dev run can find the release app's library to copy
+  // (data_isolation_seed_io.dart).
+  static const modeKey = 'db_storage_mode';
+  static const customPathKey = 'db_custom_path';
   static const _lastVerifiedKey = 'db_path_last_verified';
-  static const _bookmarkDataKey = 'db_security_bookmark';
+  static const bookmarkDataKey = 'db_security_bookmark';
 
   /// The browser's current library (issue #4121); see [webLibraryPath].
   static const _webLibraryPathKey = 'web_library_database_path';
@@ -111,8 +113,8 @@ class DatabaseLocationService {
 
   /// Get the current storage configuration
   Future<StorageConfig> getStorageConfig() async {
-    final modeString = _prefs.getString(_modeKey);
-    final customPath = _prefs.getString(_customPathKey);
+    final modeString = _prefs.getString(modeKey);
+    final customPath = _prefs.getString(customPathKey);
     final lastVerifiedMs = _prefs.getInt(_lastVerifiedKey);
 
     final mode = modeString == 'customFolder'
@@ -131,16 +133,16 @@ class DatabaseLocationService {
   /// Save the storage configuration
   Future<void> saveStorageConfig(StorageConfig config) async {
     await _prefs.setString(
-      _modeKey,
+      modeKey,
       config.mode == StorageLocationMode.customFolder
           ? 'customFolder'
           : 'appDefault',
     );
 
     if (config.customFolderPath != null) {
-      await _prefs.setString(_customPathKey, config.customFolderPath!);
+      await _prefs.setString(customPathKey, config.customFolderPath!);
     } else {
-      await _prefs.remove(_customPathKey);
+      await _prefs.remove(customPathKey);
     }
 
     if (config.lastVerified != null) {
@@ -203,20 +205,6 @@ class DatabaseLocationService {
     final dbFolder = await getApplicationDocumentsDirectory();
     return p.join(dbFolder.path, kAppDocumentsFolder);
   }
-
-  /// Check if custom folder mode is supported on this platform
-  ///
-  /// Custom folder is supported on all platforms:
-  /// - macOS: Full support with security-scoped bookmarks
-  /// - iOS: Full support with security-scoped bookmarks for iCloud Drive
-  /// - Windows/Linux: Full support with standard file system access
-  /// - Android: app-specific external storage (internal or SD card). The live
-  ///   DB needs a real lockable path; arbitrary SAF folders cannot back a
-  ///   SQLite file, so the choice is curated to writable app-specific volumes.
-  ///
-  /// Not in a browser, where the database lives in the origin private file
-  /// system and no folder can be chosen.
-  bool get isCustomFolderSupported => !HostPlatform.isWeb;
 
   /// Pick a custom folder for database storage
   ///
@@ -315,16 +303,19 @@ class DatabaseLocationService {
     }
   }
 
-  /// Check if a database file exists at the given folder path
+  /// Whether a database file is at [folderPath]: false only when it is not
+  /// there. Any other failure, such as a folder that cannot be read or a
+  /// share that drops the request, throws a [FileSystemException] rather than
+  /// read as "no database" (as [File.exists] would), so a caller about to
+  /// write there can refuse instead of overwriting one it could not see.
   Future<bool> databaseExistsAt(String folderPath) async {
     final dbPath = p.join(folderPath, databaseFilename);
-    return File(dbPath).exists();
-  }
-
-  /// Update the last verified timestamp for the current config
-  Future<void> updateLastVerified() async {
-    final config = await getStorageConfig();
-    await saveStorageConfig(config.copyWith(lastVerified: DateTime.now()));
+    try {
+      await (await File(dbPath).open()).close();
+      return true;
+    } on PathNotFoundException {
+      return false;
+    }
   }
 
   /// Stamps a custom location as one that has held a dive log, if nothing
@@ -523,10 +514,10 @@ class DatabaseLocationService {
     // Stop accessing any security-scoped resource first
     await SecurityScopedBookmarkService.stopAccessingSecurityScopedResource();
 
-    await _prefs.remove(_modeKey);
-    await _prefs.remove(_customPathKey);
+    await _prefs.remove(modeKey);
+    await _prefs.remove(customPathKey);
     await _prefs.remove(_lastVerifiedKey);
-    await _prefs.remove(_bookmarkDataKey);
+    await _prefs.remove(bookmarkDataKey);
   }
 
   /// Creates and stores a security-scoped bookmark for the given folder path.
@@ -551,7 +542,7 @@ class DatabaseLocationService {
 
     // Store bookmark as base64 in SharedPreferences
     final base64Data = base64Encode(bookmarkData);
-    await _prefs.setString(_bookmarkDataKey, base64Data);
+    await _prefs.setString(bookmarkDataKey, base64Data);
     debugPrint(
       'Security-scoped bookmark stored successfully (${bookmarkData.length} bytes)',
     );
@@ -565,13 +556,17 @@ class DatabaseLocationService {
   /// - The bookmark is invalid or cannot be resolved
   /// - The platform doesn't support security-scoped bookmarks
   ///
-  /// If the bookmark is stale, it will be logged but access may still work.
+  /// A stale bookmark (the folder moved, or an OS upgrade aged it) still
+  /// resolves, so its folder is returned, and a fresh bookmark is made from
+  /// that folder while access is held and stored in its place, as the backup
+  /// folder's is (issue #5502). Best-effort: a failed refresh keeps the old
+  /// bookmark, which works for now.
   Future<String?> resolveStoredBookmark() async {
     if (!SecurityScopedBookmarkService.isSupported) {
       return null;
     }
 
-    final base64Data = _prefs.getString(_bookmarkDataKey);
+    final base64Data = _prefs.getString(bookmarkDataKey);
     if (base64Data == null) {
       debugPrint('No stored security-scoped bookmark found');
       return null;
@@ -593,8 +588,15 @@ class DatabaseLocationService {
       }
 
       if (result.isStale) {
-        debugPrint('Security-scoped bookmark is stale, may need recreation');
-        // Note: Stale bookmarks often still work, so we continue
+        debugPrint('Security-scoped bookmark is stale, re-creating it');
+        try {
+          if (!await createAndStoreBookmark(result.path)) {
+            debugPrint('Stale bookmark kept: a fresh one could not be made');
+          }
+        } catch (e) {
+          // The stale bookmark resolved, so the folder is still reachable.
+          debugPrint('Stale bookmark kept: $e');
+        }
       }
 
       debugPrint('Security-scoped bookmark resolved to: ${result.path}');
@@ -607,13 +609,13 @@ class DatabaseLocationService {
 
   /// Checks if we have a stored security-scoped bookmark
   bool hasStoredBookmark() {
-    return _prefs.containsKey(_bookmarkDataKey);
+    return _prefs.containsKey(bookmarkDataKey);
   }
 
   /// Clears the stored security-scoped bookmark
   Future<void> clearStoredBookmark() async {
     await SecurityScopedBookmarkService.stopAccessingSecurityScopedResource();
-    await _prefs.remove(_bookmarkDataKey);
+    await _prefs.remove(bookmarkDataKey);
   }
 }
 

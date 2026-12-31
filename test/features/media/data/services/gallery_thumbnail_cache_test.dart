@@ -187,6 +187,45 @@ void main() {
       expect(cache.containsKey('a'), isTrue, reason: 'a was touched recently');
     });
 
+    test('invalidateWhere drops only the matching keys', () async {
+      final cache = GalleryThumbnailCache();
+      await cache.getOrFetch('m1@400x400', () async => _bytes(10));
+      await cache.getOrFetch('m1@800x800', () async => _bytes(10));
+      await cache.getOrFetch('m2@800x800', () async => _bytes(10));
+
+      cache.invalidateWhere((key) => key.startsWith('m1@'));
+
+      expect(cache.containsKey('m1@400x400'), isFalse);
+      expect(cache.containsKey('m1@800x800'), isFalse);
+      expect(cache.containsKey('m2@800x800'), isTrue);
+      expect(cache.byteCount, 10);
+    });
+
+    test('lowering the budget evicts down to it at once', () async {
+      final cache = GalleryThumbnailCache(maxBytes: 300);
+      await cache.getOrFetch('a', () async => _bytes(100));
+      await cache.getOrFetch('b', () async => _bytes(100));
+      await cache.getOrFetch('c', () async => _bytes(100));
+
+      cache.maxBytes = 150;
+
+      expect(cache.maxBytes, 150);
+      expect(cache.byteCount, 100);
+      expect(cache.containsKey('a'), isFalse);
+      expect(cache.containsKey('b'), isFalse);
+      expect(cache.containsKey('c'), isTrue);
+    });
+
+    test('raising the budget keeps more entries', () async {
+      final cache = GalleryThumbnailCache(maxBytes: 100);
+      cache.maxBytes = 300;
+      await cache.getOrFetch('a', () async => _bytes(100));
+      await cache.getOrFetch('b', () async => _bytes(100));
+      await cache.getOrFetch('c', () async => _bytes(100));
+
+      expect(cache.length, 3);
+    });
+
     test('an entry larger than the whole budget is not cached', () async {
       final cache = GalleryThumbnailCache(maxBytes: 100);
       await cache.getOrFetch('big', () async => _bytes(500));

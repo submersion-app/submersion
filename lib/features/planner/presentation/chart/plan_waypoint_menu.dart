@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What the diver picked from a waypoint's menu, opened by right-click with
@@ -36,13 +38,13 @@ Future<WaypointMenuAction?> showWaypointMenu({
       Offset.zero & overlay.size,
     ),
     items: [
-      for (final tank in tanks)
+      for (final tank in tanks.inGasOrder)
         PopupMenuItem<WaypointMenuAction>(
           value: SwitchGasAction(tank),
           child: Text(
             tank.name == null || tank.name!.isEmpty
-                ? tank.gasMix.name
-                : '${tank.name} · ${tank.gasMix.name}',
+                ? tank.gasMix.localizedName(context.l10n)
+                : '${tank.name} · ${tank.gasMix.localizedName(context.l10n)}',
           ),
         ),
       if (tanks.isNotEmpty) const PopupMenuDivider(),

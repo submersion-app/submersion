@@ -93,6 +93,43 @@ Future<void> settleNearby() async {
   }
 }
 
+/// Waits until [condition] holds. For something that has to happen: the
+/// sessions use a database and files, so how long they take depends on the
+/// machine, and [settleNearby]'s 200 ms were over too soon in CI (issue
+/// #6279).
+///
+/// Fails the test if [condition] is still false after about ten seconds.
+Future<void> nearbyUntil(
+  FutureOr<bool> Function() condition, {
+  required String reason,
+}) async {
+  for (var i = 0; i < 1000; i++) {
+    if (await condition()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  fail('nearbyUntil: not met within 10 s ($reason)');
+}
+
+/// Waits until [a] and [b] have synced with each other [sessions] times and
+/// the last session ran to its end on both. A session records its ack
+/// partway and leaves the running ones before it stamps the row, and a Sync
+/// now before the end gets that session instead of a new one.
+Future<void> nearbySynced(
+  NearbyTestDevice a,
+  NearbyTestDevice b, {
+  int sessions = 1,
+}) {
+  Future<bool> over(NearbyTestDevice device, String peer) async =>
+      device.engine.recordedAcks.where((r) => r.peer == peer).length >=
+          sessions &&
+      device.manager.state != NearbyLinkState.syncing &&
+      (await device.peers.get(peer))?.lastSyncedAt != null;
+  return nearbyUntil(
+    () async => await over(a, b.id) && await over(b, a.id),
+    reason: '${a.id} and ${b.id} synced $sessions time(s)',
+  );
+}
+
 /// Joins device [id] to [hub] with its own in-memory database and temp
 /// directory, both gone, with its manager, at the end of the test.
 Future<NearbyTestDevice> joinNearbyTestDevice(
@@ -162,6 +199,12 @@ class CountingNearbyCarrier implements NearbyCarrier {
 
   @override
   bool get canAdvertise => inner.canAdvertise;
+
+  @override
+  bool get isFindable => inner.isFindable;
+
+  @override
+  Stream<bool> get findableChanges => inner.findableChanges;
 
   @override
   Future<void> startAdvertising() => inner.startAdvertising();

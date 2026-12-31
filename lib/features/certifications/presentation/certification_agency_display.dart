@@ -7,10 +7,9 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// feeds data interchange (UDDF import/export, the field extractor, the PDF
 /// templates). This getter drives on-screen UI so the same values honor the
 /// active locale (issue #1608). In practice only [CertificationAgency.other]
-/// differs per locale -- every other value is an acronym that passes through.
-///
-/// The switch is exhaustive by enum value, so adding a value is a compile error
-/// until its localization key is wired in.
+/// differs per locale: every other value is an acronym that passes through.
+/// The agencies added in issue #1648 use [CertificationAgency.displayName]
+/// directly, since an acronym is never translated.
 extension CertificationAgencyDisplay on CertificationAgency {
   String localizedName(AppLocalizations l10n) => switch (this) {
     CertificationAgency.padi => l10n.enum_certificationAgency_padi,
@@ -29,5 +28,17 @@ extension CertificationAgencyDisplay on CertificationAgency {
     CertificationAgency.dan => l10n.enum_certificationAgency_dan,
     CertificationAgency.iart => l10n.enum_certificationAgency_iart,
     CertificationAgency.other => l10n.enum_certificationAgency_other,
+    _ => displayName,
+  };
+}
+
+/// Localized label for an [AgencyGroup] chip (issue #1648).
+extension AgencyGroupDisplay on AgencyGroup {
+  String localizedName(AppLocalizations l10n) => switch (this) {
+    AgencyGroup.recreational => l10n.certificationAgencies_group_recreational,
+    AgencyGroup.technical => l10n.certificationAgencies_group_technical,
+    AgencyGroup.cmas => l10n.certificationAgencies_group_cmas,
+    AgencyGroup.otherAgencies => l10n.certificationAgencies_group_otherAgencies,
+    AgencyGroup.legacy => l10n.certificationAgencies_group_legacy,
   };
 }

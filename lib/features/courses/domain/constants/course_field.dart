@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -17,6 +18,7 @@ enum CourseField implements EntityField {
   instructorName,
   instructorNumber,
   location,
+  cost,
   isCompleted,
   notes;
 
@@ -33,6 +35,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => 'Instructor Name',
     CourseField.instructorNumber => 'Instructor Number',
     CourseField.location => 'Location',
+    CourseField.cost => 'Cost',
     CourseField.isCompleted => 'Completed',
     CourseField.notes => 'Notes',
   };
@@ -47,6 +50,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => 'Instructor',
     CourseField.instructorNumber => 'Instr. #',
     CourseField.location => 'Location',
+    CourseField.cost => 'Cost',
     CourseField.isCompleted => 'Done',
     CourseField.notes => 'Notes',
   };
@@ -61,6 +65,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => l10n.enum_courseField_instructorName,
     CourseField.instructorNumber => l10n.enum_courseField_instructorNumber,
     CourseField.location => l10n.enum_courseField_location,
+    CourseField.cost => l10n.enum_courseField_cost,
     CourseField.isCompleted => l10n.enum_courseField_isCompleted,
     CourseField.notes => l10n.enum_courseField_notes,
   };
@@ -76,6 +81,7 @@ enum CourseField implements EntityField {
     CourseField.instructorNumber =>
       l10n.enum_courseField_instructorNumber_short,
     CourseField.location => l10n.enum_courseField_location_short,
+    CourseField.cost => l10n.enum_courseField_cost_short,
     CourseField.isCompleted => l10n.enum_courseField_isCompleted_short,
     CourseField.notes => l10n.enum_courseField_notes_short,
   };
@@ -90,6 +96,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => Icons.person,
     CourseField.instructorNumber => Icons.badge,
     CourseField.location => Icons.place,
+    CourseField.cost => Icons.payments_outlined,
     CourseField.isCompleted => Icons.check_circle_outline,
     CourseField.notes => Icons.notes,
   };
@@ -104,6 +111,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => 120,
     CourseField.instructorNumber => 110,
     CourseField.location => 120,
+    CourseField.cost => 90,
     CourseField.isCompleted => 80,
     CourseField.notes => 150,
   };
@@ -118,6 +126,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => 80,
     CourseField.instructorNumber => 70,
     CourseField.location => 70,
+    CourseField.cost => 60,
     CourseField.isCompleted => 50,
     CourseField.notes => 60,
   };
@@ -132,6 +141,7 @@ enum CourseField implements EntityField {
     CourseField.instructorName => true,
     CourseField.instructorNumber => false,
     CourseField.location => true,
+    CourseField.cost => true,
     CourseField.isCompleted => true,
     CourseField.notes => false,
   };
@@ -141,6 +151,7 @@ enum CourseField implements EntityField {
     CourseField.courseName => 'core',
     CourseField.agency => 'core',
     CourseField.location => 'core',
+    CourseField.cost => 'core',
     CourseField.isCompleted => 'core',
     CourseField.startDate => 'dates',
     CourseField.completionDate => 'dates',
@@ -152,7 +163,7 @@ enum CourseField implements EntityField {
 
   @override
   bool get isRightAligned => switch (this) {
-    CourseField.durationDays => true,
+    CourseField.durationDays || CourseField.cost => true,
     _ => false,
   };
 }
@@ -195,9 +206,18 @@ class CourseFieldAdapter extends EntityFieldAdapter<Course, CourseField> {
       CourseField.startDate => entity.startDate,
       CourseField.completionDate => entity.completionDate,
       CourseField.durationDays => entity.durationDays,
-      CourseField.instructorName => entity.instructorName,
-      CourseField.instructorNumber => entity.instructorNumber,
+      // Every instructor, in order (issue #5728); sorting reads the first.
+      CourseField.instructorName => _joined([
+        for (final e in entity.instructors) e.name,
+      ]),
+      CourseField.instructorNumber => _joined([
+        for (final e in entity.instructors) e.number,
+      ]),
       CourseField.location => entity.location,
+      CourseField.cost => switch (entity.cost) {
+        final cost? => MoneyAmount(cost, entity.costCurrency ?? ''),
+        null => null,
+      },
       CourseField.isCompleted => entity.isCompleted,
       CourseField.notes => markdownToPlainText(entity.notes),
     };
@@ -212,12 +232,32 @@ class CourseFieldAdapter extends EntityFieldAdapter<Course, CourseField> {
       CourseField.completionDate => units.formatDate(value as DateTime),
       CourseField.durationDays => '${value as int} days',
       CourseField.isCompleted => (value as bool) ? 'Yes' : 'No',
+      CourseField.cost => _formatCost(value, units),
       _ => value is String ? (value.isEmpty ? '--' : value) : value.toString(),
     };
   }
+
+  /// [value] as money: a cost with no currency is in the diver's default.
+  String _formatCost(Object value, UnitFormatter units) => switch (value) {
+    MoneyAmount(:final amount, :final currency) => formatMoney(
+      amount,
+      normalizeCurrencyCode(currency, fallback: units.settings.defaultCurrency),
+    ),
+    num() => formatMoney(value.toDouble(), units.settings.defaultCurrency),
+    _ => '$value',
+  };
 
   @override
   CourseField fieldFromName(String name) {
     return CourseField.values.firstWhere((e) => e.name == name);
   }
+}
+
+/// [values] that are written, joined with commas; null when none is.
+String? _joined(List<String?> values) {
+  final written = [
+    for (final v in values)
+      if (v != null && v.trim().isNotEmpty) v.trim(),
+  ];
+  return written.isEmpty ? null : written.join(', ');
 }

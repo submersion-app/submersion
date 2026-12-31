@@ -7,6 +7,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/site_attachment_category.dart';
 import 'package:submersion/features/media/domain/services/media_repair_types.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owner_edits.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/helpers/media_time_choice.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -22,6 +23,11 @@ const photoColorCardId = 'color';
 const photoDetailsCardId = 'details';
 const photoFileCardId = 'file';
 const photoTagsCardId = 'tags';
+const photoGearCardId = 'gear';
+const photoOwnersCardId = 'owners';
+
+/// The viewer's held Unlink (issue #5126), named in History as Unlink.
+const photoUnlinkCardId = 'unlink';
 
 /// The species tagged and untagged, as edits on the stored tags.
 final photoSpeciesField = EditField<PhotoRecord, SpeciesTagEdits>(
@@ -41,12 +47,42 @@ final photoPeopleField = EditField<PhotoRecord, PersonTagEdits>(
       record.copyWith(people: edits.applyTo(record.people)),
 );
 
+/// The found divers asked not to be asked about (issue #5887), as edits;
+/// on the people card, beside the tags they stand in for.
+final photoDiverDismissalsField = EditField<PhotoRecord, DiverDismissalEdits>(
+  id: 'photoDiverDismissals',
+  cardId: photoPeopleCardId,
+  read: (_) => DiverDismissalEdits.none,
+  write: (record, edits) =>
+      record.copyWith(diverDismissals: edits.applyTo(record.diverDismissals)),
+);
+
 /// The photo's own tags (#1970), as edits.
 final photoTagsField = EditField<PhotoRecord, MediaTagEdits>(
   id: 'photoTags',
   cardId: photoTagsCardId,
   read: (_) => MediaTagEdits.none,
   write: (record, edits) => record.copyWith(tags: edits.applyTo(record.tags)),
+);
+
+/// The gear linked to the photo (#5046), as edits.
+final photoGearField = EditField<PhotoRecord, MediaGearEdits>(
+  id: 'photoGear',
+  cardId: photoGearCardId,
+  read: (_) => MediaGearEdits.none,
+  write: (record, edits) =>
+      record.copyWith(gearIds: edits.applyTo(record.gearIds)),
+);
+
+/// The records the photo is attached to (#5272), as edits on its stored
+/// owners.
+final photoOwnersField = EditField<PhotoRecord, MediaOwnerEdits>(
+  id: 'photoOwners',
+  cardId: photoOwnersCardId,
+  read: (_) => MediaOwnerEdits.none,
+  write: (record, edits) => record.copyWith(
+    item: record.item.copyWith(owners: edits.applyTo(record.item.owners)),
+  ),
 );
 
 /// The moment in the dive the diver pinned the photo to.
@@ -70,6 +106,7 @@ final photoDiveShiftField = EditField<PhotoRecord, int?>(
     people: record.people,
     diveShiftSeconds: seconds,
     tags: record.tags,
+    gearIds: record.gearIds,
   ),
 );
 
@@ -229,7 +266,9 @@ MediaItem photoShownItem(
     enrichment: MediaEnrichment(
       id: existing?.id ?? '',
       mediaId: item.id,
-      diveId: item.diveId ?? existing?.diveId ?? '',
+      // The dive in view, whose enrichment this is: a photo can be on
+      // several, and its first need not be this one (issue #5272).
+      diveId: existing?.diveId ?? item.diveId ?? '',
       depthMeters: result.depthMeters,
       temperatureCelsius: result.temperatureCelsius,
       elapsedSeconds: result.elapsedSeconds,

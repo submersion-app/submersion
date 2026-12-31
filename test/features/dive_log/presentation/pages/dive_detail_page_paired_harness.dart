@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_data_source.da
 import 'package:submersion/features/dive_log/presentation/pages/dive_detail_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -86,6 +87,8 @@ List<Override> pairedRenderOverrides(
   String diveId,
   SharedPreferences prefs, {
   List<BuddyWithRole> buddies = const [],
+  List<Signature> selfSignatures = const [],
+  bool selfSignaturesFail = false,
   Future<void> Function()? reloadGate,
 }) => [
   sharedPreferencesProvider.overrideWithValue(prefs),
@@ -97,6 +100,11 @@ List<Override> pairedRenderOverrides(
   buddySignaturesForDiveProvider(
     diveId,
   ).overrideWith((ref) async => <Signature>[]),
+  selfSignaturesForDiveProvider(diveId).overrideWith(
+    (ref) async =>
+        selfSignaturesFail ? throw StateError('read failed') : selfSignatures,
+  ),
+  currentDiverProvider.overrideWith((ref) async => null),
   surfaceIntervalProvider(diveId).overrideWith((ref) async => null),
   tankPressuresProvider(
     diveId,

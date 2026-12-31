@@ -119,7 +119,7 @@ void main() {
           .insert(
             DocumentsCompanion.insert(
               id: 'doc-$id',
-              diverId: owner,
+              diverId: Value(owner),
               type: 'insurance',
               createdAt: t,
               updatedAt: t,
@@ -267,25 +267,27 @@ void main() {
       expect(doc['linked_dive_id'], isNull);
     });
 
-    test(
-      'a plan another profile owns reads, as the planner lists it',
-      () async {
-        await db
-            .into(db.divePlans)
-            .insert(
-              DivePlansCompanion.insert(
-                id: 'b-plan',
-                name: 'B plan',
-                createdAt: t,
-                updatedAt: t,
-                diverId: const Value(kDiverB),
-              ),
-            );
-        final planner = await DivePlanRepository().getAllPlanSummaries();
-        expect(await listed('dive_plans'), {for (final x in planner) x.id});
-        expect(await h.one('dive_plans', 'b-plan'), isNotNull);
-      },
-    );
+    test('a plan another profile owns stays with it, as the planner lists it '
+        '(#4074)', () async {
+      await db
+          .into(db.divePlans)
+          .insert(
+            DivePlansCompanion.insert(
+              id: 'b-plan',
+              name: 'B plan',
+              createdAt: t,
+              updatedAt: t,
+              diverId: const Value(kDiverB),
+            ),
+          );
+      final planner = await DivePlanRepository().getAllPlanSummaries(
+        diverId: kDiverA,
+      );
+      expect(await listed('dive_plans'), {for (final x in planner) x.id});
+      expect(await listed('dive_plans'), {'plan'});
+      expect(await h.one('dive_plans', 'b-plan'), isNull);
+      expect(await h.one('dive_plans', 'b-plan', diverId: kDiverB), isNotNull);
+    });
 
     test('a saved series lists its dives in order', () async {
       await DivePlanSeriesRepository().saveSeries(
@@ -316,8 +318,13 @@ void main() {
         ),
       );
 
-      // Read by another profile, as the planner lists it.
-      final doc = (await h.one('dive_plan_series', 'series'))!;
+      // Read by its owner alone, as the planner lists it (#4074).
+      expect(await h.one('dive_plan_series', 'series'), isNull);
+      final doc = (await h.one(
+        'dive_plan_series',
+        'series',
+        diverId: kDiverB,
+      ))!;
       expect(doc['name'], 'Reef day');
       final dives = (doc['dives']! as List).cast<Map<String, Object?>>();
       expect(dives.map((d) => d['plan_id']), ['dive-a', 'dive-b']);
@@ -638,6 +645,34 @@ void main() {
       final ids = await h.list('pre_dive_session_items', parentId: 'pre-a');
       final item = (await h.one('pre_dive_session_items', ids.single))!;
       expect([item['session_id'], item['title']], ['pre-a', 'Tank']);
+    });
+
+    test('a pre-dive session item shows both re-check times (#6075)', () async {
+      final id = (await h.list(
+        'pre_dive_session_items',
+        parentId: 'pre-a',
+      )).single;
+      Future<Map<String, Object?>> read() async =>
+          (await h.one('pre_dive_session_items', id))!;
+      expect((await read())['reconfirmed_at'], isNull);
+      expect((await read())['recheck_failed_at'], isNull);
+
+      await (db.update(
+        db.preDiveSessionItems,
+      )..where((x) => x.id.equals(id))).write(
+        const PreDiveSessionItemsCompanion(
+          state: Value('done'),
+          completedAt: Value(t),
+          reconfirmedAt: Value(t + 60000),
+          recheckFailedAt: Value(t - 60000),
+        ),
+      );
+      String at(int ms) => DateTime.fromMillisecondsSinceEpoch(
+        ms,
+        isUtc: true,
+      ).toIso8601String();
+      expect((await read())['reconfirmed_at'], at(t + 60000));
+      expect((await read())['recheck_failed_at'], at(t - 60000));
     });
 
     test('a pre-dive session lists its sections', () async {

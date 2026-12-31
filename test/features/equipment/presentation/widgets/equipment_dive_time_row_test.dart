@@ -39,6 +39,12 @@ void main() {
     expect(find.text('31.4 hours'), findsOneWidget);
   });
 
+  testWidgets('groups a large total, as the page header does', (tester) async {
+    await pump(tester, (ref) async => 40500000);
+
+    expect(find.text('11,250.0 hours'), findsOneWidget);
+  });
+
   testWidgets('keeps the decimal on a whole number of hours', (tester) async {
     await pump(tester, (ref) async => 7200);
 

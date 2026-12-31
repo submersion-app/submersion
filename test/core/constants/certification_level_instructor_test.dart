@@ -24,6 +24,38 @@ void main() {
       CertificationLevel.acucInstructorTrainerEvaluator,
       CertificationLevel.danInstructor,
       CertificationLevel.danInstructorTrainer,
+      // VDST teaching track (issue #5735)
+      CertificationLevel.vdstTl1,
+      CertificationLevel.vdstTl2,
+      CertificationLevel.vdstTl3,
+      CertificationLevel.vdstTl4,
+      // VDST instructor ratings (Prüferordnung)
+      CertificationLevel.vdstChildrenDivingInstructor,
+      CertificationLevel.vdstSndInstructor,
+      CertificationLevel.vdstSidemountInstructor,
+      CertificationLevel.vdstBasicNitroxInstructor,
+      CertificationLevel.vdstAdvancedNitroxInstructor,
+      CertificationLevel.vdstNitroxInstructorTrainer,
+      CertificationLevel.vdstNormoxicTrimixInstructor,
+      CertificationLevel.vdstTrimixInstructor,
+      CertificationLevel.vdstTrimixInstructorTrainer,
+      CertificationLevel.vdstScrRecInstructor,
+      CertificationLevel.vdstCcrRecInstructor,
+      CertificationLevel.vdstCcrNormoxicTrimixInstructor,
+      CertificationLevel.vdstCcrAdvancedTrimixInstructor,
+      CertificationLevel.vdstScrRecInstructorTrainer,
+      CertificationLevel.vdstCcrRecInstructorTrainer,
+      CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer,
+      CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer,
+      CertificationLevel.vdstMedicalInstructor,
+      CertificationLevel.vdstPhotoInstructor1,
+      CertificationLevel.vdstPhotoInstructor2,
+      CertificationLevel.vdstPhotoInstructor3,
+      CertificationLevel.vdstVideoInstructor1,
+      CertificationLevel.vdstVideoInstructor2,
+      CertificationLevel.vdstVideoInstructor3,
+      CertificationLevel.vdstEnvironmentalInstructor1,
+      CertificationLevel.vdstEnvironmentalInstructor2,
     };
     for (final level in CertificationLevel.values) {
       expect(
@@ -33,6 +65,10 @@ void main() {
       );
     }
     // Assistant instructors cannot independently certify.
+    expect(
+      CertificationLevel.vdstAssistantInstructor.isInstructorLevel,
+      isFalse,
+    );
     expect(CertificationLevel.assistantInstructor.isInstructorLevel, isFalse);
     expect(
       CertificationLevel.cmas3StarDiverAssistantInstructor.isInstructorLevel,

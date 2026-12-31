@@ -25,6 +25,10 @@ enum ChangeLogBlock {
 
   /// Later data still uses a record the entry created.
   inUse,
+
+  /// The row belongs to a document shared through a shared site library
+  /// (issue #4713), which changes only through its library.
+  sharedLibrary,
 }
 
 /// One thing a revert would do: put a column back, or with no [column], bring
@@ -102,6 +106,8 @@ class ChangeLogRevertPlan extends Equatable {
     required this.operationId,
     required this.items,
     this.wholeOperation = false,
+    this.newestEventId,
+    this.logNewestEventId,
   });
 
   final String operationId;
@@ -109,6 +115,18 @@ class ChangeLogRevertPlan extends Equatable {
 
   /// Whether this covers the whole entry, so the entry can show as reverted.
   final bool wholeOperation;
+
+  /// The newest event the entry held when this was planned, or null when
+  /// not noted. An entry can still grow after it is planned (a Find species
+  /// run over many dives reopens it for each dive, issue #5127): one that
+  /// holds a newer event when the revert finishes is not marked reverted,
+  /// since what was filed meanwhile is still there to undo.
+  final int? newestEventId;
+
+  /// The newest event of the whole log when this was planned, or null when
+  /// not noted: what tells a change this was planned from, such as an undo
+  /// of the entry and its redo, from one that landed since.
+  final int? logNewestEventId;
 
   bool get hasChangedSince =>
       items.any((item) => item.changedSince && !item.isBlocked);
@@ -126,10 +144,18 @@ class ChangeLogRevertPlan extends Equatable {
     operationId: operationId,
     items: items ?? this.items,
     wholeOperation: wholeOperation ?? this.wholeOperation,
+    newestEventId: newestEventId,
+    logNewestEventId: logNewestEventId,
   );
 
   @override
-  List<Object?> get props => [operationId, items, wholeOperation];
+  List<Object?> get props => [
+    operationId,
+    items,
+    wholeOperation,
+    newestEventId,
+    logNewestEventId,
+  ];
 }
 
 /// What a revert did.

@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_access.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// Google Drive-backed media object store (design spec section 8.2), raw
 /// REST over an authenticated client. One folder in appDataFolder holds
@@ -18,7 +19,11 @@ import 'package:submersion/core/services/media_store/media_streaming.dart';
 /// photos and videos - with resume via the `Content-Range: bytes */total`
 /// probe. [chunkSizeBytes] must be a multiple of 256 KiB (Drive rule).
 class GoogleDriveMediaObjectStore
-    implements MediaObjectStore, DuplicateKeyStore, RangeReadStore {
+    implements
+        MediaObjectStore,
+        DuplicateKeyStore,
+        RangeReadStore,
+        ResumableDownloadStore {
   /// [clientSupplier] is asked for the authenticator's *current* client on
   /// every request. It must not be replaced by a captured client: the
   /// Google authenticators close and replace theirs on every re-auth
@@ -110,7 +115,7 @@ class GoogleDriveMediaObjectStore
     var sessionUri = _parseResume(resumeStateJson, length);
     var offset = 0;
     if (sessionUri != null) {
-      final probed = await _probeSession(sessionUri, length);
+      final probed = await _probeSession(sessionUri, key, length);
       if (probed == null) {
         sessionUri = null; // stale session: start over
       } else if (probed == length) {
@@ -158,13 +163,20 @@ class GoogleDriveMediaObjectStore
 
   /// The server-confirmed byte count for a session, null when the session
   /// is stale, or the total when the upload already completed.
-  Future<int?> _probeSession(String sessionUri, int total) async {
+  ///
+  /// Throws on a transient failure, which says nothing about the session:
+  /// starting over would drop the progress and delete an upload that finished.
+  Future<int?> _probeSession(String sessionUri, String key, int total) async {
     final response = await _send(
       http.Request('PUT', Uri.parse(sessionUri))
         ..headers['Content-Range'] = 'bytes */$total',
     );
     if (response.statusCode == 200 || response.statusCode == 201) return total;
-    if (response.statusCode != 308) return null;
+    if (response.statusCode != 308) {
+      final failure = _forStatus('check upload of', key, response);
+      if (failure.kind == MediaStoreErrorKind.transient) throw failure;
+      return null;
+    }
     final range = response.headers['range'];
     if (range == null) return 0;
     final match = RegExp(r'bytes=0-(\d+)').firstMatch(range);
@@ -274,6 +286,53 @@ class GoogleDriveMediaObjectStore
     } finally {
       await raf.close();
     }
+  }
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    await appendRanges(
+      key: key,
+      partial: partial,
+      total: total,
+      chunkBytes: chunkSizeBytes,
+      readRange: (start, end) async {
+        final response = await _rangeAnswer(key, start, end);
+        if (response.statusCode == 200 &&
+            isWholeObject(
+              response.bodyBytes.length,
+              wanted: end - start + 1,
+              total: total,
+            )) {
+          throw WholeObjectAnswer(response.bodyBytes);
+        }
+        return rangeOfAnswer(
+          response.statusCode,
+          response.bodyBytes,
+          start: start,
+          endInclusive: end,
+        );
+      },
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
   }
 
   @override
@@ -411,6 +470,22 @@ class GoogleDriveMediaObjectStore
     required int start,
     required int endInclusive,
   }) async {
+    final response = await _rangeAnswer(key, start, endInclusive);
+    return rangeOfAnswer(
+      response.statusCode,
+      response.bodyBytes,
+      start: start,
+      endInclusive: endInclusive,
+    );
+  }
+
+  /// A ranged GET of [key]'s bytes [start] to [endInclusive], as the server
+  /// answered it (206, or 200 when it ignored the range).
+  Future<http.Response> _rangeAnswer(
+    String key,
+    int start,
+    int endInclusive,
+  ) async {
     final cachedId = _streamIds[key];
     var response = await _rangeGet(
       cachedId ?? await _streamIdFor(key),
@@ -425,12 +500,7 @@ class GoogleDriveMediaObjectStore
     if (response.statusCode != 206 && response.statusCode != 200) {
       throw _forStatus('read range of', key, response);
     }
-    return rangeOfAnswer(
-      response.statusCode,
-      response.bodyBytes,
-      start: start,
-      endInclusive: endInclusive,
-    );
+    return response;
   }
 
   Future<String> _streamIdFor(String key) async {
@@ -535,15 +605,35 @@ class GoogleDriveMediaObjectStore
       );
     }
     if (!refreshed) return response;
-    // A sent request cannot be sent again, so the retry is a copy. Every
-    // request here carries its whole body in memory, so nothing is lost.
-    final retry = http.Request(request.method, request.url)
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.bodyBytes;
-    return _sendWith(await _resolveClient(), retry);
+    return _sendWith(await _resolveClient(), _copyOf(request));
   }
 
+  /// A sent request cannot be sent again, so a retry is a copy. Every request
+  /// here carries its whole body in memory, so nothing is lost.
+  static http.Request _copyOf(http.Request request) =>
+      http.Request(request.method, request.url)
+        ..headers.addAll(request.headers)
+        ..bodyBytes = request.bodyBytes;
+
+  /// Sends [request], and once more on a 400 that did not come from Drive.
+  /// One such answer to the marker read would otherwise hold the whole
+  /// transfer queue (issue #6300).
+  ///
+  /// Not a POST: the 400 can be meant for an earlier request on the same
+  /// connection, so this one may have gone through, and a second POST would
+  /// create a second media folder.
   Future<http.Response> _sendWith(
+    http.Client client,
+    http.Request request,
+  ) async {
+    final response = await _attempt(client, request);
+    if (request.method == 'POST' || !_isBareBadRequest(response)) {
+      return response;
+    }
+    return _attempt(client, _copyOf(request));
+  }
+
+  Future<http.Response> _attempt(
     http.Client client,
     http.Request request,
   ) async {
@@ -621,7 +711,7 @@ class GoogleDriveMediaObjectStore
       kind = MediaStoreErrorKind.auth;
     } else if (status == 404) {
       kind = MediaStoreErrorKind.notFound;
-    } else if (status == 429 || status >= 500) {
+    } else if (status == 429 || status >= 500 || _isBareBadRequest(response)) {
       kind = MediaStoreErrorKind.transient;
     } else {
       kind = MediaStoreErrorKind.fatal;
@@ -642,6 +732,19 @@ class GoogleDriveMediaObjectStore
       );
     }
     return MediaStoreException(detail, kind: kind);
+  }
+
+  /// Whether [response] is a 400 without the `error` every Drive API error
+  /// carries. That is Google's front end refusing the request as malformed,
+  /// which says nothing about the object asked for.
+  static bool _isBareBadRequest(http.Response response) {
+    if (response.statusCode != 400) return false;
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is! Map<String, Object?> || decoded['error'] == null;
+    } on FormatException {
+      return true;
+    }
   }
 
   /// Google's own explanation for the failure, pulled from the `{"error":

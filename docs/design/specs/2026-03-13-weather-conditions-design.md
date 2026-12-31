@@ -334,5 +334,5 @@ New string keys needed:
 | API error (manual fetch) | Snackbar: "Weather data unavailable" |
 | No coordinates available | Fetch button disabled with tooltip |
 | No date set | Fetch button disabled with tooltip |
-| Date too recent for historical API | Snackbar: "Weather data not yet available for this date". Historical API typically has data up to 5 days ago. No forecast API fallback in v1 -- diver can manually enter or re-fetch later. |
+| No archive values for the date | Snackbar: "Weather data unavailable for this date". The historical API's default "Best match" blends ECMWF IFS (updated every 6 hours with no delay) with ERA5, so recent dates, today included, have values; only the pure ERA5 datasets lag by 5 days (#5968). No forecast API fallback in v1 -- diver can manually enter or re-fetch later. |
 | API response missing fields | Populate what's available, leave rest null |

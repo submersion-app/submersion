@@ -37,6 +37,13 @@ class CylinderConfigItem extends Equatable {
   /// dive's tanks have no such column, so applying a configuration to a
   /// dive does not keep it past the dive's save.
   final double? decoSwitchDepth;
+
+  /// The transmitter on this cylinder when the diver dives this
+  /// configuration (issue #5323), or null for a cylinder without one. A
+  /// download picks the configuration by its transmitters, and applying the
+  /// configuration to a dive matches this cylinder to the tank carrying the
+  /// transmitter's serial.
+  final String? transmitterEquipmentId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -53,6 +60,7 @@ class CylinderConfigItem extends Equatable {
     this.hePercent = 0,
     this.defaultStartPressureBar,
     this.decoSwitchDepth,
+    this.transmitterEquipmentId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -76,6 +84,8 @@ class CylinderConfigItem extends Equatable {
     bool clearDefaultStartPressureBar = false,
     double? decoSwitchDepth,
     bool clearDecoSwitchDepth = false,
+    String? transmitterEquipmentId,
+    bool clearTransmitterEquipmentId = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => CylinderConfigItem(
@@ -99,6 +109,9 @@ class CylinderConfigItem extends Equatable {
     decoSwitchDepth: clearDecoSwitchDepth
         ? null
         : (decoSwitchDepth ?? this.decoSwitchDepth),
+    transmitterEquipmentId: clearTransmitterEquipmentId
+        ? null
+        : (transmitterEquipmentId ?? this.transmitterEquipmentId),
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -119,5 +132,6 @@ class CylinderConfigItem extends Equatable {
     hePercent,
     defaultStartPressureBar,
     decoSwitchDepth,
+    transmitterEquipmentId,
   ];
 }

@@ -6,15 +6,17 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
 import 'package:submersion/features/dive_computer/data/services/planned_dive_fill_service.dart';
-import 'package:submersion/features/dive_sites/presentation/providers/site_match_review_notifier.dart';
 import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_file_outcome.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/features/rules/presentation/widgets/import_rules_box.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/auto_site_assignment_box.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/import_conditions_tile.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_cylinders_tile.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_trips_tile.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/import_match_sites_offer.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_summary_diver_outcomes.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/missing_dives_card.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/undo_fills_button.dart';
@@ -75,6 +77,11 @@ class ImportSummaryStep extends ConsumerWidget {
       return _ErrorView(errorMessage: result.errorMessage!, onDone: onDone);
     }
 
+    // Beside a result, state.error is the tagging failure (issue #5731): the
+    // dives landed, so it joins what did not finish instead of replacing the
+    // counts.
+    final unfinished = [?result.errorMessage, ?state.error];
+
     return _SuccessView(
       importedCounts: result.importedCounts,
       consolidatedCount: result.consolidatedCount,
@@ -89,7 +96,7 @@ class ImportSummaryStep extends ConsumerWidget {
       fileOutcomes: result.fileOutcomes,
       notices: result.notices,
       diverOutcomes: result.diverOutcomes,
-      partialError: result.errorMessage,
+      partialError: unfinished.isEmpty ? null : unfinished.join('\n'),
       onDone: onDone,
       onViewDives: onViewDives,
     );
@@ -323,6 +330,12 @@ class _SuccessView extends StatelessWidget {
                   );
                 },
               ),
+            // Saved dives a conditions fetch could fill (#5336).
+            ImportConditionsTile.forImport(
+              importedDiveIds: importedDiveIds,
+              diverOutcomes: diverOutcomes,
+              filledDiveIds: [for (final f in fillOutcomes) f.diveId],
+            ),
             // A download's cylinders not yet in the diver's gear (#4494).
             // A file's tanks come with the diver's own log, so only a
             // download is offered them.
@@ -390,6 +403,8 @@ class _SuccessView extends StatelessWidget {
                 );
               },
             ),
+            // The dives a download linked to the nearest own site (#5967).
+            const AutoSiteAssignmentBox(),
             const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -410,34 +425,7 @@ class _SuccessView extends StatelessWidget {
                 ],
               ],
             ),
-            Consumer(
-              builder: (context, ref, _) {
-                if (importedDiveIds.isEmpty) return const SizedBox.shrink();
-                final eligible = ref.watch(
-                  eligibleImportedDivesProvider(
-                    ImportedDiveIds(importedDiveIds),
-                  ),
-                );
-                return eligible.maybeWhen(
-                  data: (ids) => ids.isEmpty
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: FilledButton.icon(
-                            icon: const Icon(Icons.add_location_alt_outlined),
-                            label: Text(
-                              context.l10n.importSummary_matchSitesButton(
-                                ids.length,
-                              ),
-                            ),
-                            onPressed: () =>
-                                context.push('/dives/match-sites', extra: ids),
-                          ),
-                        ),
-                  orElse: () => const SizedBox.shrink(),
-                );
-              },
-            ),
+            ImportMatchSitesOffer(diveIds: importedDiveIds),
           ],
         ),
       ),
@@ -585,6 +573,11 @@ _FileNoticeWording? _fileNoticeWording(
       body: l10n.universalImport_summary_noticeProfileUndecodableOnPlatformBody,
       action: null,
     ),
+    ImportNoticeKind.macdiveLogKept => (
+      title: l10n.universalImport_summary_noticeMacdiveLogKeptTitle,
+      body: l10n.universalImport_summary_noticeMacdiveLogKeptBody,
+      action: null,
+    ),
     ImportNoticeKind.noTankPressure => (
       title: l10n.universalImport_summary_noticeNoTankPressureTitle,
       body: l10n.universalImport_summary_noticeNoTankPressureBody,
@@ -605,6 +598,11 @@ _FileNoticeWording? _fileNoticeWording(
         label: l10n.universalImport_summary_noticeAssignTransmitters,
         route: '/transmitters',
       ),
+    ),
+    ImportNoticeKind.noConfigurationFits => (
+      title: l10n.universalImport_summary_noticeNoConfigurationFitsTitle,
+      body: l10n.universalImport_summary_noticeNoConfigurationFitsBody,
+      action: null,
     ),
     ImportNoticeKind.deviceBelongsToOtherItem => (
       title: l10n.universalImport_summary_noticeDeviceOtherItemTitle,

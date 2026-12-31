@@ -98,6 +98,14 @@ class EntityTableConfigNotifier<F extends EntityField>
     _save();
   }
 
+  /// Drops any column sort, so the rows keep the order they arrive in: a
+  /// page-level sort chosen elsewhere then shows (issue #2149).
+  void clearSort() {
+    if (state.sortField == null) return;
+    state = state.copyWith(clearSortField: true, sortAscending: true);
+    _save();
+  }
+
   /// Resize [field] column, clamping to [minWidth, 600].
   void resizeColumn(F field, double width) {
     final clamped = width.clamp(field.minWidth, 600.0);

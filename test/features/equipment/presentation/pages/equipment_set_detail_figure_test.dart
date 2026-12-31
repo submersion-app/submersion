@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/equipment/figure/presentation/figure_palette
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_arrangement_provider.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -33,6 +35,7 @@ void main() {
     bool showFigure = true,
     Future<ComponentsIndex>? components,
     AsyncValue<ComponentsIndex>? componentsState,
+    List<EquipmentItem>? allGear,
     double textScale = 1,
   }) async {
     tester.view.physicalSize = Size(width, height);
@@ -64,6 +67,8 @@ void main() {
                   Future.value(ComponentsIndex.fromRows(const [])),
             ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          if (allGear != null)
+            allEquipmentProvider.overrideWith((ref) async => allGear),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -265,6 +270,74 @@ void main() {
     index.complete(ComponentsIndex.fromRows(const []));
     await tester.pumpAndSettle();
     expect(find.byType(DiverFigure), findsOneWidget);
+  });
+
+  testWidgets('a tank taken from a retired twin set is an item of its own '
+      '(#5745)', (tester) async {
+    final items = [
+      ...three,
+      const EquipmentItem(
+        id: 'twin',
+        name: 'Steel twin',
+        type: EquipmentType.tank,
+        status: EquipmentStatus.retired,
+      ),
+      gear('left', 'Sidemount left', EquipmentType.tank),
+    ];
+    await pump(
+      tester,
+      items,
+      allGear: items,
+      components: Future.value(
+        ComponentsIndex.fromRows([
+          EquipmentComponent(
+            id: 'e1',
+            parentEquipmentId: 'twin',
+            componentEquipmentId: 'left',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        ]),
+      ),
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'^[1-5], Cylinder, Sidemount left$')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a camera tray draws its housing and light, under one number '
+      '(#5922)', (tester) async {
+    final tray = gear('tray', 'Camera tray', EquipmentType.trayHandle);
+    final housing = gear('housing', 'Housing', EquipmentType.housing);
+    final light = gear('light', 'Video light', EquipmentType.videoLight);
+    EquipmentComponent edge(String id, String part) => EquipmentComponent(
+      id: id,
+      parentEquipmentId: 'tray',
+      componentEquipmentId: part,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    // The set lists the tray and, ticked, its housing; the light comes from
+    // the diver's gear through the tray's parts.
+    await pump(
+      tester,
+      [...three, tray, housing],
+      allGear: [...three, tray, housing, light],
+      components: Future.value(
+        ComponentsIndex.fromRows([edge('e1', 'housing'), edge('e2', 'light')]),
+      ),
+    );
+    expect(find.byKey(const ValueKey('figure-label-housing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('figure-label-light')), findsOneWidget);
+    Finder badgeIn(String name) => find.descendant(
+      of: find.ancestor(of: find.text(name), matching: find.byType(ListTile)),
+      matching: find.byType(FigureNumberBadge),
+    );
+    expect(badgeIn('Camera tray'), findsOneWidget);
+    // A listed part is drawn for its assembly: its row keeps no badge of
+    // its own, as any assembly part's row.
+    expect(badgeIn('Housing'), findsNothing);
   });
 
   testWidgets('a rebuild reuses the composed figure', (tester) async {

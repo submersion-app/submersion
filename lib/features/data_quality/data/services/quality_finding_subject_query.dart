@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding_subjects.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 
 /// Resolves the sources and tanks findings name into what a diver knows them
 /// by (issue #4209).
@@ -68,32 +69,30 @@ class QualityFindingSubjectQuery {
     };
   }
 
-  /// Tank id to its position among its dive's tanks and its name. The
-  /// position counts the dive's tanks ordered by tank order, so it matches
-  /// the "Tank n" the dive's own screens give the n-th tank of that list.
-  /// They sort by tank order alone, which leaves equal orders in table
-  /// order, so ties break by rowid here, not by id.
+  /// Tank id to its number and its name. The number is the one the dive's
+  /// own screens give the tank ([cylinderNumbersOfDives]), so it counts the
+  /// dive's other tanks too, whether or not a finding names them.
   Future<Map<String, QualityTankRef>> tanks(List<String> tankIds) async {
     if (tankIds.isEmpty) return const {};
     final rows = await _db
         .customSelect(
-          'SELECT t.id AS id, t.tank_name AS name, '
-          '(SELECT COUNT(*) FROM dive_tanks o WHERE o.dive_id = t.dive_id '
-          'AND (o.tank_order < t.tank_order '
-          'OR (o.tank_order = t.tank_order AND o.rowid < t.rowid))) + 1 '
-          'AS number '
-          'FROM dive_tanks t '
-          'WHERE t.id IN (SELECT value FROM json_each(?1))',
+          'SELECT id, dive_id, tank_name AS name FROM dive_tanks '
+          'WHERE id IN (SELECT value FROM json_each(?1))',
           variables: [Variable.withString(jsonEncode(tankIds))],
           readsFrom: {_db.diveTanks},
         )
         .get();
+    final numbers = await cylinderNumbersOfDives(_db, {
+      for (final r in rows) r.read<String>('dive_id'),
+    });
     return {
       for (final r in rows)
-        r.read<String>('id'): QualityTankRef(
-          number: r.read<int>('number'),
-          name: _nonBlank(r.read<String?>('name')),
-        ),
+        // Absent only for a tank deleted between the two reads.
+        if (numbers[r.read<String>('id')] case final number?)
+          r.read<String>('id'): QualityTankRef(
+            number: number,
+            name: _nonBlank(r.read<String?>('name')),
+          ),
     };
   }
 }

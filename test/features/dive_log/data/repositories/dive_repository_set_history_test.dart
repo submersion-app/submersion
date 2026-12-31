@@ -99,11 +99,6 @@ void main() {
   )..where((t) => t.id.equals(diveId))).getSingle()).updatedAt;
 
   group('sets', () {
-    test('the count names the logged dives that carry the set', () async {
-      expect(await repo.countLoggedDivesWithSet('winter'), 1);
-      expect(await repo.countLoggedDivesWithSet('summer'), 0);
-    });
-
     test('from now on: only the planned dive follows the change', () async {
       final touched = await repo.rewriteSetOnDives('winter', const [
         SetItemAdded('fins'),
@@ -197,7 +192,6 @@ void main() {
         expect((await rowsOf('p'))['bcd']!.viaSetId, 'winter');
         expect(await updatedAtOf('p'), plannedBefore);
         expect(await updatedAtOf('c'), otherBefore);
-        expect(await repo.countLoggedDivesWithSet('winter'), 0);
       },
     );
 

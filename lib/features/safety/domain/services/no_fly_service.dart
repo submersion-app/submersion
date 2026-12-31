@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:equatable/equatable.dart';
 
 /// Conservatism preset for the flying-after-diving countdown.
 enum NoFlyPreset {
@@ -23,14 +24,31 @@ class NoFlyDiveInput {
   final DateTime endTime;
   final bool hadDecoObligation;
 
+  /// Where the dive took place, which says what zone its stored times are in.
+  /// Both null when unknown.
+  final double? latitude;
+  final double? longitude;
+
+  /// The entry time, as stored, of a draft whose diver has not surfaced yet
+  /// (issue #637). Null for a dive that is over.
+  final DateTime? inWaterSince;
+
+  /// [endTime] by the clock of the dive site alone, once the stored times
+  /// have been read as instants. Null before.
+  final DateTime? siteEndTime;
+
   const NoFlyDiveInput({
     required this.endTime,
     required this.hadDecoObligation,
+    this.latitude,
+    this.longitude,
+    this.inWaterSince,
+    this.siteEndTime,
   });
 }
 
 /// An active flying restriction.
-class NoFlyStatus {
+class NoFlyStatus extends Equatable {
   /// End of the restriction, in the frame of the dive end times it was
   /// evaluated from: a true UTC instant from `noFlyStatusProvider`, which
   /// converts the stored wall-clock values first.
@@ -54,6 +72,9 @@ class NoFlyStatus {
   /// dashboard), so consumers must re-check against the clock rather than
   /// treating a non-null status as active.
   bool isActiveAt(DateTime now) => until.isAfter(now);
+
+  @override
+  List<Object?> get props => [until, category, interval];
 }
 
 /// State of the forward-looking dive window before a booked flight.
@@ -110,7 +131,19 @@ class NoFlyService {
   /// 48 h covers the longest (strict deco) interval.
   static const Duration lookback = Duration(hours: 48);
 
+  /// How far ahead of now a dive end may be and still count: the most two
+  /// zones' clocks differ (UTC-12 and UTC+14). A dive computer that runs fast
+  /// or is still on home time dates a finished dive later than now, and
+  /// leaving it out would show no restriction at all. It counts from the end
+  /// it recorded, so the deadline errs on the late side and stays put.
+  static const Duration clockTolerance = Duration(hours: 26);
+
   const NoFlyService();
+
+  /// Whether a dive that ended at [endTime] still counts at [now].
+  static bool isRecent(DateTime endTime, {required DateTime now}) =>
+      endTime.isAfter(now.subtract(lookback)) &&
+      !endTime.isAfter(now.add(clockTolerance));
 
   /// Returns the active restriction, or null when there is none (no recent
   /// dives, or the interval has already elapsed).
@@ -119,10 +152,7 @@ class NoFlyService {
     required NoFlyPreset preset,
     required DateTime now,
   }) {
-    final windowStart = now.subtract(lookback);
-    final recent = dives
-        .where((d) => d.endTime.isAfter(windowStart) && !d.endTime.isAfter(now))
-        .toList();
+    final recent = dives.where((d) => isRecent(d.endTime, now: now)).toList();
     if (recent.isEmpty) return null;
 
     final category = recent.any((d) => d.hadDecoObligation)

@@ -24,12 +24,27 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
     DiveFilterState filter = const DiveFilterState(),
   }) => _columnSeries('d.avg_depth', 'average depth', diverId, filter);
 
-  /// Minutes, from the stored seconds.
+  /// Minutes: the stored interval, else the gap from the previous dive's
+  /// exit (issue #5999). Reading only the stored column left out every dive
+  /// whose computer or diver gave none, which in a manually logged history
+  /// is most of them.
+  ///
+  /// The previous dive is looked for within the same statistics scope as
+  /// [getSurfaceIntervalStats], so both measure a gap from the same dive; the
+  /// user filter never reaches it. That is the one place this differs from
+  /// the dive page, which skips only plans nobody has dived: the scope also
+  /// skips dives excluded from statistics, drafts, and every planned row
+  /// (a mirrored buddy dive awaiting its download included). After such a
+  /// dive the gap here runs from the dive before it, and a dive whose only
+  /// earlier dive is skipped has no gap here.
+  /// This is deliberate, so Dive focus agrees with the statistics. Unlike
+  /// that card, a zero gap (overlapping dives) is kept, as the dive page
+  /// shows it.
   Future<List<TrendDataPoint>> getSurfaceIntervalPerDive({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) => _columnSeries(
-    'd.surface_interval_seconds / 60.0',
+    '${diveSurfaceIntervalSecondsSql('d', previousScope: DiveStatsScope.and(alias: kSurfaceIntervalPreviousAlias))} / 60.0',
     'surface interval',
     diverId,
     filter,
@@ -46,10 +61,12 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
     DiveFilterState filter = const DiveFilterState(),
   }) => _columnSeries('d.visibility_meters', 'visibility', diverId, filter);
 
+  /// The dive's own altitude, else its site's (issue #5040).
   Future<List<TrendDataPoint>> getAltitudePerDive({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
-  }) => _columnSeries('d.altitude', 'altitude', diverId, filter);
+  }) =>
+      _columnSeries(diveEffectiveAltitudeSql('d'), 'altitude', diverId, filter);
 
   Future<List<TrendDataPoint>> getCnsPerDive({
     String? diverId,

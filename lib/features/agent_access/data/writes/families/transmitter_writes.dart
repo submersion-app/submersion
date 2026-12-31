@@ -49,7 +49,8 @@ class TransmitterWrites extends WritableEntry {
     ),
     // 0-based, as a read lists it; the page shows it from 1.
     'channel_index': const FieldCodec.integer(min: 0, max: 63, nullable: true),
-    'role': FieldCodec.enumName(TankRole.values),
+    // A surface supply hose has no transmitter (issue #5753).
+    'role': FieldCodec.enumName(TankRole.values.where((r) => r.isCylinder)),
     'equipment_id': const FieldCodec.reference('equipment', nullable: true),
     'volume_l': const FieldCodec.number(min: 0.1, max: 100, nullable: true),
     'working_pressure_bar': const FieldCodec.number(
@@ -63,6 +64,9 @@ class TransmitterWrites extends WritableEntry {
       nullable: true,
       trim: true,
     ),
+    // Moved between rented cylinders (issue #5838): set up with no
+    // cylinder, so equipment_id is dropped while it is true.
+    'on_rental_cylinders': const FieldCodec.flag(),
     _applyKey: const FieldCodec.flag(),
   };
 
@@ -150,6 +154,7 @@ class TransmitterWrites extends WritableEntry {
       workingPressureBar: saved.workingPressureBar,
       material: saved.material,
       presetName: saved.presetName,
+      onRentalCylinders: saved.onRentalCylinders,
       exceptKeyId: saved.id,
     );
     final serial = normalizeTransmitterSerial(saved.transmitterSerial);
@@ -184,6 +189,8 @@ class TransmitterWrites extends WritableEntry {
     final now = DateTime.now();
     final role = values['role'] as String?;
     final material = kept('material', current?.material?.name);
+    final onRentalCylinders =
+        kept<bool>('on_rental_cylinders', current?.onRentalCylinders) ?? false;
     return Transmitter(
       id: current?.id ?? '',
       diverId: current?.diverId ?? diverId,
@@ -201,9 +208,12 @@ class TransmitterWrites extends WritableEntry {
       )?.toDouble(),
       material: material == null ? null : TankMaterial.values.byName(material),
       presetName: kept('preset_name', current?.presetName),
-      equipmentId: kept('equipment_id', current?.equipmentId),
+      equipmentId: onRentalCylinders
+          ? null
+          : kept('equipment_id', current?.equipmentId),
       transmitterEquipmentId: itemId,
       isConfigured: true,
+      onRentalCylinders: onRentalCylinders,
       createdAt: current?.createdAt ?? now,
       updatedAt: now,
     );

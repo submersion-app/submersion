@@ -87,4 +87,8 @@ void main() {
   test('Lightroom holds no files', () {
     expect(accountSyncProvider(AccountKind.adobeLightroom, 'acct-l'), isNull);
   });
+
+  test('Immich holds no files', () {
+    expect(accountSyncProvider(AccountKind.immich, 'acct-i'), isNull);
+  });
 }

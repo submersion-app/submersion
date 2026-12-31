@@ -296,4 +296,150 @@ void main() {
     await pump(tester, const FocusFactorReport(factors: [], tooFewDives: true));
     expect(find.text('Full comparison'), findsNothing);
   });
+
+  group('rules (issue #5891)', () {
+    // Two groups, every row worth showing: Dive shape holds three rows,
+    // Conditions one.
+    final ruled = FocusFactorReport(
+      tooFewDives: false,
+      factors: [
+        numeric(FocusFactorId.maxDepth, 32.4, 18.1, standsOut: true),
+        numeric(FocusFactorId.avgDepth, 19.8, 11.2),
+        numeric(FocusFactorId.duration, 58, 52),
+        category(FocusFactorId.entryMethod, [('boat', 1.0, 0.64)]),
+      ],
+    );
+
+    Divider rule(WidgetTester tester, String key) => tester.widget<Divider>(
+      find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(Divider),
+      ),
+    );
+
+    ColorScheme scheme(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(FocusFactorsTable))).colorScheme;
+
+    testWidgets('a boundary rule sets the header off from the rows', (
+      tester,
+    ) async {
+      await pump(tester, ruled);
+      final header = find.byKey(const ValueKey('focus-factors-header-rule'));
+      expect(header, findsOneWidget);
+      expect(
+        rule(tester, 'focus-factors-header-rule').color,
+        scheme(tester).outline,
+      );
+      expect(
+        tester.getTopLeft(header).dy,
+        greaterThan(tester.getBottomLeft(find.text('These dives')).dy),
+      );
+      expect(
+        tester.getTopLeft(header).dy,
+        lessThan(tester.getTopLeft(find.text('Dive shape')).dy),
+      );
+    });
+
+    testWidgets('a boundary rule closes each group before the next', (
+      tester,
+    ) async {
+      await pump(tester, ruled);
+      // The header rule already sits above the first group.
+      expect(
+        find.byKey(const ValueKey('focus-factors-group-rule-diveShape')),
+        findsNothing,
+      );
+      final between = find.byKey(
+        const ValueKey('focus-factors-group-rule-conditions'),
+      );
+      expect(between, findsOneWidget);
+      expect(
+        rule(tester, 'focus-factors-group-rule-conditions').color,
+        scheme(tester).outline,
+      );
+      final y = tester.getTopLeft(between).dy;
+      expect(y, greaterThan(tester.getBottomLeft(find.text('Duration')).dy));
+      expect(y, lessThan(tester.getTopLeft(find.text('Conditions')).dy));
+    });
+
+    testWidgets('a hairline runs between the rows of a group, not after it', (
+      tester,
+    ) async {
+      await pump(tester, ruled);
+      for (final id in ['maxDepth', 'avgDepth']) {
+        expect(
+          find.byKey(ValueKey('focus-factors-row-rule-$id')),
+          findsOneWidget,
+          reason: '$id has a row below it in its group',
+        );
+        expect(
+          rule(tester, 'focus-factors-row-rule-$id').color,
+          scheme(tester).outlineVariant,
+        );
+      }
+      // The last row of each group meets the next group's rule or the
+      // card's end (or Show more, when rows are folded).
+      expect(
+        find.byKey(const ValueKey('focus-factors-row-rule-duration')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('focus-factors-row-rule-entryMethod')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('rows revealed by Show more are ruled like the rest', (
+      tester,
+    ) async {
+      await pump(tester, report);
+      // Folded, Dive shape holds Average depth then Max depth, so Max depth
+      // is its last row and carries no rule.
+      expect(
+        find.byKey(const ValueKey('focus-factors-row-rule-maxDepth')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('focus-factors-show-more')));
+      await tester.pump();
+      // Dive shape now holds Average depth, Max depth and Duration.
+      expect(
+        find.byKey(const ValueKey('focus-factors-row-rule-maxDepth')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('focus-factors-row-rule-duration')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a phone width keeps every rule', (tester) async {
+      await pump(tester, ruled, width: 400);
+      expect(
+        find.byKey(const ValueKey('focus-factors-header-rule')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('focus-factors-group-rule-conditions')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('focus-factors-row-rule-maxDepth')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('all quiet draws no rules', (tester) async {
+      await pump(
+        tester,
+        FocusFactorReport(
+          tooFewDives: false,
+          factors: [
+            numeric(FocusFactorId.duration, 50, 50),
+            numeric(FocusFactorId.waterTemp, null, null),
+          ],
+        ),
+      );
+      expect(find.byType(Divider), findsNothing);
+    });
+  });
 }

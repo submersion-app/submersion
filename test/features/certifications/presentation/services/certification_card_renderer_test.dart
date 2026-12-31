@@ -1,19 +1,24 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
+import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/services/certification_card_renderer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/failing_asset_bundle.dart';
+
 final _now = DateTime(2026, 8, 9);
 
-Certification _cert({DateTime? issueDate}) => Certification(
+Certification _cert({DateTime? issueDate, String? agency}) => Certification(
   id: 'cert-1',
   name: 'Open Water Diver',
-  agency: CertificationAgency.padi.name,
+  agency: agency ?? CertificationAgency.padi.name,
   cardNumber: '1802G4921',
   issueDate: issueDate,
   createdAt: _now,
@@ -100,6 +105,78 @@ void main() {
       );
 
       expect(bytes, isNotNull);
+    });
+  });
+
+  group('CertificationCardRenderer card image agency logo (issue #5349)', () {
+    /// The RGBA pixel at ([x], [y]) of a rendered PNG.
+    Future<List<int>> pixelAt(Uint8List png, int x, int y) async {
+      final codec = await ui.instantiateImageCodec(png);
+      final image = (await codec.getNextFrame()).image;
+      final data = (await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!;
+      final i = (y * image.width + x) * 4;
+      return [for (var k = 0; k < 4; k++) data.getUint8(i + k)];
+    }
+
+    Future<Uint8List> render(String agency) async {
+      final bytes = await CertificationCardRenderer.generateCardImage(
+        certification: _cert(agency: agency),
+        diverName: 'Eric Griffin',
+        l10n: l10n,
+      );
+      expect(bytes, isNotNull);
+      return bytes!;
+    }
+
+    // (40, 72) is inside the plate's bottom padding and below the white name
+    // text a card without a logo draws at the same corner.
+    test('a built-in agency card draws a white plate top left', () async {
+      final png = await render(CertificationAgency.padi.name);
+
+      expect(await pixelAt(png, 40, 72), [255, 255, 255, 255]);
+    });
+
+    test('a custom agency card draws no plate', () async {
+      final catalog = CertificationCatalog(
+        agencies: [
+          CustomCertificationAgency(
+            id: 'blueReef',
+            diverId: 'diver-1',
+            name: 'Blue Reef Academy',
+            colorArgb: 0xFF00838F,
+            isShared: true,
+            createdAt: _now,
+            updatedAt: _now,
+          ),
+        ],
+      );
+      final png = (await CertificationCardRenderer.generateCardImage(
+        certification: _cert(agency: 'blueReef'),
+        diverName: 'Eric Griffin',
+        l10n: l10n,
+        catalog: catalog,
+      ))!;
+
+      expect(await pixelAt(png, 40, 72), isNot([255, 255, 255, 255]));
+    });
+
+    test('a logo that cannot be read falls back to the name', () async {
+      final png = (await CertificationCardRenderer.generateCardImage(
+        certification: _cert(),
+        diverName: 'Eric Griffin',
+        l10n: l10n,
+        assetBundle: FailingAssetBundle(),
+      ))!;
+
+      expect(await pixelAt(png, 40, 72), isNot([255, 255, 255, 255]));
+    });
+
+    test('an agency with no logo draws no plate', () async {
+      final png = await render(CertificationAgency.other.name);
+
+      expect(await pixelAt(png, 40, 72), isNot([255, 255, 255, 255]));
     });
   });
 

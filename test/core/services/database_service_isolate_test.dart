@@ -9,6 +9,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/database_version_exception.dart';
+import 'package:submersion/core/services/database_file_turn.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/restore_source_missing_exception.dart';
@@ -452,6 +453,32 @@ void main() {
         .getSingle();
     expect(one.read<int>('v'), 1);
     expect(File('$defaultPath.restore-staging').existsSync(), isFalse);
+  });
+
+  test('restore waits for a voice question that is reading the file', () async {
+    final defaultPath = p.join(tempDir.path, 'Submersion', 'submersion.db');
+    await DatabaseService.instance.initialize(
+      locationService: _FakeLocation(defaultPath),
+    );
+    final backupPath = p.join(tempDir.path, 'backup.db');
+    await DatabaseService.instance.backup(backupPath);
+
+    var windowOpen = false;
+    DatabaseService.instance.debugOnRestoreWindowOpen = (_) =>
+        windowOpen = true;
+    final read = Completer<void>();
+    final reading = inDatabaseFileTurn(defaultPath, () => read.future);
+    final restoring = DatabaseService.instance.restore(backupPath);
+    while (!File('$defaultPath.restore-staging').existsSync()) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(windowOpen, isFalse);
+
+    read.complete();
+    await reading;
+    await restoring;
+    expect(windowOpen, isTrue);
   });
 
   test(

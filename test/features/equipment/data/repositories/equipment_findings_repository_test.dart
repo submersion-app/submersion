@@ -695,6 +695,32 @@ void main() {
     },
   );
 
+  test('a rental\'s findings are not summarised, and come back with it '
+      '(issue #5838)', () async {
+    await repo.saveReview(
+      equipmentId: 'reg',
+      inputFingerprint: 'fp1',
+      findings: [incident()],
+      engineVersion: 1,
+      now: t0,
+    );
+    Future<void> setStatus(String status) =>
+        (db.update(db.equipment)..where((t) => t.id.equals('reg'))).write(
+          EquipmentCompanion(status: Value(status)),
+        );
+
+    await setStatus('rental');
+    expect(await repo.getUndismissedSummaries(), isEmpty);
+    expect(
+      await repo.getFindings('reg'),
+      hasLength(1),
+      reason: 'nothing is deleted when an item becomes a rental',
+    );
+
+    await setStatus('active');
+    expect(await repo.getUndismissedSummaries(), hasLength(1));
+  });
+
   group('getUndismissedSummaries', () {
     Future<void> insertRow(
       String id, {

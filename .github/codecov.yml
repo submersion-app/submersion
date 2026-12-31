@@ -1,0 +1,49 @@
+# Codecov configuration
+# See: https://docs.codecov.com/docs/codecov-yaml
+
+codecov:
+  notify:
+    # Coverage arrives as 7 separate uploads: the 6 test shards (flags
+    # shard-0..5) plus the scripts job (flag scripts). Each shard runs a
+    # disjoint set of test bundles (ci.yaml), so its lcov only marks the lines
+    # its subset executed and Codecov must union them. Without waiting, Codecov computes
+    # the patch/project STATUS after the first upload lands -- and a shard that
+    # touched only part of a PR's diff then posts a misleadingly low patch %
+    # (e.g. 12.5% when the fully-merged coverage is 100%), which sticks. Hold
+    # the status until all 7 uploads arrive, then compute once on the merge.
+    # Both upload steps run `if: always()` (empty shards upload an empty lcov),
+    # so exactly 7 uploads occur.
+    #
+    # THIS MUST EQUAL (ci.yaml shard count + 1) for the scripts job. If the
+    # `codecov/patch` status is made a REQUIRED check in branch protection, a
+    # stale count here means the status never settles and NO PR can merge --
+    # so bump this in lockstep whenever you change the shard matrix.
+    after_n_builds: 7
+    wait_for_ci: true
+
+comment:
+  # Same rationale: don't post/update the PR comment until every upload is in.
+  after_n_builds: 7
+
+coverage:
+  status:
+    project:
+      default:
+        target: 70%
+        threshold: 5%
+    patch:
+      default:
+        target: 80%
+
+ignore:
+  - "**/*.g.dart"
+  - "**/*.freezed.dart"
+  - "lib/l10n/**"
+  - "test/**"
+  - "integration_test/**"
+  # GPU-only renderer code of the 3D lake map (issue #5327): it uploads
+  # meshes, lines and textures through Flutter GPU, which the headless test
+  # runner does not have, so no test can execute it. Its decisions live in
+  # pure classes with their own tests (level of detail, tile meshes, camera).
+  - "lib/features/lake_map/presentation/render/terrain_streamer.dart"
+  - "lib/features/lake_map/presentation/render/lake_path_layer.dart"

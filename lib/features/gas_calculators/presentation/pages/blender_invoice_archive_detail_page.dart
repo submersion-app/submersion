@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/billed_fill.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_archived_invoice_tile.dart';
@@ -61,20 +62,21 @@ class BlenderInvoiceArchiveDetailPage extends ConsumerWidget {
           ),
         ),
         actions: [
-          IconButton(
-            key: const Key('blender-archived-invoice-detail-delete'),
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.gasCalculators_blender_invoiceArchiveDelete,
-            onPressed: () async {
-              final navigator = Navigator.of(context);
-              await deleteArchivedInvoice(context, ref, invoiceId);
-              if (!ref
-                  .read(blenderArchivedInvoicesProvider)
-                  .any((i) => i.id == invoiceId)) {
-                navigator.pop();
-              }
-            },
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              key: const Key('blender-archived-invoice-detail-delete'),
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.gasCalculators_blender_invoiceArchiveDelete,
+              onPressed: () async {
+                final navigator = Navigator.of(context);
+                await deleteArchivedInvoice(context, ref, invoiceId);
+                if (!ref
+                    .read(blenderArchivedInvoicesProvider)
+                    .any((i) => i.id == invoiceId)) {
+                  navigator.pop();
+                }
+              },
+            ),
         ],
       ),
       body: ListView(

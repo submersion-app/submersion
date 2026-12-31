@@ -168,6 +168,6 @@ void main() {
     final trip = await tester.runAsync(
       () => TripRepository().getTripById('trip'),
     );
-    expect(trip!.endDate.year, greaterThan(2020));
+    expect(trip!.endDate!.year, greaterThan(2020));
   });
 }

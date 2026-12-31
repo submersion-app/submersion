@@ -7,7 +7,7 @@ import 'package:submersion/core/database/table_columns.dart';
 /// that computer logged (v175).
 ///
 /// Ladder-only, never a `beforeOpen` backstop, for two independent reasons: it
-/// is a full-table pass over every dive, and re-running it on every open would
+/// is a full-table pass over every dive, and re-running it on a full pass would
 /// resurrect a gear item the user deleted. That is the same rule
 /// `_backfillLegacyServiceSchedules` and `_backfillBottomTimeFromProfile`
 /// follow.

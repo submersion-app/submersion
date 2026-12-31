@@ -23,6 +23,10 @@ class Buddies extends Table {
   TextColumn get linkedDiverId =>
       text().nullable().references(Divers, #id, onDelete: KeyAction.setNull)();
   TextColumn get name => text()();
+
+  /// An optional label shown after the name to tell buddies with the same
+  /// name apart (v447, issue #5795). Never part of the name.
+  TextColumn get nameSuffix => text().nullable()();
   TextColumn get email => text().nullable()();
   TextColumn get phone => text().nullable()();
 
@@ -139,6 +143,15 @@ class Certifications extends Table {
   /// this holds the rest. Null / "[]" means a single-agency card.
   TextColumn get additionalCredentials => text().nullable()();
 
+  /// v454: the card numbers of the extra credentials in
+  /// [additionalCredentials], as a JSON object keyed by agency id, like
+  /// `{"cmas":"GER/F00-123456"}` (issue #5734). The primary credential's
+  /// number stays in [cardNumber]. Free text, no format check. A separate
+  /// column, not a key inside [additionalCredentials], so a build that does
+  /// not know it leaves it alone on save. A number for an agency the card no
+  /// longer lists is ignored. Null / "{}" means no extra numbers.
+  TextColumn get credentialCardNumbers => text().nullable()();
+
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
@@ -147,14 +160,19 @@ class Certifications extends Table {
   /// certification entered by hand, which a later card never touches.
   TextColumn get cardId => text().nullable()();
 
+  /// v438: set when the diver keeps the card as a record that no longer
+  /// warns or counts (issue #5601).
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
 /// Per-dive role vocabulary: built-in + custom (v103, issues #551/#547).
 /// Built-in ids are the historical per-dive role names (buddy, diveGuide,
-/// instructor, student, diveMaster, solo) so existing dive_buddies.role
-/// strings resolve without data migration; custom ids are UUIDs so
+/// instructor, student, diveMaster, solo) plus later stable slugs
+/// ([DiveRole.builtInIds]), so existing dive_buddies.role strings resolve
+/// without data migration; custom ids are UUIDs so
 /// renames never break references.
 @DataClassName('DiveRoleRow')
 class DiveRoles extends Table {
@@ -228,7 +246,7 @@ class CustomCertificationLevels extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Seeds the nine built-in dive roles. Mirrors [kSeedBuiltInDiveTypesSql]:
+/// Seeds the ten built-in dive roles. Mirrors [kSeedBuiltInDiveTypesSql]:
 /// INSERT OR IGNORE keyed on stable slug ids keeps it idempotent, and the
 /// seed is re-asserted in beforeOpen so replace-adopt flows that clear the
 /// table cannot leave built-ins missing. The timestamp is computed once via
@@ -247,6 +265,7 @@ const String kSeedBuiltInDiveRolesSql = '''
     UNION ALL SELECT 'rearGuard', 'Rear Guard', 6
     UNION ALL SELECT 'supportDiver', 'Support Diver', 7
     UNION ALL SELECT 'safetyDiver', 'Safety Diver', 8
+    UNION ALL SELECT 'otherDiver', 'Other Diver', 9
   ) t
   CROSS JOIN (SELECT CAST(strftime('%s','now') AS INTEGER) * 1000 AS now_ms) n
 ''';
@@ -258,7 +277,9 @@ class Courses extends Table {
       text().references(Divers, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()(); // e.g., "Advanced Open Water Diver"
   TextColumn get agency => text()(); // CertificationAgency enum
-  IntColumn get startDate => integer()(); // Unix timestamp
+  /// Null until the diver knows when the course will happen (v640). A Unix
+  /// timestamp.
+  IntColumn get startDate => integer().nullable()();
   IntColumn get completionDate => integer().nullable()(); // null = in progress
   // Instructor can be a buddy reference OR just text fields
   TextColumn get instructorId =>
@@ -277,6 +298,51 @@ class Courses extends Table {
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
 
+  /// v460: what the diver paid for the course (issue #5912), in
+  /// [costCurrency]; null when not recorded. Not counted in Dive spending.
+  RealColumn get cost => real().nullable()();
+
+  /// v460: ISO 4217 code of [cost]; null means the diver's default currency.
+  TextColumn get costCurrency => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// v610: everyone who taught a course (issue #5728), in order. Each entry is
+/// a buddy and/or a typed name, an instructor number and a role. Since v610
+/// this is the truth; courses.instructor_* only copy the first Instructor
+/// entry for older versions. The id is random, except for the entry made
+/// from a course's single-instructor columns, which is deterministic
+/// (courseInstructorLegacyId) so every device makes the same row.
+@DataClassName('CourseInstructorRow')
+class CourseInstructors extends Table {
+  TextColumn get id => text()();
+  TextColumn get courseId =>
+      text().references(Courses, #id, onDelete: KeyAction.cascade)();
+
+  /// The buddy picked; cleared when the buddy is deleted, leaving [name].
+  TextColumn get buddyId =>
+      text().nullable().references(Buddies, #id, onDelete: KeyAction.setNull)();
+
+  /// The name written down, the snapshot that survives a buddy delete.
+  TextColumn get name => text().nullable()();
+
+  /// The instructor's certification number.
+  TextColumn get number => text().nullable()();
+
+  /// A CourseInstructorRole name: instructor, assistantInstructor or
+  /// diveMaster. An unknown value reads as instructor.
+  TextColumn get role => text().withDefault(const Constant('instructor'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  /// Hybrid Logical Clock for cross-device conflict resolution. Null on an
+  /// entry the migration made and nobody edited since, which then resolves
+  /// by updatedAt, so it cannot undo an edit made on another device.
+  TextColumn get hlc => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -285,6 +351,9 @@ class Courses extends Table {
 /// docs/design/specs/2026-07-16-course-requirement-tracker-design.md).
 /// kind is a RequirementKind enum name: 'dive' rows derive progress from
 /// course_requirement_dives links; 'checklist' rows complete via completedAt.
+/// 'ccrHours' rows (target_count in hours, optionally on equipment_id) and
+/// 'diveQuery' rows (target_count dives matching query_json) derive progress
+/// from the logbook itself; nothing is linked or ticked.
 @DataClassName('CourseRequirementRow')
 class CourseRequirements extends Table {
   TextColumn get id => text()();
@@ -302,6 +371,15 @@ class CourseRequirements extends Table {
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
+
+  /// v386: the rebreather an hours-on-CCR requirement counts, null for any
+  /// unit. Deliberately no foreign key: a removed item must leave the
+  /// requirement unmet rather than silently widen it.
+  TextColumn get equipmentId => text().nullable()();
+
+  /// v386: the dive query of a dive-query requirement, as queryNodeToJson
+  /// writes it.
+  TextColumn get queryJson => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

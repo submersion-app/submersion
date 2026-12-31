@@ -48,3 +48,46 @@ abstract class MediaSourceResolver {
   /// display when read attempts fail.
   Future<VerifyResult> verify(MediaItem item);
 }
+
+/// A resolver whose [MediaSourceResolver.resolve] serves a rendition (the
+/// viewer's size) and that can also fetch the original, for sharing and
+/// export. The original is fetched on each call and never cached: the
+/// cache pools hold the rendition under the row's hash.
+abstract interface class OriginalBytesResolver {
+  /// The original of [item], or the rendition where there is no other.
+  /// Never throws, as [MediaSourceResolver.resolve].
+  Future<MediaSourceData> resolveOriginal(MediaItem item);
+}
+
+/// A resolver that serves thumbnails from a cache of its own and looks at
+/// the original afterwards, writing down on the row whether it is there.
+///
+/// That write syncs. A photo the app picked itself is asked for through
+/// here instead, so showing it changes nothing (issue #6062). The look is
+/// left out rather than its finding dropped: it is taken once a session, and
+/// the next ordinary tile still gets to.
+abstract interface class UncheckedThumbnailResolver {
+  /// The thumbnail a tile of [item] would get, about [target] pixels, with
+  /// no look at the original behind it.
+  /// Never throws, as [MediaSourceResolver.resolve].
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  });
+}
+
+/// A resolver with its own way to serve a grid tile's thumbnail, which
+/// differs from [MediaSourceResolver.resolveThumbnail] (issue #5332).
+///
+/// The tile asks through [resolveTileThumbnail]; the upload paths keep
+/// asking [MediaSourceResolver.resolveThumbnail], whose answer they turn
+/// into the store's thumbnail and compressed rendition, so a cache kept for
+/// drawing tiles does not change what they read.
+abstract interface class TileThumbnailResolver {
+  /// A thumbnail of [item] for a grid tile, about [target] pixels.
+  /// Never throws, as [MediaSourceResolver.resolve].
+  Future<MediaSourceData> resolveTileThumbnail(
+    MediaItem item, {
+    required Size target,
+  });
+}

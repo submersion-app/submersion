@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_lab/data/services/dive_lab_slate_pdf_service.dart';
@@ -99,7 +100,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
                 l10n,
                 units,
                 draft.toScenario(diveId),
-                (id) => labTankName(inputs.tanks, id),
+                (id) => labTankName(l10n, inputs.tanks, id),
               ),
         );
     final base = labSafeFileName(
@@ -198,7 +199,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
               l10n,
               units,
               base,
-              (id) => labTankName(inputs.tanks, id),
+              (id) => labTankName(l10n, inputs.tanks, id),
             ),
       );
       final request = inputs.toRequest(
@@ -293,7 +294,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
           l10n,
           units,
           scenario,
-          (id) => labTankName(inputs.tanks, id),
+          (id) => labTankName(l10n, inputs.tanks, id),
         );
     final entered = await showPlanNameDialog(
       context,
@@ -344,13 +345,14 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
         title: Text(l10n.diveLab_title),
         actions: [
           if (!loaded || canBranch) ...[
-            IconButton(
-              icon: const Icon(Icons.save_outlined),
-              tooltip: l10n.diveLab_action_save,
-              onPressed: inputs == null || !draft.isSeeded
-                  ? null
-                  : () => _save(inputs),
-            ),
+            if (offersLogbookChanges)
+              IconButton(
+                icon: const Icon(Icons.save_outlined),
+                tooltip: l10n.diveLab_action_save,
+                onPressed: inputs == null || !draft.isSeeded
+                    ? null
+                    : () => _save(inputs),
+              ),
             IconButton(
               icon: const Icon(Icons.folder_open_outlined),
               tooltip: l10n.diveLab_action_saved,
@@ -422,51 +424,63 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
             ),
         ],
       ),
-      body: inputsAsync.when(
-        loading: () => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 12),
-              Text(l10n.diveLab_loading),
-            ],
+      // Opens over the shell, so nothing above it keeps the sides clear of a
+      // cutout or of the folded iPhone Duo's camera (issue #6253).
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: inputsAsync.when(
+          loading: () => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                Text(l10n.diveLab_loading),
+              ],
+            ),
           ),
-        ),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('$e', style: theme.textTheme.bodyMedium),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('$e', style: theme.textTheme.bodyMedium),
+            ),
           ),
+          data: (inputs) {
+            if (isPlanned) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.diveLab_compare_waiting,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              );
+            }
+            if (inputs == null) {
+              if (comparison != null) {
+                return ComparePlanOnlyBody(diveId: diveId);
+              }
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.diveLab_empty_ineligible,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              );
+            }
+            return _LabBody(
+              diveId: diveId,
+              inputs: inputs,
+              chartKey: _chartKey,
+            );
+          },
         ),
-        data: (inputs) {
-          if (isPlanned) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.diveLab_compare_waiting,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-            );
-          }
-          if (inputs == null) {
-            if (comparison != null) return ComparePlanOnlyBody(diveId: diveId);
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.diveLab_empty_ineligible,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-            );
-          }
-          return _LabBody(diveId: diveId, inputs: inputs, chartKey: _chartKey);
-        },
       ),
     );
   }

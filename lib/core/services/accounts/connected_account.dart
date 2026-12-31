@@ -21,6 +21,12 @@ class ConnectedAccount {
   /// every device; null until they choose one.
   final String? nickname;
 
+  /// The provider's own id for the account this row signed in to (a
+  /// Dropbox `account_id`), synced to every device; null until one is
+  /// recorded. What tells two accounts apart: [accountIdentifier] is an
+  /// email, which several accounts can share.
+  final String? providerAccountId;
+
   const ConnectedAccount({
     required this.id,
     required this.kind,
@@ -30,6 +36,7 @@ class ConnectedAccount {
     required this.updatedAt,
     this.location,
     this.nickname,
+    this.providerAccountId,
   });
 
   /// Keychain key for this account's credentials blob.
@@ -47,6 +54,7 @@ class ConnectedAccount {
     AccountLocation? location,
     String? nickname,
     bool clearNickname = false,
+    String? providerAccountId,
   }) {
     return ConnectedAccount(
       id: id,
@@ -57,6 +65,7 @@ class ConnectedAccount {
       updatedAt: updatedAt ?? this.updatedAt,
       location: location ?? this.location,
       nickname: clearNickname ? null : (nickname ?? this.nickname),
+      providerAccountId: providerAccountId ?? this.providerAccountId,
     );
   }
 }

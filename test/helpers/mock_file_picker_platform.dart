@@ -72,6 +72,19 @@ class MockFilePickerPlatform extends FilePickerPlatform
 
   String? directoryPathResult;
 
+  /// Holds `getDirectoryPath` open until it completes, as a picker the user
+  /// has not answered yet does.
+  Future<void>? directoryPickGate;
+
+  /// How many times `getDirectoryPath` was called.
+  int directoryPicks = 0;
+
+  /// The dialogTitle the last `getDirectoryPath` call was given.
+  String? lastDirectoryDialogTitle;
+
+  /// Thrown by `saveFile` when set, as an unwritable destination does.
+  Object? saveFileError;
+
   /// The bytes the last `saveFile` call was asked to write.
   Uint8List? lastSavedBytes;
 
@@ -80,6 +93,15 @@ class MockFilePickerPlatform extends FilePickerPlatform
 
   /// The dialogTitle the last `saveFile` call was given.
   String? lastSavedDialogTitle;
+
+  /// The extensions the last `pickFile` call allowed.
+  List<String>? lastPickAllowedExtensions;
+
+  /// The file type the last `pickFile` call asked for.
+  FileType? lastPickType;
+
+  /// Thrown by `pickFile` when set, as a picker that fails to open does.
+  Object? pickFileError;
 
   @override
   Future<Uri?> saveFile({
@@ -96,6 +118,8 @@ class MockFilePickerPlatform extends FilePickerPlatform
     lastSavedFileName = fileName;
     lastSavedBytes = bytes;
     lastSavedDialogTitle = dialogTitle;
+    final error = saveFileError;
+    if (error != null) throw error;
     final target = saveFileResult;
     // Mirror the real plugin: it writes the bytes, so anything asserting on
     // the saved file sees them without the caller writing separately.
@@ -131,7 +155,13 @@ class MockFilePickerPlatform extends FilePickerPlatform
     WindowsOptions windowsOptions = const WindowsOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
-  }) async => pickFilesResult.isEmpty ? null : pickFilesResult.first;
+  }) async {
+    lastPickAllowedExtensions = allowedExtensions;
+    lastPickType = type;
+    final error = pickFileError;
+    if (error != null) throw error;
+    return pickFilesResult.isEmpty ? null : pickFilesResult.first;
+  }
 
   @override
   Future<String?> getDirectoryPath({
@@ -141,5 +171,10 @@ class MockFilePickerPlatform extends FilePickerPlatform
     WindowsOptions windowsOptions = const WindowsOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
-  }) async => directoryPathResult;
+  }) async {
+    directoryPicks++;
+    lastDirectoryDialogTitle = dialogTitle;
+    await directoryPickGate;
+    return directoryPathResult;
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_altitude_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edit_cards.dart';
@@ -92,7 +93,7 @@ void main() {
         (d) => d.currentStrength,
       ),
       'swellHeight': (
-        (d) => diveSwellHeightField.write(d, null),
+        (d) => diveSwellField.write(d, StoredSwell.none),
         (d) => d.swellHeight,
       ),
       'surfaceConditions': (
@@ -128,7 +129,7 @@ void main() {
           diveWeatherFetchedAtField.cardId,
           diveCurrentDirectionField.cardId,
           diveCurrentStrengthField.cardId,
-          diveSwellHeightField.cardId,
+          diveSwellField.cardId,
           diveSurfaceConditionsField.cardId,
           diveEntryMethodField.cardId,
           diveExitMethodField.cardId,
@@ -151,7 +152,7 @@ void main() {
         diveWeatherFetchedAtField.id,
         diveCurrentDirectionField.id,
         diveCurrentStrengthField.id,
-        diveSwellHeightField.id,
+        diveSwellField.id,
         diveSurfaceConditionsField.id,
         diveEntryMethodField.id,
         diveExitMethodField.id,

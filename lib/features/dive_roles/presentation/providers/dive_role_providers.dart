@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:submersion/core/ordering/id_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
@@ -11,7 +15,11 @@ final diveRoleRepositoryProvider = Provider<DiveRoleRepository>((ref) {
   return DiveRoleRepository();
 });
 
-/// All dive roles (built-ins first, then the current diver's custom roles).
+/// All dive roles, built-in plus the current diver's custom ones, in the
+/// diver's own order (issue #5581): built-ins in seed order, then custom
+/// roles, until the diver reorders them on the Dive roles page. Every role
+/// picker reads the order from here. Display only: the primary role a set
+/// stores keeps `DiveRoleSet`'s canonical order.
 ///
 /// Stays a [FutureProvider] so imperative `ref.read(...future)` reads still
 /// resolve, while self-invalidating whenever the `dive_roles` table changes
@@ -22,7 +30,35 @@ final allDiveRolesProvider = FutureProvider<List<DiveRole>>((ref) async {
     validatedCurrentDiverIdProvider.future,
   );
   ref.invalidateSelfWhen(repository.watchDiveRolesChanges());
-  return repository.getAllDiveRoles(diverId: validatedDiverId);
+  final order = ref.watch(diveRoleOrderProvider);
+  final roles = await repository.getAllDiveRoles(diverId: validatedDiverId);
+  return orderedByIds(roles, order, idOf: (r) => r.id);
+});
+
+/// The active diver's own order of dive roles as ids (issue #5581), or null
+/// for the default order.
+///
+/// Selects a JSON key rather than the list itself, so readers rebuild only
+/// when the order changes, not on every settings write.
+final diveRoleOrderProvider = Provider<List<String>?>((ref) {
+  final key = ref.watch(
+    settingsProvider.select(
+      (settings) => settings.diveRoleOrder == null
+          ? null
+          : jsonEncode(settings.diveRoleOrder),
+    ),
+  );
+  if (key == null) return null;
+  return List.unmodifiable((jsonDecode(key) as List).cast<String>());
+});
+
+/// Each dive role id's position in [allDiveRolesProvider]'s order, for
+/// sorting the people on a dive and their roles once per list rather than
+/// per row. Empty until the roles load.
+final diveRoleRanksProvider = Provider<Map<String, int>>((ref) {
+  final roles = ref.watch(allDiveRolesProvider).value;
+  if (roles == null) return const {};
+  return idRanks([for (final r in roles) r.id]);
 });
 
 /// id -> DiveRole lookup for cheap display resolution.

@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
+import 'package:submersion/features/settings/presentation/providers/data_health_providers.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/features/media/data/services/local_files_diagnostics_service.dart';
 import 'package:submersion/features/media/data/services/media_verification_sweep.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
+import 'package:submersion/features/media/presentation/widgets/synology_photos_logo.dart';
+import 'package:submersion/features/settings/domain/data_health/media_health.dart';
+import 'package:submersion/features/settings/presentation/widgets/data_health/health_symbol.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Diagnostics service stub used to drive the Local files card without
@@ -63,8 +69,15 @@ void _useTallSurface(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-Widget _wrap() => const ProviderScope(
-  child: MaterialApp(
+/// The Network sources row marks itself from the media health; a fixed
+/// healthy value keeps these tests off the stores, keychain and database.
+final _quietHealth = mediaHealthProvider.overrideWithValue(
+  pickHealth(DataFeature.media, const []),
+);
+
+Widget _wrap() => ProviderScope(
+  overrides: [_quietHealth],
+  child: const MaterialApp(
     locale: Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -73,7 +86,7 @@ Widget _wrap() => const ProviderScope(
 );
 
 Widget _wrapWith(List<Object> overrides) => ProviderScope(
-  overrides: overrides.cast(),
+  overrides: [_quietHealth, ...overrides.cast()],
   child: const MaterialApp(
     locale: Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -407,6 +420,204 @@ void main() {
       // Null, not a filter. The whole point of this action is that it is not
       // restricted to local files the way the re-verify above it is.
       expect(sweep.asked.single, isNull);
+    });
+  });
+
+  group('Immich card', () {
+    Widget wrapHealth(List<FeatureHealth> findings) => ProviderScope(
+      overrides: [
+        mediaHealthProvider.overrideWithValue(
+          pickHealth(DataFeature.media, findings),
+        ),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaSourcesPage(),
+      ),
+    );
+
+    FeatureHealth finding(HealthReason reason, String subjectId) =>
+        FeatureHealth(
+          feature: DataFeature.media,
+          level: HealthLevel.attention,
+          reason: reason,
+          subjectId: subjectId,
+          name: 'photos.example.test',
+        );
+
+    Finder markOnImmich() => find.descendant(
+      of: find.ancestor(
+        of: find.text('Immich'),
+        matching: find.byType(ListTile),
+      ),
+      matching: find.byType(HealthSymbol),
+    );
+
+    testWidgets("shows Immich's own logo", (tester) async {
+      _useTallSurface(tester);
+      await tester.pumpWidget(wrapHealth(const []));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Immich'),
+            matching: find.byType(ListTile),
+          ),
+          matching: find.byType(ImmichLogo),
+        ),
+        findsOneWidget,
+      );
+      expect(markOnImmich(), findsNothing);
+    });
+
+    for (final reason in [
+      HealthReason.mediaFinishSetup,
+      HealthReason.mediaImmichKeyRejected,
+      HealthReason.mediaImmichFailing,
+    ]) {
+      testWidgets('marks itself for an Immich ${reason.name} finding', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        await tester.pumpWidget(
+          wrapHealth([finding(reason, mediaSetupImmich)]),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markOnImmich(), findsOneWidget);
+      });
+    }
+
+    testWidgets("leaves a Lightroom sign-in to Lightroom's card", (
+      tester,
+    ) async {
+      _useTallSurface(tester);
+      await tester.pumpWidget(
+        wrapHealth([
+          finding(HealthReason.mediaFinishSetup, mediaSetupLightroom),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(markOnImmich(), findsNothing);
+    });
+  });
+
+  group('Synology Photos card (issue #5984)', () {
+    Widget wrapHealth(List<FeatureHealth> findings) => ProviderScope(
+      overrides: [
+        mediaHealthProvider.overrideWithValue(
+          pickHealth(DataFeature.media, findings),
+        ),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaSourcesPage(),
+      ),
+    );
+
+    FeatureHealth finding(HealthReason reason, String subjectId) =>
+        FeatureHealth(
+          feature: DataFeature.media,
+          level: HealthLevel.attention,
+          reason: reason,
+          subjectId: subjectId,
+          name: 'Album',
+        );
+
+    final row = find.byKey(const Key('mediaSourcesSynology'));
+    Finder markOnSynology() =>
+        find.descendant(of: row, matching: find.byType(HealthSymbol));
+
+    testWidgets("shows Synology Photos' own icon", (tester) async {
+      _useTallSurface(tester);
+      await tester.pumpWidget(wrapHealth(const []));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: row, matching: find.text('Synology Photos')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.byType(SynologyPhotosLogo)),
+        findsOneWidget,
+      );
+      expect(markOnSynology(), findsNothing);
+    });
+
+    for (final reason in [
+      HealthReason.mediaSubscriptionNeedsPassword,
+      HealthReason.mediaSubscriptionFailing,
+    ]) {
+      testWidgets('marks itself for a shared album ${reason.name} finding', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        await tester.pumpWidget(
+          wrapHealth([finding(reason, mediaSetupSynology)]),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markOnSynology(), findsOneWidget);
+      });
+    }
+
+    testWidgets("leaves a failing feed to Network sources' card", (
+      tester,
+    ) async {
+      _useTallSurface(tester);
+      await tester.pumpWidget(
+        wrapHealth([
+          finding(
+            HealthReason.mediaSubscriptionFailing,
+            mediaSetupSubscriptions,
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(markOnSynology(), findsNothing);
+    });
+
+    testWidgets('pushes to the Synology Photos page', (tester) async {
+      _useTallSurface(tester);
+      final router = GoRouter(
+        initialLocation: '/settings/media-sources',
+        routes: [
+          GoRoute(
+            path: '/settings/media-sources',
+            builder: (context, state) => const MediaSourcesPage(),
+            routes: [
+              GoRoute(
+                path: 'synology',
+                builder: (context, state) =>
+                    const Scaffold(body: Text('SYNOLOGY_PAGE')),
+              ),
+            ],
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+
+      expect(find.text('SYNOLOGY_PAGE'), findsOneWidget);
     });
   });
 }

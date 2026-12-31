@@ -4,11 +4,13 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/syntax/query_parser.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/global_search/data/global_search_plan.dart';
 import 'package:submersion/features/global_search/data/global_search_repository.dart';
 import 'package:submersion/features/global_search/data/global_search_sources.dart';
 import 'package:submersion/features/global_search/domain/global_search_models.dart';
 
+import '../../../helpers/global_test_defaults.dart';
 import '../../../helpers/shared_items_fixture.dart';
 import '../../../helpers/test_database.dart';
 
@@ -252,6 +254,16 @@ void main() {
       expect(await ids(GlobalSearchKind.documents, 'insurance'), {'tag'});
     });
 
+    test('a plan: own or unowned, never another diver\'s (#4074)', () async {
+      await db.customStatement(
+        "INSERT INTO dive_plans (id, diver_id, name, created_at, updated_at) "
+        "VALUES ('mine', 'me', 'Reef a', 1, 1), "
+        "('free', NULL, 'Reef b', 1, 1), "
+        "('theirs', 'other', 'Reef c', 1, 1)",
+      );
+      expect(await ids(GlobalSearchKind.divePlans, 'reef'), {'mine', 'free'});
+    });
+
     test('a route with no owner shows to every diver', () async {
       await db.customStatement(
         "INSERT INTO nav_tracks (id, diver_id, source, name, start_time, "
@@ -309,6 +321,23 @@ void main() {
       final section = await search(GlobalSearchKind.equipmentSets, 'kit');
       expect(section.ids, hasLength(kGlobalSearchPreviewLimit + 2));
       expect(section.total, kGlobalSearchPreviewLimit + 2);
+    });
+
+    test('species read every match in a view-only browser, whose species '
+        'list is sealed (issue #4165)', () async {
+      for (var i = 0; i < kGlobalSearchPreviewLimit + 2; i++) {
+        await db.customStatement(
+          "INSERT INTO species (id, common_name, category) VALUES "
+          "('zz$i', 'Zzyzx fish $i', 'fish')",
+        );
+      }
+      expect((await search(GlobalSearchKind.species, 'zzyzx')).hasList, isTrue);
+
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      final section = await search(GlobalSearchKind.species, 'zzyzx');
+      expect(section.hasList, isFalse);
+      expect(section.ids, hasLength(kGlobalSearchPreviewLimit + 2));
     });
 
     test('dives come back newest first', () async {

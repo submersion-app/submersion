@@ -87,6 +87,7 @@ Future<bool> _signIn(
       ref,
       group,
       expectedAccount: group.identifier,
+      expectedAccountId: group.providerAccountId,
       onDifferentAccount: (account) => differentAccount = account,
     );
     final other = differentAccount;
@@ -111,7 +112,7 @@ Future<bool> _showDifferentAccountDialog(
     context,
     title: l10n.settings_accounts_differentAccount_title,
     paragraphs: [
-      l10n.settings_accounts_differentAccount_body(expected, signedIn),
+      differentAccountBody(l10n, expected: expected, signedIn: signedIn),
       l10n.settings_accounts_differentAccount_nothingSynced(signedIn),
     ],
     usages: const [],

@@ -1,8 +1,8 @@
 /// Splits a dive's OTU across a time window, so a dive that crosses a window
 /// edge (usually midnight) counts only the part it accrued inside it.
 ///
-/// Daily and weekly OTU limits are per calendar day: a 23:30 to 00:20 dive
-/// belongs to both days, in proportion to when its oxygen exposure actually
+/// OTU runs are counted in calendar days: a 23:30 to 00:20 dive belongs to
+/// both days, in proportion to when its oxygen exposure actually
 /// happened, not to whichever day it started on.
 class OtuWindowSplit {
   const OtuWindowSplit._();

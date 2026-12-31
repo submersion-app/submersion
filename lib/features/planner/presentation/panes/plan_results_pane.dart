@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/planner/presentation/info/plan_results_info.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
-import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_headline_figures.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_results_sheet.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_results_summary.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_source_dive_compare_strip.dart';
-import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/features/planner/domain/services/plan_issue_grouping.dart';
-import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
-import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
-/// The always-visible results column of Mission Control: headline stat tiles
+/// The always-visible results column of Mission Control: a compact summary
 /// over the full results content.
 class PlanResultsPane extends ConsumerWidget {
   const PlanResultsPane({
@@ -30,63 +26,41 @@ class PlanResultsPane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final outcome = ref.watch(activePlanOutcomeProvider);
-    final scheme = Theme.of(context).colorScheme;
-    final inDeco = outcome.owesDecompression;
+    final figures = ref.watch(planHeadlineFiguresProvider);
 
-    String minutes(int seconds) => "${(seconds / 60).round()}'";
+    final summary = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: PlanResultsSummary(outcome: outcome, figures: figures),
+    );
 
-    final tiles = [
-      PlanStatTile(
-        label: context.l10n.divePlanner_label_runtime,
-        value: minutes(outcome.runtimeSeconds),
-      ),
-      if (inDeco)
-        PlanStatTile(
-          label: context.l10n.divePlanner_label_tts,
-          value: minutes(outcome.ttsAtBottom),
-        )
-      else
-        PlanStatTile(
-          label: context.l10n.divePlanner_label_ndl,
-          value: minutes(outcome.ndlAtBottom),
-        ),
-      // CNS is an untranslatable acronym (same precedent as CCR).
-      PlanStatTile(label: 'CNS', value: '${outcome.cnsEnd.round()}%'),
-      PlanStatTile(
-        label: context.l10n.divePlanner_label_warnings,
-        value: '${groupPlanIssues(outcome.issues).length}',
-        emphasisColor: outcome.issues.isEmpty ? null : scheme.error,
-      ),
-    ];
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-          child: InfoCorner(
-            title: context.l10n.divePlanner_tab_results,
-            info: (context) => planResultsTilesInfo(
-              context.l10n,
-              infoUnits(context),
-              inDeco: inDeco,
-            ),
-            child: GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 2.2,
-              children: tiles,
+    if (shrinkWrap) {
+      return Column(
+        children: [
+          summary,
+          const PlanSourceDiveCompareStrip(),
+          PlanResultsSheet(controller: controller, shrinkWrap: true),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          // Large text stacks the summary's figures in rows, and a plan made
+          // from a logged dive adds a row for each of its cylinders. Together
+          // they scroll past half the pane, so the results keep the rest.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [summary, const PlanSourceDiveCompareStrip()],
+              ),
             ),
           ),
-        ),
-        const PlanSourceDiveCompareStrip(),
-        if (shrinkWrap)
-          PlanResultsSheet(controller: controller, shrinkWrap: true)
-        else
           Expanded(child: PlanResultsSheet(controller: controller)),
-      ],
+        ],
+      ),
     );
   }
 }

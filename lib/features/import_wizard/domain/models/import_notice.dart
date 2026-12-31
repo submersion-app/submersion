@@ -30,6 +30,11 @@ enum ImportNoticeKind {
   /// imported dives affected.
   profileUndecodableOnPlatform,
 
+  /// Dives with MacDive's own profile whose dive computer log was kept too,
+  /// because this platform could not decode it. [ImportNotice.count] is the
+  /// number of imported dives affected.
+  macdiveLogKept,
+
   /// No tank pressure in the source, so gas consumption and SAC are
   /// unavailable. [ImportNotice.count] is the number of imported dives
   /// affected.
@@ -45,6 +50,12 @@ enum ImportNoticeKind {
   /// diver gave its unassigned transmitter, which nothing checks (issue
   /// #2595). [ImportNotice.count] is the number of imported dives affected.
   transmitterNameRoles,
+
+  /// A downloaded dive's transmitters sit on cylinder configurations, but no
+  /// configuration fits the dive, or more than one does (issue #5323), so
+  /// nothing set its cylinders up: the diver picks one on the dive.
+  /// [ImportNotice.count] is the number of imported dives affected.
+  noConfigurationFits,
 
   /// "Connect and download" on a hand-added Dive Computer item found a device
   /// another item already stands for (issue #3676). Its dives went to that
@@ -142,9 +153,11 @@ enum ImportNoticeKind {
     profileUnreadable ||
     macdiveProfileUndecodable ||
     profileUndecodableOnPlatform ||
+    macdiveLogKept ||
     noTankPressure ||
     unknownTransmitter ||
     transmitterNameRoles ||
+    noConfigurationFits ||
     sitesUnresolved ||
     macdiveDeviceTimeZone ||
     gasMixesCapped ||

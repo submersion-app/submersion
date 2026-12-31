@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_api_client.dart'
+    show DropboxAccount;
 import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_app.dart';
 import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_auth_store.dart';
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
@@ -94,11 +96,19 @@ class DropboxAuthManager {
   /// and persists the connection. Requires a preceding [beginAuthorization]
   /// in this session (the PKCE verifier is memory-only by design).
   ///
-  /// With [expectedAccount], another account throws
-  /// [CloudAccountMismatchException] before anything is persisted.
+  /// With [expectedAccount] (an email) or [expectedAccountId] (a Dropbox
+  /// `account_id`), another account throws [CloudAccountMismatchException]
+  /// before anything is persisted. The id decides wherever both sides have
+  /// one: several accounts can share an email, and an email can change while
+  /// the account stays. With [expectedAccountId], an account whose id cannot
+  /// be read (a failed lookup, or an answer without one) is refused too, as a
+  /// [CloudStorageException]: it may be the very account the id is there to
+  /// keep out. Without one, the email decides, and an unreadable account is
+  /// not a refusal.
   Future<DropboxAuthData> completeAuthorization(
     String code, {
     String? expectedAccount,
+    String? expectedAccountId,
   }) async {
     final verifier = _pendingVerifier;
     if (verifier == null) {
@@ -120,35 +130,103 @@ class DropboxAuthManager {
       );
     }
 
-    String? email;
-    String? displayName;
+    var account = const DropboxAccount();
     try {
-      final account = await _fetchAccount(tokens['access_token'] as String);
-      email = account.$1;
-      displayName = account.$2;
+      account = await _fetchAccount(tokens['access_token'] as String);
     } catch (e) {
-      // Account labels are cosmetic; the connection itself succeeded, so
-      // no account-fetch failure of any kind may abort the connect.
+      // An account that cannot be read is not a refusal; the connection
+      // itself succeeded, so no account-fetch failure of any kind may abort
+      // the connect.
       _log.warning('Could not fetch Dropbox account info: $e');
     }
 
-    final signedInAs = email ?? displayName;
-    if (!isSameAccount(expectedAccount, signedInAs)) {
+    final signedInAs = account.email ?? account.displayName;
+    final idExpected = expectedAccountId?.trim().isNotEmpty ?? false;
+    if (idExpected && account.accountId == null) {
+      // The verifier stays: the dialog keeps the same authorize page open and
+      // asks for another try, as it does after a failed token exchange.
+      await _revokeRefused(tokens['access_token'] as String);
+      throw const CloudStorageException(
+        'Could not confirm which Dropbox account this is, so nothing was '
+        'changed. Try connecting again.',
+      );
+    }
+    if (!_isExpectedAccount(account, expectedAccount, expectedAccountId)) {
       _pendingVerifier = null;
       await _revokeRefused(tokens['access_token'] as String);
-      throw CloudAccountMismatchException(signedInAs!);
+      throw CloudAccountMismatchException(_mismatchLabel(account, signedInAs));
     }
 
     final auth = DropboxAuthData(
       refreshToken: refreshToken,
-      email: email,
-      displayName: displayName,
+      email: account.email,
+      displayName: account.displayName,
+      accountId: account.accountId,
     );
     await _store.save(auth);
     _pendingVerifier = null;
     _cacheAccessToken(tokens);
     _log.info('Dropbox connected');
     return auth;
+  }
+
+  /// Whether [account] is the one the sign-in had to be. By id where both
+  /// sides have one, else by email (an empty side matches, as
+  /// [isSameAccount] has it: no account to compare is not a refusal).
+  static bool _isExpectedAccount(
+    DropboxAccount account,
+    String? expectedAccount,
+    String? expectedAccountId,
+  ) {
+    final wanted = expectedAccountId?.trim() ?? '';
+    final got = account.accountId;
+    if (wanted.isNotEmpty && got != null) return wanted == got;
+    return isSameAccount(expectedAccount, account.email ?? account.displayName);
+  }
+
+  /// How a refused account is named to the diver: its email, with its
+  /// workspace where it has one, so a work account behind the same email
+  /// as the expected one does not read as that very account. The
+  /// "address (Team)" form is relied on: the different-account dialog
+  /// compares the address part with the expected one.
+  static String _mismatchLabel(DropboxAccount account, String? signedInAs) {
+    final name = signedInAs ?? account.accountId ?? '';
+    final team = account.teamName;
+    return team == null ? name : '$name ($team)';
+  }
+
+  /// The `account_id` of the stored connection, or null when Dropbox is not
+  /// connected. A connection saved before the id was kept asks Dropbox, and
+  /// the answer is the caller's to keep (the roster row): it is never written
+  /// back to the connection, since that write could not be atomic with a
+  /// sign-in replacing it, and a stale copy would then restore the old
+  /// refresh token over the new one. Errors propagate (a refused token, no
+  /// network), and the stored connection is never cleared by them.
+  Future<String?> currentAccountId() async {
+    final auth = await _store.load();
+    if (auth == null) return null;
+    final stored = auth.accountId;
+    if (stored != null) return stored;
+    // With a token for this very connection, not the cached one: a manager
+    // outlives a sign-in that replaces its connection, and a token cached (or
+    // a refresh started) before it still belongs to the old account, whose
+    // id would then be kept for the new one.
+    final tokens = await _requestToken({
+      'grant_type': 'refresh_token',
+      'refresh_token': auth.refreshToken,
+      'client_id': appKey,
+    });
+    final accountId = (await _fetchAccount(
+      tokens['access_token']! as String,
+    )).accountId;
+    if (accountId == null) return null;
+    // Re-read: a sign-in may have replaced the connection meanwhile, and this
+    // answer belongs to the old one.
+    final current = await _store.load();
+    if (current == null || current.refreshToken != auth.refreshToken) {
+      return current?.accountId;
+    }
+    return accountId;
   }
 
   /// Ends the token of an account that was refused, so that account's list of
@@ -269,8 +347,8 @@ class DropboxAuthManager {
     return token;
   }
 
-  /// (email, displayName) from /users/get_current_account.
-  Future<(String?, String?)> _fetchAccount(String accessToken) async {
+  /// The account /users/get_current_account answers for.
+  Future<DropboxAccount> _fetchAccount(String accessToken) async {
     final response = await _http.post(
       _accountUri,
       headers: {
@@ -283,16 +361,8 @@ class DropboxAuthManager {
       throw http.ClientException('account fetch ${response.statusCode}');
     }
     final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, Object?>) return (null, null);
-    final email = decoded['email'];
-    final name = decoded['name'];
-    final displayName = name is Map<String, Object?>
-        ? name['display_name']
-        : null;
-    return (
-      email is String ? email : null,
-      displayName is String ? displayName : null,
-    );
+    if (decoded is! Map<String, Object?>) return const DropboxAccount();
+    return DropboxAccount.fromJson(decoded);
   }
 
   static String _bodySummary(http.Response response) {

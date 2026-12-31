@@ -58,8 +58,9 @@ class SecurityScopedBookmarkService {
   /// Returns a [BookmarkResolveResult] with the path and stale status,
   /// or null if resolution fails.
   ///
-  /// If the bookmark is stale (folder was moved/renamed), a new bookmark
-  /// should be created after the user reselects the folder.
+  /// A stale bookmark (folder was moved/renamed) still resolves; the caller
+  /// re-creates it from the returned path while access is held, as
+  /// `DatabaseLocationService.resolveStoredBookmark` does (issue #5502).
   static Future<BookmarkResolveResult?> resolveBookmark(
     Uint8List bookmarkData,
   ) async {
@@ -78,6 +79,23 @@ class SecurityScopedBookmarkService {
       );
     } on PlatformException catch (e) {
       debugPrint('Failed to resolve bookmark: ${e.message}');
+      return null;
+    }
+  }
+
+  /// The folder [bookmarkData] leads to now, or null when it leads nowhere.
+  ///
+  /// Only looks: unlike [resolveBookmark] it starts no access, ends none that
+  /// is running and mounts no network volume. macOS only.
+  static Future<String?> locateBookmark(Uint8List bookmarkData) async {
+    if (!(debugSupportedOverride ?? HostPlatform.isMacOS)) return null;
+
+    try {
+      return await _channel.invokeMethod<String>('locateBookmark', {
+        'bookmarkData': bookmarkData,
+      });
+    } on PlatformException catch (e) {
+      debugPrint('Failed to locate bookmark: ${e.message}');
       return null;
     }
   }

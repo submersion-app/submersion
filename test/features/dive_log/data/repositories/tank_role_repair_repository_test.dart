@@ -228,6 +228,22 @@ void main() {
     expect((await row('tx'))!.tankRole, 'oxygenSupply');
   });
 
+  // Issue #5484: only a role read off the transmitter's name is repaired; one
+  // the computer's sidemount stand-in setting wrote is not that guess.
+  test('returns null for a role the sidemount setting wrote', () async {
+    await seed();
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tx'))).write(
+      const DiveTanksCompanion(roleSource: Value('sidemountStandIn')),
+    );
+    final result = await repo.useAsBailout(
+      diveId: 'd1',
+      tankId: 'tx',
+      ocTankId: 'oc',
+    );
+    expect(result, isNull);
+    expect((await row('tx'))!.tankRole, 'oxygenSupply');
+  });
+
   // Review: a preset the diver picked is an edit.
   test('keeps an OC cylinder the diver gave a preset', () async {
     await seed(ocPreset: 'al40');
@@ -269,5 +285,57 @@ void main() {
     );
     await repo.useAsBailout(diveId: 'd1', tankId: 'tx', ocTankId: 'oc');
     expect((await row('tx'))!.tankRole, 'deco');
+  });
+
+  Future<void> card(String id) => db
+      .into(db.equipment)
+      .insert(
+        EquipmentCompanion.insert(
+          id: id,
+          name: id,
+          type: 'fillCard',
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
+  Future<void> fillFrom(String cardId, String tankId) =>
+      (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+        DiveTanksCompanion(
+          fillCardId: Value(cardId),
+          fillCardFills: const Value(1),
+        ),
+      );
+
+  // Issue #6093: a card the diver gave it is an edit, and merging the
+  // cylinder away would hand the fill back.
+  test('keeps an OC cylinder the diver filled from a card', () async {
+    await seed();
+    await card('nx');
+    await fillFrom('nx', 'oc');
+    final result = await repo.useAsBailout(
+      diveId: 'd1',
+      tankId: 'tx',
+      ocTankId: 'oc',
+    );
+    expect(result!.merged, isFalse);
+    expect((await row('oc'))?.fillCardId, 'nx');
+  });
+
+  test('undo drops a card deleted since instead of failing', () async {
+    await seed();
+    await card('nx');
+    await fillFrom('nx', 'tx');
+    final result = await repo.useAsBailout(
+      diveId: 'd1',
+      tankId: 'tx',
+      ocTankId: 'oc',
+    );
+    await (db.delete(db.equipment)..where((t) => t.id.equals('nx'))).go();
+    await repo.undoUseAsBailout(result!.undo);
+    final tx = (await row('tx'))!;
+    expect(tx.tankRole, 'oxygenSupply');
+    expect((tx.fillCardId, tx.fillCardFills), (null, null));
+    expect(await row('oc'), isNotNull);
   });
 }

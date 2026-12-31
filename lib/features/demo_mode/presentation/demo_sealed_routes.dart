@@ -14,7 +14,6 @@ const demoUnavailableLocation = '/demo-unavailable';
 const demoSealedRoutePrefixes = <String, DemoSealedFeature>{
   '/transfer': DemoSealedFeature.fileImport,
   '/dives/scan': DemoSealedFeature.fileImport,
-  '/sites/import': DemoSealedFeature.fileImport,
   '/dive-centers/import': DemoSealedFeature.fileImport,
   '/dive-computers/discover': DemoSealedFeature.diveComputerDownload,
   '/dive-computers/:computerId/download':
@@ -24,12 +23,15 @@ const demoSealedRoutePrefixes = <String, DemoSealedFeature>{
   '/settings/connected-accounts': DemoSealedFeature.sync,
   '/settings/shared-libraries': DemoSealedFeature.sharedLibrary,
   '/settings/storage': DemoSealedFeature.databaseFile,
+  '/settings/repair-database': DemoSealedFeature.databaseFile,
   '/settings/setup-assistant': DemoSealedFeature.databaseFile,
   '/settings/setup': DemoSealedFeature.databaseFile,
   '/settings/wearable-import': DemoSealedFeature.cloudImport,
   '/settings/photos-media': DemoSealedFeature.mediaImport,
   '/settings/media-storage': DemoSealedFeature.mediaImport,
   '/settings/lightroom': DemoSealedFeature.mediaImport,
+  '/settings/immich': DemoSealedFeature.mediaImport,
+  '/settings/media-sources/synology': DemoSealedFeature.mediaImport,
 };
 
 /// The feature [location] belongs to when it is sealed in demo mode, or null.
