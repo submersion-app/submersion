@@ -37,7 +37,7 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  testWidgets('entering tag mode keeps the playhead reporter and what it '
+  testViewer('entering tag mode keeps the playhead reporter and what it '
       'reported', (tester) async {
     final service = RecordingIdentificationService();
     final platform = FakeVideoPlatform();
