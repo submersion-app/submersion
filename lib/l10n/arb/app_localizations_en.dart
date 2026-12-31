@@ -72913,7 +72913,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_settings_icd_summary =>
-      'The check the app runs on gas switches for counterdiffusion between helium and nitrogen.';
+      'The check the app runs on gas switches for counterdiffusion between helium and nitrogen. The configurable 0.5 bar nitrogen partial-pressure-rise advisory follows BSAC\'s approximately 0.5 bar PN₂ differential guidance at the switch: https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/';
 
   @override
   String get info_settings_ascent_summary =>

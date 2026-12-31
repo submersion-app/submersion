@@ -43129,7 +43129,7 @@
   "info_settings_oxygenToxicity_summary": "The ppO2 limits and the CNS method used for oxygen figures across the app.",
   "info_settings_dataSources_summary": "Whether NDL, deco stops, TTS, GTR and CNS come from the dive computer or from the app's own calculation.",
   "info_settings_narcosis_summary": "The END limit and how END and MND are worked out across the app.",
-  "info_settings_icd_summary": "The check the app runs on gas switches for counterdiffusion between helium and nitrogen.",
+  "info_settings_icd_summary": "The check the app runs on gas switches for counterdiffusion between helium and nitrogen. The configurable 0.5 bar nitrogen partial-pressure-rise advisory follows BSAC's approximately 0.5 bar PN₂ differential guidance at the switch: https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/",
   "info_settings_ascent_summary": "Which gases the simulated ascent may switch to when the app works out TTS, the ceiling and stops.",
   "info_settings_safetyRules_summary": "The rules each dive is checked against after it is logged. A rule that is off is never reported.",
   "info_settings_conditionThresholds_summary": "The lines that make a dive count as cold, deep or high-oxygen for service clocks.",
