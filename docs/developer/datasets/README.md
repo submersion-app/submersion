@@ -66,6 +66,7 @@ Times are UTC. GitHub starts scheduled runs late, sometimes by hours.
 | Mondays, 07:00 | this repository | `site-catalogue-release.yml` | Opens an intake PR when the site catalogue has a newer release |
 | Mondays, 07:30 | this repository | `equipment-catalogue-release.yml` | Opens an intake PR when the equipment catalogue has a newer release |
 | Mondays, 08:00 | this repository | `site-catalogue-source-watch.yml` | Opens or updates an issue when the OpenCaves list page changes |
+| Mondays, 09:00 | this repository | `catalogue-contract-drift.yml` | Compares the files shared with the equipment and firmware catalogues, and keeps one issue open while they differ |
 
 Nothing is scheduled for the bathymetry pack: its lakes are built on a
 maintainer's machine and its releases are started by hand.
@@ -92,6 +93,7 @@ same day.
 | Site catalogue changes are ready to ship | [Cut a site catalogue release](site-catalogue.md#cutting-a-release) |
 | An intake PR appears here on a Monday | [Site intake](site-catalogue.md#taking-a-release-into-the-app) or [equipment intake](equipment-catalogue.md#taking-a-release-into-the-app) |
 | An `opencaves-source-watch` issue opens here | [The OpenCaves watch](site-catalogue.md#the-opencaves-watch) |
+| A `catalogue-contract-drift` issue opens here | [Shared contracts](#shared-contracts): make the copy it names |
 | A diver suggests a gear model or a correction | [Suggestions from divers](equipment-catalogue.md#suggestions-from-divers) |
 | An issue here asks for a brand's gear | [Adding gear](equipment-catalogue.md#adding-gear) |
 | A lake is added, corrected or rebuilt | [Publishing lakes](bathymetry-pack.md#publishing-lakes) |
@@ -116,9 +118,18 @@ own way:
 
 Each dataset has a format the app reads, and most share test files with the
 app so that a change on either side fails a test. The copies are made by
-hand. Nothing compares the two repositories automatically, so the rule is:
-**the app changes first, and the same PR or the next one carries the copy to
-the dataset's repository.**
+hand, so the rule is: **the app changes first, and the same PR or the next
+one carries the copy to the dataset's repository.**
+
+A weekly job checks that the rule was followed.
+`catalogue-contract-drift.yml` runs
+`scripts/datasets/catalogue_contracts/catalogue_contract_drift.py`, which
+compares the two samples, the attribute keys and the `EquipmentType` names
+with the equipment and firmware catalogues' `main`. While anything differs
+it keeps one issue open, labelled `catalogue-contract-drift`, that names
+each difference and which side is ahead, and it closes the issue once the
+files match. It is a schedule and not a PR check on purpose: an app PR is
+rightly ahead until the catalogue copies it.
 
 | Dataset | The app reads | Shared files | How they stay in step |
 | --- | --- | --- | --- |

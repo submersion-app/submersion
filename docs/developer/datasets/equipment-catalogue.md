@@ -182,8 +182,9 @@ a curated attribute is added, renamed or given new choices in the app:
    repository, in a PR there.
 
 The contract test fails in the app PR until step 1 is done, which is the
-reminder. Nothing reminds anyone of step 3, so do it in the same sitting.
-Until it is done the catalogue cannot carry the new attribute.
+reminder. Step 3 has no test, so do it in the same sitting; the weekly
+[contract drift check](README.md#shared-contracts) opens an issue if it is
+missed. Until it is done the catalogue cannot carry the new attribute.
 
 A new `EquipmentType` needs its name added to the `equipmentType` list in
 the catalogue's `schema/format-1.schema.json` as well.
