@@ -173,10 +173,13 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           (stray ? strays : attributes).add(_attribute(parsed));
         }
       }
+      final status = _status(table.text(row, 'Status'));
       // A curated value whose dependency the row does not meet, such as a
       // DIN thread without a DIN connection (issue #5808), is kept as the
       // diver's own field, like a stray choice: as a curated one the save
-      // would drop it.
+      // would drop it. So is a buyer on gear that is not Sold (issue #6254):
+      // no export writes the built-in one there, so it is the diver's own
+      // field of that name, from a file older than the built-in one.
       final curatedText = {
         for (final a in attributes)
           if (a['isCustom'] != true)
@@ -187,7 +190,9 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           if (a['isCustom'] != true)
             if (EquipmentAttributeCatalog.defFor(a['key'] as String)
                 case final def?
-                when !attributeDependencyMet(def, (k) => curatedText[k]))
+                when !attributeDependencyMet(def, (k) => curatedText[k]) ||
+                    (def.key == EquipmentAttrKeys.buyer &&
+                        status != EquipmentStatus.sold))
               a,
       ];
       attributes.removeWhere(unmet.contains);
@@ -230,7 +235,7 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           'serviceIntervalDays': interval != null && interval > 0
               ? interval
               : null,
-          'status': _status(table.text(row, 'Status'))?.name,
+          'status': status?.name,
           'isActive': active == 'yes' ? true : (active == 'no' ? false : null),
           'notes': table.text(row, 'Notes'),
           if (attributes.isNotEmpty) 'attributes': attributes,

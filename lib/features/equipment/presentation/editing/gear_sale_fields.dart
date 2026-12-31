@@ -58,8 +58,11 @@ class GearSaleFields extends ConsumerWidget {
           GearMoneyRow(
             value: (
               price: sale.price,
+              // Without a price the sale's own currency says nothing: it can
+              // be the one from before the price was blanked, which a pick
+              // since then does not replace.
               currency:
-                  sale.currency ??
+                  (sale.price == null ? null : sale.currency) ??
                   session.recall<String>(_saleCurrencyPickedKey) ??
                   usual,
             ),

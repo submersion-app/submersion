@@ -15,8 +15,9 @@ final gearOwnershipEndField = gearAttributeField(
 /// that one back and no other.
 const _purchaseFilledNote = 'gear-purchase-date-filled';
 
-/// Set while the diver's own clear of the end date stands, so a later
-/// status change neither brings the stored date back nor fills in today.
+/// Set while the diver's own clear of the end date stands, so a change to a
+/// status the sitting has not left yet neither brings the stored date back
+/// nor fills in today. One it has left gets the date it had ([_endNote]).
 const _endClearedNote = 'gear-ownership-end-cleared';
 
 /// The end date held under [status] when the sitting left it, so changing
@@ -24,13 +25,20 @@ const _endClearedNote = 'gear-ownership-end-cleared';
 /// are not the same date (issue #6254). None is kept too, stored undated or
 /// cleared, so coming back does not make today the date.
 String _endNote(EquipmentStatus status) => 'gear-ownership-end-${status.name}';
-typedef _Left = ({EquipmentAttribute? end});
 
 /// What the item was gone as when the sitting changed it to Sold, and since
 /// when, for one that was: leaving Sold goes on from there, so a status
 /// picked by mistake on the way does not make today the date.
 const _beforeSoldNote = 'gear-before-sold';
-typedef _Gone = ({EquipmentStatus status, EquipmentAttribute? end});
+
+/// The end date a note holds, and the status it was held under. With
+/// [isStored] it was the stored record's and no change of the diver's, so it
+/// is read from there again when it comes back ([_heldNow]).
+typedef _Held = ({
+  EquipmentStatus status,
+  EquipmentAttribute? end,
+  bool isStored,
+});
 
 /// Sets the item's status in [session], and with it when the item left the
 /// diver's hands (issue #5588): today for a status that ends ownership, none
@@ -57,51 +65,72 @@ void setGearStatus(
     ..set(gearKeptField, gearKeptField.read(session.stored));
   _fillPurchaseDate(session, status, now ?? DateTime.now());
   final current = session.valueOf(gearOwnershipEndField);
-  if (endsOwnership(from)) session.remember(_endNote(from), (end: current));
-  if (status == EquipmentStatus.sold) {
-    session.remember(
-      _beforeSoldNote,
-      endsOwnership(from) ? (status: from, end: current) : null,
-    );
-  }
+  final _Held? held = endsOwnership(from)
+      ? (
+          status: from,
+          end: current,
+          isStored:
+              _storedEndBelongs(session.stored, from) &&
+              gearOwnershipEndField.same(
+                current,
+                gearOwnershipEndField.read(session.stored),
+              ),
+        )
+      : null;
+  if (held != null) session.remember(_endNote(from), held);
+  if (status == EquipmentStatus.sold) session.remember(_beforeSoldNote, held);
   final before = from == EquipmentStatus.sold
-      ? session.recall<_Gone>(_beforeSoldNote)
+      ? _heldNow(session, _beforeSoldNote)
       : null;
   // With a date from before Sold, a clear since then was of the day it
   // sold, which Sold's own note keeps: other statuses go on without it.
   if (before?.end != null) session.remember(_endClearedNote, null);
   final left = endsOwnership(status)
-      ? session.recall<_Left>(_endNote(status))
+      ? _heldNow(session, _endNote(status))
       : null;
   final EquipmentAttribute? end;
-  if (session.recall<bool>(_endClearedNote) == true) {
-    end = null;
-  } else if (left != null) {
+  if (left != null) {
+    // Its own date, whatever was cleared under another status since.
     end = left.end;
+  } else if (session.recall<bool>(_endClearedNote) == true) {
+    end = null;
   } else {
     end = ownershipEndAfterStatus(
       before == null ? current : before.end,
       status,
       from: before?.status ?? from,
       now: now ?? DateTime.now(),
-      restore: _storedEndFor(session.stored, status),
+      restore: _storedEndBelongs(session.stored, status)
+          ? gearOwnershipEndField.read(session.stored)
+          : null,
     );
   }
   session.set(gearOwnershipEndField, end);
 }
 
-/// [stored]'s end date as one [status] may take back. It belongs to the item
-/// only while it was stored as gone; on owned gear it is stale. And a date
-/// it was retired or lost on is not the day it sold (issue #6254).
-EquipmentAttribute? _storedEndFor(
-  EquipmentItem stored,
-  EquipmentStatus status,
-) {
+/// What the note [key] holds, as of the record stored now. A date that was
+/// only the stored one is the stored one still, which a sync may have
+/// corrected since; putting the old one back would undo that. Null when
+/// nothing is held, or the stored record no longer has a date for it, such
+/// as gear brought back on another device.
+_Held? _heldNow(EditSession<EquipmentItem> session, String key) {
+  final held = session.recall<_Held>(key);
+  if (held == null || !held.isStored) return held;
+  if (!_storedEndBelongs(session.stored, held.status)) return null;
+  return (
+    status: held.status,
+    end: gearOwnershipEndField.read(session.stored),
+    isStored: true,
+  );
+}
+
+/// Whether [stored]'s end date is one [status] may take back. It belongs to
+/// the item only while it was stored as gone; on owned gear it is stale. And
+/// a date it was retired or lost on is not the day it sold (issue #6254).
+bool _storedEndBelongs(EquipmentItem stored, EquipmentStatus status) {
   final was = gearShownStatus(stored);
-  final belongs =
-      endsOwnership(was) &&
+  return endsOwnership(was) &&
       (status != EquipmentStatus.sold || was == EquipmentStatus.sold);
-  return belongs ? gearOwnershipEndField.read(stored) : null;
 }
 
 /// Dates the purchase today when gear stored as not owned (issue #3326) gets
@@ -137,7 +166,8 @@ void _fillPurchaseDate(
 }
 
 /// Sets the end date the diver picked, or cleared with null. A clear holds
-/// through later status changes until a date is picked again.
+/// through changes to statuses not set before in the sitting, until a date
+/// is picked again.
 void setGearOwnershipEnd(
   EditSession<EquipmentItem> session,
   EquipmentAttribute? end,

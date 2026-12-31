@@ -181,6 +181,41 @@ void main() {
       expect(session.working.saleCurrency, 'GBP');
     });
 
+    testWidgets('picked after a saved price is blanked, it survives too', (
+      tester,
+    ) async {
+      final session = await pumpEditor(
+        tester,
+        sold.copyWith(salePrice: 90, saleCurrency: 'EUR'),
+      );
+      await tester.enterText(price, '');
+      await tester.enterText(textIn(currency), 'GBP');
+      await tester.pumpAndSettle();
+
+      await pickStatus(tester, 'Retired');
+      await pickStatus(tester, 'Sold');
+      expect(shown(tester), 'GBP');
+
+      await tester.enterText(price, '100');
+      await tester.pumpAndSettle();
+      expect(session.working.salePrice, 100);
+      expect(session.working.saleCurrency, 'GBP');
+    });
+
+    testWidgets('a saved one stays when its price is blanked', (tester) async {
+      await pumpEditor(
+        tester,
+        sold.copyWith(salePrice: 90, saleCurrency: 'GBP'),
+      );
+      await tester.enterText(price, '');
+      await tester.pumpAndSettle();
+      expect(shown(tester), 'GBP');
+
+      await pickStatus(tester, 'Retired');
+      await pickStatus(tester, 'Sold');
+      expect(shown(tester), 'GBP');
+    });
+
     testWidgets('picked back to the purchase currency, it follows again', (
       tester,
     ) async {

@@ -3,6 +3,7 @@ import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_writes.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../records/record_harness.dart';
@@ -131,6 +132,31 @@ void main() {
   test('the note says a sale with its buyer lists the day too', () {
     final note = EquipmentWrites(RecordRepositories()).note;
     expect(note, contains('ownership_end_date'));
+    expect(note, contains("that day's midnight in UTC"));
+  });
+
+  test('the day it sold is the same day in every time zone', () async {
+    final day = DateTime(2026, 6, 15);
+    for (final (what, ms) in [
+      ('midnight in UTC, as the note asks', DateTime.utc(2026, 6, 15)),
+      ('as a read lists it', day),
+    ]) {
+      final id = await created(const {});
+      await h.run([
+        updateOp('equipment', id, {
+          'status': 'sold',
+          'attributes': [
+            buyer,
+            {
+              'key': 'ownership_end_date',
+              'value_num': ms.millisecondsSinceEpoch,
+            },
+          ],
+        }),
+      ]);
+      final item = await EquipmentRepository().getEquipmentById(id);
+      expect(item!.ownershipEndDate, day, reason: what);
+    }
   });
 
   test('an unrelated edit keeps the buyer link', () async {

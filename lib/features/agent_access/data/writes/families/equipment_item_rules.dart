@@ -43,7 +43,8 @@ class _AttributeListCodec extends ObjectListCodec {
       );
 
   /// The list as a save stores it, so a plan compares like with like: a
-  /// large cylinder volume is stamped in litres (issue #4534).
+  /// large cylinder volume is stamped in litres (issue #4534), and a day
+  /// written as its midnight in UTC is held as the app holds it.
   @override
   Object parseValue(Object raw) => jsonEncode(
     _ordered([
@@ -53,6 +54,10 @@ class _AttributeListCodec extends ObjectListCodec {
         else
           {
             ...item,
+            'value_num': _localDay(
+              item['key']! as String,
+              item['value_num'] as num?,
+            ),
             'value_unit': stampedCylinderVolumeUnit(
               item['key']! as String,
               (item['value_num'] as num?)?.toDouble(),
@@ -61,6 +66,28 @@ class _AttributeListCodec extends ObjectListCodec {
           },
     ]),
   );
+}
+
+/// The furthest a [DateTime] reaches from 1970, in milliseconds.
+const _maxDateMs = 8640000000000000;
+
+/// [value] as the date attribute [key] stores it. Agents write a day as its
+/// midnight in UTC, while most date attributes hold the device's local
+/// midnight, so west of Greenwich UTC's would read as the day before. Only an
+/// exact UTC midnight is moved: a local one, as a read lists it, is never
+/// one unless the two are the same. Any other attribute's number is as given.
+num? _localDay(String key, num? value) {
+  final def = EquipmentAttributeCatalog.defFor(key);
+  if (value == null ||
+      def == null ||
+      def.kind != AttributeKind.date ||
+      def.isCalendarDay ||
+      value % Duration.millisecondsPerDay != 0 ||
+      value.abs() > _maxDateMs) {
+    return value;
+  }
+  final day = DateTime.fromMillisecondsSinceEpoch(value.round(), isUtc: true);
+  return def.numberOfDate(DateTime(day.year, day.month, day.day));
 }
 
 List<Map<String, Object?>> _ordered(List<Map<String, Object?>> items) => [

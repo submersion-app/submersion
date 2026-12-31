@@ -333,6 +333,73 @@ void main() {
         expect(session.working.ownershipEndDate, picked);
       });
 
+      test('clearing the day it was retired keeps the day it sold', () {
+        for (final via in [EquipmentStatus.retired, EquipmentStatus.lost]) {
+          final session = sitting(EquipmentStatus.sold, end: gone);
+          setGearStatus(session, via);
+          setGearOwnershipEnd(session, null);
+          setGearStatus(session, EquipmentStatus.sold);
+          expect(session.working.ownershipEndDate, gone, reason: via.name);
+          expect(session.isDirty, isFalse, reason: via.name);
+
+          // The clear still stands for the status it was made under.
+          setGearStatus(session, via);
+          expect(session.working.ownershipEndDate, isNull, reason: via.name);
+        }
+      });
+
+      group('a date synced in while another status is set', () {
+        final corrected = DateTime(2010, 2, 5);
+        EquipmentItem storedAs(EquipmentStatus status, {DateTime? end}) =>
+            regulator.copyWith(
+              status: status,
+              isActive: status == EquipmentStatus.active,
+              attributes: [if (end != null) endOn(end)],
+            );
+
+        test('is the one the status comes back to', () {
+          for (final (was, via) in [
+            (EquipmentStatus.sold, EquipmentStatus.retired),
+            (EquipmentStatus.sold, EquipmentStatus.active),
+            (EquipmentStatus.retired, EquipmentStatus.sold),
+          ]) {
+            final reason = '${was.name} via ${via.name}';
+            final session = sitting(was, end: gone);
+            setGearStatus(session, via);
+            session.rebase(storedAs(was, end: corrected));
+            setGearStatus(session, was);
+            expect(session.working.ownershipEndDate, corrected, reason: reason);
+            expect(session.isDirty, isFalse, reason: reason);
+          }
+        });
+
+        test('goes on from Sold to a third status', () {
+          final session = sitting(EquipmentStatus.retired, end: gone);
+          setGearStatus(session, EquipmentStatus.sold);
+          session.rebase(storedAs(EquipmentStatus.retired, end: corrected));
+          setGearStatus(session, EquipmentStatus.lost);
+          expect(session.working.ownershipEndDate, corrected);
+        });
+
+        test('does not replace one typed here', () {
+          final typed = DateTime(2020, 5, 4);
+          final session = sitting(EquipmentStatus.sold, end: gone);
+          setGearOwnershipEnd(session, endOn(typed));
+          setGearStatus(session, EquipmentStatus.retired);
+          session.rebase(storedAs(EquipmentStatus.sold, end: corrected));
+          setGearStatus(session, EquipmentStatus.sold);
+          expect(session.working.ownershipEndDate, typed);
+        });
+
+        test('gear brought back elsewhere is dated today when sold again', () {
+          final session = sitting(EquipmentStatus.sold, end: gone);
+          setGearStatus(session, EquipmentStatus.active);
+          session.rebase(storedAs(EquipmentStatus.active));
+          setGearStatus(session, EquipmentStatus.sold);
+          expect(session.working.ownershipEndDate, today());
+        });
+      });
+
       test('a date cleared before Sold stays cleared after it', () {
         final session = sitting(EquipmentStatus.retired, end: gone);
         setGearOwnershipEnd(session, null);

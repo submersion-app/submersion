@@ -121,6 +121,35 @@ void main() {
     expect(back.buyer, isNull);
   });
 
+  test(
+    "an older file keeps a diver's own buyer field on unsold gear",
+    () async {
+      // Before the built-in buyer, a custom field of that name was written
+      // with no `custom:` mark.
+      for (final (columns, cells) in [
+        ('Active,Status', 'Yes,Active'),
+        ('Active', 'Yes'),
+      ]) {
+        final row = await parsed(
+          'Name,Type,Attributes,$columns\n'
+          'Reg,Regulator,"buyer=Tom, pending",$cells\n',
+        );
+        final field = (row['attributes'] as List).single as Map;
+        expect(field['key'], 'buyer', reason: columns);
+        expect(field['isCustom'], isTrue, reason: columns);
+        expect(field['valueText'], 'Tom, pending', reason: columns);
+      }
+
+      final back = await imported(
+        'Name,Type,Active,Attributes,Status\n'
+        'Reg,Regulator,Yes,"buyer=Tom, pending",Active\n',
+      );
+      expect(back.buyer, isNull);
+      final own = back.attributes.singleWhere((a) => a.isCustom);
+      expect((own.key, own.valueText), ('buyer', 'Tom, pending'));
+    },
+  );
+
   test('a file without the columns imports as before', () async {
     final row = await parsed('Name,Type\nOld reg,Regulator\n');
     expect(row.containsKey('salePrice'), isFalse);
