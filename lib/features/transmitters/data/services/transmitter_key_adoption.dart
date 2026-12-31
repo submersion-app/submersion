@@ -94,21 +94,7 @@ Future<void> foldTakenOverPlaceholder(
   if (unclaimed == null) return;
   final saved = write.saved;
   final placeholder = unclaimed.transmitterEquipmentId!;
-  // Also the serial as the taken-over row stores it: a version before issue
-  // #3367 derived the item's id with the leading zeros kept.
-  final spellings = {
-    saved.transmitterSerial!,
-    unclaimed.transmitterSerial!.trim(),
-  };
-  if (!spellings.any(
-    (serial) => isDownloadedTransmitterItem(
-      placeholder,
-      diverId: saved.diverId,
-      serial: serial,
-    ),
-  )) {
-    return;
-  }
+  if (!isItemOfDownloadedKey(unclaimed, diverId: saved.diverId)) return;
   try {
     final folded = await (itemFold ?? EquipmentItemFold()).fold(
       fromId: placeholder,
@@ -124,6 +110,19 @@ Future<void> foldTakenOverPlaceholder(
       stackTrace: stackTrace,
     );
   }
+}
+
+/// Whether the item behind [key] is one a download minted for its serial,
+/// for [diverId]. Also by the serial as [key] stores it: a version before
+/// issue #3367 derived the item's id with the leading zeros kept.
+bool isItemOfDownloadedKey(Transmitter key, {required String? diverId}) {
+  final itemId = key.transmitterEquipmentId;
+  final serial = normalizeTransmitterSerial(key.transmitterSerial);
+  if (itemId == null || serial == null) return false;
+  return {serial, key.transmitterSerial!.trim()}.any(
+    (spelling) =>
+        isDownloadedTransmitterItem(itemId, diverId: diverId, serial: spelling),
+  );
 }
 
 /// Whether [itemId] is the item a download mints for [serial]: its seed id,

@@ -446,6 +446,70 @@ void main() {
       expect([for (final l in links) l.equipmentId], [placed]);
     });
 
+    Future<void> link(String diveId, String itemId, {String? viaSetId}) => db
+        .into(db.diveEquipment)
+        .insert(
+          DiveEquipmentCompanion.insert(
+            diveId: diveId,
+            equipmentId: itemId,
+            viaSetId: Value(viaSetId),
+          ),
+        );
+
+    Future<Set<(String, String)>> links() async => {
+      for (final l in await db.select(db.diveEquipment).get())
+        (l.diveId, l.equipmentId),
+    };
+
+    // An earlier version put the placeholder on every past dive.
+    test('takes the placeholder\'s place on past dives', () async {
+      final placeholder = transmitterGearSeedId('d1', '76287');
+      await diveWithSerial('past', '76287');
+      await diveWithSerial('new', '76287', at: 1000);
+      await diveWithSerial('other', '99001');
+      await link('past', placeholder);
+      // By hand, on a dive with no such serial.
+      await link('other', placeholder);
+
+      await TransmitterGearLinker().linkSerials(['76287'], diverId: 'd1');
+
+      expect(await links(), {
+        ('past', 'mine'),
+        ('new', 'mine'),
+        ('other', placeholder),
+      });
+      expect([
+        for (final d in await db.select(db.deletionLog).get())
+          (d.entityType, d.recordId),
+      ], contains(('diveEquipment', 'past|$placeholder')));
+    });
+
+    test('nor is a second one added beside a link that came with a set, or '
+        'an item the diver set up', () async {
+      final placeholder = transmitterGearSeedId('d1', '76287');
+      await db
+          .into(db.equipmentSets)
+          .insert(
+            EquipmentSetsCompanion.insert(
+              id: 'set',
+              name: 'Doubles',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await diveWithSerial('past', '76287');
+      await link('past', placeholder, viaSetId: 'set');
+      await TransmitterGearLinker().linkSerials(['76287'], diverId: 'd1');
+      expect(await links(), {('past', placeholder)});
+
+      await db.delete(db.diveEquipment).go();
+      await link('past', placeholder);
+      await (db.update(db.transmitters)..where((t) => t.id.isNotValue('typed')))
+          .write(const TransmittersCompanion(isConfigured: Value(true)));
+      await TransmitterGearLinker().linkSerials(['76287'], diverId: 'd1');
+      expect(await links(), {('past', placeholder)});
+    });
+
     test('puts the item that is set up on the dives', () async {
       await diveWithSerial('dive1', '76287');
 
