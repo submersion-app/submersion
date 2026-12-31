@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/table_columns.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
-import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The schema whose rung clears filed labels, and from which no build files
 /// a transmitter's label as a cylinder name.
@@ -301,9 +300,7 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
   for (final row in rows) {
     final diver = row.read<String?>('diver_id');
     final label = row.read<String>('label');
-    final serial = normalizeTransmitterSerial(
-      row.read<String?>('transmitter_serial'),
-    );
+    final serial = _filedSerial(row.read<String?>('transmitter_serial'));
     final computer = row.read<String?>('dive_computer_id');
     final channel = row.read<int?>('channel_index');
     final slot = computer != null && channel != null
@@ -593,7 +590,7 @@ class _Registry {
     int? order,
     bool fileImport = false,
   }) {
-    final normalized = normalizeTransmitterSerial(serial);
+    final normalized = _filedSerial(serial);
     final key = computer != null && slot != null ? (computer, slot) : null;
     final placed =
         (normalized == null ? null : placedSerials[normalized]) ??
@@ -614,3 +611,12 @@ class _Registry {
 }
 
 String _key(String text) => text.trim().toLowerCase();
+
+/// [serial] as the builds that filed these names compared it: trimmed, its
+/// leading zeros kept, and none when blank or all zeros. Not
+/// `normalizeTransmitterSerial`, which since issue #3367 reads 076287 as
+/// 76287 and would match a label no build filed.
+String? _filedSerial(String? serial) {
+  final trimmed = serial?.trim() ?? '';
+  return trimmed.replaceAll('0', '').isEmpty ? null : trimmed;
+}

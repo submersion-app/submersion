@@ -196,6 +196,41 @@ void main() {
     expect(plan.items.last.block!.reason, BlockReason.duplicateRecord);
   });
 
+  // A placed download key stays unconfigured, and is set up all the same.
+  test('a key that shares its serial with one on a configuration can still be '
+      'edited (#3367)', () async {
+    final first = await created({'transmitter_serial': '076287'});
+    await gear('tx2', 'transmitter');
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'placed',
+            diverId: const Value(kDiverA),
+            label: 'Transmitter 76287',
+            tankRole: 'backGas',
+            transmitterSerial: const Value('76287'),
+            transmitterEquipmentId: const Value('tx2'),
+            isConfigured: const Value(false),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    final edit = updateOp('transmitters', first, {'role': 'deco'});
+    expect((await h.preview([edit])).items.single.block, isNotNull);
+
+    await db.customStatement(
+      "INSERT INTO cylinder_configs (id, diver_id, name, created_at, "
+      "updated_at) VALUES ('cfg', '$kDiverA', 'Doubles', 1, 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO cylinder_config_items (id, config_id, tank_role, '
+      'transmitter_equipment_id, created_at, updated_at) '
+      "VALUES ('i1', 'cfg', 'backGas', 'tx2', 1, 1)",
+    );
+    expect((await h.preview([edit])).items.single.block, isNull);
+  });
+
   // One serial typed as the label prints it and as a download reports it
   // (issue #3367).
   test('a key that shares its stored serial with another set-up key can still '

@@ -123,7 +123,8 @@ Future<PlanBlock?> transmitterConflict(
         serial != null &&
         normalizeTransmitterSerial(other.transmitterSerial) == serial &&
         !(hadSerial &&
-            (other.isConfigured || other.transmitterEquipmentId == item));
+            (!other.isDownloadPlaceholder ||
+                other.transmitterEquipmentId == item));
     final sameChannel =
         computer != null &&
         other.diveComputerId == computer &&

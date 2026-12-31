@@ -2,7 +2,10 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/database.dart' hide CylinderConfigItem;
+import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/equipment/data/services/equipment_item_fold.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
@@ -250,6 +253,57 @@ void main() {
       }
     });
 
+    // A download's key stays unconfigured once its item is placed on a
+    // configuration, which is how the diver set that one up.
+    test('leaves a key whose item is on a configuration', () async {
+      await insertItem('doubles');
+      for (final (id, spelling, configured) in [
+        ('mine', '0$serial', true),
+        ('doubles', serial, false),
+      ]) {
+        await db
+            .into(db.transmitters)
+            .insert(
+              TransmittersCompanion.insert(
+                id: id,
+                diverId: const Value('d1'),
+                label: id,
+                tankRole: 'backGas',
+                transmitterSerial: Value(spelling),
+                transmitterEquipmentId: Value(id),
+                isConfigured: Value(configured),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+      }
+      final configs = CylinderConfigRepository();
+      final config = await configs.createConfig(diverId: 'd1', name: 'Doubles');
+      await configs.saveItems(config, [
+        CylinderConfigItem(
+          id: '',
+          configId: config,
+          tankRole: TankRole.backGas,
+          transmitterEquipmentId: 'doubles',
+          createdAt: at,
+          updatedAt: at,
+        ),
+      ]);
+      final mine = (await repo.getById('mine'))!;
+
+      await saveTransmitterKey(
+        mine.copyWith(role: TankRole.sidemountLeft),
+        isNew: false,
+        repository: repo,
+      );
+
+      expect((await repo.getById('mine'))!.role, TankRole.sidemountLeft);
+      expect(
+        (await repo.getForEquipment('doubles')).single.transmitterSerial,
+        serial,
+      );
+    });
+
     test('a setup reaches a key whose serial a placeholder holds', () async {
       await registerFromDownload();
       await db
@@ -486,6 +540,36 @@ void main() {
 
       expect(await itemExists(placeholder), isFalse);
       expect(await itemExists('mine'), isTrue);
+    });
+
+    // An earlier version derived the ids from the serial as it was stored.
+    test('the fold folds a placeholder minted with the leading zero', () async {
+      final minted = transmitterGearSeedId('d1', '0$serial');
+      await insertItem(minted, name: 'Transmitter 0$serial');
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: autoTransmitterRowId('d1', '0$serial'),
+              diverId: const Value('d1'),
+              label: 'Transmitter 0$serial',
+              tankRole: 'backGas',
+              transmitterSerial: const Value('0$serial'),
+              transmitterEquipmentId: Value(minted),
+              isConfigured: const Value(false),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+
+      await saveTransmitterKey(
+        keyOn('mine', transmitterSerial: '0$serial'),
+        isNew: true,
+        repository: repo,
+      );
+
+      expect(await itemExists(minted), isFalse);
+      expect(await repo.getForEquipment('mine'), hasLength(1));
     });
 
     test('the fold keeps an item the diver made, which the download only '

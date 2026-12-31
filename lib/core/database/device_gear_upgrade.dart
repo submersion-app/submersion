@@ -173,6 +173,19 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
         'ORDER BY d.is_planned, d.dive_date_time DESC, d.id',
       )
       .get();
+  // Every row id a peer may have given each serial: one on a version before
+  // issue #3367 derived it from the serial as a tank stores it, zeros kept.
+  final peerRowIds = <String, Set<String>>{};
+  for (final r in seen) {
+    final stored = r.read<String?>('serial');
+    final serial = normalizeTransmitterSerial(stored);
+    if (serial == null) continue;
+    final diverId = r.read<String?>('diver_id');
+    peerRowIds.putIfAbsent('${diverId ?? ''}|$serial', () => {}).addAll([
+      autoTransmitterRowId(diverId, serial),
+      autoTransmitterRowId(diverId, stored!.trim()),
+    ]);
+  }
   var created = 0;
   final now = DateTime.now().millisecondsSinceEpoch;
   final hasLog = (await tableColumnNames(db, 'deletion_log')).isNotEmpty;
@@ -180,11 +193,14 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
     final serial = normalizeTransmitterSerial(r.read<String?>('serial'));
     if (serial == null) continue;
     final diverId = r.read<String?>('diver_id');
-    if (!known.add('${diverId ?? ''}|$serial')) continue;
+    final key = '${diverId ?? ''}|$serial';
+    if (!known.add(key)) continue;
     // A peer that upgraded first registered it and the diver deleted it
     // there: re-creating it here would publish it back to every device.
+    if (hasLog && await _anyTombstoned(db, 'transmitters', peerRowIds[key]!)) {
+      continue;
+    }
     final rowId = autoTransmitterRowId(diverId, serial);
-    if (hasLog && await _isTombstoned(db, 'transmitters', rowId)) continue;
 
     final name = 'Transmitter $serial';
     final match = await matchTransmitterItem(
@@ -230,15 +246,22 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
 }
 
 /// Puts every transmitter item on the gear of each dive whose tanks carry
-/// one of its rows' serials, as v175 did for computers.
+/// one of its rows' serials, as v175 did for computers. Of two rows with one
+/// serial (issue #3367), the one `Transmitter.byPreference` picks, by the
+/// columns this rung has: configurations and rentals came later.
 Future<void> linkTransmitterGearToDives(DatabaseConnectionUser db) async {
   final junction = await tableColumnNames(db, 'dive_equipment');
   final txCols = await tableColumnNames(db, 'transmitters');
   if (!junction.containsAll({'dive_id', 'equipment_id'}) ||
       !txCols.containsAll({
+        'id',
         'diver_id',
         'transmitter_serial',
         'transmitter_equipment_id',
+        'is_configured',
+        'equipment_id',
+        'volume_l',
+        'updated_at',
       }) ||
       !(await tableColumnNames(
         db,
@@ -252,7 +275,10 @@ Future<void> linkTransmitterGearToDives(DatabaseConnectionUser db) async {
       in await db
           .customSelect(
             'SELECT diver_id, transmitter_serial, transmitter_equipment_id '
-            'FROM transmitters WHERE transmitter_equipment_id IS NOT NULL',
+            'FROM transmitters WHERE transmitter_equipment_id IS NOT NULL '
+            // Ascending, so the last write below wins.
+            'ORDER BY is_configured, is_configured AND (equipment_id '
+            'IS NOT NULL OR COALESCE(volume_l, 0) > 0), updated_at, id',
           )
           .get()) {
     final serial = normalizeTransmitterSerial(
@@ -285,16 +311,19 @@ Future<void> linkTransmitterGearToDives(DatabaseConnectionUser db) async {
   }
 }
 
-Future<bool> _isTombstoned(
+Future<bool> _anyTombstoned(
   DatabaseConnectionUser db,
   String entityType,
-  String id,
+  Set<String> ids,
 ) async =>
     await db
         .customSelect(
-          'SELECT 1 FROM deletion_log WHERE entity_type = ? '
-          'AND record_id = ? LIMIT 1',
-          variables: [Variable<String>(entityType), Variable<String>(id)],
+          'SELECT 1 FROM deletion_log WHERE entity_type = ? AND record_id IN '
+          '(${List.filled(ids.length, '?').join(', ')}) LIMIT 1',
+          variables: [
+            Variable<String>(entityType),
+            for (final id in ids) Variable<String>(id),
+          ],
         )
         .getSingleOrNull() !=
     null;

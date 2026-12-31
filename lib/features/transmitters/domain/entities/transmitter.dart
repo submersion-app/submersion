@@ -83,6 +83,11 @@ class Transmitter extends Equatable {
       (isConfigured &&
           (onRentalCylinders || equipmentId != null || (volumeL ?? 0) > 0));
 
+  /// Whether the entry is only what a download left: the diver neither saved
+  /// it nor placed its item on a configuration's cylinder, which leaves
+  /// [isConfigured] false.
+  bool get isDownloadPlaceholder => !isConfigured && !onConfiguration;
+
   /// Orders entries that share a key, the one that stands for it last. An
   /// older row, or a download that did not know the diver's 076287 for its
   /// 76287, can leave several (issue #3367): a download's placeholder, then

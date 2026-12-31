@@ -339,6 +339,26 @@ void main() {
       );
     });
 
+    // An earlier version derived the row's id from the serial as stored.
+    test('skips one a peer deleted under the spelling a tank holds '
+        '(#3367)', () async {
+      await diveWithSerial('dive1', 'd1', '76287', at: 10);
+      await diveWithSerial('dive2', 'd1', ' 076287 ');
+      await db
+          .into(db.deletionLog)
+          .insert(
+            DeletionLogCompanion.insert(
+              id: 'tomb',
+              entityType: 'transmitters',
+              recordId: autoTransmitterRowId('d1', '076287'),
+              deletedAt: 1,
+            ),
+          );
+
+      expect(await registerUnassignedSerials(db), 0);
+      expect(await db.select(db.transmitters).get(), isEmpty);
+    });
+
     test('skips a serial the diver already registered', () async {
       await diveWithSerial('dive1', 'd1', '4A21F');
       await db
@@ -439,6 +459,71 @@ void main() {
               .getSingle();
       expect(row.transmitterEquipmentId, 'tx-gear');
     });
+  });
+
+  // Two entries for one serial (#3367): the dive goes to the one
+  // Transmitter.byPreference picks, whichever row is read first.
+  test('linkTransmitterGearToDives picks the entry that is set up', () async {
+    TransmittersCompanion entry(
+      String id, {
+      bool configured = true,
+      double? volumeL,
+      int updatedAt = 0,
+    }) => TransmittersCompanion.insert(
+      id: id,
+      diverId: const Value('d1'),
+      label: id,
+      tankRole: 'backGas',
+      transmitterSerial: Value(id == 'a' ? '076287' : '76287'),
+      transmitterEquipmentId: Value(id),
+      isConfigured: Value(configured),
+      volumeL: Value(volumeL),
+      createdAt: 0,
+      updatedAt: updatedAt,
+    );
+    await diveWithSerial('dive1', 'd1', '76287');
+    for (final id in ['a', 'b']) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              diverId: const Value('d1'),
+              name: id,
+              type: 'transmitter',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    }
+
+    for (final (name, a, b, picked) in [
+      ('a cylinder', entry('a', volumeL: 10), entry('b', updatedAt: 9), 'a'),
+      (
+        'saved, over a size on a placeholder',
+        entry('a'),
+        entry('b', configured: false, volumeL: 10, updatedAt: 9),
+        'a',
+      ),
+      ('the newer', entry('a', updatedAt: 9), entry('b'), 'a'),
+      ('the higher id', entry('a'), entry('b'), 'b'),
+    ]) {
+      for (final rows in [
+        [a, b],
+        [b, a],
+      ]) {
+        await db.delete(db.diveEquipment).go();
+        await db.delete(db.transmitters).go();
+        for (final row in rows) {
+          await db.into(db.transmitters).insert(row);
+        }
+
+        await linkTransmitterGearToDives(db);
+
+        final links = await db.select(db.diveEquipment).get();
+        expect([for (final l in links) l.equipmentId], [picked], reason: name);
+      }
+    }
   });
 
   test('linkTransmitterGearToDives puts each item on the dives carrying its '

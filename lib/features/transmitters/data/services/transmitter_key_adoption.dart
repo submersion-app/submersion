@@ -94,10 +94,18 @@ Future<void> foldTakenOverPlaceholder(
   if (unclaimed == null) return;
   final saved = write.saved;
   final placeholder = unclaimed.transmitterEquipmentId!;
-  if (!isDownloadedTransmitterItem(
-    placeholder,
-    diverId: saved.diverId,
-    serial: saved.transmitterSerial!,
+  // Also the serial as the taken-over row stores it: a version before issue
+  // #3367 derived the item's id with the leading zeros kept.
+  final spellings = {
+    saved.transmitterSerial!,
+    unclaimed.transmitterSerial!.trim(),
+  };
+  if (!spellings.any(
+    (serial) => isDownloadedTransmitterItem(
+      placeholder,
+      diverId: saved.diverId,
+      serial: serial,
+    ),
   )) {
     return;
   }
