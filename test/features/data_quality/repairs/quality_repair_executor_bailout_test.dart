@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
 import '../../../helpers/global_test_defaults.dart';
@@ -211,6 +212,63 @@ void main() {
     expect(entries, hasLength(1));
     expect(entries.single.id, 'e1');
     expect(entries.single.role, TankRole.bailout);
+  });
+
+  // The diver typed the label's 076287 before a download registered the
+  // computer's 76287 beside it (issue #3367).
+  test('registering sets the entry that is set up, and takes over the '
+      'placeholder a download left with the same serial', () async {
+    final repo = TransmitterRepository();
+    await TransmitterAutoRegistrar(
+      nameFor: (s) => 'Transmitter $s',
+    ).registerNewSerials(['180777'], diverId: 'diver-1');
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'mine',
+            diverId: const Value('diver-1'),
+            name: 'Mine',
+            type: 'transmitter',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'typed',
+            diverId: const Value('diver-1'),
+            // Sorts after the placeholder's "Transmitter 180777".
+            label: 'Zeagle',
+            tankRole: 'backGas',
+            transmitterSerial: const Value('0180777'),
+            transmitterEquipmentId: const Value('mine'),
+            volumeL: const Value(10),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    final finding = await seedFinding();
+
+    final outcome = await executor.useAsBailout(
+      diveId: 'd1',
+      tankId: 'tx-d1',
+      ocTankId: 'oc-d1',
+      findingId: finding.id,
+      registerTransmitter: true,
+      serial: '180777',
+      label: 'OC',
+      diverId: 'diver-1',
+    );
+
+    expect(outcome.registered, isTrue);
+    final entry = (await repo.getForDiver('diver-1')).single;
+    expect(entry.label, 'Zeagle');
+    expect(entry.role, TankRole.bailout);
+    expect(entry.volumeL, 10);
+    expect(entry.transmitterEquipmentId, 'mine');
   });
 
   // Review: the report must not claim a registration that did not happen.

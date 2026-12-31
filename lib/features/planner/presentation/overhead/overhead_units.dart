@@ -37,6 +37,17 @@ class OverheadUnits {
   /// A swim speed or a current, per minute in the depth unit.
   String speed(double metersPerMin) =>
       units.formatDepthRate(metersPerMin, decimals: 0);
+
+  /// A current, with one decimal only where it has one: rounded away, a weak
+  /// one would read as none.
+  String current(double metersPerMin) {
+    final tenths = (speedDisplay(metersPerMin) * 10).round();
+    return units.formatDepthRate(
+      metersPerMin,
+      decimals: tenths % 10 == 0 ? 0 : 1,
+    );
+  }
+
   double speedDisplay(double metersPerMin) => units.convertDepth(metersPerMin);
   double speedMetersPerMin(double display) => units.depthToMeters(display);
   String get speedSymbol => units.depthRateSymbol;

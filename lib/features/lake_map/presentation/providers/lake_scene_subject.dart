@@ -61,11 +61,23 @@ class LakeSiteSubject extends LakeSceneSubject {
   List<Object?> get props => [siteId, path];
 }
 
+/// A path as it was last drawn; null for a dive found to have none. One is
+/// equal to itself alone, so that a long path is never compared.
+class HeldLakePath {
+  const HeldLakePath(this.path);
+
+  final LakeActivePath? path;
+}
+
 class LakePositionSubject extends LakeSceneSubject {
-  const LakePositionSubject(this.position, {required this.path});
+  const LakePositionSubject(this.position, {required this.path, this.held});
 
   final GeoPoint position;
   final ActivePathRef path;
+
+  /// Drawn in place of what [path] names now: a dive that is moving to
+  /// another place keeps the path that belongs to the terrain still shown.
+  final HeldLakePath? held;
 
   @override
   String? get siteId => null;
@@ -78,8 +90,10 @@ class LakePositionSubject extends LakeSceneSubject {
       lakePositionOverlayProvider(position);
 
   @override
-  FutureProvider<LakeActivePath?> get activePath =>
-      lakePositionPathProvider((position: position, path: path));
+  FutureProvider<LakeActivePath?> get activePath => switch (held) {
+    null => lakePositionPathProvider((position: position, path: path)),
+    final held => _heldPathProvider(held),
+  };
 
   @override
   void retry(WidgetRef ref) {
@@ -99,7 +113,7 @@ class LakePositionSubject extends LakeSceneSubject {
   }
 
   @override
-  List<Object?> get props => [position, path];
+  List<Object?> get props => [position, path, held];
 }
 
 /// The lake renderer's view of a bare position: the diver's own sites in
@@ -120,6 +134,10 @@ final lakePositionOverlayProvider = FutureProvider.autoDispose
         features: const [],
       );
     });
+
+/// Not async: a held path is there in the frame that asks for it.
+final _heldPathProvider = FutureProvider.autoDispose
+    .family<LakeActivePath?, HeldLakePath>((ref, held) => held.path);
 
 /// [lakeActivePathProvider] for a scene opened at a bare position.
 final lakePositionPathProvider = FutureProvider.autoDispose

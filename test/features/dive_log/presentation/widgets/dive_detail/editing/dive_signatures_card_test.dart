@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
+import 'package:submersion/features/signatures/presentation/providers/signature_providers.dart';
 import 'package:submersion/features/signatures/presentation/widgets/signature_display_widget.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -214,11 +215,24 @@ void main() {
       expect(find.text('Request').hitTestable(), findsOneWidget);
     });
 
-    testWidgets('on the training signature\'s row with no buddies', (
-      tester,
-    ) async {
+    testWidgets('on the diver\'s row with no buddies', (tester) async {
       await BuddyRepository().setBuddiesForDive('d1', const []);
       await pumpFramed(tester);
+      expect(find.byType(RecordPencilIcon), findsOneWidget);
+      expect(find.byTooltip('Edit Signatures'), findsOneWidget);
+      expect(find.text('Training Signature'), findsOneWidget);
+    });
+
+    testWidgets('on the training signature\'s row when the others cannot be '
+        'read', (tester) async {
+      await pumpFramed(
+        tester,
+        extra: [
+          selfSignaturesForDiveProvider(
+            'd1',
+          ).overrideWith((_) async => throw StateError('read failed')),
+        ],
+      );
       expect(find.byType(RecordPencilIcon), findsOneWidget);
       expect(find.byTooltip('Edit Training Signature'), findsOneWidget);
 
@@ -250,17 +264,53 @@ void main() {
     });
   });
 
-  test('with neither a buddy nor a course the card is empty and not '
-      'offered', () async {
-    await BuddyRepository().setBuddiesForDive('d1', const []);
-    final bare = dive.copyWith(courseIds: const []);
-    final session = EditSession<Dive>(bare);
-    addTearDown(session.dispose);
-    await diveBuddiesList.load(session);
-    await diveSignaturesList.load(session);
+  // The diver can sign any dive (issue #6303), so a solo one is offered it.
+  group('on a dive with neither a buddy nor a course', () {
+    Future<EditSession<Dive>> started() async {
+      await BuddyRepository().setBuddiesForDive('d1', const []);
+      final session = EditSession<Dive>(dive.copyWith(courseIds: const []));
+      addTearDown(session.dispose);
+      await diveBuddiesList.load(session);
+      await diveSignaturesList.load(session);
+      return session;
+    }
 
     final card = diveEditCards[DiveDetailSectionId.signatures]!;
-    expect(card.isEmptyInSitting!(session), isTrue);
-    expect(card.isOfferedWhenEmpty(session), isFalse);
+
+    test('the card is empty and offered', () async {
+      final session = await started();
+      expect(card.isEmptyInSitting!(session), isTrue);
+      expect(card.isOfferedWhenEmpty(session), isTrue);
+    });
+
+    test('a signature the card would not draw leaves it empty', () async {
+      // An instructor's, kept from a course the dive no longer has.
+      await SignatureStorageService().saveSignature(
+        diveId: 'd1',
+        imageBytes: png,
+        signerName: 'Ines',
+      );
+      final session = await started();
+      expect(diveSignaturesList.current(session), hasLength(1));
+      expect(card.isEmptyInSitting!(session), isTrue);
+    });
+
+    test('the diver\'s own signature fills it', () async {
+      final session = await started();
+      addCapturedSignature(
+        session,
+        Signature(
+          id: 'held',
+          diveId: 'd1',
+          imageData: png,
+          signerName: 'Marco',
+          signedAt: epoch,
+          type: SignatureType.self,
+        ),
+      );
+      expect(card.isEmptyInSitting!(session), isFalse);
+      removeSelfSignatures(session);
+      expect(card.isEmptyInSitting!(session), isTrue);
+    });
   });
 }

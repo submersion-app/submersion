@@ -102,6 +102,22 @@ void main() {
     );
   });
 
+  test('a held path is drawn as it was, at once and in the same '
+      'place', () async {
+    final c = container();
+    final drawn = await c.read(subject.activePath.future);
+    for (final held in [HeldLakePath(drawn), const HeldLakePath(null)]) {
+      final holding = LakePositionSubject(entry, path: pathRef, held: held);
+      final shown = container(
+        anchor: const GeoPoint(47.07, 9.07),
+      ).read(holding.activePath);
+      expect(shown.hasValue, isTrue);
+      expect(shown.value, same(held.path));
+      expect(holding.place, subject.place);
+      expect(holding, isNot(subject));
+    }
+  });
+
   testWidgets('a retry reads failed sites again', (tester) async {
     var failing = true;
     late WidgetRef page;

@@ -233,6 +233,65 @@ void main() {
     });
   });
 
+  group('applyToExistingDives stays within the entry\'s diver (#3367)', () {
+    test(
+      'a serial another profile typed with its zero is not filled',
+      () async {
+        await seedDive('mine');
+        await seedDive('theirs', diverId: 'diver-2');
+        await seedTank(id: 'k1', diveId: 'mine', serial: '76287');
+        await seedTank(id: 'k2', diveId: 'theirs', serial: '076287');
+        await seedTank(id: 'k3', diveId: 'theirs', serial: '76287', order: 1);
+        final entry = await repo.create(_entry(id: 't2'));
+
+        expect((await repo.previewApplyToExistingDives(entry)).tanksUpdated, 1);
+        expect(await repo.applyToExistingDives(entry), (
+          tanksUpdated: 1,
+          divesUpdated: 1,
+          mixesKept: 0,
+        ));
+
+        expect((await tank('k1')).volume, 10);
+        for (final other in ['k2', 'k3']) {
+          final row = await tank(other);
+          expect(row.volume, isNull, reason: other);
+          expect(row.tankRole, 'backGas', reason: other);
+        }
+      },
+    );
+
+    test(
+      'nor is another profile\'s cylinder on the same computer channel',
+      () async {
+        await seedDive('mine', computerId: 'perdix');
+        await seedDive('theirs', diverId: 'diver-2', computerId: 'perdix');
+        await DatabaseService.instance.database.customStatement(
+          "UPDATE dives SET computer_id = 'perdix'",
+        );
+        await seedTank(id: 'k1', diveId: 'mine', sourceIndex: 1);
+        await seedTank(id: 'k2', diveId: 'theirs', sourceIndex: 1);
+        final entry = await repo.create(
+          _entry(id: 't2', serial: null, computerId: 'perdix', channel: 1),
+        );
+
+        expect((await repo.applyToExistingDives(entry)).tanksUpdated, 1);
+        expect((await tank('k1')).volume, 10);
+        expect((await tank('k2')).volume, isNull);
+      },
+    );
+
+    test('a dive that names no diver is still filled', () async {
+      await seedDive('d1');
+      await seedTank(id: 'k1', diveId: 'd1', serial: '076287');
+      await DatabaseService.instance.database.customStatement(
+        "UPDATE dives SET diver_id = NULL WHERE id = 'd1'",
+      );
+      final entry = await repo.create(_entry(id: 't2'));
+
+      expect((await repo.applyToExistingDives(entry)).tanksUpdated, 1);
+    });
+  });
+
   test('applyTransmitterSetupToDives swallows a failing fill', () async {
     await expectLater(
       applyTransmitterSetupToDives(['d1'], repository: _ThrowingRepository()),

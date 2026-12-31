@@ -15,6 +15,7 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 
 /// Reads and writes that turn legacy buddy text into buddy records (#1831).
@@ -318,10 +319,16 @@ class BuddyConversionRepository {
     await clearEquipmentLocationBuddyLinks(_db, _sync, [
       id,
     ], now: DateTime.now().millisecondsSinceEpoch);
-    // Gear they sold keeps their name (issue #5140).
-    await clearEquipmentSellerBuddyLinks(_db, _sync, [
-      id,
-    ], now: DateTime.now().millisecondsSinceEpoch);
+    // Gear they sold or bought keeps their name (issues #5140, #6254).
+    for (final role in GearContactRole.values) {
+      await clearEquipmentSellerBuddyLinks(
+        _db,
+        _sync,
+        [id],
+        now: DateTime.now().millisecondsSinceEpoch,
+        role: role,
+      );
+    }
     for (final cert in certs) {
       await (_db.delete(
         _db.certifications,

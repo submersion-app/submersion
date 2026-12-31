@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_center_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 /// `dives.site_id`, `dives.dive_center_id` and `dives.trip_id` reference
 /// `dive_sites`, `dive_centers` and `trips` with no ON DELETE action. Under `PRAGMA foreign_keys = ON`
@@ -64,13 +65,17 @@ Future<void> clearDiveCenterLinks(
     centerIds,
     now: now,
   );
-  // Gear bought there keeps the centre's name (issue #5140).
-  await clearEquipmentSellerCenterLinks(
-    db,
-    syncRepository,
-    centerIds,
-    now: now,
-  );
+  // Gear bought or sold there keeps the centre's name (issues #5140,
+  // #6254).
+  for (final role in GearContactRole.values) {
+    await clearEquipmentSellerCenterLinks(
+      db,
+      syncRepository,
+      centerIds,
+      now: now,
+      role: role,
+    );
+  }
 }
 
 /// Sets [column] to NULL on the dives whose [column] is in [ids]. [column]
