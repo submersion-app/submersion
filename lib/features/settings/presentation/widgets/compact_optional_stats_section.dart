@@ -46,11 +46,15 @@ class CompactOptionalStatsSection extends StatelessWidget {
                       value: null,
                       child: Text(l10n.columnConfig_slot_empty),
                     ),
+                    // A field already in the slot stays listed: a dropdown
+                    // fails on a value it does not offer.
                     for (final field in DiveField.values)
-                      DropdownMenuItem(
-                        value: field,
-                        child: Text(field.localizedDisplayName(l10n)),
-                      ),
+                      if (!DiveField.neverFilledFields.contains(field) ||
+                          field == config.fieldOf(slotId))
+                        DropdownMenuItem(
+                          value: field,
+                          child: Text(field.localizedDisplayName(l10n)),
+                        ),
                   ],
                 ),
               ),

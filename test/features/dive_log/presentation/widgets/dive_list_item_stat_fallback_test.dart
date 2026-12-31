@@ -163,4 +163,47 @@ void main() {
     expect(find.textContaining('RMV'), findsNothing);
     expect(find.textContaining('21'), findsOneWidget);
   });
+
+  // The summary carries the mode, so no full dive is needed for it.
+  testWidgets('a list without full dives still shows a Dive Mode stat', (
+    tester,
+  ) async {
+    final config = CardViewConfig.defaultCompact();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          compactCardConfigProvider.overrideWith(
+            (ref) => _FixedCardConfigNotifier(
+              config.copyWith(
+                slots: [
+                  ...config.slots,
+                  const CardSlotConfig(
+                    slotId: CardViewConfig.stat3SlotId,
+                    field: DiveField.diveMode,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        child: DiveListItem(
+          summary: DiveSummary(
+            id: 'dive-1',
+            dateTime: DateTime(2026, 3, 15),
+            sortTimestamp: 0,
+          ),
+          diveNumber: 1,
+          viewMode: ListViewMode.compact,
+          loadsFullDives: false,
+          diveTypeLabelResolver: (id) => id,
+          diveTypeShortLabelResolver: (id) => id,
+          diveTypeListVisibilityPredicate: (_) => true,
+          diveTypeIdOrder: (ids) => ids.toList(),
+        ),
+      ),
+    );
+
+    expect(find.byIcon(DiveField.diveMode.icon!), findsOneWidget);
+  });
 }
