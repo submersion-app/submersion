@@ -121,4 +121,309 @@ void main() {
       );
     },
   );
+
+  test(
+    'keeps every private link and shares equipment with the destination',
+    () async {
+      await db.batch((batch) {
+        batch.insert(
+          db.dives,
+          DivesCompanion.insert(
+            id: 'dive-2',
+            diverId: const Value('from'),
+            diveDateTime: now - 1000,
+            diveNumber: const Value(2),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveSites,
+          DiveSitesCompanion.insert(
+            id: 'site',
+            diverId: const Value('from'),
+            name: 'Private site',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.trips,
+          TripsCompanion.insert(
+            id: 'trip',
+            diverId: const Value('from'),
+            name: 'Private trip',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.buddies,
+          BuddiesCompanion.insert(
+            id: 'buddy',
+            diverId: const Value('from'),
+            name: 'Private buddy',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveTypes,
+          DiveTypesCompanion.insert(
+            id: 'type',
+            diverId: const Value('from'),
+            name: 'Private type',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.equipment,
+          EquipmentCompanion.insert(
+            id: 'gear',
+            diverId: const Value('from'),
+            name: 'Private gear',
+            type: 'bcd',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveBuddies,
+          DiveBuddiesCompanion.insert(
+            id: 'buddy-link',
+            diveId: 'dive',
+            buddyId: 'buddy',
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveTags,
+          DiveTagsCompanion.insert(
+            id: 'tag-link-2',
+            diveId: 'dive-2',
+            tagId: 'tag',
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveDiveTypes,
+          DiveDiveTypesCompanion.insert(
+            id: 'type-link',
+            diveId: 'dive',
+            diveTypeId: 'type',
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveEquipment,
+          DiveEquipmentCompanion.insert(diveId: 'dive', equipmentId: 'gear'),
+        );
+      });
+      await (db.update(db.dives)..where((d) => d.id.equals('dive'))).write(
+        const DivesCompanion(siteId: Value('site'), tripId: Value('trip')),
+      );
+
+      final assessment = await service.assess(
+        diveIds: const ['dive', 'dive-2'],
+        toDiverId: 'to',
+      );
+      expect(assessment.conflicts.map((c) => c.kind).toSet(), {
+        DiveMoveConflictKind.site,
+        DiveMoveConflictKind.trip,
+        DiveMoveConflictKind.buddy,
+        DiveMoveConflictKind.tag,
+        DiveMoveConflictKind.diveType,
+        DiveMoveConflictKind.equipment,
+      });
+
+      await service.move(
+        assessment: assessment,
+        resolutions: {
+          for (final conflict in assessment.conflicts)
+            conflict.key: DiveMoveResolution.keep,
+        },
+      );
+
+      expect(
+        await (db.select(db.dives)..where((d) => d.diverId.equals('to'))).get(),
+        hasLength(2),
+      );
+      expect(
+        (await (db.select(
+          db.diveSites,
+        )..where((s) => s.id.equals('site'))).getSingle()).diverId,
+        'to',
+      );
+      expect(
+        (await (db.select(
+          db.trips,
+        )..where((t) => t.id.equals('trip'))).getSingle()).diverId,
+        'to',
+      );
+      expect(
+        (await (db.select(
+          db.buddies,
+        )..where((b) => b.id.equals('buddy'))).getSingle()).diverId,
+        'to',
+      );
+      expect(
+        (await (db.select(
+          db.tags,
+        )..where((t) => t.id.equals('tag'))).getSingle()).diverId,
+        'to',
+      );
+      expect(
+        (await (db.select(
+          db.diveTypes,
+        )..where((t) => t.id.equals('type'))).getSingle()).diverId,
+        'to',
+      );
+      expect(
+        await (db.select(
+          db.equipmentShares,
+        )..where((s) => s.equipmentId.equals('gear'))).get(),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'remove resolution clears every private link and tank equipment',
+    () async {
+      await db.batch((batch) {
+        batch.insert(
+          db.diveSites,
+          DiveSitesCompanion.insert(
+            id: 'site-remove',
+            diverId: const Value('from'),
+            name: 'Site remove',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.trips,
+          TripsCompanion.insert(
+            id: 'trip-remove',
+            diverId: const Value('from'),
+            name: 'Trip remove',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.buddies,
+          BuddiesCompanion.insert(
+            id: 'buddy-remove',
+            diverId: const Value('from'),
+            name: 'Buddy remove',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveTypes,
+          DiveTypesCompanion.insert(
+            id: 'type-remove',
+            diverId: const Value('from'),
+            name: 'Type remove',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.equipment,
+          EquipmentCompanion.insert(
+            id: 'gear-remove',
+            diverId: const Value('from'),
+            name: 'Gear remove',
+            type: 'tank',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveBuddies,
+          DiveBuddiesCompanion.insert(
+            id: 'buddy-remove-link',
+            diveId: 'dive',
+            buddyId: 'buddy-remove',
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveDiveTypes,
+          DiveDiveTypesCompanion.insert(
+            id: 'type-remove-link',
+            diveId: 'dive',
+            diveTypeId: 'type-remove',
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveEquipment,
+          DiveEquipmentCompanion.insert(
+            diveId: 'dive',
+            equipmentId: 'gear-remove',
+          ),
+        );
+        batch.insert(
+          db.diveTanks,
+          DiveTanksCompanion.insert(
+            id: 'tank-remove',
+            diveId: 'dive',
+            equipmentId: const Value('gear-remove'),
+          ),
+        );
+      });
+      await (db.update(db.dives)..where((d) => d.id.equals('dive'))).write(
+        const DivesCompanion(
+          siteId: Value('site-remove'),
+          tripId: Value('trip-remove'),
+        ),
+      );
+
+      final assessment = await service.assess(
+        diveIds: const ['dive'],
+        toDiverId: 'to',
+      );
+      await service.move(
+        assessment: assessment,
+        resolutions: {
+          for (final conflict in assessment.conflicts)
+            conflict.key: DiveMoveResolution.remove,
+        },
+      );
+
+      final dive = await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('dive'))).getSingle();
+      expect(dive.diverId, 'to');
+      expect(dive.siteId, isNull);
+      expect(dive.tripId, isNull);
+      expect(
+        await (db.select(
+          db.diveBuddies,
+        )..where((l) => l.diveId.equals('dive'))).get(),
+        isEmpty,
+      );
+      expect(
+        await (db.select(
+          db.diveDiveTypes,
+        )..where((l) => l.diveId.equals('dive'))).get(),
+        isEmpty,
+      );
+      expect(
+        await (db.select(
+          db.diveEquipment,
+        )..where((l) => l.diveId.equals('dive'))).get(),
+        isEmpty,
+      );
+      final tank = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals('tank-remove'))).getSingle();
+      expect(tank.equipmentId, isNull);
+    },
+  );
 }

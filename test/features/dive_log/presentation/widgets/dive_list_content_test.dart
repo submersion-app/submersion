@@ -1566,6 +1566,32 @@ void main() {
       expect(tester.widget<IconButton>(compare).onPressed, isNotNull);
     });
 
+    testWidgets('bulk selection exposes Move to diver for multiple dives', (
+      tester,
+    ) async {
+      final overrides = await _buildPhoneOverrides(
+        dives: fourDives(),
+        viewMode: ListViewMode.detailed,
+        highlightedDiveId: null,
+      );
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: const DiveListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await enterSelectionViaMenu(tester);
+      await tester.tap(tileFinder('d1'));
+      await tester.tap(tileFinder('d2'));
+      await tester.pumpAndSettle();
+
+      final move = find.byKey(const ValueKey('selection_action_move_to_diver'));
+      expect(move, findsOneWidget);
+      expect(tester.widget<IconButton>(move).onPressed, isNotNull);
+    });
+
     testWidgets('satisfies the shared selection contract', (tester) async {
       final all = fourDives().map(DiveSummary.fromDive).toList();
       final notifier = _MockPaginatedNotifier(all);
