@@ -94,7 +94,7 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('locked: the lock and Share, no Edit details, nothing written', (
+  testViewer('locked: the lock and Share, no Edit details, nothing written', (
     tester,
   ) async {
     await pumpDocument(tester);
@@ -106,7 +106,7 @@ void main() {
     expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
-  testWidgets('unlocked: held details, one entry on Save', (tester) async {
+  testViewer('unlocked: held details, one entry on Save', (tester) async {
     await pumpDocument(tester);
     await unlock(tester);
     expect(find.byType(RecordEditBar), findsOneWidget);
@@ -135,7 +135,7 @@ void main() {
     ]);
   });
 
-  testWidgets('Cancel with held details asks first', (tester) async {
+  testViewer('Cancel with held details asks first', (tester) async {
     await pumpDocument(tester);
     await unlock(tester);
     await holdCategory(tester, from: 'Uncategorized', category: 'Site map');
@@ -151,7 +151,7 @@ void main() {
   });
 
   // Review Focus 3 on this page: Back with held details asks first.
-  testWidgets('Back with held details asks first', (tester) async {
+  testViewer('Back with held details asks first', (tester) async {
     await pumpDocument(tester);
     await unlock(tester);
     await holdCategory(tester, from: 'Uncategorized', category: 'Site map');
@@ -163,7 +163,7 @@ void main() {
   });
 
   // Review Focus 4: a change undone leaves nothing to save.
-  testWidgets('details set back to what is stored leave nothing to save', (
+  testViewer('details set back to what is stored leave nothing to save', (
     tester,
   ) async {
     await pumpDocument(tester);
@@ -177,7 +177,7 @@ void main() {
   });
 
   // Review Focus 1: the document goes while its lock is open.
-  testWidgets('a document removed while unlocked ends the sitting in '
+  testViewer('a document removed while unlocked ends the sitting in '
       'document words, and the viewer closes', (tester) async {
     await pumpDocument(tester, pushed: true);
     await unlock(tester);
@@ -192,7 +192,7 @@ void main() {
     expect(find.text('This document was removed.'), findsNothing);
   });
 
-  testWidgets('a document removed while locked closes the viewer and says '
+  testViewer('a document removed while locked closes the viewer and says '
       'so', (tester) async {
     await pumpDocument(tester, pushed: true);
 
@@ -202,7 +202,7 @@ void main() {
     expect(find.text('This document was removed.'), findsOneWidget);
   });
 
-  testWidgets('a document unlinked from the site closes the viewer', (
+  testViewer('a document unlinked from the site closes the viewer', (
     tester,
   ) async {
     await pumpDocument(tester, pushed: true);
@@ -224,7 +224,7 @@ void main() {
     expect(find.text('This document was removed.'), findsOneWidget);
   });
 
-  testWidgets('a document unlinked while unlocked ends the sitting unsaved '
+  testViewer('a document unlinked while unlocked ends the sitting unsaved '
       'and closes the viewer', (tester) async {
     await pumpDocument(tester, pushed: true);
     await unlock(tester);
@@ -251,7 +251,7 @@ void main() {
     expect((await stored(tester)).siteCategory, isNull);
   });
 
-  testWidgets('a viewer opened on a document already removed closes', (
+  testViewer('a viewer opened on a document already removed closes', (
     tester,
   ) async {
     final item = await stored(tester);
@@ -270,7 +270,7 @@ void main() {
     expect(find.text('This document was removed.'), findsOneWidget);
   });
 
-  testWidgets('opened from a dive it offers no lock', (tester) async {
+  testViewer('opened from a dive it offers no lock', (tester) async {
     await pumpDocument(tester, editableSiteId: null);
 
     expect(find.byKey(unlockKey), findsNothing);
@@ -278,7 +278,7 @@ void main() {
   });
 
   // Review Focus 5: a browser changes no media.
-  testWidgets('a browser offers no lock', (tester) async {
+  testViewer('a browser offers no lock', (tester) async {
     await pumpDocument(tester, browser: true);
 
     expect(find.byKey(unlockKey), findsNothing);

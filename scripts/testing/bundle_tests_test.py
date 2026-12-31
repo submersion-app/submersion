@@ -167,6 +167,11 @@ class WeightTest(unittest.TestCase):
         widget = bundler.weight("void main() {\n  testWidgets('a', (t) async {});\n}\n")
         self.assertGreater(widget, unit)
 
+    def test_a_viewer_case_costs_as_much_as_a_widget_case(self):
+        widget = bundler.weight("void main() {\n  testWidgets('a', (t) async {});\n}\n")
+        viewer = bundler.weight("void main() {\n  testViewer('a', (t) async {});\n}\n")
+        self.assertEqual(viewer, widget)
+
     def test_a_file_with_no_cases_still_costs_its_setup(self):
         self.assertEqual(bundler.weight("void main() {}\n"), bundler.FILE_COST)
 
