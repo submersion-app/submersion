@@ -30,9 +30,18 @@ final RegExp _leadingZeros = RegExp('^0+');
 /// query that compares stored serials: a row can hold one as it was typed,
 /// from an older app version or a peer. "No serial" is an empty string where
 /// the column is set, and NULL where it is not.
-String canonicalTransmitterSerialSql(String column) =>
-    "CASE WHEN TRIM($column) GLOB '*[^0-9]*' THEN TRIM($column) "
-    "ELSE LTRIM(TRIM($column), '0') END";
+String canonicalTransmitterSerialSql(String column) {
+  final trimmed = 'TRIM($column, $_whitespaceSql)';
+  return "CASE WHEN $trimmed GLOB '*[^0-9]*' THEN $trimmed "
+      "ELSE LTRIM($trimmed, '0') END";
+}
+
+/// Every character `String.trim` strips. SQL's own TRIM takes only spaces,
+/// so a serial stored with a tab would read as one here and not in Dart.
+const String _whitespaceSql =
+    'char(9, 10, 11, 12, 13, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, '
+    '8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, '
+    '12288, 65279)';
 
 /// Whether two start pressures, in bar, can be one cylinder's: the same log
 /// read through two paths (an export's whole psi, a raw log's 2 psi steps, a

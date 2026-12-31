@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -119,6 +120,104 @@ void main() {
       'reported it for (#3367)', () async {
     await addTank('t1', 'b1', serial: '76287');
     await addTransmitter('tx', 'bill', '076287');
+    expect(asSet(await gearUsageForDives(db, ['b1'])), {
+      ('b1', 'txItem', 'transmitter'),
+    });
+  });
+
+  // Two entries for one serial (#3367), on two items: the dive counts for
+  // the item the gear link picks, and for no other.
+  test(
+    'a serial on two items is on the one Transmitter.forSerial picks',
+    () async {
+      await addTank('t1', 'b1', serial: '76287');
+      await addItem('txA');
+      await addItem('txB');
+      await db.customStatement(
+        "INSERT INTO cylinder_configs (id, diver_id, name, created_at, "
+        "updated_at) VALUES ('cfg', 'bill', 'Doubles', 1, 1)",
+      );
+      const kinds = {
+        'placeholder': TransmittersCompanion(isConfigured: Value(false)),
+        // A size on an entry the diver never saved is no setup.
+        'unsavedSize': TransmittersCompanion(
+          isConfigured: Value(false),
+          volumeL: Value(10),
+        ),
+        'saved': TransmittersCompanion(),
+        'noSize': TransmittersCompanion(volumeL: Value(0)),
+        'size': TransmittersCompanion(volumeL: Value(10)),
+        'cylinder': TransmittersCompanion(equipmentId: Value('tank')),
+        'rental': TransmittersCompanion(onRentalCylinders: Value(true)),
+        'placed': TransmittersCompanion(isConfigured: Value(false)),
+      };
+      Future<void> add(
+        String id,
+        String serial,
+        String kind,
+        int updated,
+      ) async {
+        await db
+            .into(db.transmitters)
+            .insert(
+              kinds[kind]!.copyWith(
+                id: Value(id),
+                diverId: const Value('bill'),
+                label: Value(id),
+                tankRole: const Value('backGas'),
+                transmitterSerial: Value(serial),
+                transmitterEquipmentId: Value(id),
+                createdAt: const Value(t),
+                updatedAt: Value(updated),
+              ),
+            );
+        if (kind == 'placed') {
+          await db.customStatement(
+            'INSERT INTO cylinder_config_items (id, config_id, tank_role, '
+            'transmitter_equipment_id, created_at, updated_at) '
+            "VALUES ('i$id', 'cfg', 'backGas', '$id', 1, 1)",
+          );
+        }
+      }
+
+      for (final a in kinds.keys) {
+        for (final b in kinds.keys) {
+          for (final newer in [t - 1, t, t + 1]) {
+            await db.delete(db.transmitters).go();
+            await db.delete(db.cylinderConfigItems).go();
+            await add('txA', '076287', a, t);
+            await add('txB', '76287', b, newer);
+            final picked = await TransmitterRepository().itemIdForSerial(
+              '76287',
+              diverId: 'bill',
+            );
+            expect(asSet(await gearUsageForDives(db, ['b1'])), {
+              ('b1', picked!, 'transmitter'),
+            }, reason: '$a beside $b, updated $newer');
+          }
+        }
+      }
+    },
+  );
+
+  test("a diver's own entry comes before one that names no diver", () async {
+    await addTank('t1', 'b1', serial: '76287');
+    await addItem('txOld');
+    await addTransmitter('own', 'bill', '076287');
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'old',
+            label: 'old',
+            tankRole: 'backGas',
+            createdAt: t,
+            updatedAt: t + 1,
+            volumeL: const Value(10),
+            transmitterSerial: const Value('76287'),
+            transmitterEquipmentId: const Value('txOld'),
+          ),
+        );
     expect(asSet(await gearUsageForDives(db, ['b1'])), {
       ('b1', 'txItem', 'transmitter'),
     });

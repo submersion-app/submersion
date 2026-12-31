@@ -413,6 +413,45 @@ void main() {
     },
   );
 
+  test(
+    'a serial two items share is exposure for the one set up (#3367)',
+    () async {
+      final items = [
+        for (final name in ['Mine', 'Placeholder'])
+          await repo.createEquipment(
+            EquipmentItem(id: '', name: name, type: EquipmentType.transmitter),
+          ),
+      ];
+      await db.customStatement(
+        "INSERT INTO divers (id, name, created_at, updated_at) "
+        "VALUES ('me', 'Me', 1, 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO transmitters (id, diver_id, transmitter_serial, label, '
+        'tank_role, transmitter_equipment_id, is_configured, created_at, '
+        'updated_at) VALUES '
+        "('r1', 'me', '076287', 'Left', 'backGas', '${items.first.id}', 1, 1, 1), "
+        "('r2', 'me', '76287', 'T', 'backGas', '${items.last.id}', 0, 1, 2)",
+      );
+      await insertDive('d', dateMs: t1);
+      await db.customStatement("UPDATE dives SET diver_id = 'me'");
+      await db.customStatement(
+        'INSERT INTO dive_tanks (id, dive_id, transmitter_serial) '
+        "VALUES ('a', 'd', '76287')",
+      );
+
+      final batched = await repo.getItemExposures(items);
+      for (final (item, dives) in [
+        (items.first, ['d']),
+        (items.last, <String>[]),
+      ]) {
+        final single = await repo.getExposureSamplesForEquipment(item.id);
+        expect([for (final s in single) s.diveId], dives, reason: item.name);
+        expect([for (final s in batched[item.id]!.samples) s.diveId], dives);
+      }
+    },
+  );
+
   test('the samples come from exactly one statement', () async {
     await tearDownTestDatabase();
     db = AppDatabase(

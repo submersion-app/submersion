@@ -82,8 +82,9 @@ class TransmitterConfiguration {
 /// The diver's transmitter registry, indexed for the two lookups an import
 /// makes: by normalized serial, then by (dive computer, channel index).
 ///
-/// When sync has landed two entries with the same key, the most recently
-/// updated one wins; the manage page shows both so the diver can delete one.
+/// When two entries hold the same key, [Transmitter.byPreference] picks one:
+/// one set up before one with only a role, then the most recently updated.
+/// The manage page shows both so the diver can delete one.
 ///
 /// A transmitter that sits on a cylinder of any saved configuration (issue
 /// #5323) moves between cylinders, so its own fixed setup is not applied:
@@ -125,14 +126,9 @@ class TransmitterMatcher {
     };
     bool isPlaced(Transmitter entry) =>
         placed.contains(entry.transmitterEquipmentId);
-    // Ascending so the last write wins; the id tie-break keeps the winner
-    // deterministic when a sync merge lands two entries on one timestamp
-    // (List.sort is not stable).
-    final ordered = [...entries]
-      ..sort((a, b) {
-        final byTime = a.updatedAt.compareTo(b.updatedAt);
-        return byTime != 0 ? byTime : a.id.compareTo(b.id);
-      });
+    // Ascending so the last write wins, in the one order the gear link and
+    // an item's exposure also pick by (issue #3367).
+    final ordered = [...entries]..sort(Transmitter.byPreference);
     final bySerial = <String, Transmitter>{};
     final byChannel = <(String, int), Transmitter>{};
     final placedBySerial = <String, Transmitter>{};

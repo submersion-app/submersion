@@ -341,6 +341,31 @@ void main() {
     );
   });
 
+  test('an entry with a cylinder beats a newer one with only a role, as the '
+      'gear link picks it (#3367)', () {
+    final entries = [
+      _entry(id: 'setUp', serial: '076287', updatedAt: DateTime.utc(2026)),
+      _entry(
+        id: 'saved',
+        serial: '76287',
+        role: TankRole.stage,
+        volumeL: null,
+        equipmentId: null,
+        updatedAt: DateTime.utc(2026, 6),
+      ),
+    ];
+
+    for (final order in [entries, entries.reversed.toList()]) {
+      expect(
+        TransmitterMatcher.fromEntries(
+          order,
+        ).match(serial: '76287', computerId: null, index: 0)!.id,
+        Transmitter.forSerial(order, '76287')!.id,
+      );
+    }
+    expect(Transmitter.forSerial(entries, '76287')!.id, 'setUp');
+  });
+
   test('equal timestamps break the tie on id, whatever the input order', () {
     final same = DateTime.utc(2026, 3, 1);
     final a = _entry(id: 'a', role: TankRole.deco, updatedAt: same);

@@ -289,7 +289,7 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
       : 'NULL';
   final placed = await _placedTransmitters(db);
   // Ascending, the id breaking a tie, so the last write wins a shared key
-  // as it does in TransmitterMatcher.fromEntries.
+  // as it did in the matcher that filed these names.
   final rows = await db
       .customSelect(
         'SELECT diver_id, transmitter_serial, dive_computer_id, '

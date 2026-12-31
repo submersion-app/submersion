@@ -139,13 +139,24 @@ Future<PlanBlock?> transmitterConflict(
   return null;
 }
 
-/// What a key claims in a set: its serial, else its computer channel.
+/// What a key claims in a set: its serial, else its computer channel. A
+/// serial an update leaves as it was is claimed by nothing: the stored key
+/// already keeps others from taking it ([transmitterConflict]), and two keys
+/// that shared one before the set can both be edited in it (issue #3367).
 UniqueClaim? transmitterClaim(WriteCheck check) {
   if (check.kind == ChangeKind.delete) return null;
   final serial = normalizeTransmitterSerial(
     keyValue(check, 'transmitter_serial') as String?,
   );
-  if (serial != null) return UniqueClaim('serial/$serial');
+  if (serial != null) {
+    final kept =
+        check.kind == ChangeKind.update &&
+        normalizeTransmitterSerial(
+              check.document?['transmitter_serial'] as String?,
+            ) ==
+            serial;
+    return kept ? null : UniqueClaim('serial/$serial');
+  }
   final computer = keyValue(check, 'dive_computer_id') as String?;
   if (computer == null) return null;
   return UniqueClaim('channel/$computer/${keyValue(check, 'channel_index')}');

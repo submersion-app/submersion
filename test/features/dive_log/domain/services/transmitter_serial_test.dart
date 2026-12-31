@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
+/// Every character `String.trim` strips, read off it so that the SQL list
+/// cannot fall behind.
+final _whitespace = [
+  for (var c = 1; c <= 0xFFFF; c++)
+    if (String.fromCharCode(c).trim().isEmpty) c,
+];
+
 void main() {
   group('normalizeTransmitterSerial', () {
     test('keeps a real serial, trimmed', () {
@@ -52,6 +59,16 @@ void main() {
       '000',
       '',
       '  ',
+      '\t076287\t',
+      '\r\n000\n',
+      '\t',
+      '\v0A21F\f',
+      for (final c in _whitespace) ...[
+        String.fromCharCodes([c, ...'076287'.codeUnits, c]),
+        String.fromCharCode(c),
+      ],
+      // Not whitespace to trim(), so it stays, and so do the zeros.
+      String.fromCharCodes([0x200B, ...'076287'.codeUnits]),
       null,
     ]) {
       final row = db.select(
@@ -64,7 +81,7 @@ void main() {
       expect(
         sql == '' ? null : sql,
         normalizeTransmitterSerial(raw),
-        reason: 'raw: "$raw"',
+        reason: 'raw: ${raw?.codeUnits}',
       );
     }
   });

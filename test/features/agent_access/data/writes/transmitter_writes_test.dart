@@ -201,7 +201,11 @@ void main() {
   test('a key that shares its stored serial with another set-up key can still '
       'be edited, and a new clash is refused', () async {
     final first = await created({'transmitter_serial': '76287'});
-    final other = await created({'transmitter_serial': '99001'});
+    await gear('tx2', 'transmitter');
+    final other = await created({
+      'transmitter_serial': '99001',
+      'transmitter_equipment_id': 'tx2',
+    });
     await (db.update(db.transmitters)..where((r) => r.id.equals(other))).write(
       const TransmittersCompanion(transmitterSerial: Value('076287')),
     );
@@ -212,6 +216,24 @@ void main() {
     expect(edit.items.single.block, isNull);
     await h.apply(edit);
     expect((await h.one('transmitters', first))!['role'], 'deco');
+
+    // Both in one set: neither takes the serial from the other.
+    final both = await h.preview([
+      updateOp('transmitters', first, {'role': 'stage'}),
+      updateOp('transmitters', other, {'role': 'bailout'}),
+    ]);
+    expect([for (final i in both.items) i.block], [null, null]);
+    await h.apply(both);
+    expect((await h.one('transmitters', first))!['role'], 'stage');
+    expect((await h.one('transmitters', other))!['role'], 'bailout');
+
+    // Two that take a serial new to both still clash.
+    final taken = await h.preview([
+      updateOp('transmitters', first, {'transmitter_serial': '42'}),
+      updateOp('transmitters', other, {'transmitter_serial': '042'}),
+    ]);
+    expect(taken.items.first.block, isNull);
+    expect(taken.items.last.block!.reason, BlockReason.duplicateRecord);
 
     final third = await created({'transmitter_serial': '555'});
     final plan = await h.preview([

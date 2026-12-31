@@ -43,10 +43,10 @@ import 'package:submersion/features/equipment/domain/entities/service_clock_stat
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulators.dart';
-import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/data/repositories/cylinder_gear_links.dart';
 import 'package:submersion/features/safety/data/repositories/incident_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_key_sql.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_equipment_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -1575,18 +1575,13 @@ class EquipmentRepository {
           UNION ALL
           -- A transmitter item: the tanks that carried a serial the
           -- registry assigns to it. That link writes no dive_equipment
-          -- row. Only the entry's diver, and a blank or all-zero serial
-          -- (normalizeTransmitterSerial) names no transmitter.
+          -- row.
           SELECT t.dive_id, NULL, 0
             FROM transmitters r
-            JOIN dive_tanks t
-              ON ${canonicalTransmitterSerialSql('t.transmitter_serial')}
-                = ${canonicalTransmitterSerialSql('r.transmitter_serial')}
+            JOIN dive_tanks t ON t.transmitter_serial IS NOT NULL
             JOIN dives rd ON rd.id = t.dive_id
             WHERE r.transmitter_equipment_id = ?1
-              AND LTRIM(TRIM(r.transmitter_serial), '0') <> ''
-              AND (r.diver_id IS NULL OR rd.diver_id IS NULL
-                OR rd.diver_id = r.diver_id)
+              AND ${transmitterKeyOfTankSql(key: 'r', tank: 't', dive: 'rd')}
           UNION ALL
           SELECT dive_id, NULL, 1 FROM dive_equipment WHERE equipment_id = ?2
           UNION ALL
@@ -1954,13 +1949,9 @@ class EquipmentRepository {
           SELECT o.owner_id, t.dive_id, NULL, 0
             FROM owners o
             JOIN transmitters r ON r.transmitter_equipment_id = o.owner_id
-            JOIN dive_tanks t
-              ON ${canonicalTransmitterSerialSql('t.transmitter_serial')}
-                = ${canonicalTransmitterSerialSql('r.transmitter_serial')}
+            JOIN dive_tanks t ON t.transmitter_serial IS NOT NULL
             JOIN dives rd ON rd.id = t.dive_id
-            WHERE LTRIM(TRIM(r.transmitter_serial), '0') <> ''
-              AND (r.diver_id IS NULL OR rd.diver_id IS NULL
-                OR rd.diver_id = r.diver_id)
+            WHERE ${transmitterKeyOfTankSql(key: 'r', tank: 't', dive: 'rd')}
           UNION ALL
           -- A NULL parent matches nothing, as the single query's '' does.
           SELECT o.owner_id, de.dive_id, NULL, 1
