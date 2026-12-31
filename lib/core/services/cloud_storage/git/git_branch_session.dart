@@ -64,8 +64,6 @@ typedef _PreparedPut = ({GitObjectId id, int size, PackEntrySource source});
 /// by [kGitMetaPath]. A missing branch is created; any other existing branch
 /// is refused with [GitErrorCode.branchHasOtherContent] and never written.
 class GitBranchSession implements GitBranchClient {
-  static final _log = LoggerService.forClass(GitBranchSession);
-
   GitBranchSession({
     required this.transport,
     required this.store,
