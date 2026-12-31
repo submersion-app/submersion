@@ -30,10 +30,11 @@ class MediaTransferSummary {
   /// How many of [waiting] are such removals.
   final int waitingRemovals;
 
-  /// Why work is not moving: the [hold]'s message when the drain is
+  /// Why uploads are not moving: the [hold]'s message when the drain is
   /// holding, else the most recently recorded failure among the [waiting]
-  /// rows. Null when neither applies (a cellular deferral consumes no
-  /// attempt and records no error).
+  /// uploads. Null when neither applies (a cellular deferral consumes no
+  /// attempt and records no error). A removal that waits is not in it: its
+  /// row says why.
   final String? waitingReason;
 
   /// Why the drain is holding, when it is. Due rows stay [queued] under a

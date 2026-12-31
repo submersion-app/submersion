@@ -138,6 +138,23 @@ void main() {
     expect(bytesData.servedTier, ServedTier.thumbnail);
   });
 
+  // Issue #5815: an upload of an edited photo needs its new thumbnail.
+  test('reads a thumbnail again once told to forget it', () async {
+    const target = Size(512, 512);
+    final edited = Uint8List.fromList([7, 7, 7]);
+    await resolver.resolveThumbnail(row('A-1'), target: target);
+    gallery
+      ..remove('A-1')
+      ..add(FakeGalleryAsset(id: 'A-1', bytes: edited, takenAt: taken));
+
+    final held = await resolver.resolveThumbnail(row('A-1'), target: target);
+    expect((held as BytesData).bytes, bytes);
+
+    resolver.forgetThumbnails(row('A-1'));
+    final read = await resolver.resolveThumbnail(row('A-1'), target: target);
+    expect((read as BytesData).bytes, edited);
+  });
+
   test(
     'verify answers notFound once the reader says the asset is gone',
     () async {

@@ -28,13 +28,16 @@ import 'package:submersion/features/media_store/domain/media_upload_quality.dart
 import '../../helpers/in_memory_media_object_store.dart';
 import '../../helpers/test_database.dart';
 
-/// Serves every item's own bytes, and a poster for its thumbnail.
-class _Resolver implements MediaSourceResolver {
+/// Serves every item's own bytes, and a poster for its thumbnail, which it
+/// holds on to as the photo library's does.
+class _Resolver implements MediaSourceResolver, HeldThumbnailsResolver {
   _Resolver(this.sourceType);
 
   @override
   final MediaSourceType sourceType;
   List<int> bytes = const [1, 2, 3];
+  Uint8List poster = _png;
+  Uint8List? _held;
   bool posterMissing = false;
   int fullReads = 0;
 
@@ -53,7 +56,10 @@ class _Resolver implements MediaSourceResolver {
     required Size target,
   }) async => posterMissing
       ? const UnavailableData(kind: UnavailableKind.notFound)
-      : BytesData(bytes: _png);
+      : BytesData(bytes: _held ??= poster);
+
+  @override
+  void forgetThumbnails(MediaItem item) => _held = null;
 
   @override
   Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
@@ -199,6 +205,29 @@ void main() {
       gallery.bytes,
     );
     expect((await media.getMediaById(id))!.remoteUploadedAt, isNotNull);
+  });
+
+  // The thumbnail it has on record is of the bytes before the edit.
+  test('an edited photo sent in full brings its new thumbnail', () async {
+    final id = await add();
+    await queue.enqueueUpload(mediaId: id);
+    await next();
+    final before = await hashOf(id);
+
+    rule = LibraryThumbnailRule.off;
+    gallery
+      ..bytes = const [9, 9]
+      ..poster = Uint8List.fromList([..._png, 0]);
+    await queue.enqueueUpload(mediaId: id);
+    expect(await next(), UploadOutcome.uploaded);
+
+    final after = await hashOf(id);
+    expect(after, isNot(before));
+    expect(
+      store.objects[StoreKeys.objectKey(after, extension: 'jpg')],
+      gallery.bytes,
+    );
+    expect(store.objects[StoreKeys.thumbKey(after)], gallery.poster);
   });
 
   // An Android gallery may save an edit over the photo. The full copy is then

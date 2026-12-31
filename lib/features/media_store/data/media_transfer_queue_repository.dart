@@ -710,8 +710,9 @@ class MediaTransferQueueRepository {
         waiting++;
         if (removal) waitingRemovals++;
         // Newest wins: of several parked rows, the freshest failure is the
-        // one someone opening this page is looking for.
-        final error = row.errorMessage;
+        // one someone opening this page is looking for. Uploads only: a
+        // removal that waits holds none of them up (issue #5815).
+        final error = removal ? null : row.errorMessage;
         if (error != null && (reasonAt == null || row.updatedAt > reasonAt)) {
           reason = error;
           reasonAt = row.updatedAt;

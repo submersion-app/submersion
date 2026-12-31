@@ -30,7 +30,8 @@ class PlatformGalleryResolver
     implements
         MediaSourceResolver,
         TileThumbnailResolver,
-        UncheckedThumbnailResolver {
+        UncheckedThumbnailResolver,
+        HeldThumbnailsResolver {
   final AssetResolutionService _resolutionService;
 
   /// Memoizes thumbnail bytes across tile recycling and caps concurrent
@@ -492,8 +493,7 @@ class PlatformGalleryResolver
       _rowResults[rowKey] = row;
       if (!row.available) {
         await _diskThumbnails?.remove(item);
-        final prefix = _bytesKeyPrefix(item);
-        _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
+        forgetThumbnails(item);
         await _tellDropped(item);
       } else if (await _olderThan(copy, row.modified)) {
         await _dropCopy(item, width, height);
@@ -534,6 +534,12 @@ class PlatformGalleryResolver
     await _diskThumbnails?.removeCopy(item, width, height);
     _thumbnailCache.invalidate(_bytesKey(item, width, height));
     await _tellDropped(item);
+  }
+
+  @override
+  void forgetThumbnails(MediaItem item) {
+    final prefix = _bytesKeyPrefix(item);
+    _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
   }
 
   /// [_onThumbnailDropped], which runs on a tile's path from [_servable]

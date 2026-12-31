@@ -159,13 +159,36 @@ void main() {
     summary = await queue.watchSummary().first;
     expect(summary.removing, 2);
     expect(summary.waiting, 1);
-    expect(summary.waitingReason, 'boom');
-    // But it is no upload.
+    // But it is no upload, so it says nothing of why uploads wait.
+    expect(summary.waitingReason, isNull);
     expect(summary.uploads, 0);
     final upload = await queue.enqueueUpload(mediaId: 'new');
     await queue.markFailed(upload, 'offline');
     summary = await queue.watchSummary().first;
     expect(summary.waiting, 2);
     expect(summary.uploads, 1);
+    expect(summary.waitingReason, 'offline');
+  });
+
+  // Settings reads the reason as "Photo transfers are paused".
+  test('a removal never hides or stands in for why uploads wait', () async {
+    final upload = await queue.enqueueUpload(mediaId: 'new');
+    await queue.markFailed(upload, 'offline');
+    // markFailed stamps the wall clock, so make the removal the newer one.
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await enqueue(['fails', 'waits']);
+    final rows = {for (final r in await removals()) r.mediaId: r.id};
+    await queue.markFailed(rows['fails']!, 'boom');
+    expect((await queue.watchSummary().first).waitingReason, 'offline');
+
+    await queue.markDone(upload);
+    await queue.deferDueRemovals(
+      DateTime.now().add(const Duration(minutes: 10)),
+      reason: 'Waiting for this device to finish a sync',
+      claimed: rows['waits']!,
+    );
+    final summary = await queue.watchSummary().first;
+    expect(summary.waitingRemovals, 2);
+    expect(summary.waitingReason, isNull);
   });
 }

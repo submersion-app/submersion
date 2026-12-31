@@ -9,6 +9,7 @@ import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
@@ -225,10 +226,8 @@ class MediaUploadPipeline {
       // one of what it was and this record is all that names it, so the
       // record stays as it is.
       final recorded = item.contentHash ?? '';
-      if (recorded.isNotEmpty &&
-          recorded != digest.hash &&
-          library.covers(item) &&
-          hasFullCopyStamp(item)) {
+      final changed = recorded.isNotEmpty && recorded != digest.hash;
+      if (changed && library.covers(item) && hasFullCopyStamp(item)) {
         await _queue.markDone(entry.id);
         return UploadOutcome.deduplicated;
       }
@@ -254,9 +253,15 @@ class MediaUploadPipeline {
       // item that keeps only a thumbnail it is the whole upload, so calling
       // it done without one would leave the photo with no copy and no retry.
       String? thumbProblem;
-      if (item.remoteThumbUploadedAt == null) {
+      // A thumbnail is stored under the hash of the bytes it was made from, so
+      // the one on record is no use to a photo edited since (issue #5815).
+      if (item.remoteThumbUploadedAt == null || changed) {
         File? thumb;
         try {
+          final resolver = _registry.resolverFor(item.sourceType);
+          if (resolver case final HeldThumbnailsResolver held when changed) {
+            held.forgetThumbnails(item);
+          }
           thumb = await _thumbnails.generateFor(item);
           if (thumb != null) {
             final thumbKey = StoreKeys.thumbKey(digest.hash);
