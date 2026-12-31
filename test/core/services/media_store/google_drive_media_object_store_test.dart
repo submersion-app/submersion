@@ -136,6 +136,108 @@ void main() {
     expect(server.filesById.values.single.bytes, bytes);
   });
 
+  group('a session probe that fails for now', () {
+    const chunk = 256 * 1024;
+    const key = 'smv1/objects/aa/probe.mp4';
+    final bytes = List<int>.generate(700 * 1024, (i) => (i * 7) % 251);
+
+    /// The fake server, except that every session probe gets [status] with an
+    /// empty body.
+    GoogleDriveMediaObjectStore withFailingProbe(int status) =>
+        GoogleDriveMediaObjectStore.withClient(
+          MockClient((request) async {
+            final range = request.headers['Content-Range'] ?? '';
+            if (range.startsWith('bytes */')) return http.Response('', status);
+            return http.Response.fromStream(
+              await server.client.send(
+                http.Request(request.method, request.url)
+                  ..headers.addAll(request.headers)
+                  ..bodyBytes = request.bodyBytes,
+              ),
+            );
+          }),
+          chunkSizeBytes: chunk,
+          apiBase: 'https://fake.googleapis.test',
+        );
+
+    Future<void> expectProbeFailureChangesNothing(
+      int status,
+      File src,
+      String resumeJson,
+    ) async {
+      final requestsBefore = server.captured.length;
+      final reported = <String>[];
+      await expectLater(
+        withFailingProbe(status).putFile(
+          key,
+          src,
+          contentType: 'video/mp4',
+          resumeStateJson: resumeJson,
+          onResumeStateChanged: reported.add,
+        ),
+        throwsA(
+          isA<MediaStoreException>().having(
+            (e) => e.kind,
+            'kind',
+            MediaStoreErrorKind.transient,
+          ),
+        ),
+      );
+      expect(
+        server.captured.skip(requestsBefore).map((r) => r.method),
+        isEmpty,
+        reason: 'no lookup, delete or new session',
+      );
+      expect(reported, isEmpty, reason: 'the saved session is not replaced');
+    }
+
+    for (final status in [400, 429, 503]) {
+      test('keeps the session on HTTP $status, so the next attempt sends '
+          'only the tail', () async {
+        final src = File('${tmp.path}/probe.mp4')..writeAsBytesSync(bytes);
+        String? resumeJson;
+        server.failAfterChunkPuts = 2;
+        await expectLater(
+          build(chunkSizeBytes: chunk).putFile(
+            key,
+            src,
+            contentType: 'video/mp4',
+            onResumeStateChanged: (json) => resumeJson = json,
+          ),
+          throwsA(isA<MediaStoreException>()),
+        );
+
+        await expectProbeFailureChangesNothing(status, src, resumeJson!);
+
+        final putsBefore = server.chunkPutCount;
+        await build(chunkSizeBytes: chunk).putFile(
+          key,
+          src,
+          contentType: 'video/mp4',
+          resumeStateJson: resumeJson,
+        );
+        expect(server.chunkPutCount - putsBefore, 1);
+        expect(server.filesById.values.single.bytes, bytes);
+      });
+
+      test('keeps an upload that had finished on HTTP $status', () async {
+        final src = File('${tmp.path}/probe.mp4')..writeAsBytesSync(bytes);
+        String? resumeJson;
+        await build(chunkSizeBytes: chunk).putFile(
+          key,
+          src,
+          contentType: 'video/mp4',
+          onResumeStateChanged: (json) => resumeJson = json,
+        );
+        final uploadedId = server.filesById.keys.single;
+
+        await expectProbeFailureChangesNothing(status, src, resumeJson!);
+
+        expect(server.filesById.keys.single, uploadedId);
+      });
+    }
+  });
+
   test('getBytes hands a whole object back in memory, and a missing one is '
       'notFound', () async {
     final store = build(chunkSizeBytes: 256 * 1024);

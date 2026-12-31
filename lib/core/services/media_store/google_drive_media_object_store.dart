@@ -115,7 +115,7 @@ class GoogleDriveMediaObjectStore
     var sessionUri = _parseResume(resumeStateJson, length);
     var offset = 0;
     if (sessionUri != null) {
-      final probed = await _probeSession(sessionUri, length);
+      final probed = await _probeSession(sessionUri, key, length);
       if (probed == null) {
         sessionUri = null; // stale session: start over
       } else if (probed == length) {
@@ -163,13 +163,20 @@ class GoogleDriveMediaObjectStore
 
   /// The server-confirmed byte count for a session, null when the session
   /// is stale, or the total when the upload already completed.
-  Future<int?> _probeSession(String sessionUri, int total) async {
+  ///
+  /// Throws on a transient failure, which says nothing about the session:
+  /// starting over would drop the progress and delete an upload that finished.
+  Future<int?> _probeSession(String sessionUri, String key, int total) async {
     final response = await _send(
       http.Request('PUT', Uri.parse(sessionUri))
         ..headers['Content-Range'] = 'bytes */$total',
     );
     if (response.statusCode == 200 || response.statusCode == 201) return total;
-    if (response.statusCode != 308) return null;
+    if (response.statusCode != 308) {
+      final failure = _forStatus('check upload of', key, response);
+      if (failure.kind == MediaStoreErrorKind.transient) throw failure;
+      return null;
+    }
     final range = response.headers['range'];
     if (range == null) return 0;
     final match = RegExp(r'bytes=0-(\d+)').firstMatch(range);
