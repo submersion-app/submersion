@@ -33853,11 +33853,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+      'Schwellenwert für den Stickstoffanstieg';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      'Hinweisschwelle für den geschätzten Anstieg des Stickstoffpartialdrucks bei einem Gaswechsel.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS-Berechnung';

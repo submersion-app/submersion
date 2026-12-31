@@ -33946,11 +33946,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+      'Soglia di aumento dell’azoto';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      'Soglia indicativa per l’aumento stimato della pressione parziale di azoto al cambio di gas.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'Calcolo del CNS';

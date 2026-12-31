@@ -9801,6 +9801,8 @@
   "settings_decompression_header_icd": "等圧逆拡散",
   "settings_decompression_icdWarnings": "ICDのリスクを警告",
   "settings_decompression_icdWarnings_subtitle": "ヘリウムの多いガスから窒素の多いガスに切り替えるとき、ICD計算機とダイブプロファイルの逆拡散オーバーレイに「5分の1ルール」による評価を表示します。",
+  "settings_decompression_icdNitrogenRiseLimit": "窒素分圧の上昇しきい値",
+  "settings_decompression_icdNitrogenRiseLimit_subtitle": "ガス切り替え時の推定窒素分圧上昇量に対して注意を促すためのしきい値です。",
   "settings_decompression_cnsMethodTitle": "CNSの計算方法",
   "settings_decompression_cnsMethodClassic": "NOAA表、段階式（クラシック）",
   "settings_decompression_cnsMethodClassicDesc": "0.1 barごとの各帯域を厳しい側の値で計算します。Submersion従来の方式です。",

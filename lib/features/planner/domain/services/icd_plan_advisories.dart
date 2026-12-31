@@ -97,7 +97,8 @@ GasMix _actualGas(
   if (!isLoopRow) {
     return GasMix(o2: row.gasFO2 * 100, he: row.gasFHe * 100);
   }
-  final inert = row.gasFO2 + row.gasFHe < 1 ? row.gasFO2 + row.gasFHe : 0.0;
+  // Preserve the diluent helium share of total inert gas (nitrogen + helium).
+  final inert = 1.0 - row.gasFO2;
   if (inert <= 0 || row.ppO2 <= 0) {
     return GasMix(o2: row.gasFO2 * 100, he: row.gasFHe * 100);
   }

@@ -31919,12 +31919,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '在从氦气含量较高的气体切换到氮气含量较高的气体时,在ICD计算器和潜水曲线的逆向扩散图层中显示根据五分之一法则得出的评估。';
 
   @override
-  String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+  String get settings_decompression_icdNitrogenRiseLimit => '氮分压升高阈值';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      '切换气体时，用于提示氮分压预计升幅的参考阈值。';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS 计算';

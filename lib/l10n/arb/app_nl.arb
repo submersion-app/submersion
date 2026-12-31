@@ -9506,6 +9506,8 @@
   "settings_decompression_header_icd": "Isobare tegendiffusie",
   "settings_decompression_icdWarnings": "Waarschuwen bij ICD-risico",
   "settings_decompression_icdWarnings_subtitle": "Toont in de ICD-rekenmachine en in de tegendiffusielaag van het profiel een beoordeling volgens de vijfde-regel bij het overschakelen van een heliumrijker naar een stikstofrijker gas.",
+  "settings_decompression_icdNitrogenRiseLimit": "Drempel voor stijging van de stikstofdruk",
+  "settings_decompression_icdNitrogenRiseLimit_subtitle": "Indicatieve drempel voor de geschatte stijging van de partiële stikstofdruk bij een gaswissel.",
   "settings_decompression_cnsMethodTitle": "CNS-berekening",
   "settings_decompression_cnsMethodClassic": "NOAA-tabel, getrapt (klassiek)",
   "settings_decompression_cnsMethodClassicDesc": "Rekent elke band van 0,1 bar af op de strengere rand. Oorspronkelijke methode van Submersion.",

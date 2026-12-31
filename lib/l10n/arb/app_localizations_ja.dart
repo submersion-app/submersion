@@ -32403,12 +32403,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'ヘリウムの多いガスから窒素の多いガスに切り替えるとき、ICD計算機とダイブプロファイルの逆拡散オーバーレイに「5分の1ルール」による評価を表示します。';
 
   @override
-  String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+  String get settings_decompression_icdNitrogenRiseLimit => '窒素分圧の上昇しきい値';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      'ガス切り替え時の推定窒素分圧上昇量に対して注意を促すためのしきい値です。';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNSの計算方法';

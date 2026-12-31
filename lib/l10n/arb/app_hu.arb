@@ -9218,6 +9218,8 @@
   "settings_decompression_header_icd": "Izobár ellendiffúzió",
   "settings_decompression_icdWarnings": "Figyelmeztetés ICD-kockázatra",
   "settings_decompression_icdWarnings_subtitle": "Az ötödszabály szerinti értékelést jeleníti meg az ICD-kalkulátorban és a profil ellendiffúziós rétegén, amikor héliumban gazdagabb gázról nitrogénben gazdagabb gázra váltunk.",
+  "settings_decompression_icdNitrogenRiseLimit": "A nitrogénnyomás emelkedésének küszöbe",
+  "settings_decompression_icdNitrogenRiseLimit_subtitle": "Tájékoztató küszöbérték a nitrogén parciális nyomásának gázváltáskor becsült emelkedéséhez.",
   "settings_decompression_cnsMethodTitle": "CNS-számítás",
   "settings_decompression_cnsMethodClassic": "NOAA-táblázat, lépcsős (klasszikus)",
   "settings_decompression_cnsMethodClassicDesc": "Minden 0,1 bar-os sávot a szigorúbb szélén számol. A Submersion eredeti módszere.",

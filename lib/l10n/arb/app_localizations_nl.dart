@@ -33718,11 +33718,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+      'Drempel voor stijging van de stikstofdruk';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      'Indicatieve drempel voor de geschatte stijging van de partiële stikstofdruk bij een gaswissel.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS-berekening';

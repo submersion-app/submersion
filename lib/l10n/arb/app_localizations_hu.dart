@@ -33748,11 +33748,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+      'A nitrogénnyomás emelkedésének küszöbe';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      'Tájékoztató küszöbérték a nitrogén parciális nyomásának gázváltáskor becsült emelkedéséhez.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS-számítás';

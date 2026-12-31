@@ -53,6 +53,24 @@ void main() {
     expect(nitrogen.threshold, icdNitrogenRiseLimitBar);
   });
 
+  test('CCR switches preserve the helium share of the diluent inert gas', () {
+    final rows = [
+      _row(runtime: 60, depth: 21, o2: .18, he: .45, ppO2: 1.2),
+      _row(runtime: 120, depth: 21, o2: .21, he: 0, ppO2: 1.2),
+    ];
+    final issues = icdPlanAdvisories(
+      rows,
+      loopRows: rows,
+      environment: DiveEnvironment.standard,
+    );
+    // At the same setpoint, all 1.9 bar of inert gas becomes nitrogen.
+    // Before the change, 45 of the 82 inert parts were helium.
+    final rise = issues.singleWhere(
+      (i) => i.type == PlanIssueType.icdNitrogenRise,
+    );
+    expect(rise.value, closeTo(1.9 * 45 / 82, 1e-12));
+  });
+
   test('does not warn below the configured threshold', () {
     final issues = icdPlanAdvisories([
       _row(runtime: 60, depth: 8, o2: .20, he: .55),
@@ -123,5 +141,4 @@ void main() {
       isNotEmpty,
     );
   });
-
 }

@@ -33105,11 +33105,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit =>
-      'Nitrogen-rise threshold';
+      'סף לעלייה בלחץ החלקי של החנקן';
 
   @override
   String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
-      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
+      'סף להתרעה על העלייה המשוערת בלחץ החלקי של החנקן בעת החלפת גז נשימה.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'חישוב CNS';

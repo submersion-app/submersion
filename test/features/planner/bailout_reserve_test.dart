@@ -161,12 +161,7 @@ void main() {
   group('issues', () {
     test('a cylinder under the reserve raises a bailout reserve alert', () {
       final outcome = _solve(left + 10);
-      expect(outcome.issues.map((issue) => issue.type), [
-        PlanIssueType.bailoutReserveViolation,
-        PlanIssueType.icdRuleOfFifths,
-        PlanIssueType.icdNitrogenRise,
-      ]);
-      final issue = outcome.issues.first;
+      final issue = outcome.issues.single;
       expect(issue.type, PlanIssueType.bailoutReserveViolation);
       expect(issue.severity, PlanIssueSeverity.alert);
       expect(issue.tankId, 'bo');
@@ -187,22 +182,14 @@ void main() {
               ],
             ),
           )!;
-      expect(outcome.issues.map((issue) => issue.type), [
-        PlanIssueType.bailoutGasOut,
-        PlanIssueType.icdRuleOfFifths,
-        PlanIssueType.icdNitrogenRise,
-      ]);
-      final issue = outcome.issues.first;
+      final issue = outcome.issues.single;
       expect(issue.type, PlanIssueType.bailoutGasOut);
       expect(issue.severity, PlanIssueSeverity.critical);
       expect(issue.value, lessThan(0));
     });
 
-    test('only ICD warnings remain when every cylinder keeps the reserve', () {
-      expect(_solve(left - 10).issues.map((issue) => issue.type), [
-        PlanIssueType.icdRuleOfFifths,
-        PlanIssueType.icdNitrogenRise,
-      ]);
+    test('no issue when every cylinder keeps the reserve', () {
+      expect(_solve(left - 10).issues, isEmpty);
     });
 
     group('a cylinder breathed down to exactly 0 bar with no reserve', () {
