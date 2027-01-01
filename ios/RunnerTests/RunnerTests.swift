@@ -282,6 +282,17 @@ final class DiveEnergySampleTests: XCTestCase {
       hasWorkout: true, workoutHasEnergy: false, mayHoldEnergy: true))
   }
 
+  func testEnergyNoWorkoutAccountsForGoesBeforeNewEnergyIsSaved() {
+    XCTAssertTrue(HealthExportHandler.clearsEnergyFirst(
+      savesEnergy: true, workoutHasEnergy: false))
+    // Still counted by its workout until the new one is saved.
+    XCTAssertFalse(HealthExportHandler.clearsEnergyFirst(
+      savesEnergy: true, workoutHasEnergy: true))
+    // Removed after the save instead.
+    XCTAssertFalse(HealthExportHandler.clearsEnergyFirst(
+      savesEnergy: false, workoutHasEnergy: false))
+  }
+
   func testVersionsCompareAsHealthStoresThem() {
     let version: Int64 = 1_798_690_377_347_000_000
     let stored = HealthExportHandler.storedVersion

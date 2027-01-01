@@ -47,6 +47,7 @@
 		5935A2B22F0C3456001E4F60 /* VoiceActionIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5935A2A12F0C3456001E4F60 /* VoiceActionIntents.swift */; };
 		5935A3B22F0C3456001E4F60 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5935A3A12F0C3456001E4F60 /* AppShortcuts.strings */; };
 		5935A4B22F0C3456001E4F60 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5935A4A12F0C3456001E4F60 /* Localizable.xcstrings */; };
+		5784A1B22F0C3456001E4F60 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5784A1A12F0C3456001E4F60 /* InfoPlist.xcstrings */; };
 		5935A5B22F0C3456001E4F60 /* VoiceActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5935A5A12F0C3456001E4F60 /* VoiceActionTests.swift */; };
 		2931E0A52F0C3456001E4F60 /* SMExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */; };
 /* End PBXBuildFile section */
@@ -155,6 +156,7 @@
 		5935A6092F0C3456001E4F60 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		5935A60A2F0C3456001E4F60 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
 		5935A4A12F0C3456001E4F60 /* Localizable.xcstrings */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		5784A1A12F0C3456001E4F60 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		5935A5A12F0C3456001E4F60 /* VoiceActionTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VoiceActionTests.swift; sourceTree = "<group>"; };
 		2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SMExceptionCatcher.h; sourceTree = "<group>"; };
 		2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SMExceptionCatcher.m; sourceTree = "<group>"; };
@@ -277,6 +279,7 @@
 				5935A2A12F0C3456001E4F60 /* VoiceActionIntents.swift */,
 				5935A3A12F0C3456001E4F60 /* AppShortcuts.strings */,
 				5935A4A12F0C3456001E4F60 /* Localizable.xcstrings */,
+				5784A1A12F0C3456001E4F60 /* InfoPlist.xcstrings */,
 				2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */,
 				2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */,
 				4923258F3F6F94557F8E76F2 /* MultipeerHandler.swift */,
@@ -464,6 +467,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				5935A3B22F0C3456001E4F60 /* AppShortcuts.strings in Resources */,
 				5935A4B22F0C3456001E4F60 /* Localizable.xcstrings in Resources */,
+				5784A1B22F0C3456001E4F60 /* InfoPlist.xcstrings in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				5F1AA5DC2F05BD970097882F /* PrivacyInfo.xcprivacy in Resources */,
 			);

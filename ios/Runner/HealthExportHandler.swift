@@ -238,6 +238,13 @@ class HealthExportHandler: NSObject {
         hasWorkout ? workoutHasEnergy : mayHoldEnergy
     }
 
+    /// Whether energy left in Health must go before a workout with energy is
+    /// saved. With no workout to account for it (the diver deleted that in
+    /// Health), it would count beside the new energy, or stand in its place.
+    static func clearsEnergyFirst(savesEnergy: Bool, workoutHasEnergy: Bool) -> Bool {
+        savesEnergy && !workoutHasEnergy
+    }
+
     // MARK: - Save
 
     private func saveDive(_ args: [String: Any], result: @escaping FlutterResult) async {
@@ -304,10 +311,16 @@ class HealthExportHandler: NSObject {
                 // and only try those deletes again.
                 workout = held
             } else {
+                let workoutHasEnergy = existing.contains {
+                    seriesTypes(of: $0).contains(Self.energyType)
+                }
                 // The replaced workout's energy could not be deleted.
-                if !canShare(Self.energyType),
-                   existing.contains(where: { seriesTypes(of: $0).contains(Self.energyType) }) {
+                if workoutHasEnergy, !canShare(Self.energyType) {
                     throw Self.seriesNotDeleted
+                }
+                if Self.clearsEnergyFirst(
+                    savesEnergy: requested != nil, workoutHasEnergy: workoutHasEnergy) {
+                    try await removeEnergy(diveId)
                 }
                 workout = try await build(
                     diveId: diveId, syncVersion: syncVersion, diveVersion: diveVersion,

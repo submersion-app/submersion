@@ -390,6 +390,9 @@ class HealthKitService implements HealthImportService {
     );
   }
 
+  /// Despite its name, HealthKit's `totalEnergyBurned` is active energy:
+  /// HKWorkout.h defines it as "the total active energy burned during the
+  /// course of the workout".
   double? _activeEnergyKcal(WorkoutHealthValue workout) {
     final value = workout.totalEnergyBurned?.toDouble();
     if (value == null || value <= 0) return null;

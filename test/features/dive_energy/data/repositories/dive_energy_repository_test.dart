@@ -309,6 +309,56 @@ void main() {
     );
   });
 
+  for (final order in [
+    ['a', 'b'],
+    ['b', 'a'],
+  ]) {
+    test('equal candidates resolve the same way when read $order', () async {
+      for (final id in order) {
+        await db
+            .into(db.diveEnergyRecords)
+            .insert(
+              DiveEnergyRecordsCompanion.insert(
+                id: id,
+                diveId: 'dive-1',
+                candidateKey: 'imported:Health:$id',
+                activeKilocalories: id == 'a' ? 280 : 310,
+                provenance: DiveEnergyProvenance.imported.name,
+                createdAt: 1000,
+                updatedAt: 1000,
+              ),
+            );
+      }
+
+      expect((await repository.resolvedForDive('dive-1'))!.id, 'a');
+      final rows = await db.select(db.diveEnergyRecords).get();
+      expect((rows..sort(DiveEnergyRepository.compareRows)).map((r) => r.id), [
+        'a',
+        'b',
+      ]);
+    });
+  }
+
+  test('the later of two imported candidates wins', () async {
+    for (final (id, updatedAt) in [('a', 1000), ('b', 2000)]) {
+      await db
+          .into(db.diveEnergyRecords)
+          .insert(
+            DiveEnergyRecordsCompanion.insert(
+              id: id,
+              diveId: 'dive-1',
+              candidateKey: 'imported:Health:$id',
+              activeKilocalories: 280,
+              provenance: DiveEnergyProvenance.imported.name,
+              createdAt: 1000,
+              updatedAt: updatedAt,
+            ),
+          );
+    }
+
+    expect((await repository.resolvedForDive('dive-1'))!.id, 'b');
+  });
+
   test('rejects non-positive or non-finite energy values', () async {
     expect(
       () => repository.upsertEstimate(

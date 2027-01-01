@@ -17,33 +17,28 @@ class DiveEnergyRepository {
   final AppDatabase? _databaseOverride;
   AppDatabase get _db => _databaseOverride ?? DatabaseService.instance.database;
 
+  /// Every candidate of [diveId], the one [resolvedForDive] uses first.
   Future<List<DiveEnergyRecord>> candidatesForDive(String diveId) async {
-    final rows =
-        await (_db.select(_db.diveEnergyRecords)
-              ..where((t) => t.diveId.equals(diveId))
-              ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
-            .get();
-    return rows.map(_toEntity).toList();
+    final rows = await (_db.select(
+      _db.diveEnergyRecords,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    return (rows..sort(compareRows)).map(_toEntity).toList();
   }
 
   /// The candidate used by exports and displays.
-  Future<DiveEnergyRecord?> resolvedForDive(String diveId) async {
-    final candidates = await candidatesForDive(diveId);
-    if (candidates.isEmpty) return null;
-    candidates.sort(
-      (a, b) => _precedence(a.provenance).compareTo(_precedence(b.provenance)),
-    );
-    return candidates.first;
-  }
+  Future<DiveEnergyRecord?> resolvedForDive(String diveId) async =>
+      (await candidatesForDive(diveId)).firstOrNull;
 
   /// Orders one dive's rows as [resolvedForDive] prefers them, best first.
+  /// The id settles what is left, so the order the database returns rows in
+  /// never decides which energy is exported.
   static int compareRows(DiveEnergyRecordRow a, DiveEnergyRecordRow b) {
     int rank(DiveEnergyRecordRow r) =>
         _precedence(DiveEnergyProvenance.values.byName(r.provenance));
     final byProvenance = rank(a).compareTo(rank(b));
-    return byProvenance != 0
-        ? byProvenance
-        : b.updatedAt.compareTo(a.updatedAt);
+    if (byProvenance != 0) return byProvenance;
+    final byUpdate = b.updatedAt.compareTo(a.updatedAt);
+    return byUpdate != 0 ? byUpdate : a.id.compareTo(b.id);
   }
 
   Future<void> upsertEstimate({
