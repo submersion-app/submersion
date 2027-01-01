@@ -2228,6 +2228,8 @@ jobs:
       # renamed the reflectively-probed usb-serial-for-android driver methods
       # (e.g. getSupportedDevices), so every serial-USB download crashed with a
       # NoSuchMethodException. Fails the build if a driver method was obfuscated.
+      # Also covers what libdc_jni.cpp looks up by name, including the native
+      # log bridge whose loss only empties the exported log (issue #5294).
       - name: Verify serial driver ProGuard keep rules
         run: python3 scripts/checks/check_proguard_serial_keep.py build/app/outputs/mapping/release/mapping.txt
 

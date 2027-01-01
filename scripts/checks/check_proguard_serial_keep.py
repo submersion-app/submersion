@@ -30,8 +30,14 @@ the failed ``GetMethodID`` in ``jni_io_purge`` left a pending
 rules for the handler interfaces live in ``consumer-rules.pro`` next to the
 driver rules.
 
-Because both lookups are by method name on a runtime ``Class`` object, the
-precise thing that must survive is the *method name*, not the class name -- R8
+``NativeTrace`` is reached from JNI as well, and by class name: ``libdc_jni.cpp``
+finds it with ``FindClass``, reads its ``INSTANCE`` field and calls
+``writeLibdc``. A failed lookup is cleared on purpose, since logging must never
+break a download, so losing it crashes nothing: every libdivecomputer warning
+and error is just missing from the log a diver exports (issue #5294).
+
+Because the driver and handler lookups are by method name on a runtime
+``Class`` object, the precise thing that must survive is the *method name*, not the class name -- R8
 may freely rename the class (``GetObjectClass`` is name-agnostic) or synthetic
 helpers (e.g. ``$$ExternalSyntheticLambda``) without harm. This script reads
 the R8 ``mapping.txt`` from a release build and fails (exit code 1) if a
@@ -78,6 +84,24 @@ JNI_HANDLERS = {
     ),
 }
 
+# The native log bridge. Unlike the handlers, libdc_jni.cpp finds it with
+# FindClass, so the class name must survive along with its members (issue
+# #5294).
+TRACE_CLASS = "com.submersion.libdivecomputer.NativeTrace"
+TRACE_METHOD = "writeLibdc"
+TRACE_FIELD = "INSTANCE"
+
+
+def _field_name(left):
+    """Return the field name from the left side of a mapping line, or None.
+
+    ``left`` looks like ``<type> name`` for a field; methods have parentheses.
+    """
+    if "(" in left:
+        return None
+    tokens = left.split()
+    return tokens[-1] if len(tokens) > 1 else None
+
 
 def _method_name(left):
     """Return the source-level method name from the left side of a mapping line.
@@ -106,6 +130,10 @@ def analyze(text):
     # key is present only if its mapping section exists at all; a missing key
     # means R8 removed or merged the class away.
     handler_methods = {}
+    # None until the log bridge's section is seen: then the class's own new
+    # name, every name its method maps to, and its field's new name if R8
+    # listed one (it lists a field only when it renames it).
+    trace = None
 
     current_orig = None
     current_is_driver = False
@@ -127,6 +155,20 @@ def analyze(text):
             )
             if current_handler is not None:
                 handler_methods.setdefault(current_handler, {})
+            if current_orig == TRACE_CLASS:
+                trace = {
+                    "class": right.rstrip(":").strip(),
+                    "method": set(),
+                    "field": TRACE_FIELD,
+                }
+            continue
+
+        if current_orig == TRACE_CLASS:
+            left, right = raw.rsplit(" -> ", 1)
+            if _method_name(left.strip()) == TRACE_METHOD:
+                trace["method"].add(right.strip())
+            elif _field_name(left.strip()) == TRACE_FIELD:
+                trace["field"] = right.strip()
             continue
 
         if current_handler is not None:
@@ -163,7 +205,35 @@ def analyze(text):
         "kept": kept,
         "canary_classes": sorted(canary_classes),
         "handler_methods": handler_methods,
+        "trace": trace,
     }
+
+
+def _check_trace(report):
+    """Check the native log bridge. Return ``(ok, lines)``."""
+    trace = report["trace"]
+    if trace is None:
+        if report["minify_ran"]:
+            return False, [f"  FAIL  {TRACE_CLASS} has no mapping section -- R8 "
+                           "removed or merged the native log bridge"]
+        return True, [f"  WARN  {TRACE_CLASS} not in a non-obfuscated mapping; "
+                      "cannot verify the native log bridge survived"]
+    bad = []
+    if trace["class"] != TRACE_CLASS:
+        bad.append(f"{TRACE_CLASS} renamed to '{trace['class']}'")
+    if TRACE_METHOD not in trace["method"]:
+        bad.append(f"{TRACE_CLASS}.{TRACE_METHOD}() renamed to "
+                   f"{sorted(trace['method'])}" if trace["method"]
+                   else f"{TRACE_CLASS}.{TRACE_METHOD}() stripped")
+    if trace["field"] != TRACE_FIELD:
+        bad.append(f"{TRACE_CLASS}.{TRACE_FIELD} renamed to "
+                   f"'{trace['field']}'")
+    if bad:
+        return False, [f"  FAIL  {b} -- libdc_jni.cpp looks up this exact name, "
+                       "and libdivecomputer's errors never reach the exported "
+                       "log without it" for b in bad]
+    return True, [f"  ok    NativeTrace: class, {TRACE_FIELD} and "
+                  f"{TRACE_METHOD}() preserved"]
 
 
 def check_mapping(path):
@@ -215,6 +285,10 @@ def check_mapping(path):
             lines.append(f"  ok    {cls.rsplit('.', 1)[-1]}: all "
                          f"{len(methods)} JNI-resolved methods preserved")
 
+    trace_ok, trace_lines = _check_trace(report)
+    ok = ok and trace_ok
+    lines.extend(trace_lines)
+
     if report["canary_classes"]:
         if ok:
             kept = ", ".join(sorted({m for _, m in report["kept"]})) or "n/a"
@@ -256,12 +330,13 @@ def main(argv):
         for line in lines:
             print(line)
         if ok:
-            print("  -> PASS: reflected driver methods and JNI handler methods "
-                  "survive R8 obfuscation")
+            print("  -> PASS: reflected driver methods, JNI handler methods and "
+                  "the native log bridge survive R8 obfuscation")
         else:
             print("  -> FAIL: a reflectively- or JNI-accessed method was "
                   "obfuscated or stripped (dive computer downloads will "
-                  "crash; see issue #318)")
+                  "crash, see issue #318, or lose their native log lines, "
+                  "see issue #5294)")
         all_ok = all_ok and ok
 
     return 0 if all_ok else 1

@@ -816,6 +816,33 @@ static int dive_callback(const unsigned char *data, unsigned int size,
 // Custom iostream bridge (wraps Swift BLE callbacks)
 // ============================================================
 
+// What the bridge functions get as userdata. The callbacks come first, so a
+// function that measures nothing reads them straight from userdata.
+typedef struct {
+    libdc_io_callbacks_t callbacks;
+    libdc_transfer_stats_t stats;
+} bridge_io_t;
+
+// A clock that only moves forward, in microseconds: the wall clock can be set
+// back during a download.
+static unsigned long long monotonic_us(void) {
+#ifdef _WIN32
+    LARGE_INTEGER count, frequency;
+    QueryPerformanceCounter(&count);
+    QueryPerformanceFrequency(&frequency);
+    const unsigned long long ticks = (unsigned long long)count.QuadPart;
+    const unsigned long long per_second =
+        (unsigned long long)frequency.QuadPart;
+    return ticks / per_second * 1000000ULL +
+           ticks % per_second * 1000000ULL / per_second;
+#else
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (unsigned long long)now.tv_sec * 1000000ULL +
+           (unsigned long long)now.tv_nsec / 1000ULL;
+#endif
+}
+
 static dc_status_t bridge_set_timeout(void *userdata, int timeout) {
     libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
     if (cbs->set_timeout == NULL) return DC_STATUS_SUCCESS;
@@ -828,24 +855,48 @@ static dc_status_t bridge_set_timeout(void *userdata, int timeout) {
 // Darwin ones force-unwrap the buffer and trap on NULL (issue #5879).
 static dc_status_t bridge_read(void *userdata, void *data, size_t size,
                                 size_t *actual) {
-    libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
+    bridge_io_t *io = (bridge_io_t *)userdata;
+    libdc_io_callbacks_t *cbs = &io->callbacks;
     if (cbs->read == NULL) return DC_STATUS_UNSUPPORTED;
     if (size == 0) {
         if (actual != NULL) *actual = 0;
         return DC_STATUS_SUCCESS;
     }
-    return (dc_status_t)cbs->read(cbs->userdata, data, size, actual);
+    size_t received = 0;
+    const unsigned long long start = monotonic_us();
+    const dc_status_t status =
+        (dc_status_t)cbs->read(cbs->userdata, data, size, &received);
+    const unsigned long long took = monotonic_us() - start;
+    io->stats.reads++;
+    io->stats.bytes_read += received;
+    io->stats.read_us += took;
+    if (status == DC_STATUS_TIMEOUT) {
+        io->stats.read_timeouts++;
+    } else if (received > 0 && took > io->stats.slowest_reply_us) {
+        io->stats.slowest_reply_us = took;
+    }
+    if (actual != NULL) *actual = received;
+    return status;
 }
 
 static dc_status_t bridge_write(void *userdata, const void *data, size_t size,
                                  size_t *actual) {
-    libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
+    bridge_io_t *io = (bridge_io_t *)userdata;
+    libdc_io_callbacks_t *cbs = &io->callbacks;
     if (cbs->write == NULL) return DC_STATUS_UNSUPPORTED;
     if (size == 0) {
         if (actual != NULL) *actual = 0;
         return DC_STATUS_SUCCESS;
     }
-    return (dc_status_t)cbs->write(cbs->userdata, data, size, actual);
+    size_t sent = 0;
+    const unsigned long long start = monotonic_us();
+    const dc_status_t status =
+        (dc_status_t)cbs->write(cbs->userdata, data, size, &sent);
+    io->stats.write_us += monotonic_us() - start;
+    io->stats.writes++;
+    io->stats.bytes_written += sent;
+    if (actual != NULL) *actual = sent;
+    return status;
 }
 
 static dc_status_t bridge_ioctl(void *userdata, unsigned int request,
@@ -862,9 +913,14 @@ static dc_status_t bridge_close(void *userdata) {
 }
 
 static dc_status_t bridge_poll(void *userdata, int timeout) {
-    libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
+    bridge_io_t *io = (bridge_io_t *)userdata;
+    libdc_io_callbacks_t *cbs = &io->callbacks;
     if (cbs->poll == NULL) return DC_STATUS_SUCCESS;
-    return (dc_status_t)cbs->poll(cbs->userdata, timeout);
+    const unsigned long long start = monotonic_us();
+    const dc_status_t status =
+        (dc_status_t)cbs->poll(cbs->userdata, timeout);
+    io->stats.read_us += monotonic_us() - start;
+    return status;
 }
 
 static dc_status_t bridge_purge(void *userdata, dc_direction_t direction) {
@@ -874,7 +930,10 @@ static dc_status_t bridge_purge(void *userdata, dc_direction_t direction) {
 }
 
 static dc_status_t bridge_sleep(void *userdata, unsigned int milliseconds) {
-    libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
+    bridge_io_t *io = (bridge_io_t *)userdata;
+    libdc_io_callbacks_t *cbs = &io->callbacks;
+    const unsigned long long start = monotonic_us();
+    dc_status_t status = DC_STATUS_SUCCESS;
     if (cbs->sleep == NULL) {
 #ifdef _WIN32
         Sleep(milliseconds);
@@ -884,9 +943,11 @@ static dc_status_t bridge_sleep(void *userdata, unsigned int milliseconds) {
         ts.tv_nsec = (milliseconds % 1000) * 1000000L;
         nanosleep(&ts, NULL);
 #endif
-        return DC_STATUS_SUCCESS;
+    } else {
+        status = (dc_status_t)cbs->sleep(cbs->userdata, milliseconds);
     }
-    return (dc_status_t)cbs->sleep(cbs->userdata, milliseconds);
+    io->stats.pause_us += monotonic_us() - start;
+    return status;
 }
 
 static dc_status_t bridge_configure(void *userdata, unsigned int baudrate,
@@ -1151,11 +1212,53 @@ void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
              size, dives_delivered);
 }
 
+// Microseconds as tenths of a second, rounded. Kept in integers: printf's %f
+// writes the decimal mark of the host's locale.
+static unsigned long long to_tenths(unsigned long long us) {
+    return (us + 50000ULL) / 100000ULL;
+}
+
+void libdc_describe_transfer(const libdc_transfer_stats_t *stats,
+                             int dives_delivered,
+                             unsigned long long elapsed_us, char *out,
+                             size_t out_size) {
+    if (out == NULL || out_size == 0) {
+        return;
+    }
+    out[0] = '\0';
+    if (stats == NULL) {
+        return;
+    }
+    const unsigned long long total = to_tenths(elapsed_us);
+    const unsigned long long reading = to_tenths(stats->read_us);
+    const unsigned long long slowest = to_tenths(stats->slowest_reply_us);
+    const unsigned long long writing = to_tenths(stats->write_us);
+    const unsigned long long pausing = to_tenths(stats->pause_us);
+    snprintf(out, out_size,
+             "Transfer: %d dives in %llu.%llu s; %u reads (%llu bytes, "
+             "%u timed out) took %llu.%llu s, slowest reply %llu.%llu s; "
+             "%u writes (%llu bytes) took %llu.%llu s; pauses %llu.%llu s",
+             dives_delivered, total / 10, total % 10, stats->reads,
+             stats->bytes_read, stats->read_timeouts, reading / 10,
+             reading % 10, slowest / 10, slowest % 10, stats->writes,
+             stats->bytes_written, writing / 10, writing % 10, pausing / 10,
+             pausing % 10);
+}
+
 // Logs one summary line from the app's download log helpers above.
 static void log_download_line(const char *line) {
     if (g_log_callback != NULL) {
         g_log_callback(LIBDC_LOGLEVEL_SUMMARY, line, g_log_userdata);
     }
+}
+
+// Says where the run's time went, once it has nothing left to transfer.
+static void log_transfer(const bridge_io_t *io, int dives_delivered,
+                         unsigned long long started_us) {
+    char line[256];
+    libdc_describe_transfer(&io->stats, dives_delivered,
+                            monotonic_us() - started_us, line, sizeof(line));
+    log_download_line(line);
 }
 
 libdc_download_session_t *libdc_download_session_new(void) {
@@ -1285,14 +1388,16 @@ int libdc_download_run(
     custom_cbs.set_dtr = bridge_set_dtr;
     custom_cbs.set_rts = bridge_set_rts;
 
-    // The io_callbacks struct is passed as userdata to the bridge functions.
-    // We need a mutable copy since dc_custom_open takes a non-const pointer.
-    libdc_io_callbacks_t io_cbs_copy = *io_callbacks;
+    // The bridge functions get the callbacks, and what they measure, as
+    // userdata.
+    bridge_io_t bridge_io = {0};
+    bridge_io.callbacks = *io_callbacks;
+    const unsigned long long started_us = monotonic_us();
 
     dc_iostream_t *iostream = NULL;
     dc_status_t status = dc_custom_open(&iostream, session->context,
                                          (dc_transport_t)actual_transport,
-                                         &custom_cbs, &io_cbs_copy);
+                                         &custom_cbs, &bridge_io);
     if (status != DC_STATUS_SUCCESS) {
         set_error(&state, "Failed to create custom iostream");
         dc_descriptor_free(state.descriptor);
@@ -1305,6 +1410,7 @@ int libdc_download_run(
                              iostream);
     if (status != DC_STATUS_SUCCESS) {
         set_error(&state, "Failed to open device");
+        log_transfer(&bridge_io, 0, started_us);
         dc_iostream_close(iostream);
         dc_descriptor_free(state.descriptor);
         return (int)status;
@@ -1357,6 +1463,8 @@ int libdc_download_run(
     libdc_clock_sync_status_t clock_sync = libdc_sync_device_clock(
         device, sync_clock,
         status == DC_STATUS_SUCCESS && !cancel_flag_get(&session->cancelled));
+
+    log_transfer(&bridge_io, state.dive_count, started_us);
 
     int result = 0;
     if (status != DC_STATUS_SUCCESS) {

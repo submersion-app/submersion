@@ -51,6 +51,14 @@ com.submersion.libdivecomputer.BleIoStream -> X5.c:
     0:4:byte[] readCharacteristic(java.lang.String) -> readCharacteristic
 """
 
+# The native log bridge, kept whole by its own rule. libdc_jni.cpp finds it
+# with FindClass, so unlike the handlers above its class name must survive too.
+TRACE_GREEN = """\
+com.submersion.libdivecomputer.NativeTrace -> com.submersion.libdivecomputer.NativeTrace:
+    1:4:void writeLibdc(java.lang.String,java.lang.String):73:73 -> writeLibdc
+    0:2:void writeLine(java.lang.String,java.lang.String,java.lang.String) -> writeLine
+"""
+
 # A driver class kept verbatim by `-keep class ...driver.** { *; }`: it maps to
 # itself and its reflected methods keep their names.
 GREEN = """\
@@ -60,7 +68,7 @@ com.hoho.android.usbserial.driver.ProlificSerialDriver -> com.hoho.android.usbse
     1:1:java.util.Map getSupportedDevices() -> getSupportedDevices
     2:2:boolean probe(android.hardware.usb.UsbDevice) -> probe
     3:5:void <init>(android.hardware.usb.UsbDevice) -> <init>
-""" + HANDLERS_GREEN
+""" + HANDLERS_GREEN + TRACE_GREEN
 
 # The issue #318 signature: no keep rule, so R8 renamed the class to P5.a and
 # getSupportedDevices/probe to short names.
@@ -70,7 +78,7 @@ com.example.app.MainActivity -> a.b.c:
 com.hoho.android.usbserial.driver.ProlificSerialDriver -> P5.a:
     1:1:java.util.Map getSupportedDevices() -> a
     2:2:boolean probe(android.hardware.usb.UsbDevice) -> b
-""" + HANDLERS_GREEN
+""" + HANDLERS_GREEN + TRACE_GREEN
 
 
 class AnalyzeTests(unittest.TestCase):
@@ -269,13 +277,13 @@ class JniHandlerTests(unittest.TestCase):
         r = guard.analyze(self.DRIVERS_OK + HANDLERS_GREEN)
         ble = r["handler_methods"]["com.submersion.libdivecomputer.BleIoStream"]
         self.assertEqual(ble["close"], {"close", "b"})
-        ok, _ = self._run(self.DRIVERS_OK + HANDLERS_GREEN)
+        ok, _ = self._run(self.DRIVERS_OK + HANDLERS_GREEN + TRACE_GREEN)
         self.assertTrue(ok)
 
     def test_renamed_handler_class_name_is_allowed(self):
         # HANDLERS_GREEN maps the classes to X5.U / X5.c. That must pass:
         # JNI resolves the class via GetObjectClass, never by name.
-        ok, lines = self._run(self.DRIVERS_OK + HANDLERS_GREEN)
+        ok, lines = self._run(self.DRIVERS_OK + HANDLERS_GREEN + TRACE_GREEN)
         self.assertTrue(ok)
         self.assertTrue(any("JNI-resolved methods preserved" in line
                             for line in lines))
@@ -286,6 +294,81 @@ class JniHandlerTests(unittest.TestCase):
             "com.example.Foo -> com.example.Foo:\n    void bar() -> bar\n")
         self.assertTrue(ok)
         self.assertTrue(any("WARN" in line and "UsbSerialIoStream" in line
+                            for line in lines))
+
+
+class NativeTraceTests(unittest.TestCase):
+    """The native log bridge (issue #5294): without it every libdivecomputer
+    warning and error is missing from the log a diver exports."""
+
+    HEALTHY = JniHandlerTests.DRIVERS_OK + HANDLERS_GREEN
+
+    def _run(self, trace):
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".txt", delete=False, encoding="utf-8"
+        ) as fh:
+            fh.write(self.HEALTHY + trace)
+            path = fh.name
+        try:
+            return guard.check_mapping(path)
+        finally:
+            os.unlink(path)
+
+    def test_kept_bridge_passes(self):
+        ok, lines = self._run(TRACE_GREEN)
+        self.assertTrue(ok)
+        self.assertTrue(any("ok    NativeTrace" in line for line in lines))
+
+    def test_removed_class_fails(self):
+        ok, lines = self._run("")
+        self.assertFalse(ok)
+        self.assertTrue(any("NativeTrace has no mapping section" in line
+                            for line in lines))
+
+    def test_renamed_class_fails(self):
+        # Every member kept its name, but FindClass asks for the class by name.
+        ok, lines = self._run(TRACE_GREEN.replace(
+            "NativeTrace -> com.submersion.libdivecomputer.NativeTrace:",
+            "NativeTrace -> X5.q:"))
+        self.assertFalse(ok)
+        self.assertTrue(any("NativeTrace renamed to 'X5.q'" in line
+                            for line in lines))
+
+    def test_stripped_method_fails(self):
+        # What R8 does to a method whose only caller is native code.
+        ok, lines = self._run(TRACE_GREEN.replace(
+            "    1:4:void writeLibdc(java.lang.String,java.lang.String):73:73"
+            " -> writeLibdc\n", ""))
+        self.assertFalse(ok)
+        self.assertTrue(any("writeLibdc() stripped" in line for line in lines))
+
+    def test_renamed_method_fails(self):
+        ok, lines = self._run(TRACE_GREEN.replace(
+            ":73:73 -> writeLibdc", ":73:73 -> a"))
+        self.assertFalse(ok)
+        self.assertTrue(any("writeLibdc() renamed to ['a']" in line
+                            for line in lines))
+
+    def test_renamed_instance_field_fails(self):
+        # The JNI code reads the Kotlin object through its INSTANCE field. R8
+        # lists a field only when it renames it, so absence is healthy.
+        ok, lines = self._run(
+            TRACE_GREEN +
+            "    com.submersion.libdivecomputer.NativeTrace INSTANCE -> a\n")
+        self.assertFalse(ok)
+        self.assertTrue(any("INSTANCE renamed to 'a'" in line
+                            for line in lines))
+
+    def test_missing_bridge_warns_when_not_obfuscated(self):
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".txt", delete=False, encoding="utf-8"
+        ) as fh:
+            fh.write("com.example.Foo -> com.example.Foo:\n"
+                     "    void bar() -> bar\n")
+            self.addCleanup(os.unlink, fh.name)
+        ok, lines = guard.check_mapping(fh.name)
+        self.assertTrue(ok)
+        self.assertTrue(any("WARN" in line and "NativeTrace" in line
                             for line in lines))
 
 

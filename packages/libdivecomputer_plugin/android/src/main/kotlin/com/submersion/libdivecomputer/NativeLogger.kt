@@ -9,12 +9,15 @@ import android.util.Log
  * while also logging to Android logcat.
  */
 object NativeLogger {
-    private var flutterApi: DiveComputerFlutterApi? = null
+    // One link per Flutter engine, as on iOS (issue #6088).
+    private val flutterApis = EngineListeners<DiveComputerFlutterApi>()
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    fun setFlutterApi(api: DiveComputerFlutterApi?) {
-        flutterApi = api
-    }
+    /** Sends log lines to [api] as well, from the next one on. */
+    fun attach(api: DiveComputerFlutterApi) = flutterApis.attach(api)
+
+    /** Stops sending to [api], whose engine is going away. */
+    fun detach(api: DiveComputerFlutterApi) = flutterApis.detach(api)
 
     fun d(tag: String, category: String, message: String) {
         Log.d(tag, message)
@@ -37,13 +40,8 @@ object NativeLogger {
     }
 
     private fun sendToFlutter(category: String, level: String, message: String) {
-        val api = flutterApi ?: return
         mainHandler.post {
-            try {
-                api.onLogEvent(category, level, message) {}
-            } catch (_: Exception) {
-                // Don't let logging failures crash the app
-            }
+            flutterApis.forEach { it.onLogEvent(category, level, message) {} }
         }
     }
 }

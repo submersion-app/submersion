@@ -57,7 +57,8 @@ came from in its docstring.
 - `scripts/checks/check_pr_issue_link.py`: every pull request description
   links its issue.
 - `scripts/checks/check_proguard_serial_keep.py`: R8 kept the reflected
-  usb-serial-for-android driver methods.
+  usb-serial-for-android driver methods, the JNI handler methods and the
+  native log bridge.
 - `scripts/checks/check_ruby_versions.py`: every `ruby/setup-ruby` step pins
   the same Ruby.
 - `scripts/checks/check_scripts_index.py`: every script is listed in this
