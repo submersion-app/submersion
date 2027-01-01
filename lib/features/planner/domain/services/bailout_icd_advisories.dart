@@ -1,8 +1,10 @@
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/gas_calculators/domain/icd_calculator.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
 
 /// Finds existing rule-of-fifths advisories in the open-circuit portion of a
 /// CCR bailout schedule.
@@ -13,35 +15,65 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 /// it only extends the existing ICD calculator to bailout output.
 List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
   required List<PlanScheduleRow> loopRows,
-  required List<PlanScheduleRow> bailoutRows,
+  List<PlanScheduleRow> bailoutRows = const [],
   required DiveEnvironment environment,
+  List<PlanBreathingStretch> bailoutTravel = const [],
+  List<PlanStop> bailoutStops = const [],
+  double? failureDepthMeters,
 }) {
-  if (loopRows.isEmpty || bailoutRows.isEmpty) return const [];
+  if (loopRows.isEmpty ||
+      (bailoutRows.isEmpty && bailoutTravel.isEmpty && bailoutStops.isEmpty)) {
+    return const [];
+  }
 
+  final eventRows = [
+    ...bailoutTravel.map(
+      (stretch) => _BailoutEvent(
+        runtimeSeconds: stretch.startSeconds,
+        depthMeters: stretch.startDepthMeters,
+        fO2: stretch.fO2,
+        fHe: stretch.fHe,
+      ),
+    ),
+    ...bailoutStops.map(
+      (stop) => _BailoutEvent(
+        runtimeSeconds: stop.arrivalRuntimeSeconds,
+        depthMeters: stop.depthMeters,
+        fO2: stop.gasFO2,
+        fHe: stop.gasFHe,
+      ),
+    ),
+  ]..sort((a, b) => a.runtimeSeconds.compareTo(b.runtimeSeconds));
+  final events = eventRows.isEmpty
+      ? [
+          for (final row in bailoutRows)
+            _BailoutEvent(
+              runtimeSeconds: row.startRuntimeSeconds,
+              depthMeters: row.kind == PlanScheduleRowKind.ascent
+                  ? loopRows.last.depthMeters
+                  : row.depthMeters,
+              fO2: row.gasFO2,
+              fHe: row.gasFHe,
+            ),
+        ]
+      : eventRows;
   final findings = <PlanIssue>[];
   final loop = loopRows.last;
-  PlanScheduleRow before = loop;
-  for (final row in bailoutRows) {
-    if (row.durationSeconds <= 0) continue;
-    // Travel rows display their arrival depth but breathe the gas selected at
-    // their deeper/start depth. Stop and level rows switch at their displayed
-    // depth. The first bailout travel row therefore switches at the loop row's
-    // depth, not at the first stop it reaches.
-    final transitionDepth = row.kind == PlanScheduleRowKind.ascent
-        ? before.depthMeters
-        : row.depthMeters;
-    final pressure = environment.pressureAtDepth(transitionDepth);
-    final from = identical(before, loop)
-        ? _inspiredLoopGas(before, pressure)
-        : _breathedGas(before);
-    final to = _breathedGas(row);
+  var from = _inspiredLoopGas(
+    loop,
+    environment.pressureAtDepth(failureDepthMeters ?? loop.depthMeters),
+  );
+  for (final event in events) {
+    final transitionDepth = event.depthMeters;
+    final to = _breathedGas(event);
+    if (to == from) continue;
     final result = computeIcd(IcdInputs(gasA: from, gasB: to));
 
     if (result.severity != IcdSeverity.ok) {
       final transition =
           '${_gasLabel(from)} → ${_gasLabel(to)} at '
           '${transitionDepth.toStringAsFixed(1)} m '
-          '(runtime ${row.startRuntimeSeconds}s)';
+          '(runtime ${event.runtimeSeconds}s)';
       findings.add(
         PlanIssue(
           type: PlanIssueType.icdRuleOfFifths,
@@ -50,7 +82,7 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
               'ICD rule-of-fifths ${result.severity.name}: $transition; '
               'nitrogen +${result.n2IncreasePercent.toStringAsFixed(1)}%, '
               'helium −${result.heDecreasePercent.toStringAsFixed(1)}%',
-          atRuntime: row.startRuntimeSeconds,
+          atRuntime: event.runtimeSeconds,
           atDepth: transitionDepth,
           gasMix: to,
           fromGasMix: from,
@@ -60,23 +92,42 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
         ),
       );
     }
-    before = row;
+    from = to;
   }
   return findings;
 }
 
-GasMix _breathedGas(PlanScheduleRow row) =>
+class _BailoutEvent {
+  const _BailoutEvent({
+    required this.runtimeSeconds,
+    required this.depthMeters,
+    required this.fO2,
+    required this.fHe,
+  });
+
+  final int runtimeSeconds;
+  final double depthMeters;
+  final double fO2;
+  final double fHe;
+}
+
+GasMix _breathedGas(_BailoutEvent event) =>
+    gasMixFromInertFractions(fN2: 1 - event.fO2 - event.fHe, fHe: event.fHe);
+
+GasMix _breathedGasFromRow(PlanScheduleRow row) =>
     gasMixFromInertFractions(fN2: 1 - row.gasFO2 - row.gasFHe, fHe: row.gasFHe);
 
 GasMix _inspiredLoopGas(PlanScheduleRow row, double ambient) {
-  if (row.ppO2 <= 0) return _breathedGas(row);
+  if (row.ppO2 <= 0) return _breathedGasFromRow(row);
+  final alveolar = (ambient - waterVaporPressure).clamp(0.0, double.infinity);
+  if (alveolar <= 0) return _breathedGasFromRow(row);
   return inspiredLoopGasMix(
         diluentN2: 1 - row.gasFO2 - row.gasFHe,
         diluentHe: row.gasFHe,
         setpoint: row.ppO2,
-        ambient: ambient,
+        ambient: alveolar,
       ) ??
-      _breathedGas(row);
+      _breathedGasFromRow(row);
 }
 
 String _gasLabel(GasMix gas) =>

@@ -593,6 +593,14 @@ class _SlateLayout {
           bold: true,
           color: PdfColors.red900,
         ),
+      if (l.issueText case final issueText?)
+        for (final issue in b.issues)
+          if (issue.type == PlanIssueType.icdRuleOfFifths)
+            text(
+              '! ${issueText(issue, units)}',
+              bold: true,
+              color: PdfColors.red900,
+            ),
     ];
   }
 

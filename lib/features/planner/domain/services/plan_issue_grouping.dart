@@ -1,7 +1,8 @@
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 
-/// What identifies one warning row: the type and severity it groups by.
-typedef PlanIssueKey = (PlanIssueType, PlanIssueSeverity);
+/// What identifies one warning row: usually type and severity, with the
+/// transition runtime added for ICD advisories so each switch stays visible.
+typedef PlanIssueKey = (PlanIssueType, PlanIssueSeverity, int?);
 
 /// One warning row standing in for every [PlanIssue] of the same type and
 /// severity. [issue] is the representative the row is rendered from and
@@ -12,8 +13,14 @@ class GroupedPlanIssue {
   final PlanIssue issue;
   final int count;
 
-  PlanIssueKey get key => (issue.type, issue.severity);
+  PlanIssueKey get key => planIssueKey(issue);
 }
+
+PlanIssueKey planIssueKey(PlanIssue issue) => (
+  issue.type,
+  issue.severity,
+  issue.type == PlanIssueType.icdRuleOfFifths ? issue.atRuntime : null,
+);
 
 /// Collapses issues the engine raised once per segment (gas density, END,
 /// ppO2 and so on) into one row per type and severity, keeping the
@@ -22,11 +29,11 @@ class GroupedPlanIssue {
 /// the hard limit, 4 legs" once instead of scrolling past the same line four
 /// times.
 List<GroupedPlanIssue> groupPlanIssues(List<PlanIssue> issues) {
-  final order = <(PlanIssueType, PlanIssueSeverity)>[];
-  final groups = <(PlanIssueType, PlanIssueSeverity), GroupedPlanIssue>{};
+  final order = <PlanIssueKey>[];
+  final groups = <PlanIssueKey, GroupedPlanIssue>{};
 
   for (final issue in issues) {
-    final key = (issue.type, issue.severity);
+    final key = planIssueKey(issue);
     final existing = groups[key];
     if (existing == null) {
       order.add(key);

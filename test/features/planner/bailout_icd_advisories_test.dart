@@ -35,7 +35,9 @@ void main() {
   test('a pure oxygen loop has no inert gas to redistribute at bailout', () {
     expect(
       bailoutIcdRuleOfFifthsAdvisories(
-        loopRows: [_row(runtime: 60, depth: 3, o2: 1, he: 0, ppO2: 1.3)],
+        // At 3 m, the modeled inspired pressure leaves no inert gas in this
+        // Tx10/80 loop even though its diluent contains helium.
+        loopRows: [_row(runtime: 60, depth: 3, o2: .10, he: .80, ppO2: 1.3)],
         bailoutRows: [_row(runtime: 120, depth: 3, o2: .21, he: 0)],
         environment: DiveEnvironment.standard,
       ),
@@ -61,15 +63,15 @@ void main() {
 
     expect(issues, hasLength(1));
     expect(issues.single.type, PlanIssueType.icdRuleOfFifths);
-    expect(issues.single.message, contains('39/54 → 50/0 at 21.0 m'));
+    expect(issues.single.message, contains('40/54 → 50/0 at 21.0 m'));
     expect(issues.single.message, contains('runtime 60s'));
     expect(issues.single.atDepth, 21);
   });
 
   test('checks later bailout gas switches as open-circuit transitions', () {
     final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
-    final first = _row(runtime: 120, depth: 21, o2: .50, he: 0);
-    final second = _row(runtime: 180, depth: 6, o2: .80, he: 0);
+    final first = _row(runtime: 120, depth: 21, o2: .30, he: .65);
+    final second = _row(runtime: 180, depth: 6, o2: .50, he: 0);
 
     final issues = bailoutIcdRuleOfFifthsAdvisories(
       loopRows: [loop],
@@ -78,7 +80,8 @@ void main() {
     );
 
     expect(issues, hasLength(1));
-    expect(issues.single.message, contains('21.0 m'));
+    expect(issues.single.atRuntime, 120);
+    expect(issues.single.message, contains('30/65 → 50/0'));
   });
 
   test('does not add a finding when the bailout gas is unchanged', () {

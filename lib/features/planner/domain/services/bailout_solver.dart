@@ -662,10 +662,24 @@ class BailoutSolver {
       spentAtWorst: spentAtWorst,
       scheduleRows: ocSchedule.rows,
     );
+    final ocStops = unfoldedOcStops(
+      worst,
+      bailoutPlan: bailoutPlan,
+      policy: policy,
+      bailoutTanks: bailoutTanks,
+    );
+    final ocTravel = ocTravelStretches(
+      worst,
+      bailoutPlan: bailoutPlan,
+      policy: policy,
+      bailoutTanks: bailoutTanks,
+    );
     final icdIssues = bailoutIcdRuleOfFifthsAdvisories(
       loopRows: ccrRows,
-      bailoutRows: ocSchedule.rows,
       environment: environment,
+      bailoutTravel: ocTravel,
+      bailoutStops: ocStops,
+      failureDepthMeters: worst.depthMeters,
     );
     return BailoutOutcome(
       gasGap: bailoutPlan.coversDepth(deepestPoint)
@@ -694,18 +708,8 @@ class BailoutSolver {
       ],
       ccrRows: ccrRows,
       worstCaseRows: [...ccrRows, ...ocSchedule.rows],
-      ocStops: unfoldedOcStops(
-        worst,
-        bailoutPlan: bailoutPlan,
-        policy: policy,
-        bailoutTanks: bailoutTanks,
-      ),
-      ocTravel: ocTravelStretches(
-        worst,
-        bailoutPlan: bailoutPlan,
-        policy: policy,
-        bailoutTanks: bailoutTanks,
-      ),
+      ocStops: ocStops,
+      ocTravel: ocTravel,
       ceilingTrace: traces.ceiling,
       decoZoneTrace: traces.decoZone,
       ascentStartSeconds: math.min(
