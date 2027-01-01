@@ -183,6 +183,36 @@ void main() {
       );
     });
 
+    test('stays out of a site in another country, even when a dive there '
+        'names its own', () {
+      final book = _book([
+        _dive(1, countryId: 1),
+        _dive(2, countryId: 1),
+        _dive(3, countryId: 2),
+        _dive(4, placeId: null, place: 'Reef', country: 'Twoland'),
+        _dive(5, placeId: null, place: 'Reef', country: 'Oneland'),
+      ]);
+      final keys = DivingLogSiteKeys(book);
+      final shared = keys.keyFor(book.dives[0]);
+      expect(keys.keyFor(book.dives[2]), shared);
+      expect(keys.locationOf(book.dives[3]).country, 'Twoland');
+      expect(keys.keyFor(book.dives[3]), isNot(shared));
+      expect(keys.keyFor(book.dives[4]), shared);
+    });
+
+    for (final spelling in ['Egypt ', '\u00c4gypten']) {
+      test('a country spelled "$spelling" is no other country', () {
+        final book = _book([
+          _dive(1, country: 'Egypt'),
+          _dive(2, country: 'Egypt'),
+          _dive(3, country: spelling),
+          _dive(4, placeId: null, place: 'Reef', country: spelling),
+        ]);
+        final keys = DivingLogSiteKeys(book);
+        expect(keys.keyFor(book.dives[3]), keys.keyFor(book.dives[0]));
+      });
+    }
+
     test('joins the shared site under any spelling its dives use', () {
       final book = _book([
         _dive(1, cityId: 1),

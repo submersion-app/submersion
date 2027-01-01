@@ -1270,7 +1270,11 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
           payload,
           notifierState,
         ),
-        guideRoles: ImportGuideRoleKeeper(repos.buddyRepository, payload),
+        guideRoles: ImportGuideRoleKeeper(
+          repos.buddyRepository,
+          repos.diveRepository,
+          payload,
+        ),
       );
       consolidated = summary.consolidated;
       removedDiveIds = summary.removedDiveIds;

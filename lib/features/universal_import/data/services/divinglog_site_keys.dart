@@ -1,3 +1,4 @@
+import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 
@@ -59,11 +60,16 @@ class DivingLogSiteKeys {
     };
     // A dive with only text can spell its place the way one of these dives
     // does rather than the way the shared site ended up being named.
-    // Only one that names the place: a city alone can hold any site.
+    // Only one that names the place: a city alone can hold any site. And not
+    // in another country than the site's: a dive with only text that says so
+    // as well has no row to prove it was at this site and not at one of the
+    // same name over there.
     for (final dive in divesByPlace.values.expand((dives) => dives)) {
       final own = _ownLocation(dive);
       if (own.place == null || shared.containsKey(own.key)) continue;
-      _byOwnKey.putIfAbsent(own.key!, () => _sharedLocation(dive)!);
+      final site = _sharedLocation(dive)!;
+      if (!_agrees(own.country, site.country)) continue;
+      _byOwnKey.putIfAbsent(own.key!, () => site);
     }
     _byOwnKey.addAll(shared);
   }
@@ -213,9 +219,15 @@ class DivingLogSiteKeys {
   }
 
   /// Whether a dive naming [own] can lie in [country]: one that names no
-  /// country contradicts nothing.
-  static bool _agrees(String? own, String? country) =>
-      own == null || own.toLowerCase() == country?.toLowerCase();
+  /// country contradicts nothing, nor does one that spells it otherwise or in
+  /// another language.
+  static bool _agrees(String? own, String? country) {
+    if (own == null) return true;
+    if (country == null) return false;
+    if (own.trim().toLowerCase() == country.trim().toLowerCase()) return true;
+    final code = countryCodeFor(own);
+    return code != null && code == countryCodeFor(country);
+  }
 
   static String? _text(String? value) =>
       value == null || value.trim().isEmpty ? null : value;

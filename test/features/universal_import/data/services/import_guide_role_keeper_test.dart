@@ -1,4 +1,7 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart'
+    show DiveDataSourcesCompanion;
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -32,6 +35,8 @@ void main() {
     required List<String> stored,
     required List<String> imported,
     String source = 'divinglog_sqlite',
+    String? storedFormat = 'divingLogSqlite',
+    bool downloadedToo = false,
   }) async {
     for (final id in ['stored', 'imported']) {
       await dives.createDive(
@@ -40,6 +45,31 @@ void main() {
           dateTime: DateTime.utc(2024, 6, 1, 9),
           maxDepth: 18,
           runtime: const Duration(minutes: 40),
+        ),
+      );
+    }
+    if (storedFormat != null) {
+      final now = DateTime.utc(2024, 7);
+      await dives.saveComputerReading(
+        DiveDataSourcesCompanion(
+          id: const Value('source'),
+          diveId: const Value('stored'),
+          isPrimary: Value(!downloadedToo),
+          sourceFileFormat: Value(storedFormat),
+          importedAt: Value(now),
+          createdAt: Value(now),
+        ),
+      );
+    }
+    if (downloadedToo) {
+      final now = DateTime.utc(2024, 6, 2);
+      await dives.saveComputerReading(
+        DiveDataSourcesCompanion(
+          id: const Value('download'),
+          diveId: const Value('stored'),
+          isPrimary: const Value(true),
+          importedAt: Value(now),
+          createdAt: Value(now),
         ),
       );
     }
@@ -59,6 +89,7 @@ void main() {
       diveRepository: dives,
       guideRoles: ImportGuideRoleKeeper(
         buddies,
+        dives,
         ImportPayload(entities: const {}, metadata: {'source': source}),
       ),
     );
@@ -71,6 +102,43 @@ void main() {
       await rolesAfterFold(
         stored: [DiveRole.diveGuideId],
         imported: [DiveRole.diveMasterId],
+      ),
+      [DiveRole.diveGuideId],
+    );
+  });
+
+  test('nor on a dive that was downloaded as well', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.diveGuideId],
+        imported: [DiveRole.diveMasterId],
+        downloadedToo: true,
+      ),
+      [DiveRole.diveGuideId],
+    );
+  });
+
+  for (final format in [null, 'uddf']) {
+    test('a Dive Guide on a dive from ${format ?? 'no file'} was meant, so '
+        'the Divemaster is added', () async {
+      expect(
+        await rolesAfterFold(
+          stored: [DiveRole.diveGuideId],
+          imported: [DiveRole.diveMasterId],
+          storedFormat: format,
+        ),
+        unorderedEquals([DiveRole.diveGuideId, DiveRole.diveMasterId]),
+      );
+    });
+  }
+
+  test('a dive from a DiveMate file holds the same mistake', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.diveGuideId],
+        imported: [DiveRole.diveMasterId],
+        source: 'divemate_ddb',
+        storedFormat: 'diveMateDdb',
       ),
       [DiveRole.diveGuideId],
     );
@@ -99,6 +167,7 @@ void main() {
   test('is for the formats that used to import a Dive Guide', () {
     bool applies(String source) => ImportGuideRoleKeeper(
       buddies,
+      dives,
       ImportPayload(entities: const {}, metadata: {'source': source}),
     ).appliesTo(0);
     expect(applies('divinglog_sqlite'), isTrue);
@@ -107,6 +176,7 @@ void main() {
     expect(
       ImportGuideRoleKeeper(
         buddies,
+        dives,
         const ImportPayload(entities: {}),
       ).appliesTo(0),
       isFalse,
@@ -139,6 +209,7 @@ void main() {
     );
     final keeper = ImportGuideRoleKeeper(
       buddies,
+      dives,
       const PayloadMerger().merge([
         file('f0', 'uddf'),
         file('f1', 'divinglog_sqlite'),
