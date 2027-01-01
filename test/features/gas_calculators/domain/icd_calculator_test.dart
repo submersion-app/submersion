@@ -23,6 +23,15 @@ IcdResult _icd({
 
 void main() {
   group('computeIcd', () {
+    test('calculates inspired nitrogen partial-pressure rise at pressure', () {
+      final rise = icdNitrogenRiseBar(
+        const IcdInputs(gasA: GasMix(o2: 20, he: 55), gasB: GasMix(o2: 50)),
+        ambientPressureBar: 3.1,
+      );
+
+      expect(rise, closeTo(0.775, 1e-9));
+    });
+
     test('Tx 20/25 to EAN32 violates the rule of fifths', () {
       // He falls 25 -> 0 (decrease 25), N2 rises 55 -> 68 (increase 13).
       // Allowed increase is 25 / 5 = 5, far below the actual 13.

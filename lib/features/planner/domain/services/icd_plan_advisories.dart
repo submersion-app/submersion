@@ -4,10 +4,6 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 
-/// The planning heuristic used by the depth-aware ICD advisory (issue #6342).
-/// This is deliberately not a physiological safety limit.
-const double icdNitrogenRiseLimitBar = 0.5;
-
 /// Adds advisory findings for the gas changes represented by [rows].  For a
 /// CCR bailout, pass the loop rows separately in [loopRows]; the first OC row
 /// is then compared with the actual loop gas at the bailout point.
@@ -41,7 +37,10 @@ List<PlanIssue> icdPlanAdvisories(
     final from = _actualGas(before, pressure, loopRows: loopRows);
     final to = _actualGas(row, pressure, loopRows: loopRows);
     final result = computeIcd(IcdInputs(gasA: from, gasB: to));
-    final ppN2Rise = (to.n2 - from.n2) / 100 * pressure;
+    final ppN2Rise = icdNitrogenRiseBar(
+      IcdInputs(gasA: from, gasB: to),
+      ambientPressureBar: pressure,
+    );
     final depth = row.depthMeters.toStringAsFixed(1);
     final fromLabel = _gasLabel(from);
     final toLabel = _gasLabel(to);

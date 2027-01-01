@@ -27,6 +27,8 @@ class IcdCalculator extends ConsumerWidget {
     final inputs = ref.watch(icdInputsProvider);
     final warningsEnabled = ref.watch(icdWarningsEnabledProvider);
     final result = ref.watch(icdResultProvider);
+    final ambientPressureBar = ref.watch(icdAmbientPressureProvider);
+    final nitrogenRiseBar = ref.watch(icdNitrogenRiseBarProvider);
     final suggestions = ref.watch(icdFixSuggestionsProvider);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -74,12 +76,15 @@ class IcdCalculator extends ConsumerWidget {
                     ref.read(icdHeBProvider.notifier).state = value,
               ),
               const SizedBox(height: 16),
+              _buildAmbientPressure(context, ref, value: ambientPressureBar),
+              const SizedBox(height: 16),
               _buildResultCard(
                 context,
                 ref,
                 textTheme: textTheme,
                 colorScheme: colorScheme,
                 result: result,
+                nitrogenRiseBar: nitrogenRiseBar,
                 warningsEnabled: warningsEnabled,
                 suggestions: suggestions,
               ),
@@ -170,12 +175,35 @@ class IcdCalculator extends ConsumerWidget {
   // Result card
   // ===========================================================================
 
+  Widget _buildAmbientPressure(
+    BuildContext context,
+    WidgetRef ref, {
+    required double value,
+  }) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: _buildSliderSection(
+        context,
+        label: context.l10n.gasCalculators_icd_ambientPressure,
+        value: value,
+        unit: ' bar',
+        min: 1,
+        max: 6,
+        divisions: 50,
+        fractionDigits: 1,
+        onChanged: (pressure) =>
+            ref.read(icdAmbientPressureProvider.notifier).state = pressure,
+      ),
+    ),
+  );
+
   Widget _buildResultCard(
     BuildContext context,
     WidgetRef ref, {
     required TextTheme textTheme,
     required ColorScheme colorScheme,
     required IcdResult result,
+    required double nitrogenRiseBar,
     required bool warningsEnabled,
     required IcdFixSuggestions suggestions,
   }) {
@@ -251,6 +279,12 @@ class IcdCalculator extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            _buildNitrogenRiseAdvisory(
+              context,
+              colorScheme: colorScheme,
+              riseBar: nitrogenRiseBar,
+            ),
             // Only a violation needs fixing; a caution already complies.
             if (result.severity == IcdSeverity.violation) ...[
               const SizedBox(height: 16),
@@ -293,6 +327,43 @@ class IcdCalculator extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildNitrogenRiseAdvisory(
+    BuildContext context, {
+    required ColorScheme colorScheme,
+    required double riseBar,
+  }) {
+    final exceeded = riseBar > icdNitrogenRiseLimitBar + 1e-9;
+    final text = exceeded
+        ? context.l10n.gasCalculators_icd_nitrogenRiseWarning(
+            formatFixedForDisplay(riseBar, 2),
+            formatFixedForDisplay(icdNitrogenRiseLimitBar, 2),
+          )
+        : context.l10n.gasCalculators_icd_nitrogenRiseAssessment(
+            formatFixedForDisplay(riseBar, 2),
+            formatFixedForDisplay(icdNitrogenRiseLimitBar, 2),
+          );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          exceeded ? Icons.warning_amber : Icons.info_outline,
+          color: exceeded ? colorScheme.error : colorScheme.onPrimaryContainer,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              color: exceeded
+                  ? colorScheme.error
+                  : colorScheme.onPrimaryContainer,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -392,6 +463,7 @@ class IcdCalculator extends ConsumerWidget {
     required double min,
     required double max,
     required int divisions,
+    int fractionDigits = 0,
     required ValueChanged<double> onChanged,
   }) {
     final scheme = Theme.of(context).colorScheme;
@@ -422,7 +494,7 @@ class IcdCalculator extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                '${value.toStringAsFixed(0)}$unit',
+                '${value.toStringAsFixed(fractionDigits)}$unit',
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.onPrimaryContainer,
@@ -433,7 +505,7 @@ class IcdCalculator extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Semantics(
-          label: '$label: ${value.toStringAsFixed(0)}$unit',
+          label: '$label: ${value.toStringAsFixed(fractionDigits)}$unit',
           child: Slider(
             value: value.clamp(min, max),
             min: min,

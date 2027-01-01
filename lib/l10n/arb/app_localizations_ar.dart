@@ -21004,6 +21004,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => 'الضغط المحيط عند التبديل';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'يرتفع ضغط النيتروجين المستنشق $rise bar عند الضغط المحدد؛ حد الإرشاد: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'تم تجاوز إرشاد ارتفاع النيتروجين: $rise bar عند الضغط المحدد؛ الحد: $limit bar. هذا إرشاد للتخطيط وليس حدًا للسلامة.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'تقييم ICD معطل في الإعدادات > إزالة الضغط.';
 

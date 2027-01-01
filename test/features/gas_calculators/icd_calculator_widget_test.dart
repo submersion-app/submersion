@@ -78,6 +78,22 @@ void main() {
     expect(find.text('Set O2 to 63%'), findsOneWidget);
   });
 
+  testWidgets('shows the nitrogen-rise heuristic at the selected pressure', (
+    tester,
+  ) async {
+    final ref = await _pump(tester);
+
+    ref.read(icdAmbientPressureProvider.notifier).state = 3.1;
+    await tester.pumpAndSettle();
+
+    expect(ref.read(icdNitrogenRiseBarProvider), closeTo(0.961, 0.001));
+    expect(
+      find.textContaining('Nitrogen-rise heuristic exceeded'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('limit: 0.50 bar'), findsOneWidget);
+  });
+
   testWidgets("applying the current gas's He fix resolves without touching the "
       'switched-to gas', (tester) async {
     final ref = await _pump(tester);

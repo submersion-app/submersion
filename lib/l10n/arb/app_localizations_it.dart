@@ -20631,6 +20631,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Pressione ambiente al cambio';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'L\'azoto inspirato aumenta di $rise bar alla pressione selezionata; limite euristico: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Superato il limite euristico dell\'aumento di azoto: $rise bar alla pressione selezionata; limite: $limit bar. È un\'euristica di pianificazione, non una soglia di sicurezza.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'La valutazione ICD è disattivata in Impostazioni > Decompressione.';
 

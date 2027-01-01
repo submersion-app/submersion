@@ -20596,6 +20596,20 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Umgebungsdruck beim Wechsel';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'Der inspirierte Stickstoff steigt beim ausgewählten Druck um $rise bar; Richtwert: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Richtwert für den Stickstoffanstieg überschritten: $rise bar beim ausgewählten Druck; Grenzwert: $limit bar. Dies ist ein Planungsrichtwert, kein Sicherheitsgrenzwert.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'Die ICD-Bewertung ist in Einstellungen > Dekompression ausgeschaltet.';
 

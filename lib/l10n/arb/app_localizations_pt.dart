@@ -20628,6 +20628,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => 'Pressão ambiente na troca';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'O nitrogénio inspirado aumenta $rise bar à pressão selecionada; limite heurístico: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Limite heurístico de aumento de nitrogénio excedido: $rise bar à pressão selecionada; limite: $limit bar. Isto é uma heurística de planeamento, não um limiar de segurança.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'A avaliação de ICD está desativada em Configurações > Descompressão.';
 

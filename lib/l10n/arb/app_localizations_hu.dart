@@ -20554,6 +20554,20 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Környezeti nyomás a váltásnál';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'A belélegzett nitrogén $rise barral nő a kiválasztott nyomáson; heurisztikus határérték: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'A nitrogénnövekedés heurisztikus határértéke túllépve: $rise bar a kiválasztott nyomáson; határérték: $limit bar. Ez tervezési heurisztika, nem biztonsági küszöb.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'Az ICD-értékelés ki van kapcsolva a Beállítások > Dekompresszió menüben.';
 

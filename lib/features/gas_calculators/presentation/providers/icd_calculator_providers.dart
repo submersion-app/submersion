@@ -20,6 +20,11 @@ final icdO2BProvider = StateProvider<double>((ref) => 32.0);
 /// He% of Gas B.
 final icdHeBProvider = StateProvider<double>((ref) => 0.0);
 
+/// Ambient pressure at the gas switch, in bar, for the depth-aware nitrogen
+/// partial-pressure heuristic. The calculator has no dive profile, so the
+/// diver supplies the pressure directly.
+final icdAmbientPressureProvider = StateProvider<double>((ref) => 1.0);
+
 /// Whether the assessment is shown at all. The calculator has no control of
 /// its own for this; it only ever reflects the Settings > Decompression
 /// toggle, so it is a plain derived provider rather than a `StateProvider`.
@@ -47,6 +52,13 @@ final icdResultProvider = Provider<IcdResult>((ref) {
   return computeIcd(ref.watch(icdInputsProvider));
 });
 
+final icdNitrogenRiseBarProvider = Provider<double>((ref) {
+  return icdNitrogenRiseBar(
+    ref.watch(icdInputsProvider),
+    ambientPressureBar: ref.watch(icdAmbientPressureProvider),
+  );
+});
+
 /// Suggested He% fixes, one per gas kept unchanged. Shown beside the
 /// assessment only for an [IcdSeverity.violation]: a caution already
 /// complies with the rule of fifths.
@@ -61,5 +73,6 @@ void resetIcdCalculator(WidgetRef ref) {
   ref.invalidate(icdHeAProvider);
   ref.invalidate(icdO2BProvider);
   ref.invalidate(icdHeBProvider);
+  ref.invalidate(icdAmbientPressureProvider);
   // icdWarningsEnabled always reflects the settings value; nothing to reset.
 }

@@ -20335,6 +20335,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Ambient pressure at the switch';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'Inspired nitrogen rises $rise bar at the selected pressure; heuristic limit: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Nitrogen-rise heuristic exceeded: $rise bar at the selected pressure; limit: $limit bar. This is a planning heuristic, not a safety threshold.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'The ICD assessment is turned off in Settings > Decompression.';
 

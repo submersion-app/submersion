@@ -19611,6 +19611,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => '切换时的环境压力';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return '在所选压力下，吸入氮气上升 $rise bar；启发式限值：$limit bar。';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return '超过氮气上升启发式限值：在所选压力下为 $rise bar，限值为 $limit bar。这是规划启发式指标，不是安全阈值。';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice => 'ICD评估已在设置 > 减压中关闭。';
 
   @override

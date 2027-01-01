@@ -12615,6 +12615,15 @@
       }
     }
   },
+  "gasCalculators_icd_ambientPressure": "Ambient pressure at the switch",
+  "gasCalculators_icd_nitrogenRiseAssessment": "Inspired nitrogen rises {rise} bar at the selected pressure; heuristic limit: {limit} bar.",
+  "gasCalculators_icd_nitrogenRiseWarning": "Nitrogen-rise heuristic exceeded: {rise} bar at the selected pressure; limit: {limit} bar. This is a planning heuristic, not a safety threshold.",
+  "@gasCalculators_icd_nitrogenRiseAssessment": {
+    "placeholders": {"rise": {"type": "String"}, "limit": {"type": "String"}}
+  },
+  "@gasCalculators_icd_nitrogenRiseWarning": {
+    "placeholders": {"rise": {"type": "String"}, "limit": {"type": "String"}}
+  },
   "gasCalculators_icd_disabledNotice": "The ICD assessment is turned off in Settings > Decompression.",
   "gasCalculators_icd_suggestionsTitle": "Make it comply",
   "gasCalculators_icd_suggestionSetHe": "Set He to {he}%",

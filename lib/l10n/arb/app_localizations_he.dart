@@ -20191,6 +20191,19 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => 'לחץ הסביבה בעת המעבר';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'החנקן הנשאף עולה ב-$rise bar בלחץ שנבחר; גבול היוריסטי: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'חריגה מהגבול היוריסטי לעליית חנקן: $rise bar בלחץ שנבחר; הגבול: $limit bar. זהו כלי תכנון היוריסטי, לא סף בטיחות.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'הערכת ה-ICD כבויה בהגדרות > דקומפרסיה.';
 

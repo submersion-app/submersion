@@ -7,6 +7,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/icd_plan_advisories.dart';
+import 'package:submersion/features/gas_calculators/domain/icd_calculator.dart';
 
 PlanScheduleRow _row({
   required int runtime,

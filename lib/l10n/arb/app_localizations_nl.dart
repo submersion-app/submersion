@@ -20509,6 +20509,20 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Omgevingsdruk bij de gaswissel';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'De ingeademde stikstof stijgt $rise bar bij de geselecteerde druk; heuristische limiet: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Heuristische limiet voor stikstofstijging overschreden: $rise bar bij de geselecteerde druk; limiet: $limit bar. Dit is een planningsheuristiek, geen veiligheidsdrempel.';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'De ICD-beoordeling is uitgeschakeld in Instellingen > Decompressie.';
 

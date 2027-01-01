@@ -32395,6 +32395,24 @@ abstract class AppLocalizations {
   /// **'Rule of fifths violated: nitrogen rises {increase}%, the allowed maximum is {max}%.'**
   String gasCalculators_icd_violation(String increase, String max);
 
+  /// No description provided for @gasCalculators_icd_ambientPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambient pressure at the switch'**
+  String get gasCalculators_icd_ambientPressure;
+
+  /// No description provided for @gasCalculators_icd_nitrogenRiseAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspired nitrogen rises {rise} bar at the selected pressure; heuristic limit: {limit} bar.'**
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit);
+
+  /// No description provided for @gasCalculators_icd_nitrogenRiseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrogen-rise heuristic exceeded: {rise} bar at the selected pressure; limit: {limit} bar. This is a planning heuristic, not a safety threshold.'**
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit);
+
   /// No description provided for @gasCalculators_icd_disabledNotice.
   ///
   /// In en, this message translates to:

@@ -19878,6 +19878,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => '切り替え時の周囲圧力';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return '選択した圧力で吸気窒素が$rise bar上昇します。ヒューリスティック上限：$limit bar。';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return '窒素上昇のヒューリスティック上限を超えています：選択した圧力で$rise bar、上限は$limit barです。これは計画用の目安であり、安全限界ではありません。';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice => 'ICDの評価は「設定」>「減圧」でオフになっています。';
 
   @override

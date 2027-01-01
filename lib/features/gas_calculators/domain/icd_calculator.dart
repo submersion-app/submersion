@@ -23,6 +23,16 @@ class IcdInputs {
   const IcdInputs({required this.gasA, required this.gasB});
 }
 
+/// Inspired nitrogen partial-pressure rise above this value is advisory only.
+const double icdNitrogenRiseLimitBar = 0.5;
+
+/// The inspired nitrogen partial-pressure change across a switch at the
+/// supplied ambient pressure. A negative value means nitrogen falls.
+double icdNitrogenRiseBar(
+  IcdInputs inputs, {
+  required double ambientPressureBar,
+}) => (inputs.gasB.n2 - inputs.gasA.n2) / 100.0 * ambientPressureBar;
+
 class IcdResult {
   final double n2PercentA;
   final double n2PercentB;
