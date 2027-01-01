@@ -287,6 +287,73 @@ void main() {
       expect((await repository.getMapSafetyFindings()).unreviewedDives, 1);
     });
 
+    test('a dive the review has no recording to analyse is not counted: a '
+        'primary source with no samples beside two recordings made at '
+        'once', () async {
+      final site = await seed.site();
+      final dive = await seed.dive(siteId: site);
+      final a = await seed.computer();
+      final b = await seed.computer();
+      await seed.source(dive, primary: true);
+      final first = await seed.source(dive, computerId: a);
+      final second = await seed.source(dive, computerId: b);
+      await seed.profile(dive, samples: 40, sourceId: first, computerId: a);
+      await seed.profile(
+        dive,
+        samples: 40,
+        sourceId: second,
+        computerId: b,
+        start: 5,
+        end: 65,
+      );
+
+      // The review writes no marker for it, so a sweep never clears it.
+      expect((await repository.getMapSafetyFindings()).unreviewedDives, 0);
+    });
+
+    test('a dive with several sources that the review can analyse is '
+        'counted', () async {
+      final site = await seed.site();
+      final a = await seed.computer();
+      final b = await seed.computer();
+
+      // Two computers at once, one of them the primary: its own samples
+      // are the dive.
+      final twoComputers = await seed.dive(siteId: site);
+      final primary = await seed.source(
+        twoComputers,
+        computerId: a,
+        primary: true,
+      );
+      final backup = await seed.source(twoComputers, computerId: b);
+      await seed.profile(twoComputers, sourceId: primary, computerId: a);
+      await seed.profile(twoComputers, sourceId: backup, computerId: b);
+
+      // A primary with no samples beside one recording: that recording
+      // is the whole profile.
+      final oneRecording = await seed.dive(siteId: site);
+      await seed.source(oneRecording, primary: true);
+      final only = await seed.source(oneRecording, computerId: a);
+      await seed.profile(oneRecording, sourceId: only, computerId: a);
+
+      // A primary with no samples beside two recordings that follow one
+      // another: the halves of a combined dive.
+      final combined = await seed.dive(siteId: site);
+      await seed.source(combined, primary: true);
+      final firstHalf = await seed.source(combined, computerId: a);
+      final secondHalf = await seed.source(combined, computerId: b);
+      await seed.profile(combined, sourceId: firstHalf, computerId: a);
+      await seed.profile(
+        combined,
+        sourceId: secondHalf,
+        computerId: b,
+        start: 60,
+        end: 120,
+      );
+
+      expect((await repository.getMapSafetyFindings()).unreviewedDives, 3);
+    });
+
     test('the filter and the diver narrow every figure', () async {
       final me = await seed.diver();
       final other = await seed.diver(name: 'Other');

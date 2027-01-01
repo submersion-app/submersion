@@ -505,7 +505,8 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
         SELECT f.id AS id, f.site_id AS site_id, s.name AS site_name,
           f.type AS type, f.name AS name, f.latitude AS lat,
           f.longitude AS lon, f.bearing_deg AS bearing,
-          f.depth_meters AS depth, f.notes AS notes
+          f.depth_meters AS depth, f.notes AS notes,
+          s.latitude AS site_lat, s.longitude AS site_lon
         FROM site_features f JOIN dive_sites s ON s.id = f.site_id
         WHERE 1 = 1$scope
         ORDER BY f.site_id, f.id
@@ -521,6 +522,10 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
               typeName: r.read<String>('type'),
               name: r.read<String>('name'),
               position: position,
+              sitePosition: _placeOnMap(
+                r.read<double?>('site_lat'),
+                r.read<double?>('site_lon'),
+              ),
               bearingDeg: r.read<double?>('bearing'),
               depthMeters: r.read<double?>('depth'),
               notes: r.read<String>('notes'),

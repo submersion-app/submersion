@@ -547,6 +547,10 @@ class MapTestSeed {
     String diveId, {
     int samples = 2,
     bool primary = true,
+    String? sourceId,
+    String? computerId,
+    int start = 0,
+    int end = 60,
   }) async {
     await db
         .into(db.diveProfileSeries)
@@ -554,10 +558,12 @@ class MapTestSeed {
           DiveProfileSeriesCompanion(
             id: Value(_id('series')),
             diveId: Value(diveId),
+            sourceId: Value(sourceId),
+            computerId: Value(computerId),
             sampleCount: Value(samples),
             isPrimary: Value(primary),
-            startTimestamp: const Value(0),
-            endTimestamp: const Value(60),
+            startTimestamp: Value(start),
+            endTimestamp: Value(end),
             maxDepth: const Value(10),
             firstDepth: const Value(0),
             lastDepth: const Value(0),
@@ -567,6 +573,46 @@ class MapTestSeed {
             updatedAt: const Value(0),
           ),
         );
+  }
+
+  /// A dive computer, for a data source to name.
+  Future<String> computer() async {
+    final id = _id('computer');
+    await db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion(
+            id: Value(id),
+            name: Value(id),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A data source of [diveId]: a computer's recording, or with no
+  /// computer and no series of its own a source that is metadata only.
+  Future<String> source(
+    String diveId, {
+    String? computerId,
+    bool primary = false,
+  }) async {
+    final id = _id('source');
+    final at = DateTime.utc(2026, 1, 1, 0, _next);
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion(
+            id: Value(id),
+            diveId: Value(diveId),
+            computerId: Value(computerId),
+            isPrimary: Value(primary),
+            importedAt: Value(at),
+            createdAt: Value(at),
+          ),
+        );
+    return id;
   }
 
   /// A dive centre of [diverId], at [lat], [lon] when given.

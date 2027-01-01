@@ -638,6 +638,7 @@ void main() {
       expect(landmark.typeName, 'wreck');
       expect(landmark.name, 'Bow');
       expect(landmark.position, const LatLng(12.1, -68.29));
+      expect(landmark.sitePosition, const LatLng(12.0, -68.0));
       expect(landmark.bearingDeg, 135);
       expect(landmark.depthMeters, 28.5);
       expect(landmark.notes, 'Lies on her side');
@@ -694,6 +695,16 @@ void main() {
         expect(filtered.landmarks.map((f) => f.siteId), [hidden, theirs, mine]);
       },
     );
+
+    test('a feature of a site with no position is read, with no site '
+        'position', () async {
+      final me = await seed.diver();
+      final site = await seed.site(diverId: me, lat: null, lon: null);
+      await seed.feature(site);
+
+      final read = await repository.getMapLandmarks(diverId: me);
+      expect(read.landmarks.single.sitePosition, isNull);
+    });
 
     test('a feature with a bad position is counted, not drawn, and an '
         'unknown type name is read as it is', () async {

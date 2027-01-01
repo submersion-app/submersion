@@ -611,6 +611,12 @@ right.
 - **"Haven't been reviewed" counts any series with more than one sample,**
   primary or not: a dive imported from a file can have no primary series,
   and the review analyses its samples all the same.
+  A dive the review has no one recording to analyse is left out, by the
+  review's own rule (`hasNoRecordingToAnalyse`, which mirrors
+  `diveAnalysisSeriesProvider` from the series' stored summaries): a
+  primary source with no samples beside two or more recordings made at
+  once. The review writes nothing for such a dive, so counting it kept
+  the note through every sweep.
 - **Sites not dived and Landmarks count what they cannot place,** as the
   other layers do. A site with no position, or one off the globe, is one
   the Sites page counts as "Not dived", so the legend says "N sites not
@@ -619,3 +625,14 @@ right.
   feature always has a position, so a landmark is unplaced only when its
   numbers are off the globe (from a sync or an import); the legend says so
   at any zoom, since zooming in never brings it into view.
+- **A landmark leaves its site's own mark clear.** A feature marked on
+  its site's position (an entry point saved where the site is) drew above
+  the site with a 40 px tap box, so a small site under it could not be
+  opened at any zoom landmarks are drawn at. The site's position now takes
+  part in the overlap rule as a point that does not move: a landmark, or a
+  group of them, whose marks would reach it at the closest zoom is set on
+  a ring around the site, wide enough to leave the smallest site mark
+  clear (its 10 px and half the landmark's 40). One landmark sits to the
+  site's left, two sit either side of it. This holds whether or not the
+  Sites layer is on, as the other layers' places around a site do, so a
+  mark does not jump when a layer is switched.

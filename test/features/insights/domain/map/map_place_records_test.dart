@@ -73,18 +73,25 @@ void main() {
   });
 
   group('landmarkSlots', () {
-    MapLandmark at(String id, double lat, double lon) => MapLandmark(
+    MapLandmark at(
+      String id,
+      double lat,
+      double lon, {
+      String siteId = 's',
+      LatLng? site,
+    }) => MapLandmark(
       id: id,
-      siteId: 's',
+      siteId: siteId,
       siteName: 'Site',
       typeName: 'wreck',
       position: LatLng(lat, lon),
+      sitePosition: site,
     );
 
-    // A 40 px mark at zoom 18, where a pixel is about 0.58 m at 12 N.
-    Map<String, ({int slot, int of, LatLng anchor})> slots(
-      List<MapLandmark> landmarks,
-    ) => landmarkSlots(landmarks, closestZoom: 18, footprint: 40);
+    // A 40 px mark at zoom 18, where a pixel is about 0.58 m at 12 N, and
+    // a site whose own mark reaches 10 px from its position.
+    Map<String, LandmarkSlot> slots(List<MapLandmark> landmarks) =>
+        landmarkSlots(landmarks, closestZoom: 18, footprint: 40, siteReach: 10);
 
     test('landmarks at one position share it, each with its own slot', () {
       final placed = slots([
@@ -145,13 +152,83 @@ void main() {
     test('the closest zoom decides: the same marks part when the map can '
         'zoom further in', () {
       final pair = [at('a', 12.1, -68.2), at('near', 12.1001, -68.2)];
-      expect(landmarkSlots(pair, closestZoom: 18, footprint: 40), hasLength(2));
-      expect(landmarkSlots(pair, closestZoom: 20, footprint: 40), isEmpty);
+      Map<String, LandmarkSlot> atZoom(double zoom) =>
+          landmarkSlots(pair, closestZoom: zoom, footprint: 40, siteReach: 10);
+      expect(atZoom(18), hasLength(2));
+      expect(atZoom(20), isEmpty);
     });
 
     test('a landmark alone, or no landmark, has no slot', () {
       expect(slots(const []), isEmpty);
       expect(slots([at('a', 12.1, -68.2)]), isEmpty);
+    });
+
+    group('a landmark and its own site', () {
+      const site = LatLng(12.1, -68.2);
+
+      test('a landmark marked on its site\'s position is set beside it, so '
+          'the site keeps its centre', () {
+        final placed = slots([at('a', 12.1, -68.2, site: site)]);
+        final place = placed['a']!;
+        expect((place.slot, place.of), (0, 1));
+        expect(place.anchor.latitude, closeTo(12.1, 1e-7));
+        expect(place.anchor.longitude, closeTo(-68.2, 1e-7));
+        // The site's 10 px and half the mark's 40.
+        expect(place.radius, 30);
+      });
+
+      test('two landmarks on their site sit either side of it, further out '
+          'than they would sit from each other', () {
+        final placed = slots([
+          at('a', 12.1, -68.2, site: site),
+          at('b', 12.1, -68.2, site: site),
+        ]);
+        expect(placed.values.map((s) => s.of).toSet(), {2});
+        expect(placed.values.map((s) => s.radius).toSet(), {30});
+        expect(landmarkRingRadius(2, 40), lessThan(30));
+      });
+
+      test('a ring already wide enough for its marks is wide enough for the '
+          'site', () {
+        final placed = slots([
+          for (final id in ['a', 'b', 'c', 'd', 'e', 'f'])
+            at(id, 12.1, -68.2, site: site),
+        ]);
+        expect(placed.values.map((s) => s.radius).toSet(), {
+          landmarkRingRadius(6, 40),
+        });
+        expect(landmarkRingRadius(6, 40), greaterThan(30));
+      });
+
+      test('a landmark whose mark would reach its site is set around the '
+          'site, which does not move', () {
+        // About 11 m north: 19 px at this zoom.
+        final placed = slots([at('a', 12.1001, -68.2, site: site)]);
+        expect(placed['a']!.anchor.latitude, closeTo(12.1, 1e-7));
+      });
+
+      test('a landmark that zooming parts from its site keeps its place', () {
+        // About 55 m north: 95 px.
+        expect(slots([at('a', 12.1005, -68.2, site: site)]), isEmpty);
+      });
+
+      test('landmarks with no site position are set as before', () {
+        final placed = slots([at('a', 12.1, -68.2), at('b', 12.1, -68.2)]);
+        expect(placed.values.map((s) => s.radius).toSet(), {
+          landmarkRingRadius(2, 40),
+        });
+      });
+
+      test('each site keeps its own landmarks', () {
+        const other = LatLng(13.5, -68.2);
+        final placed = slots([
+          at('a', 12.1, -68.2, site: site),
+          at('b', 13.5, -68.2, siteId: 't', site: other),
+        ]);
+        expect(placed['a']!.anchor.latitude, closeTo(12.1, 1e-7));
+        expect(placed['b']!.anchor.latitude, closeTo(13.5, 1e-7));
+        expect(placed.values.map((s) => s.of).toSet(), {1});
+      });
     });
 
     test('either side of the date line is still one position', () {

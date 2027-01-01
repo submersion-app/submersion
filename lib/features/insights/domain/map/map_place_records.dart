@@ -231,6 +231,7 @@ class MapLandmark {
     required this.typeName,
     this.name = '',
     required this.position,
+    this.sitePosition,
     this.bearingDeg,
     this.depthMeters,
     this.notes = '',
@@ -244,6 +245,10 @@ class MapLandmark {
   final String typeName;
   final String name;
   final LatLng position;
+
+  /// Where its site is, when the map can draw that: the site's own mark
+  /// sits there, and a landmark must not cover it.
+  final LatLng? sitePosition;
   final double? bearingDeg;
   final double? depthMeters;
   final String notes;
@@ -264,9 +269,10 @@ class MapLandmarks {
 /// site sit on top of each other and of the site's bubble.
 const double kLandmarkMinZoom = 14;
 
-/// Where a landmark that shares its place with others sits: `slot` of `of`
-/// on a ring around `anchor`, the middle of the group.
-typedef LandmarkSlot = ({int slot, int of, LatLng anchor});
+/// Where a landmark that shares its place sits: `slot` of `of` on a ring of
+/// `radius` pixels around `anchor`, which is its site's position when the
+/// group holds its site and the middle of the group when it does not.
+typedef LandmarkSlot = ({int slot, int of, LatLng anchor, double radius});
 
 /// The side of a map tile in pixels at zoom 0 (Web Mercator).
 const double _tilePixels = 256;
@@ -274,21 +280,37 @@ const double _tilePixels = 256;
 /// The latitude Web Mercator stops at.
 const double _mercatorMaxLatitude = 85.05112878;
 
-/// A group of landmarks whose marks are set around one point.
+/// A group of landmarks whose marks are set around one point, and the
+/// sites whose own marks that point must stay clear for.
 class _LandmarkGroup {
-  _LandmarkGroup(this.members, this.x, this.y);
+  _LandmarkGroup(this.members, this.sites, this.x, this.y);
 
+  /// The landmarks in it, as indexes. None for a site standing alone.
   final List<int> members;
 
-  /// The middle of its members, in pixels at the closest zoom.
+  /// The sites in it, as indexes: a site is in the group of any landmark
+  /// whose mark would reach the site's own.
+  final List<int> sites;
+
+  /// The middle of its sites when it has any, since a site does not move,
+  /// and of its members when it has none, in pixels at the closest zoom.
   final double x;
   final double y;
 
-  /// How far from its middle the group's marks reach: one mark's half
-  /// width, or for several the ring they are set on and a half width more.
-  double reach(double footprint) => members.length == 1
-      ? footprint / 2
-      : landmarkRingRadius(members.length, footprint) + footprint / 2;
+  /// The ring its marks are set on: wide enough that neighbours touch and,
+  /// around a site, that none reaches the site's own mark. Nothing for a
+  /// lone mark with no site, which stays where it is.
+  double ring(double footprint, double siteReach) {
+    final apart = members.length < 2
+        ? 0.0
+        : landmarkRingRadius(members.length, footprint);
+    return sites.isEmpty ? apart : math.max(apart, siteReach + footprint / 2);
+  }
+
+  /// How far from its middle the group reaches: a site's own mark, or the
+  /// ring its marks are set on and a half width more.
+  double reach(double footprint, double siteReach) =>
+      members.isEmpty ? siteReach : ring(footprint, siteReach) + footprint / 2;
 }
 
 /// The radius of the ring [count] marks of [footprint] pixels are set on
@@ -297,9 +319,9 @@ class _LandmarkGroup {
 double landmarkRingRadius(int count, double footprint) =>
     (footprint / 2) / math.sin(math.pi / count);
 
-/// For each landmark whose mark would overlap another's at [closestZoom],
-/// the closest the map zooms, its place in a group set around one point.
-/// A landmark whose mark stands clear is not in the map.
+/// For each landmark whose mark would overlap another's, or its own site's,
+/// at [closestZoom], the closest the map zooms, its place in a group set
+/// around one point. A landmark whose mark stands clear is not in the map.
 ///
 /// Marks that overlap cover each other, and the one on top takes every
 /// tap. Zooming in parts most of them; those it cannot part (an entry and
@@ -307,6 +329,12 @@ double landmarkRingRadius(int count, double footprint) =>
 /// on a ring around their middle, each with room of its own. Overlap is
 /// judged in pixels, as the marks are drawn: [footprint] is a mark's width,
 /// and a metre is a different number of pixels at every latitude and zoom.
+///
+/// A site's own mark sits on the site's position and reaches [siteReach]
+/// pixels from it. A landmark marked on that spot would cover it at every
+/// zoom landmarks are drawn at, so a group that reaches a site is set
+/// around the site, on a ring that leaves the site's mark clear: the site
+/// keeps its centre, as it does among the other layers' marks.
 ///
 /// Groups are merged until none reaches into another, so a mark is never
 /// moved onto a neighbour: a chain of near marks is one group, and so is a
@@ -316,8 +344,15 @@ Map<String, LandmarkSlot> landmarkSlots(
   List<MapLandmark> landmarks, {
   required double closestZoom,
   required double footprint,
+  required double siteReach,
 }) {
-  if (landmarks.length < 2) return const {};
+  // One point per site that has a landmark: only its own landmarks are
+  // marked on or beside it.
+  final sitePoints = <String, LatLng>{
+    for (final l in landmarks) l.siteId: ?l.sitePosition,
+  }.values.toList();
+  if (landmarks.isEmpty) return const {};
+  if (landmarks.length < 2 && sitePoints.isEmpty) return const {};
   final world = _tilePixels * math.pow(2, closestZoom);
   double xOf(double longitude) => (longitude + 180) / 360 * world;
   double yOf(double latitude) {
@@ -335,26 +370,34 @@ Map<String, LandmarkSlot> landmarkSlots(
 
   final xs = [for (final l in landmarks) xOf(l.position.longitude)];
   final ys = [for (final l in landmarks) yOf(l.position.latitude)];
+  final siteXs = [for (final p in sitePoints) xOf(p.longitude)];
+  final siteYs = [for (final p in sitePoints) yOf(p.latitude)];
 
-  _LandmarkGroup groupOf(List<int> members) {
-    final x0 = xs[members.first];
+  _LandmarkGroup groupOf(List<int> members, List<int> sites) {
+    // Around its sites when it has any: a site's mark does not move.
+    final (around, px, py) = sites.isEmpty
+        ? (members, xs, ys)
+        : (sites, siteXs, siteYs);
+    final x0 = px[around.first];
     var dx = 0.0, y = 0.0;
-    for (final m in members) {
-      dx += across(x0, xs[m]);
-      y += ys[m];
+    for (final i in around) {
+      dx += across(x0, px[i]);
+      y += py[i];
     }
     return _LandmarkGroup(
       members,
-      (x0 + dx / members.length) % world,
-      y / members.length,
+      sites,
+      (x0 + dx / around.length) % world,
+      y / around.length,
     );
   }
 
   var groups = [
-    for (var i = 0; i < landmarks.length; i++) groupOf([i]),
+    for (var i = 0; i < landmarks.length; i++) groupOf([i], const []),
+    for (var i = 0; i < sitePoints.length; i++) groupOf(const [], [i]),
   ];
   while (true) {
-    final reaches = [for (final g in groups) g.reach(footprint)];
+    final reaches = [for (final g in groups) g.reach(footprint, siteReach)];
     final cell = 2 * reaches.reduce(math.max);
     final columns = math.max(1, (world / cell).floor());
     (int, int) cellOf(_LandmarkGroup g) =>
@@ -399,15 +442,22 @@ Map<String, LandmarkSlot> landmarkSlots(
     }
     if (!merged) break;
     final members = <int, List<int>>{};
+    final sites = <int, List<int>>{};
     for (var i = 0; i < groups.length; i++) {
       (members[rootOf(i)] ??= []).addAll(groups[i].members);
+      (sites[rootOf(i)] ??= []).addAll(groups[i].sites);
     }
-    groups = [for (final m in members.values) groupOf(m)];
+    groups = [
+      for (final root in members.keys) groupOf(members[root]!, sites[root]!),
+    ];
   }
 
   final slots = <String, LandmarkSlot>{};
   for (final group in groups) {
-    if (group.members.length < 2) continue;
+    // A mark that stands clear of every other, and of its site, stays put.
+    if (group.members.isEmpty) continue;
+    if (group.members.length < 2 && group.sites.isEmpty) continue;
+    final radius = group.ring(footprint, siteReach);
     final mercator = math.pi * (1 - 2 * group.y / world);
     final anchor = LatLng(
       math.atan((math.exp(mercator) - math.exp(-mercator)) / 2) * 180 / math.pi,
@@ -415,7 +465,7 @@ Map<String, LandmarkSlot> landmarkSlots(
     );
     final ids = [for (final m in group.members) landmarks[m].id]..sort();
     for (final (slot, id) in ids.indexed) {
-      slots[id] = (slot: slot, of: ids.length, anchor: anchor);
+      slots[id] = (slot: slot, of: ids.length, anchor: anchor, radius: radius);
     }
   }
   return slots;

@@ -320,6 +320,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a landmark marked on its site\'s own position sits beside it, '
+      'so the site under it can still be tapped', (tester) async {
+    const onSite = MapLandmark(
+      id: 'entry',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'entry',
+      position: hooker,
+      sitePosition: hooker,
+    );
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([onSite]),
+      center: hooker,
+      zoom: 17,
+    );
+    final site = tester.getCenter(find.byType(FlutterMap));
+    final mark = tester.getRect(markOf('entry'));
+    // The smallest site mark is 20 px across, and all of it is clear.
+    expect(mark.right, lessThanOrEqualTo(site.dx - 10 + 0.01));
+    expect(mark.center.dy, closeTo(site.dy, 0.5));
+
+    await tester.tapAt(site);
+    await settleMap(tester);
+    expect(container.read(selectedMapItemProvider), isNull);
+
+    await tester.tap(markOf('entry'));
+    await settleMap(tester);
+    expect(
+      container.read(selectedMapItemProvider),
+      const InsightsMapSelection(kLandmarksLayerId, 'entry'),
+    );
+  });
+
   testWidgets('landmarks eleven metres apart, which the closest zoom cannot '
       'separate, can both be opened there', (tester) async {
     // 0.0001 degrees of latitude: about 38 px at this map's closest zoom,

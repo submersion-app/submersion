@@ -10,11 +10,13 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
+import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_option_switch.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -30,6 +32,11 @@ const double _markerSize = 40;
 
 /// The closest zoom assumed for a map that sets none.
 const double _fallbackClosestZoom = 18;
+
+/// How far a site's own mark reaches from the site's position: half the
+/// box of the smallest site bubble. A landmark marked on its site's spot
+/// is set this clear of it, so the site under it can still be tapped.
+final double _siteReach = SiteBubble.extentFor(kSiteBubbleMinRadius) / 2;
 
 /// The features the diver marked on their sites, drawn when the map is
 /// zoomed in far enough to tell them apart (issue #6306): the wreck, the
@@ -119,12 +126,12 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
   Map<String, LandmarkSlot> _slots = const {};
 
   /// Where a landmark's marker sits relative to its point: on it, or, in a
-  /// group, in its place on the ring around the group's middle. Two sit
-  /// left and right.
+  /// group, in its place on the ring around the group's point. Two sit
+  /// left and right, and one alone beside its site sits to the left.
   Alignment _placeOf(MapLandmark landmark) {
     final place = _slots[landmark.id];
     if (place == null) return Alignment.center;
-    final radius = landmarkRingRadius(place.of, _markerSize);
+    final radius = place.radius;
     final angle = math.pi + 2 * math.pi * place.slot / place.of;
     // flutter_map moves a marker by half its size times its alignment.
     return Alignment(
@@ -134,7 +141,7 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
   }
 
   /// The point a landmark's marker is tied to: its own position, or its
-  /// group's middle.
+  /// group's point (its site's position, or the group's middle).
   LatLng _pointOf(MapLandmark landmark) =>
       _slots[landmark.id]?.anchor ?? landmark.position;
 
@@ -194,6 +201,7 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
         landmarks,
         closestZoom: closestZoom,
         footprint: _markerSize,
+        siteReach: _siteReach,
       );
     }
     // Only what the view holds: a library can carry thousands of features,

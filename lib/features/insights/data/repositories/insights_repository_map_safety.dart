@@ -125,12 +125,8 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
   /// and what the map cannot show: the dives with findings and no site on
   /// the map, and the dives in scope that have a profile and no review.
   ///
-  /// A dive the review can never mark is not "unreviewed": one with no
-  /// profile, or with a profile of a single sample, which has no ascent to
-  /// look at. A hand-logged logbook would otherwise carry that note for
-  /// ever. Any series counts as a profile, primary or not: a dive imported
-  /// from a file can have no primary series, and the review reads its
-  /// samples as the chart does.
+  /// A dive the review can never mark is not "unreviewed"
+  /// ([_unreviewedDives]).
   Future<MapSafetyFindings> getMapSafetyFindings({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -167,22 +163,7 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
         WHERE ${scope.where} AND (s.id IS NULL OR NOT ($onMap))
         ''', variables: variables).getSingle();
 
-      final df = _diveFilter(filter, alias: 'd');
-      final unreviewed = await _db
-          .customSelect(
-            'SELECT COUNT(*) AS n FROM dives d WHERE 1 = 1 '
-            '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause} '
-            // Any series, not only a primary one: a file import can have
-            // none, and the review analyses its samples all the same.
-            'AND EXISTS (SELECT 1 FROM dive_profile_series ps '
-            'WHERE ps.dive_id = d.id AND ps.sample_count > 1) '
-            'AND NOT EXISTS (SELECT 1 FROM dive_safety_reviews r '
-            'WHERE r.dive_id = d.id)',
-            variables: [
-              for (final p in [?diverId, ...df.params]) Variable(p),
-            ],
-          )
-          .getSingle();
+      final unreviewed = await _unreviewedDives(diverId, filter);
 
       final dives = {
         for (final r in diveRows)
@@ -221,7 +202,7 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
         ],
         unplacedDives: unplaced.read<int>('dives'),
         unplacedDivesAboveInfo: unplaced.read<int>('above'),
-        unreviewedDives: unreviewed.read<int>('n'),
+        unreviewedDives: unreviewed,
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -231,6 +212,51 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
       );
       rethrow;
     }
+  }
+
+  /// How many dives in scope have a profile the review can analyse and no
+  /// review yet.
+  ///
+  /// A dive the review can never mark is not "unreviewed", or the note
+  /// would stay for ever, through every sweep:
+  /// - one with no profile, or with a profile of a single sample, which has
+  ///   no ascent to look at (a hand-logged logbook). Any series counts as a
+  ///   profile, primary or not: a dive imported from a file can have no
+  ///   primary series, and the review reads its samples as the chart does.
+  /// - one with no recording of its own to analyse: a primary source with
+  ///   no samples beside two or more recordings made at once. That rule
+  ///   reads how a dive's series are shared between its sources, so it is
+  ///   the dive repository's, asked only about the dives with more than one
+  ///   source row; every other dive is counted here.
+  Future<int> _unreviewedDives(String? diverId, DiveFilterState filter) async {
+    final df = _diveFilter(filter, alias: 'd');
+    final waiting =
+        'FROM dives d WHERE 1 = 1 '
+        '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause} '
+        'AND EXISTS (SELECT 1 FROM dive_profile_series ps '
+        'WHERE ps.dive_id = d.id AND ps.sample_count > 1) '
+        'AND NOT EXISTS (SELECT 1 FROM dive_safety_reviews r '
+        'WHERE r.dive_id = d.id)';
+    const sources =
+        '(SELECT COUNT(*) FROM dive_data_sources x WHERE x.dive_id = d.id)';
+    final variables = [
+      for (final p in [?diverId, ...df.params]) Variable<Object>(p),
+    ];
+    final oneSource = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS n $waiting AND $sources < 2',
+          variables: variables,
+        )
+        .getSingle();
+    final several = await _db
+        .customSelect(
+          'SELECT d.id AS id $waiting AND $sources >= 2',
+          variables: variables,
+        )
+        .get();
+    final ids = [for (final r in several) r.read<String>('id')];
+    final none = await _diveRepository.getDivesWithNoRecordingToAnalyse(ids);
+    return oneSource.read<int>('n') + ids.length - none.length;
   }
 
   /// The dives behind one site's count on the Safety findings layer:
