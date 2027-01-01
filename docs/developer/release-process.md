@@ -75,7 +75,7 @@ Two things shape what a beta contains:
 
 ### Guards that can stop a beta
 
-All four run in the `precheck` job, within seconds.
+All five run in the `precheck` job, within seconds.
 
 | Guard | What the run does | Meaning | Fix |
 |---|---|---|---|
@@ -83,6 +83,7 @@ All four run in the `precheck` job, within seconds.
 | Build number > 65535 | Fails | Windows `VersionInfoVersion` parts are 16-bit | Requires a new numbering scheme. About four years away at the late-2026 rate of some 36 builds a day |
 | Nothing shippable | Skips every job | Every file changed since the last beta is inert (below) | Nothing to do; by design |
 | Already published | Skips every job | HEAD is the same commit as the newest beta | Nothing to do; a rerun, not a failure |
+| Behind the newest beta | Skips every job | HEAD is a commit the newest beta already contains: an older CI/CD run that was re-run and finished late | Nothing to do; the newer beta holds that commit |
 
 A failed run raises the rolling Beta failure issue. A skipped one raises
 nothing and shows as skipped in the Actions list.
@@ -103,7 +104,7 @@ to miss:
 
 ### Running Beta by hand
 
-Actions > Beta > Run workflow starts a run with no CI gate; the four guards
+Actions > Beta > Run workflow starts a run with no CI gate; the five guards
 still apply. Its one input, `skip-publish`, runs the full signed and notarized
 build, leaves the artifacts on the run for 5 days, and skips the beta-builds
 release, both TestFlight jobs, Play and the web deploy.
@@ -483,7 +484,7 @@ the intake runbooks.
 | Testers not seeing a new TestFlight build | First build of a new version train awaits Beta App Review | Normal; once per train, internal testers unaffected |
 | Mac testers missing one beta, TestFlight job green with a "TestFlight submission limit" warning | Apple's daily limit on Public Beta submissions | Nothing; the next beta goes out. [TestFlight](#testflight) has the command to send the held build |
 | Play upload: "Foreground Service permissions" | The Play Console's Foreground Service declaration needs answering, and it is reachable only from a release | Attach a bundle to a track release, choose Preview and confirm, then follow Go to declaration. The lane prints this hint itself |
-| No beta after a merge, and the Beta run shows as skipped | The CI/CD run did not succeed, or `precheck` found nothing shippable or a commit already published | Read the `precheck` log. For a docs-only or image-only change it is by design |
+| No beta after a merge, and the Beta run shows as skipped | The CI/CD run did not succeed, or `precheck` found nothing shippable, a commit already published, or one behind the newest beta | Read the `precheck` log. For a docs-only or image-only change it is by design |
 | Promotion: "pruned or never built" | The build aged out of the newest-30 window | Promote a retained build instead |
 | Promotion: Play leg fails, build "is on neither the 'beta' nor the 'internal' track" | A newer beta replaced the build on both testing tracks | That build cannot reach Play production. The GitHub release and the App Store submission from the same run stand; the next promotion brings Play back in step |
 | A promoted version never reaches the App Store, promotion green | Apple was still reviewing the previous version, so `submit_existing` skipped | Dispatch the same promotion again once that review has cleared |
