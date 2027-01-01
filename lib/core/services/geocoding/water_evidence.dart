@@ -151,8 +151,7 @@ WaterEvidence? waterEvidenceOfFeature(
   final osmClass = json['class'];
   final type = json['type'];
   final isWater =
-      osmClass == 'water' ||
-      osmClass == 'waterway' ||
+      _isLakeOrRiver(json) ||
       (osmClass == 'natural' && (type == 'bay' || type == 'strait'));
   if (!isWater) return null;
   final tags = json['extratags'];
@@ -165,13 +164,15 @@ WaterEvidence? waterEvidenceOfFeature(
   return WaterEvidence(
     type: water,
     isSea: false,
-    contained: _outlineHolds(json['geojson'], latitude, longitude),
+    contained: _outlineHolds(json['geojson'], latitude, longitude) ?? false,
   );
 }
 
 /// [sea] after OpenStreetMap answered [json] for the same position: a tagged
-/// feature that holds it speaks instead, an untagged lake or river leaves
-/// the kind of water open, and anything else confirms the sea.
+/// feature that holds it speaks instead, a lake or river leaves the kind of
+/// water open unless its outline shows that it does not hold the position,
+/// and anything else confirms the sea. A river often comes as a line, which
+/// shows nothing.
 WaterEvidence confirmSea(
   WaterEvidence sea,
   Map<String, dynamic> json,
@@ -180,50 +181,63 @@ WaterEvidence confirmSea(
 ) {
   final tagged = waterEvidenceOfFeature(json, latitude, longitude);
   if (tagged != null && tagged.contained) return tagged;
-  final inLake =
-      json['class'] == 'water' &&
-      _outlineHolds(json['geojson'], latitude, longitude);
+  final maybeInland =
+      _isLakeOrRiver(json) &&
+      _outlineHolds(json['geojson'], latitude, longitude) != false;
   return WaterEvidence(
-    type: inLake ? null : sea.type,
+    type: maybeInland ? null : sea.type,
     isSea: true,
     contained: sea.contained,
-    confirmed: !inLake,
+    confirmed: !maybeInland,
   );
 }
 
+/// Whether [json] is inland water, rather than a bay or strait.
+bool _isLakeOrRiver(Map<String, dynamic> json) =>
+    json['class'] == 'water' ||
+    json['class'] == 'waterway' ||
+    (json['class'] == 'natural' && json['type'] == 'water');
+
 /// Whether a GeoJSON polygon holds the point, outside its holes (a lake's
-/// islands). False for a line, a point or anything unreadable.
-bool _outlineHolds(Object? geojson, double latitude, double longitude) {
-  if (geojson is! Map) return false;
+/// islands). Null for a line, a point or anything unreadable, which cannot
+/// say.
+bool? _outlineHolds(Object? geojson, double latitude, double longitude) {
+  if (geojson is! Map) return null;
   final coordinates = geojson['coordinates'];
-  if (coordinates is! List) return false;
+  if (coordinates is! List) return null;
   final polygons = switch (geojson['type']) {
     'Polygon' => [coordinates],
     'MultiPolygon' => coordinates,
     _ => const <Object?>[],
   };
+  if (polygons.isEmpty) return null;
+  var unreadable = false;
   for (final rings in polygons) {
-    if (rings is! List || rings.isEmpty) continue;
-    if (_ringHolds(rings.first, latitude, longitude) &&
-        !rings.skip(1).any((hole) => _ringHolds(hole, latitude, longitude))) {
+    final held = rings is List
+        ? [for (final ring in rings) _ringHolds(ring, latitude, longitude)]
+        : const <bool?>[];
+    if (held.isEmpty || held.contains(null)) {
+      unreadable = true;
+    } else if (held.first! && !held.skip(1).contains(true)) {
       return true;
     }
   }
-  return false;
+  return unreadable ? null : false;
 }
 
-/// Ray casting over one GeoJSON ring of `[longitude, latitude]` pairs.
-bool _ringHolds(Object? ring, double latitude, double longitude) {
-  if (ring is! List) return false;
+/// Ray casting over one GeoJSON ring of `[longitude, latitude]` pairs; null
+/// when it is not one.
+bool? _ringHolds(Object? ring, double latitude, double longitude) {
+  if (ring is! List) return null;
   final points = <(double, double)>[];
   for (final pair in ring) {
     if (pair case [final num x, final num y, ...]) {
       points.add((x.toDouble(), y.toDouble()));
     } else {
-      return false;
+      return null;
     }
   }
-  if (points.length < 4) return false;
+  if (points.length < 4) return null;
   var inside = false;
   var (px, py) = points.last;
   for (final (x, y) in points) {

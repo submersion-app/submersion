@@ -133,6 +133,44 @@ void main() {
       expect(confirm(water(_around)).isCertain, isFalse);
     });
 
+    test('inland water that cannot be ruled out leaves it open', () {
+      const line = {
+        'type': 'LineString',
+        'coordinates': [
+          [7.0, 47.0],
+          [9.0, 47.0],
+        ],
+      };
+      for (final json in <Map<String, dynamic>>[
+        {'class': 'waterway', 'type': 'river', 'geojson': line},
+        {'class': 'waterway', 'type': 'river', 'geojson': _around},
+        {'class': 'natural', 'type': 'water', 'geojson': _around},
+        water(null),
+        water(const {'type': 'Polygon', 'coordinates': 'none'}),
+        water(const {'type': 'Polygon', 'coordinates': <Object?>[]}),
+        water(const {
+          'type': 'Polygon',
+          'coordinates': [
+            [
+              [7.0, 46.0],
+              ['x'],
+            ],
+          ],
+        }),
+      ]) {
+        expect(confirm(json).isCertain, isFalse, reason: '$json');
+        expect(confirm(json).type, isNull, reason: '$json');
+      }
+      expect(
+        confirm({
+          'class': 'waterway',
+          'type': 'river',
+          'geojson': _square(20, 20),
+        }).isCertain,
+        isTrue,
+      );
+    });
+
     test('a tagged lake that holds it speaks for itself', () {
       final lake = confirm(water(_around, salt: 'no'));
       expect(lake.type, WaterType.fresh);

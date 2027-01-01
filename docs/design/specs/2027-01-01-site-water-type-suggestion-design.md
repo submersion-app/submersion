@@ -51,6 +51,8 @@ lake or river there. A feature that is only near a quarry is not its water.
   with a position in the built-in catalogue lie inside one. The known cases
   are listed and suggest nothing. The bulk fill, which no one checks site by
   site, also confirms each sea with one request. The editor does not.
+  A lake or river in the answer blocks that, unless its outline shows that
+  it does not hold the position.
 - **OpenStreetMap answers with the nearest feature when none holds the
   point**, so the feature's outline is checked. Its bounding box is not
   enough: a long lake's box covers much land and other water.
