@@ -508,6 +508,70 @@ void main() {
     expect(item.remoteCompressedUploadedAt, isNotNull);
   });
 
+  // Each delete is a call to the store, and there are several.
+  group('what changes while the original is deleted', () {
+    late String id;
+
+    setUp(() async => id = await add(compressed: 1000));
+
+    void whileOriginalGoes(Future<void> Function() change) {
+      store.onDelete = (key) async {
+        if (key == original) await change();
+      };
+    }
+
+    Future<void> expectRestKept() async {
+      expect(store.objects.keys, unorderedEquals([rendition, thumb]));
+      final item = await read(id);
+      expect(item.remoteUploadedAt, isNull);
+      expect(item.remoteCompressedUploadedAt, isNotNull);
+    }
+
+    test('a switch turned off keeps the rest', () async {
+      whileOriginalGoes(() async => rule = LibraryThumbnailRule.off);
+      await expectDropped(id);
+      await expectRestKept();
+    });
+
+    test('an agreement that ends does too', () async {
+      whileOriginalGoes(() async => agreed = false);
+      await expectDropped(id);
+      await expectRestKept();
+    });
+
+    test('a file linked with the same bytes keeps what is left', () async {
+      final stray = StoreKeys.objectKey(hash, extension: 'jpeg');
+      store.objects[stray] = [1, 2, 3];
+      whileOriginalGoes(
+        () => add(source: MediaSourceType.localFile, uploaded: null),
+      );
+
+      expect((await run(id, strays: [stray])).state, 'done');
+      expect(store.objects.keys, unorderedEquals([rendition, stray, thumb]));
+      // They are the file's from here on.
+      expect((await read(id)).remoteCompressedUploadedAt, isNull);
+    });
+  });
+
+  test('a file linked while the last name goes keeps that one', () async {
+    final id = await add();
+    final strays = [
+      for (final ext in ['jpeg', 'jpe'])
+        StoreKeys.objectKey(hash, extension: ext),
+    ];
+    for (final key in strays) {
+      store.objects[key] = [1, 2, 3];
+    }
+    store.onDelete = (key) async {
+      if (key == strays.first) {
+        await add(source: MediaSourceType.localFile, uploaded: null);
+      }
+    };
+
+    await run(id, strays: strays);
+    expect(store.objects.keys, unorderedEquals([strays.last, thumb]));
+  });
+
   test('its own original counts, not one under another name', () async {
     final id = await add();
     await add(filename: 'REEF COPY.jpeg', uploaded: null);

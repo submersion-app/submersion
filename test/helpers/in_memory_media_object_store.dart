@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -122,7 +123,7 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
 
   /// Called after each successful delete, so a test can change state
   /// between two deletes of one sweep.
-  void Function(String key)? onDelete;
+  FutureOr<void> Function(String key)? onDelete;
 
   @override
   Future<void> delete(String key) async {
@@ -138,7 +139,7 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
     }
     objects.remove(key);
     modified.remove(key);
-    onDelete?.call(key);
+    await onDelete?.call(key);
   }
 
   /// (key, resumeStateJson) pairs abandonResume was called with.

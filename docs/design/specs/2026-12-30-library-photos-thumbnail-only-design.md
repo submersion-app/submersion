@@ -163,6 +163,9 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
   that had arrived when the user agreed.
 - A removal is for the bytes it was queued for. If the item has others on record
   by the time it runs or is tried again, it removes nothing.
+- An item can have several copies, each a delete of its own in the store. The
+  switch, the agreement, the bytes on record and who else needs them are checked
+  again before every one, and the first no leaves the rest.
 - Turning the switch off stops removals that have not run yet.
 
 ### Turning it off

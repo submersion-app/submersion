@@ -16,7 +16,7 @@ enum _Outcome {
   /// This item's full copy is gone, or is another item's from here on.
   removed,
 
-  /// It no longer applies, and nothing was removed.
+  /// It no longer applies, and nothing more was removed.
   dropped,
 
   /// It has a thumbnail to send first, which must not go over cellular.
@@ -158,20 +158,8 @@ class FullCopyRemovalProcessor {
     if (kept != null) return kept;
 
     // The look takes time of its own, and can outlast the user turning the
-    // switch off elsewhere.
-    final latest = await _stillWanted(entry);
-    if (latest == null) return _Outcome.dropped;
-    final hash = latest.item.contentHash!;
-    final sharing = await _copies.rowsWithHash(hash);
-    final needed = sharing.any(
-      (row) => row.id != mediaId && _needsFullCopy(row, latest.rule),
-    );
-    if (needed) {
-      await _copies.clearFullCopyStamps(mediaId);
-    } else {
-      await _deleteCopies(latest.item, sharing, strayCopyKeys(entry));
-    }
-    return _Outcome.removed;
+    // switch off elsewhere: what it was for is asked again.
+    return _deleteCopies(entry);
   }
 
   /// Looks for the photo in this device's library, and answers why its copy
@@ -237,35 +225,69 @@ class FullCopyRemovalProcessor {
         takesOver: _takesOver,
       );
 
-  /// Deletes and records the end of [item]'s full copies.
+  /// Deletes the full copies [entry] is for, and records the end of them.
+  ///
+  /// Each delete is a call to the store, which takes time. So whether the
+  /// copies may go, and whether another item needs them, is asked again
+  /// before every one, and the first no leaves the rest.
   ///
   /// Each copy is deleted before it is recorded: a crash between the two
   /// leaves a record of a copy that is gone, which running again puts right,
   /// where the other order would leave a copy nothing knows about. And each
-  /// is recorded before the next is touched, since a removal that fails
+  /// is recorded before the next is touched, since a removal that stops
   /// halfway may never run again: turning the switch off drops it.
+  Future<_Outcome> _deleteCopies(MediaTransferQueueEntry entry) async {
+    final deleted = <String>{};
+    while (true) {
+      final latest = await _stillWanted(entry);
+      if (latest == null) return _Outcome.dropped;
+      final item = latest.item;
+      final sharing = await _copies.rowsWithHash(item.contentHash!);
+      if (sharing.any(
+        (row) => row.id != item.id && _needsFullCopy(row, latest.rule),
+      )) {
+        await _copies.clearFullCopyStamps(item.id);
+        return _Outcome.removed;
+      }
+      final left = _copyKeys(
+        item,
+        sharing,
+        strayCopyKeys(entry),
+      ).difference(deleted);
+      if (left.isEmpty) return _Outcome.removed;
+      final key = left.first;
+      await _store.delete(key);
+      await _recordDeleted(item, key);
+      deleted.add(key);
+      // Nothing left to ask for.
+      if (left.length == 1) return _Outcome.removed;
+    }
+  }
+
+  /// Records that the copy under [key] is gone, if it is [item]'s own.
+  Future<void> _recordDeleted(MediaItem item, String key) async {
+    final hash = item.contentHash!;
+    if (key == _originalKey(hash, item) && item.remoteUploadedAt != null) {
+      await _mediaRepository.clearRemoteUploaded(item.id);
+    } else if (key == _renditionKey(hash, item) &&
+        item.remoteCompressedUploadedAt != null) {
+      await _mediaRepository.clearRemoteCompressed(item.id);
+    }
+  }
+
+  /// Where [item]'s full copies are, its own first.
   ///
   /// The rest go under every name the items [sharing] the bytes give them,
   /// as the same photo linked as `.jpg` and `.jpeg` has two originals, and
   /// under the [strays] the storage check found.
-  Future<void> _deleteCopies(
+  static Set<String> _copyKeys(
     MediaItem item,
     List<MediaItem> sharing,
     List<String> strays,
-  ) async {
+  ) {
     final hash = item.contentHash!;
-    final own = _originalKey(hash, item);
-    final rendition = _renditionKey(hash, item);
-    await _store.delete(own);
-    if (item.remoteUploadedAt != null) {
-      await _mediaRepository.clearRemoteUploaded(item.id);
-    }
-    await _store.delete(rendition);
-    if (item.remoteCompressedUploadedAt != null) {
-      await _mediaRepository.clearRemoteCompressed(item.id);
-    }
-    final rest = {
-      for (final row in sharing) ...[
+    return {
+      for (final row in [item, ...sharing]) ...[
         _originalKey(hash, row),
         _renditionKey(hash, row),
       ],
@@ -273,10 +295,7 @@ class FullCopyRemovalProcessor {
         if (key.startsWith(StoreKeys.objectKeyPrefix(hash)) ||
             key.startsWith(StoreKeys.renditionKeyPrefix(hash)))
           key,
-    }.difference({own, rendition});
-    for (final key in rest) {
-      await _store.delete(key);
-    }
+    };
   }
 
   static String _originalKey(String hash, MediaItem row) => StoreKeys.objectKey(
