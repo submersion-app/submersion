@@ -133,7 +133,8 @@ ends as incomplete.
    because GitHub refuses a review with a single comment outside the diff.
    It never includes pre-existing findings or points already raised.
    Exit code 2 ("Nothing to post"): send nothing, not even an older payload
-   file of the same name.
+   file of the same name. Exit code 3 (the diff could not be read, after one
+   retry): send nothing either and go on as without GitHub access (5.).
 3. It reports a PROBLEM (personal data, tool attribution, no full head SHA):
    do not send, and do not offer the text for pasting either. Show the
    problem; the user decides whether the finding is reworded or left out.

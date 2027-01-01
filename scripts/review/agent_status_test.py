@@ -126,8 +126,46 @@ class ParseLogTest(unittest.TestCase):
         self.assertTrue(status.fetched_diff(calls[0]))
 
     def test_a_diff_written_to_a_file_is_evidence(self):
-        calls = status.parse_log(self._bash("gh pr diff 12 > x.diff", ""))[0]
-        self.assertTrue(status.fetched_diff(calls[0]))
+        cases = (
+            ("gh pr diff 12 > x.diff", "", False),
+            ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1", True),
+        )
+        for command, output, error in cases:
+            with self.subTest(command=command):
+                calls = status.parse_log(self._bash(command, output, error))[0]
+                self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_a_failed_diff_into_a_file_is_no_evidence(self):
+        for command, output in (
+            ("gh pr diff 12 > x.diff", "Exit code 1\ncould not find pull request diff: HTTP 406: x"),
+            ("gh pr diff 12 2>/dev/null", "Exit code 1"),
+            ("gh api repos/o/n/pulls/5/files", '{"message":"Not Found"}gh: Not Found (HTTP 404)'),
+        ):
+            with self.subTest(command=command):
+                calls = status.parse_log(self._bash(command, output, True))[0]
+                self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_error_texts_inside_a_patch_are_no_error(self):
+        for command, output in (
+            ("gh api repos/o/n/pulls/5/files", '[{"filename":"a","patch":"@@ -1 +1 @@\\n+// (HTTP 404)"}]'),
+            ("git diff a...b | cat -n", "     1\t+// answers with HTTP 404"),
+        ):
+            with self.subTest(command=command):
+                calls = status.parse_log(self._bash(command, output))[0]
+                self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_a_pipe_or_quote_over_two_lines_is_one_command(self):
+        url = "gh api repos/o/n/pulls/5/files "
+        for command, read in (
+            (url + "|\n  jq -r '.[].filename'", False),
+            (url + "--jq '.[] |\n  {filename, patch}'", True),
+            (url + "--jq '.[]\n  | .filename'", False),
+            # An apostrophe in a comment opens no quote.
+            ("# don't stop\ngit diff a...b\ngit diff --stat a...b", True),
+        ):
+            with self.subTest(command=command):
+                calls = status.parse_log(self._bash(command, "x"))[0]
+                self.assertEqual(status.fetched_diff(calls[0]), read)
 
     def test_odd_lines_are_skipped(self):
         path = self._log(

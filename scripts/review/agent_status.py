@@ -60,8 +60,14 @@ JQ_FILTER = re.compile(r"(--jq|\s-q|\bjq)\b")
 COMMAND_END = re.compile(r"\s;\s|\n|&&")
 # What a tool printed: a patch, or the error of a command that got none. A
 # pipe (`gh pr diff 1 | head`) hides the exit code, so the text counts too.
-PATCH = re.compile(r"^(diff --git |@@ -)", re.MULTILINE)
-COMMAND_ERROR = re.compile(r"^(fatal|error|gh): |\bHTTP [45]\d\d\b", re.MULTILINE)
+# Only the error lines of git and gh themselves: a diff can talk about HTTP 404.
+PATCH = re.compile(r"^(diff --git |@@ -)|\"patch\":\s*\"", re.MULTILINE)
+COMMAND_ERROR = re.compile(
+    r"^(fatal|error): |\bgh: [^\n]*\(HTTP [45]\d\d\)|^(could not [^\n]*)?HTTP [45]\d\d\b",
+    re.MULTILINE,
+)
+# Output sent to a file, but not errors alone (`2>/dev/null`).
+TO_FILE = re.compile(r"(?<![\d&>=-])>{1,2}\s*[^\s&>]")
 FAILED = "FAILED: "
 # The tool an agent calls to hand its result back; after it, the agent is done.
 HAND_BACK = "SubagentHandback"
@@ -76,9 +82,23 @@ def parse_timestamp(value):
 
 
 def one_line(command):
-    """A command on one line; its own lines stay apart as separate commands."""
-    lines = re.sub(r"\\\r?\n", " ", command).splitlines()
-    return " ; ".join(x for x in (" ".join(line.split()) for line in lines) if x)
+    """A command on one line; its own lines stay apart as separate commands,
+    except where a quote, a pipe or a backslash carries on to the next line."""
+    text = re.sub(r"\\\r?\n", " ", command)
+    text = re.sub(r"(\||&&)[ \t]*\r?\n", r"\1 ", text)
+    parts, quote, start = [], None, 0
+    for i, char in enumerate(text):
+        if quote:
+            quote = None if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "\n":
+            parts.append(text[start:i])
+            start = i + 1
+    parts.append(text[start:])
+    if quote:  # an apostrophe, not a quote: every line counts on its own
+        parts = text.split("\n")
+    return " ; ".join(x for x in (" ".join(part.split()) for part in parts) if x)
 
 
 def result_text(content):
@@ -87,13 +107,16 @@ def result_text(content):
     return str(content or "")
 
 
-def call_failed(result):
-    """Whether a call brought an error and no patch. A patch counts whatever
-    the exit code, which may come from a later command of the same call."""
+def call_failed(result, call):
+    """Whether a call brought an error and no patch. The exit code alone may
+    come from a later command of the same call, so it does not count against
+    a patch in the output or a diff that went to a file."""
     text = result_text(result.get("content"))
     if PATCH.search(text):
         return False
-    return bool(result.get("is_error") or COMMAND_ERROR.search(text))
+    if COMMAND_ERROR.search(text):
+        return True
+    return bool(result.get("is_error")) and not TO_FILE.search(call)
 
 
 def fetched_diff(call):
@@ -141,7 +164,7 @@ def parse_log(path):
                     if block.get("tool_use_id") == hand_back_id and block.get("is_error"):
                         handed_back = False
                     index = call_by_id.pop(block.get("tool_use_id"), None)
-                    if index is not None and call_failed(block):
+                    if index is not None and call_failed(block, calls[index]):
                         calls[index] = FAILED + calls[index]
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue

@@ -35,7 +35,8 @@ Usage:
 Writes RESULT.payload.json next to the result file. --as-text prints one
 Markdown comment to paste by hand instead, for sessions without GitHub
 access. Exit code 0 when fine, 1 when a problem was found (the payload is
-still written, but must not be sent), 2 when there is nothing to post.
+still written, but must not be sent), 2 when there is nothing to post, 3 when
+the PR's diff could not be read (no payload is written).
 """
 
 import argparse
@@ -43,6 +44,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 # `python -I` leaves the script's own folder out of the import path.
@@ -66,7 +68,7 @@ FORBIDDEN_NAMES = re.compile(
 # /home/runner/. An image for a pixel density (`icon@2x.png`) is no address.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
-    r"(?<![\w.:/~-])/(?:(?:srv|mnt|opt|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
+    r"(?<![\w.:/~-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
     r"(?<![\w.~-])/(?:Users|home)/(?!runner(?![\w-]))\w|"
     r"\b[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
@@ -152,11 +154,12 @@ def right_lines(patch):
     """The lines of the new file an inline comment can sit on: added and
     context lines inside a hunk."""
     lines, current = set(), None
-    for row in (patch if isinstance(patch, str) else "").splitlines():
+    # Not splitlines(): it also breaks at a form feed or U+2028 inside a line.
+    for row in (patch if isinstance(patch, str) else "").split("\n"):
         hunk = HUNK.match(row)
         if hunk:
             current = int(hunk.group(1))
-        elif current is not None and row[:1] in ("+", " ", ""):
+        elif current is not None and row[:1] in ("+", " "):
             lines.add(current)
             current += 1
     return lines
@@ -167,13 +170,17 @@ def diff_lines_of(files):
 
 
 def read_diff_lines(repo, number):
-    """The PR's commentable lines by path, or none when it cannot be read:
-    then every finding goes into the body, which GitHub always accepts."""
-    try:
-        return diff_lines_of(files_from_pr(number, repo)[0])
-    except (OSError, subprocess.CalledProcessError, ValueError) as error:
-        print("NOTE: PR diff not readable, all findings go into the body: %s" % error)
-        return {}
+    """The PR's commentable lines by path, or None when they cannot be read.
+    One retry, because GitHub answers with a passing 502 now and then."""
+    for attempt in (1, 2):
+        try:
+            return diff_lines_of(files_from_pr(number, repo)[0])
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
+            detail = (getattr(error, "stderr", None) or str(error)).strip()
+        if attempt == 1:
+            time.sleep(2)
+    print("PR diff not readable, no payload built: %s" % detail)
+    return None
 
 
 def is_inline(finding, diff_lines):
@@ -281,6 +288,8 @@ def main(argv=None):
     diff_lines = None
     if args.repo and not args.as_text:
         diff_lines = read_diff_lines(args.repo, result.get("pr"))
+        if diff_lines is None:
+            return 3
     built = build(result, only, with_model=args.with_model, diff_lines=diff_lines)
     if not built["selected"]:
         print("Nothing to post.")

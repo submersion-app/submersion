@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -163,6 +164,10 @@ class DiffLinesTest(unittest.TestCase):
         )
         self.assertEqual(post.right_lines(patch), {1, 2, 3, 20, 21})
 
+    def test_a_form_feed_or_line_separator_is_no_line_break(self):
+        patch = "@@ -1,0 +1,3 @@\n+\f\n+a\u2028 b\n+c\n"
+        self.assertEqual(post.right_lines(patch), {1, 2, 3})
+
     def test_removed_file_and_missing_patch(self):
         self.assertEqual(post.right_lines("@@ -1,2 +0,0 @@\n-a\n-b"), set())
         self.assertEqual(post.right_lines(None), set())
@@ -212,6 +217,11 @@ class ProblemsTest(unittest.TestCase):
             "see /c/work/repo/lib",
             "see /mnt/c/Users/someone",
             "see /Volumes/Disk/repo",
+            "see /media/someone/disk/repo/lib",
+            "see /run/media/someone/disk",
+            "see /var/folders/ab/cd",
+            "see /tmp/work-someone/x.diff",
+            "see /data/checkouts/repo",
             "see https://docs." + "cla" + "ude.com/x",
             "see https://code." + "cla" + "ude.com/docs",
             "see www." + "cla" + "ude.ai",
@@ -262,7 +272,7 @@ class ProblemsTest(unittest.TestCase):
             "see https://example.org/home/page",
             "`/settings/diver-profile/new` opens without a diver",
             "/dives/123/edit/photos loses the draft",
-            "the literal /tmp/export/x fails on Windows",
+            "a literal /tmp fails on Windows",
             "icon@2x.png and icon@3x.png and icon@1.5x.png are missing",
             "the `.claude` folder and ~/.claude/settings.json",
         ):
@@ -330,15 +340,18 @@ class MainTest(unittest.TestCase):
                     self.assertEqual(code, 1)
                     self.assertIn("finding 2: unknown weight", out.getvalue())
 
-    def _main_with_repo(self, files):
+    def _main_with_repo(self, files, reads=1):
         with tempfile.TemporaryDirectory() as folder:
             path = self._write(folder, result([finding(), finding(line=90)]))
             out = io.StringIO()
             with mock.patch.object(post, "files_from_pr", side_effect=files) as read:
-                with contextlib.redirect_stdout(out):
+                with mock.patch.object(post.time, "sleep"), contextlib.redirect_stdout(out):
                     code = post.main([path, "--repo", "o/n"])
-            read.assert_called_once_with(12, "o/n")
-            with open(os.path.join(folder, "12-abc1234.payload.json"), encoding="utf-8") as fh:
+            self.assertEqual(read.call_args_list, [mock.call(12, "o/n")] * reads)
+            payload = os.path.join(folder, "12-abc1234.payload.json")
+            if not os.path.exists(payload):
+                return code, None, out.getvalue()
+            with open(payload, encoding="utf-8") as fh:
                 return code, json.load(fh), out.getvalue()
 
     def test_repo_checks_the_lines_against_the_pr(self):
@@ -348,11 +361,22 @@ class MainTest(unittest.TestCase):
         self.assertEqual([c["line"] for c in payload["comments"]], [10])
         self.assertIn("`lib/a.dart:90`", payload["body"])
 
-    def test_an_unreadable_pr_diff_puts_everything_into_the_body(self):
-        code, payload, out = self._main_with_repo([FileNotFoundError("gh")])
+    def test_a_short_github_error_is_retried(self):
+        files = [{"filename": "lib/a.dart", "patch": "@@ -9,0 +10 @@\n+x"}]
+        error = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502")
+        code, payload, _ = self._main_with_repo([error, (files, False)], reads=2)
         self.assertEqual(code, 0)
-        self.assertEqual(payload["comments"], [])
-        self.assertIn("NOTE", out)
+        self.assertEqual(len(payload["comments"]), 1)
+
+    def test_an_unreadable_pr_diff_builds_no_payload(self):
+        error = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502: bad gateway")
+        for errors in ([error, error], [FileNotFoundError("gh")] * 2):
+            with self.subTest(errors=errors):
+                code, payload, out = self._main_with_repo(errors, reads=2)
+                self.assertEqual(code, 3)
+                self.assertIsNone(payload)
+                self.assertIn("PR diff not readable", out)
+        self.assertIn("gh", out)
 
     def test_a_finding_that_is_not_an_object(self):
         self.assertEqual(post.missing_keys(result(["text"])), ["finding 1 is not an object"])
