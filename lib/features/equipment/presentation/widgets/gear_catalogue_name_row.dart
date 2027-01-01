@@ -11,8 +11,9 @@ import 'package:submersion/features/equipment/presentation/widgets/catalogue_nam
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// From this width, at the normal text size, the brand and the model sit
-/// side by side.
-const double kGearNameRowTwoColumnMinWidth = 540;
+/// side by side: each then still has the 288 a whole card has on a phone,
+/// with the gap and the catalogue button taken off.
+const double kGearNameRowTwoColumnMinWidth = 640;
 
 /// The gear editor's brand and model fields, suggesting names from the
 /// built-in equipment catalogue and the diver's own brands (issue #5118).

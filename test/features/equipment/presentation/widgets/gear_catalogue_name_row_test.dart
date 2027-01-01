@@ -186,19 +186,40 @@ void main() {
     testWidgets('keeps the fields side by side where there is room', (
       tester,
     ) async {
-      await pumpRow(tester, width: 540, brand: brand, model: model);
+      await pumpRow(
+        tester,
+        width: kGearNameRowTwoColumnMinWidth,
+        brand: brand,
+        model: model,
+      );
 
       final brandBox = tester.getRect(find.byKey(brandKey));
       final modelBox = tester.getRect(find.byKey(modelKey));
       expect(modelBox.top, brandBox.top);
       expect(modelBox.width, brandBox.width);
       expect(modelBox.left, greaterThan(brandBox.right));
+      // No narrower than a field stacked on a phone.
+      expect(modelBox.width, greaterThanOrEqualTo(288));
+    });
+
+    testWidgets('stacks the fields just below that width', (tester) async {
+      await pumpRow(
+        tester,
+        width: kGearNameRowTwoColumnMinWidth - 1,
+        brand: brand,
+        model: model,
+      );
+
+      expect(
+        tester.getTopLeft(find.byKey(modelKey)).dy,
+        greaterThan(tester.getBottomLeft(find.byKey(brandKey)).dy),
+      );
     });
 
     testWidgets('stacks sooner with larger text', (tester) async {
       await pumpRow(
         tester,
-        width: 700,
+        width: 800,
         brand: brand,
         model: model,
         textScale: 2,
