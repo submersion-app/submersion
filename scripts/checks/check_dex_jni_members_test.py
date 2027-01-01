@@ -8,6 +8,7 @@ import base64
 import contextlib
 import io
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -107,6 +108,17 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("no class Lcom/submersion/libdivecomputer/NativeTrace;",
                       out)
+
+    def test_class_stripped_of_every_member_fails(self):
+        # R8 kept the class but nothing in it, so its class_data_off is 0.
+        count, classes = struct.unpack_from("<2I", DEX, 0x60)
+        self.assertEqual(count, 1)
+        data = bytearray(DEX)
+        struct.pack_into("<I", data, classes + 24, 0)
+        code, out = self._check({"classes.dex": bytes(data)})
+        self.assertEqual(code, 1)
+        self.assertIn("lacks static field INSTANCE", out)
+        self.assertIn("lacks method writeLibdc", out)
 
     def test_archive_without_dex_fails(self):
         code, out = self._check({"lib/arm64-v8a/liba.so": b""})
