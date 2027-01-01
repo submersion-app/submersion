@@ -3,7 +3,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
 /// The location fields a lookup can fill, by the names a [SiteLookupNote]
 /// stores them under.
-enum SiteLocationField { country, region, city, bodyOfWater }
+enum SiteLocationField { country, region, city, bodyOfWater, waterType }
 
 bool _isBlank(String? value) => value == null || value.trim().isEmpty;
 
@@ -13,6 +13,7 @@ Set<SiteLocationField> blankLocationFields(DiveSite site) => {
   if (_isBlank(site.region)) SiteLocationField.region,
   if (_isBlank(site.city)) SiteLocationField.city,
   if (_isBlank(site.bodyOfWater)) SiteLocationField.bodyOfWater,
+  if (site.waterType == null) SiteLocationField.waterType,
 };
 
 /// What one finished lookup left empty on a site, and where the site was
@@ -62,6 +63,9 @@ class SiteLookupNote {
     SiteLocationField.city => _isBlank(found.locality) && !found.addressUnknown,
     SiteLocationField.bodyOfWater =>
       _isBlank(found.bodyOfWater) && !found.bodyOfWaterUnknown,
+    // Still empty although the water was asked: unknown there, or not sure
+    // enough to write unseen. Asking again would end the same way.
+    SiteLocationField.waterType => !found.bodyOfWaterUnknown,
   };
 
   final double latitude;

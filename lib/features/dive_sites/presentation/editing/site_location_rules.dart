@@ -3,6 +3,7 @@ import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_location_merge.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_water_type_suggestion.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -15,11 +16,19 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 /// Writes [lookup]'s place names into the sitting: only empty ones, or with
 /// [overwrite] also those that differ ([mergeLocationDetails] decides). A
 /// written country keeps its code. Returns whether anything changed.
+///
+/// What it found about the water at [at], by default where the site is now,
+/// is kept for the water type's suggestion.
 bool applyPlaceLookup(
   EditSession<DiveSite> session,
   PlaceLookup lookup, {
   required bool overwrite,
+  GeoPoint? at,
 }) {
+  final point = at ?? session.valueOf(siteLocationField);
+  if (point != null && !lookup.networkFailed && !lookup.bodyOfWaterUnknown) {
+    rememberWaterEvidence(session, point, lookup.water);
+  }
   final merged = mergeLocationDetails(
     current: sittingPlaceNames(session),
     found: lookup,

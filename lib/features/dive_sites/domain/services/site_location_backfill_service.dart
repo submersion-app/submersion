@@ -54,7 +54,8 @@ class BackfillCandidates {
 
 /// What a run writes to the sites it looks up (issue #1187).
 enum SiteLocationLookupMode {
-  /// Only blank country, region, town and body of water are filled, so a
+  /// Only blank country, region, town, body of water and water type are
+  /// filled, so a
   /// hand-typed or deliberately cleared value survives.
   fillMissing,
 
@@ -95,7 +96,7 @@ class SiteLocationBackfillService {
   static final _log = LoggerService.forClass(SiteLocationBackfillService);
 
   /// A site a [SiteLocationLookupMode.fillMissing] run would look up:
-  /// coordinates present and at least one of the four fields blank.
+  /// coordinates present and at least one of the five fields blank.
   static bool needsLookup(DiveSite site) =>
       site.location != null && blankLocationFields(site).isNotEmpty;
 
@@ -239,6 +240,28 @@ class SiteLocationBackfillService {
         now.longitude == asked.longitude;
   }
 
+  /// Asks about [site]'s position. A fill that misses only the water type
+  /// asks for the water alone, which at sea needs no request at all (issue
+  /// #6387).
+  Future<PlaceLookup> _lookUp(DiveSite site, GeoPoint point) {
+    final blank = blankLocationFields(site);
+    final waterOnly =
+        mode == SiteLocationLookupMode.fillMissing &&
+        blank.length == 1 &&
+        blank.contains(SiteLocationField.waterType);
+    return waterOnly
+        ? _location.lookUpWater(
+            point.latitude,
+            point.longitude,
+            languageCode: _languageCode,
+          )
+        : _location.reverseGeocode(
+            point.latitude,
+            point.longitude,
+            languageCode: _languageCode,
+          );
+  }
+
   Future<BackfillSummary> _runInner({
     String? diverId,
     List<DiveSite>? targets,
@@ -268,11 +291,7 @@ class SiteLocationBackfillService {
       }
       final point = site.location!;
       try {
-        final lookup = await _location.reverseGeocode(
-          point.latitude,
-          point.longitude,
-          languageCode: _languageCode,
-        );
+        final lookup = await _lookUp(site, point);
         if (lookup.networkFailed) {
           if (done == 0) {
             return BackfillSummary(

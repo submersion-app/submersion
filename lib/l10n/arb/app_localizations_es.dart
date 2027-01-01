@@ -13625,6 +13625,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'La consulta de ubicación falló. Comprueba tu conexión e inténtalo de nuevo.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Sugerencia: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Según la posición y el tipo del punto de buceo. Toca para usarla.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Encontrado para estas coordenadas';
 
@@ -14041,9 +14050,9 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count puntos de buceo con coordenadas no tienen país, región, localidad o masa de agua.',
+          '$count puntos de buceo con coordenadas no tienen país, región, localidad, masa de agua o tipo de agua.',
       one:
-          '1 punto de buceo con coordenadas no tiene país, región, localidad o masa de agua.',
+          '1 punto de buceo con coordenadas no tiene país, región, localidad, masa de agua o tipo de agua.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,

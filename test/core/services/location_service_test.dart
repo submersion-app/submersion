@@ -15,6 +15,8 @@ import 'package:geocoding_platform_interface/geocoding_platform_interface.dart'
     as gpi;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
 import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
@@ -909,9 +911,49 @@ void main() {
       expect(uri.host, 'nominatim.openstreetmap.org');
       expect(uri.path, '/reverse');
       expect(uri.queryParameters['layer'], 'natural');
+      expect(uri.queryParameters['extratags'], '1');
       expect(uri.queryParameters['zoom'], '14');
       expect(uri.queryParameters['accept-language'], 'de');
       expect(uri.queryParameters['format'], 'json');
+    });
+
+    test('the salt tag of the lake found comes along (#6387)', () async {
+      final server = FakeNominatim(
+        body: jsonEncode(address()),
+        bodyFor: (uri) => natural(uri, {
+          'class': 'water',
+          'type': 'lake',
+          'name': 'Lake Lucerne',
+          'boundingbox': ['46.88', '47.08', '8.27', '8.62'],
+          'extratags': {'salt': 'no'},
+        }),
+      );
+      const fresh = WaterEvidence(
+        type: WaterType.fresh,
+        isSea: false,
+        contained: true,
+      );
+
+      final full = await server.run(
+        () => service.reverseGeocode(47.027631, 8.400640, languageCode: 'en'),
+      );
+      expect(full.water, fresh);
+      expect(server.requestedUris, hasLength(2));
+
+      final waterOnly = await server.run(
+        () => service.lookUpWater(47.027631, 8.400640, languageCode: 'en'),
+      );
+      expect(waterOnly.water, fresh);
+      expect(waterOnly.bodyOfWater, 'Lake Lucerne');
+      expect(server.requestedUris, hasLength(3), reason: 'no address request');
+    });
+
+    test('water that cannot be asked is unavailable (#6387)', () async {
+      final result = await HttpOverrides.runZoned(
+        () => service.lookUpWater(47.027631, 8.400640, languageCode: 'en'),
+        createHttpClient: (_) => ThrowingHttpClient(),
+      );
+      expect(result.networkFailed, isTrue);
     });
 
     test('a lake on the natural layer becomes the body of water', () async {

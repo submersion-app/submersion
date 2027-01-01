@@ -13601,6 +13601,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helylekérdezés nem sikerült. Ellenőrizze a kapcsolatot, és próbálja újra.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Javaslat: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'A merülőhely helyzete és típusa alapján. Koppints a használatához.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Ezekhez a koordinátákhoz találva';
 
@@ -14013,9 +14022,9 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count koordinátával rendelkező merülőhelynek üres az országa, régiója, települése vagy víztestje.',
+          '$count koordinátával rendelkező merülőhelynek üres az országa, régiója, települése, víztestje vagy víztípusa.',
       one:
-          '1 koordinátával rendelkező merülőhelynek üres az országa, régiója, települése vagy víztestje.',
+          '1 koordinátával rendelkező merülőhelynek üres az országa, régiója, települése, víztestje vagy víztípusa.',
     );
     return '$_temp0 A Submersion mindegyiket lekérdezi az OpenStreetMapról, és csak az üres mezőket tölti ki. Ez körülbelül $minutes percet vesz igénybe.';
   }

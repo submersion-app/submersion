@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
@@ -233,6 +236,65 @@ void main() {
       expect(stored!.country, isNull);
       expect(stored.city, isNull);
       expect(await pendingCount('m'), 0, reason: 'no write, no sync');
+    });
+  });
+
+  group('water type (issue #6387)', () {
+    PlaceLookup water({bool contained = true}) => PlaceLookup(
+      water: WaterEvidence(
+        type: WaterType.salt,
+        isSea: true,
+        contained: contained,
+      ),
+    );
+
+    test('an empty one is filled when the position is sure', () async {
+      await sites.createSite(const DiveSite(id: 'w1', name: 'n'));
+      await clearSyncRecords('w1');
+
+      expect(
+        await sites.applyLocationDetails('w1', water(), overwrite: false),
+        isTrue,
+      );
+      expect((await sites.getSiteById('w1'))!.waterType, WaterType.salt);
+      expect(await pendingCount('w1'), greaterThan(0));
+    });
+
+    test('a recorded one is never replaced, even by a refresh', () async {
+      await sites.createSite(
+        const DiveSite(id: 'w2', name: 'n', waterType: WaterType.fresh),
+      );
+
+      expect(
+        await sites.applyLocationDetails('w2', water(), overwrite: true),
+        isFalse,
+      );
+      expect((await sites.getSiteById('w2'))!.waterType, WaterType.fresh);
+    });
+
+    test('an unsure one is left empty', () async {
+      await sites.createSite(const DiveSite(id: 'w3', name: 'n'));
+
+      expect(
+        await sites.applyLocationDetails(
+          'w3',
+          water(contained: false),
+          overwrite: false,
+        ),
+        isFalse,
+      );
+      expect((await sites.getSiteById('w3'))!.waterType, isNull);
+    });
+
+    test('a pool in reach of the sea is left empty', () async {
+      await sites.createSite(const DiveSite(id: 'w4', name: 'n'));
+      await SiteClassificationRepository().replaceTypes('w4', ['pool']);
+
+      expect(
+        await sites.applyLocationDetails('w4', water(), overwrite: false),
+        isFalse,
+      );
+      expect((await sites.getSiteById('w4'))!.waterType, isNull);
     });
   });
 }

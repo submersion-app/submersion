@@ -12,6 +12,7 @@ import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
 /// Check if we're on a mobile platform (iOS/Android)
@@ -69,6 +70,9 @@ class LocationResult {
   final String? locality;
   final String? bodyOfWater;
 
+  /// What the position says about the kind of water (issue #6387).
+  final WaterEvidence? water;
+
   /// True when the position was found but the geocoder could not be
   /// reached, so the empty place fields mean "unknown", not "nothing there".
   final bool geocodeUnavailable;
@@ -82,6 +86,7 @@ class LocationResult {
     this.region,
     this.locality,
     this.bodyOfWater,
+    this.water,
     this.geocodeUnavailable = false,
   });
 
@@ -92,6 +97,7 @@ class LocationResult {
     region: region,
     locality: locality,
     bodyOfWater: bodyOfWater,
+    water: water,
     networkFailed: geocodeUnavailable,
   );
 
@@ -136,14 +142,15 @@ class LocationService {
   /// the lake, bay or strait a point lies in. zoom=14 keeps the answer to a
   /// named feature rather than the whole region. Nominatim has no ocean or
   /// sea polygons, so open-sea points come back "Unable to geocode"; the
-  /// bundled table in [SeaAreaService] covers those instead.
+  /// bundled table in [SeaAreaService] covers those instead. `extratags`
+  /// brings the feature's `salt` tag (issue #6387).
   static Uri buildNaturalFeatureUri(
     double latitude,
     double longitude, {
     required String languageCode,
   }) => Uri.parse(
     'https://nominatim.openstreetmap.org/reverse?format=json'
-    '&lat=$latitude&lon=$longitude&zoom=14&layer=natural'
+    '&lat=$latitude&lon=$longitude&zoom=14&layer=natural&extratags=1'
     '&accept-language=${Uri.encodeQueryComponent(languageCode)}',
   );
 
@@ -329,6 +336,7 @@ class LocationService {
         region: place.region,
         locality: place.locality,
         bodyOfWater: place.bodyOfWater,
+        water: place.water,
         geocodeUnavailable: place.networkFailed,
       );
     } catch (e, stackTrace) {
@@ -474,8 +482,22 @@ class LocationService {
   ) async {
     final water = await _lookupBodyOfWater(latitude, longitude, languageCode);
     if (water.failed) return address.copyWith(bodyOfWaterUnknown: true);
-    final name = water.name;
-    return name == null ? address : address.copyWith(bodyOfWater: name);
+    return address.copyWith(bodyOfWater: water.name, water: water.evidence);
+  }
+
+  /// The body of water at a coordinate and what it says about the kind of
+  /// water, without the address: for a site that misses nothing else (issue
+  /// #6387). At sea the bundled table answers and no request is made. Never
+  /// throws: when the water could not be asked it is
+  /// [PlaceLookup.unavailable].
+  Future<PlaceLookup> lookUpWater(
+    double latitude,
+    double longitude, {
+    required String languageCode,
+  }) async {
+    final water = await _lookupBodyOfWater(latitude, longitude, languageCode);
+    if (water.failed) return const PlaceLookup.unavailable();
+    return PlaceLookup(bodyOfWater: water.name, water: water.evidence);
   }
 
   /// Best-effort: any failure here leaves the address result untouched, and
@@ -493,16 +515,18 @@ class LocationService {
   /// Inland and coastal fresh water is the other way round: lakes, quarries
   /// and fjord interiors are not in the IHO table, and the natural layer
   /// names them well, so a miss there falls through to the network.
-  Future<({String? name, bool failed})> _lookupBodyOfWater(
+  Future<({String? name, WaterEvidence? evidence, bool failed})>
+  _lookupBodyOfWater(
     double latitude,
     double longitude,
     String languageCode,
   ) async {
     final index = await SeaAreaService.load();
-    final sea = index?.nameAt(latitude, longitude, languageCode: languageCode);
+    final sea = index?.areaAt(latitude, longitude);
     if (sea != null) {
-      _log.info('Sea area table: $sea');
-      return (name: sea, failed: false);
+      final name = sea.area.nameIn(languageCode);
+      _log.info('Sea area table: $name');
+      return (name: name, evidence: waterEvidenceOfSea(sea), failed: false);
     }
 
     try {
@@ -512,10 +536,14 @@ class LocationService {
       );
       final water = bodyOfWaterFromNaturalFeature(json);
       _log.info('Natural layer: ${water ?? 'no water feature'}');
-      return (name: water, failed: false);
+      return (
+        name: water,
+        evidence: waterEvidenceOfFeature(json, latitude, longitude),
+        failed: false,
+      );
     } catch (e) {
       _log.warning('Body of water lookup failed: $e');
-      return (name: null, failed: true);
+      return (name: null, evidence: null, failed: true);
     }
   }
 

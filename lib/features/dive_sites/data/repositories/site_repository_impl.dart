@@ -38,6 +38,7 @@ import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_co
 import 'package:submersion/features/dive_sites/domain/services/catalogue_merge_claims.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_country_code.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_location_merge.dart';
+import 'package:submersion/features/dive_sites/domain/services/water_type_suggestion.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -583,7 +584,9 @@ class SiteRepository {
   /// [overwrite] false only columns that are still empty are written; with
   /// it true a differing stored value is replaced too, which is how sites
   /// geocoded in another place name language are brought back into line.
-  /// The rule itself lives in [mergeLocationDetails]. Returns true when a
+  /// The rule itself lives in [mergeLocationDetails]. An empty water type is
+  /// filled when the position is sure of it ([suggestWaterType], issue
+  /// #6387); a recorded one is never replaced. Returns true when a
   /// column was written; the row is marked pending for sync only then.
   ///
   /// With [onlyAt], nothing is written unless the row is still at those
@@ -606,6 +609,7 @@ class SiteRepository {
           !await _libraryStamper.mayEdit(siteId)) {
         return false;
       }
+      var filledWater = false;
       final changed = await _db.transaction(() async {
         final row = await (_db.select(
           _db.diveSites,
@@ -622,7 +626,11 @@ class SiteRepository {
           found: found,
           overwrite: overwrite,
         );
-        if (merged == null) return false;
+        final water = row.waterType == null && found.water != null
+            ? suggestWaterType(found.water, await _typeIdsOf(siteId))
+            : null;
+        filledWater = water != null && water.certain;
+        if (merged == null && !filledWater) return false;
 
         Value<String?> column(String? value) =>
             value == null ? const Value.absent() : Value(value);
@@ -630,13 +638,14 @@ class SiteRepository {
           _db.diveSites,
         )..where((t) => t.id.equals(siteId))).write(
           DiveSitesCompanion(
-            country: column(merged.country),
-            countryCode: merged.clearCountryCode
+            country: column(merged?.country),
+            countryCode: merged?.clearCountryCode ?? false
                 ? const Value(null)
-                : column(merged.countryCode),
-            region: column(merged.region),
-            city: column(merged.city),
-            bodyOfWater: column(merged.bodyOfWater),
+                : column(merged?.countryCode),
+            region: column(merged?.region),
+            city: column(merged?.city),
+            bodyOfWater: column(merged?.bodyOfWater),
+            waterType: column(filledWater ? water?.type.name : null),
             updatedAt: Value(now),
           ),
         );
@@ -649,6 +658,8 @@ class SiteRepository {
         recordId: siteId,
         localUpdatedAt: now,
       );
+      // A dive with no water of its own reads this site's for its SAC metrics.
+      if (filledWater) DerivedMetricsScheduler.instance.scheduleStaleSweep();
       if (before?.isLibrarySite ?? false) {
         final after = await getSiteById(siteId);
         if (after != null) {
@@ -668,6 +679,13 @@ class SiteRepository {
       );
       rethrow;
     }
+  }
+
+  Future<List<String>> _typeIdsOf(String siteId) async {
+    final rows = await (_db.select(
+      _db.siteSiteTypes,
+    )..where((t) => t.siteId.equals(siteId))).get();
+    return [for (final row in rows) row.siteTypeId];
   }
 
   /// Sites per statement in [appendDescriptionToAll], well under SQLite's

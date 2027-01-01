@@ -12953,6 +12953,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_snackbar_lookupFailed => '地点查找失败。请检查网络连接后重试。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '建议：$waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      '根据潜点的位置和类型得出。点按即可使用。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => '根据这些坐标找到';
 
   @override
@@ -13346,8 +13355,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个有坐标的潜点缺少国家、地区、城镇或水域。',
-      one: '1 个有坐标的潜点缺少国家、地区、城镇或水域。',
+      other: '$count 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
+      one: '1 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
     );
     return '$_temp0 Submersion 将在 OpenStreetMap 上逐个查找，并仅填写空白字段。大约需要 $minutes 分钟。';
   }

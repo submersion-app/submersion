@@ -8465,6 +8465,19 @@
   "diveSites_edit_snackbar_lookupNothingFound": "No location details found for these coordinates",
   "diveSites_edit_snackbar_lookupNoChanges": "Location details already match these coordinates",
   "diveSites_edit_snackbar_lookupFailed": "Location lookup failed. Check your connection and try again.",
+  "diveSites_edit_waterType_suggested": "Suggested: {waterType}",
+  "@diveSites_edit_waterType_suggested": {
+    "description": "Button under a dive site's water type that takes the water type worked out from its position, e.g. Suggested: Fresh Water",
+    "placeholders": {
+      "waterType": {
+        "type": "String"
+      }
+    }
+  },
+  "diveSites_edit_waterType_suggestedTooltip": "Based on the site's position and type. Tap to use it.",
+  "@diveSites_edit_waterType_suggestedTooltip": {
+    "description": "Tooltip of the suggested water type"
+  },
   "diveSites_edit_altitude_foundTooltip": "Found for these coordinates",
   "@diveSites_edit_altitude_foundTooltip": {
     "description": "Tooltip of the altitude suggested from the site's coordinates on the Altitude card"
@@ -8604,7 +8617,7 @@
   "diveSites_list_error_retry": "Retry",
   "diveSites_list_menu_fillLocationDetails": "Fill in missing location details",
   "diveSites_backfill_confirm_title": "Fill in missing location details?",
-  "diveSites_backfill_confirm_body": "{count, plural, =1{1 site with coordinates has an empty country, region, town or body of water.} other{{count} sites with coordinates have an empty country, region, town or body of water.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
+  "diveSites_backfill_confirm_body": "{count, plural, =1{1 site with coordinates has an empty country, region, town, body of water or water type.} other{{count} sites with coordinates have an empty country, region, town, body of water or water type.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
   "@diveSites_backfill_confirm_body": {
     "placeholders": {
       "count": {

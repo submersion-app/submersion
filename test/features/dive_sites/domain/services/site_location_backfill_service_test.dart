@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
@@ -21,6 +23,21 @@ class _MapLocationService implements LocationService {
   final bool offline;
   final String? throwOn;
   final List<String> asked = [];
+
+  /// The points asked about for their water alone.
+  final List<String> waterAsked = [];
+
+  @override
+  Future<PlaceLookup> lookUpWater(
+    double latitude,
+    double longitude, {
+    required String languageCode,
+  }) async {
+    final key = '$latitude,$longitude';
+    waterAsked.add(key);
+    if (offline) return const PlaceLookup.unavailable();
+    return answers[key] ?? const PlaceLookup.empty();
+  }
 
   @override
   Future<PlaceLookup> reverseGeocode(
@@ -121,6 +138,7 @@ void main() {
         region: 'b',
         city: 'c',
         bodyOfWater: 'd',
+        waterType: WaterType.salt,
         location: GeoPoint(47.2, 8.6),
       ),
     );
@@ -162,6 +180,7 @@ void main() {
           region: 'b',
           city: 'c',
           bodyOfWater: 'd',
+          waterType: WaterType.salt,
         ),
       ),
       isFalse,
@@ -176,6 +195,7 @@ void main() {
           region: 'b',
           city: '  ',
           bodyOfWater: 'd',
+          waterType: WaterType.salt,
         ),
       ),
       isTrue,
@@ -452,10 +472,14 @@ void main() {
       final again = await next(memory);
       expect(again.sites, isEmpty);
       expect(again.alreadyLookedUp, 2);
-      expect(memory.notes['empty']!.blank, {SiteLocationField.bodyOfWater});
+      expect(memory.notes['empty']!.blank, {
+        SiteLocationField.bodyOfWater,
+        SiteLocationField.waterType,
+      });
       expect(memory.notes['partial']!.blank, {
         SiteLocationField.city,
         SiteLocationField.bodyOfWater,
+        SiteLocationField.waterType,
       });
     });
 
@@ -489,7 +513,16 @@ void main() {
     test('a site filled completely leaves no note', () async {
       await seed();
       final memory = _FakeMemory();
-      await fill(memory, {'47.0,8.4': weggis, '47.1,8.5': sameAsStored});
+      await fill(memory, {
+        '47.0,8.4': weggis.copyWith(
+          water: const WaterEvidence(
+            type: WaterType.fresh,
+            isSea: false,
+            contained: true,
+          ),
+        ),
+        '47.1,8.5': sameAsStored,
+      });
       expect(memory.notes.containsKey('empty'), isFalse);
       expect(memory.notes.containsKey('partial'), isTrue);
     });
@@ -558,11 +591,9 @@ void main() {
         '47.1,8.5': sameAsStored,
       });
       expect(summary.updated, 1, reason: 'the body of water was written');
-      expect(
-        memory.notes.containsKey('empty'),
-        isFalse,
-        reason: 'its empty country, region and town were never asked',
-      );
+      expect(memory.notes['empty']!.blank, {
+        SiteLocationField.waterType,
+      }, reason: 'its empty country, region and town were never asked');
       expect((await next(memory)).sites.map((s) => s.id), ['empty']);
     });
 
@@ -682,7 +713,10 @@ void main() {
           site,
           const PlaceLookup(country: 'a', locality: 'Weggis'),
         )!;
-        expect(note.blank, {SiteLocationField.bodyOfWater});
+        expect(note.blank, {
+          SiteLocationField.bodyOfWater,
+          SiteLocationField.waterType,
+        });
         expect(note.covers(site), isFalse);
       });
 
@@ -694,12 +728,88 @@ void main() {
         );
         expect(
           SiteLookupNote.of(
-            site,
+            site.copyWith(waterType: WaterType.salt),
             const PlaceLookup(locality: 'c', bodyOfWater: 'd'),
           ),
           isNull,
         );
       });
+    });
+  });
+
+  group('water type (issue #6387)', () {
+    const salt = PlaceLookup(
+      bodyOfWater: 'Red Sea',
+      water: WaterEvidence(type: WaterType.salt, isSea: true, contained: true),
+    );
+    const nearSalt = PlaceLookup(
+      bodyOfWater: 'Red Sea',
+      water: WaterEvidence(type: WaterType.salt, isSea: true, contained: false),
+    );
+
+    Future<void> named(String id, GeoPoint at) => sites.createSite(
+      DiveSite(
+        id: id,
+        name: id,
+        country: 'a',
+        region: 'b',
+        city: 'c',
+        bodyOfWater: 'd',
+        location: at,
+      ),
+    );
+
+    test('a site that misses only its water type asks for the water', () async {
+      await named('w', const GeoPoint(27, 34));
+      final location = _MapLocationService({'27.0,34.0': salt});
+
+      final summary = await service(
+        location,
+      ).run(onProgress: (_, _) {}, isCancelled: () => false);
+
+      expect(summary.updated, 1);
+      expect(location.waterAsked, ['27.0,34.0']);
+      expect(location.asked, isEmpty);
+      final stored = await sites.getSiteById('w');
+      expect(stored!.waterType, WaterType.salt);
+      expect(stored.bodyOfWater, 'd', reason: 'kept');
+    });
+
+    test('an unsure water type stays empty and is not asked again', () async {
+      await named('w', const GeoPoint(27, 34));
+      final memory = _FakeMemory();
+      final run = service(
+        _MapLocationService({'27.0,34.0': nearSalt}),
+        memory: memory,
+      );
+
+      final summary = await run.run(
+        onProgress: (_, _) {},
+        isCancelled: () => false,
+      );
+
+      expect(summary.unchanged, 1);
+      expect((await sites.getSiteById('w'))!.waterType, isNull);
+      final next = await run.candidates();
+      expect(next.sites, isEmpty);
+      expect(next.alreadyLookedUp, 1);
+    });
+
+    test('water that could not be asked is offered again', () async {
+      await named('w', const GeoPoint(27, 34));
+      final memory = _FakeMemory();
+      final run = service(
+        _MapLocationService({}, offline: true),
+        memory: memory,
+      );
+
+      final summary = await run.run(
+        onProgress: (_, _) {},
+        isCancelled: () => false,
+      );
+
+      expect(summary.offline, isTrue);
+      expect((await run.candidates()).sites, hasLength(1));
     });
   });
 }

@@ -13123,6 +13123,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '場所の検索に失敗しました。接続を確認して、もう一度お試しください。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '候補: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'サイトの位置と種類に基づきます。タップして使用します。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'この座標から取得';
 
   @override
@@ -13517,8 +13526,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '座標のあるサイト$count件で、国、地域、町、水域のいずれかが空欄です。',
-      one: '座標のあるサイト1件で、国、地域、町、水域のいずれかが空欄です。',
+      other: '座標のあるサイト$count件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
+      one: '座標のあるサイト1件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
