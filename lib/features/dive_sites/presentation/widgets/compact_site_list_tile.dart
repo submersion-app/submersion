@@ -48,7 +48,7 @@ class CompactSiteListTile extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
     final slots = ref.watch(siteCompactCardConfigProvider).slots;
-    final adapter = SiteFieldAdapter.instance;
+    final adapter = SiteFieldAdapter(l10n: l10n);
     final site = entry.site;
     final cardColor = (isSelected || isHighlighted)
         ? colorScheme.primaryContainer.withValues(alpha: 0.5)

@@ -294,6 +294,8 @@ final tableEditorSiteEntityProvider =
           repo: ref.watch(siteRepositoryProvider),
           editableLibrarySites: editable.value ?? const {},
           actingDiverId: ref.watch(currentDiverIdProvider),
+          // As the site list's adapter, so the sheet sorts a site as it reads.
+          l10n: l10nForLocaleTag(ref.watch(localeProvider)),
         ),
       );
     });
