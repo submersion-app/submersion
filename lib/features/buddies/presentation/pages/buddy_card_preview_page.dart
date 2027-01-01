@@ -46,14 +46,20 @@ class _BuddyCardPreviewPageState extends ConsumerState<BuddyCardPreviewPage> {
         : diverAsync.value;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.buddyCard_preview_title)),
-      body: buddiesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
-        // A card made from this logbook's own diver (scanned from a
-        // tablet sharing the logbook, say) is not a buddy.
-        data: (buddies) => widget.decoded.card.id == diverId
-            ? _ownCard(context)
-            : _body(context, matchBuddyCard(widget.decoded.card, buddies)),
+      // Opens over the shell, so nothing above it keeps the sides clear of a
+      // cutout or of the folded iPhone Duo's camera (issue #6253).
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: buddiesAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('$e')),
+          // A card made from this logbook's own diver (scanned from a
+          // tablet sharing the logbook, say) is not a buddy.
+          data: (buddies) => widget.decoded.card.id == diverId
+              ? _ownCard(context)
+              : _body(context, matchBuddyCard(widget.decoded.card, buddies)),
+        ),
       ),
     );
   }

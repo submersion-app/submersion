@@ -19,12 +19,15 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/features/media/data/services/connector_relink_service.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 
@@ -124,7 +127,11 @@ class _PollState extends Fake implements ImmichConnectorState {
 
 /// Gives [immichStreamPlayback] a [Ref] to read with.
 final _videoProbe = FutureProvider.family<StreamPlayback?, MediaItem>(
-  (ref, item) => immichStreamPlayback(ref, item),
+  (ref, item) => immichStreamPlayback(ref, item, version: VideoVersion.smaller),
+);
+final _originalProbe = FutureProvider.family<StreamPlayback?, MediaItem>(
+  (ref, item) =>
+      immichStreamPlayback(ref, item, version: VideoVersion.original),
 );
 
 MediaItem _item({
@@ -423,6 +430,50 @@ void main() {
     });
   });
 
+  // A pair's server side on the review of photos to relink (issue #6293).
+  group('immichThumbnailProvider', () {
+    Future<List<int>?> read(ProviderContainer c, String accountId) {
+      final sub = c.listen(
+        immichThumbnailProvider((accountId: accountId, assetId: 'a1')).future,
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+      return sub.read();
+    }
+
+    test('is null for an unknown account', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+      expect(await read(c, 'missing'), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('is null without a key on this device', () async {
+      final c = container([_account('acc-1')]);
+      expect(await read(c, 'acc-1'), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('asks the named account for the small thumbnail', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-2'), _account('acc-1')]);
+
+      expect(await read(c, 'acc-1'), isNotEmpty);
+
+      final url = requests.single.url;
+      expect(url.path, '/api/assets/a1/thumbnail');
+      expect(url.queryParameters['size'], 'thumbnail');
+    });
+
+    test('is null when the server does not give it', () async {
+      meStatus = 404;
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+      expect(await read(c, 'acc-1'), isNull);
+      expect(requests, hasLength(1));
+    });
+  });
+
   group('immichAccountOf and immichWebUrlOf', () {
     final accounts = [_account('acc-1')];
 
@@ -493,6 +544,37 @@ void main() {
       expect(candidate.headers, {'x-api-key': _key});
     });
 
+    test('the original streams first, with the playback copy behind it '
+        '(issue #6158)', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+
+      final playback = await c.read(_originalProbe(video).future);
+      final candidates = playback!.candidates;
+
+      expect(candidates.map((c) => c.tier), [
+        ServedTier.original,
+        ServedTier.rendition,
+      ]);
+      expect(
+        [for (final c in candidates) (await c.open()).toString()],
+        [
+          '$_server/api/assets/asset-1/original',
+          '$_server/api/assets/asset-1/video/playback',
+        ],
+      );
+      for (final candidate in candidates) {
+        expect(candidate.headers, {'x-api-key': _key});
+      }
+    });
+
+    test('the playback copy is told apart from the original', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+      final playback = await c.read(_videoProbe(video).future);
+      expect(playback!.candidates.single.tier, ServedTier.rendition);
+    });
+
     test('is null in a browser, whose player sends no key', () async {
       await adapter.saveApiKey('acc-1', _key);
       final c = container([_account('acc-1')], browser: true);
@@ -504,6 +586,14 @@ void main() {
   test('immichScanServiceProvider builds a scan service', () {
     final c = container(const []);
     expect(c.read(immichScanServiceProvider), isA<ImmichScanService>());
+  });
+
+  test('connectorRelinkServiceProvider builds a relink service', () {
+    final c = container(const []);
+    expect(
+      c.read(connectorRelinkServiceProvider),
+      isA<ConnectorRelinkService>(),
+    );
   });
 
   group('immichAutoPollProvider', () {

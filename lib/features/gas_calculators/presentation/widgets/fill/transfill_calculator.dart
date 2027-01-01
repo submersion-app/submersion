@@ -202,5 +202,6 @@ class _TransfillFormState extends ConsumerState<_TransfillForm> {
       l10n.gasCalculators_blender_lineNeedsCylinder,
     TransfillError.increaseRequired => l10n.gasBlender_error_increaseRequired,
     TransfillError.storageNotHigher => l10n.gasBlender_error_storageNotHigher,
+    TransfillError.sameCylinder => l10n.gasBlender_error_sameCylinder,
   };
 }

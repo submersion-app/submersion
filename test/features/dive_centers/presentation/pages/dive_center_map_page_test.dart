@@ -22,6 +22,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
 import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
+import '../../../../helpers/map_credits_clearance.dart';
 import '../../../../helpers/mock_providers.dart';
 
 class _MockDCListNotifier extends StateNotifier<AsyncValue<List<DiveCenter>>>
@@ -54,16 +55,19 @@ DiveCenter _makeCenter(String id, String name, double lat, double lng) {
 final _southWest = _makeCenter('dc-sw', 'South West Divers', -30.0, -60.0);
 final _northEast = _makeCenter('dc-ne', 'North East Divers', 10.0, 20.0);
 
-/// Pumps the page on a [width] x 900 surface: under 1100 wide it shows the
-/// map alone, from 1100 up it adds the list pane.
+/// Pumps the page on a [width] x [height] surface: under 1100 wide it shows
+/// the map alone, from 1100 up it adds the list pane.
 Future<void> _pumpPage(
   WidgetTester tester,
   List<DiveCenter> centers, {
   double width = 600,
+  double height = 900,
   bool loading = false,
+  Locale? locale,
+  AppSettings? settings,
 }) async {
   tester.view.devicePixelRatio = 1.0;
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, height);
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -76,7 +80,7 @@ Future<void> _pumpPage(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier(settings)),
         currentDiverIdProvider.overrideWith(
           (ref) => MockCurrentDiverIdNotifier(),
         ),
@@ -90,10 +94,11 @@ Future<void> _pumpPage(
           (ref) => ListViewMode.detailed,
         ),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: DiveCenterMapPage(),
+        home: const DiveCenterMapPage(),
       ),
     ),
   );
@@ -358,6 +363,47 @@ void main() {
 
       expect(find.byType(FlutterMap), findsNothing);
       expect(find.byType(MyLocationButton), findsNothing);
+    });
+  });
+
+  group('the map credits open clear of the Add Center button', () {
+    for (final MapEntry(key: name, value: size)
+        in kMapCreditsViewports.entries) {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        testWidgets('$name, ${locale.languageCode}', (tester) async {
+          await _pumpPage(
+            tester,
+            [_southWest, _northEast],
+            width: size.width,
+            height: size.height,
+            locale: locale,
+            // Every credit line the map can show.
+            settings: const AppSettings(mapNoaaCharts: true, mapSeamarks: true),
+          );
+          await expectMapCreditsClearOfFab(tester);
+        });
+      }
+    }
+
+    testWidgets('on a phone with the card of a selected center open', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        [_southWest, _northEast],
+        width: 360,
+        height: 780,
+      );
+      await tester.tap(_onScreen(tester, _markerFor('South West Divers')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MapInfoCard), findsOneWidget);
+      expect(
+        find.byIcon(Icons.info_outlined).hitTestable(),
+        findsOneWidget,
+        reason: 'the card covers the credits button',
+      );
     });
   });
 }

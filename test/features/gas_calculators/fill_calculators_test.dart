@@ -325,16 +325,56 @@ void main() {
     });
   });
 
+  group('transfill between own cylinders', () {
+    const bare = EquipmentItem(
+      id: 'bare',
+      name: 'Bare tank',
+      type: EquipmentType.tank,
+    );
+
+    testWidgets('asks for the volume one of them has not recorded', (
+      tester,
+    ) async {
+      await pump(tester, const TransfillCalculator(), tanks: [bare]);
+      await choose(tester, 'Bare tank');
+      expect(find.text('Enter a cylinder volume.'), findsOneWidget);
+
+      await tester.enterText(field('Cylinder water capacity (L)'), '12');
+      await tester.pump();
+      expect(find.text('Enter a cylinder volume.'), findsNothing);
+      expect(find.text('Result'), findsOneWidget);
+    });
+
+    testWidgets('refuses the same one on both sides', (tester) async {
+      await pump(tester, const TransfillCalculator(), tanks: [bare]);
+      await choose(tester, 'Bare tank');
+      await choose(tester, 'Bare tank', 1);
+      expect(
+        find.textContaining('same cylinder is chosen on both sides'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('takes one preset on both sides', (tester) async {
+      await pump(tester, const TransfillCalculator());
+      await choose(tester, 'Steel 12L');
+      await choose(tester, 'Steel 12L', 1);
+      expect(find.textContaining('same cylinder'), findsNothing);
+      expect(find.text('Result'), findsOneWidget);
+    });
+  });
+
   test('a new cylinder does not inherit what the last one filled in', () {
-    const typed = FillCylinderInput(
+    final typed = const FillCylinderInput(
       pressureBar: 60,
       mix: GasMix(o2: 30),
-      volumeLiters: 7,
-    );
+    ).copyWith(volumeLiters: 7);
     const bare = FillCylinder(name: 'Bare');
     // Typed values describe the cylinder at hand, so they stay.
     expect(typed.withCylinder(bare).mix, const GasMix(o2: 30));
     expect(typed.withCylinder(bare).volumeLiters, 7);
+    // But not for the cylinder after it.
+    expect(typed.withCylinder(bare).withCylinder(bare).volumeLiters, 0);
 
     final after = typed
         .withCylinder(

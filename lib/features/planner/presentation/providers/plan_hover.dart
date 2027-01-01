@@ -22,8 +22,8 @@ final planHoverRangeProvider = StateProvider<List<PlanHoverRange>?>(
 /// The stretches a touch tapped, held after the finger lifts: a touch
 /// screen has no hover, and on a phone the views sit on different tabs.
 /// Tapping it again lets go; any edit to the plan lets go too, since the
-/// times can move: not only the segments, but the overhead markers, the
-/// passage currents, the team pace, the rates and the gases.
+/// times can move: not only the segments, but the overhead route and its
+/// currents, the team pace, the rates and the gases.
 final planPinnedRangeProvider = StateProvider<List<PlanHoverRange>?>((ref) {
   ref.watch(divePlanNotifierProvider);
   return null;

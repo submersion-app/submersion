@@ -1,14 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_world.dart';
 
 /// Test data for the lake map: two waters, three sources, one outline.
 LakeWater lakeWater({
@@ -130,3 +137,76 @@ void withRendererLoading() {
   LakeTerrainView.initializeRenderer = () => Completer<void>().future;
   addTearDown(() => LakeTerrainView.initializeRenderer = previous);
 }
+
+/// What a view of [water] is given to draw, for a test that plays the
+/// view's part and reports a status.
+GroundTerrain drawnLake(LakeWater water) => GroundTerrain(
+  world: lakeTerrainOf(
+    water,
+    readTile: (z, x, y) async => null,
+    rejectTile: (z, x, y) async {},
+  ),
+  credit: ValueNotifier(const []),
+  water: water,
+);
+
+/// Offline downloads that only record what a row asked for.
+class RecordingLakeDownloads extends LakeDownloadsNotifier {
+  RecordingLakeDownloads([this.initial = const {}]);
+
+  final Map<String, LakeDownloadProgress> initial;
+  final List<String> calls = [];
+
+  @override
+  Map<String, LakeDownloadProgress> build() => initial;
+
+  @override
+  Future<LakeDownloadFailure?> download(LakeWater water) async {
+    calls.add('download ${water.id}');
+    return null;
+  }
+
+  @override
+  void cancel(String waterId) => calls.add('cancel $waterId');
+
+  @override
+  Future<bool> remove(LakeWater water) async {
+    calls.add('remove ${water.id}');
+    return true;
+  }
+}
+
+/// Overrides for a lake list over [manifest] (null for no pack) with the
+/// given offline copies and stopped downloads, and no request leaving the
+/// test.
+List<Override> lakeListOverrides(
+  LakePackManifest? manifest, {
+  Map<String, LakeOfflineState> offline = const {},
+  Map<String, int> partial = const {},
+  Map<String, int> siteCounts = const {},
+  // What a row that starts no check of the lake pack reads; as [offline]
+  // and [partial] when not given.
+  Map<String, LakeOfflineState>? knownOffline,
+  Map<String, int>? knownPartial,
+  RecordingLakeDownloads? downloads,
+  // What the lake screens read, when it is not simply [manifest]: a load
+  // that never ends, or one that fails.
+  Future<LakePackManifest?> Function()? screen,
+}) => [
+  lakeScreenManifestProvider.overrideWith(
+    (ref) => screen == null ? Future.value(manifest) : screen(),
+  ),
+  lakePackManifestProvider.overrideWith((ref) async => manifest),
+  lakeOfflineLakesProvider.overrideWith((ref) async => offline),
+  lakePartialDownloadsProvider.overrideWith((ref) async => partial),
+  lakeKnownOfflineLakesProvider.overrideWith(
+    (ref) async => knownOffline ?? offline,
+  ),
+  lakeKnownPartialDownloadsProvider.overrideWith(
+    (ref) async => knownPartial ?? partial,
+  ),
+  lakeSiteCountsProvider.overrideWith((ref) async => siteCounts),
+  lakeDownloadsProvider.overrideWith(
+    () => downloads ?? RecordingLakeDownloads(),
+  ),
+];

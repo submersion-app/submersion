@@ -135,6 +135,7 @@ import 'package:submersion/features/certification_agencies/data/services/certifi
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_country_code.dart';
 import 'package:submersion/features/equipment/data/services/dive_set_bundle_applier.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 
 /// Bundles all repositories needed for UDDF import.
 class ImportRepositories {
@@ -428,7 +429,13 @@ class UddfEntityImporter {
   final TankPresetEntity? _defaultTankPreset;
   final double _defaultStartPressure;
   final bool _applyDefaultTankToImports;
+
+  /// Written to gear and service records that have no price either.
   final String _defaultPurchaseCurrency;
+
+  /// The currency of gear prices and service costs the file gives without
+  /// one (issue #6235). Null falls back to [_defaultPurchaseCurrency].
+  final String? _priceCurrency;
 
   /// ISO 639-1 code for reverse-geocoded country/region (issue #1187).
   final String _placeNameLanguage;
@@ -448,6 +455,7 @@ class UddfEntityImporter {
     double defaultStartPressure = 200.0,
     bool applyDefaultTankToImports = false,
     String defaultPurchaseCurrency = 'USD',
+    String? priceCurrency,
     String placeNameLanguage = LocationService.defaultLanguageCode,
     ImportedFileRepository? importedFiles,
     CustomCertificationRepository? customCertifications,
@@ -459,8 +467,27 @@ class UddfEntityImporter {
        _defaultStartPressure = defaultStartPressure,
        _applyDefaultTankToImports = applyDefaultTankToImports,
        _defaultPurchaseCurrency = defaultPurchaseCurrency,
+       _priceCurrency = priceCurrency,
        _placeNameLanguage = placeNameLanguage,
        _importedFiles = importedFiles ?? ImportedFileRepository();
+
+  /// The currency of an imported [amount] whose file states [stated]. Only a
+  /// price takes the currency the diver picked for the file's prices: a row
+  /// without one keeps the default its editor would start with.
+  String _amountCurrency(Object? stated, Object? amount) =>
+      statedCurrency(stated) ??
+      (isPrice(amount) ? _priceCurrency : null) ??
+      _defaultPurchaseCurrency;
+
+  /// The currency of a sold item's price. Null leaves it to the save, which
+  /// takes the item's purchase currency: right when the file names that one,
+  /// but otherwise the price takes the currency the diver picked.
+  String? _saleCurrency(Map<String, dynamic> item) =>
+      statedCurrency(item['saleCurrency']) ??
+      (isPrice(item['salePrice']) &&
+              statedCurrency(item['purchaseCurrency']) == null
+          ? _priceCurrency
+          : null);
 
   /// A payload site's or item's link to its built-in catalogue record, or
   /// null when the file carries none.
@@ -592,6 +619,7 @@ class UddfEntityImporter {
     Map<String, String> preResolvedDiveCenterIds = const {},
     Map<String, String> preResolvedTripIds = const {},
     Map<String, String> preResolvedCertificationIds = const {},
+    String? courseCostCurrency,
     ImportFormat? sourceFormat,
     Uint8List? sourceFileBytes,
     String? sourceFileName,
@@ -1006,6 +1034,7 @@ class UddfEntityImporter {
             now,
             onProgress,
             certResolver,
+            costCurrency: courseCostCurrency,
           );
 
     // The species catalogue (issue #4578) restores with no selection step,
@@ -1191,7 +1220,7 @@ class UddfEntityImporter {
         serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
-        currency: recordData['currency'] as String? ?? 'USD',
+        currency: _amountCurrency(recordData['currency'], recordData['cost']),
         nextServiceDue: recordData['nextServiceDue'] as DateTime?,
         notes: recordData['notes'] as String? ?? '',
         firmwareVersion: recordData['firmwareVersion'] as String?,
@@ -1265,9 +1294,13 @@ class UddfEntityImporter {
         status: equipStatus,
         purchaseDate: equipData['purchaseDate'] as DateTime?,
         purchasePrice: equipData['purchasePrice'] as double?,
-        purchaseCurrency:
-            equipData['purchaseCurrency'] as String? ??
-            _defaultPurchaseCurrency,
+        purchaseCurrency: _amountCurrency(
+          equipData['purchaseCurrency'],
+          equipData['purchasePrice'],
+        ),
+        // Kept by the save only when the item is Sold (issue #6254).
+        salePrice: equipData['salePrice'] as double?,
+        saleCurrency: _saleCurrency(equipData),
         lastServiceDate: equipData['lastServiceDate'] as DateTime?,
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
         notes: equipData['notes'] as String? ?? '',
@@ -1440,6 +1473,25 @@ class UddfEntityImporter {
 
       await repository.createBuddy(buddy);
 
+      // Cards another app lists for the buddy, each a full one (issue #6150).
+      final cards = [
+        if (buddyData['certifications'] case final List<dynamic> listed)
+          for (final card in listed.whereType<Map<String, dynamic>>())
+            if (card['name'] case final String cardName
+                when cardName.isNotEmpty)
+              await _certificationFrom(
+                card,
+                id: '',
+                name: cardName,
+                buddyId: newId,
+                now: now,
+                certResolver: certResolver,
+              ),
+      ];
+      for (final card in cards) {
+        await certRepository.createCertification(card);
+      }
+
       // issue #553: buddy certs live in the certifications table now (setting
       // them on the Buddy entity would be ignored). Create a buddy-owned cert
       // row from the parsed certification, if any.
@@ -1453,7 +1505,14 @@ class UddfEntityImporter {
           : await certResolver.agencyId(agencyText);
       final agencyId = givenAgencyId ?? CertificationAgency.other.name;
       final levelId = await certResolver.levelId(agencyId, levelText);
-      if (levelId != null || givenAgencyId != null) {
+      // Two files merged on the buddy's name can both hold this card; the
+      // listed one says more.
+      final alreadyListed = cards.any(
+        (card) =>
+            card.agency == agencyId &&
+            (levelId == null || card.level == levelId),
+      );
+      if (!alreadyListed && (levelId != null || givenAgencyId != null)) {
         await certRepository.createCertification(
           Certification(
             id: '',
@@ -1568,36 +1627,13 @@ class UddfEntityImporter {
       if (name == null || name.isEmpty) continue;
 
       final newId = _uuid.v4();
-      final agency = await certResolver.agencyId(
-        _certificationText(certData['agency']),
-      );
-      final level = await certResolver.levelId(
-        agency,
-        _certificationText(certData['level']),
-      );
-
-      final certification = Certification(
+      final certification = await _certificationFrom(
+        certData,
         id: newId,
-        diverId: diverId,
         name: name,
-        agency: agency,
-        level: level,
-        cardNumber: certData['cardNumber'] as String?,
-        issueDate: certData['issueDate'] as DateTime?,
-        expiryDate: certData['expiryDate'] as DateTime?,
-        instructorName: certData['instructorName'] as String?,
-        instructorNumber: certData['instructorNumber'] as String?,
-        photoFront: await importedImage(
-          certData['photoFront'],
-          ImageEncodeSpec.certificationCard,
-        ),
-        photoBack: await importedImage(
-          certData['photoBack'],
-          ImageEncodeSpec.certificationCard,
-        ),
-        notes: certData['notes'] as String? ?? '',
-        createdAt: now,
-        updatedAt: now,
+        diverId: diverId,
+        now: now,
+        certResolver: certResolver,
       );
 
       await repository.createCertification(certification);
@@ -1608,6 +1644,48 @@ class UddfEntityImporter {
     }
 
     return count;
+  }
+
+  /// The certification a parsed card describes, held by a diver or a buddy.
+  Future<Certification> _certificationFrom(
+    Map<String, dynamic> certData, {
+    required String id,
+    required String name,
+    required DateTime now,
+    required CertificationImportResolver certResolver,
+    String? diverId,
+    String? buddyId,
+  }) async {
+    final agency = await certResolver.agencyId(
+      _certificationText(certData['agency']),
+    );
+    return Certification(
+      id: id,
+      diverId: diverId,
+      buddyId: buddyId,
+      name: name,
+      agency: agency,
+      level: await certResolver.levelId(
+        agency,
+        _certificationText(certData['level']),
+      ),
+      cardNumber: certData['cardNumber'] as String?,
+      issueDate: certData['issueDate'] as DateTime?,
+      expiryDate: certData['expiryDate'] as DateTime?,
+      instructorName: certData['instructorName'] as String?,
+      instructorNumber: certData['instructorNumber'] as String?,
+      photoFront: await importedImage(
+        certData['photoFront'],
+        ImageEncodeSpec.certificationCard,
+      ),
+      photoBack: await importedImage(
+        certData['photoBack'],
+        ImageEncodeSpec.certificationCard,
+      ),
+      notes: certData['notes'] as String? ?? '',
+      createdAt: now,
+      updatedAt: now,
+    );
   }
 
   // -- Tag import --
@@ -2648,8 +2726,9 @@ class UddfEntityImporter {
     Map<String, String> certIdMapping,
     DateTime now,
     ImportProgressCallback? onProgress,
-    CertificationImportResolver certResolver,
-  ) async {
+    CertificationImportResolver certResolver, {
+    required String? costCurrency,
+  }) async {
     if (selected.isEmpty) return 0;
     onProgress?.call(ImportPhase.courses, 0, selected.length);
     var count = 0;
@@ -2697,7 +2776,9 @@ class UddfEntityImporter {
         ),
         location: courseData['location'] as String?,
         cost: asDoubleOrNull(courseData['cost']),
-        costCurrency: courseData['costCurrency'] as String?,
+        costCurrency:
+            statedCurrency(courseData['costCurrency']) ??
+            (isPrice(courseData['cost']) ? costCurrency : null),
         notes: courseData['notes'] as String? ?? '',
         createdAt: now,
         updatedAt: now,

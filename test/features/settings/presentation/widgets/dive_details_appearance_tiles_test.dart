@@ -49,6 +49,24 @@ void main() {
     expect(find.text('Classic'), findsOneWidget);
   });
 
+  testWidgets('turns the modeled buoyancy off and on (#6320)', (tester) async {
+    final notifier = await pumpTiles(tester);
+    final tile = find.widgetWithText(
+      SwitchListTile,
+      'Show modeled buoyancy on dives',
+    );
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(notifier.state.showModeledBuoyancy, isFalse);
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(notifier.state.showModeledBuoyancy, isTrue);
+  });
+
   testWidgets('saves the scheme chosen from the dropdown', (tester) async {
     final notifier = await pumpTiles(tester);
 

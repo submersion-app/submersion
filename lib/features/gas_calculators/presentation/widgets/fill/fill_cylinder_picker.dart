@@ -63,6 +63,7 @@ Future<FillCylinder?> pickFillCylinder(
     final newest = await ref.read(newestFillProvider(tank.id).future);
     return FillCylinder(
       name: tank.name,
+      equipmentId: tank.id,
       volumeLiters: tank.volumeL,
       workingPressureBar: tank.workingPressureBar,
       mix: newest?.gasMix,

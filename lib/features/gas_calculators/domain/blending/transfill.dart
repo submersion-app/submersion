@@ -54,6 +54,9 @@ enum TransfillError {
 
   /// Nothing flows: the storage pressure is not above the receiver's.
   storageNotHigher,
+
+  /// Both sides are the same cylinder of the diver's gear.
+  sameCylinder,
 }
 
 class TransfillException implements Exception {

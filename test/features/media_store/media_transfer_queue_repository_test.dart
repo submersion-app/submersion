@@ -202,6 +202,56 @@ void main() {
     expect(await repo.nextPending(DateTime.now()), isNotNull);
   });
 
+  test('retry leaves a row that has since started or finished alone', () async {
+    // Bulk retry acts on the rows as last drawn, while the worker may be
+    // draining the same queue.
+    final started = await repo.enqueueUpload(mediaId: 'm1');
+    await repo.markFailed(started, 'boom');
+    await repo.markTransferring(started);
+    final finished = await repo.enqueueUpload(mediaId: 'm2');
+    await repo.markDone(finished);
+    final before = await repo.allForTesting();
+
+    await repo.retry(started);
+    await repo.retry(finished);
+
+    expect(await repo.allForTesting(), before);
+  });
+
+  test('retry leaves a pending row a worker has claimed alone', () async {
+    // The worker holds the row through its admission gate before marking it
+    // transferring. A reset attempt counter there would let the attempt under
+    // way fail without ever reaching the limit.
+    final id = await repo.enqueueUpload(mediaId: 'm1');
+    for (var i = 0; i < 4; i++) {
+      await repo.markFailed(id, 'boom', retryAfter: Duration.zero);
+    }
+    final due = DateTime.now().add(const Duration(seconds: 1));
+    expect((await repo.claimNextPending(due))?.id, id);
+    final before = await repo.allForTesting();
+
+    await repo.retry(id);
+
+    expect(await repo.allForTesting(), before);
+    expect(await repo.markFailed(id, 'boom'), isTrue);
+  });
+
+  test('retry requeues a failed row its worker has yet to release', () async {
+    // Its attempt is over, so a Retry tapped during the worker's cleanup must
+    // not be lost.
+    final id = await repo.enqueueUpload(mediaId: 'm1');
+    expect((await repo.claimNextPending(DateTime.now()))?.id, id);
+    await repo.fail(id, 'boom');
+
+    await repo.retry(id);
+
+    final row = (await repo.allForTesting()).single;
+    expect(row.state, 'pending');
+    expect(row.errorMessage, isNull);
+    repo.release(id);
+    expect((await repo.nextPending(DateTime.now()))?.id, id);
+  });
+
   test('defer postpones without consuming an attempt', () async {
     final id = await repo.enqueueUpload(mediaId: 'm1');
     final until = DateTime.now().add(const Duration(minutes: 10));

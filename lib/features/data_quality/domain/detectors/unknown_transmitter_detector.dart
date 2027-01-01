@@ -38,7 +38,9 @@ class UnknownTransmitterDetector extends QualityDetector {
       out.add(
         make(
           ctx,
-          discriminator: serial,
+          // As stored, zeros kept: a finding dismissed before 076287 read
+          // as 76287 (issue #3367) keeps its id.
+          discriminator: tank.transmitterSerial!.trim(),
           severity: QualitySeverity.info,
           params: {'serial': serial, 'tankId': tank.id},
         ),

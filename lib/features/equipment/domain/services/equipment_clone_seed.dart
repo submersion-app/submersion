@@ -59,5 +59,10 @@ EquipmentItem cloneFormSeed(
     // With the retailer name it stands beside (issue #5140).
     sellerBuddyId: source.sellerBuddyId,
     sellerDiveCenterId: source.sellerDiveCenterId,
+    // With the status, date and buyer's name kept above (issue #6254).
+    buyerBuddyId: source.buyerBuddyId,
+    buyerDiveCenterId: source.buyerDiveCenterId,
+    salePrice: source.salePrice,
+    saleCurrency: source.saleCurrency,
   );
 }

@@ -9,9 +9,9 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/settings/presentation/providers/unavailable_account_kinds_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-/// A browser cannot reach iCloud or a Git repository (issue #4121): the
-/// connect step shows those two store kinds as unavailable with a reason,
-/// and stops offering them.
+/// A browser cannot reach iCloud (issue #4121): the connect step shows it as
+/// unavailable with a reason, and stops offering it. Git works there through
+/// each host's API (issue #4163).
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
 
@@ -37,22 +37,18 @@ void main() {
     expect(container().read(unavailableAccountKindsProvider), isEmpty);
   });
 
-  test('a browser names iCloud and Git with their reasons', () {
+  test('a browser names iCloud with its reason, and nothing else', () {
     final unavailable = container(
       browser: true,
     ).read(unavailableAccountKindsProvider);
-    expect(unavailable.keys, {AccountKindOffer.icloud, AccountKindOffer.git});
+    expect(unavailable.keys, {AccountKindOffer.icloud});
     expect(
       unavailable[AccountKindOffer.icloud]!(en),
       en.web_unavailable_offer_icloud,
     );
-    expect(
-      unavailable[AccountKindOffer.git]!(en),
-      en.web_unavailable_offer_git,
-    );
   });
 
-  test('a browser stops offering the two kinds it cannot reach', () async {
+  test('a browser stops offering only the kind it cannot reach', () async {
     final c = container(browser: true);
     // The async availability providers settle before the list is read.
     final sub = c.listen(offerableAccountKindsProvider, (_, _) {});
@@ -63,6 +59,7 @@ void main() {
       AccountKindOffer.googleDrive,
       AccountKindOffer.dropbox,
       AccountKindOffer.ownServer,
+      AccountKindOffer.git,
     ]);
   });
 }

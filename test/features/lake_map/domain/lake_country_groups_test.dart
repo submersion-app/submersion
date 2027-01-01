@@ -76,4 +76,82 @@ void main() {
   test('no waters, no groups', () {
     expect(groupLakesByCountry(const [], nameOf), isEmpty);
   });
+
+  group('searchLakeGroups', () {
+    final groups = groupLakesByCountry([
+      lakeWater(id: 'ch-zurich', name: 'Zürichsee'),
+      lakeWater(id: 'ch-thun', name: 'Thunersee'),
+      lakeWater(id: 'at-atter', name: 'Attersee', country: 'AT'),
+    ], nameOf);
+
+    List<String> found(String query) => [
+      for (final g in searchLakeGroups(groups, query))
+        for (final w in g.waters) '${g.code} ${w.name}',
+    ];
+
+    test('an empty search finds everything', () {
+      expect(searchLakeGroups(groups, '  '), same(groups));
+    });
+
+    test('finds lakes by name, whatever the case and accents', () {
+      expect(found(' ZURICH '), ['CH Zürichsee']);
+    });
+
+    test('finds every lake of a country by its name', () {
+      expect(found('osterr'), ['AT Attersee']);
+      expect(found('schweiz'), ['CH Thunersee', 'CH Zürichsee']);
+    });
+
+    test('nothing found is no group', () {
+      expect(found('xyz'), isEmpty);
+    });
+
+    group('by several words', () {
+      final french = groupLakesByCountry([
+        lakeWater(id: 'fr-gerardmer', name: 'Lac de Gérardmer', country: 'FR'),
+        lakeWater(id: 'fr-annecy', name: "Lac d'Annecy", country: 'FR'),
+        lakeWater(id: 'ch-zurich', name: 'Zürichsee'),
+      ], (code) => code == 'FR' ? 'Frankreich' : nameOf(code));
+
+      List<String> foundIn(String query) => [
+        for (final g in searchLakeGroups(french, query))
+          for (final w in g.waters) '${g.code} ${w.name}',
+      ];
+
+      test('finds a lake that holds every word, in any order and with '
+          'other words between', () {
+        expect(foundIn('lac gerardmer'), ['FR Lac de Gérardmer']);
+        expect(foundIn('annecy  LAC'), ["FR Lac d'Annecy"]);
+      });
+
+      test('a word of the lake and a word of its country find that lake', () {
+        expect(foundIn('gerardmer frankreich'), ['FR Lac de Gérardmer']);
+        expect(foundIn('frankreich lac'), [
+          "FR Lac d'Annecy",
+          'FR Lac de Gérardmer',
+        ]);
+      });
+
+      test('a word that neither the lake nor its country holds finds '
+          'nothing', () {
+        expect(foundIn('lac xyz'), isEmpty);
+        expect(foundIn('zurich frankreich'), isEmpty);
+      });
+    });
+
+    test('finds every lake of a country it is told the search names', () {
+      // "Suisse" is in no name here: the caller read it as Switzerland.
+      expect(
+        [
+          for (final g in searchLakeGroups(
+            groups,
+            'suisse',
+            countryCodes: const {'CH'},
+          ))
+            for (final w in g.waters) '${g.code} ${w.name}',
+        ],
+        ['CH Thunersee', 'CH Zürichsee'],
+      );
+    });
+  });
 }

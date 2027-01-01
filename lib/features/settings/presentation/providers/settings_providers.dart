@@ -160,6 +160,14 @@ class SettingsKeys {
   /// place of the model's own (issue #5179). Unset reads as the model's.
   static const String speciesIdBoxLimit = 'species_id_box_limit';
 
+  /// Device-local: when a video from Immich or a Synology shared album opens
+  /// at its original, by `PlayOriginals` name (issue #6158). Unset is never.
+  static const String playOriginals = 'play_originals';
+
+  /// Device-local: whether Analyse reads such a video's original (issue
+  /// #6158). Unset reads the smaller copy.
+  static const String scanVideosAtOriginal = 'scan_videos_at_original';
+
   /// What the viewer draws over photos and videos for the animals found
   /// (issue #4825): names, allLife or off. Unset reads as names.
   static const String marineLifeLabelMode = 'species_id_label_mode';
@@ -946,6 +954,11 @@ class AppSettings implements UnitFormatterSettings {
   /// card (issue #2326). On by default (issue #3889).
   final bool showDiveFigure;
 
+  /// Show the modeled buoyancy below the weights on a dive's page (issue
+  /// #6320). Off leaves the weights list alone; the model itself, and the
+  /// chart's Buoyancy line, are untouched.
+  final bool showModeledBuoyancy;
+
   /// Warm up underwater photos and videos on screen from the depth each was
   /// taken at (issue #3520). Off by default; files are never changed.
   final bool autoColorCorrection;
@@ -1310,6 +1323,7 @@ class AppSettings implements UnitFormatterSettings {
     this.reminderTime = const TimeOfDay(hour: 9, minute: 0),
     this.showDataSourceBadges = true,
     this.showDiveFigure = true,
+    this.showModeledBuoyancy = true,
     this.autoColorCorrection = false,
     this.plannerDescentRate = 18.0,
     this.plannerAscentRate = 9.0,
@@ -1588,6 +1602,7 @@ class AppSettings implements UnitFormatterSettings {
     TimeOfDay? reminderTime,
     bool? showDataSourceBadges,
     bool? showDiveFigure,
+    bool? showModeledBuoyancy,
     bool? autoColorCorrection,
     double? plannerDescentRate,
     double? plannerAscentRate,
@@ -1904,6 +1919,7 @@ class AppSettings implements UnitFormatterSettings {
       reminderTime: reminderTime ?? this.reminderTime,
       showDataSourceBadges: showDataSourceBadges ?? this.showDataSourceBadges,
       showDiveFigure: showDiveFigure ?? this.showDiveFigure,
+      showModeledBuoyancy: showModeledBuoyancy ?? this.showModeledBuoyancy,
       autoColorCorrection: autoColorCorrection ?? this.autoColorCorrection,
       plannerDescentRate: plannerDescentRate ?? this.plannerDescentRate,
       plannerAscentRate: plannerAscentRate ?? this.plannerAscentRate,
@@ -3848,6 +3864,15 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setSeascapeAppearance(SeascapeAppearance appearance) =>
       _update((s) => s.copyWith(seascapeAppearance: appearance));
 
+  /// Changes one part of the seascape appearance. [change] runs on the
+  /// diver's loaded settings, so a tap while they still load cannot write
+  /// the previous diver's appearance over them.
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) => _update(
+    (s) => s.copyWith(seascapeAppearance: change(s.seascapeAppearance)),
+  );
+
   /// Sets or clears this site's manual vertical-exaggeration override
   /// (issue #2141 follow-up). [factor] null removes the entry, reverting
   /// the site to the automatically computed value.
@@ -4045,6 +4070,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setShowDiveFigure(bool value) =>
       _update((s) => s.copyWith(showDiveFigure: value));
+
+  Future<void> setShowModeledBuoyancy(bool value) =>
+      _update((s) => s.copyWith(showModeledBuoyancy: value));
 
   Future<void> setAutoColorCorrection(bool value) =>
       _update((s) => s.copyWith(autoColorCorrection: value));

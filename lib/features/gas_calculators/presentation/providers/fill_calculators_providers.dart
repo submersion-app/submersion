@@ -16,11 +16,15 @@ import 'package:submersion/features/gas_calculators/presentation/providers/gas_b
 class FillCylinder {
   const FillCylinder({
     required this.name,
+    this.equipmentId,
     this.volumeLiters,
     this.workingPressureBar,
     this.mix,
   });
 
+  /// The gear item it is; null for a preset, which stands for any cylinder
+  /// of its kind.
+  final String? equipmentId;
   final String name;
   final double? volumeLiters;
   final double? workingPressureBar;
@@ -35,12 +39,17 @@ class FillCylinderInput {
     required this.pressureBar,
     this.mix = const GasMix(o2: 21),
     this.volumeLiters = 12,
+    this.volumeEntered = false,
     this.cylinder,
   });
 
   final double pressureBar;
   final GasMix mix;
   final double volumeLiters;
+
+  /// Whether the diver gave [volumeLiters], rather than it being the
+  /// calculator's default or a chosen cylinder's.
+  final bool volumeEntered;
   final FillCylinder? cylinder;
 
   FillCylinderInput copyWith({
@@ -51,6 +60,7 @@ class FillCylinderInput {
     pressureBar: pressureBar ?? this.pressureBar,
     mix: mix ?? this.mix,
     volumeLiters: volumeLiters ?? this.volumeLiters,
+    volumeEntered: volumeLiters != null || volumeEntered,
     cylinder: cylinder,
   );
 
@@ -58,13 +68,17 @@ class FillCylinderInput {
   /// last fill says what the cylinder held then, not what is in it now.
   ///
   /// What the previously chosen cylinder filled in goes with it: the mix falls
-  /// back to air, and the volume to none, which the calculator asks for.
+  /// back to air. The volume falls to none, which the calculator asks for,
+  /// unless the diver entered it with no cylinder chosen: a default must not
+  /// pass for the volume of a cylinder that has none recorded.
   FillCylinderInput withCylinder(FillCylinder chosen) => FillCylinderInput(
     pressureBar: pressureBar,
     mix: chosen.mix ?? (cylinder?.mix == null ? mix : const GasMix(o2: 21)),
     volumeLiters:
         chosen.volumeLiters ??
-        (cylinder?.volumeLiters == null ? volumeLiters : 0),
+        (volumeEntered && cylinder == null ? volumeLiters : 0),
+    volumeEntered:
+        chosen.volumeLiters == null && volumeEntered && cylinder == null,
     cylinder: chosen,
   );
 
@@ -72,6 +86,7 @@ class FillCylinderInput {
     pressureBar: pressureBar,
     mix: mix,
     volumeLiters: volumeLiters,
+    volumeEntered: volumeEntered,
   );
 }
 
@@ -212,6 +227,11 @@ final topUpResultProvider =
 final transfillResultProvider =
     Provider<({TransfillResult? result, TransfillError? error})>((ref) {
       final fill = ref.watch(transfillProvider);
+      final storageId = fill.storage.cylinder?.equipmentId;
+      if (storageId != null &&
+          storageId == fill.receiver.cylinder?.equipmentId) {
+        return (result: null, error: TransfillError.sameCylinder);
+      }
       try {
         return (
           result: computeTransfill(

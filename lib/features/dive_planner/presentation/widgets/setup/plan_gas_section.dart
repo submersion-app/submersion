@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_gas_options_section.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/rmv_calculator_picker_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -67,6 +69,7 @@ class PlanGasSection extends ConsumerWidget {
           currentRmv: planState.sacRate ?? ref.watch(plannerSacBottomProvider),
           units: units,
         ),
+        const _CalculateRmvButton(),
         const SizedBox(height: 12),
         _ReservePressureInput(
           reservePressure: planState.reservePressure,
@@ -82,6 +85,30 @@ class PlanGasSection extends ConsumerWidget {
         const PlanGasOptionsSection(),
       ],
     );
+  }
+}
+
+/// Opens the RMV calculator over the planner, so the plan can use the rate of
+/// one particular dive (issue #6160).
+class _CalculateRmvButton extends ConsumerWidget {
+  const _CalculateRmvButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Align(
+    alignment: Alignment.centerLeft,
+    child: TextButton.icon(
+      icon: const Icon(Icons.calculate, size: 18),
+      label: Text(context.l10n.gasCalculators_rmv_open),
+      onPressed: () =>
+          logFailure(_pick(context, ref), PlanGasSection, 'calculate the RMV'),
+    ),
+  );
+
+  Future<void> _pick(BuildContext context, WidgetRef ref) async {
+    final notifier = ref.read(divePlanNotifierProvider.notifier);
+    final rmv = await pickRmvFromCalculator(context);
+    // Not clamped: a high rate cut down would plan too little gas.
+    if (rmv != null && context.mounted) notifier.updateSacRate(rmv);
   }
 }
 

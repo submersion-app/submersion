@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
+import 'package:submersion/features/gas_calculators/domain/blending/equation_of_state.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
 
@@ -65,6 +66,66 @@ void main() {
       expect(blend.steps.last.fillGas, air);
     });
   }
+
+  // Worked from the equation itself: past its singularity the pressure turns
+  // negative, and the search used to run away to 50.9% O2.
+  test('van der Waals stays on the physical side of its singularity', () {
+    final result = topUp(
+      from: 534,
+      start: const GasMix(o2: 100),
+      to: 535,
+      gas: const GasMix(o2: 10),
+      model: BlendGasModel.vanDerWaals,
+      fillTempC: 0,
+      settledTempC: 0,
+    );
+    expect(result.mix.o2, inInclusiveRange(99, 100));
+  });
+
+  test('the cylinder reads the end pressure, whatever the gases', () {
+    const gases = [
+      air,
+      tx1845,
+      GasMix(o2: 100),
+      GasMix(o2: 10),
+      GasMix(o2: 0, he: 100),
+    ];
+    for (final model in BlendGasModel.values) {
+      for (final tempC in [0.0, 20.0, 50.0]) {
+        for (final start in gases) {
+          for (final gas in gases) {
+            for (final (from, to) in [(0.0, 50.0), (199.0, 200.0), (534.0, 535.0)]) {
+              final mix = topUp(
+                from: from,
+                start: start,
+                to: to,
+                gas: gas,
+                model: model,
+                fillTempC: tempC,
+                settledTempC: tempC,
+              ).mix;
+              // Conserving each gas, the mix alone says how much went in.
+              final kelvin = celsiusToKelvin(tempC);
+              final before = molarDensity(model, from, start, kelvin);
+              final after = molarDensity(model, to, mix, kelvin);
+              final reason = '${model.name} $tempC C $start + $gas to $to';
+              expect(after, greaterThan(before), reason: reason);
+              expect(
+                mix.o2 * after,
+                closeTo(start.o2 * before + gas.o2 * (after - before), 0.01),
+                reason: reason,
+              );
+              expect(
+                mix.he * after,
+                closeTo(start.he * before + gas.he * (after - before), 0.01),
+                reason: reason,
+              );
+            }
+          }
+        }
+      }
+    }
+  });
 
   test('a warm cylinder is filled past the settled pressure', () {
     final result = topUp(fillTempC: 40, settledTempC: 15);

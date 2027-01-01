@@ -352,6 +352,21 @@ void main() {
       }
     });
 
+    test('imagery mode without a photo keeps the ramp colors', () {
+      final t = BathymetryTerrainBuilder.build(
+        grid: grid,
+        center: center,
+        projection: proj(),
+        surfaceMode: SeascapeSurfaceMode.imagery,
+      );
+      final plain = BathymetryTerrainBuilder.build(
+        grid: grid,
+        center: center,
+        projection: proj(),
+      );
+      expect(t.terrain.colors, plain.terrain.colors);
+    });
+
     test('blend mode keeps the ramp colors', () {
       final t = BathymetryTerrainBuilder.build(
         grid: grid,

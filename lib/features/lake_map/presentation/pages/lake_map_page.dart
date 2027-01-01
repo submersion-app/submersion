@@ -1,51 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
-import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_world.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_measure_panel.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The 3D lake map of one lake pack water (issue #5327): free flight over
 /// its bed and shore, the diver's own dive sites in it, the depth legend and
-/// the data credit, in the diver's seascape appearance.
-///
-/// Opened from a dive site ([focusSiteId]), it starts at that site and adds
-/// the site's dive paths.
+/// the data credit, in the diver's seascape appearance. A site's dive paths
+/// and features are in its own 3D view, which draws the same lake.
 class LakeMapPage extends ConsumerStatefulWidget {
-  const LakeMapPage({super.key, required this.waterId, this.focusSiteId});
+  const LakeMapPage({super.key, required this.waterId});
 
   final String waterId;
-  final String? focusSiteId;
 
   @override
   ConsumerState<LakeMapPage> createState() => _LakeMapPageState();
 }
 
 class _LakeMapPageState extends ConsumerState<LakeMapPage> {
-  final _HomeRequests _home = _HomeRequests();
+  final LakeHomeRequests _home = LakeHomeRequests();
   final LakeFlyRequests _fly = LakeFlyRequests();
+  final LakeSceneTools _tools = LakeSceneTools();
   LakeViewStatus _status = LakeViewStatus.starting;
 
   /// Bumped by the retry after the first tiles failed: a new view starts
@@ -55,13 +57,14 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   /// Whether the view is still bringing in tiles (issue #6036).
   final ValueNotifier<bool> _tilesLoading = ValueNotifier(false);
 
-  /// The site last flown to from the list, highlighted like the focus site.
+  /// The site last flown to from the list, highlighted.
   String? _pickedSiteId;
 
   @override
   void dispose() {
     _home.dispose();
     _fly.dispose();
+    _tools.dispose();
     _tilesLoading.dispose();
     super.dispose();
   }
@@ -104,12 +107,17 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           IconButton(
             icon: const Icon(Icons.home_outlined),
             tooltip: l10n.lakeMap_action_home,
-            onPressed: ready ? _home.request : null,
+            onPressed: ready ? _home.goHome : null,
           ),
           IconButton(
             icon: const Icon(Icons.tune),
-            tooltip: l10n.lakeMap_controls_title,
-            onPressed: () => showLakeMapControlsSheet(context),
+            tooltip: l10n.dive3d_seascape_viewSettings,
+            onPressed: () => showTerrainAppearanceSheet(
+              context,
+              isolatePaths: false,
+              lakeRenderer: true,
+              automaticExaggeration: 1.0,
+            ),
           ),
         ],
       ),
@@ -178,88 +186,75 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     }
     final read = lakeToDraw(water, copy.value);
     final controls = ref.watch(lakeMapControlsNotifierProvider);
-    final focusSiteId = widget.focusSiteId;
-    LakeSiteOverlay? focus;
-    if (focusSiteId != null) {
-      final focusAsync = ref.watch(
-        lakeSiteOverlayProvider((siteId: focusSiteId, isolatePaths: false)),
-      );
-      // The camera starts at the site: wait for it. A site that turns out
-      // not to be in this lake opens the whole lake.
-      if (!focusAsync.hasValue && !focusAsync.hasError) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      final overlay = focusAsync.value;
-      if (overlay?.water.id == water.id) focus = overlay;
-    }
     final sites = ref.watch(lakeSitesProvider(water.id)).value ?? const [];
-    final markers = [
-      for (final site in sites)
-        if (site.location case final location?)
-          LakeMarker(
-            id: site.id,
-            label: site.name,
-            longitude: location.longitude,
-            latitude: location.latitude,
-            highlighted: site.id == (_pickedSiteId ?? focusSiteId),
-          ),
-    ];
     final appearance = ref.watch(
       settingsProvider.select((s) => s.seascapeAppearance),
+    );
+    final visible = appearance.visibleOverlays;
+    final markers = lakeSceneMarkers(
+      visible: visible,
+      paths: const [],
+      sites: sites,
+      features: const [],
+      highlightedSiteId: _pickedSiteId,
+      pickedSiteId: _pickedSiteId,
     );
     final feet = ref.watch(
       settingsProvider.select((s) => s.depthUnit == DepthUnit.feet),
     );
-    final override = focusSiteId == null
-        ? null
-        : ref.watch(
-            settingsProvider.select(
-              (s) => s.seascapeVerticalExaggerationOverrides[focusSiteId],
-            ),
-          );
-    final exaggeration = lakeExaggerationOf(override);
     final look = LakeTerrainLook.from(
       appearance,
-      contours: true,
-      walls: false,
+      contours: visible.contains(SceneOverlay.contours),
+      walls: visible.contains(SceneOverlay.steepWalls),
       feet: feet,
     );
-    final center = focus?.center;
     final imagery = ref.watch(lakeImageryClientProvider);
-    return Stack(
+    final terrain = lakeTerrainOf(
+      read,
+      readTile: (z, x, y) => repository.tile(read, z, x, y),
+      rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+    );
+    final scene = Stack(
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${LakePackCoverage.revisionOf(read)}_'
-            '${exaggeration}_$_attempt',
+            'lakeTerrain_${terrain.id}_${terrain.revision}_'
+            '$_attempt',
           ),
-          water: read,
-          readTile: (z, x, y) => repository.tile(read, z, x, y),
-          rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+          terrain: terrain,
           pool: ref.read(lakeMeshPoolProvider.future),
           tilesLoading: _tilesLoading,
           controls: controls,
           markers: markers,
-          paths: focus?.paths ?? const [],
           look: look,
-          exaggeration: exaggeration,
           imagery: imagery == null
               ? null
               : (read: imagery.tile, maxZoom: imagery.maxZoom),
-          focus: center == null
-              ? null
-              : LakeOverlayPoint(
-                  longitude: center.longitude,
-                  latitude: center.latitude,
-                ),
           homeRequests: _home,
           flyRequests: _fly,
-          onStatus: (s) => setState(() => _status = s),
-          markerBuilder: (context, marker) => LakeSiteMarker(
-            label: marker.label,
-            highlighted: marker.highlighted,
-            onTap: () => context.push('/sites/${marker.id}'),
+          tools: _tools,
+          spotBuilder: (context, spot, onClose) => LakeSpotReadout(
+            spot: spot,
+            onClose: onClose,
+            onMeasure: onClose == null
+                ? null
+                : () => _tools.startMeasuring(spot),
+          ),
+          onStatus: (s) {
+            setState(() => _status = s);
+            // Remembered for the other lake views (issue #6005), but only
+            // without Flutter GPU: any other failed start may work the next
+            // time, and the flag hides the lakes for the whole session.
+            if (s == LakeViewStatus.unsupported &&
+                !ref.read(lakeRendererAvailableProvider)) {
+              ref.read(lakeRendererUnsupportedProvider.notifier).state = true;
+            }
+          },
+          markerBuilder: (context, marker) => LakeSceneMarker(
+            marker,
+            features: const [],
+            opensHighlighted: true,
           ),
         ),
         if (_status == LakeViewStatus.starting)
@@ -313,29 +308,46 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             right: Spacing.s8,
             bottom: Spacing.s8,
             child: SafeArea(
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                heightFactor: 1,
-                child: LakeMapAttribution(
-                  sources: lakeCreditOf(
-                    water,
-                    published: manifest,
-                    copy: copy.value,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LakeCompass(
+                    heading: _tools.heading,
+                    onTap: _tools.north.turnNorth,
                   ),
-                  imageryCredit: look.wantsImagery
-                      ? imagery?.attribution
-                      : null,
-                ),
+                  const SizedBox(height: Spacing.s4),
+                  LakeMapAttribution(
+                    sources: lakeCreditOf(
+                      water,
+                      published: manifest,
+                      copy: copy.value,
+                    ),
+                    imageryCredit: look.wantsImagery
+                        ? imagery?.attribution
+                        : null,
+                  ),
+                ],
               ),
             ),
           ),
         ],
       ],
     );
+    return Column(
+      children: [
+        Expanded(
+          child: LakeMeasureFrame(tools: _tools, scene: scene),
+        ),
+        // Nothing to switch without a scene. Dive paths and features belong
+        // to a site's own view (issue #6207).
+        if (_status == LakeViewStatus.starting ||
+            _status == LakeViewStatus.ready)
+          const SafeArea(
+            top: false,
+            child: SiteTerrainOverlayChips(hasPaths: false, hasFeatures: false),
+          ),
+      ],
+    );
   }
-}
-
-/// Asks the view to put the camera back on its start pose.
-class _HomeRequests extends ChangeNotifier {
-  void request() => notifyListeners();
 }
