@@ -68,6 +68,7 @@ const Set<String> kRawIndexes = {
   'idx_dive_tanks_dive_id',
   'idx_dive_tanks_equipment',
   'idx_dive_tanks_extra_regulators',
+  'idx_dive_tanks_fill_card',
   'idx_dive_tanks_passport_id',
   'idx_dive_tanks_regulator',
   'idx_dive_tanks_trip_cylinder',

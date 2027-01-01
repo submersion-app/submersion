@@ -192,10 +192,14 @@ that will do: the thumbnail for grids, then the original, then the compressed
 version.
 
 Fetched files are cached on the device with generous limits (about 2 GB of
-originals, 1 GB of compressed versions and 256 MB of thumbnails), and the
-least recently used files are dropped when a cache fills. Downloaded originals
-are checked against their content hash, so a truncated or damaged transfer is
-discarded rather than shown.
+originals and 1 GB of compressed versions), and the least recently used files
+are dropped when a cache fills. Thumbnails share one pool with the thumbnails
+of your local photos; set its size, see how much it holds and empty it under
+**Settings > Data > Photos & videos > Advanced > Cache**. **Show full storage usage**
+below the cache settings lists every cache on the device, the originals and
+compressed versions included. Downloaded originals are checked against their
+content hash, so a truncated or damaged transfer is discarded rather than
+shown.
 
 ## Deleting Photos and Dives
 

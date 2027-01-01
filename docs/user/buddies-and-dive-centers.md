@@ -27,7 +27,7 @@ Tap the **+** button (or **Add Buddy** on desktop). The new buddy opens on its o
 | **Certifications** | Tap **Add certification** for each card the buddy holds, with its agency and level. A buddy with an instructor-level certification is offered first when you pick an instructor. |
 | **Notes** | Free text. |
 
-You can also give a buddy a profile photo.
+You can also give a buddy a profile photo. While editing, tap their picture and choose where it comes from. For a buddy you have [tagged in photos](marine-life-and-photos.md#tagging-people-in-photos-and-videos), **Choose from Tagged Photos** shows those photos, newest first; the one you pick opens on the spot where they are tagged, ready to adjust and save.
 
 ### Changing a buddy
 
@@ -68,6 +68,8 @@ Selected buddies appear as chips on the **Buddies** card, each showing the perso
 > [!TIP]
 > Set your role to **Solo** when you dive without a buddy. This keeps the field accurate for your statistics rather than leaving it blank.
 
+**Solo vs Buddy Dives** in Insights counts a dive as solo when nobody on it was your buddy and someone on it is recorded as **Solo**: you, or, when you have no role of your own, a person you added with the Solo role. So if you log your solo dives with a placeholder companion, give that companion the **Solo** role and the dive counts as solo, while the companion still shows up in your buddy rankings. A person with any other role makes it a buddy dive, and an **Other Diver** is no buddy. A dive with nobody on it and no role of your own counts as **Not recorded**, since nothing says whether you dived alone or just never filled the buddy in.
+
 ### Buddy statistics
 
 The buddy detail page shows a **Dive Statistics** card with the number of dives you have done together, the date of your first and last shared dive, and your most-visited site together. Under **Shared Dives**, **View All** opens the dive list filtered to just those dives.
@@ -100,18 +102,29 @@ If the same person has been entered more than once (for example, with slightly d
 
 **Leave out of buddy rankings** starts on in the merge form only if every buddy you are merging has it on, so merging an "Unknown" record into a real person puts that person in the rankings. You can change it before you confirm.
 
-### Buddy signatures on training dives
+### Signatures
 
-On a dive that has at least one buddy, a **Signatures** section appears on the dive detail page. Any buddy associated with the dive can sign the dive log entry directly on your device:
+The **Signatures** section of a dive shows who has signed it: you first, then the buddies on the dive. A number such as **1/2** tells how many of you have signed.
 
-1. Tap **Request** on the buddy's card.
-2. Hand the device to the buddy; the signature canvas opens with a "Hand your device to" prompt naming them.
-3. The buddy draws their signature and taps **Done**.
-4. The signed card shows a preview of the signature.
+To sign your own dive:
+
+1. Open the dive and tap **Unlock to edit**.
+2. Open the **Signatures** section with its pencil. On a dive with no buddy and no course, tap **Signatures** in the row of sections you can add instead.
+3. Tap **Sign** beside your name, draw your signature and tap **Done**.
+4. Tap **Save** to keep it with the dive.
+
+You draw a new signature for each dive. To replace one, open the section again, delete the signature with the trash icon beside it, and sign again.
+
+A buddy signs on your device, from the same open section:
+
+1. Tap **Request** beside the buddy's name.
+2. Hand the device to the buddy; a "Hand your device to" prompt names them.
+3. The buddy taps **Ready to Sign**, draws their signature and taps **Done**.
+4. Tap **Save**.
 
 On a training dive, **Capture Instructor Signature** collects the instructor's signature the same way.
 
-Signatures (both buddy and instructor signatures) appear inline at the bottom of each dive entry when you export your log as a PDF.
+Tap a signed row to see the signature in full. When you export your log as a PDF, the Detailed, PADI and NAUI styles print the signatures with each dive, and yours is labelled **Diver**.
 
 ---
 
@@ -135,6 +148,7 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Country** | Optional. When it names a country the app recognises (in any of the app's languages), the list rows and the detail page show its flag before the location; **Settings > Appearance > Dive Centers > Country flags** turns them off. |
 | **Latitude / Longitude** | Optional coordinates, used to pin the center on the map. |
 | **Phone** | Optional. |
+| **WhatsApp** | Optional. The center's WhatsApp number with its country code, such as +62 812 3456 7890, or its WhatsApp link. **Same as phone** copies the phone number. Tapping it on the detail page opens a chat; a number without a country code is kept, but cannot open one. |
 | **Email** | Optional. |
 | **Website** | Optional. |
 | **Affiliations** | Tap the agencies the center works with; **More agencies** lists every agency the app knows and your custom ones. Each chosen agency has an optional field for the number it gives the center. The detail page shows them as chips, such as **SSI #810100**. |
@@ -145,7 +159,7 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 
 ### Filling in a center's details from its name
 
-Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, email, website and opening hours, where OpenStreetMap has them. Opening hours that do not fit a plain week, such as different hours by season, go in the opening hours note as OpenStreetMap has them.
+Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, WhatsApp, email, website and opening hours, where OpenStreetMap has them. Opening hours that do not fit a plain week, such as different hours by season, go in the opening hours note as OpenStreetMap has them.
 
 Only empty fields are filled, so nothing you typed is replaced; coordinates the app looked up from the address are the exception, because the match is more exact. The message that says how many details were filled has an **Undo**, and nothing is stored until you tap **Save**.
 

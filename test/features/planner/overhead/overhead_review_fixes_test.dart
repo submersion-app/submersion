@@ -4,12 +4,14 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/agent_access/data/documents/plan_documents.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ou
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_migration.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_series_edits.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
@@ -93,6 +96,17 @@ List<PlanSegment> get _sideSegments => [
   _seg('main', 12, 600, 1),
   _seg('side', 12, 300, 2),
 ];
+
+/// The side passage as stored before issue #6156, with a segment after it,
+/// as the planner opens it: "on" starts at T1.
+DivePlanState _sideDive() => stateFromDivePlan(
+  withRouteEntry(
+    _plan(
+      segments: [..._sideSegments, _seg('on', 12, 300, 3)],
+      overhead: const PlanOverhead(markers: _sidePassage),
+    ),
+  ),
+);
 
 void main() {
   test('a current that blocks the exit raises no endless shortfall', () {
@@ -201,13 +215,8 @@ void main() {
     expect(breach?.limit, isNot(SegmentGasLimit.turnPressure));
   });
 
-  test('an appended series dive keeps its markers on its own segments', () {
-    final state = stateFromDivePlan(
-      _plan(
-        segments: _sideSegments,
-        overhead: const PlanOverhead(markers: _sidePassage),
-      ),
-    );
+  test('an appended series dive keeps its route on its own segments', () {
+    final state = _sideDive();
     var n = 0;
     final series = appendDive(
       PlanSeries.single(state),
@@ -215,11 +224,11 @@ void main() {
     );
     final added = series.dives.last.state;
     final ids = {for (final s in added.segments) s.id};
-    expect(added.overhead!.markers, hasLength(2));
-    expect(
-      added.overhead!.markers.every((m) => ids.contains(m.afterSegmentId)),
-      isTrue,
-    );
+    final entry = added.overhead!.route;
+    expect(ids, contains(entry.junctions.single.afterSegmentId));
+    expect(entry.segments, isNotEmpty);
+    expect(ids, containsAll(entry.segments.keys));
+    expect(added.overheadReturnsInProfile, isTrue);
   });
 
   test("the agent's plan document lists only the diver's segments", () {
@@ -239,19 +248,14 @@ void main() {
     );
   });
 
-  test('removing a segment can take the "back to" markers with it', () {
+  test('removing a segment leaves the T after it', () {
     final notifier = DivePlanNotifier();
     addTearDown(notifier.dispose);
-    notifier.loadPlan(
-      stateFromDivePlan(
-        _plan(
-          segments: [..._sideSegments, _seg('on', 12, 300, 3)],
-          overhead: const PlanOverhead(markers: _sidePassage),
-        ),
-      ),
-    );
-    notifier.removeSegment('main', alsoRemoveMarkerIds: const {'back'});
-    expect(notifier.state.overhead!.markers, isEmpty);
+    notifier.loadPlan(_sideDive());
+    notifier.removeSegment('main');
+    final entry = notifier.state.overhead!.route;
+    expect(entry.junctions.single.afterSegmentId, 'down');
+    expect(entry.segment('on').startsAt, 'T1');
   });
 
   test('a current on the passage after a final marker keeps the exit', () {
@@ -287,75 +291,43 @@ void main() {
     );
   });
 
-  test('splitting a segment keeps its marker at the end of it', () {
+  test('splitting a segment keeps its T at the end of it', () {
     final notifier = DivePlanNotifier();
     addTearDown(notifier.dispose);
-    notifier.loadPlan(
-      stateFromDivePlan(
-        _plan(
-          segments: _sideSegments,
-          overhead: const PlanOverhead(markers: [..._sidePassage]),
-        ),
-      ),
-    );
+    notifier.loadPlan(_sideDive());
     notifier.replaceSegment('main', [
       _seg('main', 12, 300, 1),
       _seg('main2', 12, 300, 2),
     ]);
-    final t1 = notifier.state.overhead!.markers.firstWhere((m) => m.id == 't1');
-    expect(t1.afterSegmentId, 'main2');
+    expect(
+      notifier.state.overhead!.route.junctions.single.afterSegmentId,
+      'main2',
+    );
   });
 
-  test('a quick plan takes the markers of the profile it replaces', () {
+  test('a quick plan takes the route of the profile it replaces', () {
     final notifier = DivePlanNotifier();
     addTearDown(notifier.dispose);
-    notifier.loadPlan(
-      stateFromDivePlan(
-        _plan(
-          segments: _sideSegments,
-          overhead: const PlanOverhead(markers: _sidePassage),
-        ),
-      ),
-    );
+    notifier.loadPlan(_sideDive());
     expect(notifier.state.overheadReturnsInProfile, isTrue);
     notifier.addSimplePlan(maxDepth: 20, bottomTimeMinutes: 30);
-    expect(notifier.state.overhead!.markers, isEmpty);
+    expect(notifier.state.overhead!.route.isEmpty, isTrue);
     expect(notifier.state.overheadReturnsInProfile, isFalse);
   });
 
-  test('a "back to" on no segment puts no returns in the profile', () {
-    final state = stateFromDivePlan(
-      _plan(
-        overhead: const PlanOverhead(
-          markers: [
-            RouteMarker(
-              id: 'gone',
-              afterSegmentId: 'deleted',
-              kind: RouteMarkerKind.turnBack,
-              label: 'T1',
+  test('a start at a T never reached puts no returns in the profile', () {
+    final dive = _sideDive();
+    final overhead = dive.overhead!;
+    expect(
+      dive
+          .copyWith(
+            overhead: overhead.copyWith(
+              entry: RouteEntry(segments: overhead.route.segments),
             ),
-          ],
-        ),
-      ),
+          )
+          .overheadReturnsInProfile,
+      isFalse,
     );
-    expect(state.overheadReturnsInProfile, isFalse);
-  });
-
-  test('a "back to" no junction leads to puts no returns in the profile', () {
-    // The junction was removed and its "back to" kept: the route ignores it,
-    // so the profile holds no return and its waypoints stay editable.
-    final state = stateFromDivePlan(
-      _plan(
-        segments: _sideSegments,
-        overhead: PlanOverhead(
-          markers: [
-            for (final m in _sidePassage)
-              if (m.kind == RouteMarkerKind.turnBack) m,
-          ],
-        ),
-      ),
-    );
-    expect(state.overheadReturnsInProfile, isFalse);
   });
 
   test('the ascent check charges no part of the exit swim', () {

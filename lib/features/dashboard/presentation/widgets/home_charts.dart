@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_bar_edge_axis.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_tile_charts.dart';
 
 // Small charts for the Home panels. Plain painters rather than a charting
 // package: at this size a chart needs no axes, legends or touch handling,
@@ -152,6 +153,13 @@ class HomeBars extends StatelessWidget {
   /// Appended to the last edge label drawn ("m", "ft").
   final String edgeUnit;
 
+  /// Draws a faint stub for a zero, so a run of empty months still reads as
+  /// a year with gaps rather than as a few loose bars.
+  final bool markEmpty;
+
+  /// Grows the bars down from the top, as depths read from the surface.
+  final bool hanging;
+
   const HomeBars(
     this.values, {
     this.labels = const [],
@@ -159,6 +167,8 @@ class HomeBars extends StatelessWidget {
     this.valueLabels = const [],
     this.edgeLabels = const [],
     this.edgeUnit = '',
+    this.markEmpty = false,
+    this.hanging = false,
     super.key,
   });
 
@@ -249,6 +259,8 @@ class HomeBars extends StatelessWidget {
               values,
               HomePanel.accentOf(context) ?? theme.colorScheme.primary,
               colors: colors,
+              empty: markEmpty ? homeEmptyMarkColor(theme.colorScheme) : null,
+              hanging: hanging,
             ),
           ),
         ),
@@ -285,7 +297,23 @@ class _BarsPainter extends CustomPainter {
   final Color color;
   final List<Color>? colors;
 
-  _BarsPainter(this.values, this.color, {this.colors});
+  /// The colour of a zero's stub, or null to draw none.
+  final Color? empty;
+  final bool hanging;
+
+  _BarsPainter(
+    this.values,
+    this.color, {
+    this.colors,
+    this.empty,
+    this.hanging = false,
+  });
+
+  static const double _stub = Spacing.s2;
+
+  /// The least a bar draws among stubs, so one dive in a month never stands
+  /// lower than none beside a month of twenty.
+  static const double _leastAmongStubs = Spacing.s4;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -295,15 +323,33 @@ class _BarsPainter extends CustomPainter {
     final gap = math.min(4.0, slot * 0.25);
     final perBar = colors;
     for (var i = 0; i < values.length; i++) {
-      final h = hi <= 0 ? 0.0 : values[i] / hi * size.height;
-      if (h <= 0) continue;
+      final value = hi <= 0 ? 0.0 : values[i] / hi * size.height;
+      final none = value <= 0;
+      if (none && empty == null) continue;
+      final h = none
+          ? _stub
+          : empty == null
+          ? value
+          : math.max(value, _leastAmongStubs);
       final paint = Paint()
-        ..color = perBar != null && i < perBar.length ? perBar[i] : color;
+        ..color = none
+            ? empty!
+            : perBar != null && i < perBar.length
+            ? perBar[i]
+            : color;
+      const round = Radius.circular(Radii.r2);
       canvas.drawRRect(
         RRect.fromRectAndCorners(
-          Rect.fromLTWH(i * slot + gap / 2, size.height - h, slot - gap, h),
-          topLeft: const Radius.circular(2),
-          topRight: const Radius.circular(2),
+          Rect.fromLTWH(
+            i * slot + gap / 2,
+            hanging ? 0 : size.height - h,
+            slot - gap,
+            h,
+          ),
+          topLeft: hanging ? Radius.zero : round,
+          topRight: hanging ? Radius.zero : round,
+          bottomLeft: hanging ? round : Radius.zero,
+          bottomRight: hanging ? round : Radius.zero,
         ),
         paint,
       );
@@ -314,6 +360,8 @@ class _BarsPainter extends CustomPainter {
   bool shouldRepaint(_BarsPainter old) =>
       old.values != values ||
       old.color != color ||
+      old.empty != empty ||
+      old.hanging != hanging ||
       !listEquals(old.colors, colors);
 }
 

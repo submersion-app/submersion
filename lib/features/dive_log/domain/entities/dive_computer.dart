@@ -138,10 +138,6 @@ class DiveComputer extends Equatable {
   bool get isAppleWatch =>
       manufacturer == appleWatchManufacturer && model == appleWatchModel;
 
-  /// Whether this computer has Bluetooth connectivity
-  bool get hasBluetooth =>
-      connectionType == 'bluetooth' && bluetoothAddress != null;
-
   /// The fingerprint the next incremental download resumes after, or null
   /// when there is none. An empty [lastDiveFingerprint] (left by a backend
   /// that hands over no fingerprint) counts as none (issue #5820).
@@ -149,10 +145,6 @@ class DiveComputer extends Equatable {
     final marker = lastDiveFingerprint;
     return marker == null || marker.isEmpty ? null : marker;
   }
-
-  /// Whether we have complete device info
-  bool get hasDeviceInfo =>
-      manufacturer != null && model != null && serialNumber != null;
 
   /// Create a new dive computer with minimal info
   factory DiveComputer.create({

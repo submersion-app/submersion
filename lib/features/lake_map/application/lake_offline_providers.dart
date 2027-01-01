@@ -57,6 +57,25 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
   if (pack != null && pack.waters.isNotEmpty) {
     await store.removeUnknown(pack.waters);
   }
+  return _offlineStates(manifest, store);
+}, retry: noLakePackRetry);
+
+/// Bytes of each lake's unfinished download, by id, so the settings can
+/// resume it or remove it; lakes without one are absent.
+final lakePartialDownloadsProvider = FutureProvider<Map<String, int>>((
+  ref,
+) async {
+  final manifest = await ref.watch(lakeOfflineListProvider.future);
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  if (manifest == null || store == null) return const {};
+  return _partialBytes(manifest, store);
+}, retry: noLakePackRetry);
+
+/// How each lake of [manifest] with a copy in [store] is kept.
+Future<Map<String, LakeOfflineState>> _offlineStates(
+  LakePackManifest manifest,
+  LakeOfflineStore store,
+) async {
   final here = await store.lakesHere();
   final states = <String, LakeOfflineState>{};
   for (final water in manifest.waters) {
@@ -68,16 +87,13 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
     }
   }
   return states;
-}, retry: noLakePackRetry);
+}
 
-/// Bytes of each lake's unfinished download, by id, so the settings can
-/// resume it or remove it; lakes without one are absent.
-final lakePartialDownloadsProvider = FutureProvider<Map<String, int>>((
-  ref,
+/// Bytes of each unfinished download in [store] of a lake of [manifest].
+Future<Map<String, int>> _partialBytes(
+  LakePackManifest manifest,
+  LakeOfflineStore store,
 ) async {
-  final manifest = await ref.watch(lakeOfflineListProvider.future);
-  final store = await ref.watch(lakeOfflineStoreProvider.future);
-  if (manifest == null || store == null) return const {};
   final here = await store.lakesHere();
   return {
     for (final water in manifest.waters)
@@ -85,7 +101,39 @@ final lakePartialDownloadsProvider = FutureProvider<Map<String, int>>((
         if (await store.partialBytes(water) case final bytes when bytes > 0)
           water.id: bytes,
   };
-}, retry: noLakePackRetry);
+}
+
+/// [lakeOfflineLakesProvider], read against the coverage this device
+/// already knows and nothing else; empty while none is known.
+///
+/// For a row in a list the diver did not open to see lakes: a search of
+/// the whole site catalogue lists the lakes it finds, and a diver looking
+/// for a dive site has not asked for the lake pack. [lakeOfflineLakesProvider]
+/// reads the pack's manifest, and reading that starts a due check of the
+/// published release; this one starts none. A download or a removal still
+/// checks, and reads this again when it ends.
+final lakeKnownOfflineLakesProvider =
+    FutureProvider.autoDispose<Map<String, LakeOfflineState>>((ref) async {
+      // Both watched before anything is awaited.
+      final located = ref.watch(lakeLocatorProvider.future);
+      final opened = ref.watch(lakeOfflineStoreProvider.future);
+      final manifest = (await located)?.manifest;
+      final store = await opened;
+      if (manifest == null || store == null) return const {};
+      return _offlineStates(manifest, store);
+    }, retry: noLakePackRetry);
+
+/// [lakePartialDownloadsProvider], read as [lakeKnownOfflineLakesProvider]
+/// reads: against the known coverage, starting no check.
+final lakeKnownPartialDownloadsProvider =
+    FutureProvider.autoDispose<Map<String, int>>((ref) async {
+      final located = ref.watch(lakeLocatorProvider.future);
+      final opened = ref.watch(lakeOfflineStoreProvider.future);
+      final manifest = (await located)?.manifest;
+      final store = await opened;
+      if (manifest == null || store == null) return const {};
+      return _partialBytes(manifest, store);
+    }, retry: noLakePackRetry);
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
 /// whole lakes downloaded for offline use (partial downloads included).
@@ -168,13 +216,20 @@ class LakeDownloadsNotifier
         for (final e in state.entries)
           if (e.key != water.id) e.key: e.value,
       };
-      ref
-        ..invalidate(lakeOfflineLakesProvider)
-        ..invalidate(lakePartialDownloadsProvider)
-        ..invalidate(lakeStorageUsageProvider)
-        ..invalidate(offlineLakeCopyProvider)
-        ..invalidate(offlineLakesProvider);
+      _readAgain();
     }
+  }
+
+  /// What is on the device changed: every read of it is made again.
+  void _readAgain() {
+    ref
+      ..invalidate(lakeOfflineLakesProvider)
+      ..invalidate(lakePartialDownloadsProvider)
+      ..invalidate(lakeKnownOfflineLakesProvider)
+      ..invalidate(lakeKnownPartialDownloadsProvider)
+      ..invalidate(lakeStorageUsageProvider)
+      ..invalidate(offlineLakeCopyProvider)
+      ..invalidate(offlineLakesProvider);
   }
 
   /// Stops the download of lake [waterId] at its next chunk; what is on disk
@@ -202,12 +257,7 @@ class LakeDownloadsNotifier
     }
     // Even after a partial removal: the rows show what is left.
     await _dropStaleGrids();
-    ref
-      ..invalidate(lakeOfflineLakesProvider)
-      ..invalidate(lakePartialDownloadsProvider)
-      ..invalidate(lakeStorageUsageProvider)
-      ..invalidate(offlineLakeCopyProvider)
-      ..invalidate(offlineLakesProvider);
+    _readAgain();
     return removed;
   }
 

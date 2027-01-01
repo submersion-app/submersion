@@ -20,6 +20,7 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/media/data/repositories/media_people_buddy_merge.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 
@@ -200,7 +201,7 @@ class BuddyMergeRepository {
       var affiliations = const BuddyAffiliationMergeSnapshot();
       var courseInstructors = const CourseInstructorMergeSnapshot();
       var placeLinks = const <String, String>{};
-      var sellerLinks = const <String, SellerLinkSnapshot>{};
+      final contactLinks = <GearContactRole, Map<String, SellerLinkSnapshot>>{};
 
       await _db.transaction(() async {
         // Update survivor with merged fields. Its country code is read
@@ -433,14 +434,17 @@ class BuddyMergeRepository {
           toBuddyId: survivorId,
           now: now,
         );
-        // So does the gear they sold (issue #5140).
-        sellerLinks = await repointEquipmentSellerBuddyLinks(
-          _db,
-          _syncRepository,
-          fromBuddyIds: duplicateIds,
-          toBuddyId: survivorId,
-          now: now,
-        );
+        // So does the gear they sold or bought (issues #5140, #6254).
+        for (final role in GearContactRole.values) {
+          contactLinks[role] = await repointEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            fromBuddyIds: duplicateIds,
+            toBuddyId: survivorId,
+            now: now,
+            role: role,
+          );
+        }
 
         // Delete duplicate buddy rows (CASCADE cleans remaining junction rows)
         for (final duplicateId in duplicateIds) {
@@ -496,7 +500,7 @@ class BuddyMergeRepository {
           affiliations: affiliations,
           courseInstructors: courseInstructors,
           placeOriginalBuddyIds: placeLinks,
-          sellerOriginals: sellerLinks,
+          gearContactOriginals: contactLinks,
         ),
       );
     } catch (e, stackTrace) {
@@ -634,13 +638,18 @@ class BuddyMergeRepository {
           snapshot.placeOriginalBuddyIds,
           now: now,
         );
-        // 4d. Gear sellers back on the re-created buddies (issue #5140).
-        await restoreEquipmentSellerBuddyLinks(
-          _db,
-          _syncRepository,
-          snapshot.sellerOriginals,
-          now: now,
-        );
+        // 4d. Gear sellers and buyers back on the re-created buddies (issues
+        // #5140, #6254).
+        for (final MapEntry(key: role, value: previous)
+            in snapshot.gearContactOriginals.entries) {
+          await restoreEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            previous,
+            now: now,
+            role: role,
+          );
+        }
 
         // 5. Group memberships and tag links back to the re-created buddies
         // (issue #5814).
@@ -742,13 +751,16 @@ class BuddyMergeRepository {
           ids,
           now: DateTime.now().millisecondsSinceEpoch,
         );
-        // Gear they sold keeps their name (issue #5140).
-        await clearEquipmentSellerBuddyLinks(
-          _db,
-          _syncRepository,
-          ids,
-          now: DateTime.now().millisecondsSinceEpoch,
-        );
+        // Gear they sold or bought keeps their name (issues #5140, #6254).
+        for (final role in GearContactRole.values) {
+          await clearEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            ids,
+            now: DateTime.now().millisecondsSinceEpoch,
+            role: role,
+          );
+        }
         for (final certs in certsByBuddy.values) {
           for (final cert in certs) {
             await (_db.delete(

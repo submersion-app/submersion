@@ -31,6 +31,7 @@ DeviceCapabilities currentDeviceCapabilities() {
     cloudICloud: HostPlatform.isApple,
     cloudGit: true,
     cloudGoogleDrive: GoogleDriveClientConfig.isSupportedOnThisPlatform,
+    ssiSiteFill: true,
     isBrowser: false,
   );
 }

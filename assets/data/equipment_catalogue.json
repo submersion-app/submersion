@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-18T06:01:00Z",
+  "generatedAt": "2026-12-26T01:41:42Z",
   "records": [
     {
       "id": "aeris-500-ai",
@@ -16408,6 +16408,1086 @@
             "attributes.burn_time_h",
             "attributes.speed_mps",
             "attributes.battery_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-alpha-3-pro",
+      "manufacturer": "Camaro",
+      "model": "Alpha 3 Pro",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "3",
+        "suit_style": "full"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Alpha-3-Pro-Overall-Herren/C7911222"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Alpha-3-Pro-Overall-Herren/C7911222",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-alpha-5-pro",
+      "manufacturer": "Camaro",
+      "model": "Alpha 5 Pro",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "5",
+        "suit_style": "full"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Alpha-5-Pro-Overall-Herren/C7981258"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Alpha-5-Pro-Overall-Herren/C7981258",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-alpha-7-pro",
+      "manufacturer": "Camaro",
+      "model": "Alpha 7 Pro",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "7",
+        "suit_style": "semi_dry"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Alpha-7-Pro-Overall-Herren/C7981259"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Alpha-7-Pro-Overall-Herren/C7981259",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-arctic-hood",
+      "manufacturer": "Camaro",
+      "model": "Arctic Hood",
+      "equipmentType": "hood",
+      "attributes": {
+        "thickness_mm": "6/5"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Arctic-Hood/C234"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Arctic-Hood/C234",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-bc-flex-pants",
+      "manufacturer": "Camaro",
+      "model": "BC-Flex Pants",
+      "equipmentType": "undersuit",
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/BC-Flex-Pants-Thermo-Underwear-Men/C19985"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/BC-Flex-Pants-Thermo-Underwear-Men/C19985",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-bc-flex-shirt-ls",
+      "manufacturer": "Camaro",
+      "model": "BC-Flex Shirt LS",
+      "equipmentType": "undersuit",
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/BC-Flex-Shirt-LS-Thermo-Underwear-Men/C19980"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/BC-Flex-Shirt-LS-Thermo-Underwear-Men/C19980",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-classic-boot",
+      "manufacturer": "Camaro",
+      "model": "Classic Boot",
+      "equipmentType": "boots",
+      "attributes": {
+        "thickness_mm": "6"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Classic-Boot/C186"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Classic-Boot/C186",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-diving-boot-thermo-ti",
+      "manufacturer": "Camaro",
+      "model": "Diving Boot Thermo TI",
+      "equipmentType": "boots",
+      "attributes": {
+        "thickness_mm": "5"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Diving-Boot-Thermo-TI/C180"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Diving-Boot-Thermo-TI/C180",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-diving-boot-thermo-zipless",
+      "manufacturer": "Camaro",
+      "model": "Diving Boot Thermo Zipless",
+      "equipmentType": "boots",
+      "attributes": {
+        "thickness_mm": "6"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Diving-Boot-Thermo-Zipless/C181"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Diving-Boot-Thermo-Zipless/C181",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-drytec-air",
+      "manufacturer": "Camaro",
+      "model": "Drytec AIR",
+      "equipmentType": "drysuit",
+      "attributes": {
+        "shell_material": "trilaminate",
+        "seal_type": "latex"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Drytec-AIR-Herren/C7350"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Drytec-AIR-Herren/C7350",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.shell_material",
+            "attributes.seal_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-explorer-boot",
+      "manufacturer": "Camaro",
+      "model": "Explorer Boot",
+      "equipmentType": "boots",
+      "attributes": {
+        "thickness_mm": "6.5"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Explorer-Boot/C188"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Explorer-Boot/C188",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-gamma-x-treme-7mm",
+      "manufacturer": "Camaro",
+      "model": "Gamma X-Treme 7mm",
+      "aliases": [
+        "Gamma Extreme 7mm"
+      ],
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "7"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Gamma-X-Treme-7-mm-OV-Herren/C7914559"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Gamma-X-Treme-7-mm-OV-Herren/C7914559",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-ice-hood",
+      "manufacturer": "Camaro",
+      "model": "Ice Hood",
+      "aliases": [
+        "Ice Hood 5.0"
+      ],
+      "equipmentType": "hood",
+      "attributes": {
+        "thickness_mm": "5"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Ice-Hood-5.0/205-99-XSM"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Ice-Hood-5.0/205-99-XSM",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-icon-5mm",
+      "manufacturer": "Camaro",
+      "model": "ICON 5mm",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "5",
+        "suit_style": "full"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/ICON-5mm-Overall-men/C7981260"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/ICON-5mm-Overall-men/C7981260",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-icon-7mm",
+      "manufacturer": "Camaro",
+      "model": "ICON 7mm",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "7",
+        "suit_style": "full"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/ICON-7mm-Overall-men/C7981261"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/ICON-7mm-Overall-men/C7981261",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-jacket-xa-10",
+      "manufacturer": "Camaro",
+      "model": "Jacket XA-10",
+      "equipmentType": "undersuit",
+      "attributes": {
+        "fill_material": "fleece"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Jacket-XA-10-men/C7917"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Jacket-XA-10-men/C7917",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.fill_material",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-merino-gloves",
+      "manufacturer": "Camaro",
+      "model": "Merino Gloves",
+      "equipmentType": "gloves",
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Merino-Gloves/C154"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Merino-Gloves/C154",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-merino-socks",
+      "manufacturer": "Camaro",
+      "model": "Merino Socks",
+      "equipmentType": "socks",
+      "attributes": {
+        "fill_material": "merino"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Merino-Socks/C246"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Merino-Socks/C246",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.fill_material",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-pants-xa-10",
+      "manufacturer": "Camaro",
+      "model": "Pants XA-10",
+      "equipmentType": "undersuit",
+      "attributes": {
+        "fill_material": "fleece"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Pants-XA-10-men/C7918"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Pants-XA-10-men/C7918",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.fill_material",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-protec-air",
+      "manufacturer": "Camaro",
+      "model": "Protec AIR",
+      "equipmentType": "drysuit",
+      "attributes": {
+        "shell_material": "trilaminate",
+        "seal_type": "latex"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Protec-AIR-Herren/C7351"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Protec-AIR-Herren/C7351",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.shell_material",
+            "attributes.seal_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-rescue-dry",
+      "manufacturer": "Camaro",
+      "model": "Rescue Dry",
+      "equipmentType": "drysuit",
+      "attributes": {
+        "shell_material": "trilaminate"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Rescue-Dry-Herren/C7352"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Rescue-Dry-Herren/C7352",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.shell_material",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-seamless-glove-1mm",
+      "manufacturer": "Camaro",
+      "model": "Seamless Glove 1mm",
+      "equipmentType": "gloves",
+      "attributes": {
+        "thickness_mm": "1"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Seamless-Glove-1mm/C142"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Seamless-Glove-1mm/C142",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-seamless-glove-3mm",
+      "manufacturer": "Camaro",
+      "model": "Seamless Glove 3mm",
+      "equipmentType": "gloves",
+      "attributes": {
+        "thickness_mm": "3"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Seamless-Glove-3mm/C144"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Seamless-Glove-3mm/C144",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-seamless-glove-5mm",
+      "manufacturer": "Camaro",
+      "model": "Seamless Glove 5mm",
+      "equipmentType": "gloves",
+      "attributes": {
+        "thickness_mm": "5"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Seamless-Glove-5mm/C145"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Seamless-Glove-5mm/C145",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-skintex-glove",
+      "manufacturer": "Camaro",
+      "model": "Skintex Glove",
+      "equipmentType": "gloves",
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Skintex-Glove/C159"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Skintex-Glove/C159",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-skintex-shortfinger-gloves",
+      "manufacturer": "Camaro",
+      "model": "Skintex Shortfinger Gloves",
+      "equipmentType": "gloves",
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Skintex-shortfinger-gloves/C169"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Skintex-shortfinger-gloves/C169",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-thermosuit-merino",
+      "manufacturer": "Camaro",
+      "model": "Thermosuit Merino",
+      "equipmentType": "undersuit",
+      "attributes": {
+        "fill_material": "merino"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Thermosuit-Merino/C915-99-XS"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Thermosuit-Merino/C915-99-XS",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.fill_material",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-thermosuit-xa-10",
+      "manufacturer": "Camaro",
+      "model": "Thermosuit XA-10",
+      "equipmentType": "undersuit",
+      "attributes": {
+        "fill_material": "fleece"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Thermosuit-XA-10-men/C7915"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Thermosuit-XA-10-men/C7915",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.fill_material",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-1mm",
+      "manufacturer": "Camaro",
+      "model": "Titanium 1mm",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "1",
+        "suit_style": "full"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-1mm-Overall-Herren/C7962799"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-1mm-Overall-Herren/C7962799",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-hood-4-0",
+      "manufacturer": "Camaro",
+      "model": "Titanium Hood 4.0",
+      "equipmentType": "hood",
+      "attributes": {
+        "thickness_mm": "4"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Hood-4.0/C235"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Hood-4.0/C235",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-icevest-pro",
+      "manufacturer": "Camaro",
+      "model": "Titanium Icevest Pro",
+      "equipmentType": "vest",
+      "attributes": {
+        "thickness_mm": "4",
+        "hooded": true,
+        "vest_layer": "under_suit",
+        "vest_closure": "front_zip"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Icevest-Pro/C4956360"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Icevest-Pro/C4956360",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.hooded",
+            "attributes.vest_layer",
+            "attributes.vest_closure",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-open-ocean-hood",
+      "manufacturer": "Camaro",
+      "model": "Titanium Open Ocean Hood",
+      "equipmentType": "hood",
+      "attributes": {
+        "thickness_mm": "1"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Open-Ocean-Hood/C207"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Open-Ocean-Hood/C207",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-seamless-socks-0-5mm",
+      "manufacturer": "Camaro",
+      "model": "Titanium Seamless Socks 0.5mm",
+      "equipmentType": "socks",
+      "attributes": {
+        "thickness_mm": "0.5",
+        "sock_type": "neoprene"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Seamless-socks-0.5mm/C236"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Seamless-socks-0.5mm/C236",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.sock_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-shorty",
+      "manufacturer": "Camaro",
+      "model": "Titanium Shorty",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "2",
+        "suit_style": "shorty"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Shorty/C4935881"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Shorty/C4935881",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-thermo-glove-1mm-oc",
+      "manufacturer": "Camaro",
+      "model": "Titanium Thermo Glove 1mm OC",
+      "equipmentType": "gloves",
+      "attributes": {
+        "thickness_mm": "1"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Thermo-Glove-1mm-OC/C139"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Thermo-Glove-1mm-OC/C139",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-thermo-longsocks-1mm",
+      "manufacturer": "Camaro",
+      "model": "Titanium Thermo Longsocks 1mm",
+      "equipmentType": "socks",
+      "attributes": {
+        "thickness_mm": "1",
+        "sock_type": "neoprene"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Thermo-longsocks-1mm/C237"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Thermo-longsocks-1mm/C237",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.sock_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-thermo-sneakers-2-5",
+      "manufacturer": "Camaro",
+      "model": "Titanium Thermo Sneakers 2.5",
+      "equipmentType": "boots",
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Thermo-sneakers-2.5/C238"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Thermo-sneakers-2.5/C238",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-thermo-socks-2-5",
+      "manufacturer": "Camaro",
+      "model": "Titanium Thermo Socks 2.5",
+      "equipmentType": "socks",
+      "attributes": {
+        "sock_type": "neoprene"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Thermo-Socks-2.5/C239"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Thermo-Socks-2.5/C239",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.sock_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-titanium-tight",
+      "manufacturer": "Camaro",
+      "model": "Titanium Tight",
+      "equipmentType": "shorts",
+      "attributes": {
+        "thickness_mm": "2",
+        "shorts_type": "neoprene"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Titanium-Tight/C4935581"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Titanium-Tight/C4935581",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.shorts_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-voltage-shorty",
+      "manufacturer": "Camaro",
+      "model": "Voltage Shorty",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "3",
+        "suit_style": "shorty"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/Voltage-Shorty-Herren/C7261126"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/Voltage-Shorty-Herren/C7261126",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaro-xpedition-boot-w-zipp",
+      "manufacturer": "Camaro",
+      "model": "XPedition Boot w/Zipp",
+      "equipmentType": "boots",
+      "attributes": {
+        "thickness_mm": "5"
+      },
+      "links": {
+        "product": "https://www.camaro-watersports.com/en/XPedition-Boot-w-Zipp/C189"
+      },
+      "sources": [
+        {
+          "url": "https://www.camaro-watersports.com/en/XPedition-Boot-w-Zipp/C189",
+          "publisher": "manufacturer",
+          "checked": "2026-12-23",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
             "links.product"
           ]
         }
@@ -82280,6 +83360,482 @@
             "model",
             "equipmentType",
             "attributes.upf_rating",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-d1",
+      "manufacturer": "Wurkkos",
+      "model": "D1",
+      "equipmentType": "light",
+      "attributes": {
+        "beam_type": "adjustable",
+        "depth_rating_m": 150,
+        "dry_weight_kg": 1.388
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/d1-technical-canister-dive-light"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/d1-technical-canister-dive-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.beam_type",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl02",
+      "manufacturer": "Wurkkos",
+      "model": "DL02",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 3000,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/new-releasewurkkos-dl02-amphibious-flashlight"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/new-releasewurkkos-dl02-amphibious-flashlight",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl03",
+      "manufacturer": "Wurkkos",
+      "model": "DL03",
+      "equipmentType": "light",
+      "attributes": {
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl03-rechargeable-dive-light-laser"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl03-rechargeable-dive-light-laser",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl05",
+      "manufacturer": "Wurkkos",
+      "model": "DL05",
+      "equipmentType": "light",
+      "attributes": {
+        "beam_type": "adjustable",
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/dl05-dual-head-dive-light-spot-flood"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/dl05-dual-head-dive-light-spot-flood",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.beam_type",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl06",
+      "manufacturer": "Wurkkos",
+      "model": "DL06",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 15000,
+        "beam_type": "flood",
+        "burn_time_h": 1.65,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl06-rechargeable-powerful-15000lm-dive-light"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl06-rechargeable-powerful-15000lm-dive-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl07",
+      "manufacturer": "Wurkkos",
+      "model": "DL07",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 3000,
+        "beam_type": "adjustable",
+        "burn_time_h": 2.5,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl07-diving-flashlight"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl07-diving-flashlight",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl08",
+      "manufacturer": "Wurkkos",
+      "model": "DL08",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 3600,
+        "beam_type": "adjustable",
+        "burn_time_h": 2,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl08-3600lm-rechargeable-diving-light"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl08-3600lm-rechargeable-diving-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl10r",
+      "manufacturer": "Wurkkos",
+      "model": "DL10R",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 4500,
+        "burn_time_h": 1.4167,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl10r-rechargeable-diving-light-4500lm"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl10r-rechargeable-diving-light-4500lm",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl16",
+      "manufacturer": "Wurkkos",
+      "model": "DL16",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 2000,
+        "burn_time_h": 1.6,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl16-diving-flashlight"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl16-diving-flashlight",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl20r",
+      "manufacturer": "Wurkkos",
+      "model": "DL20R",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 3200,
+        "burn_time_h": 1.0833,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl20r-rechargeable-diving-light"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl20r-rechargeable-diving-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl30",
+      "manufacturer": "Wurkkos",
+      "model": "DL30",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 3600,
+        "beam_type": "flood",
+        "burn_time_h": 1.4667
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/dl30-diving-flashlight-3600lm"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/dl30-diving-flashlight-3600lm",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.burn_time_h",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl40",
+      "manufacturer": "Wurkkos",
+      "model": "DL40",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 5000,
+        "burn_time_h": 3.4167,
+        "depth_rating_m": 150
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/dl40-powerful-5000lm-diving-light"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/dl40-powerful-5000lm-diving-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl46",
+      "manufacturer": "Wurkkos",
+      "model": "DL46",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 20000,
+        "burn_time_h": 3,
+        "depth_rating_m": 100,
+        "dry_weight_kg": 0.938
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/dl46-diving-flashlight"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/dl46-diving-flashlight",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl61",
+      "manufacturer": "Wurkkos",
+      "model": "DL61",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 7000,
+        "burn_time_h": 0.8333
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl61-powerful-bright-diving-flashlight"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl61-powerful-bright-diving-flashlight",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-dl70",
+      "manufacturer": "Wurkkos",
+      "model": "DL70",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 13000,
+        "burn_time_h": 1,
+        "depth_rating_m": 100
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wurkkos-dl70-13000lm-dive-light"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wurkkos-dl70-13000lm-dive-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wurkkos-wk20s",
+      "manufacturer": "Wurkkos",
+      "model": "WK20S",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 2000,
+        "burn_time_h": 1.5
+      },
+      "links": {
+        "product": "https://wurkkos.com/products/wk20s-scuba-diving-flashlight"
+      },
+      "sources": [
+        {
+          "url": "https://wurkkos.com/products/wk20s-scuba-diving-flashlight",
+          "publisher": "manufacturer",
+          "checked": "2026-12-25",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
             "links.product"
           ]
         }

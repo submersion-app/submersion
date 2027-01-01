@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -85,6 +86,7 @@ void main() {
               child: TerrainAppearanceSheet(
                 siteId: siteId,
                 isolatePaths: false,
+                lakeRenderer: false,
               ),
             ),
           ),
@@ -127,8 +129,11 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () =>
-                    showTerrainAppearanceSheet(context, isolatePaths: false),
+                onPressed: () => showTerrainAppearanceSheet(
+                  context,
+                  isolatePaths: false,
+                  lakeRenderer: false,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -311,6 +316,102 @@ void main() {
 
   // Issue #1094: a decimal keypad has no submit key, so requiring
   // onFieldSubmitted meant every typed level was silently discarded.
+  group('settings that land after the sheet was built', () {
+    // Differs from the sheet's own state in every field but the contour mode,
+    // which has to be custom for the level rows to show.
+    const stored = SeascapeAppearance(
+      rampMaxDepthMeters: 90,
+      rampBanded: true,
+      contourMode: SeascapeContourMode.custom,
+      customLevels: [
+        SeascapeContourLevel(depthMeters: 5),
+        SeascapeContourLevel(depthMeters: 8),
+      ],
+      wallAngleDeg: 61,
+      mapDepthOverlay: false,
+      surfaceMode: SeascapeSurfaceMode.depth,
+      visibleOverlays: {},
+    );
+
+    /// Taps [target] on a sheet built from two other levels, with [stored]
+    /// already in place but not yet drawn.
+    Future<SeascapeAppearance> tapBeforeRedraw(
+      WidgetTester tester,
+      Finder target,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = await pumpSheet(tester, initial: twoLevels);
+      await container
+          .read(settingsProvider.notifier)
+          .setSeascapeAppearance(stored);
+      await tester.tap(target);
+      await tester.pump();
+      return container.read(settingsProvider).seascapeAppearance;
+    }
+
+    Finder key(String name) => find.byKey(ValueKey(name));
+
+    testWidgets('the banded switch changes only the bands', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeBandedSwitch')),
+        stored.copyWith(rampBanded: true),
+      );
+    });
+
+    testWidgets('the ramp range switch changes only the range', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeRampRangeSwitch')),
+        stored.copyWith(rampMaxDepthMeters: 40),
+      );
+    });
+
+    testWidgets('the surface buttons change only the surface', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, find.text('Map imagery')),
+        stored.copyWith(surfaceMode: SeascapeSurfaceMode.imagery),
+      );
+    });
+
+    testWidgets('the contour buttons change only the mode', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, find.text('Auto')),
+        stored.copyWith(contourMode: SeascapeContourMode.auto),
+      );
+    });
+
+    testWidgets('the wall angle slider changes only the angle', (tester) async {
+      final after = await tapBeforeRedraw(
+        tester,
+        key('seascapeWallAngleSlider'),
+      );
+      expect(after.wallAngleDeg, isNot(stored.wallAngleDeg));
+      expect(after, stored.copyWith(wallAngleDeg: after.wallAngleDeg));
+    });
+
+    testWidgets('a new level joins the stored ones', (tester) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeAddLevelButton')),
+        stored.copyWith(
+          customLevels: [
+            ...stored.customLevels,
+            const SeascapeContourLevel(depthMeters: 10),
+          ],
+        ),
+      );
+    });
+
+    testWidgets('deleting a level leaves another one in its place alone', (
+      tester,
+    ) async {
+      expect(
+        await tapBeforeRedraw(tester, key('seascapeLevelRemove0')),
+        stored,
+      );
+    });
+  });
+
   group('custom level editing (issue #1094)', () {
     List<SeascapeContourLevel> levelsOf(ProviderContainer c) =>
         c.read(settingsProvider).seascapeAppearance.customLevels;
@@ -637,6 +738,10 @@ void main() {
       tester,
     ) async {
       final container = await pumpSheet(tester, siteId: 'site-1');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('seascapeExaggerationSlider')),
+      );
+      await tester.pump();
       await tester.drag(
         find.byKey(const ValueKey('seascapeExaggerationSlider')),
         const Offset(200, 0),
@@ -652,6 +757,40 @@ void main() {
         find.byKey(const ValueKey('seascapeExaggerationReset')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the override is written on release, not while the thumb is '
+        'held still', (tester) async {
+      final container = await pumpSheet(
+        tester,
+        siteId: 'site-1',
+        initial: const AppSettings(
+          seascapeVerticalExaggerationOverrides: {'site-1': 3.0},
+        ),
+      );
+      final finder = find.byKey(const ValueKey('seascapeExaggerationSlider'));
+      await tester.ensureVisible(finder);
+      await tester.pump();
+      double? stored() => container
+          .read(settingsProvider)
+          .seascapeVerticalExaggerationOverrides['site-1'];
+
+      // The thumb jumps to the touch, so the drag starts at the middle.
+      final gesture = await tester.startGesture(tester.getCenter(finder));
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+      // Longer than a lake view waits for the setting to rest.
+      await tester.pump(SettledExaggeration.settle * 2);
+      expect(stored(), 3.0);
+      // The readout still follows the thumb.
+      final slider = tester.widget<Slider>(finder);
+      expect(slider.value, isNot(closeTo(3.0, 0.01)));
+      expect(find.text(slider.label!), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump();
+      expect(stored(), closeTo(slider.value, 0.01));
+      expect(tester.widget<Slider>(finder).value, closeTo(slider.value, 0.01));
     });
 
     testWidgets('a different site keeps its own override separate', (
@@ -799,6 +938,7 @@ void main() {
                   child: TerrainAppearanceSheet(
                     siteId: 'site-1',
                     isolatePaths: false,
+                    lakeRenderer: false,
                   ),
                 ),
               ),
@@ -897,6 +1037,7 @@ void main() {
                   child: TerrainAppearanceSheet(
                     siteId: 'site-1',
                     isolatePaths: true,
+                    lakeRenderer: false,
                   ),
                 ),
               ),
@@ -911,5 +1052,23 @@ void main() {
         expect(slider.value, closeTo(5.5, 0.01));
       },
     );
+  });
+
+  testWidgets('one sheet holds the appearance and the controls', (
+    tester,
+  ) async {
+    await pumpSheetRoute(tester);
+    expect(find.text('3D view settings'), findsOneWidget);
+    expect(find.text('Terrain appearance'), findsOneWidget);
+    expect(find.text('Controls'), findsOneWidget);
+    expect(find.textContaining('One finger turns the view'), findsOneWidget);
+    for (final (key, on) in [
+      ('lakeMapInvertX', true),
+      ('lakeMapInvertY', true),
+      ('lakeMapInvertGrab', false),
+    ]) {
+      final tile = find.byKey(ValueKey(key));
+      expect(tester.widget<SwitchListTile>(tile).value, on);
+    }
   });
 }

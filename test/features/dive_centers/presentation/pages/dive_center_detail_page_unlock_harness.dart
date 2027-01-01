@@ -112,6 +112,7 @@ Future<DiveCenterPageHarness> pumpDiveCenterPage(
   VoidCallback? onSittingEnded,
   LocationService? locations,
   List<Object> extraOverrides = const [],
+  Locale locale = const Locale('en'),
 }) async {
   final shown = center ?? reefDivers;
   tester.view.physicalSize = size;
@@ -128,7 +129,7 @@ Future<DiveCenterPageHarness> pumpDiveCenterPage(
   await tester.pumpWidget(
     testApp(
       // Pinned: the tests read English labels whatever the host's locale.
-      locale: const Locale('en'),
+      locale: locale,
       overrides: [
         ...overrides,
         _storedProvider.overrideWith((ref) => shown),

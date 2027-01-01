@@ -26,7 +26,7 @@ Course _with(
   Course c, {
   String? name,
   String? agency,
-  DateTime? startDate,
+  Object? startDate = _keep,
   Object? completionDate = _keep,
   Object? location = _keep,
   Object? cost = _keep,
@@ -37,7 +37,7 @@ Course _with(
   diverId: c.diverId,
   name: name ?? c.name,
   agency: agency ?? c.agency,
-  startDate: startDate ?? c.startDate,
+  startDate: _or<DateTime>(startDate, c.startDate),
   completionDate: _or<DateTime>(completionDate, c.completionDate),
   instructorId: c.instructorId,
   instructorName: c.instructorName,
@@ -76,7 +76,7 @@ final courseAgencyField = EditField<Course, String>(
   write: (c, v) => _with(c, agency: v),
 );
 
-final courseStartDateField = EditField<Course, DateTime>(
+final courseStartDateField = EditField<Course, DateTime?>(
   id: 'startDate',
   cardId: _details,
   read: (c) => c.startDate,

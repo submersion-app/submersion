@@ -68,7 +68,7 @@ extension _TransmitterFill on TransmitterRepository {
     if (placed.contains(t.transmitterEquipmentId)) {
       return const [];
     }
-    final keyed = await _tanksForEntry(t);
+    final keyed = await _ofOwnDives(t, await _tanksForEntry(t));
     final seen = {for (final r in keyed) r.id};
     final wanted = slotTankIds.where((id) => !seen.contains(id)).toSet();
     if (wanted.isEmpty) return keyed;
@@ -82,6 +82,27 @@ extension _TransmitterFill on TransmitterRepository {
     ];
   }
 
+  /// Those of [rows] not on another diver's dive: a setup belongs to one
+  /// profile, and a buddy's log can hold the same serial or computer (issue
+  /// #3367). A dive or an entry that names no diver is no other profile's.
+  Future<List<DiveTank>> _ofOwnDives(Transmitter t, List<DiveTank> rows) async {
+    final diverId = t.diverId;
+    if (diverId == null || rows.isEmpty) return rows;
+    final others =
+        await (_db.selectOnly(_db.dives)
+              ..addColumns([_db.dives.id])
+              ..where(_db.dives.diverId.equals(diverId).not()))
+            .map((r) => r.read(_db.dives.id)!)
+            .get();
+    final foreign = others.toSet();
+    return [
+      for (final r in rows)
+        if (!foreign.contains(r.diveId)) r,
+    ];
+  }
+
+  /// Every cylinder [t]'s key matches, on any diver's dive: a rescan after a
+  /// key changes owner also has to reach the previous owner's dives.
   Future<List<DiveTank>> _tanksForEntry(Transmitter t) async {
     // Canonical on both sides: an entry can arrive unnormalized through a
     // sync payload even though local writes normalize on the way in.

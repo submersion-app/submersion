@@ -98,5 +98,45 @@ void main() {
       );
       expect(at, 240);
     });
+    test('a limit broken and kept within the leg onsets at the break', () {
+      // Over the limit only between 20 and 5 m, as a raised setpoint stage
+      // that the loop can no longer hold near the surface gives: on a 40 to
+      // 0 m ascent over 400 s, 20 m is 200 s in. Neither end is over it.
+      bool exceeds(double depth) => depth <= 20 && depth > 5;
+      final at = legOnsetRuntime(
+        startRuntime: 1000,
+        durationSeconds: 400,
+        startDepth: 40,
+        endDepth: 0,
+        exceeds: exceeds,
+        breaks: const [20, 60],
+      );
+      expect(at, closeTo(1200, 1));
+      // Without the break the ends alone say nothing is broken.
+      expect(
+        legOnsetRuntime(
+          startRuntime: 1000,
+          durationSeconds: 400,
+          startDepth: 40,
+          endDepth: 0,
+          exceeds: exceeds,
+        ),
+        1000,
+      );
+    });
+
+    test('a stretch after a break crosses by bisection', () {
+      // Over the limit deeper than 30 m, but only from the break at 10 m
+      // on: a descent from 0 to 40 m over 400 s reaches 30 m at 300 s.
+      final at = legOnsetRuntime(
+        startRuntime: 0,
+        durationSeconds: 400,
+        startDepth: 0,
+        endDepth: 40,
+        exceeds: (depth) => depth > 30,
+        breaks: const [10],
+      );
+      expect(at, closeTo(300, 1));
+    });
   });
 }

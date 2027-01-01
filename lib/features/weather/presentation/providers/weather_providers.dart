@@ -6,7 +6,6 @@ import 'package:submersion/features/weather/data/repositories/weather_repository
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
-import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// HTTP client provider (allows injection for testing)
 final weatherHttpClientProvider = Provider<http.Client>((ref) {
@@ -56,27 +55,4 @@ final importedDivesMissingConditionsCountProvider = StreamProvider.autoDispose
       return ref
           .watch(bulkConditionsServiceProvider)
           .watchCandidateCount(diveIds: key.split(',').toSet());
-    });
-
-/// State for manual weather fetch operations on the edit page
-enum WeatherFetchStatus { idle, loading, success, error }
-
-/// Provider for manual weather fetch state
-final weatherFetchStatusProvider = StateProvider<WeatherFetchStatus>(
-  (ref) => WeatherFetchStatus.idle,
-);
-
-/// Provider for fetching weather data manually (returns WeatherData without saving)
-final fetchWeatherProvider =
-    FutureProvider.family<
-      WeatherData?,
-      ({double latitude, double longitude, DateTime date, DateTime entryTime})
-    >((ref, params) async {
-      final service = ref.watch(weatherServiceProvider);
-      return service.fetchWeather(
-        latitude: params.latitude,
-        longitude: params.longitude,
-        date: params.date,
-        entryTime: params.entryTime,
-      );
     });

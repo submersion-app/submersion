@@ -4,6 +4,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
@@ -16,6 +20,8 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_seascape_page.dart';
@@ -24,9 +30,10 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_pane.da
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../lake_map/domain/terrain/sea/sea_fixtures.dart';
 import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
-    show readyState;
+    show noLake, readyState;
 
 NavTrack _track({required String id, String? siteId}) => NavTrack(
   id: id,
@@ -74,6 +81,7 @@ void main() {
               siteId: 'site-1',
               isolatePaths: true,
             )).overrideWith((ref) async => readyState()),
+            noLake,
             siteFeaturesProvider('site-1').overrideWith((ref) async => []),
             siteActivePathOverlayProvider((
               siteId: 'site-1',
@@ -142,6 +150,7 @@ void main() {
               siteId: 'site-1',
               isolatePaths: true,
             )).overrideWith((ref) async => const SiteSeascapeNoCoordinates()),
+            noLake,
           ],
           child: const NavTrackSeascapePage(trackId: 't1'),
         ),
@@ -155,6 +164,138 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     },
   );
+
+  testWidgets('a route at a sea site goes to the pane when the place has a '
+      'sea terrain, where today it would go to its own start', (tester) async {
+    // Neither drawing nor known to be unsupported: a view that found no
+    // Flutter GPU would send the page back to the seascape.
+    withRendererLoading();
+    final overrides = await getBaseOverrides();
+    Future<void> open({required bool offered}) => tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          lakeMapOfferedProvider.overrideWithValue(true),
+          navTrackByIdProvider(
+            't1',
+          ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
+          siteLakeProvider.overrideWith((ref, id) async => null),
+          // The real switch where it is on: on by default, on a device that
+          // can draw the lake renderer.
+          if (offered)
+            lakeRendererAvailableProvider.overrideWithValue(true)
+          else
+            seaTerrainOfferedProvider.overrideWithValue(false),
+          siteSeaGroundProvider.overrideWith(
+            (ref, id) async => const SeaGround(GeoPoint(12.151, -68.299)),
+          ),
+          seaSquareLoaderProvider.overrideWithValue((cell) async => dry),
+          seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+          siteSeascapeProvider((
+            siteId: 'site-1',
+            isolatePaths: true,
+          )).overrideWith((ref) async => const SiteSeascapeNoData()),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => const LakeSiteOverlay(
+              center: GeoPoint(12.151, -68.299),
+              paths: [],
+              sites: [],
+              features: [],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith((ref, request) async => null),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+        ],
+        child: const NavTrackSeascapePage(trackId: 't1'),
+      ),
+    );
+
+    await open(offered: true);
+    // The dive or route, its site, the lake and the sea terrain each
+    // answer in a frame of their own.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+    }
+    expect(find.byType(SiteTerrainPane), findsOneWidget);
+    expect(
+      tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).ground,
+      isA<SeaGround>(),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+
+    // The same route in a build without it.
+    await open(offered: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(SiteTerrainPane), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a route whose sea view fails leaves the pane and stays '
+      'away', (tester) async {
+    withRendererLoading();
+    final overrides = await getBaseOverrides();
+    const site = DiveSite(
+      id: 'site-1',
+      name: 'Salt Pier',
+      location: GeoPoint(12.151, -68.299),
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          lakeMapOfferedProvider.overrideWithValue(true),
+          navTrackByIdProvider(
+            't1',
+          ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
+          siteLakeProvider.overrideWith((ref, id) async => null),
+          lakeRendererAvailableProvider.overrideWithValue(true),
+          // The real question: the site, and its own depth square.
+          siteProvider.overrideWith((ref, id) async => site),
+          bathymetryGridProvider.overrideWith(
+            (ref, cell) async =>
+                grid(south: cell.lat, west: cell.lon, depth: (_, _) => 20),
+          ),
+          lakeNetworkProvider.overrideWith(
+            (ref) => Stream.value(NetworkKind.unmetered),
+          ),
+          seaSquareLoaderProvider.overrideWithValue((cell) async => dry),
+          seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+          siteSeascapeProvider((
+            siteId: 'site-1',
+            isolatePaths: true,
+          )).overrideWith((ref) async => const SiteSeascapeNoData()),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => LakeSiteOverlay(
+              center: site.location!,
+              paths: const [],
+              sites: const [],
+              features: const [],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith((ref, request) async => null),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+        ],
+        child: const NavTrackSeascapePage(trackId: 't1'),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+    }
+    expect(find.byType(SiteTerrainPane), findsOneWidget);
+
+    tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (i > 2) expect(find.byType(SiteTerrainPane), findsNothing);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets(
     'a route at a site in a pack lake opens the pane without building the '

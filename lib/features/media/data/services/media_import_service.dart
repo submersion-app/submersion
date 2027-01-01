@@ -774,13 +774,20 @@ class MediaImportService {
   /// (#885). [LinkedGalleryAssets] also counts what each row resolves to
   /// here, so re-picking or re-scanning a photo linked elsewhere skips it
   /// instead of inserting a duplicate row.
+  ///
+  /// A row a connector holds keeps no asset out here: the picker shows its
+  /// photo as not linked, so picking it is the diver's choice. The scans
+  /// leave such photos out before this (issue #6293).
   Future<Set<String>> _unlinkedGalleryIds(
     List<AssetInfo> gallery,
     List<MediaItem> linked,
   ) async {
     final unlinked = await _linkedGalleryAssets.withoutLinked(
       candidates: gallery,
-      linked: linked,
+      linked: [
+        for (final row in linked)
+          if (row.sourceType != MediaSourceType.serviceConnector) row,
+      ],
     );
     return {for (final a in unlinked) a.id};
   }

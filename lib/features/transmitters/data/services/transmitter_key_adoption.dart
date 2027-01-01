@@ -77,29 +77,6 @@ bool isUnclaimedKeyFor(Transmitter entry, Transmitter holder) {
       item != target;
 }
 
-/// Saves [entry] over [unclaimed] and, when the download minted the item
-/// [unclaimed] was on, folds that placeholder into [entry]'s, so the diver
-/// sees one transmitter and keeps anything they put on it. An item the diver
-/// made, which the download only matched by its serial number, stays: only
-/// its key moves. Returns the saved key.
-///
-/// A placeholder that still has another key stays, as the fold refuses it.
-/// The fold is best-effort: the key is saved, and an item left over is only
-/// an empty entry the diver can delete.
-Future<Transmitter> adoptTransmitterKey(
-  Transmitter entry,
-  Transmitter unclaimed, {
-  required TransmitterRepository repository,
-  EquipmentItemFold? itemFold,
-}) async {
-  final saved = await repository.takeOverKey(entry, unclaimed);
-  await foldTakenOverPlaceholder((
-    saved: saved,
-    tookOver: saved.id == unclaimed.id ? unclaimed : null,
-  ), itemFold: itemFold);
-  return saved;
-}
-
 /// The fold that follows a takeover: when the download minted the item the
 /// taken-over key was on, that placeholder folds into the saved key's item,
 /// so the diver sees one transmitter and keeps anything they put on it. An
@@ -117,13 +94,7 @@ Future<void> foldTakenOverPlaceholder(
   if (unclaimed == null) return;
   final saved = write.saved;
   final placeholder = unclaimed.transmitterEquipmentId!;
-  if (!isDownloadedTransmitterItem(
-    placeholder,
-    diverId: saved.diverId,
-    serial: saved.transmitterSerial!,
-  )) {
-    return;
-  }
+  if (!isItemOfDownloadedKey(unclaimed, diverId: saved.diverId)) return;
   try {
     final folded = await (itemFold ?? EquipmentItemFold()).fold(
       fromId: placeholder,
@@ -139,6 +110,19 @@ Future<void> foldTakenOverPlaceholder(
       stackTrace: stackTrace,
     );
   }
+}
+
+/// Whether the item behind [key] is one a download minted for its serial,
+/// for [diverId]. Also by the serial as [key] stores it: a version before
+/// issue #3367 derived the item's id with the leading zeros kept.
+bool isItemOfDownloadedKey(Transmitter key, {required String? diverId}) {
+  final itemId = key.transmitterEquipmentId;
+  final serial = normalizeTransmitterSerial(key.transmitterSerial);
+  if (itemId == null || serial == null) return false;
+  return {serial, key.transmitterSerial!.trim()}.any(
+    (spelling) =>
+        isDownloadedTransmitterItem(itemId, diverId: diverId, serial: spelling),
+  );
 }
 
 /// Whether [itemId] is the item a download mints for [serial]: its seed id,

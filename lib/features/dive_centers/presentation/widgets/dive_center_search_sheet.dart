@@ -305,6 +305,7 @@ class _MatchTile extends StatelessWidget {
     final l10n = context.l10n;
     final has = [
       if (place.phone != null) l10n.diveCenters_label_phone,
+      if (place.whatsapp != null) l10n.diveCenters_label_whatsapp,
       if (place.email != null) l10n.diveCenters_label_email,
       if (place.website != null) l10n.diveCenters_label_website,
       if (place.openingHours != null) l10n.diveCenters_section_openingHours,

@@ -10,6 +10,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_s
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 
+import 'package:submersion/features/problem_report/presentation/widgets/report_problem_tiles.dart';
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
 import 'package:submersion/features/settings/presentation/widgets/altitude_distance_unit_pickers.dart';
 import 'package:submersion/features/settings/presentation/widgets/apple_health_settings_section.dart';
@@ -1640,7 +1641,9 @@ Future<void> _confirmAndBulkShareEquipment(
   final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
   if (diverId == null) return;
   final visible = await ref.read(allEquipmentProvider.future);
-  final ownedCount = visible.where((e) => e.diverId == diverId).length;
+  final ownedCount = visible
+      .where((e) => e.diverId == diverId && !e.isRental)
+      .length;
   if (ownedCount == 0) {
     if (!context.mounted) return;
     messenger.showSnackBar(
@@ -2183,11 +2186,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                   onTap: () => launchUserGuide(context),
                 ),
                 const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.bug_report),
-                  title: Text(context.l10n.settings_about_reportIssue),
-                  onTap: () => launchReportIssue(context),
-                ),
+                const ReportProblemTiles(),
                 // The CC BY bathymetry credit lives on the license page
                 // (BathymetryAttribution), not in this card.
               ],

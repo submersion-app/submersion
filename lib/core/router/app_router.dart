@@ -24,6 +24,7 @@ import 'package:submersion/features/gear_passports/presentation/pages/gear_passp
 import 'package:submersion/features/gear_passports/presentation/utils/gear_routes.dart';
 import 'package:submersion/features/import_wizard/data/adapters/healthkit_adapter.dart';
 import 'package:submersion/features/import_wizard/presentation/pages/unified_import_wizard.dart';
+import 'package:submersion/features/problem_report/presentation/problem_report_routes.dart';
 import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart';
 import 'package:submersion/features/setup_wizard/presentation/pages/setup_wizard_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
@@ -75,11 +76,9 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_edit_rout
 import 'package:submersion/features/dive_sites/presentation/pages/site_merge_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_gap_review_page.dart';
-import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
-import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
@@ -193,6 +192,7 @@ import 'package:submersion/features/settings/presentation/pages/prior_experience
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/set_up_device_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_page.dart';
@@ -216,6 +216,7 @@ import 'package:submersion/features/transmitters/presentation/pages/transmitters
 import 'package:submersion/features/marine_life/presentation/pages/species_manage_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_page.dart';
 import 'package:submersion/features/tags/presentation/pages/tag_manage_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_cover_folder_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_edit_routes.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_map_page.dart';
@@ -241,7 +242,6 @@ import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_map_page.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
-import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_settings_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_invoice_archive_detail_page.dart';
@@ -286,6 +286,9 @@ import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/shared/widgets/view_only_page.dart';
 import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/router/retired_planning_tools.dart';
+import 'package:submersion/core/services/window_fullscreen.dart'
+    show hasDesktopWindow;
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
@@ -368,6 +371,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
       ),
+      ...problemReportRoutes(),
       // The no-fly page a tap on the iOS widget opens (issue #5255). It can
       // come over any page, and pushing the tabs' own 'noFly' over one that
       // covers the tabs would put the shell in the tree twice.
@@ -444,6 +448,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/planning',
                 name: 'planning',
+                // The hub with a removed tool selected (?tool=<id>).
+                redirect: (context, state) =>
+                    retiredPlanningToolRedirect(state.uri),
                 pageBuilder: (context, state) {
                   // The hub is the landing surface on every width; the shell
                   // decides how much width it gets.
@@ -494,11 +501,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'plannedDives',
                     builder: (context, state) => const PlannedDivesPage(),
                   ),
-                  GoRoute(
-                    path: 'deco-calculator',
-                    name: 'decoCalculator',
-                    builder: (context, state) => const DecoCalculatorPage(),
-                  ),
+                  // Removed tools, such as the Deco Calculator (#6135): keep
+                  // their old page addresses working.
+                  for (final retired in kRetiredPlanningToolLocations.entries)
+                    GoRoute(
+                      path: retired.key,
+                      redirect: (context, state) => retired.value,
+                    ),
                   GoRoute(
                     path: 'gas-calculators',
                     name: 'gasCalculators',
@@ -636,7 +645,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'siteMatchReview',
                 builder: (context, state) {
                   final ids = (state.extra as List<dynamic>?)?.cast<String>();
-                  return SiteMatchReviewPage(diveIds: ids);
+                  return SiteMatchReviewPage(
+                    diveIds: ids,
+                    diverId: state
+                        .uri
+                        .queryParameters[SiteMatchReviewPage.diverQueryKey],
+                  );
                 },
               ),
               GoRoute(
@@ -749,13 +763,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
               ),
               GoRoute(
-                path: 'import',
-                name: 'importSite',
-                builder: (context, state) => SiteImportPage(
-                  initialQuery: state.uri.queryParameters['q'],
-                ),
-              ),
-              GoRoute(
                 path: 'new',
                 name: 'newSite',
                 // A new site with something entered asks before a `go`
@@ -794,34 +801,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) =>
                     SiteMergePage(siteIds: siteMergeIds(state.extra)),
               ),
-              // A built-in catalogue record's own page. Before ':siteId',
-              // which would otherwise read "catalogue" as a site id.
+              // The site catalogue browser, a built-in record's own page,
+              // and the old Import and lake list addresses, which lead to
+              // the browser. Before ':siteId'.
+              ...siteCatalogueBrowserRoutes(),
+              // A lake's map (issue #5327), never in a browser or a build
+              // with LAKE_MAP=false. A sibling of the 'lakes' redirect, not
+              // its child, and before ':siteId', which would otherwise
+              // read "lakes" as a site id.
               GoRoute(
-                path: 'catalogue/:catalogueId',
-                name: 'catalogueSite',
-                builder: (context, state) => CatalogueSitePage(
-                  catalogueId: state.pathParameters['catalogueId']!,
-                ),
-              ),
-              // The 3D lake map (issue #5327), built behind the LAKE_MAP
-              // flag and never in a browser. Before ':siteId', which would
-              // otherwise read "lakes" as a site id.
-              GoRoute(
-                path: 'lakes',
-                name: 'lakeList',
+                path: 'lakes/:waterId',
+                name: 'lakeMap',
                 redirect: (context, state) =>
                     lakeMapOffered ? null : '/sites/map',
-                builder: (context, state) => const LakeListPage(),
-                routes: [
-                  GoRoute(
-                    path: ':waterId',
-                    name: 'lakeMap',
-                    builder: (context, state) => LakeMapPage(
-                      waterId: state.pathParameters['waterId']!,
-                      focusSiteId: state.uri.queryParameters['site'],
-                    ),
-                  ),
-                ],
+                builder: (context, state) =>
+                    LakeMapPage(waterId: state.pathParameters['waterId']!),
               ),
               GoRoute(
                 path: ':siteId',
@@ -2178,6 +2172,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'networkSources',
                     builder: (context, state) => const NetworkSourcesPage(),
                   ),
+                  GoRoute(
+                    path: 'synology',
+                    name: 'synologyAlbums',
+                    builder: (context, state) => const SynologyAlbumsPage(),
+                  ),
                 ],
               ),
               GoRoute(
@@ -2541,6 +2540,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'practice',
                 name: 'speciesPractice',
                 builder: (context, state) => const SpeciesPracticePage(),
+              ),
+              // Covers from a folder of pictures (issue #5694), the folder in
+              // `extra`. Only a computer has folders to choose from. Before
+              // `:speciesId`, which would take it for an id.
+              GoRoute(
+                path: 'covers-from-folder',
+                name: 'speciesCoversFromFolder',
+                redirect: (context, state) =>
+                    hasDesktopWindow() ? null : '/species',
+                builder: (context, state) =>
+                    SpeciesCoverFolderPage(folder: state.extra as String?),
               ),
               // Species to review (issue #4727): one dive with `?dive=`,
               // else the whole log. Before `:speciesId`, which would take

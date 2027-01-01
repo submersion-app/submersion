@@ -7,10 +7,11 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 
-/// An item's service clocks, through the repository its clocks card uses.
-/// A clock is of one service type, once per item, a type that fits the
-/// item's type and that its diver can see; wanted gear has none. A baseline
-/// the diver names is stamped as picked, as the clock's dialog stamps it.
+/// An item's service clocks, through the repository its clocks card uses. A
+/// clock is of one service type, once per item, a type that fits the item's
+/// type and that its diver can see; gear that is not theirs has none. A
+/// baseline the diver names is stamped as picked, as the clock's dialog stamps
+/// it.
 class ServiceScheduleWrites extends WritableEntry {
   ServiceScheduleWrites(this._r, {this.refreshReminders});
 
@@ -78,17 +79,12 @@ class ServiceScheduleWrites extends WritableEntry {
         check,
         check.document!['equipment_id']! as String,
       );
-      if (status == EquipmentStatus.wanted.name) {
+      if (status == EquipmentStatus.wanted.name ||
+          status == EquipmentStatus.rental.name) {
         return const PlanBlock(
           BlockReason.invalidValue,
-          'equipment_id: gear not bought yet shows no service clocks to '
-          'change.',
-        );
-      }
-      if (status == EquipmentStatus.rental.name) {
-        return const PlanBlock(
-          BlockReason.invalidValue,
-          'equipment_id: rented gear shows no service clocks to change.',
+          'equipment_id: gear the diver does not own shows no service clocks '
+          'to change.',
         );
       }
     }
@@ -144,17 +140,11 @@ class ServiceScheduleWrites extends WritableEntry {
       );
     }
     final status = await _statusOf(check, itemId);
-    if (status == EquipmentStatus.wanted.name) {
+    if (status == EquipmentStatus.wanted.name ||
+        status == EquipmentStatus.rental.name) {
       return const PlanBlock(
         BlockReason.invalidValue,
-        'equipment_id: gear not bought yet has no service clocks.',
-      );
-    }
-    // A rental is not the diver's to service (issue #5838).
-    if (status == EquipmentStatus.rental.name) {
-      return const PlanBlock(
-        BlockReason.invalidValue,
-        'equipment_id: rented gear has no service clocks.',
+        'equipment_id: gear the diver does not own has no service clocks.',
       );
     }
     if (!kind.appliesTo(type)) {

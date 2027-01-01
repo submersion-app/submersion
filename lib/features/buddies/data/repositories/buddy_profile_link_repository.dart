@@ -58,13 +58,6 @@ class BuddyProfileLinkRepository {
     }
   }
 
-  /// The buddy in [ownerDiverId]'s list that links to [linkedDiverId], or
-  /// null when there is none.
-  Future<Buddy?> linkedBuddyFor({
-    required String ownerDiverId,
-    required String linkedDiverId,
-  }) => _holderOf(ownerDiverId: ownerDiverId, linkedDiverId: linkedDiverId);
-
   /// The one other local profile whose trimmed, case-folded name equals
   /// [name] or whose email equals [email]. Null when none or several match,
   /// when the match is the owner, or when the owner's list already links it.

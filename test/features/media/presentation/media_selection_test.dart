@@ -216,6 +216,7 @@ class _FakeDiveRepo implements DiveRepository {
     String query = '',
     DiveSummaryCursor? cursor,
     int limit = kDivePickerPageSize,
+    bool loggedOnly = false,
   }) async => [
     DivePickerRow(
       id: 'dive-2',

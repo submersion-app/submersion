@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
-import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 import 'package:submersion/features/maps/presentation/widgets/offline_maps_section_header.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/byte_format.dart';
 import 'package:submersion/shared/widgets/sliver_card.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
-/// The Offline Maps page's section for the 3D lake map (issue #5327): the
-/// tiles cached while viewing lakes, and each lake of the lake pack to
-/// download for use without a connection.
+/// The Offline Maps page's section for the lake map (issue #5327): the
+/// tiles cached while viewing lakes, and the lakes on this device, kept for
+/// use without a connection or part way there.
 ///
-/// A sliver, for a [CustomScrollView]: the pack has about two thousand lakes,
-/// and only the rows on screen are built.
+/// Lakes are found and downloaded in the site catalogue browser, which the
+/// section's last row opens (issue #6219): this page is where their space
+/// is seen and given back.
+///
+/// A sliver, for a [CustomScrollView]: only the rows on screen are built.
 class LakeOfflineSection extends ConsumerWidget {
   const LakeOfflineSection({super.key});
 
@@ -28,8 +32,7 @@ class LakeOfflineSection extends ConsumerWidget {
     // The pack's lakes, or without coverage the ones downloaded here.
     final manifest = ref.watch(lakeOfflineListProvider);
     final usage = ref.watch(lakeStorageUsageProvider).value;
-    final waters = [...?manifest.value?.waters]
-      ..sort((a, b) => compareTextForSort(a.name, b.name));
+    final waters = manifest.value?.waters ?? const <LakeWater>[];
     return SliverMainAxisGroup(
       key: const ValueKey('lakeOfflineSection'),
       slivers: [
@@ -55,18 +58,30 @@ class LakeOfflineSection extends ConsumerWidget {
           SliverToBoxAdapter(
             child: ListTile(title: Text(l10n.lakeMap_error_noPack)),
           )
-        else
-          SliverCard(
-            margin: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-            sliver: SliverList.separated(
-              itemCount: waters.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (_, i) => _LakeTile(water: waters[i]),
-            ),
-          ),
+        else ...[
+          _LakesOnDevice(waters: waters),
+          SliverToBoxAdapter(child: _findLakes(context)),
+        ],
       ],
     );
   }
+
+  /// The way to every lake: the site catalogue browser's lakes section.
+  Widget _findLakes(BuildContext context) => Card(
+    margin: const EdgeInsets.fromLTRB(
+      Spacing.s16,
+      Spacing.s8,
+      Spacing.s16,
+      Spacing.s8,
+    ),
+    child: ListTile(
+      key: const ValueKey('lakeOfflineFind'),
+      leading: const Icon(Icons.add),
+      title: Text(context.l10n.lakeMap_offline_find),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push('/sites/catalogue?section=lakes'),
+    ),
+  );
 
   /// The heading, the viewing cache and what the list below is for.
   Widget _head(BuildContext context, WidgetRef ref, LakeStorageUsage? usage) {
@@ -120,151 +135,64 @@ class LakeOfflineSection extends ConsumerWidget {
   }
 }
 
-class _LakeTile extends ConsumerWidget {
-  const _LakeTile({required this.water});
+/// The lakes of [waters] that are on this device, by name: kept offline
+/// (current or an older copy), downloading, or stopped part way. Nothing
+/// when there are none.
+class _LakesOnDevice extends ConsumerStatefulWidget {
+  const _LakesOnDevice({required this.waters});
 
-  final LakeWater water;
+  final List<LakeWater> waters;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final progress = ref.watch(
-      lakeDownloadsProvider.select((s) => s[water.id]),
-    );
-    final offline = ref.watch(lakeOfflineLakesProvider).value?[water.id];
-    final partial = ref.watch(lakePartialDownloadsProvider).value?[water.id];
-    final size = formatBytes(water.asset.size);
-    final Widget subtitle;
-    final Widget trailing;
-    if (progress != null) {
-      subtitle = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: Spacing.s4),
-          LinearProgressIndicator(value: progress.fraction),
-          const SizedBox(height: Spacing.s4),
-          Text(
-            l10n.lakeMap_offline_progress(
-              formatBytes(progress.received),
-              formatBytes(progress.total),
-            ),
+  ConsumerState<_LakesOnDevice> createState() => _LakesOnDeviceState();
+}
+
+class _LakesOnDeviceState extends ConsumerState<_LakesOnDevice> {
+  /// The lakes listed when both reads of what is on the device had last
+  /// answered.
+  Set<String> _listed = const {};
+
+  @override
+  Widget build(BuildContext context) {
+    final offlineRead = ref.watch(lakeOfflineLakesProvider);
+    final partialRead = ref.watch(lakePartialDownloadsProvider);
+    final offline = offlineRead.value ?? const {};
+    final partial = partialRead.value ?? const {};
+    // Only which lakes are downloading, as one text, so a download's
+    // progress rebuilds its own row and not the list.
+    final running = ref
+        .watch(
+          lakeDownloadsProvider.select(
+            (running) => (running.keys.toList()..sort()).join('\n'),
           ),
-        ],
-      );
-      trailing = IconButton(
-        key: ValueKey('lakeOfflineCancel_${water.id}'),
-        icon: const Icon(Icons.close),
-        tooltip: l10n.lakeMap_offline_cancel,
-        onPressed: () =>
-            ref.read(lakeDownloadsProvider.notifier).cancel(water.id),
-      );
-    } else if (offline == null && partial != null) {
-      // A stopped download: resume it, or give its space back.
-      subtitle = Text(
-        l10n.lakeMap_offline_progress(formatBytes(partial), size),
-      );
-      trailing = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            key: ValueKey('lakeOfflineDownload_${water.id}'),
-            icon: const Icon(Icons.download_outlined),
-            tooltip: l10n.lakeMap_offline_download,
-            onPressed: () => _download(context, ref),
-          ),
-          IconButton(
-            key: ValueKey('lakeOfflineRemove_${water.id}'),
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.lakeMap_offline_remove,
-            onPressed: () => _remove(context, ref),
-          ),
-        ],
-      );
-    } else if (offline != null) {
-      final outdated = offline == LakeOfflineState.outdated;
-      subtitle = Text(
-        outdated
-            ? l10n.lakeMap_offline_outdated(size)
-            : l10n.lakeMap_offline_saved(size),
-      );
-      final remove = IconButton(
-        key: ValueKey('lakeOfflineRemove_${water.id}'),
-        icon: const Icon(Icons.delete_outline),
-        tooltip: l10n.lakeMap_offline_remove,
-        onPressed: () => _remove(context, ref),
-      );
-      trailing = outdated
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  key: ValueKey('lakeOfflineUpdate_${water.id}'),
-                  icon: const Icon(Icons.update),
-                  tooltip: l10n.lakeMap_offline_update,
-                  onPressed: () => _download(context, ref),
-                ),
-                remove,
-              ],
-            )
-          : remove;
-    } else {
-      subtitle = Text(size);
-      trailing = IconButton(
-        key: ValueKey('lakeOfflineDownload_${water.id}'),
-        icon: const Icon(Icons.download_outlined),
-        tooltip: l10n.lakeMap_offline_download,
-        onPressed: () => _download(context, ref),
-      );
-    }
-    // Its own Material, for the buttons' ink (see [SliverCard]).
-    return Material(
-      type: MaterialType.transparency,
-      child: ListTile(
-        leading: Icon(
-          offline == null ? Icons.water : Icons.offline_pin_outlined,
+        )
+        .split('\n')
+        .toSet();
+    // When a download ends it is no longer running, and the two reads are
+    // made again, apart: one can drop the lake before the other gains it.
+    // Until both have answered, a lake that was listed stays.
+    final settling = offlineRead.isLoading || partialRead.isLoading;
+    bool isHere(String id) =>
+        offline.containsKey(id) ||
+        partial.containsKey(id) ||
+        running.contains(id) ||
+        (settling && _listed.contains(id));
+    final here = [
+      for (final water in widget.waters)
+        if (isHere(water.id)) water,
+    ]..sort((a, b) => compareTextForSort(a.name, b.name));
+    if (!settling) _listed = {for (final water in here) water.id};
+    if (here.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    return SliverCard(
+      margin: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+      sliver: SliverList.separated(
+        itemCount: here.length,
+        separatorBuilder: (_, _) => const Divider(height: 1),
+        itemBuilder: (context, index) => LakeOfflineTile(
+          key: ValueKey('lakeOffline_${here[index].id}'),
+          water: here[index],
         ),
-        title: Text(water.name),
-        subtitle: subtitle,
-        trailing: trailing,
       ),
     );
-  }
-
-  Future<void> _download(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final failedText = context.l10n.lakeMap_offline_failed(water.name);
-    final failure = await ref
-        .read(lakeDownloadsProvider.notifier)
-        .download(water);
-    if (failure == null || failure == LakeDownloadFailure.cancelled) return;
-    messenger.showSnackBar(SnackBar(content: Text(failedText)));
-  }
-
-  Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    // Read before the dialog: the row may be gone from the list by its end.
-    final downloads = ref.read(lakeDownloadsProvider.notifier);
-    final failed = l10n.lakeMap_offline_removeFailed(water.name);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.lakeMap_offline_removeTitle(water.name)),
-        content: Text(l10n.lakeMap_offline_removeMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_action_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.lakeMap_offline_remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    final removed = await downloads.remove(water);
-    if (!removed) messenger.showSnackBar(SnackBar(content: Text(failed)));
   }
 }

@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_fitting
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 
@@ -53,6 +54,10 @@ EquipmentItem _with(
   EquipmentCatalogueAnswers? catalogueAnswers,
   Object? sellerBuddyId = _keep,
   Object? sellerDiveCenterId = _keep,
+  Object? buyerBuddyId = _keep,
+  Object? buyerDiveCenterId = _keep,
+  Object? salePrice = _keep,
+  Object? saleCurrency = _keep,
 }) => EquipmentItem(
   id: e.id,
   diverId: e.diverId,
@@ -81,6 +86,10 @@ EquipmentItem _with(
   catalogueAnswers: catalogueAnswers ?? e.catalogueAnswers,
   sellerBuddyId: _or<String>(sellerBuddyId, e.sellerBuddyId),
   sellerDiveCenterId: _or<String>(sellerDiveCenterId, e.sellerDiveCenterId),
+  buyerBuddyId: _or<String>(buyerBuddyId, e.buyerBuddyId),
+  buyerDiveCenterId: _or<String>(buyerDiveCenterId, e.buyerDiveCenterId),
+  salePrice: _or<double>(salePrice, e.salePrice),
+  saleCurrency: _or<String>(saleCurrency, e.saleCurrency),
   createdAt: e.createdAt,
 );
 
@@ -123,19 +132,29 @@ final gearTypeField = EditField<EquipmentItem, EquipmentType>(
 );
 
 /// The item's status. Setting it also sets whether the item is in the kit:
-/// retired, sold and wanted gear is out of it (#636, #2025). Read as the
-/// item page shows it ([gearShownStatus]), so an untouched legacy row is not
-/// written.
+/// retired, sold and wanted gear is out of it (#636, #2025), and gear that
+/// becomes a rental starts in it ([gearKeptField]). Read as the item page
+/// shows it ([gearShownStatus]), so an untouched legacy row is not written.
 final gearStatusField = EditField<EquipmentItem, EquipmentStatus>(
   id: 'status',
   cardId: _details,
   read: gearShownStatus,
-  // A rental that is retired keeps Rental underneath (issue #5838), as a
-  // row retired by is_active alone keeps its status: it reads Retired, and
-  // reactivating it brings back a rental, not owned gear.
-  write: (e, v) => v == EquipmentStatus.retired && e.isRental
-      ? _with(e, isActive: false)
-      : _with(e, status: v, isActive: gearIsActive(v)),
+  write: (e, v) => _with(
+    e,
+    status: v,
+    isActive: gearIsActive(v, kept: !e.isRental || e.isActive),
+  ),
+);
+
+/// Whether gear the diver does not own is kept with their own (issue #3326):
+/// in the gear list, sets and trips. Only a rental has the choice, so any
+/// other item reads as kept, which is how one that becomes a rental starts,
+/// and a write leaves it alone.
+final gearKeptField = EditField<EquipmentItem, bool>(
+  id: 'kept',
+  cardId: _details,
+  read: (e) => !e.isRental || e.isActive,
+  write: (e, v) => e.isRental ? _with(e, isActive: v) : e,
 );
 
 /// The item this one is installed in.
@@ -223,45 +242,61 @@ final gearCustomFieldsField =
       equals: const ListEquality<EquipmentAttribute>().equals,
     );
 
-/// Who sold the item (issue #5140): a linked buddy or dive centre, or none,
-/// with the seller's name, which is the `retailer` attribute either way.
+/// Who sold the item (issue #5140), or bought it (issue #6254): a linked
+/// buddy or dive centre, or none, with the name, which is the `retailer` or
+/// `buyer` attribute either way.
 typedef GearSeller = ({String? buddyId, String? centerId, String name});
 
 String _trimmedName(GearSeller v) => v.name.trim();
 
-/// The seller as one value, so a pick that sets a link and its name is one
-/// change. A blank name with no link removes the `retailer` row.
-final gearSellerField = EditField<EquipmentItem, GearSeller>(
-  id: 'seller',
-  cardId: _details,
-  read: (e) => (
-    buddyId: e.sellerBuddyId,
-    centerId: e.sellerDiveCenterId,
-    name: e.retailer ?? '',
-  ),
-  write: (e, v) {
-    final name = _trimmedName(v);
-    return _with(
-      e,
-      sellerBuddyId: v.buddyId,
-      sellerDiveCenterId: v.centerId,
-      attributes: [
-        for (final a in e.attributes)
-          if (a.isCustom || a.key != EquipmentAttrKeys.retailer) a,
-        if (name.isNotEmpty)
-          EquipmentAttribute.curated(
-            equipmentId: e.id,
-            key: EquipmentAttrKeys.retailer,
-            valueText: name,
+/// The [role] contact as one value, so a pick that sets a link and its name
+/// is one change. A blank name with no link removes the name's row.
+EditField<EquipmentItem, GearSeller> _contactField(GearContactRole role) =>
+    EditField<EquipmentItem, GearSeller>(
+      id: role.name,
+      cardId: _details,
+      read: (e) => (
+        buddyId: role.buddyIdOf(e),
+        centerId: role.diveCenterIdOf(e),
+        name: e.attrText(role.attrKey) ?? '',
+      ),
+      write: (e, v) {
+        final name = _trimmedName(v);
+        final attributes = [
+          for (final a in e.attributes)
+            if (a.isCustom || a.key != role.attrKey) a,
+          if (name.isNotEmpty)
+            EquipmentAttribute.curated(
+              equipmentId: e.id,
+              key: role.attrKey,
+              valueText: name,
+            ),
+        ];
+        return switch (role) {
+          GearContactRole.seller => _with(
+            e,
+            sellerBuddyId: v.buddyId,
+            sellerDiveCenterId: v.centerId,
+            attributes: attributes,
           ),
-      ],
+          GearContactRole.buyer => _with(
+            e,
+            buyerBuddyId: v.buddyId,
+            buyerDiveCenterId: v.centerId,
+            attributes: attributes,
+          ),
+        };
+      },
+      equals: (a, b) =>
+          a.buddyId == b.buddyId &&
+          a.centerId == b.centerId &&
+          _trimmedName(a) == _trimmedName(b),
     );
-  },
-  equals: (a, b) =>
-      a.buddyId == b.buddyId &&
-      a.centerId == b.centerId &&
-      _trimmedName(a) == _trimmedName(b),
-);
+
+final gearSellerField = _contactField(GearContactRole.seller);
+
+/// Who bought a Sold item (issue #6254).
+final gearBuyerField = _contactField(GearContactRole.buyer);
 
 final gearPurchaseDateField = EditField<EquipmentItem, DateTime?>(
   id: 'purchaseDate',
@@ -282,6 +317,26 @@ final gearPriceField = EditField<EquipmentItem, GearPrice>(
       _with(e, purchasePrice: v.price, purchaseCurrency: v.currency.trim()),
   equals: (a, b) =>
       a.price == b.price && a.currency.trim() == b.currency.trim(),
+);
+
+/// What a Sold item sold for (issue #6254); no currency when no price is
+/// stored.
+typedef GearSalePrice = ({double? price, String? currency});
+
+/// A currency with no price is not a sale, so it is neither stored nor a
+/// change.
+final gearSalePriceField = EditField<EquipmentItem, GearSalePrice>(
+  id: 'salePrice',
+  cardId: _details,
+  read: (e) => (price: e.salePrice, currency: e.saleCurrency),
+  write: (e, v) => _with(
+    e,
+    salePrice: v.price,
+    saleCurrency: v.price == null ? null : _orNone(v.currency),
+  ),
+  equals: (a, b) =>
+      a.price == b.price &&
+      (a.price == null || _sameText(a.currency, b.currency)),
 );
 
 /// Whether the item's service reminders follow the diver's settings (null),
@@ -392,17 +447,19 @@ final gearNotesField = EditField<EquipmentItem, String>(
 bool gearNameValid(String name) => name.trim().isNotEmpty;
 
 /// Whether gear of [status] is in the kit. Retired, sold and wanted gear is
-/// not, so it leaves the active pickers (#636, #2025).
-bool gearIsActive(EquipmentStatus status) =>
+/// not, so it leaves the active pickers (#636, #2025), and gear the diver
+/// does not own is in it while it is [kept] with their own (#3326).
+bool gearIsActive(EquipmentStatus status, {bool kept = true}) =>
+    (kept || status != EquipmentStatus.rental) &&
     status != EquipmentStatus.retired &&
     status != EquipmentStatus.sold &&
     status != EquipmentStatus.wanted;
 
-/// The status the item is shown with: a legacy row out of the kit with a
-/// status that does not say so shows as Retired, so saving it does not
-/// bring it back (#636). Sold, lost and wanted keep their own, as on the
-/// item page ([EquipmentItem.effectiveStatus]), so an inactive Lost row's
-/// date reads Lost on in both places (issue #5588).
+/// The status the item is shown with: a legacy row out of the kit with a status
+/// that does not say so shows as Retired, so saving it does not bring it back
+/// (#636). Sold, lost, wanted and not owned keep their own, as on the item page
+/// ([EquipmentItem.effectiveStatus]), so an inactive Lost row's date reads Lost
+/// on in both places (issue #5588).
 EquipmentStatus gearShownStatus(EquipmentItem item) => item.effectiveStatus;
 
 /// The parent to keep once the type is [type]: [parentId] only when it

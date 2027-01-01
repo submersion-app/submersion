@@ -294,15 +294,20 @@ void main() {
       api.playbackUri('a').toString(),
       '$baseUrl/api/assets/a/video/playback',
     );
+    expect(api.originalUri('a').toString(), '$baseUrl/api/assets/a/original');
     expect(api.headers, {'x-api-key': apiKey});
   });
 
   group('errors', () {
-    test('401 and 403 read as keyRejected', () async {
+    test('401 and 403 read as keyRejected, and keep which it was', () async {
       for (final status in [401, 403]) {
-        expect(
+        await expectLater(
           client((_) async => http.Response('', status)).me(),
-          throwsKind(ImmichErrorKind.keyRejected),
+          throwsA(
+            isA<ImmichApiException>()
+                .having((e) => e.kind, 'kind', ImmichErrorKind.keyRejected)
+                .having((e) => e.statusCode, 'statusCode', status),
+          ),
         );
       }
     });

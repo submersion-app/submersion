@@ -51,6 +51,10 @@ class PlannedLogEntry {
   final double? setpointLow;
   final double? setpointHigh;
 
+  /// The shallowest ascent setpoint switch a CCR plan makes (issue #5923),
+  /// which the log keeps as the deco setpoint. Null without switches.
+  final double? setpointDeco;
+
   const PlannedLogEntry({
     required this.name,
     required this.outcome,
@@ -61,6 +65,7 @@ class PlannedLogEntry {
     this.assumedVo2,
     this.setpointLow,
     this.setpointHigh,
+    this.setpointDeco,
   });
 
   /// The state's segments stop at the bottom; the engine computes the
@@ -102,6 +107,9 @@ class PlannedLogEntry {
           : plan.setpointSwitchOff
           ? config.setpointLowFor(plan)
           : config.setpointHighFor(plan),
+      setpointDeco: mode == PlanMode.ccr
+          ? config.ascentSetpointStagesFor(plan).lastOrNull?.setpointBar
+          : null,
       profile: sampledPlanProfile([
         for (final point in canvas.profile)
           DiveProfilePoint(
@@ -133,6 +141,7 @@ class PlannedLogEntry {
     diveMode: _diveMode(state.mode),
     setpointLow: setpointLow,
     setpointHigh: setpointHigh,
+    setpointDeco: setpointDeco,
     diluentGas: _diluent(state),
     scrType: scrType,
     scrInjectionRate: scrInjectionRate,
@@ -161,6 +170,8 @@ class PlannedLogEntry {
         setpointLow: setpointLow,
         setpointHigh: setpointHigh,
         clearSetpoints: !_onLoop(state),
+        setpointDeco: setpointDeco,
+        clearSetpointDeco: setpointDeco == null,
         diluentGas: _diluent(state),
         clearDiluentGas: _diluent(state) == null,
         scrType: scrType,
@@ -197,6 +208,7 @@ class PlannedLogEntry {
         existing.diveMode == _diveMode(state.mode) &&
         existing.setpointLow == setpointLow &&
         existing.setpointHigh == setpointHigh &&
+        existing.setpointDeco == setpointDeco &&
         existing.diluentGas == _diluent(state) &&
         existing.scrType == scrType &&
         existing.scrInjectionRate == scrInjectionRate &&

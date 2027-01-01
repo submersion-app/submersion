@@ -278,7 +278,7 @@ void main() {
             diverId: 'd1',
             name: 'AOW',
             agency: 'padi',
-            startDate: _now,
+            startDate: const Value(_now),
             createdAt: _now,
             updatedAt: _now,
           ),

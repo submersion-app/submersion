@@ -177,8 +177,11 @@ void main() {
         ('componentEquipmentId', 'equipment', 'Component'),
         ('transmitterEquipmentId', 'equipment', 'Transmitter'),
         ('bagEquipmentId', 'equipment', 'Packed in'),
+        ('fillCardId', 'equipment', 'Fill card'),
         ('sellerBuddyId', 'buddies', 'Sold by'),
         ('sellerDiveCenterId', 'diveCenters', 'Sold by'),
+        ('buyerBuddyId', 'buddies', 'Sold to'),
+        ('buyerDiveCenterId', 'diveCenters', 'Sold to'),
         ('linkedDiverId', 'divers', 'Same person as'),
       ]) {
         expect(

@@ -18,7 +18,9 @@ Future<Course> newCourseSeed(RecordSeedRead read, {required String id}) async {
     diverId: diverId ?? '',
     name: '',
     agency: CertificationAgency.padi.name,
-    startDate: now,
+    // A new course is a plan; the diver can add its dates once they know
+    // when it will happen.
+    startDate: null,
     createdAt: now,
     updatedAt: now,
   );

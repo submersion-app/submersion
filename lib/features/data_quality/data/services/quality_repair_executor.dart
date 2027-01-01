@@ -20,6 +20,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
     show SwitchToAdd;
 import 'package:submersion/features/data_quality/domain/repairs/repair_predicates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -34,6 +35,7 @@ import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/data/services/transmitter_key_adoption.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/diver_gas_switch_writer.dart';
@@ -642,23 +644,27 @@ class QualityRepairExecutor {
 
   /// The diver's registry entry for [serial], now with [role] (the one the
   /// repair gave the tank): an existing one is updated, otherwise one is
-  /// created. Null when the registry refuses it (a conflicting entry).
+  /// created. Of two spellings of one serial, the diver's own entry is
+  /// updated, and a download's placeholder gives way to it (issue #3367).
+  /// Null when the registry refuses it (a conflicting entry).
   Future<Transmitter?> _registerRole(
     String serial,
     String? label,
     String? diverId,
     TankRole role,
   ) async {
-    final existing = (await _transmitters.getForDiver(diverId))
-        .where((t) => normalizeTransmitterSerial(t.transmitterSerial) == serial)
-        .firstOrNull;
+    final existing = Transmitter.forSerial(
+      await _transmitters.getForDiver(diverId),
+      serial,
+    );
     try {
       if (existing != null) {
-        final updated = existing.copyWith(role: role);
-        if (existing.role != role) {
-          await _transmitters.update(updated);
-        }
-        return updated;
+        if (existing.role == role) return existing;
+        return await saveTransmitterKey(
+          existing.copyWith(role: role),
+          isNew: false,
+          repository: _transmitters,
+        );
       }
       final now = DateTime.now();
       return await _transmitters.create(
@@ -870,6 +876,12 @@ class QualityRepairExecutor {
     await _finish(findingId, [keepDiveId, deleteDiveId]);
     return RepairResult.applied(() async {
       await _diveRepo.createDive(snapshot);
+      await restoreFillCardLinks(
+        _db,
+        SyncRepository(database: _db),
+        snapshot.tanks,
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
       await _restoreDocuments(documents);
       _rescan([keepDiveId, deleteDiveId]);
     });

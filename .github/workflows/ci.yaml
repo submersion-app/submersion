@@ -46,13 +46,35 @@ jobs:
   # A third, fastlane, gates the fastlane bundle install check (#3495): true
   # when ios/, macos/ or android/ changes its Gemfile, Gemfile.lock or
   # fastlane/ folder, with the same fail-safe rules.
+  #
+  # A fourth, merge_only, lets build-ios, build-macos and build-windows skip
+  # a pull request push that only merges main into a head on which those
+  # jobs already passed, provided main has since changed only what the jobs
+  # still running compile too (Dart sources, tests, docs). A pull_request
+  # run tests the merge with the current main whatever the branch holds, so
+  # such a push adds a commit without adding coverage there, and seven
+  # branches merging main at once kept every other pull request's iOS and
+  # macOS builds queued for close to an hour. A change on main to a native
+  # build input, or a pull request the macOS integration tests cover, is
+  # built in full: nothing that still runs would stand in for the skipped
+  # jobs. scripts/ci/merge_only_push.py decides, and explains why a
+  # merge-only push whose earlier builds were cancelled is still built.
+  # Anything it cannot establish leaves the output unset or false, and the
+  # jobs run. [full-ci] forces them too. Issue #6301.
   changes:
     name: Detect code changes
     runs-on: ubuntu-latest
+    # actions: read lets the merge-only check read this pull request's earlier
+    # runs. Job-level permissions replace the workflow's, so contents is
+    # restated for the checkout.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       code: ${{ steps.detect.outputs.code }}
       macos_native: ${{ steps.detect.outputs.macos_native }}
       fastlane: ${{ steps.detect.outputs.fastlane }}
+      merge_only: ${{ steps.merge-only.outputs.merge_only }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -111,6 +133,7 @@ jobs:
               echo "code=true"
               echo "macos_native=true"
               echo "fastlane=true"
+              echo "full_ci=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -197,6 +220,47 @@ jobs:
             echo "macos_native=$macos_native"
             echo "fastlane=$fastlane"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Detect a push that only merges main
+        # Sets merge_only=true when the head commit is a clean merge of main
+        # onto a head whose iOS, macOS and Windows builds already passed, and
+        # main has since changed only what the jobs still running compile too
+        # (Dart sources, tests, docs). A change on main to ios/, macos/,
+        # windows/, the pubspec files or any other native build input runs
+        # the builds, as does a pull request the macOS integration tests
+        # cover. Not run for a docs-only change, which skips those jobs
+        # anyway, or under [full-ci].
+        # A skipped step leaves the output empty, which the jobs read as
+        # "build". MAIN_REFS names main twice over: the fetched branch, and
+        # the event's base sha in case the branch ref is missing.
+        id: merge-only
+        if: >
+          github.event_name == 'pull_request' &&
+          steps.detect.outputs.code == 'true' &&
+          steps.detect.outputs.full_ci != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MAIN_REFS: origin/main ${{ github.event.pull_request.base.sha }}
+          MACOS_NATIVE: ${{ steps.detect.outputs.macos_native }}
+        run: python3 scripts/ci/merge_only_push.py
+
+      # Hands the artifact-links workflow the run whose builds this push
+      # reuses, so the pull request keeps that run's macOS and Windows
+      # downloads instead of losing them to "skipped".
+      - name: Record the run whose builds are reused
+        if: steps.merge-only.outputs.merge_only == 'true'
+        env:
+          REUSED_RUN_ID: ${{ steps.merge-only.outputs.reused_run_id }}
+        run: echo "$REUSED_RUN_ID" > reused-builds-run.txt
+
+      - name: Upload the reused run record
+        if: steps.merge-only.outputs.merge_only == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: reused-builds-run
+          path: reused-builds-run.txt
+          retention-days: 1
 
   # Producer job: runs build_runner ONCE and publishes the generated sources as
   # an artifact. Everything else (analyze, test, builds) gates on this ~3 min
@@ -297,7 +361,9 @@ jobs:
           name: generated-code
           path: generated-code.tar.gz
           if-no-files-found: error
-          retention-days: 1
+          # Failed jobs are often rerun after the original run has finished;
+          # keep the generated sources available for that recovery window.
+          retention-days: 7
 
   analyze:
     name: Analyze & Format
@@ -788,7 +854,7 @@ jobs:
       - name: Run Python guard tests with coverage
         run: |
           mkdir -p coverage
-          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py,scripts/review/review_depth.py,scripts/review/post_review.py,scripts/review/agent_status.py'
+          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/ci/merge_only_push.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/datasets/site_catalogue/site_catalogue_source_watch.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/catalogue_contracts/catalogue_contract_drift.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py,scripts/review/review_depth.py,scripts/review/post_review.py,scripts/review/agent_status.py'
           python3 -m coverage run --include="$guards" \
             scripts/checks/check_proguard_serial_keep_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -844,6 +910,8 @@ jobs:
           python3 -m coverage run --append --include="$guards" \
             scripts/ci/pull_image_test.py
           python3 -m coverage run --append --include="$guards" \
+            scripts/ci/merge_only_push_test.py
+          python3 -m coverage run --append --include="$guards" \
             scripts/bots/dependabot_failure_alert_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/demo_data/fetch_demo_db_test.py
@@ -872,7 +940,13 @@ jobs:
           python3 -m coverage run --append --include="$guards" \
             scripts/datasets/site_catalogue/site_catalogue_intake_test.py
           python3 -m coverage run --append --include="$guards" \
+            scripts/datasets/site_catalogue/site_catalogue_source_watch_test.py
+          python3 -m coverage run --append --include="$guards" \
             scripts/datasets/equipment_catalogue/equipment_catalogue_intake_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/datasets/catalogue_contracts/catalogue_contract_drift_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/datasets/catalogue_contracts/catalogue_contract_drift_run_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/datasets/species_names/check_catalogue_names_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -1109,6 +1183,7 @@ jobs:
   # `services:` entry cannot pass the `server /data` command the minio
   # image needs, so a step starts the two containers and waits on their
   # health endpoints.
+  # Git sync goes against Gitea and Forgejo the same way (issue #4163).
   web-tests:
     name: Web Tests (Chrome)
     needs: [changes, codegen]
@@ -1127,6 +1202,8 @@ jobs:
       # A key that can only read, for the view-only tests (issue #4165).
       MINIO_READ_ACCESS_KEY: submersion-reader
       MINIO_READ_SECRET_KEY: submersion-reader
+      GITEA_IMAGE: gitea/gitea:28.5.0@sha256:619803f3608fee9d3689e7747343f09ca341230a0c32122740802609b097fa3d
+      FORGEJO_IMAGE: codeberg.org/forgejo/forgejo:17.0.5@sha256:cc87192575a363d76959d00d45a59d6412e965b48f06d43dca326fbbfaa0a8c5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1172,6 +1249,26 @@ jobs:
         run: |
           scripts/web/create_read_only_key.sh minio "$MINIO_BUCKET" \
             "$MINIO_READ_ACCESS_KEY" "$MINIO_READ_SECRET_KEY"
+
+      - name: Start Gitea and Forgejo, and a Gitea refusing this site
+        run: |
+          gitea="$(python3 scripts/ci/pull_image.py "$GITEA_IMAGE")"
+          start=scripts/testing/start_git_host.sh
+          gitea_token="$("$start" gitea 3000 "$gitea" '*')"
+          echo "::add-mask::$gitea_token"
+          echo "GIT_API_GITEA_TOKEN=$gitea_token" >> "$GITHUB_ENV"
+          forgejo_token="$("$start" forgejo 3001 "$FORGEJO_IMAGE" '*')"
+          echo "::add-mask::$forgejo_token"
+          echo "GIT_API_FORGEJO_TOKEN=$forgejo_token" >> "$GITHUB_ENV"
+          "$start" gitea-nocors 3002 "$gitea" > /dev/null
+          # Tokens that only read, which the connection test has to refuse.
+          for name in gitea forgejo; do
+            token="$(docker exec -u git "$name" gitea admin user \
+              generate-access-token --username check --token-name reader \
+              --scopes read:repository --raw | tail -n 1)"
+            echo "::add-mask::$token"
+            echo "GIT_API_${name^^}_READ_TOKEN=$token" >> "$GITHUB_ENV"
+          done
 
       - name: Read Flutter version
         id: flutter-ver
@@ -1237,7 +1334,14 @@ jobs:
             --dart-define=MINIO_ACCESS_KEY="$MINIO_ROOT_USER" \
             --dart-define=MINIO_SECRET_KEY="$MINIO_ROOT_PASSWORD" \
             --dart-define=MINIO_READ_ACCESS_KEY="$MINIO_READ_ACCESS_KEY" \
-            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY"
+            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY" \
+            --dart-define=GIT_API_GITEA_URL=http://localhost:3000/check/logs \
+            --dart-define=GIT_API_GITEA_TOKEN="$GIT_API_GITEA_TOKEN" \
+            --dart-define=GIT_API_GITEA_READ_TOKEN="$GIT_API_GITEA_READ_TOKEN" \
+            --dart-define=GIT_API_FORGEJO_URL=http://localhost:3001/check/logs \
+            --dart-define=GIT_API_FORGEJO_TOKEN="$GIT_API_FORGEJO_TOKEN" \
+            --dart-define=GIT_API_FORGEJO_READ_TOKEN="$GIT_API_FORGEJO_READ_TOKEN" \
+            --dart-define=GIT_API_NOCORS_URL=http://localhost:3002/check/logs
 
   # The bundle in two browsers (issue #4121): Playwright drives Firefox and
   # WebKit through connecting to a MinIO store, the first sync,
@@ -1705,7 +1809,11 @@ jobs:
 
   build-ios:
     name: Build iOS
-    needs: codegen
+    needs: [changes, codegen]
+    # Skipped for a push that only merges main into a head whose iOS build
+    # already passed; see the `changes` job. A custom `if` still carries the
+    # implicit success(), so a skipped codegen skips this job as before.
+    if: needs.changes.outputs.merge_only != 'true'
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
@@ -1727,6 +1835,13 @@ jobs:
       # Success, so a broken floor blocks the merge.
       - name: Check the marine life memory floor
         run: packages/submersion_vision/tool/check_floor.sh "$RUNNER_TEMP/floor_check"
+
+      # The Core ML engine's parts that need no model (issue #6256): padded
+      # model outputs read right and quickly, a video's frames decoded side
+      # by side, and a photo prepared ahead (issue #6264). Seconds of swiftc,
+      # here for the same reason.
+      - name: Check the marine life pipeline
+        run: packages/submersion_vision/tool/check_pipeline.sh "$RUNNER_TEMP/pipeline_check"
 
       - uses: ./.github/actions/setup-flutter
         id: setup-flutter
@@ -1789,7 +1904,10 @@ jobs:
 
   build-macos:
     name: Build macOS
-    needs: codegen
+    needs: [changes, codegen]
+    # Skipped for a push that only merges main into a head whose macOS build
+    # already passed; see the `changes` job.
+    if: needs.changes.outputs.merge_only != 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
@@ -2323,7 +2441,10 @@ jobs:
 
   build-windows:
     name: Build Windows
-    needs: codegen
+    needs: [changes, codegen]
+    # Skipped for a push that only merges main into a head whose Windows build
+    # already passed; see the `changes` job.
+    if: needs.changes.outputs.merge_only != 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

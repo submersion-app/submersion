@@ -153,6 +153,16 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
                 frame: GearBoughtFromFrame.divided,
               ),
             ),
+          // And gear sold here (issue #6254).
+          if (!isCreating)
+            _calculated(
+              GearBoughtFromSection(
+                role: GearContactRole.buyer,
+                centerId: stored.id,
+                title: context.l10n.equipment_soldHere_title,
+                frame: GearBoughtFromFrame.divided,
+              ),
+            ),
           const Divider(height: 32),
           _framed(
             DiveCenterCardId.rentalGear,

@@ -257,13 +257,13 @@ class _CylinderConfigEditPageState extends ConsumerState<CylinderConfigEditPage>
     // desktop; on mobile a long press drags and there is no handle.
     final dragHandleShown = isDesktopTargetPlatform(Theme.of(context).platform);
     final equipment = ref.watch(allEquipmentProvider).valueOrNull ?? const [];
-    // Wishlist rebreathers (#2025) are not units a configuration can belong
-    // to, except the one this configuration already names.
+    // Rebreathers that are not the diver's (#2025, #3326) are not units a
+    // configuration can belong to, except the one it already names.
     final rebreathers = equipment
         .where(
           (e) =>
               e.type == EquipmentType.rebreather &&
-              (!e.isWanted || e.id == _equipmentId),
+              (!e.isOutsideKit || e.id == _equipmentId),
         )
         .toList();
 

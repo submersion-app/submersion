@@ -82,6 +82,8 @@ domain.DivePlan _divePlanFromState(
     setpointSwitchDepth: state.setpointSwitchDepth,
     clearSetpointSwitchDepth: state.setpointSwitchDepth == null,
     setpointSwitchOff: state.setpointSwitchOff,
+    ascentSetpointStages: state.ascentSetpointStages,
+    clearAscentSetpointStages: state.ascentSetpointStages == null,
     scrInjectionRate: state.scrInjectionRate,
     clearScrInjectionRate: state.scrInjectionRate == null,
     scrVo2: state.scrVo2,
@@ -200,13 +202,16 @@ double _startCns(DivePlanState state) {
 /// annotation or a save and never change an outcome. Compare these to tell
 /// whether anything computed from the plan is out of date.
 domain.DivePlan planForEngine(DivePlanState state) =>
-    divePlanFromState(state).copyWith(
-      name: '',
-      notes: '',
-      annotations: const [],
-      createdAt: _epoch,
-      updatedAt: _epoch,
-    );
+    calculationPlan(divePlanFromState(state));
+
+/// Strip display metadata for both background snapshots and slate comparisons.
+domain.DivePlan calculationPlan(domain.DivePlan plan) => plan.copyWith(
+  name: '',
+  notes: '',
+  annotations: const [],
+  createdAt: _epoch,
+  updatedAt: _epoch,
+);
 
 final _epoch = DateTime.utc(2000);
 
@@ -245,6 +250,7 @@ DivePlanState stateFromDivePlan(domain.DivePlan plan) {
     setpointHigh: plan.setpointHigh,
     setpointSwitchDepth: plan.setpointSwitchDepth,
     setpointSwitchOff: plan.setpointSwitchOff,
+    ascentSetpointStages: plan.ascentSetpointStages,
     scrInjectionRate: plan.scrInjectionRate,
     scrVo2: plan.scrVo2,
     pscrVo2: plan.pscrVo2,

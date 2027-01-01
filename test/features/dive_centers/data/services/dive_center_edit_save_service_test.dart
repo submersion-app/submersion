@@ -107,6 +107,10 @@ void main() {
       sql: "UPDATE dive_centers SET phone = '+20 1'",
       kept: (c) => c.phone == '+20 1',
     ),
+    'WhatsApp number': (
+      sql: "UPDATE dive_centers SET whatsapp = '+20 2'",
+      kept: (c) => c.whatsapp == '+20 2',
+    ),
     'email': (
       sql: "UPDATE dive_centers SET email = 'hi@reef.example'",
       kept: (c) => c.email == 'hi@reef.example',

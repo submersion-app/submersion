@@ -45,10 +45,6 @@ class ScanResult {
     this.tripHasDives = true,
   });
 
-  /// Total count of stored trip photos offered to move to a dive.
-  int get totalMovable =>
-      movable.values.fold(0, (sum, items) => sum + items.length);
-
   /// Total count of photos matched to dives.
   int get totalMatchedPhotos {
     int count = 0;
@@ -94,105 +90,6 @@ class TripMediaScanner {
   /// Kept for API compatibility. For matching, the post-dive buffer is wider
   /// (60 min) — see [defaultPostBufferMinutes].
   static const int defaultBufferMinutes = defaultPreBufferMinutes;
-
-  /// Match a photo timestamp to a dive from a list of dives.
-  ///
-  /// Returns the dive if the photo was taken:
-  /// - During the dive (between entry and exit time), or
-  /// - Within [bufferMinutes] of the dive boundaries (before entry or after exit)
-  ///
-  /// If the photo matches multiple dives, returns the one with the closest
-  /// time boundary. Exact matches (during dive) are preferred over buffer matches.
-  ///
-  /// Falls back to [Dive.dateTime] + [Dive.duration] if entry/exit times are not set.
-  ///
-  /// Returns null if no dive matches.
-  @Deprecated(
-    'Use DivePhotoMatcher.match() instead. This static helper is retained '
-    'only for legacy test coverage; its symmetric 30-minute buffer differs '
-    'from DivePhotoMatcher\'s asymmetric 30 pre / 60 post (per spec).',
-  )
-  static Dive? matchPhotoToDive(
-    DateTime photoTime,
-    List<Dive> dives, {
-    int bufferMinutes = defaultBufferMinutes,
-  }) {
-    if (dives.isEmpty) {
-      return null;
-    }
-
-    // Normalise photo time to wall-clock-as-UTC so epoch comparisons
-    // work correctly against dive times (which are wall-clock-as-UTC).
-    final normalizedPhotoTime = toWallClockUtc(photoTime);
-
-    final bufferDuration = Duration(minutes: bufferMinutes);
-    Dive? bestMatch;
-    Duration? bestDistance;
-    bool bestIsExact = false;
-
-    for (final dive in dives) {
-      final (rawEntry, rawExit) = diveBounds(dive);
-      final entryTime = toWallClockUtc(rawEntry);
-      final exitTime = toWallClockUtc(rawExit);
-
-      // Check if photo is during the dive (exact match)
-      final isDuring =
-          !normalizedPhotoTime.isBefore(entryTime) &&
-          !normalizedPhotoTime.isAfter(exitTime);
-
-      if (isDuring) {
-        // Calculate distance to nearest boundary for ranking
-        final distanceToEntry = normalizedPhotoTime.difference(entryTime).abs();
-        final distanceToExit = exitTime.difference(normalizedPhotoTime).abs();
-        final distance = distanceToEntry < distanceToExit
-            ? distanceToEntry
-            : distanceToExit;
-
-        if (bestMatch == null || !bestIsExact || distance < bestDistance!) {
-          bestMatch = dive;
-          bestDistance = distance;
-          bestIsExact = true;
-        }
-        continue;
-      }
-
-      // If we already have an exact match, skip buffer checks
-      if (bestIsExact) {
-        continue;
-      }
-
-      // Check if photo is within buffer zone before entry
-      final bufferedEntry = entryTime.subtract(bufferDuration);
-      final isBeforeBuffer =
-          !normalizedPhotoTime.isBefore(bufferedEntry) &&
-          normalizedPhotoTime.isBefore(entryTime);
-
-      if (isBeforeBuffer) {
-        final distance = entryTime.difference(normalizedPhotoTime);
-        if (bestMatch == null || distance < bestDistance!) {
-          bestMatch = dive;
-          bestDistance = distance;
-        }
-        continue;
-      }
-
-      // Check if photo is within buffer zone after exit
-      final bufferedExit = exitTime.add(bufferDuration);
-      final isAfterBuffer =
-          normalizedPhotoTime.isAfter(exitTime) &&
-          !normalizedPhotoTime.isAfter(bufferedExit);
-
-      if (isAfterBuffer) {
-        final distance = normalizedPhotoTime.difference(exitTime);
-        if (bestMatch == null || distance < bestDistance!) {
-          bestMatch = dive;
-          bestDistance = distance;
-        }
-      }
-    }
-
-    return bestMatch;
-  }
 
   /// Scan the device gallery for photos within a trip date range.
   ///
@@ -306,6 +203,17 @@ class TripMediaScanner {
           assetMetadataResolver ??
           (asset) => readGalleryAssetMetadata(asset, photoPickerService),
     );
+    // A connector's row has the camera's time, which only now is known here
+    // (issue #6293). Compared as it was read, not on this device's clock.
+    final onConnector = await linkedGalleryAssets.idsOnConnector(
+      candidates: [
+        for (final MapEntry(key: id, value: file)
+            in fallbackExtractedById.entries)
+          assetById[id]!.copyWith(createDateTime: file.metadata.takenAt),
+      ],
+      linked: linked,
+    );
+    fallbackExtractedById.removeWhere((id, _) => onConnector.contains(id));
     final fallbackSelection = matcher.match(
       files: fallbackExtractedById.values.toList(),
       dives: bounds,
@@ -314,6 +222,7 @@ class TripMediaScanner {
     final selection = _mergeSelections(
       primarySelection: primarySelection,
       fallbackSelection: fallbackSelection,
+      leftOut: onConnector,
     );
     _log.debug(
       'Trip media scan assets=${assets.length} new=${newAssets.length} '
@@ -347,7 +256,7 @@ class TripMediaScanner {
         .toList();
 
     final alreadyLinkedCount =
-        assets.length - newAssets.length; // already filtered before matching
+        assets.length - newAssets.length + onConnector.length;
 
     return ScanResult(
       matchedByDive: matchedByDive,
@@ -742,6 +651,7 @@ class TripMediaScanner {
   static MatchedSelection _mergeSelections({
     required MatchedSelection primarySelection,
     required MatchedSelection fallbackSelection,
+    required Set<String> leftOut,
   }) {
     final fallbackMatchedAssetIds = _matchedAssetIds(fallbackSelection);
     final matched = <String, List<ExtractedFile>>{};
@@ -754,7 +664,8 @@ class TripMediaScanner {
 
     final unmatchedById = <String, ExtractedFile>{};
     for (final file in primarySelection.unmatched) {
-      if (!fallbackMatchedAssetIds.contains(file.sourcePath)) {
+      if (!fallbackMatchedAssetIds.contains(file.sourcePath) &&
+          !leftOut.contains(file.sourcePath)) {
         unmatchedById[file.sourcePath] = file;
       }
     }

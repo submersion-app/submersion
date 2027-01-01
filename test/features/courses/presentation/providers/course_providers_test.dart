@@ -2,8 +2,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/database/database.dart'
     show CourseInstructorsCompanion;
+import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 
@@ -81,6 +83,107 @@ void main() {
 
   tearDown(() async {
     await tearDownTestDatabase();
+  });
+
+  test('date sorting keeps undated courses first in either direction', () {
+    final dated = Course(
+      id: 'dated',
+      diverId: 'd',
+      name: 'Dated',
+      agency: 'padi',
+      startDate: DateTime(2024),
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+    final undated = Course(
+      id: 'undated',
+      diverId: 'd',
+      name: 'Undated',
+      agency: 'padi',
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    for (final direction in SortDirection.values) {
+      final sorted = applyCourseSorting([
+        dated,
+        undated,
+      ], SortState(field: CourseSortField.startDate, direction: direction));
+      expect(sorted.map((c) => c.id), ['undated', 'dated']);
+    }
+  });
+
+  test('date sorting places a completed course with no start by its '
+      'completion', () {
+    Course completed(String id, int year, {bool hasStart = true}) => Course(
+      id: id,
+      diverId: 'd',
+      name: id,
+      agency: 'padi',
+      startDate: hasStart ? DateTime(year) : null,
+      completionDate: DateTime(year, 2),
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+    final sorted = applyCourseSorting(
+      [
+        completed('noStart', 2021, hasStart: false),
+        completed('new', 2024),
+        completed('old', 2019),
+      ],
+      const SortState(
+        field: CourseSortField.startDate,
+        direction: SortDirection.descending,
+      ),
+    );
+    expect(sorted.map((c) => c.id), ['new', 'noStart', 'old']);
+  });
+
+  test('status sorting compares nullable starts for in-progress courses', () {
+    Course inProgress(String id, DateTime? start) => Course(
+      id: id,
+      diverId: 'd',
+      name: id,
+      agency: 'padi',
+      startDate: start,
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    final courses = [
+      inProgress('undated-a', null),
+      inProgress('dated-old', DateTime(2020)),
+      inProgress('undated-b', null),
+      inProgress('dated-new', DateTime(2024)),
+    ];
+
+    final ascending = applyCourseSorting(
+      courses,
+      const SortState(
+        field: CourseSortField.status,
+        direction: SortDirection.ascending,
+      ),
+    );
+    final descending = applyCourseSorting(
+      courses,
+      const SortState(
+        field: CourseSortField.status,
+        direction: SortDirection.descending,
+      ),
+    );
+
+    expect(ascending.map((course) => course.id), [
+      'undated-a',
+      'undated-b',
+      'dated-old',
+      'dated-new',
+    ]);
+    expect(descending.map((course) => course.id), [
+      'dated-new',
+      'dated-old',
+      'undated-a',
+      'undated-b',
+    ]);
   });
 
   ProviderContainer makeContainer() {

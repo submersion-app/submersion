@@ -7,6 +7,8 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/certifications/data/repositories/certification_currency_repository.dart';
 import 'package:submersion/features/certifications/data/repositories/certification_repository.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
+import 'package:submersion/features/marine_life/domain/species_revamp_ids.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'record_harness.dart';
@@ -154,7 +156,7 @@ void main() {
               diverId: owner,
               name: id,
               agency: 'padi',
-              startDate: DateTime(2024, 1, 10).millisecondsSinceEpoch,
+              startDate: Value(DateTime(2024, 1, 10).millisecondsSinceEpoch),
               createdAt: t,
               updatedAt: t,
             ),
@@ -463,5 +465,24 @@ void main() {
     final doc = (await h.one('species', 'turtle', diverId: kDiverB))!;
     expect(doc['common_name'], 'Turtle');
     expect(doc['category'], 'turtle');
+  });
+
+  test('a species cover reads for the diver who chose it', () async {
+    await SpeciesCoverRepository().setCover(
+      diverId: kDiverA,
+      speciesId: 'turtle',
+      mediaId: 'photo-1',
+      identificationId: 'crop-1',
+    );
+    final id = speciesCoverId(kDiverA, 'turtle');
+
+    expect(await h.one('species_covers', id), {
+      'id': id,
+      'species_id': 'turtle',
+      'species_name': 'Turtle',
+      'media_id': 'photo-1',
+      'identification_id': 'crop-1',
+    });
+    expect(await h.one('species_covers', id, diverId: kDiverB), isNull);
   });
 }

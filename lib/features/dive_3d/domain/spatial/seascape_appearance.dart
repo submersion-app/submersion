@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
+
 /// How contour levels are chosen: nice unit-aware steps, or a user list.
 enum SeascapeContourMode { auto, custom }
 
@@ -60,6 +62,27 @@ class SeascapeAppearance extends Equatable {
   /// offline still gets the plain ramp until it lands.
   final SeascapeSurfaceMode surfaceMode;
 
+  /// The [overlayToggles] switched on (issue #6202): one choice for every
+  /// 3D terrain view, whether opened from a site, a dive or a track.
+  final Set<SceneOverlay> visibleOverlays;
+
+  /// The overlays a diver can switch in the 3D terrain views.
+  static const List<SceneOverlay> overlayToggles = [
+    SceneOverlay.paths,
+    SceneOverlay.markers,
+    SceneOverlay.contours,
+    SceneOverlay.steepWalls,
+    SceneOverlay.features,
+  ];
+
+  /// Everything but the steep walls, until the diver chooses otherwise.
+  static const Set<SceneOverlay> defaultVisibleOverlays = {
+    SceneOverlay.paths,
+    SceneOverlay.markers,
+    SceneOverlay.contours,
+    SceneOverlay.features,
+  };
+
   const SeascapeAppearance({
     this.rampMaxDepthMeters,
     this.rampBanded = false,
@@ -68,7 +91,25 @@ class SeascapeAppearance extends Equatable {
     this.wallAngleDeg = 22.0,
     this.mapDepthOverlay = false,
     this.surfaceMode = SeascapeSurfaceMode.blend,
+    this.visibleOverlays = defaultVisibleOverlays,
   });
+
+  /// This appearance with [overlay] switched on or off.
+  SeascapeAppearance withOverlay(SceneOverlay overlay, {required bool on}) =>
+      copyWith(
+        visibleOverlays: on
+            ? {...visibleOverlays, overlay}
+            : {
+                for (final o in visibleOverlays)
+                  if (o != overlay) o,
+              },
+      );
+
+  /// What shapes the terrain's geometry. The builders make every overlay and
+  /// the views hide those switched off, so a provider that builds a scene
+  /// selects this: switching an overlay then rebuilds nothing.
+  SeascapeAppearance get forGeometry =>
+      copyWith(visibleOverlays: defaultVisibleOverlays);
 
   SeascapeAppearance copyWith({
     double? rampMaxDepthMeters,
@@ -79,6 +120,7 @@ class SeascapeAppearance extends Equatable {
     double? wallAngleDeg,
     bool? mapDepthOverlay,
     SeascapeSurfaceMode? surfaceMode,
+    Set<SceneOverlay>? visibleOverlays,
   }) => SeascapeAppearance(
     rampMaxDepthMeters: clearRampMax
         ? null
@@ -89,6 +131,7 @@ class SeascapeAppearance extends Equatable {
     wallAngleDeg: wallAngleDeg ?? this.wallAngleDeg,
     mapDepthOverlay: mapDepthOverlay ?? this.mapDepthOverlay,
     surfaceMode: surfaceMode ?? this.surfaceMode,
+    visibleOverlays: visibleOverlays ?? this.visibleOverlays,
   );
 
   String encode() => jsonEncode({
@@ -99,6 +142,9 @@ class SeascapeAppearance extends Equatable {
     'wallAngleDeg': wallAngleDeg,
     'mapDepthOverlay': mapDepthOverlay,
     'surfaceMode': surfaceMode.name,
+    'overlays': {
+      for (final o in overlayToggles) o.name: visibleOverlays.contains(o),
+    },
   });
 
   /// Defensive decode: any missing or malformed field falls back to its
@@ -120,6 +166,7 @@ class SeascapeAppearance extends Equatable {
     final wall = parsed['wallAngleDeg'];
     final overlayFlag = parsed['mapDepthOverlay'];
     final surface = parsed['surfaceMode'];
+    final overlays = parsed['overlays'];
     return SeascapeAppearance(
       rampMaxDepthMeters: (ramp is num && ramp.isFinite && ramp > 0)
           ? ramp.toDouble()
@@ -140,6 +187,16 @@ class SeascapeAppearance extends Equatable {
       surfaceMode:
           SeascapeSurfaceMode.values.asNameMap()[surface] ??
           defaults.surfaceMode,
+      visibleOverlays: overlays is Map<String, dynamic>
+          ? {
+              for (final o in overlayToggles)
+                if (switch (overlays[o.name]) {
+                  final bool on => on,
+                  _ => defaults.visibleOverlays.contains(o),
+                })
+                  o,
+            }
+          : defaults.visibleOverlays,
     );
   }
 
@@ -152,5 +209,6 @@ class SeascapeAppearance extends Equatable {
     wallAngleDeg,
     mapDepthOverlay,
     surfaceMode,
+    visibleOverlays,
   ];
 }

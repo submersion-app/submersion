@@ -107,6 +107,26 @@ void main() {
     expect(session.working.phone, '+61 7 4031 5255');
   });
 
+  // Issue #5660.
+  test('a WhatsApp number fills an empty field only, and undo clears it', () {
+    const place = OsmPlace(
+      name: 'X',
+      isDiveBusiness: true,
+      whatsapp: '+62 812 3456 7890',
+    );
+    final session = sitting();
+    final fill = fillDiveCenterFrom(session, place);
+    expect(session.working.whatsapp, '+62 812 3456 7890');
+    expect(session.working.phone, isNull);
+    expect(fill.count, 1);
+    fill.undo();
+    expect(session.working.whatsapp, isNull);
+
+    session.set(diveCenterWhatsappField, '+62 813');
+    expect(fillDiveCenterFrom(session, place).count, 0);
+    expect(session.working.whatsapp, '+62 813');
+  });
+
   test('an email the form would refuse is left out', () {
     final session = sitting();
     final fill = fillDiveCenterFrom(

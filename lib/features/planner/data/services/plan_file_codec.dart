@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/planner/domain/entities/plan_setting_group.d
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_migration.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 
 /// The `.subplan` file format: versioned JSON around the plan aggregate.
@@ -123,6 +125,9 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'setpointHigh': plan.setpointHigh,
   'setpointSwitchDepth': plan.setpointSwitchDepth,
   if (plan.setpointSwitchOff) 'setpointSwitchOff': true,
+  // Absent follows Settings; an empty list turns the stages off (#5923).
+  if (plan.ascentSetpointStages case final stages?)
+    'ascentSetpointStages': [for (final stage in stages) stage.toJson()],
   'scrInjectionRate': plan.scrInjectionRate,
   'scrVo2': plan.scrVo2,
   'pscrVo2': plan.pscrVo2,
@@ -167,8 +172,7 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   if (plan.mission != null) 'mission': missionToFileMap(plan.mission!),
   // Overhead settings (issue #5534). Optional: an app that predates them
   // ignores the key and imports the generated segments as its own.
-  if (plan.overhead != null)
-    'overhead': overheadToFileMap(plan.overhead!, plan.segments),
+  if (plan.overhead != null) 'overhead': overheadToFileMap(plan),
   // Profile notes (issue #3533). Optional: an app that predates them ignores
   // the key, so the file version does not move.
   if (plan.annotations.isNotEmpty)
@@ -440,7 +444,8 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
       segments: [for (final (i, s) in all.indexed) s.copyWith(order: i)],
     );
   }
-  return withOverheadSegments(imported);
+  // A file from before issue #6156 is migrated.
+  return withOverheadSegments(withRouteEntry(imported));
 }
 
 domain.DivePlan _importedPlan(
@@ -508,6 +513,11 @@ domain.DivePlan _importedPlan(
     // Tolerant read: anything but a literal true (a hand-edited 1 or
     // "true") is the default, never a failed import.
     setpointSwitchOff: plan['setpointSwitchOff'] == true,
+    // Tolerant read: a malformed entry is dropped, a value that is not a
+    // list follows Settings.
+    ascentSetpointStages: SetpointStage.listFromJsonValue(
+      plan['ascentSetpointStages'],
+    ),
     scrInjectionRate: _positive(plan['scrInjectionRate']),
     scrVo2: _positive(plan['scrVo2']),
     pscrVo2: _positive(plan['pscrVo2']),

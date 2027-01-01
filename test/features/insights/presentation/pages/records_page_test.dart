@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
@@ -100,6 +101,13 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setSeascapeAppearance(SeascapeAppearance appearance) async =>
       state = state.copyWith(seascapeAppearance: appearance);
+
+  @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => state = state.copyWith(
+    seascapeAppearance: change(state.seascapeAppearance),
+  );
 
   @override
   Future<void> setSeascapeVerticalExaggerationOverride(
@@ -345,6 +353,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     ccrSetpointSwitchDepth: setpointSwitchDepth,
     ccrDiluentModPpO2: diluentModPpO2,
   );
+  @override
+  Future<void> setCcrAscentSetpointStages(List<SetpointStage> stages) async =>
+      state = state.copyWith(ccrAscentSetpointStages: stages);
   @override
   Future<void> setCnsWarningThreshold(int value) async =>
       state = state.copyWith(cnsWarningThreshold: value);
@@ -657,6 +668,12 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
   @override
+  Future<void> setAutoAssignSiteOnDownload(bool value) async =>
+      state = state.copyWith(autoAssignSiteOnDownload: value);
+  @override
+  Future<void> setUsePhoneLocationForSite(bool value) async =>
+      state = state.copyWith(usePhoneLocationForSite: value);
+  @override
   Future<void> setTrimTankPressureAtSurfacing(bool value) async =>
       state = state.copyWith(trimTankPressureAtSurfacing: value);
   @override
@@ -889,6 +906,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowDiveFigure(bool value) async =>
       state = state.copyWith(showDiveFigure: value);
+  @override
+  Future<void> setShowModeledBuoyancy(bool value) async =>
+      state = state.copyWith(showModeledBuoyancy: value);
   @override
   Future<void> setAutoColorCorrection(bool value) async =>
       state = state.copyWith(autoColorCorrection: value);

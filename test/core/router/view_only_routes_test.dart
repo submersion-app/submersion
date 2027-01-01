@@ -108,10 +108,20 @@ void main() {
       '/dives?selected=abc',
       '/dives/compare-3d',
       '/sites/catalogue/x1',
+      // The catalogue browser only shows the catalogue, and the old Import
+      // page's address now leads to it.
+      '/sites/catalogue',
+      '/sites/catalogue?section=wrecks&country=US',
+      '/sites/import?q=blue+hole',
       '/equipment/xyz/passport',
       '/transfer',
       '/transfer?selected=export',
       '/planning/dive-planner/p1',
+      // The removed Deco Calculator's addresses, which redirect to the
+      // planner (#6135).
+      '/planning/deco-calculator',
+      '/planning?tool=deco-calculator',
+      '/shortcut/deco-calculator',
       '/insights/connections?mode=around&focus=x',
       '/settings',
       '/settings/language',

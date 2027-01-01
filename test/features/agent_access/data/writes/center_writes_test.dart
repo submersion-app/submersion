@@ -83,6 +83,22 @@ void main() {
     },
   );
 
+  test('a WhatsApp number is written, kept by another edit and cleared '
+      '(#5660)', () async {
+    final id = await center({'name': 'Reef Divers', 'whatsapp': '+62 812'});
+    expect((await h.one('centers', id))!['whatsapp'], '+62 812');
+
+    await h.run([
+      updateOp('centers', id, {'phone': '+62 361'}),
+    ]);
+    expect((await h.one('centers', id))!['whatsapp'], '+62 812');
+
+    await h.run([
+      updateOp('centers', id, {'whatsapp': null}),
+    ]);
+    expect((await h.one('centers', id))!['whatsapp'], isNull);
+  });
+
   test('an agent update keeps the center logo', () async {
     final id = await center({'name': 'Reef Divers', 'city': 'Dahab'});
     await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(

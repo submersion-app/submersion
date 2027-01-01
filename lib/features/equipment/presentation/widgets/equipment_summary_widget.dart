@@ -125,10 +125,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     final serviceSwatch = anyOverdue ? status.alert : status.warn;
 
     // Wishlist gear (#2025) is not owned: it gets its own count and value
-    // cards and stays out of the kit's totals and recent list.
-    final owned = [
+    // cards and stays out of the kit's totals and recent list. Gear the
+    // diver does not own (#3326) is counted while they keep it with their
+    // own, and never adds to a value.
+    final kit = [
       for (final e in equipment)
-        if (!e.isWanted) e,
+        if (!e.isOutsideKit) e,
     ];
     final wanted = [
       for (final e in equipment)
@@ -138,7 +140,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Calculate stats
     int activeCount = 0;
-    for (final item in owned) {
+    for (final item in kit) {
       if (item.isActive) {
         activeCount++;
       }
@@ -147,11 +149,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     // Equipment can be priced in different currencies, so totals are kept
     // per currency rather than added into one figure under a single symbol.
     // A rental (issue #5838) is in the kit and counted, but was never
-    // bought: a price stored before it became one adds nothing.
+    // bought: a price stored before it became one adds nothing. A fill card's
+    // (issue #6093) counts in dive spending.
     final totalsByCurrency = sumByCurrency<dynamic>(
       [
-        for (final e in owned)
-          if (!e.isRental) e,
+        for (final e in kit)
+          if (e.isOwnGear && !e.isFillCard) e,
       ],
       amountOf: (item) => item.purchasePrice as double?,
       currencyOf: (item) => item.purchaseCurrency as String,
@@ -181,7 +184,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             _buildStatCard(
               context,
               icon: Icons.backpack,
-              value: '${owned.length}',
+              value: '${kit.length}',
               label: context.l10n.equipment_summary_totalItems,
               color: Colors.blue,
             ),
@@ -243,9 +246,9 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             ref.watch(unitFormatterProvider),
           ),
         ],
-        if (owned.isNotEmpty) ...[
+        if (kit.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildEquipmentListPreview(context, ref, owned),
+          _buildEquipmentListPreview(context, ref, kit),
         ],
       ],
     );

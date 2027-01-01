@@ -154,17 +154,6 @@ void main() {
     });
 
     group('properties', () {
-      test('seaLevel should not require adjustment', () {
-        expect(AltitudeGroup.seaLevel.requiresAdjustment, isFalse);
-      });
-
-      test('group1 and above should require adjustment', () {
-        expect(AltitudeGroup.group1.requiresAdjustment, isTrue);
-        expect(AltitudeGroup.group2.requiresAdjustment, isTrue);
-        expect(AltitudeGroup.group3.requiresAdjustment, isTrue);
-        expect(AltitudeGroup.extreme.requiresAdjustment, isTrue);
-      });
-
       test('each group should have correct display name', () {
         expect(AltitudeGroup.seaLevel.displayName, equals('Sea Level'));
         expect(AltitudeGroup.group1.displayName, equals('Altitude Group 1'));
@@ -297,25 +286,6 @@ void main() {
         altitudeMeters: 0,
       );
       expect(eodSeaLevel, closeTo(20, 0.5));
-    });
-
-    test('calculateActualDepthFromOceanEquivalent is inverse of EOD', () {
-      const altitude = 1800.0;
-      const oceanEquivalent = 30.0;
-
-      final actualDepth =
-          AltitudeCalculator.calculateActualDepthFromOceanEquivalent(
-            oceanEquivalentDepth: oceanEquivalent,
-            altitudeMeters: altitude,
-          );
-
-      // Round-trip should work
-      final backToOcean = AltitudeCalculator.calculateEquivalentOceanDepth(
-        actualDepth: actualDepth,
-        altitudeMeters: altitude,
-      );
-
-      expect(backToOcean, closeTo(oceanEquivalent, 0.1));
     });
   });
 }

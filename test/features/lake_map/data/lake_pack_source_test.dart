@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -46,6 +47,8 @@ class _Repo extends LakeTileRepository {
     this.damaged = false,
     this.missingAt,
     this.served,
+    this.servedLater,
+    this.failOnOlder,
   }) : _bytes = bytes ?? _tile(),
        super(cache: LakeTileCache(Directory.systemTemp));
 
@@ -63,6 +66,17 @@ class _Repo extends LakeTileRepository {
   /// The older copy the lake is read from.
   final LakeWater? served;
 
+  /// What serves the lake once tiles were read, when that changed meanwhile;
+  /// given the lookups made before.
+  final LakeWater Function(int lookups)? servedLater;
+  int _lookups = 0;
+
+  /// What a read of any other archive than the current one ends with.
+  final Exception? failOnOlder;
+
+  /// The revisions tiles were asked of.
+  final revisionsAsked = <String>{};
+
   /// The zoom levels asked for.
   final zooms = <int>{};
   int reads = 0;
@@ -79,7 +93,11 @@ class _Repo extends LakeTileRepository {
   }
 
   @override
-  Future<LakeWater> servedAs(LakeWater water) async => served ?? water;
+  Future<LakeWater> servedAs(LakeWater water) async {
+    final later = reads > 0 ? servedLater?.call(_lookups) : null;
+    _lookups++;
+    return later ?? served ?? water;
+  }
 
   @override
   Future<LakeTileRead> tileWithRevision(
@@ -90,7 +108,11 @@ class _Repo extends LakeTileRepository {
   ) async {
     reads++;
     zooms.add(z);
+    revisionsAsked.add(water.asset.revision);
     if (fail != null) throw fail!;
+    if (failOnOlder != null && water.asset.sha256 != _water().asset.sha256) {
+      throw failOnOlder!;
+    }
     final old = olderAt?.call(x, y) ?? false;
     if (missingAt?.call(x, y) ?? false) {
       return (bytes: null, revision: old ? older : water.asset.revision);
@@ -279,6 +301,64 @@ void main() {
     expect(repo.zooms, {12});
     // And it names the survey that was read, not the published one.
     expect(grid.sourceId, startsWith('lakepack:oldsurvey:ch-test:'));
+  });
+
+  test('a lake with an older copy is read from that copy alone, and its '
+      'depths count from the copy\'s water level', () async {
+    final older = _water(level: _level + 2);
+    final served = older.copyWith(
+      asset: older.asset.copyWith(sha256: _Repo.older.padRight(64, 'b')),
+    );
+    Set<int> depthsOf(BathymetryGrid grid) => {
+      for (final d in grid.depthsMeters) ?d?.round(),
+    };
+
+    final repo = _Repo(served: served);
+    final grid = await source(repo: repo).fetch(inLake, spanMeters: 2000);
+    expect(repo.revisionsAsked, {_Repo.older}, reason: 'no current tiles');
+    expect(depthsOf(grid), {32});
+    expect(grid.sourceId, endsWith(':${_Repo.older}-${_level + 2}'));
+  });
+
+  test('a copy updated or removed while its tiles are read starts the grid '
+      'over with the archive then served', () async {
+    // Failing instead would hand the site a coarser source, which is kept
+    // for the session.
+    final older = _water(level: _level + 2);
+    final served = older.copyWith(
+      asset: older.asset.copyWith(sha256: _Repo.older.padRight(64, 'b')),
+    );
+    for (final failOnOlder in [
+      null,
+      const RangeReadException('gone', status: 410, transient: false),
+    ]) {
+      final repo = _Repo(
+        served: served,
+        servedLater: (_) => _water(),
+        failOnOlder: failOnOlder,
+      );
+      final grid = await source(repo: repo).fetch(inLake, spanMeters: 2000);
+      expect(repo.revisionsAsked, {_Repo.older, _water().asset.revision});
+      expect(grid.sourceId, LakePackSource.gridSourceId(_water()));
+      expect({for (final d in grid.depthsMeters) ?d?.round()}, {30});
+    }
+  });
+
+  test('a copy that keeps changing while it is read fails for now', () async {
+    LakeWater copy(int i) => _water().copyWith(
+      asset: _water().asset.copyWith(sha256: '$i'.padLeft(64, 'c')),
+    );
+    final repo = _Repo(served: copy(0), servedLater: (i) => copy(i));
+    await expectLater(
+      source(repo: repo).fetch(inLake, spanMeters: 2000),
+      throwsA(
+        isA<BathymetryFetchException>().having(
+          (e) => e is BathymetryNoDataException,
+          'is final',
+          isFalse,
+        ),
+      ),
+    );
   });
 
   test('an older copy without tiles in the span fails for now', () async {

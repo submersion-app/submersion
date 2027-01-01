@@ -49,9 +49,14 @@ String conflictReferenceLabel(
       return l10n.settings_conflict_ref_transmitter;
     case 'bagEquipmentId':
       return l10n.settings_conflict_ref_packedIn;
+    case 'fillCardId':
+      return l10n.enum_equipmentType_fillCard;
     case 'sellerBuddyId':
     case 'sellerDiveCenterId':
       return l10n.settings_conflict_ref_soldBy;
+    case 'buyerBuddyId':
+    case 'buyerDiveCenterId':
+      return l10n.settings_conflict_ref_soldTo;
     case 'linkedDiverId':
       return l10n.settings_conflict_ref_samePerson;
     // The one photo standing for a site, dive, trip or gear item (issues

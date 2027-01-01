@@ -38,12 +38,6 @@ void main() {
         expect(zFactor(200, _he), greaterThan(1.0));
       },
     );
-
-    test('pressureForVolume inverts normalVolume', () {
-      const mix = GasMix(o2: 32);
-      final v = normalVolume(200, mix);
-      expect(pressureForVolume(mix, v), closeTo(200, 0.01));
-    });
   });
 
   group('nitrox blend (empty -> EAN32 from O2 + air)', () {

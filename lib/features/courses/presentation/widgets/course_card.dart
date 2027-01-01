@@ -48,7 +48,10 @@ class CourseCard extends ConsumerWidget {
     ref.watch(certificationCatalogSyncProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final formatter = ref.watch(unitFormatterProvider);
-    final startDateStr = formatter.formatDate(course.startDate);
+    final listedDate = course.listedDate;
+    final dateStr = listedDate == null
+        ? context.l10n.trips_list_datesNotSet
+        : formatter.formatDate(listedDate);
     final agencyName = context.certificationCatalog
         .agency(course.agency)
         .localizedName(context.l10n);
@@ -63,7 +66,7 @@ class CourseCard extends ConsumerWidget {
       today: ref.watch(courseTodayProvider),
     );
     final statusStr = text.status;
-    final startStr = text.start(startDateStr);
+    final dateLabel = text.date(formatter.formatDate);
     // Everyone who taught it (issue #5728): the row names the first and
     // counts the others; read aloud, every one is named.
     final names = [
@@ -81,7 +84,7 @@ class CourseCard extends ConsumerWidget {
         ? context.l10n.courses_card_instructorMore(names.first, others)
         : context.l10n.courses_card_instructor(names.first);
 
-    final details = [agencyName, startDateStr, ?instructorLine].join(' - ');
+    final details = [agencyName, dateStr, ?instructorLine].join(' - ');
 
     // Same shape as CertificationListTile and EquipmentListTile, so course
     // rows match every other section's size and spacing (issue #3382).
@@ -97,7 +100,7 @@ class CourseCard extends ConsumerWidget {
           statusStr: statusStr,
           upcoming: text.isUpcoming,
           semanticsLabel:
-              '${course.name}, $agencyName, $startStr, $statusStr$instructorStr',
+              '${course.name}, $agencyName, $dateLabel, $statusStr$instructorStr',
           subtitle: narrow
               ? Text.rich(
                   TextSpan(
@@ -111,7 +114,7 @@ class CourseCard extends ConsumerWidget {
                       ),
                       // Status, date, agency: the instructor stays in the
                       // semantics label, as a narrow line has no room left.
-                      TextSpan(text: ' - $startDateStr - $agencyName'),
+                      TextSpan(text: ' - $dateStr - $agencyName'),
                     ],
                   ),
                   maxLines: 1,
@@ -167,6 +170,8 @@ class CourseCard extends ConsumerWidget {
               child: Icon(
                 course.isCompleted
                     ? Icons.check_circle_outline
+                    : course.isUndated
+                    ? Icons.edit_calendar_outlined
                     : upcoming
                     ? Icons.event_outlined
                     : Icons.school_outlined,

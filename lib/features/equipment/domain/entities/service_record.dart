@@ -51,13 +51,6 @@ class ServiceRecord extends Equatable {
     return DateTime.now().isAfter(nextServiceDue!);
   }
 
-  /// Check if service is due within the given number of days
-  bool dueWithin(int days) {
-    if (nextServiceDue == null) return false;
-    final threshold = DateTime.now().add(Duration(days: days));
-    return nextServiceDue!.isBefore(threshold) && !isOverdue;
-  }
-
   /// Days until next service due (null if no date set or already overdue)
   int? get daysUntilDue {
     if (nextServiceDue == null || isOverdue) return null;

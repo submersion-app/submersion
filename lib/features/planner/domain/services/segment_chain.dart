@@ -21,6 +21,7 @@ class ResolvedLeg extends Equatable {
     required this.startDepth,
     required this.phase,
     required this.runtimeSeconds,
+    this.onFinalAscent = false,
   });
 
   final PlanSegment segment;
@@ -37,6 +38,11 @@ class ResolvedLeg extends Equatable {
   /// total of every leg up to and including this one. The computed deco tail
   /// continues from the last leg's value.
   final int runtimeSeconds;
+
+  /// Whether this leg is part of the dive's final ascent: it comes after the
+  /// last leg that descends or holds the bottom. A CCR plan's ascent setpoint
+  /// stages apply to these legs only (#5923).
+  final bool onFinalAscent;
 
   double get endDepth => segment.targetDepth;
   int get durationSeconds => segment.durationSeconds;
@@ -63,7 +69,13 @@ class ResolvedLeg extends Equatable {
   int get startRuntimeSeconds => runtimeSeconds - durationSeconds;
 
   @override
-  List<Object?> get props => [segment, startDepth, phase, runtimeSeconds];
+  List<Object?> get props => [
+    segment,
+    startDepth,
+    phase,
+    runtimeSeconds,
+    onFinalAscent,
+  ];
 }
 
 /// Resolves authored waypoints into the profile they describe.
@@ -137,7 +149,22 @@ class SegmentChain {
       );
       startDepth = endDepth;
     }
-    return legs;
+    final lastBottom = legs.lastIndexWhere(
+      (leg) =>
+          leg.phase == SegmentPhase.descent || leg.phase == SegmentPhase.level,
+    );
+    return [
+      for (var i = 0; i < legs.length; i++)
+        i > lastBottom
+            ? ResolvedLeg(
+                segment: legs[i].segment,
+                startDepth: legs[i].startDepth,
+                phase: legs[i].phase,
+                runtimeSeconds: legs[i].runtimeSeconds,
+                onFinalAscent: true,
+              )
+            : legs[i],
+    ];
   }
 
   /// Index of the leg that is "the bottom" of the dive, or null if the diver

@@ -51,15 +51,6 @@ enum TideState {
     }
   }
 
-  /// Whether the tide is currently at slack (near an extreme)
-  bool get isSlack => this == TideState.slackHigh || this == TideState.slackLow;
-
-  /// Whether water level is increasing
-  bool get isRising => this == TideState.rising;
-
-  /// Whether water level is decreasing
-  bool get isFalling => this == TideState.falling;
-
   static TideState? fromString(String? value) {
     if (value == null) return null;
     return TideState.values.cast<TideState?>().firstWhere(
@@ -121,11 +112,6 @@ class TideExtreme extends Equatable {
     return time.difference(from);
   }
 
-  /// Whether this extreme is in the future from a given time
-  bool isFutureFrom(DateTime from) {
-    return time.isAfter(from);
-  }
-
   TideExtreme copyWith({
     TideExtremeType? type,
     DateTime? time,
@@ -175,15 +161,6 @@ class TideStatus extends Equatable {
   Duration? get timeToNextExtreme {
     if (nextExtreme == null) return null;
     return nextExtreme!.durationFrom(DateTime.now());
-  }
-
-  /// Progress through current tide cycle (0.0 at previous extreme, 1.0 at next)
-  double? get cycleProgress {
-    if (previousExtreme == null || nextExtreme == null) return null;
-    final total = nextExtreme!.time.difference(previousExtreme!.time);
-    final elapsed = DateTime.now().difference(previousExtreme!.time);
-    if (total.inMilliseconds == 0) return 0.0;
-    return (elapsed.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
   }
 
   TideStatus copyWith({

@@ -165,6 +165,7 @@ List<pw.Widget> planSlateOverheadSection(
   UnitFormatter units,
   PlanSlateOverheadLabels labels, {
   List<PlanIssue> issues = const [],
+  bool monochrome = false,
 }) {
   pw.Widget cell(String text, {bool header = false}) => pw.Padding(
     padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -189,11 +190,11 @@ List<pw.Widget> planSlateOverheadSection(
     // Red only for a critical warning, as the bailout gap prints.
     for (final warning in planSlateOverheadWarnings(issues, units, labels))
       pw.Text(
-        warning.text,
+        monochrome ? '! ${warning.text}' : warning.text,
         style: pw.TextStyle(
           fontSize: 10,
           fontWeight: pw.FontWeight.bold,
-          color: warning.critical ? PdfColors.red900 : null,
+          color: !monochrome && warning.critical ? PdfColors.red900 : null,
         ),
       ),
     pw.SizedBox(height: 3),

@@ -185,6 +185,8 @@ Map<String, Object?> diveTankDocument(
   'regulator_equipment_id': t.regulatorEquipmentId,
   'equipment_id': t.equipmentId,
   'trip_cylinder_id': t.tripCylinderId,
+  'fill_card_id': t.fillCardId,
+  'fill_card_fills': t.fillCardFills,
   'usage_duration_s': t.usageDuration?.inSeconds,
   'surface_breathing_s': t.surfaceBreathingDuration?.inSeconds,
   'deco_switch_depth_m': t.decoSwitchDepth,

@@ -84,6 +84,32 @@ static void test_unknown_shearwater_model_code_keeps_label(void) {
     printf("PASS: test_unknown_shearwater_model_code_keeps_label\n");
 }
 
+// Issue #5294: a Genius scanned before its Bluetooth name was known is saved
+// as a Smart, the first Mares row. The Icon HD family reads its model from
+// the version packet in the descriptor table's code space.
+static void test_mares_iconhd_model_code_relabels(void) {
+    char out[64] = "untouched";
+    assert(libdc_resolve_reported_product("Mares", "Smart", 0x10, 0x1C,
+                                          out, sizeof(out)) == 1);
+    assert(strcmp(out, "Genius") == 0);
+
+    char same[64] = "untouched";
+    // A real Smart keeps its name.
+    assert(libdc_resolve_reported_product("Mares", "Smart", 0x10, 0x10,
+                                          same, sizeof(same)) == 0);
+    // Codes 0x18 (Puck Pro, Puck Pro +) and 0x35 (Puck 4, Puck Lite and two
+    // more) name several rows, so neither is guessed at.
+    assert(libdc_resolve_reported_product("Mares", "Smart", 0x10, 0x18,
+                                          same, sizeof(same)) == 0);
+    assert(libdc_resolve_reported_product("Mares", "Smart", 0x10, 0x35,
+                                          same, sizeof(same)) == 0);
+    // The backend reports 0 for a name it does not know.
+    assert(libdc_resolve_reported_product("Mares", "Smart", 0x10, 0,
+                                          same, sizeof(same)) == 0);
+    assert(strcmp(same, "untouched") == 0);
+    printf("PASS: test_mares_iconhd_model_code_relabels\n");
+}
+
 static void test_other_families_never_relabel(void) {
     char out[64] = "untouched";
     // Cressi Leonardo is a different family; its model 4 row (Giotto) must
@@ -125,6 +151,7 @@ int main(void) {
     test_shearwater_model_code_relabels();
     test_shared_shearwater_model_code();
     test_unknown_shearwater_model_code_keeps_label();
+    test_mares_iconhd_model_code_relabels();
     test_other_families_never_relabel();
     test_bad_arguments();
     printf("All reported product tests passed.\n");

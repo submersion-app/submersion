@@ -67,6 +67,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v312 backstop: dive_tanks.extra_regulator_ids (idempotent; #3375).
     await _assertTankExtraRegulatorIds();
 
+    // v690 backstop: dive_tanks.fill_card_id and fill_card_fills
+    // (idempotent; #6093).
+    await _assertFillCardLinkSchema();
+
     // v297 backstop: trip_checklist_sections, trip_checklist_items.section_id
     // and the category backfill+drop (idempotent; issue #3360).
     await _assertAndBackfillTripChecklistSections();
@@ -178,6 +182,10 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
+
+    // v780 backstop: what a gear item sold for and to whom (issue #6254;
+    // idempotent).
+    await _assertEquipmentSaleColumns();
 
     // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).

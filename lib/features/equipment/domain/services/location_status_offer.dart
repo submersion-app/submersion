@@ -9,9 +9,9 @@ EquipmentStatus? offeredStatusAfterMove(
   EquipmentLocationKind? kind,
   EquipmentStatus current,
 ) {
-  // Gear that has left the diver's hands, is not theirs yet (a wishlist
-  // item, #2025) or never will be (a rental, #5838), is never offered a
-  // status by being moved.
+  // Gear that has left the diver's hands, or is not theirs (a wishlist item,
+  // #2025, or gear they only used, #3326), is never offered a status by
+  // being moved.
   const terminal = {
     EquipmentStatus.retired,
     EquipmentStatus.sold,

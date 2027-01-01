@@ -41,6 +41,7 @@ void main() {
     final b = await device('B');
     await pair(a, b);
     await foreground([a, b]);
+    await nearbySynced(a, b);
 
     expect(a.engine.recordedAcks, hasLength(1));
     expect(b.engine.recordedAcks, hasLength(1));
@@ -59,6 +60,7 @@ void main() {
       b.manager.setForeground(true),
     ]);
     await _settle();
+    await nearbySynced(a, b);
     expect(a.engine.recordedAcks, hasLength(1));
     expect(b.engine.recordedAcks, hasLength(1));
     expect(a.engine.recordedApplied, hasLength(1));
@@ -70,6 +72,7 @@ void main() {
     final b = await device('B');
     await pair(a, b);
     await foreground([a, b]);
+    await nearbySynced(a, b);
     // A fresh sighting (the scan restarts) inside the cooldown.
     await a.manager.refresh();
     await b.manager.refresh();
@@ -82,6 +85,7 @@ void main() {
     await a.manager.refresh();
     await b.manager.refresh();
     await _settle();
+    await nearbySynced(a, b, sessions: 2);
     expect(a.engine.recordedAcks, hasLength(2));
   });
 
@@ -92,10 +96,12 @@ void main() {
       final b = await device('B');
       await pair(a, b);
       await foreground([a, b]);
+      await nearbySynced(a, b);
       expect(a.engine.recordedAcks, hasLength(1));
 
       a.changes.add(null);
       await _settle();
+      await nearbySynced(a, b, sessions: 2);
       expect(a.engine.recordedAcks, hasLength(2));
     },
   );
@@ -639,6 +645,7 @@ void main() {
       final b = await device('B');
       await pair(a, b);
       await foreground([a, b]);
+      await nearbySynced(a, b);
       expect((await a.peers.get('B'))!.lastSyncedAt, isNotNull);
       expect((await b.peers.get('A'))!.lastSyncedAt, isNotNull);
     });
@@ -655,6 +662,7 @@ void main() {
         // B meets A by dialling it, so B learns A's advertised address.
         a.carrier.refuseConnects = true;
         await foreground([a, b]);
+        await nearbySynced(a, b);
         expect(b.engine.recordedAcks, hasLength(1));
 
         // Past the cooldown, A dials B: B sees A under its central id.
@@ -663,12 +671,14 @@ void main() {
         a.now = a.now.add(const Duration(minutes: 11));
         await a.manager.refresh();
         await _settle();
+        await nearbySynced(a, b, sessions: 2);
         expect(b.engine.recordedAcks, hasLength(2));
 
         // An edit on B still reaches A at the address B dialled before.
         b.carrier.refuseConnects = false;
         b.changes.add(null);
         await _settle();
+        await nearbySynced(a, b, sessions: 3);
         expect(b.engine.recordedAcks, hasLength(3));
       },
     );

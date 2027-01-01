@@ -422,7 +422,7 @@ void main() {
       expect(items.single.subscriptionId, sub.id);
       // No name yet: the link, so two albums on one NAS stay apart.
       expect(items.single.label, 'nas.example.com:5001/mo/sharing/code1');
-      expect(items.single.route, '/settings/media-sources/network-sources');
+      expect(items.single.route, '/settings/media-sources/synology');
     });
 
     test('a refused password counts too, under the display name', () async {

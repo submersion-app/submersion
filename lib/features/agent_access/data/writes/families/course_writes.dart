@@ -60,7 +60,7 @@ class CourseWrites extends WritableEntry {
   late final Map<String, FieldCodec> fields = {
     'name': const FieldCodec.text(maxLength: 200, trim: true),
     'agency': const FieldCodec.text(maxLength: 100),
-    'start_date': const FieldCodec.calendarDate(),
+    'start_date': const FieldCodec.calendarDate(nullable: true),
     'completion_date': const FieldCodec.calendarDate(nullable: true),
     'instructor_id': const FieldCodec.reference('buddies', nullable: true),
     'instructor_name': const FieldCodec.text(
@@ -93,7 +93,7 @@ class CourseWrites extends WritableEntry {
   };
 
   @override
-  Set<String> get requiredOnCreate => const {'name', 'start_date'};
+  Set<String> get requiredOnCreate => const {'name'};
 
   @override
   Set<String> get effectFields => const {_from};
@@ -249,7 +249,7 @@ class CourseWrites extends WritableEntry {
           diverId: diverId,
           name: values['name']! as String,
           agency: CertificationAgency.padi.name,
-          startDate: calendarDay(values['start_date'])!,
+          startDate: calendarDay(values['start_date']),
           createdAt: now,
           updatedAt: now,
         ),
@@ -358,7 +358,7 @@ class CourseWrites extends WritableEntry {
       name: kept('name', course.name)!,
       agency: kept('agency', course.agency)!,
       startDate: values.containsKey('start_date')
-          ? calendarDay(values['start_date'])!
+          ? calendarDay(values['start_date'])
           : course.startDate,
       completionDate: values.containsKey('completion_date')
           ? calendarDay(values['completion_date'])

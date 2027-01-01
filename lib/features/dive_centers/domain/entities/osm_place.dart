@@ -16,6 +16,7 @@ class OsmPlace extends Equatable {
     this.latitude,
     this.longitude,
     this.phone,
+    this.whatsapp,
     this.email,
     this.website,
     this.openingHours,
@@ -38,6 +39,7 @@ class OsmPlace extends Equatable {
   final double? longitude;
 
   final String? phone;
+  final String? whatsapp;
   final String? email;
   final String? website;
 
@@ -60,6 +62,7 @@ class OsmPlace extends Equatable {
     latitude,
     longitude,
     phone,
+    whatsapp,
     email,
     website,
     openingHours,

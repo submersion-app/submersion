@@ -1,107 +1,231 @@
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 
-/// The shortest way by time from every node of [passages] to the entrance,
-/// as the legs swum. Nodes current cuts off are left out.
-Map<String, ({int seconds, List<RouteLeg> legs})> shortestExits(
-  List<RoutePassage> passages,
-  double pace, {
-  bool withCurrent = true,
+/// Ambient pressure in bar at a depth in metres.
+typedef PressureAt = double Function(double depthMeters);
+
+/// A way out: how long it takes, what it costs (see [legsCost]), and its
+/// legs as swum. It [climbs] when it only rises: a leg before it that rises
+/// too then belongs to the same last climb.
+typedef WayOut = ({int seconds, double cost, List<RouteLeg> legs, bool climbs});
+
+/// What swimming [legs] costs, each taking [factor] of its time: seconds times
+/// ambient pressure, so the cheapest way is the one that needs the least gas
+/// (issue #6156). Without [pressureAt], seconds.
+///
+/// With [climbs] they lead to a last climb to the surface, or to the surface
+/// itself, and the legs at their end that rise are part of it: none of them
+/// rises faster than [ascentRate], as the profile flies them (D25). The answer
+/// says whether they all do, so that a leg before them is part of it as well.
+({double cost, bool climbs}) legsCost(
+  List<RouteLeg> legs,
+  PressureAt? pressureAt, {
+  double factor = 1,
+  double ascentRate = 0,
+  bool climbs = false,
 }) {
-  final result = <String, ({int seconds, List<RouteLeg> legs})>{};
-  final nodes = {
-    overheadEntranceNode,
-    for (final p in passages) ...[p.fromNode, p.toNode],
-  };
-  for (final node in nodes) {
-    final path = shortestPath(
-      passages,
-      pace,
-      from: node,
-      to: overheadEntranceNode,
-      withCurrent: withCurrent,
-    );
-    if (path == null) continue;
-    var seconds = 0.0;
-    final legs = <RouteLeg>[];
-    var blocked = false;
-    for (final step in path) {
-      final factor = step.forward
-          ? 1.0
-          : step.passage.backwardFactor(pace, withCurrent: withCurrent);
-      if (factor == null) {
-        blocked = true;
-        break;
-      }
-      seconds += step.passage.forwardSeconds * factor;
-      if (step.forward) {
-        legs.addAll(step.passage.legs);
-      } else {
-        legs.addAll([
-          for (final l in step.passage.legs.reversed)
-            l.reversed().scaled(factor),
-        ]);
-      }
-    }
-    if (!blocked) result[node] = (seconds: seconds.round(), legs: legs);
+  var cost = 0.0;
+  var climbing = climbs;
+  for (final leg in legs.reversed) {
+    final rise = leg.startDepth - leg.endDepth;
+    climbing = climbing && rise > 0;
+    final swum = leg.durationSeconds * factor;
+    final seconds = climbing && ascentRate > 0
+        ? math.max(swum, rise / ascentRate * 60)
+        : swum;
+    cost += seconds * (pressureAt == null ? 1 : pressureAt(leg.avgDepth));
   }
-  return result;
+  return (cost: cost, climbs: climbing);
 }
 
-/// The shortest way by time from [from] to [to] through [passages], or null
-/// when there is none. A passage swum the other way takes its current.
-List<PassageStep>? shortestPath(
+/// A place on the way to a node, and whether the way on from it only climbs.
+typedef _Stop = ({String node, bool climbs});
+
+/// How the cheapest way goes on from a [_Stop]: what is left of it costs
+/// [cost], and it takes [step] to [next]. Both are null at its end.
+typedef _Onward = ({double cost, PassageStep? step, _Stop? next});
+
+/// The factor on the time of [passage] swum one way, null when its current
+/// bars it.
+double? _stepFactor(
+  RoutePassage passage,
+  double pace, {
+  required bool forward,
+  required bool withCurrent,
+}) => forward
+    ? (withCurrent && passage.forwardBlocked(pace) ? null : 1.0)
+    : passage.backwardFactor(pace, withCurrent: withCurrent);
+
+/// The legs of [step] in the direction it is swum, as long as the passage took
+/// the first time.
+List<RouteLeg> _directed(PassageStep step) => step.forward
+    ? step.passage.legs
+    : [for (final l in step.passage.legs.reversed) l.reversed()];
+
+/// The cheapest ways to [to] from every node of [passages], searched from
+/// [to] outwards: what a leg of the last climb costs depends on what comes
+/// after it. With an [ascentRate] a node can have two, one that climbs from
+/// there on and one that does not, as either can be the cheaper one for a way
+/// that comes through it. Stops once [until] is found.
+Map<_Stop, _Onward> _waysTo(
   List<RoutePassage> passages,
   double pace, {
-  required String from,
   required String to,
-  bool withCurrent = true,
+  required PressureAt? pressureAt,
+  required bool withCurrent,
+  required double ascentRate,
+  String? until,
 }) {
-  if (from == to) return const [];
-  final best = <String, double>{from: 0};
-  final via = <String, PassageStep>{};
-  final queue = SplayTreeSet<(double, String)>((a, b) {
+  final start = (node: to, climbs: ascentRate > 0);
+  final best = <_Stop, _Onward>{start: (cost: 0, step: null, next: null)};
+  final queue = SplayTreeSet<(double, _Stop)>((a, b) {
     final byCost = a.$1.compareTo(b.$1);
-    return byCost != 0 ? byCost : a.$2.compareTo(b.$2);
-  })..add((0, from));
+    if (byCost != 0) return byCost;
+    final byNode = a.$2.node.compareTo(b.$2.node);
+    if (byNode != 0) return byNode;
+    return (a.$2.climbs ? 1 : 0) - (b.$2.climbs ? 1 : 0);
+  })..add((0, start));
+
+  /// Whether the way on from [stop] passes [node]. One that swam there twice
+  /// would only do so to end its last climb early.
+  bool passes(_Stop stop, String node) {
+    for (_Stop? s = stop; s != null; s = best[s]!.next) {
+      if (s.node == node) return true;
+    }
+    return false;
+  }
+
   while (queue.isNotEmpty) {
-    final (cost, node) = queue.first;
+    final (cost, stop) = queue.first;
     queue.remove(queue.first);
-    if (node == to) break;
-    if (cost > (best[node] ?? double.infinity)) continue;
+    if (stop.node == until) break;
+    if (cost > best[stop]!.cost) continue;
     for (final p in passages) {
       for (final forward in const [true, false]) {
-        final start = forward ? p.fromNode : p.toNode;
-        if (start != node) continue;
-        final factor = forward
-            ? (p.forwardBlocked(pace) && withCurrent ? null : 1.0)
-            : p.backwardFactor(pace, withCurrent: withCurrent);
+        final step = PassageStep(p, forward: forward);
+        if (step.endNode != stop.node || passes(stop, step.startNode)) continue;
+        final factor = _stepFactor(
+          p,
+          pace,
+          forward: forward,
+          withCurrent: withCurrent,
+        );
         if (factor == null) continue;
-        final end = forward ? p.toNode : p.fromNode;
-        final next = cost + p.forwardSeconds * factor;
-        if (next < (best[end] ?? double.infinity)) {
-          best[end] = next;
-          via[end] = PassageStep(p, forward: forward);
-          queue.add((next, end));
+        final swum = legsCost(
+          _directed(step),
+          pressureAt,
+          factor: factor,
+          ascentRate: ascentRate,
+          climbs: stop.climbs,
+        );
+        final from = (node: step.startNode, climbs: swum.climbs);
+        final total = cost + swum.cost;
+        if (total < (best[from]?.cost ?? double.infinity)) {
+          best[from] = (cost: total, step: step, next: stop);
+          queue.add((total, from));
         }
       }
     }
   }
-  if (!via.containsKey(to)) return null;
+  return best;
+}
+
+/// The steps from [stop] to the end of the way [ways] were searched to.
+List<PassageStep> _stepsFrom(Map<_Stop, _Onward> ways, _Stop stop) {
   final steps = <PassageStep>[];
-  var node = to;
-  while (node != from) {
-    final step = via[node]!;
-    steps.add(step);
-    node = step.startNode;
+  for (var at = ways[stop]!; at.step != null; at = ways[at.next]!) {
+    steps.add(at.step!);
   }
-  return steps.reversed.toList();
+  return steps;
+}
+
+/// The cheapest ways from every node of [passages] to the entrance: those that
+/// need the least gas at [pressureAt], or without it the least time. Nodes
+/// current cuts off are left out.
+///
+/// With an [ascentRate] the last climb to the surface rises no faster, and a
+/// node can have two ways (see [WayOut]): which is the cheaper one depends on
+/// how the team comes to it.
+Map<String, List<WayOut>> cheapestExits(
+  List<RoutePassage> passages,
+  double pace, {
+  PressureAt? pressureAt,
+  bool withCurrent = true,
+  double ascentRate = 0,
+}) {
+  final ways = _waysTo(
+    passages,
+    pace,
+    to: overheadEntranceNode,
+    pressureAt: pressureAt,
+    withCurrent: withCurrent,
+    ascentRate: ascentRate,
+  );
+  final result = <String, List<WayOut>>{};
+  for (final MapEntry(key: stop, value: way) in ways.entries) {
+    var seconds = 0.0;
+    final legs = <RouteLeg>[];
+    for (final step in _stepsFrom(ways, stop)) {
+      // The way holds no barred step, so the factor is known.
+      final factor = _stepFactor(
+        step.passage,
+        pace,
+        forward: step.forward,
+        withCurrent: withCurrent,
+      )!;
+      seconds += step.passage.forwardSeconds * factor;
+      legs.addAll([
+        for (final l in _directed(step)) factor == 1 ? l : l.scaled(factor),
+      ]);
+    }
+    result.putIfAbsent(stop.node, () => []).add((
+      seconds: seconds.round(),
+      cost: way.cost,
+      legs: legs,
+      climbs: stop.climbs,
+    ));
+  }
+  return result;
+}
+
+/// The cheapest way from [from] to [to] through [passages] (see
+/// [cheapestExits]), or null when there is none. A passage swum the other
+/// way takes its current. Only a way to the surface has an [ascentRate].
+List<PassageStep>? cheapestPath(
+  List<RoutePassage> passages,
+  double pace, {
+  required String from,
+  required String to,
+  PressureAt? pressureAt,
+  bool withCurrent = true,
+  double ascentRate = 0,
+}) {
+  if (from == to) return const [];
+  final ways = _waysTo(
+    passages,
+    pace,
+    to: to,
+    pressureAt: pressureAt,
+    withCurrent: withCurrent,
+    ascentRate: ascentRate,
+    until: from,
+  );
+  _Stop? cheapest;
+  for (final climbs in const [false, true]) {
+    final stop = (node: from, climbs: climbs);
+    final way = ways[stop];
+    if (way == null) continue;
+    if (cheapest == null || way.cost < ways[cheapest]!.cost) cheapest = stop;
+  }
+  return cheapest == null ? null : _stepsFrom(ways, cheapest);
 }
 
 /// Whether a passage from [from] to [to] runs towards the entrance: [to]
 /// is a node the team has already reached, nearer the entrance than
-/// [from] through [passages], timed without current. A passage into a
+/// [from] through [passages], by time and without current. Never by gas: a
+/// stored plan's currents were entered with this reading. A passage into a
 /// new node runs away from it.
 bool passageLeadsOut(
   List<RoutePassage> passages,
@@ -114,46 +238,11 @@ bool passageLeadsOut(
     for (final p in passages) ...[p.fromNode, p.toNode],
   };
   if (!known.contains(to)) return false;
-  final exits = shortestExits(passages, pace, withCurrent: false);
-  final toSeconds = exits[to]?.seconds;
-  final fromSeconds = exits[from]?.seconds;
+  final exits = cheapestExits(passages, pace, withCurrent: false);
+  final toSeconds = exits[to]?.single.seconds;
+  final fromSeconds = exits[from]?.single.seconds;
   if (toSeconds == null || fromSeconds == null) return false;
   return toSeconds < fromSeconds;
-}
-
-/// The way back to [label] the same way, as the spec has it ("back to T1
-/// the same way"): every step since the team was last at [label], swum
-/// the other way round in reverse order. Null when the team was never
-/// there, or current bars a step of it.
-List<PassageStep>? retraceTo(
-  List<PassageStep> traversal,
-  String label,
-  double pace,
-) {
-  var start = -1;
-  for (var i = traversal.length - 1; i >= 0; i--) {
-    if (traversal[i].endNode == label) {
-      start = i + 1;
-      break;
-    }
-  }
-  if (start < 0) {
-    if (traversal.isEmpty || traversal.first.startNode != label) {
-      return null;
-    }
-    start = 0;
-  }
-  final path = [
-    for (final step in traversal.sublist(start).reversed)
-      PassageStep(step.passage, forward: !step.forward),
-  ];
-  for (final step in path) {
-    final blocked = step.forward
-        ? step.passage.forwardBlocked(pace)
-        : step.passage.backwardFactor(pace) == null;
-    if (blocked) return null;
-  }
-  return path;
 }
 
 /// The legs of [step] behind (towards its start) or ahead of the team,
@@ -163,9 +252,7 @@ List<RouteLeg> partialStepLegs(
   int behindSeconds, {
   required bool towardsStart,
 }) {
-  final directed = step.forward
-      ? step.passage.legs
-      : [for (final l in step.passage.legs.reversed) l.reversed()];
+  final directed = _directed(step);
   final result = <RouteLeg>[];
   var t = 0;
   for (final leg in directed) {

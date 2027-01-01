@@ -365,14 +365,6 @@ class MediaItem extends Equatable {
     }
   }
 
-  /// Returns formatted duration string (e.g., "1:30" for 90 seconds)
-  String? get durationString {
-    if (durationSeconds == null) return null;
-    final minutes = durationSeconds! ~/ 60;
-    final seconds = durationSeconds! % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
   MediaItem copyWith({
     String? id,
     Object? diveId = _undefined,

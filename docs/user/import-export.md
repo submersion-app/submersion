@@ -94,7 +94,10 @@ can go straight to Review. For an unrecognised layout, map the columns yourself.
 
 A CSV that Submersion exported itself (dives, sites, equipment, or cylinder
 fills) is recognised from its header row and imports with no mapping step, in
-whichever units it was exported.
+whichever units it was exported. Equipment keeps its status, such as Retired or
+Not Owned; for gear you do not own, Active says whether you keep it with your
+gear. A file exported before the status column was added has only Active
+yes or no, and imports as it always did.
 
 > [!TIP]
 > Save a mapping you have set up by hand as a **preset**, and the wizard reuses it
@@ -113,6 +116,14 @@ You do not have to open the wizard first.
 Either way, Submersion detects the format and jumps straight to the Confirm
 source step. If the file is not a type Submersion can read, it says so; if an
 import is already in progress, finish that one first.
+
+### Prices without a currency
+
+Some programs save what you paid for your gear without saying in which currency;
+Diving Log is one of them. When a file has such prices, the review step says
+which currency they will be imported in, starting with your default currency
+(**Settings > Units > Currencies**). Choose **Change** to pick another one for
+this import. The amounts themselves are never converted.
 
 ### Duplicate handling
 
