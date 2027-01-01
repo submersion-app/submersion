@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-31T12:31:00Z",
-  "total": 14486,
+  "generated_at": "2027-01-01T12:58:28Z",
+  "total": 14526,
   "platforms": {
-    "macos": 8441,
-    "android": 2651,
-    "windows": 2291,
-    "linux": 1103
+    "macos": 8454,
+    "android": 2661,
+    "windows": 2306,
+    "linux": 1105
   },
   "recent_releases": [
     {
       "tag": "v1.8.9.10361",
       "published_at": "2026-12-29T19:31:38Z",
-      "downloads": 178
+      "downloads": 217
     },
     {
       "tag": "v1.8.8.10056",
@@ -309,6 +309,16 @@
         "android": 2651,
         "windows": 2291,
         "linux": 1103
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "total": 14526,
+      "platforms": {
+        "macos": 8454,
+        "android": 2661,
+        "windows": 2306,
+        "linux": 1105
       }
     }
   ]
