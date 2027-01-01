@@ -1,6 +1,8 @@
 package com.submersion.libdivecomputer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // Issue #5294: a WorkManager task starts a second Flutter engine in the app's
@@ -48,6 +50,19 @@ class EngineListenersTest {
 
         assertEquals(listOf("reconnected"), new.lines)
         assertEquals(emptyList<String>(), old.lines)
+    }
+
+    @Test
+    fun itIsEmptyOnceEveryEngineIsGone() {
+        val listeners = EngineListeners<FakeEngine>()
+        val app = FakeEngine()
+        assertTrue(listeners.isEmpty)
+
+        listeners.attach(app)
+        assertFalse(listeners.isEmpty)
+
+        listeners.detach(app)
+        assertTrue(listeners.isEmpty)
     }
 
     @Test

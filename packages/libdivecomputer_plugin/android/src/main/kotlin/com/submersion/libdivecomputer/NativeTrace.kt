@@ -40,8 +40,20 @@ object NativeTrace {
     @Volatile
     private var logFile: File? = null
 
-    fun init(context: Context) {
-        logFile = File(context.filesDir, RELATIVE_PATH)
+    /**
+     * Hands a libdivecomputer line (level, message) to the app's own log
+     * writer. False when no Flutter engine in this process takes it.
+     */
+    @Volatile
+    internal var appLog: (String, String) -> Boolean = { level, message ->
+        NativeLogger.forward("LDC", level, message)
+    }
+
+    fun init(context: Context) = attach(File(context.filesDir, RELATIVE_PATH))
+
+    /** The file to append to, or null for none. */
+    internal fun attach(file: File?) {
+        logFile = file
     }
 
     /**
@@ -53,14 +65,20 @@ object NativeTrace {
     fun write(level: String, message: String) = writeLine("SER", level, message)
 
     /**
-     * Appends a libdivecomputer diagnostic under the LDC channel. Called from
-     * JNI (nativeDownloadRun's log callback) for WARNING/ERROR messages, so
-     * protocol-level failures like a NAK'd Shearwater dive request (#766)
-     * land in the user-exportable debug log instead of only logcat.
+     * Logs a libdivecomputer diagnostic under the LDC channel. Called from
+     * JNI (nativeDownloadRun's log callback) for WARNING/ERROR messages and
+     * the once-per-download summary lines, so protocol-level failures like a
+     * NAK'd Shearwater dive request (#766) land in the user-exportable debug
+     * log instead of only logcat.
+     *
+     * The app writes the line itself while its engine runs. Dart finds the end
+     * of submersion.log when it opens it, so a line appended from here while
+     * Dart is writing, as it is throughout a Bluetooth download in debug mode,
+     * is overwritten (#5294). Only a process with no engine, :dc, appends.
      */
-    @Synchronized
-    fun writeLibdc(level: String, message: String) =
-        writeLine("LDC", level, message)
+    fun writeLibdc(level: String, message: String) {
+        if (!appLog(level, message)) writeLine("LDC", level, message)
+    }
 
     @Synchronized
     private fun writeLine(channel: String, level: String, message: String) {

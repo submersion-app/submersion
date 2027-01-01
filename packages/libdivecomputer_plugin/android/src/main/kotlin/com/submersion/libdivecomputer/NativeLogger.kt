@@ -39,6 +39,17 @@ object NativeLogger {
         sendToFlutter(category, "ERROR", message)
     }
 
+    /**
+     * Sends a line to the app's log alone, for a caller that wrote it to
+     * logcat itself. Returns false when no engine is there to take it, as in
+     * the :dc process.
+     */
+    fun forward(category: String, level: String, message: String): Boolean {
+        if (flutterApis.isEmpty) return false
+        sendToFlutter(category, level, message)
+        return true
+    }
+
     private fun sendToFlutter(category: String, level: String, message: String) {
         mainHandler.post {
             flutterApis.forEach { it.onLogEvent(category, level, message) {} }

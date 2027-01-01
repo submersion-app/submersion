@@ -16,6 +16,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 internal class EngineListeners<T : Any> {
     private val listeners = CopyOnWriteArrayList<T>()
 
+    val isEmpty: Boolean get() = listeners.isEmpty()
+
     fun attach(listener: T) {
         listeners.add(listener)
     }
