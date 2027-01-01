@@ -11,7 +11,8 @@ turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
   cannot land on code that changed after the review;
 * an inline comment per finding on a changed line, each starting with its
   weight; findings outside the changed lines go into the review body,
-  because GitHub rejects inline comments there;
+  because GitHub rejects the whole review over one inline comment there.
+  With --repo the PR's real diff decides which is which, not the reviewer;
 * pre-existing findings and points other reviewers already raised are never
   posted;
 * a header line in the style of the Copilot review that names the depth. The
@@ -29,7 +30,7 @@ file is allowed. A bare @name outside code spans (usually a Dart annotation)
 is put into a code span instead, so it notifies nobody.
 
 Usage:
-  post_review.py RESULT.json [--only 1,3] [--with-model] [--as-text]
+  post_review.py RESULT.json [--repo OWNER/NAME] [--only 1,3] [--with-model] [--as-text]
 
 Writes RESULT.payload.json next to the result file. --as-text prints one
 Markdown comment to paste by hand instead, for sessions without GitHub
@@ -40,27 +41,34 @@ still written, but must not be sent), 2 when there is nothing to post.
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+
+# `python -I` leaves the script's own folder out of the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_depth import files_from_pr  # noqa: E402
 
 WEIGHTS = ("Critical", "Medium", "Low")
 # Tool and vendor names in any case, except the repository's own names that
 # contain them: the instruction file CLAUDE.md, the .claude/ folder and the
-# CLAUDE_CONFIG_DIR variable.
+# CLAUDE_CONFIG_DIR variable. After a dot the name is that folder, unless the
+# dot belongs to a host name.
 FORBIDDEN_NAMES = re.compile(
-    r"((?<![.\w$])claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
+    r"((?<![.\w$])claude\b(?!\.md)|(?<=[\w-]\.)claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
 )
 # Local absolute paths, which show where and under which name a checkout
-# lives, and e-mail addresses. Any drive-letter path; POSIX paths with at
-# least two folders, not after a scheme or host (URLs) and not CI's
-# /home/runner/; repository paths are relative and never match. A home folder
+# lives, and e-mail addresses. Any drive-letter path, also in its /c/ form;
+# POSIX paths only below folders that hold checkouts, because the app's own
+# routes (`/settings/diver-profile/new`) look like paths too. A home folder
 # names a person, so it counts wherever it starts (`HOME=/home/x`,
-# `file:///home/x`) and without anything after the name.
+# `file:///home/x`) and without anything after the name, except CI's
+# /home/runner/. An image for a pixel density (`icon@2x.png`) is no address.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
-    r"(?<![\w.:/~-])/(?!home/runner/)[A-Za-z][\w.-]*/[\w.-]+/|"
+    r"(?<![\w.:/~-])/(?:(?:srv|mnt|opt|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
     r"(?<![\w.~-])/(?:Users|home)/(?!runner(?![\w-]))\w|"
-    r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b)"
+    r"\b[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
@@ -69,6 +77,7 @@ MENTION = re.compile(r"(?<![\w.+-])@([A-Za-z][\w-]*)")
 CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
 REQUIRED = ("head", "model", "depth", "files_changed", "findings")
 FINDING_KEYS = ("path", "line", "comment", "example", "weight")
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 # Model IDs carry the vendor name as a prefix; the header names the model
 # by family and version only.
@@ -133,12 +142,50 @@ def header(result, selected, with_model=False):
         result["depth"],
         " (user-selected)" if result.get("depth_user_selected") else "",
     )
-    if result.get("xhigh_files"):
+    # The files are listed also when no extra run took place.
+    if result.get("xhigh_run") is True and result.get("xhigh_files"):
         text += ", plus xhigh on %s" % _plural(len(result["xhigh_files"]), "risk-flagged file")
     return text
 
 
-def build(result, only=None, with_model=False):
+def right_lines(patch):
+    """The lines of the new file an inline comment can sit on: added and
+    context lines inside a hunk."""
+    lines, current = set(), None
+    for row in (patch if isinstance(patch, str) else "").splitlines():
+        hunk = HUNK.match(row)
+        if hunk:
+            current = int(hunk.group(1))
+        elif current is not None and row[:1] in ("+", " ", ""):
+            lines.add(current)
+            current += 1
+    return lines
+
+
+def diff_lines_of(files):
+    return {f["filename"]: right_lines(f.get("patch")) for f in files if isinstance(f, dict) and f.get("filename")}
+
+
+def read_diff_lines(repo, number):
+    """The PR's commentable lines by path, or none when it cannot be read:
+    then every finding goes into the body, which GitHub always accepts."""
+    try:
+        return diff_lines_of(files_from_pr(number, repo)[0])
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        print("NOTE: PR diff not readable, all findings go into the body: %s" % error)
+        return {}
+
+
+def is_inline(finding, diff_lines):
+    path, line = finding.get("path"), finding.get("line")
+    if not path or not isinstance(line, int):
+        return False
+    if diff_lines is None:
+        return bool(finding.get("in_diff"))
+    return line in diff_lines.get(path, ())
+
+
+def build(result, only=None, with_model=False, diff_lines=None):
     findings = result.get("findings")
     if not isinstance(findings, list):
         raise ValueError("result file has no list of findings")
@@ -150,7 +197,7 @@ def build(result, only=None, with_model=False):
             continue
         selected.append(finding)
         body = comment_body(finding)
-        if finding.get("in_diff") and finding.get("path") and isinstance(finding.get("line"), int):
+        if is_inline(finding, diff_lines):
             inline.append(
                 {"path": finding["path"], "line": finding["line"], "side": "RIGHT", "body": body}
             )
@@ -173,7 +220,7 @@ def problems(texts):
 
 
 def missing_keys(result):
-    """Keys the result file lacks, so a broken file fails with a message."""
+    """What the result file lacks, so a broken file fails with a message."""
     missing = [k for k in REQUIRED if k not in result]
     if "findings" in result and not isinstance(result["findings"], list):
         missing.append("findings is not a list")
@@ -183,6 +230,9 @@ def missing_keys(result):
             missing.append("finding %d is not an object" % number)
             continue
         missing.extend("finding %d: %s" % (number, k) for k in FINDING_KEYS if k not in finding)
+        # A weight this script does not know would drop the finding silently.
+        if "weight" in finding and weight_of(finding) is None:
+            missing.append("finding %d: unknown weight %r" % (number, finding["weight"]))
     return missing
 
 
@@ -207,6 +257,7 @@ def as_text(built):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("result")
+    parser.add_argument("--repo", help="OWNER/NAME; checks the lines against the PR's diff")
     parser.add_argument("--only", help="comma-separated finding numbers")
     parser.add_argument("--with-model", action="store_true", help="name the model in the header")
     parser.add_argument("--as-text", action="store_true")
@@ -227,7 +278,10 @@ def main(argv=None):
             only = {int(x) for x in args.only.split(",")}
         except ValueError:
             parser.error("--only takes finding numbers separated by commas, such as 1,3")
-    built = build(result, only, with_model=args.with_model)
+    diff_lines = None
+    if args.repo and not args.as_text:
+        diff_lines = read_diff_lines(args.repo, result.get("pr"))
+    built = build(result, only, with_model=args.with_model, diff_lines=diff_lines)
     if not built["selected"]:
         print("Nothing to post.")
         return 2

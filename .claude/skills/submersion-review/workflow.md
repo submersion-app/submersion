@@ -147,8 +147,10 @@ Arguments:
   Without these flags, nits and pre-existing bugs are hidden on the newest
   models, and the weighting below needs them. `<target>` is the PR number for
   a PR in `submersion-app/submersion`, the full address
-  `https://github.com/<REPO>/pull/<n>` for another `<REPO>`, the branch for a
-  branch.
+  `https://github.com/<REPO>/pull/<n>` for another `<REPO>`. For a branch it is
+  `<branch> (checked out in <WORK>, base <REMOTE>/main)`, with the head SHA
+  instead of the name when no branch is checked out: without the base,
+  `/code-review` may compare with a fork's `main` that lags far behind.
 - Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <target>`,
   the same target as the main run. `/code-review` has no path filter for a
   PR or branch, and file paths alone give it no diff to review, so the extra
@@ -165,12 +167,14 @@ the `id` of its first entry: the extra run must show a different `id`,
 otherwise its evidence is the main run's and does not count. What counts:
 
 - `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...).
+  A call marked `FAILED:` brought an error instead and does not count.
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
   (for example "code-review agent: gh pr diff 1234").
 - The right diff: for a branch, the diff command in `calls` must name
   `<REMOTE>/main` or the merge base of step 1. Another base (such as the
-  fork's `main`, which may lag far behind) reviews a different change:
-  report it as a problem, status `partial`. For a PR, the diff must come from
+  fork's `main`, which may lag far behind) reviews a different change: drop
+  its findings and retry the run once with the merge base as a full SHA in
+  the target; if that fails too, report it as a problem, status `partial`. For a PR, the diff must come from
   the PR (`gh pr diff <n>`, `pulls/<n>`, or the PR's head).
 - `diff_read: false` or `found: false`: retry the run once; if that fails too,
   report the problem (status `partial` or `failed`).
@@ -218,18 +222,21 @@ Mark findings that are already there with `already_reported: true`.
 ## 8. Result file
 
 For every finding, check whether its line is on the right-hand side of the
-diff (`in_diff`). Write `<config>/submersion-review/<slug>-<head7>-<HHMM>.json`
+diff (`in_diff`); `post_review.py` checks it again before posting. Write `<config>/submersion-review/<slug>-<head7>-<HHMM>.json`
 (the time of the run, so two reviews of the same head keep their own files),
 where `<config>` is `$CLAUDE_CONFIG_DIR`, else `~/.claude` (create the folder
 when needed):
 
 - `pr`, `head` (full SHA), `depth`, `depth_user_selected`, `model` (the model ID the main
-  run reported), `model_user_selected`, `files_changed`, `xhigh_files`
+  run reported), `model_user_selected`, `files_changed`, `xhigh_files`,
+  `xhigh_run` (true only when the extra run took place and its evidence
+  counts; the posted header names the run only then)
 - `findings`: a list ordered by weight. `path` is always repository-relative
   (`lib/...`), also for findings of the extra run, which saw absolute paths;
   the payload script refuses anything else. The list is ordered by weight (Critical, Medium, Low, Pre-existing),
   so its numbers match the report, with `path`, `line`, `severity` (as given by
-  `/code-review`), `weight`, `raised` (or null), `in_diff`, `already_reported`,
+  `/code-review`), `weight` (one of the four English names, whatever `<LANG>` is),
+  `raised` (or null), `in_diff`, `already_reported`,
   `comment` and `example` (both English, factual, no names of people)
 
 ## 9. Final check

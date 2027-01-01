@@ -15,7 +15,7 @@ docs/design/specs/2026-12-22-submersion-review-skill-design.md.
   review them less thoroughly.
 * Two risks are detected by fixed rules rather than asked of a model, so the
   extra `xhigh` pass does not flip between runs: a schema or migration
-  change, and native code or the boundary to it (platform channels, FFI,
+  change (a changed column or key included), and native code or the boundary to it (platform channels, FFI,
   Pigeon). The migrations folder counts whole, because data-only migrations
   carry no schema keyword.
 * A file whose patch GitHub leaves out (very large changes) cannot be
@@ -55,6 +55,7 @@ CODE = re.compile(
     r"frag|vert|glsl|patch|storyboard|xib|xcprivacy|xcscheme|properties|rc|"
     r"manifest)$|"
     r"(^|/)(CMakeLists\.txt|Podfile|Fastfile|Appfile|Gemfile|Dockerfile|Makefile)$|"
+    r"^hooks/|"
     r"^web/[^/]+\.html$)"
 )
 NATIVE = re.compile(
@@ -66,13 +67,14 @@ CHANNEL = re.compile(
     r"(\b(MethodChannel|EventChannel|BasicMessageChannel|invokeMethod|"
     r"setMethodCallHandler|DynamicLibrary)\b|dart:ffi|@(HostApi|FlutterApi)\b)"
 )
-# Drift table definitions, migration steps and the schema version (Dart,
+# Drift table definitions, their columns and keys, migration steps and the schema version (Dart,
 # case-sensitive), SQL run through customStatement(), which is how most
 # migrations in this repo work (SQL, any case), and version checks such as
 # `if (from < 42)`, counted only in database code where they mean a schema
 # version rather than, say, a date range.
 SCHEMA_DART = re.compile(
-    r"(extends\s+Table\b|schemaVersion|MigrationStrategy|\bMigrator\b|"
+    r"(extends\s+Table\b|\b(Text|Int|Int64|BigInt|Real|Bool|DateTime|Blob)Column\s+get\b|"
+    r"\bget\s+(primaryKey|uniqueKeys)\b|schemaVersion|MigrationStrategy|\bMigrator\b|"
     r"\b(createTable|addColumn|alterTable|renameColumn|deleteTable|createIndex|"
     r"createTrigger|createView)\(|\bm\.drop\()"
 )
@@ -84,10 +86,16 @@ SCHEMA_SQL = re.compile(
 SCHEMA_VERSION_CHECK = re.compile(r"\bfrom\s*<\s*\d+")
 DATABASE = re.compile(r"^lib/core/database/")
 MIGRATIONS = re.compile(r"^lib/core/database/migrations/")
+# Files that hold only table definitions: a column can span several lines, so
+# there every changed line counts, except comments and blank lines.
+TABLES = re.compile(r"^lib/core/database/(tables/|local_cache_\w+_tables?\.dart$)")
+COMMENT = re.compile(r"^\s*(//|$)")
 
 
 def is_schema_line(path, line):
     if SCHEMA_DART.search(line) or SCHEMA_SQL.search(line):
+        return True
+    if TABLES.search(path) and not COMMENT.match(line):
         return True
     return bool(DATABASE.search(path) and SCHEMA_VERSION_CHECK.search(line))
 

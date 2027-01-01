@@ -86,6 +86,49 @@ class ParseLogTest(unittest.TestCase):
         path = self._log([assistant([("Bash", {"command": command})])])
         self.assertEqual(status.parse_log(path)[0], ["Bash " + command])
 
+    def _bash(self, command, output, error=False):
+        return self._log(
+            [
+                {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": command}}], "stop_reason": "tool_use"}},
+                {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "is_error": error, "content": output}]}},
+            ]
+        )
+
+    def test_lines_of_a_command_stay_apart(self):
+        for second in ("git diff --stat a...b", "git show abc123:lib/x.dart"):
+            with self.subTest(second=second):
+                path = self._bash("git diff a...b\n" + second, "diff --git a/x b/x")
+                calls = status.parse_log(path)[0]
+                self.assertEqual(calls, ["Bash git diff a...b ; " + second])
+                self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_a_continued_line_is_one_command(self):
+        calls = status.parse_log(self._bash("git diff \\\n  --stat a...b", " x | 1 +"))[0]
+        self.assertEqual(calls, ["Bash git diff --stat a...b"])
+        self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_a_failed_diff_is_no_evidence(self):
+        cases = (
+            ("gh pr diff 12", "Exit code 1", True),
+            ("gh pr diff 12 | head -50", "could not find pull request diff: HTTP 406: too large", False),
+            ("git diff a...b || true", "fatal: ambiguous argument 'a...b'", False),
+            ("gh pr diff 12", [{"type": "text", "text": "gh: Not Found (HTTP 404)"}], False),
+        )
+        for command, output, error in cases:
+            with self.subTest(command=command, output=output):
+                calls = status.parse_log(self._bash(command, output, error))[0]
+                self.assertEqual(calls, ["FAILED: Bash " + command])
+                self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_a_patch_in_the_output_is_evidence_whatever_the_exit_code(self):
+        output = "Exit code 1\ndiff --git a/x b/x\n@@ -1 +1 @@\n+error: HTTP 500"
+        calls = status.parse_log(self._bash("git diff a...b; grep -q nothing x", output, True))[0]
+        self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_a_diff_written_to_a_file_is_evidence(self):
+        calls = status.parse_log(self._bash("gh pr diff 12 > x.diff", ""))[0]
+        self.assertTrue(status.fetched_diff(calls[0]))
+
     def test_odd_lines_are_skipped(self):
         path = self._log(
             [[], {"type": "assistant", "message": "text"}, assistant([("Bash", "not a dict")])]
@@ -161,7 +204,12 @@ class TreeTest(unittest.TestCase):
         self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
 
     def test_summaries_and_single_files_are_not_a_diff(self):
-        for call in ("Bash git diff --stat a...b", "Bash git show abc123:lib/a.dart", "Bash git diff --name-only a b"):
+        for call in ("Bash git diff --stat a...b", "Bash git show abc123:lib/a.dart", "Bash git diff --name-only a b",
+            "Bash gh pr diff 5 --name-only",
+            "Bash gh api repos/o/n/pulls/5/files --jq '.[].filename'",
+            "Bash gh api 'repos/o/n/pulls/5/files?per_page=100&page=1' --jq '.[] | .filename'",
+            "Bash gh api repos/o/n/pulls/5/files | jq -r '.[].filename'",
+        ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
                 self.assertFalse(status.newest_child(self.agents, "PR review 12")["diff_read"])
@@ -171,6 +219,9 @@ class TreeTest(unittest.TestCase):
             "Bash git --no-pager diff a...b -- C:/work/repo/lib",
             "Bash cd C:/work/repo && git diff a...b",
             'Bash git -C "C:/work/my repo" diff a...b',
+            "Bash gh pr diff 5 --name-only ; gh pr diff 5",
+            "Bash gh api 'repos/o/n/pulls/5/files?per_page=100&page=1'",
+            "Bash gh api repos/o/n/pulls/5/files --jq '.[] | {filename, patch}'",
         ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]

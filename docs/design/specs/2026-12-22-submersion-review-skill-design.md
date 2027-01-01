@@ -62,7 +62,7 @@ the assistant's version.
 
 - Counted: added plus deleted lines in hand-written code (`.dart`, native
   code, scripts, workflows, build and platform files such as manifests,
-  `Info.plist`, `Podfile`, `CMakeLists.txt`, the libdivecomputer patches and
+  `Info.plist`, `Podfile`, `CMakeLists.txt`, the Git hooks in `hooks/`, the libdivecomputer patches and
   the submodule pointer).
 - Not counted: tests (`test/`, `integration_test/`, `*_test.*`), generated
   files (`*.g.*` including Pigeon output, `*.freezed.dart`, `*.mocks.dart`,
@@ -115,7 +115,7 @@ extra run does not flip between runs; a cheaper model answers the rest.
 
 | Question | Detection |
 |---|---|
-| Does the database schema or a migration change? | fixed: Drift tables, migration steps, schema version, `ALTER/CREATE/DROP TABLE`, `CREATE/DROP INDEX`, `from < N`; any change under `lib/core/database/migrations/` |
+| Does the database schema or a migration change? | fixed: Drift tables, their columns and keys, migration steps, schema version, `ALTER/CREATE/DROP TABLE`, `CREATE/DROP INDEX`, `from < N`; any change under `lib/core/database/migrations/`; any change except comments in the files that only define tables |
 | Does a **calculation** of deco, gas, depth, pressure or time values change (not display or unit conversion)? | model |
 | Is stored data deleted, overwritten or merged? | model |
 | Are external files or devices read (import, parser, Bluetooth)? | model |
@@ -127,7 +127,9 @@ extra run does not flip between runs; a cheaper model answers the rest.
   cannot be scanned and goes to the extra run instead of being skipped.
 - Most migrations here run SQL through `customStatement()`, so Drift keywords
   alone miss them. The migrations folder counts whole because data-only
-  migrations carry no schema keyword; this is the one deliberate path rule.
+  migrations carry no schema keyword. The files that only define tables count
+  the same way, because a column can span several lines. These are the only
+  two deliberate path rules.
 - The review agent checks every yes of the model against the exact wording
   and may correct it to no, with the reason in the report. A statistic that
   changes is not a deco or gas calculation. Fixed detections are never
@@ -172,8 +174,11 @@ raise shows a short reason, locally and on GitHub
 - An incomplete review (`status` other than `ok`) is not posted without
   asking: on GitHub it would look like a complete one.
 - One inline comment per finding on a changed line, starting with its weight.
-  Findings outside the changed lines go into the review body, because GitHub
-  rejects inline comments there.
+  Findings outside the changed lines go into the review body: GitHub rejects
+  the whole review over one inline comment there, so the script checks every
+  line against the PR's diff instead of trusting the reviewer's flag.
+- A finding with a weight the script does not know stops the post instead of
+  disappearing.
 - Pre-existing findings are never posted.
 - Before sending, every comment, path and the header are checked for text
   that must not reach GitHub in this project: tool attribution, local home
@@ -182,6 +187,8 @@ raise shows a short reason, locally and on GitHub
   notifies nobody.
 - For a branch, the evidence must show a diff against the upstream base: a
   fork's `main` can lag far behind and would review someone else's changes.
+  The base is therefore named in the call. A diff command that failed, or
+  that only listed files, is no evidence.
 - No GitHub access (cloud session without rights, `gh` not signed in): the
   whole review is printed as one comment to paste by hand.
 

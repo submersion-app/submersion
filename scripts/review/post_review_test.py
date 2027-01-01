@@ -8,6 +8,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
@@ -43,6 +44,7 @@ def result(findings, **extra):
         "model_user_selected": False,
         "files_changed": 3,
         "xhigh_files": [],
+        "xhigh_run": False,
         "findings": findings,
     }
     base.update(extra)
@@ -104,6 +106,7 @@ class BuildTest(unittest.TestCase):
                 model_user_selected=True,
                 depth_user_selected=True,
                 xhigh_files=["lib/a.dart", "lib/b.dart"],
+                xhigh_run=True,
             ),
             with_model=True,
         )
@@ -115,8 +118,24 @@ class BuildTest(unittest.TestCase):
         )
 
     def test_header_one_risk_flagged_file(self):
-        built = post.build(result([finding()], xhigh_files=["lib/a.dart"]))
+        built = post.build(result([finding()], xhigh_files=["lib/a.dart"], xhigh_run=True))
         self.assertTrue(built["header"].endswith("plus xhigh on 1 risk-flagged file"))
+
+    def test_header_names_no_extra_run_that_did_not_happen(self):
+        for extra in ({"xhigh_run": False}, {"xhigh_run": None}):
+            with self.subTest(extra=extra):
+                built = post.build(result([finding()], depth="xhigh", xhigh_files=["lib/a.dart"], **extra))
+                self.assertTrue(built["header"].endswith("depth: xhigh"))
+
+    def test_the_real_diff_decides_what_is_inline(self):
+        lines = {"lib/a.dart": {10, 11}}
+        built = post.build(
+            result([finding(), finding(line=90), finding(path="lib/b.dart"), finding(line=11, in_diff=False)]),
+            diff_lines=lines,
+        )
+        self.assertEqual([c["line"] for c in built["inline"]], [10, 11])
+        self.assertEqual(len(built["outside"]), 2)
+        self.assertEqual(len(built["selected"]), 4)
 
     def test_header_leaves_the_model_out_by_default(self):
         built = post.build(result([finding()]))
@@ -134,6 +153,23 @@ class BuildTest(unittest.TestCase):
     def test_findings_must_be_a_list(self):
         with self.assertRaises(ValueError):
             post.build(result(None))
+
+
+class DiffLinesTest(unittest.TestCase):
+    def test_added_and_context_lines_of_every_hunk(self):
+        patch = (
+            "@@ -1,3 +1,3 @@ class A\n one\n-old\n+new\n three\n"
+            "@@ -20 +20,2 @@\n-x\n+y\n+z\n\\ No newline at end of file"
+        )
+        self.assertEqual(post.right_lines(patch), {1, 2, 3, 20, 21})
+
+    def test_removed_file_and_missing_patch(self):
+        self.assertEqual(post.right_lines("@@ -1,2 +0,0 @@\n-a\n-b"), set())
+        self.assertEqual(post.right_lines(None), set())
+
+    def test_lines_by_path_skip_odd_entries(self):
+        files = [{"filename": "a", "patch": "@@ -0,0 +1 @@\n+x"}, {"filename": "b"}, "odd"]
+        self.assertEqual(post.diff_lines_of(files), {"a": {1}, "b": set()})
 
 
 class HelpersTest(unittest.TestCase):
@@ -173,6 +209,12 @@ class ProblemsTest(unittest.TestCase):
             "open file:///home/someone/x/y",
             "PATH=/usr/bin:/Users/someone",
             "log in /home/runner-up/x",
+            "see /c/work/repo/lib",
+            "see /mnt/c/Users/someone",
+            "see /Volumes/Disk/repo",
+            "see https://docs." + "cla" + "ude.com/x",
+            "see https://code." + "cla" + "ude.com/docs",
+            "see www." + "cla" + "ude.ai",
         ):
             with self.subTest(text=text):
                 self.assertTrue(post.problems([text]))
@@ -218,6 +260,11 @@ class ProblemsTest(unittest.TestCase):
             "HOME=/home/runner",
             "lib/features/home/presentation/home_page.dart",
             "see https://example.org/home/page",
+            "`/settings/diver-profile/new` opens without a diver",
+            "/dives/123/edit/photos loses the draft",
+            "the literal /tmp/export/x fails on Windows",
+            "icon@2x.png and icon@3x.png and icon@1.5x.png are missing",
+            "the `.claude` folder and ~/.claude/settings.json",
         ):
             with self.subTest(text=text):
                 self.assertEqual(post.problems([text]), [])
@@ -271,6 +318,41 @@ class MainTest(unittest.TestCase):
                 code = post.main([path])
             self.assertEqual(code, 1)
             self.assertIn("finding 1: example", out.getvalue())
+
+    def test_an_unknown_weight_is_a_problem(self):
+        for weight in ("Kritisch", "P1", "", None):
+            with self.subTest(weight=weight):
+                with tempfile.TemporaryDirectory() as folder:
+                    path = self._write(folder, result([finding("Low"), finding(weight)]))
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        code = post.main([path])
+                    self.assertEqual(code, 1)
+                    self.assertIn("finding 2: unknown weight", out.getvalue())
+
+    def _main_with_repo(self, files):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding(), finding(line=90)]))
+            out = io.StringIO()
+            with mock.patch.object(post, "files_from_pr", side_effect=files) as read:
+                with contextlib.redirect_stdout(out):
+                    code = post.main([path, "--repo", "o/n"])
+            read.assert_called_once_with(12, "o/n")
+            with open(os.path.join(folder, "12-abc1234.payload.json"), encoding="utf-8") as fh:
+                return code, json.load(fh), out.getvalue()
+
+    def test_repo_checks_the_lines_against_the_pr(self):
+        files = [{"filename": "lib/a.dart", "patch": "@@ -9,0 +10 @@\n+x"}]
+        code, payload, _ = self._main_with_repo([(files, False)])
+        self.assertEqual(code, 0)
+        self.assertEqual([c["line"] for c in payload["comments"]], [10])
+        self.assertIn("`lib/a.dart:90`", payload["body"])
+
+    def test_an_unreadable_pr_diff_puts_everything_into_the_body(self):
+        code, payload, out = self._main_with_repo([FileNotFoundError("gh")])
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["comments"], [])
+        self.assertIn("NOTE", out)
 
     def test_a_finding_that_is_not_an_object(self):
         self.assertEqual(post.missing_keys(result(["text"])), ["finding 1 is not an object"])

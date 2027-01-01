@@ -43,17 +43,26 @@ from datetime import datetime
 from pathlib import Path
 
 ACTIVE_SECONDS = 120
-# A patch was read: not a summary (--stat and friends) and not one file's
+# A patch was asked for: not a summary (--stat and friends) and not one file's
 # content at a commit (`git show <rev>:<path>`). Global git options may come
 # first (`git -C <dir> diff`, `git --no-pager diff`); a drive letter (`C:/`)
 # is a path, not `<rev>:<path>`.
 DIFF_FETCHED = re.compile(
-    r"(gh pr diff|pulls/\d+/files|vnd\.github\.diff|"
+    r"(gh pr diff\b(?![^|&;\n]*--name-only)|vnd\.github\.diff|"
     r"\bgit(\s+(-C\s+(\"[^\"]*\"|'[^']*'|\S+)|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*"
     r"\s+(diff|show)\b"
     r"(?![^|&;\n]*(--stat|--shortstat|--numstat|--name-only|--name-status|"
     r"[\w.~^@{}-]{2,}:(?![/\\])\S)))"
 )
+# The file list of a PR carries the patches, unless a jq filter drops them.
+PULL_FILES = re.compile(r"pulls/\d+/files")
+JQ_FILTER = re.compile(r"(--jq|\s-q|\bjq)\b")
+COMMAND_END = re.compile(r"\s;\s|\n|&&")
+# What a tool printed: a patch, or the error of a command that got none. A
+# pipe (`gh pr diff 1 | head`) hides the exit code, so the text counts too.
+PATCH = re.compile(r"^(diff --git |@@ -)", re.MULTILINE)
+COMMAND_ERROR = re.compile(r"^(fatal|error|gh): |\bHTTP [45]\d\d\b", re.MULTILINE)
+FAILED = "FAILED: "
 # The tool an agent calls to hand its result back; after it, the agent is done.
 HAND_BACK = "SubagentHandback"
 RUNNING = ("working", "waiting on sub-agent")
@@ -66,13 +75,47 @@ def parse_timestamp(value):
         return None
 
 
+def one_line(command):
+    """A command on one line; its own lines stay apart as separate commands."""
+    lines = re.sub(r"\\\r?\n", " ", command).splitlines()
+    return " ; ".join(x for x in (" ".join(line.split()) for line in lines) if x)
+
+
+def result_text(content):
+    if isinstance(content, list):
+        return "\n".join(str(b.get("text") or "") for b in content if isinstance(b, dict))
+    return str(content or "")
+
+
+def call_failed(result):
+    """Whether a call brought an error and no patch. A patch counts whatever
+    the exit code, which may come from a later command of the same call."""
+    text = result_text(result.get("content"))
+    if PATCH.search(text):
+        return False
+    return bool(result.get("is_error") or COMMAND_ERROR.search(text))
+
+
+def fetched_diff(call):
+    """Whether a recorded call fetched a patch."""
+    if call.startswith(FAILED):
+        return False
+    return any(
+        DIFF_FETCHED.search(part)
+        or (PULL_FILES.search(part) and ("patch" in part or not JQ_FILTER.search(part)))
+        for part in COMMAND_END.split(call)
+    )
+
+
 def parse_log(path):
     """Tool calls, whether the agent finished, earliest timestamp.
 
     Calls are kept whole; only the table shortens them, so a diff fetched at
-    the end of a long command line still counts as evidence.
+    the end of a long command line still counts as evidence. A call that
+    failed is marked, so it does not.
     """
     calls, done, handed_back, first = [], False, False, None
+    call_by_id = {}
     hand_back_id = None
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -91,15 +134,15 @@ def parse_log(path):
             content = message.get("content")
             if entry.get("type") == "user":
                 done = False
-                # A hand-back that failed ("not active") does not end the agent.
                 for block in content if isinstance(content, list) else []:
-                    if (
-                        isinstance(block, dict)
-                        and block.get("type") == "tool_result"
-                        and block.get("tool_use_id") == hand_back_id
-                        and block.get("is_error")
-                    ):
+                    if not isinstance(block, dict) or block.get("type") != "tool_result":
+                        continue
+                    # A hand-back that failed ("not active") does not end the agent.
+                    if block.get("tool_use_id") == hand_back_id and block.get("is_error"):
                         handed_back = False
+                    index = call_by_id.pop(block.get("tool_use_id"), None)
+                    if index is not None and call_failed(block):
+                        calls[index] = FAILED + calls[index]
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue
             done = message.get("stop_reason") == "end_turn"
@@ -112,13 +155,15 @@ def parse_log(path):
                     if not isinstance(tool_input, dict):
                         tool_input = {}
                     detail = (
-                        tool_input.get("command")
+                        one_line(str(tool_input.get("command") or ""))
                         or tool_input.get("file_path")
                         or tool_input.get("description")
                         or tool_input.get("skill")
                         or tool_input.get("pattern")
                         or ""
                     )
+                    if block.get("id"):
+                        call_by_id[block["id"]] = len(calls)
                     calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())))
     return calls, done or handed_back, first
 
@@ -218,7 +263,7 @@ def subtree(agents, root):
 
 
 def _report(selected, checked):
-    read = any(DIFF_FETCHED.search(call) for a in checked for call in a["calls"])
+    read = any(fetched_diff(call) for a in checked for call in a["calls"])
     clean = [{k: v for k, v in a.items() if k != "start"} for a in selected]
     return {
         "found": True,

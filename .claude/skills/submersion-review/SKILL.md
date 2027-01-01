@@ -128,7 +128,9 @@ ends as incomplete.
    If it differs from `head` in the result file: do not post, offer a new
    review, go to step 7. A review pinned to an old commit lands on code that
    has changed since.
-2. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file>`.
+2. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
+   It reads the PR's diff and puts findings outside it into the review text,
+   because GitHub refuses a review with a single comment outside the diff.
    It never includes pre-existing findings or points already raised.
    Exit code 2 ("Nothing to post"): send nothing, not even an older payload
    file of the same name.

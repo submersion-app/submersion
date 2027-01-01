@@ -81,6 +81,7 @@ class ClassifyTest(unittest.TestCase):
             "scripts/review/review_depth.py",
             ".github/workflows/ci.yaml",
             "android/app/build.gradle",
+            "hooks/pre-push",
             SUBMODULE,
         ):
             with self.subTest(path=path):
@@ -195,6 +196,23 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(
             sorted(result["risk_fixed"]["schema"]),
             ["lib/core/database/database.dart", "lib/i.dart", "lib/m.dart", "lib/s.dart", "lib/t.dart", "lib/tmp.dart", "lib/tr.dart"],
+        )
+
+    def test_changed_columns_and_keys_count_as_schema(self):
+        cases = {
+            "lib/core/database/tables/site_tables.dart": "+  TextColumn get phone => text().nullable()();",
+            "lib/core/database/tables/multi_line.dart": "+      .withDefault(const Constant(0))();",
+            "lib/core/database/local_cache_site_tables.dart": "+  Set<Column> get primaryKey => {id};",
+            "lib/core/database/database.dart": "-  Int64Column get size => int64()();",
+            "lib/core/database/tables/comment.dart": "+  /// The phone number.\n+\n+  // note",
+            "lib/core/database/view_only_open_tables.dart": "+  final open = <String>{};",
+            "lib/features/plain.dart": "+  final column = TextColumn;",
+        }
+        files = [
+            entry(p, patch="@@ -1 +1 @@\n" + t) for p, t in cases.items()
+        ]
+        self.assertEqual(
+            depth.summarize(files)["risk_fixed"]["schema"], list(cases)[:4]
         )
 
     def test_any_change_under_migrations_counts(self):
