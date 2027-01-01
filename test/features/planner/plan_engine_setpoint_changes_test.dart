@@ -234,6 +234,34 @@ void main() {
     }
   });
 
+  test('bottom mode keeps a travel-only split descent low until arrival', () {
+    final descent = PlanSegment.travel(
+      id: 'split-descent',
+      fromDepth: 0,
+      targetDepth: 40,
+      tankId: 'dil',
+      gasMix: _diluent,
+      order: 0,
+      ratePerMinute: 20,
+    ).copyWith(splitAtConfiguredRate: true);
+    final plan = _plan().copyWith(
+      setpointSwitchAtBottom: true,
+      setpointSwitchDepth: 5,
+      segments: [descent, _hold('bottom', order: 1, minutes: 10)],
+    );
+
+    final outcome = engine.compute(plan);
+
+    expect(outcome.setpointChanges.map((c) => (c.depthMeters, c.setpointBar)), [
+      (40.0, 1.3),
+      (5.0, 0.7),
+    ]);
+    expect(outcome.schedule.first.depthMeters, 40);
+    expect(outcome.schedule.first.ppO2, closeTo(0.7, 1e-6));
+    expect(outcome.schedule[1].depthMeters, 40);
+    expect(outcome.schedule[1].ppO2, closeTo(1.3, 1e-6));
+  });
+
   test('the switch depth changes the setpoint going down and coming up', () {
     final outcome = engine.compute(_plan());
     final changes = outcome.setpointChanges;

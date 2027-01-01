@@ -811,7 +811,14 @@ int? _switchIndex(domain.DivePlan plan, List<ResolvedLeg> legs) {
     if (index >= 0) return index;
   }
   // An edited-away hold returns to the automatic choice shown in Setup.
-  return const SegmentChain().bottomLegIndex(legs);
+  int? deepest;
+  for (var i = 0; i < legs.length; i++) {
+    if (!_eligibleSwitchHold(plan, legs[i])) continue;
+    if (deepest == null || legs[i].endDepth >= legs[deepest].endDepth) {
+      deepest = i;
+    }
+  }
+  return deepest;
 }
 
 /// Authored holds offered by Setup. A combined travel/hold switches only
