@@ -5,7 +5,12 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
+import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
@@ -54,6 +59,62 @@ String _payloadTempPerHour() {
       'weathercode': [for (var _ in times) 0],
     },
   });
+}
+
+/// Lets another writer try while the weather of a dive is being written.
+class _InterruptedRepository implements DiveRepository {
+  _InterruptedRepository(this._dives, this.interrupt);
+
+  final DiveRepository _dives;
+  final Future<void> Function() interrupt;
+
+  /// The other writer's save, which may have to wait for this one.
+  late Future<void> saved;
+
+  @override
+  Future<List<ConditionsCandidate>> getDivesNeedingConditions({
+    String? diverId,
+    Set<String>? diveIds,
+  }) => _dives.getDivesNeedingConditions(diverId: diverId, diveIds: diveIds);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
+  Future<bool> fillDiveConditions(
+    String diveId, {
+    WeatherFetchedFor? fetchedFor,
+    ConditionsPlace? place,
+    double? windSpeed,
+    CurrentDirection? windDirection,
+    CloudCover? cloudCover,
+    Precipitation? precipitation,
+    double? humidity,
+    int? weatherCode,
+    double? airTemp,
+    double? surfacePressure,
+    required WeatherSource source,
+    required DateTime fetchedAt,
+  }) async {
+    // In no transaction or change-log scope of the run's.
+    saved = Zone.root.run(interrupt);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    return _dives.fillDiveConditions(
+      diveId,
+      fetchedFor: fetchedFor,
+      place: place,
+      windSpeed: windSpeed,
+      windDirection: windDirection,
+      cloudCover: cloudCover,
+      precipitation: precipitation,
+      humidity: humidity,
+      weatherCode: weatherCode,
+      airTemp: airTemp,
+      surfacePressure: surfacePressure,
+      source: source,
+      fetchedAt: fetchedAt,
+    );
+  }
 }
 
 void main() {
@@ -333,6 +394,104 @@ void main() {
       expect(result.filled, 1);
       expect(requests.single.queryParameters['latitude'], '21.1');
       expect(requests.single.queryParameters['longitude'], '-86.7');
+    });
+
+    /// Imports the dive "gps" and returns the import's operation.
+    Future<String> importDive() => ChangeLogScope.run(
+      db,
+      source: ChangeLogSource.import,
+      body: () async {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await db
+            .into(db.dives)
+            .insert(
+              DivesCompanion.insert(
+                id: 'gps',
+                diveDateTime: DateTime.utc(
+                  2024,
+                  6,
+                  15,
+                  10,
+                ).millisecondsSinceEpoch,
+                createdAt: now,
+                updatedAt: now,
+                entryLatitude: const Value(21.1),
+                entryLongitude: const Value(-86.7),
+              ),
+            );
+        return ChangeLogScope.currentOperationId!;
+      },
+    );
+
+    test('weather filed under an import goes with the import when it is '
+        'undone', () async {
+      final operationId = await importDive();
+
+      final result = await buildService().service.run(
+        diveIds: {'gps'},
+        operationId: operationId,
+      );
+      expect(result.filled, 1);
+
+      // "Only unchanged records", as the diver can choose.
+      final whole = await undoChangeLogOperation(
+        operationId,
+        includeChangedSince: false,
+      );
+      expect(whole, isTrue);
+      expect(await db.select(db.dives).get(), isEmpty);
+    });
+
+    test('an import is undone for good when weather came in while the diver '
+        'was asked', () async {
+      final operationId = await importDive();
+      final changeLog = ChangeLogRepository();
+      await changeLog.settleAll();
+      final revert = ChangeLogRevertService();
+      final plan = await revert.planOperation(operationId);
+
+      await buildService().service.run(
+        diveIds: {'gps'},
+        operationId: operationId,
+      );
+      await revert.execute(plan);
+
+      expect(await db.select(db.dives).get(), isEmpty);
+      final entry = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.id.equals(operationId))).getSingle();
+      expect(entry.revertedById, isNotNull);
+    });
+
+    test('a save made while the weather is written is not filed under the '
+        'import', () async {
+      final operationId = await importDive();
+      await insertSite('own', 46.5, 7.5);
+      final interrupted = _InterruptedRepository(
+        repository,
+        () => (db.update(db.diveSites)..where((t) => t.id.equals('own'))).write(
+          const DiveSitesCompanion(name: Value('Renamed')),
+        ),
+      );
+
+      final result = await BulkConditionsService(
+        diveRepository: interrupted,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((_) async => http.Response(_payload(), 200)),
+        ),
+      ).run(diveIds: {'gps'}, operationId: operationId);
+      await interrupted.saved;
+
+      expect(result.filled, 1);
+      final events = await (db.select(
+        db.changeLogEvents,
+      )..where((e) => e.recordId.equals('own'))).get();
+      expect(events, isNotEmpty);
+      expect(
+        events.map((e) => e.operationId),
+        everyElement(isNot(operationId)),
+      );
     });
 
     test('fills conditions for every candidate dive', () async {

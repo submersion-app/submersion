@@ -21,24 +21,33 @@ UnifiedImportResult _result({
 /// Issue #6272: the weather of a download's new dives.
 void main() {
   late List<Set<String>> filled;
-  setUp(() => filled = []);
+  late List<String?> operations;
+  setUp(() {
+    filled = [];
+    operations = [];
+  });
 
   DownloadConditionsFetcher fetcher({
     Future<bool> Function(String? diverId)? enabled,
     Object? failure,
   }) => DownloadConditionsFetcher(
     isEnabledFor: enabled ?? (_) async => true,
-    fill: (ids) async {
+    fill: (ids, operationId) async {
       if (failure != null) throw failure;
       filled.add(ids);
+      operations.add(operationId);
     },
   );
 
   test('fills the new dives in one run, not the merged ones', () async {
-    await fetcher().fetch(_result(imported: ['a', 'b'], merged: ['old']));
+    await fetcher().fetch(
+      _result(imported: ['a', 'b'], merged: ['old']),
+      operationId: 'import',
+    );
     expect(filled, [
       {'a', 'b'},
     ]);
+    expect(operations, ['import']);
   });
 
   test('asks nothing when the switch is off', () async {

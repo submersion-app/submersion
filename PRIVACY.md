@@ -337,9 +337,12 @@ in yourself.
 Separately from that, the online features described above send coordinates to
 public map, weather, tide and marine data services in order to answer a
 question you asked. That is a real transfer and we would rather name it than
-hide it behind the word "never". It is limited to coordinates and to the text
-of a dive center search, it carries nothing that identifies you, and it
-happens only when you open the feature that needs it.
+hide it behind the word "never". It is limited to coordinates, to the date of
+a dive when its weather is looked up, and to the text of a dive center search,
+and it carries nothing that identifies you. It happens when you open the
+feature that needs it, with one exception: the weather lookup after a dive
+computer download runs on its own, unless you turn it off as described under
+[What happens without you doing anything](#what-happens-without-you-doing-anything).
 
 ## Device Permissions
 

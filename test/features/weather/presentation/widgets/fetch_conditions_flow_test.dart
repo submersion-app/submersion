@@ -66,6 +66,7 @@ class _RunFailsService extends BulkConditionsService {
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
     Duration? requestTimeout,
+    String? operationId,
   }) async => throw StateError('run exploded');
 }
 

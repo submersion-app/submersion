@@ -17,6 +17,8 @@ import 'package:submersion/features/import_wizard/domain/models/unified_import_r
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 
+import '../../../../helpers/test_database.dart';
+
 /// Returns [result], first running [during] as if the diver acted mid-import.
 class _Adapter implements ImportSourceAdapter {
   _Adapter(this.result);
@@ -210,17 +212,20 @@ void main() {
     late List<Set<String>> asked;
     // The site each dive had when its weather was asked for.
     late List<String?> sitesWhenAsked;
+    late List<String?> operations;
 
     setUp(() {
       network = Completer<void>();
       asked = [];
       sitesWhenAsked = [];
+      operations = [];
     });
 
     DownloadConditionsFetcher fetcher() => DownloadConditionsFetcher(
       isEnabledFor: (_) async => true,
-      fill: (ids) {
+      fill: (ids, operationId) {
         asked.add(ids);
+        operations.add(operationId);
         sitesWhenAsked.addAll([for (final id in ids) dives[id]?.site?.id]);
         return network.future;
       },
@@ -248,6 +253,24 @@ void main() {
       network.complete();
       await pumpEventQueue();
       expect(wizard.state.fetchingConditions, isFalse);
+    });
+
+    test('is filed under the import', () async {
+      final db = await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      final wizard = ImportWizardNotifier(
+        adapter,
+        siteLinker: linker(),
+        conditionsFetcher: fetcher(),
+      )..setBundle(_bundle);
+
+      await wizard.performImport();
+      await pumpEventQueue();
+
+      final imports = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.source.equals('import'))).get();
+      expect(operations, [imports.single.id]);
     });
 
     test('goes on when the wizard closes meanwhile', () async {

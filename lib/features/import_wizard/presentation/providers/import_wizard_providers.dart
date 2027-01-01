@@ -1256,6 +1256,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       );
 
       String? tagWarning;
+      String? operationId;
       final result = await ChangeLogScope.run(
         DatabaseService.instance.databaseOrNull,
         source: ChangeLogSource.import,
@@ -1265,6 +1266,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         body: () => RepairDebt.guard(
           DatabaseService.instance.databaseOrNull,
           () async {
+            operationId = ChangeLogScope.currentOperationId;
             final result = await _adapter.performImport(
               bundle,
               state.selections,
@@ -1365,9 +1367,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
           !token.isCancelled && fetcher != null && result.fromDeviceDownload;
       if (fetchesConditions) {
         unawaited(
-          fetcher.fetch(result, activeDiverId: _diverId).whenComplete(() {
-            if (mounted) state = state.copyWith(fetchingConditions: false);
-          }),
+          fetcher
+              .fetch(result, activeDiverId: _diverId, operationId: operationId)
+              .whenComplete(() {
+                if (mounted) state = state.copyWith(fetchingConditions: false);
+              }),
         );
       }
 

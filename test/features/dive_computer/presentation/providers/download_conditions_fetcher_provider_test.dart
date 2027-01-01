@@ -10,7 +10,7 @@ import 'package:submersion/features/weather/presentation/providers/weather_provi
 import '../../../../helpers/mock_providers.dart';
 
 class _Conditions extends Fake implements BulkConditionsService {
-  final runs = <(Set<String>?, Duration?)>[];
+  final runs = <(Set<String>?, Duration?, String?)>[];
 
   @override
   Future<BulkConditionsResult> run({
@@ -19,8 +19,9 @@ class _Conditions extends Fake implements BulkConditionsService {
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
     Duration? requestTimeout,
+    String? operationId,
   }) async {
-    runs.add((diveIds, requestTimeout));
+    runs.add((diveIds, requestTimeout, operationId));
     return const BulkConditionsResult(
       filled: 1,
       unavailable: 0,
@@ -54,7 +55,9 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await downloadConditionsFetcherFor(container.read).fetch(result);
+    await downloadConditionsFetcherFor(
+      container.read,
+    ).fetch(result, operationId: 'import');
     return conditions;
   }
 
@@ -62,6 +65,7 @@ void main() {
     final conditions = await fetchWith(autoAssign: true);
     expect(conditions.runs.single.$1, {'d1'});
     expect(conditions.runs.single.$2, kDownloadConditionsTimeout);
+    expect(conditions.runs.single.$3, 'import');
   });
 
   test('fetches nothing with the switch off', () async {

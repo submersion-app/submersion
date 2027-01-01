@@ -14,7 +14,8 @@ const _log = LoggerService('DownloadConditionsFetcher');
 class DownloadConditionsFetcher {
   const DownloadConditionsFetcher({
     required Future<bool> Function(String? diverId) isEnabledFor,
-    required Future<void> Function(Set<String> diveIds) fill,
+    required Future<void> Function(Set<String> diveIds, String? operationId)
+    fill,
   }) : _isEnabledFor = isEnabledFor,
        _fill = fill;
 
@@ -22,15 +23,19 @@ class DownloadConditionsFetcher {
   /// its own. False when its settings cannot be read.
   final Future<bool> Function(String? diverId) _isEnabledFor;
 
-  /// Fetches and fills the empty weather fields of the dives with a place.
-  final Future<void> Function(Set<String> diveIds) _fill;
+  /// Fetches and fills the empty weather fields of the dives with a place,
+  /// as part of the change-log operation given.
+  final Future<void> Function(Set<String> diveIds, String? operationId) _fill;
 
   /// Fetches for the dives [result] wrote as new. [activeDiverId] owns
-  /// [UnifiedImportResult.importedDiveIds]. Never throws: the dives are
+  /// [UnifiedImportResult.importedDiveIds]. [operationId] is the import's
+  /// change-log operation: the weather belongs to it, so that undoing the
+  /// import does not take a dive for one edited since. Never throws: the dives are
   /// imported, and the summary still offers the fetch.
   Future<void> fetch(
     UnifiedImportResult result, {
     String? activeDiverId,
+    String? operationId,
   }) async {
     try {
       final diveIds = <String>{
@@ -41,7 +46,7 @@ class DownloadConditionsFetcher {
           if (await _isEnabledFor(profile.diverId)) ...profile.diveIds,
       };
       if (diveIds.isEmpty) return;
-      await _fill(diveIds);
+      await _fill(diveIds, operationId);
     } catch (e, stackTrace) {
       _log.warning(
         'Could not fetch the weather of the downloaded dives',

@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
@@ -135,12 +138,17 @@ class BulkConditionsService {
   /// A dive whose place or entry time changed while its weather was fetched
   /// is left alone, also when its site only got other coordinates: the
   /// weather is not that of its new place.
+  ///
+  /// With [operationId], each write is filed under that change-log operation,
+  /// reopened for the write alone: what the diver saves while a request is
+  /// out stays their own. Without it a write is the diver's.
   Future<BulkConditionsResult> run({
     String? diverId,
     Set<String>? diveIds,
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
     Duration? requestTimeout,
+    String? operationId,
   }) async {
     final candidates = await _diveRepository.getDivesNeedingConditions(
       diverId: diverId,
@@ -160,7 +168,7 @@ class BulkConditionsService {
         if (weather == null) {
           unavailable++;
         } else {
-          final wrote = await _diveRepository.fillDiveConditions(
+          Future<bool> write() => _diveRepository.fillDiveConditions(
             candidate.id,
             fetchedFor: (
               siteId: candidate.siteId,
@@ -181,6 +189,9 @@ class BulkConditionsService {
             source: WeatherSource.openMeteo,
             fetchedAt: DateTime.now(),
           );
+          final wrote = operationId == null
+              ? await write()
+              : await _fileUnder(operationId, write);
           if (wrote) {
             filled++;
           } else {
@@ -203,6 +214,27 @@ class BulkConditionsService {
       unchanged: unchanged,
       total: candidates.length,
       cancelled: cancelled,
+    );
+  }
+
+  /// Runs [write] as part of [operationId]. In one transaction, since the
+  /// triggers' context is the whole database's: a save of the diver's that
+  /// slipped in would be filed, and undone, with the import.
+  static Future<bool> _fileUnder(
+    String operationId,
+    Future<bool> Function() write,
+  ) {
+    final db = DatabaseService.instance.databaseOrNull;
+    if (db == null) return write();
+    return SyncEventBus.holdNotices(
+      () => db.transaction(
+        () => ChangeLogScope.run(
+          db,
+          source: ChangeLogSource.automatic,
+          reopenId: operationId,
+          body: write,
+        ),
+      ),
     );
   }
 
