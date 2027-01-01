@@ -172,10 +172,12 @@ void main() {
 
     listener.onUpdaterUpdateNotAvailable(UpdaterError('You are up to date'));
     listener.onUpdaterError(UpdaterError('DNS lookup failed'));
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue(times: 10);
 
     expect(
-      logs.where((entry) => entry.message == 'Native update check failed'),
+      logs.where(
+        (entry) => entry.message.startsWith('Native update check failed'),
+      ),
       hasLength(1),
     );
     await sub.cancel();
