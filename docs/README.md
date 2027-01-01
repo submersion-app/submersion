@@ -5,6 +5,7 @@
 | [user/](user/README.md) | Divers using the app | The user guide, published at [submersion.app/guide](https://submersion.app/guide/) |
 | [developer/](developer/README.md) | People working on the code | Architecture, database, state management, testing, building and releasing |
 | [developer/reference/](developer/reference/README.md) | People working on the code | Entity and enum reference, and file-format specs |
+| [developer/datasets/](developer/datasets/README.md) | Maintainers | The datasets built in their own repositories: firmware, site and equipment catalogues and the bathymetry pack |
 | [contributing/](contributing/README.md) | New contributors | How to contribute, code style, pull requests, the roadmap |
 | [design/](design/) | Maintainers | Dated design records: `specs/` (designs), `plans/` (implementation plans), `findings/` (investigations) |
 | [releases/](releases/) | Everyone | Release notes for each version |

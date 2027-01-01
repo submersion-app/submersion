@@ -547,6 +547,55 @@ void main() {
     );
   });
 
+  test('a clone of sold gear saves its sale, linked (issue #6254)', () async {
+    await db.customStatement(
+      'INSERT INTO buddies (id, diver_id, name, created_at, updated_at) '
+      "VALUES ('anna', 'd1', 'Anna Berg', 0, 0)",
+    );
+    final sold = DateTime(2025, 6, 1);
+    await equipment.createEquipment(
+      EquipmentItem(
+        id: 'src',
+        diverId: 'd1',
+        name: 'Reg',
+        type: EquipmentType.regulator,
+        status: EquipmentStatus.sold,
+        isActive: false,
+        buyerBuddyId: 'anna',
+        salePrice: 250,
+        saleCurrency: 'EUR',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'src',
+            key: 'buyer',
+            valueText: 'Anna Berg',
+          ),
+          EquipmentAttribute.curated(
+            equipmentId: 'src',
+            key: 'ownership_end_date',
+            valueNum: sold.millisecondsSinceEpoch.toDouble(),
+          ),
+        ],
+      ),
+    );
+
+    final session = await cloneSitting(_RecordingClone());
+    expect(session.valueOf(gearBuyerField), (
+      buddyId: 'anna',
+      centerId: null,
+      name: 'Anna Berg',
+    ));
+    final saved = await create(session);
+
+    final read = (await equipment.getEquipmentById(saved.id))!;
+    expect(read.isSold, isTrue);
+    expect(read.ownershipEndDate, sold);
+    expect(read.salePrice, 250);
+    expect(read.saleCurrency, 'EUR');
+    expect(read.buyerBuddyId, 'anna');
+    expect(read.buyer, 'Anna Berg');
+  });
+
   group('a clone of gear bought from someone (issue #5140)', () {
     Future<void> buddy(String id, String diverId, String name) =>
         db.customStatement(
@@ -659,6 +708,77 @@ void main() {
         expect(clone.copy.retailer, 'Their Friend');
       },
     );
+
+    test("a clone of shared Sold gear keeps the buyer's name, not the owner's "
+        'buddy (issue #6254)', () async {
+      await addDiver('owner');
+      await buddy('theirs', 'owner', 'Their Friend');
+      await equipment.createEquipment(
+        EquipmentItem(
+          id: 'src',
+          diverId: 'owner',
+          name: 'Reg',
+          type: EquipmentType.regulator,
+          status: EquipmentStatus.sold,
+          isActive: false,
+          salePrice: 250,
+          saleCurrency: 'EUR',
+          buyerBuddyId: 'theirs',
+          attributes: [
+            EquipmentAttribute.curated(
+              equipmentId: 'src',
+              key: 'buyer',
+              valueText: 'Their Friend',
+            ),
+          ],
+        ),
+      );
+      await EquipmentShareRepository().shareMany(
+        equipmentIds: const ['src'],
+        diverIds: const ['d1'],
+        actingDiverId: 'owner',
+      );
+
+      final clone = await readGearClone(
+        container.read,
+        'src',
+        copyName: (n) => n,
+      );
+
+      expect(clone!.copy.buyerBuddyId, isNull);
+      expect(clone.copy.buyer, 'Their Friend');
+      expect(clone.copy.salePrice, 250);
+    });
+
+    test("one contact that is not the diver's leaves the other linked "
+        '(issue #6254)', () async {
+      await addDiver('owner');
+      await buddy('anna', 'd1', 'Anna Berg');
+      await buddy('theirs', 'owner', 'Their Friend');
+      for (final (id, seller, buyer) in const [
+        ('own-seller', 'anna', 'theirs'),
+        ('own-buyer', 'theirs', 'anna'),
+      ]) {
+        await equipment.createEquipment(
+          EquipmentItem(
+            id: id,
+            diverId: 'd1',
+            name: 'Reg',
+            type: EquipmentType.regulator,
+            status: EquipmentStatus.sold,
+            isActive: false,
+            sellerBuddyId: seller,
+            buyerBuddyId: buyer,
+          ),
+        );
+      }
+
+      final links = [
+        for (final id in ['own-seller', 'own-buyer'])
+          (await readGearClone(container.read, id, copyName: (n) => n))!.copy,
+      ].map((c) => (c.sellerBuddyId, c.buyerBuddyId));
+      expect(links, [('anna', null), (null, 'anna')]);
+    });
   });
 
   test("another diver's gear is cloned only once it is shared, and then "

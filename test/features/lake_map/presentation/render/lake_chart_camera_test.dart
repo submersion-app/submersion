@@ -106,6 +106,19 @@ void main() {
     expect(spot(c, at).$1, closeTo(before.$1, 1e-3));
   });
 
+  test('a pinch that moves keeps the spot under the fingers', () {
+    const from = Offset(320, 90), moved = Offset(-35, 60);
+    final c = chart();
+    final before = spot(c, from);
+    // The focus is already where the fingers went when the update arrives.
+    c
+      ..zoomFocus = from + moved
+      ..handleScaleUpdate(2, moved);
+    final after = spot(c, from + moved);
+    expect(after.$1, closeTo(before.$1, 1e-3));
+    expect(after.$2, closeTo(before.$2, 1e-3));
+  });
+
   test('zooms no closer than its limit and no farther than the bounds', () {
     final c = chart()
       ..bounds = (minX: -1e4, maxX: 1e4, minZ: -1e4, maxZ: 1e4, maxY: 3000);

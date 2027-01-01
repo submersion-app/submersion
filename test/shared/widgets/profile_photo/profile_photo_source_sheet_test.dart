@@ -212,4 +212,41 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  testWidgets('every choice fits a small phone, scrolled to', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(375, 667);
+      addTearDown(tester.view.reset);
+      ProfilePhotoSource? chosen;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async => chosen = await showProfilePhotoSourceSheet(
+                context: context,
+                hasPhoto: true,
+                allowContacts: true,
+                allowTagged: true,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(find.text('Remove Photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove Photo'));
+      await tester.pumpAndSettle();
+      expect(chosen, ProfilePhotoSource.remove);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }

@@ -2881,6 +2881,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Lista szélességének visszaállítása';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'Fő panel átméretezése';
 
   @override
@@ -3787,6 +3791,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String buddies_action_viewAll(Object count) {
     return 'Összes megtekintése ($count)';
   }
+
+  @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotók: $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Ez a fotó nem érhető el ezen az eszközön. Kérem, próbáljon meg egy másikat.';
 
   @override
   String buddies_detail_error(Object error) {
@@ -17094,6 +17107,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pdf_signerBuddy => 'Búvártárs';
 
   @override
+  String get pdf_signerDiver => 'Búvár';
+
+  @override
   String get pdf_signerInstructor => 'Oktató';
 
   @override
@@ -21085,6 +21101,94 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get gasCalculators_desc_icd =>
       'Izobár ellendiffúziós kockázat két gáz között';
+
+  @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'A légzési üteme egy naplózott merülésből vagy saját adatokból';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Merülés kiválasztása';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Merülés eltávolítása';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Töltse ki az adatokat egy naplózott merülésből, vagy adja meg őket saját maga.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'A naplóból vett idő és mélység nem tartalmazza a felszínen töltött időt.';
+
+  @override
+  String get gasCalculators_rmv_airNote =>
+      'A megadott értékek levegőre vonatkoznak. Más gázhoz válasszon egy naplózott merülést.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Nem számít bele: hiányzik a méret vagy egy nyomás, vagy a nyomás nem csökkent.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Ez rebreatheres merülés. A körből lélegzik, ezért a palacknyomások nem mutatják az RMV-t.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Ezen a merülésen Avelo Hydrotank volt. A nyomása nem mutatja a felhasznált gázt, ezért nincs RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Ezt a merülést a felszínről látták el gázzal. A tömlőnek nincs olyan nyomása, amely a felhasznált gázt mutatná, ezért nincs RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Adja meg a palack méretét, mindkét nyomást, a merülési időt és az átlagos mélységet az RMV megjelenítéséhez.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Még hiányzik: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'A végnyomásnak kisebbnek kell lennie a kezdőnyomásnál.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Felhasznált gáz';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = felhasznált gáz ÷ (merülési idő × környezeti nyomás)';
+
+  @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = felhasznált gáz ÷ (merülési idő × környezeti nyomás + felszíni idő × felszíni nyomás)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Használat a tervben';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Fogyasztás tervezése ezzel: $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Ez az RMV meghaladja a fogyasztáskalkulátor tartományát.';
+
+  @override
+  String get gasCalculators_rmv_open => 'RMV számítása';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'RMV számítása merülésből';
 
   @override
   String get gasCalculators_tab_density => 'Gázsűrűség';
@@ -25420,6 +25524,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Tábla exportálása (PDF)';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'Palaformátum kiválasztása';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Nyomtatható';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Kontrasztos, kompakt elrendezés nyomtatáshoz';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Grafikus';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'A tervező felületéhez illő vizuális elrendezés';
+
+  @override
   String get plannerCanvas_slate_minGas => 'Minimális gáz';
 
   @override
@@ -26836,7 +26957,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Partner/oktató aláírás megjelenítése és rögzítése';
+      'A búvár, a partner és az oktató aláírása';
 
   @override
   String get diveDetailSection_equipment_name => 'Felszerelés';
@@ -28837,6 +28958,18 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_cloudSync_provider_git_subtitle =>
       'Bármely Git-kiszolgáló';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'A törölt adatok még megvannak a tároló előzményeiben. Az eltávolításukhoz szinkronizáljon egy telepített Submersion alkalmazásból.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Előbb engedélyezze a force push műveletet ezen az ágon a GitLab beállításaiban.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea vagy Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -34446,6 +34579,22 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a token nem küldhet változásokat a tárolóba. Adjon neki írási hozzáférést a tároló tartalmához.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Ez a GitLab-tároló nyilvános, és a GitLab minden böngészőben végzett módosítással közzétenné az e-mail-címét. Tegye priváttá a tárolót, vagy használja a telepített alkalmazást.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Ez a kiszolgáló böngészőben nem érhető el. A GitHub, a GitLab, a Gitea és a Forgejo igen. Bármely más kiszolgálóhoz használja a telepített alkalmazást.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Hozzon létre egy üres tárolót a Submersion számára, vagy előbb csatlakoztassa ezt a telepített alkalmazásból.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'A GitHub böngészőből nem tud ágat hozzáadni egy üres tárolóhoz. Adjon hozzá egy README fájlt a tárolóhoz a GitHubon, majd próbálja újra.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'A(z) $branch ág fájlindexe a Submersion egy újabb verziójából származik. A szinkronizálás leállt, hogy ne vesszenek el fájlok; frissítse a Submersiont, vagy válasszon új ágat.';
   }
@@ -34553,8 +34702,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'GitLab: hozzon létre személyes vagy projekt hozzáférési tokent write_repository hatókörrel. A GitLab-tokenek egy éven belül lejárnak.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: hozzon létre személyes vagy projekt hozzáférési tokent api hatókörrel. A GitLab-tokenek egy éven belül lejárnak.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Használjon olyan hozzáférési tokent vagy jelszót, amely küldhet változásokat ebbe a tárolóba.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'Böngészőben ennek a kiszolgálónak GitLabot, Giteát vagy Forgejót kell futtatnia. Hozzon létre hozzáférési tokent: GitLabon api, Giteán és Forgejón write:repository hatókörrel.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Token létrehozása';
@@ -35554,6 +35711,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get signatures_action_saveSignature => 'Aláírás mentése';
 
   @override
+  String get signatures_action_sign => 'Aláírás';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name aláírás, nincs aláírva';
   }
@@ -35604,10 +35764,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get signatures_buddySignature => 'Búvártárs aláírása';
 
   @override
+  String get signatures_diverSignature => 'Búvár aláírása';
+
+  @override
   String get signatures_instructorSignature => 'Oktató aláírása';
 
   @override
   String get signatures_noSignatureImage => 'Nincs aláírás kép';
+
+  @override
+  String get signatures_selfCard_you => 'Te';
 
   @override
   String get signatures_notSigned => 'Nincs aláírva';
@@ -35622,7 +35788,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed búvártárs írt alá a(z) $total-ból';
+    return '$total főből $signed írta alá';
   }
 
   @override
@@ -45996,6 +46162,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Profil';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Ez a fájl nem adja meg az árak pénznemét. Az importálás pénzneme: $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Módosítás';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Az árak pénzneme';
+
+  @override
   String get universalImport_label_options => 'Beállítások';
 
   @override
@@ -47921,6 +48098,37 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_seller_clear => 'Eladó törlése';
 
   @override
+  String get attrLabel_buyer => 'Vevő';
+
+  @override
+  String get equipment_detail_groupSale => 'Eladás';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Eladási ár';
+
+  @override
+  String get equipment_buyer_clear => 'Vevő törlése';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Eladva neki: $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Itt eladva';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Eladva: $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Vevő';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Eladás pénzneme';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Vásárolva: $name';
   }
@@ -49726,10 +49934,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Egyéni';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (térfogat percenként)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (térfogat percenként a felszínen)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (nyomás percenként)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (nyomás percenként a felszínen)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Mérve ezen';
@@ -59695,6 +59905,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Minden merülés felszerelésének megjelenítése egy búváron a felszerelés kártyán';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Számított felhajtóerő megjelenítése a merüléseknél';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'A számított felhajtóerő a súlyok alatt jelenik meg';
+
+  @override
   String get settings_appearance_tissueColorScheme => 'Szövetterheltség színei';
 
   @override
@@ -65396,6 +65614,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Választás a névjegyekből';
 
   @override
+  String get profilePhoto_source_tagged => 'Választás a megjelölt fotókból';
+
+  @override
   String get profilePhoto_action_remove => 'Fénykép eltávolítása';
 
   @override
@@ -67530,6 +67751,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'Teljes idő';
+
+  @override
+  String get query_dives_runtimeSeconds => 'Teljes idő (s)';
 
   @override
   String get query_dives_sightings => 'Észlelések';
@@ -70684,10 +70908,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az iCloud csak a Submersion alkalmazásban érhető el Apple-eszközökön.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'A Git-kiszolgálók nem fogadnak kéréseket weboldalról. Git szinkronizálási tárhoz használd a Submersion alkalmazást telefonon vagy számítógépen.';
-
-  @override
   String get web_continueWithoutSync =>
       'Folytatás szinkronizálási tároló nélkül';
 
@@ -70710,10 +70930,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Az iCloudot csak az Apple-eszközökön futó Submersion alkalmazás éri el.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'A Git-kiszolgálók nem fogadnak kéréseket weboldalról.';
 
   @override
   String get web_googleClientId_title => 'Google-ügyfélazonosító';
@@ -70809,6 +71025,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Egy privát HTTPS-cím válasz nélkül hibázott. A böngésző dönti el, nem az alkalmazás, mely tanúsítványokban bízik: nyisd meg a kiszolgáló címét új lapon, és fogadd el vagy telepítsd a tanúsítványát, vagy győződj meg róla, hogy a kiszolgáló innen elérhető.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'A böngésző még nem tudja használni ezt a kiszolgálót';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'A böngésző nem tudott választ olvasni erről a privát címről, és nem közli az okát. Ha nem bízik a kiszolgáló tanúsítványában, nyisd meg a kiszolgáló címét új lapon, és fogadd el vagy telepítsd. Ha a kiszolgáló elutasítja az erről az oldalról érkező kéréseket, add hozzá az alábbi szabályt.';
 
   @override
   String get web_cors_title_ok => 'A kapcsolat működik';
@@ -73237,6 +73461,18 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Adja meg a célmélységet és a módot. CCR-nél válassza ki, hogy a keverék hígítógáz vagy bailout-gáz.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Az RMV: a percenként belélegzett gáz felszíni nyomásra átszámítva, hogy a különböző mélységű merülések összehasonlíthatók legyenek.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Válasszon egy naplózott merülést, vagy adja meg a palackot, a nyomásokat, az időt és az átlagos mélységet. Egy nyugodt, jellemző merülés adja a legjobb tervezési értéket.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Egy már ismert fogyasztást vált át mértékegységek között. Mind a négy felszíni érték: a mélységben leolvasott nyomásesést előbb el kell osztani a környezeti nyomással.';
 
   @override
   String get info_calculators_consumption_summary =>
@@ -75819,7 +76055,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'A visszafordulási szabály, a stresszfaktor és a problémamegoldási idő a terv vészhelyzeti tervéből és gázbeállításaiból jön. Add hozzá a társaidat a Csapat alatt. Jelölj elágazásokat a szakaszok között oldalágak és hurkok tervezéséhez. Adj meg irányt vagy áramlást egy járathoz, ha ismered.';
+      'A visszafordulási szabály, a stresszfaktor és a problémamegoldási idő a terv vészhelyzeti tervéből és gázbeállításaiból jön. Add hozzá a társaidat a Csapat alatt. A szegmenseket a merülés sorrendjében add meg, iránnyal és áramlással, ha ismered, és adj hozzá egy elágazást ott, ahol elérsz egyet. Ha egy szegmens egy korábbi elágazásból indul, a tervező kiszámolja a visszautat.';
 
   @override
   String get plannerOverhead_enable => 'Tervezés fedett környezetű merülésként';
@@ -75890,19 +76126,110 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Tartalék';
 
   @override
-  String get plannerOverhead_entrance => 'Járat a bejárattól';
-
-  @override
   String get plannerOverhead_heading => 'Iránytű-irány';
 
   @override
   String get plannerOverhead_current => 'Áramlás';
 
   @override
-  String get plannerOverhead_currentOut => 'Kifelé áramlik';
+  String get plannerOverhead_t_add => 'Elágazás elérve';
 
   @override
-  String get plannerOverhead_currentIn => 'Befelé áramlik';
+  String plannerOverhead_t_row(String label) {
+    return '$label elérve';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'Újra itt: $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Elágazás szerkesztése';
+
+  @override
+  String get plannerOverhead_t_delete => 'Elágazás eltávolítása';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Szegmensek indulnak innen: $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count szegmens innen indul: $label. Enélkül az elágazás nélkül az utolsó ponttól folytatódnak.',
+      one:
+          'Egy szegmens innen indul: $label. Enélkül az elágazás nélkül az utolsó ponttól folytatódik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Kezdőpont';
+
+  @override
+  String get plannerOverhead_startsLast => 'Utolsó pont';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Üresen: $heading, mint eddig';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Nincs áramlás';
+
+  @override
+  String get plannerOverhead_current_against => 'Velem szemben';
+
+  @override
+  String get plannerOverhead_current_with => 'Velem egy irányban';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed velem szemben';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed velem egy irányban';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Mint eddig: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Ellenőrizd az áramlást';
+
+  @override
+  String get plannerOverhead_current_ok => 'Rendben';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'Ezt az elágazást a szegmens előtt nem éred el: $label, ezért az utolsó ponttól folytatódik';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Nem került át: egy szegmens innen indul: $label, ezért ezt előbb el kell érni';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count áramlás egy-egy elágazás után csak javaslat: ellenőrizd őket',
+      one: '1 áramlás egy elágazás után csak javaslat: ellenőrizd',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Csapat tempója';
@@ -75912,34 +76239,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A leglassabb búvár úszási sebessége. Csak ott számít, ahol a járatban áramlás van.';
 
   @override
-  String get plannerOverhead_marker_add =>
-      'Elágazás vagy visszafordulás hozzáadása';
-
-  @override
-  String get plannerOverhead_marker_title => 'Útvonaljelölő';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Elágazás';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Vissza ide';
-
-  @override
   String get plannerOverhead_marker_label => 'Az elágazás neve';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Új név új elágazást jelöl. Egy már használt név azt jelenti, hogy másik járaton át újra ennél az elágazásnál vagy.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'A tervező az elágazás óta megtett járatokat ugyanazon az úton úszza vissza.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'Járat a jelölő után';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Jelölő eltávolítása';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -75955,41 +76259,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Kanyar';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'A járat itt irányt vált, elágazás nélkül. Az alábbi irány és áramlás innentől érvényes.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Kanyar, iránytű-irány $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Ezt az elágazást ez előtt a pont előtt nem éri el a terv, ezért a jelölőt figyelmen kívül hagyja';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Jelölők vezetnek vissza ide: $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count jelölő vezet vissza ide: $label. Ezen elágazás nélkül nem találnak oda utat, ezért figyelmen kívül maradnak.',
-      one:
-          'Egy jelölő vezet vissza ide: $label. Ezen elágazás nélkül nem talál oda utat, ezért figyelmen kívül marad.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Ezeket is törli';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Megtartja';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76170,7 +76442,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Kijutás: a legrövidebb idejű út az ezen a merülésen bejárt járatokon át.';
+      'Kijutás: a legkevesebb gázt igénylő út az ezen a merülésen bejárt járatokon át.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -76364,6 +76636,21 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az utolsó vizsgálat sikertelen volt';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album',
+      one: '$count album',
+    );
+    return 'A vizsgálat hiányos: $_temp0 nem lett beolvasva';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'A vizsgálat hiányos: a megosztott albumok nem lettek beolvasva';
+
+  @override
   String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
 
   @override
@@ -76371,6 +76658,40 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'Javaslatok az Immichből';
+
+  @override
+  String get media_immichRelink_title => 'Már a naplóban van';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Ezek a fotók az Immich-kiszolgálón is megvannak. Az újracsatolt fotó megtartja a fajait, a személyeit és a feliratát, és ezentúl az Immichből töltődik be.';
+
+  @override
+  String get media_immichRelink_certain => 'Azonos név és időpont';
+
+  @override
+  String get media_immichRelink_check => 'Ellenőrizd ezeket';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'Az Immichben: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'A név vagy a méret eltér';
+
+  @override
+  String get media_immichRelink_several => 'Több találat';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '$count újracsatolása';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Újracsatolva az Immichhez: $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'Átnézendő albumok';

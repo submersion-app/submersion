@@ -2840,6 +2840,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'איפוס רוחב הרשימה';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'שינוי גודל החלונית הראשית';
 
@@ -3728,6 +3731,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String buddies_action_viewAll(Object count) {
     return 'הצג הכל ($count)';
   }
+
+  @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'תמונות של $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'תמונה זו אינה זמינה במכשיר זה. נסו תמונה אחרת.';
 
   @override
   String buddies_detail_error(Object error) {
@@ -16783,6 +16795,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pdf_signerBuddy => 'שותף';
 
   @override
+  String get pdf_signerDiver => 'צולל';
+
+  @override
   String get pdf_signerInstructor => 'מדריך';
 
   @override
@@ -20711,6 +20726,94 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get gasCalculators_desc_icd =>
       'סיכון דיפוזיה הפכית איזובארית בין שני גזים';
+
+  @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'קצב הנשימה שלך, מצלילה רשומה או מנתונים שלך';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'בחירת צלילה';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'הסרת הצלילה';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'מלאו את הנתונים מצלילה רשומה או הזינו אותם בעצמכם.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'הזמן והעומק מהיומן אינם כוללים זמן על פני המים.';
+
+  @override
+  String get gasCalculators_rmv_airNote =>
+      'הנתונים שהוזנו מחושבים כאוויר. לגז אחר, בחרו צלילה רשומה.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'לא נספר: חסרים גודל או לחצים, או שהלחץ לא ירד.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'זו צלילת ריברידר. הנשימה היא מהמעגל, ולכן לחצי הבלונים אינם מראים את ה-RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'בצלילה זו נעשה שימוש ב-Avelo Hydrotank. הלחץ שלו אינו מראה את הגז שנוצל, ולכן אין RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'הגז בצלילה זו סופק מהשטח. לצינור אין לחץ שמראה את הגז שנוצל, ולכן אין RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'הזינו את גודל הבלון, שני הלחצים, זמן הצלילה והעומק הממוצע כדי לראות את ה-RMV.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'עדיין חסר: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'לחץ הסיום חייב להיות נמוך מלחץ ההתחלה.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'גז שנוצל';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי)';
+
+  @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי + זמן על פני המים × לחץ על פני המים)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'שימוש בתוכנית';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'תכנון צריכה עם $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'ערך RMV זה גבוה מהטווח של מחשבון הצריכה.';
+
+  @override
+  String get gasCalculators_rmv_open => 'חישוב RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'חישוב RMV מצלילה';
 
   @override
   String get gasCalculators_tab_density => 'צפיפות גז';
@@ -24984,6 +25087,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'ייצוא לוח (PDF)';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'בחירת פורמט לוח';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'להדפסה';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'פריסה קומפקטית עם ניגודיות גבוהה להדפסה';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'גרפי';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'פריסה חזותית בסגנון המתכנן';
+
+  @override
   String get plannerCanvas_slate_minGas => 'גז מינימלי';
 
   @override
@@ -26380,7 +26500,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'הצגה ולכידה של חתימות חבר/מדריך';
+      'חתימות הצולל, החבר והמדריך';
 
   @override
   String get diveDetailSection_equipment_name => 'ציוד';
@@ -28328,6 +28448,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_cloudSync_provider_git_subtitle => 'כל שרת Git';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'נתונים שנמחקו עדיין נמצאים בהיסטוריה של המאגר הזה. כדי להסיר אותם, סנכרנו מאפליקציית Submersion מותקנת.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'תחילה אפשרו force push לענף הזה בהגדרות של GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea או Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -33781,6 +33913,22 @@ class AppLocalizationsHe extends AppLocalizations {
       'האסימון הזה לא יכול לבצע push למאגר. תנו לו הרשאת כתיבה לתוכן המאגר.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'מאגר GitLab הזה ציבורי, ו-GitLab יפרסם את כתובת הדוא״ל שלכם עם כל שינוי שנעשה בדפדפן. הפכו את המאגר לפרטי, או השתמשו באפליקציה המותקנת.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'השרת הזה אינו זמין בדפדפן. GitHub, GitLab, Gitea ו-Forgejo זמינים. לכל שרת אחר, השתמשו באפליקציה המותקנת.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'צרו מאגר ריק עבור Submersion, או חברו את המאגר הזה תחילה מהאפליקציה המותקנת.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub לא יכול להוסיף ענף למאגר ריק מתוך דפדפן. הוסיפו קובץ README למאגר ב-GitHub ונסו שוב.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'אינדקס הקבצים בענף $branch שייך לגרסה חדשה יותר של Submersion. הסנכרון נעצר כדי שלא יאבדו קבצים; עדכנו את Submersion או בחרו ענף חדש.';
   }
@@ -33886,8 +34034,16 @@ class AppLocalizationsHe extends AppLocalizations {
       'GitLab: צרו אסימון גישה אישי או של פרויקט עם ההרשאה write_repository. תוקפם של אסימוני GitLab פג תוך שנה.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: צרו אסימון גישה אישי או של פרויקט עם ההרשאה api. תוקפם של אסימוני GitLab פג תוך שנה.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'השתמשו באסימון גישה או בסיסמה שיכולים לבצע push למאגר הזה.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'בדפדפן, השרת הזה חייב להריץ GitLab, Gitea או Forgejo. צרו אסימון גישה עם ההרשאה api ב-GitLab, או write:repository ב-Gitea וב-Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'איך יוצרים אסימון';
@@ -34863,6 +35019,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signatures_action_saveSignature => 'שמור חתימה';
 
   @override
+  String get signatures_action_sign => 'חתימה';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'חתימת $name, לא נחתם';
   }
@@ -34912,10 +35071,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signatures_buddySignature => 'חתימת שותף';
 
   @override
+  String get signatures_diverSignature => 'חתימת צולל';
+
+  @override
   String get signatures_instructorSignature => 'חתימת מדריך';
 
   @override
   String get signatures_noSignatureImage => 'אין תמונת חתימה';
+
+  @override
+  String get signatures_selfCard_you => 'אתה';
 
   @override
   String get signatures_notSigned => 'לא נחתם';
@@ -34930,7 +35095,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed מתוך $total חברי צוללים חתמו';
+    return '$signed מתוך $total חתמו';
   }
 
   @override
@@ -45156,6 +45321,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'פרופיל';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'הקובץ אינו מציין את מטבע המחירים. הם ייובאו במטבע $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'שינוי';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'מטבע המחירים';
+
+  @override
   String get universalImport_label_options => 'אפשרויות';
 
   @override
@@ -47049,6 +47225,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_seller_clear => 'ניקוי המוכר';
 
   @override
+  String get attrLabel_buyer => 'קונה';
+
+  @override
+  String get equipment_detail_groupSale => 'מכירה';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'מחיר מכירה';
+
+  @override
+  String get equipment_buyer_clear => 'ניקוי הקונה';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'נמכר ל-$name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'נמכר כאן';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'נמכר $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'נמכר ל';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'מטבע המכירה';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'נקנה מ-$name';
   }
@@ -48832,10 +49039,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'מותאם אישית';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (נפח לדקה)';
+  String get unitConverter_rates_rmvHeading => 'RMV (נפח לדקה על פני המים)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (לחץ לדקה)';
+  String get unitConverter_rates_sacHeading => 'SAC (לחץ לדקה על פני המים)';
 
   @override
   String get unitConverter_rates_measuredOn => 'נמדד על';
@@ -58765,6 +58972,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצגת הציוד של כל צלילה על צולל בכרטיס הציוד';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'הצגת הציפה המחושבת בצלילות';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'מוסיף את הציפה המחושבת מתחת למשקולות';
+
+  @override
   String get settings_appearance_tissueColorScheme => 'צבעי עומס הרקמות';
 
   @override
@@ -64389,6 +64604,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get profilePhoto_source_contacts => 'בחירה מאנשי הקשר';
 
   @override
+  String get profilePhoto_source_tagged => 'בחירה מתמונות מתויגות';
+
+  @override
   String get profilePhoto_action_remove => 'הסרת התמונה';
 
   @override
@@ -66496,6 +66714,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'משך כולל';
+
+  @override
+  String get query_dives_runtimeSeconds => 'משך כולל (s)';
 
   @override
   String get query_dives_sightings => 'תצפיות';
@@ -69633,10 +69854,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'iCloud זמין רק באפליקציית Submersion במכשירי Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'שרתי Git לא מקבלים בקשות מדף אינטרנט. השתמשו באפליקציית Submersion בטלפון או במחשב עבור מאגר סנכרון Git.';
-
-  @override
   String get web_continueWithoutSync => 'המשך ללא מאגר סנכרון';
 
   @override
@@ -69657,10 +69874,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'רק אפליקציית Submersion במכשיר Apple יכולה לגשת ל-iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'שרתי Git אינם מקבלים בקשות מדף אינטרנט.';
 
   @override
   String get web_googleClientId_title => 'מזהה לקוח של Google';
@@ -69753,6 +69966,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'כתובת פרטית ב-HTTPS נכשלה ללא תשובה. הדפדפן, לא האפליקציה, מחליט באילו אישורים לבטוח: פתח את כתובת השרת בכרטיסייה חדשה וקבל או התקן את האישור שלו, או ודא שהשרת נגיש מכאן.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'הדפדפן עדיין לא יכול להשתמש בשרת הזה';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'הדפדפן לא הצליח לקרוא תשובה מהכתובת הפרטית הזו, ואינו אומר מדוע. אם הוא לא בוטח באישור של השרת, פתחו את כתובת השרת בכרטיסייה חדשה וקבלו או התקינו אותו. אם השרת מסרב לבקשות מהאתר הזה, הוסיפו את הכלל שלמטה.';
 
   @override
   String get web_cors_title_ok => 'החיבור עובד';
@@ -72167,6 +72388,18 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'קבעו את עומק היעד ואת המצב. ב-CCR בחרו אם התערובת היא גז מדלל או גז חילוץ.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'ה-RMV שלך: הגז שנושמים בדקה, מומר ללחץ פני המים, כדי שאפשר יהיה להשוות צלילות בעומקים שונים.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'בחרו צלילה רשומה או הזינו את הבלון, הלחצים, זמן הצלילה והעומק הממוצע. צלילה רגועה ואופיינית נותנת את הערך הטוב ביותר לתכנון.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'ממיר בין יחידות קצב צריכה שכבר ידוע לכם. כל ארבעת הערכים הם על פני המים: ירידת לחץ שנקראה בעומק יש לחלק תחילה בלחץ הסביבתי.';
 
   @override
   String get info_calculators_consumption_summary =>
@@ -74761,7 +74994,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'כלל הפנייה, מקדם הלחץ וזמן פתרון התקלה לקוחים מתוכניות החירום ומהגדרות הגז של התוכנית. הוסף את בני הזוג שלך תחת צוות. סמן צמתים בין הקטעים כדי לתכנן מעברים צדדיים ולולאות. הוסף כיוון או זרם למעבר שבו אתה מכיר אותם.';
+      'כלל הפנייה, מקדם הלחץ וזמן פתרון התקלה לקוחים מתוכניות החירום ומהגדרות הגז של התוכנית. הוסף את בני הזוג שלך תחת צוות. הזן את הקטעים בסדר שבו אתה צולל אותם, עם כיוון וזרם היכן שאתה מכיר אותם, והוסף צומת במקום שבו אתה מגיע לאחד. אם קטע מתחיל בצומת קודם, המתכנן מחשב את הדרך חזרה.';
 
   @override
   String get plannerOverhead_enable => 'תכנון כצלילה בסביבה סגורה';
@@ -74831,19 +75064,108 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'עתודה';
 
   @override
-  String get plannerOverhead_entrance => 'מעבר מהכניסה';
-
-  @override
   String get plannerOverhead_heading => 'כיוון מצפן';
 
   @override
   String get plannerOverhead_current => 'זרם';
 
   @override
-  String get plannerOverhead_currentOut => 'זורם החוצה';
+  String get plannerOverhead_t_add => 'הגעה לצומת';
 
   @override
-  String get plannerOverhead_currentIn => 'זורם פנימה';
+  String plannerOverhead_t_row(String label) {
+    return 'הגעה אל $label';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'שוב ב$label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'עריכת צומת';
+
+  @override
+  String get plannerOverhead_t_delete => 'הסרת צומת';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'קטעים מתחילים ב$label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count קטעים מתחילים ב$label. בלי הצומת הזה הם ממשיכים מהנקודה האחרונה.',
+      one: 'קטע אחד מתחיל ב$label. בלי הצומת הזה הוא ממשיך מהנקודה האחרונה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'מתחיל ב';
+
+  @override
+  String get plannerOverhead_startsLast => 'הנקודה האחרונה';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'ריק: $heading, כמו קודם';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'אין זרם';
+
+  @override
+  String get plannerOverhead_current_against => 'נגדי';
+
+  @override
+  String get plannerOverhead_current_with => 'איתי';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed נגדי';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed איתי';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'כמו קודם: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'בדוק את הזרם';
+
+  @override
+  String get plannerOverhead_current_ok => 'נכון';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'לא מגיעים אל $label לפני הקטע הזה, ולכן הוא ממשיך מהנקודה האחרונה';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'לא הוזז: קטע מתחיל ב$label, ולכן צריך להגיע אל $label קודם';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count זרמים אחרי צומת הם רק הצעה: בדוק אותם',
+      one: 'זרם אחד אחרי צומת הוא רק הצעה: בדוק אותו',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'קצב הצוות';
@@ -74853,33 +75175,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'מהירות השחייה של הצולל האיטי ביותר. משמשת רק במעבר שיש בו זרם.';
 
   @override
-  String get plannerOverhead_marker_add => 'הוספת צומת או פנייה';
-
-  @override
-  String get plannerOverhead_marker_title => 'סימון מסלול';
-
-  @override
-  String get plannerOverhead_marker_junction => 'צומת';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'חזרה אל';
-
-  @override
   String get plannerOverhead_marker_label => 'שם הצומת';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'שם חדש מסמן צומת חדש. שם שכבר נמצא בשימוש אומר שחזרת לאותו צומת דרך מעבר אחר.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'המתכנן שוחה חזרה את המעברים מאז אותו צומת באותה דרך.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'מעבר אחרי הסימון הזה';
-
-  @override
-  String get plannerOverhead_marker_delete => 'הסרת סימון';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -74895,41 +75195,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'פנייה';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'המעבר משנה כאן כיוון, ללא הסתעפות. הכיוון והזרם שלמטה חלים מכאן והלאה.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'פנייה, כיוון מצפן $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'הצומת הזה לא מושג לפני הנקודה הזו, ולכן מתעלמים מהסימון';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'סימונים מובילים חזרה אל $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count סימונים מובילים חזרה אל $label. בלי הצומת הזה אין להם דרך לשם, ולכן מתעלמים מהם.',
-      one:
-          'סימון אחד מוביל חזרה אל $label. בלי הצומת הזה אין לו דרך לשם, ולכן מתעלמים ממנו.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'להסיר גם אותם';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'להשאיר אותם';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -75108,7 +75376,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'יציאה: הדרך הקצרה ביותר בזמן דרך מעברים שנצללו בצלילה הזו.';
+      'יציאה: הדרך שדורשת הכי מעט גז, דרך מעברים שנצללו בצלילה הזו.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -75298,6 +75566,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_immich_scan_failed => 'הסריקה האחרונה נכשלה';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אלבומים לא נקראו',
+      one: 'אלבום אחד לא נקרא',
+    );
+    return 'הסריקה לא הושלמה: $_temp0';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'הסריקה לא הושלמה: האלבומים המשותפים לא נקראו';
+
+  @override
   String get media_immich_scanTooltip => 'סרוק את Immich לחיפוש תמונות';
 
   @override
@@ -75305,6 +75588,40 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'מוצעות מ-Immich';
+
+  @override
+  String get media_immichRelink_title => 'כבר ביומן שלך';
+
+  @override
+  String get media_immichRelink_intro =>
+      'התמונות האלה נמצאות גם בשרת Immich שלך. תמונה שקושרה מחדש שומרת על המינים, האנשים והכיתוב, ומעכשיו נקראת מ-Immich.';
+
+  @override
+  String get media_immichRelink_certain => 'אותו שם ואותה שעה';
+
+  @override
+  String get media_immichRelink_check => 'כדאי לבדוק';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'ב-Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'השם או הגודל שונים';
+
+  @override
+  String get media_immichRelink_several => 'יותר מהתאמה אחת';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'קישור מחדש של $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'קושרו מחדש ל-Immich: $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'אלבומים לסריקה';

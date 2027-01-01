@@ -236,7 +236,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // read selects the whole row.
     await _assertTransmitterRentalCylindersColumn();
 
-    // v750: value_optional on the pre-dive template and run steps (issue
+    // v830: value_optional on the pre-dive template and run steps (issue
     // #6271). Every step read selects the whole row.
     await _assertPreDiveValueOptionalColumns();
   }

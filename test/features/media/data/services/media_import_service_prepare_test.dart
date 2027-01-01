@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
 import 'media_import_service_test.mocks.dart';
 
@@ -51,6 +52,40 @@ void main() {
     expect(prepared.map((p) => p.item.platformAssetId), ['a1', 'a2']);
     expect(prepared.every((p) => p.item.id.isNotEmpty), isTrue);
     verifyNever(repository.createMedia(any));
+  });
+
+  // Issue #6293: the picker shows it as not linked, so picking it is the
+  // diver's choice. Only the scans leave it out.
+  test('prepareForDive keeps a pick that a photo server holds too', () async {
+    when(repository.getGalleryLinksForDive('dive-1')).thenAnswer(
+      (_) async => [
+        MediaItem(
+          id: 'm1',
+          diveId: 'dive-1',
+          sourceType: MediaSourceType.serviceConnector,
+          remoteAssetId: 'im1',
+          originalFilename: 'IMG_1.HEIC',
+          mediaType: MediaType.photo,
+          takenAt: DateTime.utc(2024, 1, 15, 10, 30),
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+        ),
+      ],
+    );
+    final prepared = await service.prepareForDive(
+      selectedAssets: [
+        AssetInfo(
+          id: 'a1',
+          type: AssetType.image,
+          createDateTime: DateTime(2024, 1, 15, 10, 30),
+          width: 1920,
+          height: 1080,
+          filename: 'IMG_1.HEIC',
+        ),
+      ],
+      dive: dive,
+    );
+    expect(prepared.map((p) => p.item.platformAssetId), ['a1']);
   });
 
   test('prepareForDive leaves out what the dive already links', () async {

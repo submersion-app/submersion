@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'{title} map view'**
   String accessibility_label_mapViewTitle(Object title);
 
+  /// Screen reader action on the divider between the list and detail panes that puts the list back to its default width
+  ///
+  /// In en, this message translates to:
+  /// **'Reset list width'**
+  String get accessibility_label_resetMasterPaneWidth;
+
   /// Semantics label for the draggable divider between the master and detail panes in master-detail scaffold
   ///
   /// In en, this message translates to:
@@ -5800,6 +5806,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View All ({count})'**
   String buddies_action_viewAll(Object count);
+
+  /// No description provided for @buddies_taggedPhotos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String buddies_taggedPhotos_title(String name);
+
+  /// No description provided for @buddies_taggedPhotos_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is not available on this device. Try another one.'**
+  String get buddies_taggedPhotos_unavailable;
 
   /// No description provided for @buddies_detail_error.
   ///
@@ -27070,6 +27088,12 @@ abstract class AppLocalizations {
   /// **'Buddy'**
   String get pdf_signerBuddy;
 
+  /// Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get pdf_signerDiver;
+
   /// No description provided for @pdf_signerInstructor.
   ///
   /// In en, this message translates to:
@@ -33276,6 +33300,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Isobaric counterdiffusion risk between two gases'**
   String get gasCalculators_desc_icd;
+
+  /// No description provided for @gasCalculators_tab_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV'**
+  String get gasCalculators_tab_rmv;
+
+  /// No description provided for @gasCalculators_desc_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Your breathing rate, from a logged dive or your own figures'**
+  String get gasCalculators_desc_rmv;
+
+  /// No description provided for @gasCalculators_rmv_chooseDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dive'**
+  String get gasCalculators_rmv_chooseDive;
+
+  /// No description provided for @gasCalculators_rmv_clearDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the dive'**
+  String get gasCalculators_rmv_clearDive;
+
+  /// No description provided for @gasCalculators_rmv_diveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the figures from a logged dive, or enter them yourself.'**
+  String get gasCalculators_rmv_diveHint;
+
+  /// No description provided for @gasCalculators_rmv_timeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and depth from the logbook leave out time at the surface.'**
+  String get gasCalculators_rmv_timeNote;
+
+  /// No description provided for @gasCalculators_rmv_airNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered figures count as air. For another gas, choose a logged dive.'**
+  String get gasCalculators_rmv_airNote;
+
+  /// No description provided for @gasCalculators_rmv_notCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted: size or pressures are missing, or the pressure did not fall.'**
+  String get gasCalculators_rmv_notCounted;
+
+  /// No description provided for @gasCalculators_rmv_rebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.'**
+  String get gasCalculators_rmv_rebreather;
+
+  /// No description provided for @gasCalculators_rmv_hydrotank.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_hydrotank;
+
+  /// No description provided for @gasCalculators_rmv_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive was fed from the surface. The hose has no pressure that shows the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_surfaceSupply;
+
+  /// No description provided for @gasCalculators_rmv_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.'**
+  String get gasCalculators_rmv_incomplete;
+
+  /// No description provided for @gasCalculators_rmv_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {fields}'**
+  String gasCalculators_rmv_missing(String fields);
+
+  /// No description provided for @gasCalculators_rmv_pressureNotFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'The end pressure must be lower than the start pressure.'**
+  String get gasCalculators_rmv_pressureNotFalling;
+
+  /// No description provided for @gasCalculators_rmv_sac.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC: {rate}'**
+  String gasCalculators_rmv_sac(String rate);
+
+  /// No description provided for @gasCalculators_rmv_gasUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas used'**
+  String get gasCalculators_rmv_gasUsed;
+
+  /// No description provided for @gasCalculators_rmv_formula.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure)'**
+  String get gasCalculators_rmv_formula;
+
+  /// No description provided for @gasCalculators_rmv_formulaSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure + time at the surface × surface pressure)'**
+  String get gasCalculators_rmv_formulaSurface;
+
+  /// No description provided for @gasCalculators_rmv_useInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in plan'**
+  String get gasCalculators_rmv_useInPlan;
+
+  /// No description provided for @gasCalculators_rmv_useInConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan gas use with {rmv}'**
+  String gasCalculators_rmv_useInConsumption(String rmv);
+
+  /// No description provided for @gasCalculators_rmv_aboveConsumptionRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This RMV is above the range of the Consumption calculator.'**
+  String get gasCalculators_rmv_aboveConsumptionRange;
+
+  /// No description provided for @gasCalculators_rmv_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV'**
+  String get gasCalculators_rmv_open;
+
+  /// No description provided for @gasCalculators_rmv_openFromDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV from a dive'**
+  String get gasCalculators_rmv_openFromDive;
 
   /// No description provided for @gasCalculators_tab_density.
   ///
@@ -39811,6 +39973,36 @@ abstract class AppLocalizations {
   /// **'Export slate (PDF)'**
   String get plannerCanvas_slate_menu;
 
+  /// No description provided for @plannerCanvas_slate_formatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose slate format'**
+  String get plannerCanvas_slate_formatTitle;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable'**
+  String get plannerCanvas_slate_formatPrintable;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast compact layout for printing'**
+  String get plannerCanvas_slate_formatPrintableSubtitle;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic'**
+  String get plannerCanvas_slate_formatGraphic;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual layout styled like the planner'**
+  String get plannerCanvas_slate_formatGraphicSubtitle;
+
   /// No description provided for @plannerCanvas_slate_minGas.
   ///
   /// In en, this message translates to:
@@ -42052,7 +42244,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveDetailSection_signatures_description.
   ///
   /// In en, this message translates to:
-  /// **'Buddy/instructor signature display and capture'**
+  /// **'Diver, buddy and instructor signatures'**
   String get diveDetailSection_signatures_description;
 
   /// No description provided for @diveDetailSection_equipment_name.
@@ -45193,6 +45385,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any Git host'**
   String get settings_cloudSync_provider_git_subtitle;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.'**
+  String get settings_cloudSync_provider_git_removalPending;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending_gitlab.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow force push on this branch in GitLab\'s settings.'**
+  String get settings_cloudSync_provider_git_removalPending_gitlab;
+
+  /// No description provided for @settings_cloudSync_provider_git_subtitle_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub, GitLab, Gitea or Forgejo'**
+  String get settings_cloudSync_provider_git_subtitle_browser;
 
   /// No description provided for @settings_cloudSync_provider_git_lastReset.
   ///
@@ -54535,6 +54745,30 @@ abstract class AppLocalizations {
   /// **'This token cannot push to the repository. Give it write access to the repository\'s contents.'**
   String get settings_gitConfig_error_forbidden;
 
+  /// No description provided for @settings_gitConfig_error_committerExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.'**
+  String get settings_gitConfig_error_committerExposed;
+
+  /// No description provided for @settings_gitConfig_error_hostNotInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.'**
+  String get settings_gitConfig_error_hostNotInBrowser;
+
+  /// No description provided for @settings_gitConfig_error_needsEmptyRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an empty repository for Submersion, or connect this one from the installed app first.'**
+  String get settings_gitConfig_error_needsEmptyRepository;
+
+  /// No description provided for @settings_gitConfig_error_needsFirstCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.'**
+  String get settings_gitConfig_error_needsFirstCommit;
+
   /// No description provided for @settings_gitConfig_error_indexUnreadable.
   ///
   /// In en, this message translates to:
@@ -54697,11 +54931,23 @@ abstract class AppLocalizations {
   /// **'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.'**
   String get settings_gitConfig_host_gitlab;
 
+  /// No description provided for @settings_gitConfig_host_gitlab_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.'**
+  String get settings_gitConfig_host_gitlab_browser;
+
   /// No description provided for @settings_gitConfig_host_other.
   ///
   /// In en, this message translates to:
   /// **'Use an access token or password that can push to this repository.'**
   String get settings_gitConfig_host_other;
+
+  /// No description provided for @settings_gitConfig_host_other_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.'**
+  String get settings_gitConfig_host_other_browser;
 
   /// No description provided for @settings_gitConfig_host_tokenHelp.
   ///
@@ -56393,6 +56639,12 @@ abstract class AppLocalizations {
   /// **'Save Signature'**
   String get signatures_action_saveSignature;
 
+  /// Button with which the diver signs their own dive, on their row of the Signatures card
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signatures_action_sign;
+
   /// Accessibility label for a buddy signature card that has not been signed
   ///
   /// In en, this message translates to:
@@ -56477,6 +56729,12 @@ abstract class AppLocalizations {
   /// **'Buddy Signature'**
   String get signatures_buddySignature;
 
+  /// Title of the diver's own signature in its full view
+  ///
+  /// In en, this message translates to:
+  /// **'Diver Signature'**
+  String get signatures_diverSignature;
+
   /// Label for instructor signature section
   ///
   /// In en, this message translates to:
@@ -56488,6 +56746,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No signature image'**
   String get signatures_noSignatureImage;
+
+  /// Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get signatures_selfCard_you;
 
   /// Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked).
   ///
@@ -56507,10 +56771,10 @@ abstract class AppLocalizations {
   /// **'Signed'**
   String get signatures_signed;
 
-  /// Accessibility label for the signed count badge
+  /// Accessibility label for the signed count badge: how many of the diver and their buddies have signed
   ///
   /// In en, this message translates to:
-  /// **'{signed} of {total} buddies have signed'**
+  /// **'{signed} of {total} have signed'**
   String signatures_signedCountSemantics(Object signed, Object total);
 
   /// Timestamp showing when a signature was made
@@ -71685,6 +71949,24 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get universalImport_computerOwner_profileLabel;
 
+  /// Import review step: shown when the file has prices but no currency; the currency the import assumes
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not say which currency its prices are in. They will be imported as {currency}.'**
+  String universalImport_priceCurrency_notice(String currency);
+
+  /// Button beside the assumed currency that opens the currency picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get universalImport_priceCurrency_change;
+
+  /// Title of the picker for the currency of the prices in an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'Currency of the prices'**
+  String get universalImport_priceCurrency_pickerTitle;
+
   /// Label for the import options button
   ///
   /// In en, this message translates to:
@@ -74743,6 +75025,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear seller'**
   String get equipment_seller_clear;
+
+  /// Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get attrLabel_buyer;
+
+  /// Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get equipment_detail_groupSale;
+
+  /// Label of the price a gear item was sold for (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Price'**
+  String get equipment_edit_salePriceLabel;
+
+  /// Tooltip on the chip naming a linked buyer; pressing it removes the buyer
+  ///
+  /// In en, this message translates to:
+  /// **'Clear buyer'**
+  String get equipment_buyer_clear;
+
+  /// Heading on a buddy page above the gear sold to that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to {name}'**
+  String equipment_soldTo_title(String name);
+
+  /// Heading on a dive center page above the gear the diver sold to that center
+  ///
+  /// In en, this message translates to:
+  /// **'Sold here'**
+  String get equipment_soldHere_title;
+
+  /// When a gear item was sold, on its row in a buddy's or dive center's Sold to list
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String equipment_rowLabel_sold(String date);
+
+  /// Conflict dialog label for the buddy or dive center a gear item was sold to
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to'**
+  String get settings_conflict_ref_soldTo;
+
+  /// Conflict dialog label for the currency of a gear item's sale price
+  ///
+  /// In en, this message translates to:
+  /// **'Sale currency'**
+  String get settings_conflict_field_saleCurrency;
 
   /// Heading on a buddy page above the gear bought from that buddy
   ///
@@ -77922,13 +78258,13 @@ abstract class AppLocalizations {
   /// No description provided for @unitConverter_rates_rmvHeading.
   ///
   /// In en, this message translates to:
-  /// **'RMV (volume per minute)'**
+  /// **'RMV (volume per minute at the surface)'**
   String get unitConverter_rates_rmvHeading;
 
   /// No description provided for @unitConverter_rates_sacHeading.
   ///
   /// In en, this message translates to:
-  /// **'SAC (pressure per minute)'**
+  /// **'SAC (pressure per minute at the surface)'**
   String get unitConverter_rates_sacHeading;
 
   /// No description provided for @unitConverter_rates_measuredOn.
@@ -93920,6 +94256,18 @@ abstract class AppLocalizations {
   /// **'Draw each dive\'s gear on a diver in its equipment card'**
   String get settings_appearance_showDiveFigure_subtitle;
 
+  /// No description provided for @settings_appearance_showModeledBuoyancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show modeled buoyancy on dives'**
+  String get settings_appearance_showModeledBuoyancy;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the calculated buoyancy below the weights'**
+  String get settings_appearance_showModeledBuoyancy_subtitle;
+
   /// No description provided for @settings_appearance_tissueColorScheme.
   ///
   /// In en, this message translates to:
@@ -102366,6 +102714,12 @@ abstract class AppLocalizations {
   /// **'Choose from Contacts'**
   String get profilePhoto_source_contacts;
 
+  /// No description provided for @profilePhoto_source_tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Tagged Photos'**
+  String get profilePhoto_source_tagged;
+
   /// No description provided for @profilePhoto_action_remove.
   ///
   /// In en, this message translates to:
@@ -105647,6 +106001,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Runtime'**
   String get query_dives_runtime;
+
+  /// Measured dive runtime in seconds in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (s)'**
+  String get query_dives_runtimeSeconds;
 
   /// Field label in the query builder
   ///
@@ -110432,12 +110792,6 @@ abstract class AppLocalizations {
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.'**
-  String get web_unavailable_reason_git;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
   /// **'Continue without a sync store'**
   String get web_continueWithoutSync;
 
@@ -110470,12 +110824,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the Submersion app on an Apple device can reach iCloud.'**
   String get web_unavailable_offer_icloud;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page.'**
-  String get web_unavailable_offer_git;
 
   /// Web app (issue #4121)
   ///
@@ -110626,6 +110974,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.'**
   String get web_cors_explain_tlsOrUnreachable;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser cannot use this server yet'**
+  String get web_cors_title_blockedOrUntrusted;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.'**
+  String get web_cors_explain_blockedOrUntrusted;
 
   /// Web app (issue #4121)
   ///
@@ -114493,6 +114853,24 @@ abstract class AppLocalizations {
   /// **'Set the target depth and the mode. On CCR, choose whether the mix is a diluent or a bailout gas.'**
   String get info_calculators_bestMix_howToUse;
 
+  /// No description provided for @info_calculators_rmv_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RMV: the gas you breathe per minute, converted to surface pressure so that dives at different depths compare.'**
+  String get info_calculators_rmv_summary;
+
+  /// No description provided for @info_calculators_rmv_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logged dive or enter the cylinder, its pressures, the dive time and the average depth. A calm, typical dive gives the best planning figure.'**
+  String get info_calculators_rmv_howToUse;
+
+  /// No description provided for @info_unitConverter_rates_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Converts a rate you already know between units. All four are surface rates: a pressure drop read at depth must first be divided by the ambient pressure.'**
+  String get info_unitConverter_rates_summary;
+
   /// No description provided for @info_calculators_consumption_summary.
   ///
   /// In en, this message translates to:
@@ -118298,7 +118676,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_plannerOverhead_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.'**
   String get info_plannerOverhead_howToUse;
 
   /// No description provided for @plannerOverhead_enable.
@@ -118414,12 +118792,6 @@ abstract class AppLocalizations {
   /// **'Reserve'**
   String get plannerOverhead_buddy_reserve;
 
-  /// No description provided for @plannerOverhead_entrance.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage from the entrance'**
-  String get plannerOverhead_entrance;
-
   /// No description provided for @plannerOverhead_heading.
   ///
   /// In en, this message translates to:
@@ -118432,17 +118804,131 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plannerOverhead_current;
 
-  /// No description provided for @plannerOverhead_currentOut.
+  /// No description provided for @plannerOverhead_t_add.
   ///
   /// In en, this message translates to:
-  /// **'Flows out'**
-  String get plannerOverhead_currentOut;
+  /// **'T reached'**
+  String get plannerOverhead_t_add;
 
-  /// No description provided for @plannerOverhead_currentIn.
+  /// No description provided for @plannerOverhead_t_row.
   ///
   /// In en, this message translates to:
-  /// **'Flows in'**
-  String get plannerOverhead_currentIn;
+  /// **'{label} reached'**
+  String plannerOverhead_t_row(String label);
+
+  /// No description provided for @plannerOverhead_t_rowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at {label}'**
+  String plannerOverhead_t_rowBack(String label);
+
+  /// No description provided for @plannerOverhead_t_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit T'**
+  String get plannerOverhead_t_edit;
+
+  /// No description provided for @plannerOverhead_t_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove T'**
+  String get plannerOverhead_t_delete;
+
+  /// No description provided for @plannerOverhead_t_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments start at {label}'**
+  String plannerOverhead_t_deleteTitle(String label);
+
+  /// No description provided for @plannerOverhead_t_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One segment starts at {label}. Without this T it carries on from the last point.} other{{count} segments start at {label}. Without this T they carry on from the last point.}}'**
+  String plannerOverhead_t_deleteBody(String label, int count);
+
+  /// No description provided for @plannerOverhead_startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get plannerOverhead_startsAt;
+
+  /// No description provided for @plannerOverhead_startsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last point'**
+  String get plannerOverhead_startsLast;
+
+  /// No description provided for @plannerOverhead_headingAsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: {heading}, as before'**
+  String plannerOverhead_headingAsBefore(String heading);
+
+  /// No description provided for @plannerOverhead_current_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No current'**
+  String get plannerOverhead_current_none;
+
+  /// No description provided for @plannerOverhead_current_against.
+  ///
+  /// In en, this message translates to:
+  /// **'Against me'**
+  String get plannerOverhead_current_against;
+
+  /// No description provided for @plannerOverhead_current_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With me'**
+  String get plannerOverhead_current_with;
+
+  /// No description provided for @plannerOverhead_current_againstValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} against me'**
+  String plannerOverhead_current_againstValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_withValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} with me'**
+  String plannerOverhead_current_withValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_asBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'As before: {current}'**
+  String plannerOverhead_current_asBefore(String current);
+
+  /// No description provided for @plannerOverhead_current_check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the current'**
+  String get plannerOverhead_current_check;
+
+  /// No description provided for @plannerOverhead_current_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get plannerOverhead_current_ok;
+
+  /// No description provided for @plannerOverhead_start_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is not reached before this segment, so it carries on from the last point'**
+  String plannerOverhead_start_ignored(String label);
+
+  /// No description provided for @plannerOverhead_move_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moved: a segment starts at {label}, so {label} has to be reached first'**
+  String plannerOverhead_move_blocked(String label);
+
+  /// No description provided for @plannerOverhead_result_checkCurrents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 current after a T is only suggested: check it} other{{count} currents after a T are only suggested: check them}}'**
+  String plannerOverhead_result_checkCurrents(int count);
 
   /// No description provided for @plannerOverhead_pace.
   ///
@@ -118456,30 +118942,6 @@ abstract class AppLocalizations {
   /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
   String get plannerOverhead_paceHelp;
 
-  /// No description provided for @plannerOverhead_marker_add.
-  ///
-  /// In en, this message translates to:
-  /// **'Add junction or turn'**
-  String get plannerOverhead_marker_add;
-
-  /// No description provided for @plannerOverhead_marker_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Route marker'**
-  String get plannerOverhead_marker_title;
-
-  /// No description provided for @plannerOverhead_marker_junction.
-  ///
-  /// In en, this message translates to:
-  /// **'Junction'**
-  String get plannerOverhead_marker_junction;
-
-  /// No description provided for @plannerOverhead_marker_turnBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to'**
-  String get plannerOverhead_marker_turnBack;
-
   /// No description provided for @plannerOverhead_marker_label.
   ///
   /// In en, this message translates to:
@@ -118491,24 +118953,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
   String get plannerOverhead_marker_labelHelp;
-
-  /// No description provided for @plannerOverhead_marker_turnBackHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The planner swims the passages since that junction back the same way.'**
-  String get plannerOverhead_marker_turnBackHelp;
-
-  /// No description provided for @plannerOverhead_marker_nextPassage.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage after this marker'**
-  String get plannerOverhead_marker_nextPassage;
-
-  /// No description provided for @plannerOverhead_marker_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove marker'**
-  String get plannerOverhead_marker_delete;
 
   /// No description provided for @plannerOverhead_marker_junctionChip.
   ///
@@ -118528,47 +118972,11 @@ abstract class AppLocalizations {
   /// **'Bend'**
   String get plannerOverhead_marker_bend;
 
-  /// No description provided for @plannerOverhead_marker_bendHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
-  String get plannerOverhead_marker_bendHelp;
-
   /// No description provided for @plannerOverhead_marker_bendChip.
   ///
   /// In en, this message translates to:
   /// **'Bend, compass heading {heading}°'**
   String plannerOverhead_marker_bendChip(String heading);
-
-  /// No description provided for @plannerOverhead_marker_ignored.
-  ///
-  /// In en, this message translates to:
-  /// **'This junction is not reached before this point, so the marker is ignored'**
-  String get plannerOverhead_marker_ignored;
-
-  /// No description provided for @plannerOverhead_marker_dependentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Markers lead back to {label}'**
-  String plannerOverhead_marker_dependentsTitle(String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
-  String plannerOverhead_marker_dependentsBody(int count, String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove them too'**
-  String get plannerOverhead_marker_dependentsRemove;
-
-  /// No description provided for @plannerOverhead_marker_dependentsKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep them'**
-  String get plannerOverhead_marker_dependentsKeep;
 
   /// No description provided for @plannerOverhead_result_turnAt.
   ///
@@ -118830,7 +119238,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_sheet_f6.
   ///
   /// In en, this message translates to:
-  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  /// **'Exit: the way that needs the least gas, through passages dived on this dive.'**
   String get plannerOverhead_sheet_f6;
 
   /// No description provided for @plannerOverhead_sheet_f7.
@@ -119117,6 +119525,18 @@ abstract class AppLocalizations {
   /// **'The last scan failed'**
   String get settings_immich_scan_failed;
 
+  /// Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read'**
+  String settings_immich_scan_incomplete(int count);
+
+  /// As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: shared albums not read'**
+  String get settings_immich_scan_incompleteList;
+
   /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
   ///
   /// In en, this message translates to:
@@ -119134,6 +119554,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested from Immich'**
   String get media_immich_suggestions_title;
+
+  /// Title of the page listing photos an Immich scan found on their dives already, attached from the gallery or a file
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your log'**
+  String get media_immichRelink_title;
+
+  /// Explains the page: relinking changes only where the photo is read from
+  ///
+  /// In en, this message translates to:
+  /// **'These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.'**
+  String get media_immichRelink_intro;
+
+  /// Heading over photos whose file name and capture time match the server's copy
+  ///
+  /// In en, this message translates to:
+  /// **'Same name and time'**
+  String get media_immichRelink_certain;
+
+  /// Heading over photos whose match the diver should look at before relinking
+  ///
+  /// In en, this message translates to:
+  /// **'Check these'**
+  String get media_immichRelink_check;
+
+  /// What to check: the capture time the server has, when it is another one
+  ///
+  /// In en, this message translates to:
+  /// **'On Immich: {time}'**
+  String media_immichRelink_otherTime(String time);
+
+  /// What to check: the capture time matches, but the file name is missing or the picture size differs
+  ///
+  /// In en, this message translates to:
+  /// **'Name or size differs'**
+  String get media_immichRelink_timeOnly;
+
+  /// What to check: the photo or the server's copy matches more than one
+  ///
+  /// In en, this message translates to:
+  /// **'More than one match'**
+  String get media_immichRelink_several;
+
+  /// Button that relinks the ticked photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Relink {count}'**
+  String media_immichRelink_apply(int count);
+
+  /// Snackbar after relinking: how many photos and videos moved
+  ///
+  /// In en, this message translates to:
+  /// **'Relinked to Immich: {count}'**
+  String media_immichRelink_done(int count);
 
   /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
   ///

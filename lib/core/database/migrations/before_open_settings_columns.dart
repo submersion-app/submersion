@@ -145,5 +145,8 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v700 backstop: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site (issue #5967).
     await _assertAutoSiteAssignmentColumns();
+
+    // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
+    await _assertShowModeledBuoyancyColumn();
   }
 }

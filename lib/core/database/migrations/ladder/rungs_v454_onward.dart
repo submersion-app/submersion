@@ -227,12 +227,27 @@ extension RungsFromV454 on AppDatabase {
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
 
-    // v750 (issue #6271): value_optional on pre_dive_checklist_template_items
+    // v780 (issue #6254): equipment.buyer_buddy_id, buyer_dive_center_id,
+    // sale_price and sale_currency, what a gear item sold for and to whom.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 780: an older reader would drop the sale and later publish it as
+    // null. Numbered 780: main holds 700, and open PRs claim up to 760.
+    if (from < 780) await _assertEquipmentSaleColumns();
+    if (from < 780) await reportProgress();
+
+    // v790 (issue #6320): diver_settings.show_modeled_buoyancy, whether a
+    // dive's page shows the modeled buoyancy below its weights. Defaulted
+    // on, no backfill, re-asserted in beforeOpen. The floor does not move.
+    // Numbered 790: main holds 700, and open PRs claim 701 to 780.
+    if (from < 790) await _assertShowModeledBuoyancyColumn();
+    if (from < 790) await reportProgress();
+
+    // v830 (issue #6271): value_optional on pre_dive_checklist_template_items
     // and pre_dive_session_items, a required step that may be done without
     // its reading. Defaulted off, no backfill; re-asserted in beforeOpen. The
-    // floor does not move. Numbered 750: main holds 700, and open pull
-    // requests claim up to 740.
-    if (from < 750) await _assertPreDiveValueOptionalColumns();
-    if (from < 750) await reportProgress();
+    // floor does not move. Numbered 830: main holds 790, and open
+    // PRs claim up to 810.
+    if (from < 830) await _assertPreDiveValueOptionalColumns();
+    if (from < 830) await reportProgress();
   }
 }

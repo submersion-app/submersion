@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v750: value_optional on the pre-dive template and run steps, a
+/// Schema v830: value_optional on the pre-dive template and run steps, a
 /// required step that may be done without its reading (issue #6271). Off by
 /// default and additive, so the sync floor holds.
 void main() {
@@ -58,17 +58,17 @@ void main() {
     }
   }
 
-  test('v750 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(750));
-    expect(AppDatabase.migrationVersions, contains(750));
+  test('v830 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(830));
+    expect(AppDatabase.migrationVersions, contains(830));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(750));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(830));
   });
 
-  // 749 climbs the rung; 750 without the columns is healed in beforeOpen.
-  for (final version in [749, 750]) {
+  // 829 climbs the rung; 830 without the columns is healed in beforeOpen.
+  for (final version in [829, 830]) {
     test(
       'a database at v$version without the columns gains them, off',
       () async {

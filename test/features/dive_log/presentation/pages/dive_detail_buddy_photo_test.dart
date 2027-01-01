@@ -88,6 +88,9 @@ Future<void> _pump(
         buddySignaturesForDiveProvider(
           dive.id,
         ).overrideWith((ref) async => <Signature>[]),
+        selfSignaturesForDiveProvider(
+          dive.id,
+        ).overrideWith((ref) async => <Signature>[]),
       ],
       child: MaterialApp(
         locale: const Locale('en'),

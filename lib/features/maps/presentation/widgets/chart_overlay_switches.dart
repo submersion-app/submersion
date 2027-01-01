@@ -36,8 +36,8 @@ class ChartOverlaySwitches extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
     final seamarks = ref.watch(settingsProvider.select((s) => s.mapSeamarks));
     final noaa = ref.watch(settingsProvider.select((s) => s.mapNoaaCharts));
-    final appearance = ref.watch(
-      settingsProvider.select((s) => s.seascapeAppearance),
+    final depth = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance.mapDepthOverlay),
     );
 
     Widget row({
@@ -80,11 +80,11 @@ class ChartOverlaySwitches extends ConsumerWidget {
         ),
         row(
           key: 'depth',
-          value: appearance.mapDepthOverlay,
+          value: depth,
           title: l10n.maps_overlay_depth,
           hint: l10n.maps_overlay_depth_hint,
-          onChanged: (on) => notifier.setSeascapeAppearance(
-            appearance.copyWith(mapDepthOverlay: on),
+          onChanged: (on) => notifier.updateSeascapeAppearance(
+            (a) => a.copyWith(mapDepthOverlay: on),
           ),
         ),
       ],

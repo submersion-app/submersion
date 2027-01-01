@@ -170,7 +170,7 @@ extension PreDiveMigrations on AppDatabase {
     'INTEGER NOT NULL DEFAULT 10',
   );
 
-  /// v750: a required step that may be done without its reading (issue
+  /// v830: a required step that may be done without its reading (issue
   /// #6271), on the template and on the run. Idempotent; called from the rung
   /// and the beforeOpen backstop.
   Future<void> _assertPreDiveValueOptionalColumns() async {

@@ -1,7 +1,7 @@
 name: submersion
 description: An open-source dive logging application for scuba divers.
 publish_to: 'none'
-version: 1.8.9+137
+version: 1.9.0+138
 
 environment:
   # The language version stays at 3.10: raising this floor moves every file
@@ -108,7 +108,9 @@ dependencies:
   # load (issue #4168).
   submersion_google_sign_in_web:
     path: packages/submersion_google_sign_in_web
-  googleapis_auth: ^2.0.0
+  # 2.3.5 stopped sending every request with a chunked body, which Google
+  # answered with stray 400s (issue #6300).
+  googleapis_auth: ^2.3.5
 
   # Platform Integration
   libdivecomputer_plugin:

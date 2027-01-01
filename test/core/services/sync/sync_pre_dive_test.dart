@@ -100,7 +100,7 @@ void main() {
       expect(data.preDiveSessionItems, hasLength(1));
       expect(data.preDiveSessionItems.single['state'], 'done');
 
-      // The optional value travels, and a peer from before v750 that omits
+      // The optional value travels, and a peer from before v830 that omits
       // it neither fails to apply nor resets the choice here (issue #6271).
       final sentItem = data.preDiveChecklistTemplateItems.singleWhere(
         (r) => r['title'] == 'Gas on',
