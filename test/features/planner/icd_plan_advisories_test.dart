@@ -43,7 +43,7 @@ void main() {
     for (final issue in issues) {
       expect(
         planIssueText(labels, issue, const UnitFormatter(AppSettings())),
-        issue.message,
+        contains('20/55 → 50/0'),
       );
       expect(issue.message, contains('at 21.0 m (runtime 60s)'));
     }
@@ -70,6 +70,49 @@ void main() {
       (i) => i.type == PlanIssueType.icdNitrogenRise,
     );
     expect(rise.value, closeTo(1.9 * 45 / 82, 1e-12));
+  });
+
+  test('checks gas switches folded into ascent rows at their switch depth', () {
+    final issues = icdPlanAdvisories(const [
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.level,
+        depthMeters: 30,
+        durationSeconds: 60,
+        runtimeSeconds: 60,
+        gasFO2: .18,
+        gasFHe: .45,
+        tankId: 'bottom',
+      ),
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.stop,
+        depthMeters: 6,
+        durationSeconds: 60,
+        runtimeSeconds: 180,
+        gasFO2: .50,
+        gasFHe: 0,
+        tankId: 'deco',
+        foldedTravel: [
+          PlanFoldedTravel(
+            fromDepthMeters: 30,
+            toDepthMeters: 21,
+            seconds: 60,
+            tankId: 'bottom',
+          ),
+          PlanFoldedTravel(
+            fromDepthMeters: 21,
+            toDepthMeters: 6,
+            seconds: 60,
+            tankId: 'deco',
+          ),
+        ],
+      ),
+    ], environment: DiveEnvironment.standard);
+
+    final switchIssue = issues.singleWhere(
+      (issue) => issue.type == PlanIssueType.icdRuleOfFifths,
+    );
+    expect(switchIssue.atDepth, 21);
+    expect(switchIssue.atRuntime, 120);
   });
 
   test('does not warn below the configured threshold', () {

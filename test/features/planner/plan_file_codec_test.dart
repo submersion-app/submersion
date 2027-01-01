@@ -32,6 +32,8 @@ domain.DivePlan _plan() {
     sacBottom: 16.0,
     sacDeco: 13.0,
     reservePressure: 60.0,
+    icdWarningsEnabled: false,
+    icdNitrogenRiseLimitBar: 0.8,
     setpointLow: 0.7,
     setpointHigh: 1.4,
     setpointSwitchDepth: 12.0,
@@ -105,6 +107,8 @@ void main() {
     expect(restored.sacBottom, original.sacBottom);
     expect(restored.sacDeco, original.sacDeco);
     expect(restored.reservePressure, original.reservePressure);
+    expect(restored.icdWarningsEnabled, isFalse);
+    expect(restored.icdNitrogenRiseLimitBar, 0.8);
     expect(restored.setpointHigh, original.setpointHigh);
     expect(restored.setpointSwitchDepth, original.setpointSwitchDepth);
     expect(restored.deviationDepthDelta, original.deviationDepthDelta);

@@ -58,6 +58,8 @@ domain.DivePlan _fullPlan() {
     ppO2Deco: 1.5,
     bestMixEndMeters: 28.0,
     o2Narcotic: false,
+    icdWarningsEnabled: false,
+    icdNitrogenRiseLimitBar: 0.8,
     surfaceInterval: const Duration(hours: 2),
     deviationDepthDelta: 6.0,
     deviationTimeMinutes: 5,
@@ -131,6 +133,8 @@ void main() {
       expect(loaded.ppO2Deco, 1.5);
       expect(loaded.bestMixEndMeters, 28.0);
       expect(loaded.o2Narcotic, false);
+      expect(loaded.icdWarningsEnabled, isFalse);
+      expect(loaded.icdNitrogenRiseLimitBar, 0.8);
       expect(loaded.surfaceInterval, const Duration(hours: 2));
       expect(loaded.turnPressureRule, domain.TurnPressureRule.thirds);
       expect(loaded.stopMinimums, {6: 300, 3: 600});
