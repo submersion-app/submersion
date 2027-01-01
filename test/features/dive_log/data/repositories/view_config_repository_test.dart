@@ -223,6 +223,33 @@ void main() {
         expect(await load(), CardViewConfig.defaultCompact());
       });
 
+      // The notifier does not wait for a save, so the next can start before
+      // it is done.
+      test('keep the last of two overlapping saves', () async {
+        await Future.wait([
+          repository.saveCardConfig(testDiverId, withStat3(DiveField.rmv)),
+          repository.saveCardConfig(
+            testDiverId,
+            CardViewConfig.defaultCompact(),
+          ),
+        ]);
+        expect(await load(), CardViewConfig.defaultCompact());
+      });
+
+      test('are saved after a save that failed', () async {
+        final failed = repository.saveCardConfig(
+          'no-such-diver',
+          withStat3(DiveField.sac),
+        );
+        final next = repository.saveCardConfig(
+          testDiverId,
+          withStat3(DiveField.rmv),
+        );
+        await expectLater(failed, throwsA(anything));
+        await next;
+        expect(await load(), withStat3(DiveField.rmv));
+      });
+
       test('of a newer app stay when only a fixed slot changes', () async {
         const newer = '{"stat3":"aFieldFromTheFuture"}';
         await repository.saveRawConfig(

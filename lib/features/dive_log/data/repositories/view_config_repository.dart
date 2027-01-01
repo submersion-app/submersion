@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -108,8 +109,30 @@ class ViewConfigRepository {
     return row == null ? null : jsonDecode(row.configJson);
   }
 
+  /// Completes, never with an error, once the last card config save is over.
+  Future<void>? _lastCardSave;
+
   /// Persists [config] as the active card config for [diverId].
+  ///
+  /// One save at a time, in the order they were asked for: the notifier does
+  /// not wait for them, and a save that reads the optional stats while an
+  /// older one is still writing would let the older stats win.
   Future<void> saveCardConfig(
+    String diverId,
+    domain.CardViewConfig config,
+  ) async {
+    final previous = _lastCardSave;
+    final done = Completer<void>();
+    _lastCardSave = done.future;
+    try {
+      await previous;
+      await _writeCardConfig(diverId, config);
+    } finally {
+      done.complete();
+    }
+  }
+
+  Future<void> _writeCardConfig(
     String diverId,
     domain.CardViewConfig config,
   ) async {

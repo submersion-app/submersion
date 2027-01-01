@@ -2432,6 +2432,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     final visibleDives = visibleDivesOf(sections);
     final navStops = diveListNavStops(sections);
 
+    // With every trip collapsed no row is left to report that it shows no
+    // optional stat, and the list may change its width before one is back.
+    if (visibleDives.isEmpty) _optionalStatsShown = 0;
+
     // Load full Dive objects when the active card shows a field DiveSummary
     // does not carry. A compact slot can name any field too (#3229).
     final cardConfig = ref.watch(
@@ -2442,10 +2446,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     final needsFullDive = [
       for (final slot in cardConfig.slots)
         if (!CardViewConfig.optionalSlotIds.contains(slot.slotId)) slot.field,
-      // With every trip collapsed no row is left to report that it shows
-      // none, so the last count no longer holds.
-      if (visibleDives.isNotEmpty)
-        ...cardConfig.optionalFields.take(_optionalStatsShown),
+      ...cardConfig.optionalFields.take(_optionalStatsShown),
       ...cardConfig.extraFields,
     ].any((f) => !DiveField.summaryFields.contains(f));
     final Map<String, Dive> fullDiveLookup;

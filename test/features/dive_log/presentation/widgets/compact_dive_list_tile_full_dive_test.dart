@@ -300,6 +300,20 @@ void main() {
     container.read(collapsedTripIdsProvider.notifier).expandAll();
     await tester.pumpAndSettle();
     expect(find.textContaining('Blue Marlin'), findsOneWidget);
+
+    // Narrowed while collapsed, it does not show once the trip opens, so it
+    // loads nothing, not even until the row has reported.
+    container.read(collapsedTripIdsProvider.notifier).collapseAll(['t1']);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(320, 800);
+    container.read(logChanged.notifier).state++;
+    await tester.pumpAndSettle();
+    final before = loads;
+    container.read(collapsedTripIdsProvider.notifier).expandAll();
+    await tester.pumpAndSettle();
+    expect(find.byType(CompactDiveListTile), findsOneWidget);
+    expect(find.textContaining('Blue Marlin'), findsNothing);
+    expect(loads, before);
   });
 
   // A jump replaces every row at once. The new ones have to ask for the
