@@ -4,14 +4,15 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_gas_options_section.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
-import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
+import 'package:submersion/features/planner/domain/services/plan_setting_groups.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_settings_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
+import 'series_fixtures.dart';
 
 /// Which loop dives of a series show the turn pressure rule and the RMV
 /// factor, which only open-circuit dives use (issue #6258): those whose value
@@ -177,4 +178,52 @@ void main() {
     expect(factor, findsNothing);
     expect(note, findsNothing);
   });
+
+  testWidgets('the fraction a loop dive hides does not show on the '
+      'open-circuit dive selected next', (tester) async {
+    final container = await pumpSeries(tester, [
+      PlanMode.ccr,
+      PlanMode.oc,
+    ], selected: 1);
+    final editor = container.read(divePlanNotifierProvider.notifier);
+    final series = container.read(planSeriesNotifierProvider.notifier);
+    editor.updateContingencies(
+      turnRule: TurnPressureRule.custom,
+      turnFraction: 0.4,
+    );
+    series.select(0);
+    editor.updateContingencies(
+      turnRule: TurnPressureRule.custom,
+      turnFraction: 0.3,
+    );
+    await tester.pumpAndSettle();
+    expect(rule, findsNothing);
+
+    series.select(1);
+    await tester.pumpAndSettle();
+    expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.4);
+    final box = find.widgetWithText(TextFormField, 'Turn fraction');
+    expect(
+      find.descendant(of: box, matching: find.text('0.4')),
+      findsOneWidget,
+    );
+  });
+
+  test(
+    'only the gas and contingencies groups hold an open-circuit setting',
+    () {
+      final plan = seriesDiveState();
+      final other = plan.copyWith(
+        sacFactor: 3,
+        turnPressureRule: TurnPressureRule.halves,
+      );
+      expect(
+        [
+          for (final group in PlanSettingGroup.values)
+            if (!sameOpenCircuitSettings(group, plan, other)) group,
+        ],
+        unorderedEquals([PlanSettingGroup.gas, PlanSettingGroup.contingencies]),
+      );
+    },
+  );
 }

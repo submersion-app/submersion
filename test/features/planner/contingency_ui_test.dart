@@ -832,8 +832,37 @@ void main() {
     });
   });
 
-  testWidgets('an unreadable turn fraction does not come back without its '
-      'error after a loop mode (issue #6258)', (tester) async {
+  // Text the plan does not use: unreadable, or outside 0 to 1.
+  for (final typed in ['0.3.5', '', '1.2', '0']) {
+    testWidgets('a turn fraction typed as "$typed" gives way to the stored one '
+        'after a loop mode (issue #6258)', (tester) async {
+      await tester.pumpWidget(settingsSection());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ContingencySettingsSection)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      notifier.updateContingencies(
+        turnRule: domain.TurnPressureRule.custom,
+        turnFraction: 0.4,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), typed);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(divePlanNotifierProvider).turnPressureFraction,
+        0.4,
+      );
+
+      notifier.updateMode(domain.PlanMode.ccr);
+      await tester.pumpAndSettle();
+      notifier.updateMode(domain.PlanMode.oc);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, '0.4'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a turn fraction the plan uses keeps every digit after a loop '
+      'mode (issue #6258)', (tester) async {
     await tester.pumpWidget(settingsSection());
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ContingencySettingsSection)),
@@ -841,18 +870,16 @@ void main() {
     final notifier = container.read(divePlanNotifierProvider.notifier);
     notifier.updateContingencies(
       turnRule: domain.TurnPressureRule.custom,
-      turnFraction: 0.3,
+      turnFraction: 0.4,
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '0.3.5');
+    await tester.enterText(find.byType(TextFormField), '0.375');
     await tester.pumpAndSettle();
-    expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.3);
 
     notifier.updateMode(domain.PlanMode.ccr);
     await tester.pumpAndSettle();
     notifier.updateMode(domain.PlanMode.oc);
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextFormField, '0.3'), findsOneWidget);
-    expect(find.text('0.3.5'), findsNothing);
+    expect(find.widgetWithText(TextFormField, '0.375'), findsOneWidget);
   });
 }

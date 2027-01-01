@@ -64,14 +64,15 @@ class _ContingencySettingsSectionState
       PlanSettingGroup.contingencies,
     );
     final showsTurnRule = ref.watch(turnRuleShown);
-    // Hiding the fraction field drops its error, so text it could not read
-    // must not outlive it: it would come back unmarked, as if the plan used it.
-    ref.listen(turnRuleShown, (_, shown) {
-      if (shown) return;
+    // The fraction box must come back with what the plan uses. Hiding it drops
+    // its error, so text the plan never took, unreadable or out of range, would
+    // return unmarked; and another dive may be selected while it is hidden.
+    ref.listen(turnRuleShown, (_, _) {
+      final stored =
+          ref.read(divePlanNotifierProvider).turnPressureFraction ?? (1 / 3);
       final read = readNumber(_fractionController.text, allowNegative: false);
-      if (read is NumberValue) return;
-      final stored = ref.read(divePlanNotifierProvider).turnPressureFraction;
-      _fractionController.text = formatRoundedForInput(stored ?? (1 / 3), 2);
+      if (read is NumberValue && read.value == stored) return;
+      _fractionController.text = formatRoundedForInput(stored, 2);
     });
 
     // TurnRuleChoice.off is the explicit "no tracking" choice; a null choice
