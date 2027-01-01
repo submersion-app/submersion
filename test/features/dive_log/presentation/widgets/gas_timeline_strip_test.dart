@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_timeline_strip.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 GasUsageSegment _seg({
   required int start,
@@ -29,8 +31,12 @@ Widget _strip(
   double width = 400,
   double? visibleMin,
   double? visibleMax,
+  Locale? locale,
 }) {
   return MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SizedBox(
         width: width,
@@ -78,6 +84,19 @@ void main() {
   });
 
   group('GasTimelineStrip rendering', () {
+    testWidgets('names air in the app language (issue #5744)', (tester) async {
+      await tester.pumpWidget(
+        _strip(
+          [_seg(start: 0, end: 1500), _seg(start: 1500, end: 3000, o2: 50)],
+          3000,
+          locale: const Locale('de'),
+        ),
+      );
+      expect(find.text('Luft'), findsOneWidget);
+      expect(find.text('Air'), findsNothing);
+      expect(find.text('EAN50'), findsOneWidget);
+    });
+
     testWidgets('renders a Tooltip for each segment', (tester) async {
       await tester.pumpWidget(
         _strip([
@@ -96,6 +115,31 @@ void main() {
       );
     });
 
+    testWidgets('its popups take the dark chart tooltip colours, not the '
+        'near-white Material default (#6068)', (tester) async {
+      await tester.pumpWidget(
+        _strip([
+          _seg(start: 0, end: 1500, o2: 21, label: 'Air'),
+          _seg(start: 1500, end: 3000, o2: 50, label: 'EAN50'),
+        ], 3000),
+      );
+
+      final tooltips = tester
+          .widgetList<Tooltip>(find.byType(Tooltip))
+          .toList();
+      expect(tooltips, hasLength(2));
+      for (final tooltip in tooltips) {
+        final decoration = tooltip.decoration as BoxDecoration?;
+        expect(decoration?.color, ChartTooltipColors.background);
+        expect(
+          (decoration?.border as Border?)?.top.color,
+          ChartTooltipColors.outline,
+        );
+        expect(tooltip.textStyle?.color, ChartTooltipColors.text);
+        expect(tooltip.waitDuration, const Duration(milliseconds: 400));
+      }
+    });
+
     testWidgets('shows label text for a wide segment', (tester) async {
       // 400px wide, single segment covering full dive → block is 400px > 36px
       await tester.pumpWidget(
@@ -111,7 +155,7 @@ void main() {
         _strip(
           [
             _seg(start: 0, end: 240, label: 'Air'),
-            _seg(start: 240, end: 3000, label: 'EAN50'),
+            _seg(start: 240, end: 3000, o2: 50, label: 'EAN50'),
           ],
           3000,
           width: 400,
@@ -205,7 +249,7 @@ void main() {
     testWidgets('segment fully inside window renders normally', (tester) async {
       await tester.pumpWidget(
         _strip(
-          [_seg(start: 1000, end: 2000, label: 'EAN32')],
+          [_seg(start: 1000, end: 2000, o2: 32, label: 'EAN32')],
           3000,
           visibleMin: 500,
           visibleMax: 2500,

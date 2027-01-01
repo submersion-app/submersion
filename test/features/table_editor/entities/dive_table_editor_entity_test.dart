@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart'
-    show EquipmentType, WeightType;
+    show EquipmentType, ExposureProtection, WaterType, WeightType;
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -59,7 +59,11 @@ void main() {
   domain.DiveWeight weight(double kg, {WeightType type = WeightType.belt}) =>
       domain.DiveWeight(id: '', diveId: '', weightType: type, amountKg: kg);
 
-  Future<void> insertSite(String id, {String? waterType}) async {
+  Future<void> insertSite(
+    String id, {
+    String? waterType,
+    double? altitude,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
         .into(db.diveSites)
@@ -68,6 +72,7 @@ void main() {
             id: Value(id),
             name: Value('Site $id'),
             waterType: Value(waterType),
+            altitude: Value(altitude),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
@@ -181,22 +186,95 @@ void main() {
     expect(after['d2']!.weights, isEmpty);
   });
 
-  test('save sets a site through SiteOp so the water type snaps', () async {
+  // Issue #5040: the site's water type is read through, not copied.
+  test(
+    'save sets a site through SiteOp so the water type is read from it',
+    () async {
+      await seed('d1');
+      await seed('d2');
+      await insertSite('s1', waterType: 'salt');
+      final e = await entity();
+      final r = await rows();
+
+      await e.save({
+        'd1': [draft('d1', DiveField.siteName, null, 's1')],
+      }, r);
+
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals('d1'))).getSingle();
+      expect(row.siteId, 's1');
+      expect(row.waterType, isNull);
+      expect((await rows())['d1']!.effectiveWaterType, WaterType.salt);
+    },
+  );
+
+  // Issue #5578: the weather conditions column reads and writes the set.
+  test('the weather conditions column reads and saves the set', () async {
     await seed('d1');
-    await seed('d2');
-    await insertSite('s1', waterType: 'salt');
+    await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+      const DivesCompanion(weatherConditions: Value('["storm","fog"]')),
+    );
     final e = await entity();
     final r = await rows();
+    final column = e.columnFor(DiveField.weatherConditions)!;
+    expect(column.valueOf(r['d1']!), ['fog', 'storm']);
 
     await e.save({
-      'd1': [draft('d1', DiveField.siteName, null, 's1')],
+      'd1': [
+        draft('d1', DiveField.weatherConditions, ['fog', 'storm'], ['haze']),
+      ],
     }, r);
 
     final row = await (db.select(
       db.dives,
     )..where((t) => t.id.equals('d1'))).getSingle();
-    expect(row.siteId, 's1');
-    expect(row.waterType, 'salt');
+    expect(row.weatherConditions, '["haze"]');
+  });
+
+  // Issue #5683: a sky changed in the table drops the forecast's weather
+  // code on that dive, as the dive editor does, and leaves the other's.
+  test('a sky change drops the weather code on that dive only', () async {
+    await seed('d1');
+    await seed('d2');
+    await (db.update(db.dives)).write(
+      const DivesCompanion(
+        weatherConditions: Value('["fog"]'),
+        weatherCode: Value(45),
+      ),
+    );
+    final e = await entity();
+    final r = await rows();
+    await e.save({
+      'd1': [
+        draft('d1', DiveField.weatherConditions, ['fog'], <String>[]),
+      ],
+      'd2': [draft('d2', DiveField.humidity, null, 80.0)],
+    }, r);
+
+    final after = {
+      for (final row in await db.select(db.dives).get()) row.id: row,
+    };
+    expect(after['d1']!.weatherConditions, isNull);
+    expect(after['d1']!.weatherCode, isNull);
+    expect(after['d2']!.weatherCode, 45);
+  });
+
+  // Issue #5040: a dive with none of its own shows its site's, as every
+  // other reader of the dive does.
+  test("altitude and water type columns read the site's", () async {
+    await seed('d1');
+    await seed('d2');
+    await insertSite('s1', waterType: 'fresh', altitude: 450);
+    await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+      const DivesCompanion(siteId: Value('s1')),
+    );
+    final e = await entity();
+    final r = await rows();
+
+    expect(e.columnFor(DiveField.altitude)!.valueOf(r['d1']!), 450.0);
+    expect(e.columnFor(DiveField.waterType)!.valueOf(r['d1']!), 'fresh');
+    expect(e.columnFor(DiveField.altitude)!.valueOf(r['d2']!), isNull);
   });
 
   test('new weight row takes the latest logged type, belt when none', () async {
@@ -534,4 +612,71 @@ void main() {
       );
     },
   );
+
+  test('the exposure protection column writes and clears the suit', () async {
+    await seed('d1');
+    await seed('d2');
+    final e = await entity();
+    final column = e.columnFor(DiveField.exposureProtection)!;
+    const units = UnitFormatter(AppSettings());
+    final l10n = AppLocalizationsEn();
+    expect(column.kind, CellEditorKind.choice);
+    expect(
+      (column.parse('Drysuit', units, l10n) as CellParsed).value,
+      'drysuit',
+    );
+
+    await e.save({
+      'd1': [draft('d1', DiveField.exposureProtection, null, 'drysuit')],
+    }, await rows());
+    var after = await rows();
+    expect(after['d1']!.exposureProtection, ExposureProtection.drysuit);
+    expect(after['d2']!.exposureProtection, isNull);
+
+    await e.save({
+      'd1': [draft('d1', DiveField.exposureProtection, 'drysuit', null)],
+    }, after);
+    after = await rows();
+    expect(after['d1']!.exposureProtection, isNull);
+
+    // The cell reads the stored name, and the pulldown offers every suit by
+    // its label.
+    expect(
+      column.valueOf(
+        after['d1']!.copyWith(exposureProtection: ExposureProtection.shorty),
+      ),
+      'shorty',
+    );
+    expect(column.valueOf(after['d1']!), isNull);
+    expect(column.choices(l10n).map((o) => o.label), [
+      'None',
+      'Shorty',
+      'Wetsuit',
+      'Semi-dry',
+      'Drysuit',
+    ]);
+  });
+
+  test('a suit in the gear sets the cell and locks it', () async {
+    await seed('d1');
+    final e = await entity();
+    final column = e.columnFor(DiveField.exposureProtection)!;
+    final l10n = AppLocalizationsEn();
+    final d1 = (await rows())['d1']!;
+    final suited = d1.copyWith(
+      exposureProtection: ExposureProtection.shorty,
+      gear: looseGear(const [
+        EquipmentItem(id: 'ds', name: 'Dry One', type: EquipmentType.drysuit),
+      ]),
+    );
+
+    expect(column.valueOf(suited), 'drysuit');
+    expect(column.isEditable(suited), isFalse);
+    expect(
+      column.readOnlyReason(suited, l10n),
+      "Set by Dry One in this dive's gear.",
+    );
+    expect(column.isEditable(d1), isTrue);
+    expect(column.readOnlyReason(d1, l10n), isNull);
+  });
 }

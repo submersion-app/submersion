@@ -34,9 +34,6 @@ class UpdatePreferences {
 
   int get checkIntervalHours => _prefs.getInt(_keyCheckIntervalHours) ?? 4;
 
-  Future<void> setCheckIntervalHours(int hours) =>
-      _prefs.setInt(_keyCheckIntervalHours, hours);
-
   bool get isDueForCheck {
     final last = lastCheckTime;
     if (last == null) return true;

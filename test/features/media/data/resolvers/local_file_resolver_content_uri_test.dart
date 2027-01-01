@@ -16,13 +16,17 @@ class _NullBookmarkStorage extends LocalBookmarkStorage {
 /// `PERMISSION_DENIED` for a SecurityException (the read grant is gone),
 /// `READ_FAILED` for anything else.
 class _FailingUriPlatform extends LocalMediaPlatform {
-  _FailingUriPlatform(this.code);
+  _FailingUriPlatform(this.code, {this.deviceStorage});
 
   final String code;
+  final bool? deviceStorage;
 
   @override
-  Future<Uint8List> readUriBytes(String uri) async =>
-      throw PlatformException(code: code, message: 'denied');
+  Future<Uint8List> readUriBytes(String uri) async => throw PlatformException(
+    code: code,
+    message: 'denied',
+    details: {'deviceStorage': ?deviceStorage},
+  );
 }
 
 /// On Android a file link is a content URI. When it stops reading on the
@@ -46,17 +50,20 @@ void main() {
   var searches = 0;
   setUp(() => searches = 0);
 
-  LocalFileResolver resolver(String code, {MediaSourceData? found}) =>
-      LocalFileResolver(
-        bookmarkStorage: _NullBookmarkStorage(),
-        platform: _FailingUriPlatform(code),
-        readsContentUris: () => true,
-        localDeviceId: () async => 'me',
-        findInLibrary: (item) async {
-          searches++;
-          return found;
-        },
-      );
+  LocalFileResolver resolver(
+    String code, {
+    MediaSourceData? found,
+    bool? deviceStorage,
+  }) => LocalFileResolver(
+    bookmarkStorage: _NullBookmarkStorage(),
+    platform: _FailingUriPlatform(code, deviceStorage: deviceStorage),
+    readsContentUris: () => true,
+    localDeviceId: () async => 'me',
+    findInLibrary: (item) async {
+      searches++;
+      return found;
+    },
+  );
 
   test('a lost grant the library search recovers serves the photo', () async {
     final data = await resolver(
@@ -74,11 +81,32 @@ void main() {
     expect(searches, 1);
   });
 
-  test('a failed read the search cannot recover is notFound', () async {
+  // An error that does not say the file is gone proves nothing (#5589).
+  test('a failed read the search cannot recover is inconclusive', () async {
     final data = await resolver('READ_FAILED').resolve(row());
+
+    expect((data as UnavailableData).kind, UnavailableKind.networkError);
+    expect(searches, 1);
+  });
+
+  test('a file the device storage no longer has is missing', () async {
+    final data = await resolver(
+      'NOT_FOUND',
+      deviceStorage: true,
+    ).resolve(row());
 
     expect((data as UnavailableData).kind, UnavailableKind.notFound);
     expect(searches, 1);
+  });
+
+  // A cloud provider that is offline answers the same way.
+  test('a file another provider does not have is inconclusive', () async {
+    final data = await resolver(
+      'NOT_FOUND',
+      deviceStorage: false,
+    ).resolve(row());
+
+    expect((data as UnavailableData).kind, UnavailableKind.networkError);
   });
 
   // The search could not look (no permission, a failed query, a limited

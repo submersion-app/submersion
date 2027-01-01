@@ -14,6 +14,7 @@ String? builtInDiveRoleName(AppLocalizations l10n, String id) => switch (id) {
   DiveRole.rearGuardId => l10n.diveRole_builtin_rearGuard,
   DiveRole.supportDiverId => l10n.diveRole_builtin_supportDiver,
   DiveRole.safetyDiverId => l10n.diveRole_builtin_safetyDiver,
+  DiveRole.otherDiverId => l10n.diveRole_builtin_otherDiver,
   _ => null,
 };
 

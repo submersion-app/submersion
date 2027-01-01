@@ -16,16 +16,21 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
+import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
+import '../../../../helpers/map_credits_clearance.dart';
 import '../../../../helpers/mock_providers.dart';
 
 class _MockDCListNotifier extends StateNotifier<AsyncValue<List<DiveCenter>>>
     implements DiveCenterListNotifier {
   _MockDCListNotifier(List<DiveCenter> centers)
     : super(AsyncValue.data(centers));
+
+  _MockDCListNotifier.loading() : super(const AsyncValue.loading());
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -50,15 +55,19 @@ DiveCenter _makeCenter(String id, String name, double lat, double lng) {
 final _southWest = _makeCenter('dc-sw', 'South West Divers', -30.0, -60.0);
 final _northEast = _makeCenter('dc-ne', 'North East Divers', 10.0, 20.0);
 
-/// Pumps the page on a [width] x 900 surface: under 1100 wide it shows the
-/// map alone, from 1100 up it adds the list pane.
+/// Pumps the page on a [width] x [height] surface: under 1100 wide it shows
+/// the map alone, from 1100 up it adds the list pane.
 Future<void> _pumpPage(
   WidgetTester tester,
   List<DiveCenter> centers, {
   double width = 600,
+  double height = 900,
+  bool loading = false,
+  Locale? locale,
+  AppSettings? settings,
 }) async {
   tester.view.devicePixelRatio = 1.0;
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, height);
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -71,22 +80,25 @@ Future<void> _pumpPage(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier(settings)),
         currentDiverIdProvider.overrideWith(
           (ref) => MockCurrentDiverIdNotifier(),
         ),
         diveCenterListNotifierProvider.overrideWith(
-          (ref) => _MockDCListNotifier(centers),
+          (ref) => loading
+              ? _MockDCListNotifier.loading()
+              : _MockDCListNotifier(centers),
         ),
         diveCenterDiveCountProvider.overrideWith((ref, centerId) => 0),
         diveCenterListViewModeProvider.overrideWith(
           (ref) => ListViewMode.detailed,
         ),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: DiveCenterMapPage(),
+        home: const DiveCenterMapPage(),
       ),
     ),
   );
@@ -304,5 +316,94 @@ void main() {
       findsWidgets,
     );
     expect(find.byIcon(Icons.store), findsNothing);
+  });
+
+  testWidgets('the info card draws the logo as a rounded square (#5813)', (
+    tester,
+  ) async {
+    final image = img.Image(width: 32, height: 32);
+    img.fill(image, color: img.ColorRgb8(0, 90, 160));
+    final logo = Uint8List.fromList(img.encodeJpg(image, quality: 80));
+
+    await _pumpPage(tester, [_southWest.copyWith(logo: logo)]);
+    await tester.tap(_onScreen(tester, _markerFor('South West Divers')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+
+    // The card's avatar, as opposed to the marker's, which stays round inside
+    // its round pin.
+    final card = tester.widget<DiveCenterAvatar>(
+      find.descendant(
+        of: find.byType(MapInfoCard),
+        matching: find.byType(DiveCenterAvatar),
+      ),
+    );
+    expect(identical(card.logo, logo), isTrue);
+    expect(card.shape, DiveCenterAvatarShape.roundedSquare);
+  });
+
+  group('Show my location (#4808)', () {
+    testWidgets('sits in the app bar once the map is up', (tester) async {
+      await _pumpPage(tester, [_southWest]);
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(MyLocationButton),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is left out while the centers load and no map is drawn', (
+      tester,
+    ) async {
+      // A fix found now would have no map to move.
+      await _pumpPage(tester, [_southWest], loading: true);
+
+      expect(find.byType(FlutterMap), findsNothing);
+      expect(find.byType(MyLocationButton), findsNothing);
+    });
+  });
+
+  group('the map credits open clear of the Add Center button', () {
+    for (final MapEntry(key: name, value: size)
+        in kMapCreditsViewports.entries) {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        testWidgets('$name, ${locale.languageCode}', (tester) async {
+          await _pumpPage(
+            tester,
+            [_southWest, _northEast],
+            width: size.width,
+            height: size.height,
+            locale: locale,
+            // Every credit line the map can show.
+            settings: const AppSettings(mapNoaaCharts: true, mapSeamarks: true),
+          );
+          await expectMapCreditsClearOfFab(tester);
+        });
+      }
+    }
+
+    testWidgets('on a phone with the card of a selected center open', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        [_southWest, _northEast],
+        width: 360,
+        height: 780,
+      );
+      await tester.tap(_onScreen(tester, _markerFor('South West Divers')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MapInfoCard), findsOneWidget);
+      expect(
+        find.byIcon(Icons.info_outlined).hitTestable(),
+        findsOneWidget,
+        reason: 'the card covers the credits button',
+      );
+    });
   });
 }

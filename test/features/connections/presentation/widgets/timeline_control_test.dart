@@ -12,6 +12,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../support/haptics_recorder.dart';
 
 final DayRange _span = (
   start: DateTime(2019, 1, 1),
@@ -59,6 +60,27 @@ RangeSlider _slider(WidgetTester tester) =>
     tester.widget<RangeSlider>(find.byKey(const ValueKey('timeline-slider')));
 
 void main() {
+  testWidgets('a thumb ticks once on arriving at its end, in whole days', (
+    tester,
+  ) async {
+    final recorded = recordHaptics();
+    await _pump(tester, withHaptics(const TimelineControl()));
+    final slider = _slider(tester);
+    final max = slider.max;
+
+    slider.onChangeStart!(slider.values);
+    slider.onChanged!(RangeValues(0, max - 10));
+    await tester.pump();
+    // A raw value under half a day from the end shows as the end: the tick
+    // comes here, not on the last update.
+    _slider(tester).onChanged!(RangeValues(0, max - 0.3));
+    await tester.pump();
+    _slider(tester).onChanged!(RangeValues(0, max));
+    await tester.pump();
+
+    expect(recorded, [Haptic.selection]);
+  });
+
   testWidgets('the label shows the range in the default date format', (
     tester,
   ) async {

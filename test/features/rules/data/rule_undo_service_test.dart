@@ -76,6 +76,22 @@ void main() {
     expect((await RuleRunRepository().getRun(run))!.isUndone, isTrue);
   });
 
+  // Issue #5683: a rule's sky change cleared the forecast's weather code, so
+  // undo puts the code back with the sky.
+  test('restores the weather code a sky change cleared', () async {
+    await db.customStatement(
+      "UPDATE dives SET cloud_cover = 'overcast', weather_code = 3",
+    );
+    final run = await runRule(
+      const SetDiveFieldAction(BulkField.cloudCover, {'cloudCover': 'clear'}),
+    );
+    expect(await column('d35', 'weather_code'), isNull);
+    final result = await undo.undo(run);
+    expect(result.restoredTargets, 2);
+    expect(await column('d35', 'cloud_cover'), 'overcast');
+    expect(await column('d35', 'weather_code'), 3);
+  });
+
   test('skips a field edited since and reports it', () async {
     final run = await runRule(
       const SetDiveFieldAction(BulkField.waterType, {'waterType': 'salt'}),

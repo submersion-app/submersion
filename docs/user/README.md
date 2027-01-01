@@ -41,6 +41,8 @@ Submersion adapts its navigation to your screen size.
 
 On a wide enough window the rail shows a label next to each icon. **Home** always stays at the top.
 
+Lists such as **Dives** and **Sites** share the window with the entry you open. Drag the divider between the two to make the list wider or narrower. The width applies to all these lists and is remembered on this device; double-click the divider to go back to the default.
+
 **On a phone** (a window under 800 px wide), the rail is replaced by a **bottom navigation bar**: **Home**, at least three destinations of your choosing (more on a wider screen), and a **More** menu that holds everything else. By default the middle slots start with **Dives**, **Sites**, and **Trips**. Rotating the phone does not change how many slots you get.
 
 > [!TIP]
@@ -58,7 +60,7 @@ On a wide enough window the rail shows a label next to each icon. **Home** alway
 
 ## Help and source
 
-- **Found a bug or have a request?** [Open an issue on GitHub](https://github.com/submersion-app/submersion/issues).
+- **Found a bug or have a request?** [Report a problem](report-a-problem.md) from inside the app, or [open an issue on GitHub](https://github.com/submersion-app/submersion/issues).
 - **Want to read or contribute to the code?** [Browse the repository](https://github.com/submersion-app/submersion). Submersion is built by divers, for divers, and contributions are welcome.
 - **Looking for a release?** Downloads for every platform are on the [releases page](https://github.com/submersion-app/submersion/releases).
 

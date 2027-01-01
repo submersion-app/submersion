@@ -50,7 +50,8 @@ worker that adds the header.
 - Documents (PDFs) in the browser. They keep their thumbnail.
 - iCloud Drive and Git, which the web app does not support.
 - Offline playback, caching video bytes, or downloading a video to disk
-  from the browser.
+  from the browser. (Share downloads one since issue #4169, see
+  `2026-12-23-web-media-share-design.md`.)
 - Any change to how the installed apps resolve or cache videos.
 
 ## Anti-goals

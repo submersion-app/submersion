@@ -3,16 +3,33 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 /// One kind of exposure suit, for the Insights Suit Type chart and the Focus
 /// "Suit" factor (issues #1824, #4490): a drysuit, or a wetsuit with the
 /// curated primary thickness and suit style it records, either of which may
-/// be missing.
+/// be missing, or no suit at all, which only a dive's recorded exposure
+/// protection says (issue #5144).
 ///
 /// A drysuit carries neither. It keeps a diver warm through its undersuit
 /// rather than its shell, so every drysuit shares one bucket.
 class SuitType implements Comparable<SuitType> {
-  const SuitType.drysuit() : isDrysuit = true, mm = null, style = null;
+  const SuitType.drysuit()
+    : isDrysuit = true,
+      isNone = false,
+      mm = null,
+      style = null;
 
-  const SuitType.wetsuit({this.mm, this.style}) : isDrysuit = false;
+  const SuitType.wetsuit({this.mm, this.style})
+    : isDrysuit = false,
+      isNone = false;
+
+  /// A dive recorded as worn with no exposure suit.
+  const SuitType.none()
+    : isDrysuit = false,
+      isNone = true,
+      mm = null,
+      style = null;
 
   final bool isDrysuit;
+
+  /// No suit was worn.
+  final bool isNone;
 
   /// Primary thickness in millimetres; null when the wetsuit records none.
   final double? mm;
@@ -28,14 +45,19 @@ class SuitType implements Comparable<SuitType> {
     return value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
   }
 
-  /// `drysuit`, or `wetsuit:<mm>:<style>` with a missing part left empty.
-  String get key =>
-      isDrysuit ? 'drysuit' : 'wetsuit:${thicknessText ?? ''}:${style ?? ''}';
+  /// `none`, `drysuit`, or `wetsuit:<mm>:<style>` with a missing part left
+  /// empty.
+  String get key => isNone
+      ? 'none'
+      : isDrysuit
+      ? 'drysuit'
+      : 'wetsuit:${thicknessText ?? ''}:${style ?? ''}';
 
   /// The suit type a [key] names, or null when it names none. Accepts the
   /// thickness as SQLite renders a REAL ("5.0"), so `fromKey(raw).key` is
   /// the canonical key.
   static SuitType? fromKey(String key) {
+    if (key == 'none') return const SuitType.none();
     if (key == 'drysuit') return const SuitType.drysuit();
     const prefix = 'wetsuit:';
     if (!key.startsWith(prefix)) return null;
@@ -55,11 +77,12 @@ class SuitType implements Comparable<SuitType> {
       )?.choiceKeys ??
       const [];
 
-  /// Wetsuits by thickness ascending, then style in catalog order (a style
-  /// outside the catalog after the known ones), each missing part last; the
-  /// drysuit after every wetsuit.
+  /// No suit first; then wetsuits by thickness ascending, then style in
+  /// catalog order (a style outside the catalog after the known ones), each
+  /// missing part last; the drysuit after every wetsuit.
   @override
   int compareTo(SuitType other) {
+    if (isNone != other.isNone) return isNone ? -1 : 1;
     if (isDrysuit != other.isDrysuit) return isDrysuit ? 1 : -1;
     final byMm = _compareNullsLast(mm, other.mm, (a, b) => a.compareTo(b));
     if (byMm != 0) return byMm;
@@ -85,11 +108,12 @@ class SuitType implements Comparable<SuitType> {
   bool operator ==(Object other) =>
       other is SuitType &&
       other.isDrysuit == isDrysuit &&
+      other.isNone == isNone &&
       other.mm == mm &&
       other.style == style;
 
   @override
-  int get hashCode => Object.hash(isDrysuit, mm, style);
+  int get hashCode => Object.hash(isDrysuit, isNone, mm, style);
 
   @override
   String toString() => 'SuitType($key)';

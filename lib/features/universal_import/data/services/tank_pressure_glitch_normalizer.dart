@@ -38,7 +38,7 @@ Map<String, dynamic> deglitchDiveTankPressures(Map<String, dynamic> dive) {
   }
   final profile = dive['profile'];
   final readingsByTank = profile is List
-      ? _readingsByTank(profile)
+      ? tankReadingsByPosition(profile)
       : const <int, List<PressureReading>>{};
 
   var changed = false;
@@ -54,7 +54,7 @@ Map<String, dynamic> deglitchDiveTankPressures(Map<String, dynamic> dive) {
     final scanned = scanPressureGlitches(readings);
     // An Avelo Hydrotank's early pump-in or a purge is no lead-in or misread
     // (issue #4657): only a reading no cylinder holds is a glitch on it.
-    final glitches = _roleOf(tank['role']).isUnmeasuredBreathingGas
+    final glitches = _roleOf(tank['role']) == TankRole.hydrotank
         ? impossibleReadingGlitchesOnly(readings, scanned)
         : scanned;
     final deglitchedStart = replaceGlitchedEndpoint(
@@ -97,7 +97,7 @@ Map<String, dynamic> deglitchDiveTankPressures(Map<String, dynamic> dive) {
 /// Each cylinder's timed readings from the payload profile, in time order,
 /// keyed by position in the dive's `tanks` list. Untimed points are skipped:
 /// they cannot be placed in the series.
-Map<int, List<PressureReading>> _readingsByTank(List<dynamic> profile) {
+Map<int, List<PressureReading>> tankReadingsByPosition(List<dynamic> profile) {
   final byTank = <int, List<PressureReading>>{};
   for (final raw in profile) {
     if (raw is! Map<String, dynamic>) continue;

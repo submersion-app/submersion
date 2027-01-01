@@ -7,7 +7,9 @@ import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.da
 import 'package:submersion/core/services/cloud_storage/s3/s3_api_client.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_config.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_credentials_store.dart';
+import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
@@ -124,15 +126,17 @@ class S3StorageProvider
     }
   }
 
-  /// Read permission (capped list), then write, read-back, and delete of a
+  /// Read permission (capped list), then, unless this browser is view only,
+  /// write, read-back, and delete of a
   /// tiny probe object under the prefix. Shared by [authenticate] and
   /// [testConnection] so the two paths cannot drift.
   Future<void> _probe(S3ApiClient client, S3Config config) async {
     lastProbeFailedOnWrite = false;
-    await _probeStep(
+    final listed = await _probeStep(
       write: false,
       () => client.listObjects(prefix: config.prefix, maxKeys: 1),
     );
+    if (ViewOnlyMode.instance.isActive) return _probeRead(client, listed);
     final probeKey = '${config.prefix}$probeObjectName';
     await _probeStep(
       write: true,
@@ -140,6 +144,17 @@ class S3StorageProvider
     );
     await _probeStep(write: false, () => client.getObject(probeKey));
     await _probeStep(write: true, () => client.deleteObject(probeKey));
+  }
+
+  /// The rest of the probe for a view-only browser (issue #4165): one byte
+  /// of a file that is there, since a key may list and still not read.
+  Future<void> _probeRead(S3ApiClient client, List<S3ObjectInfo> listed) async {
+    for (final file in listed.where((f) => (f.size ?? 0) > 0).take(1)) {
+      await _probeStep(
+        write: false,
+        () => client.getObjectRange(file.key, start: 0, endInclusive: 0),
+      );
+    }
   }
 
   /// Whether the last probe failed on its write or delete rather than on a
@@ -184,6 +199,7 @@ class S3StorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final session = await _requireSession();
     final key = '${folderId ?? session.config.prefix}$filename';
@@ -212,6 +228,7 @@ class S3StorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final source = File(sourcePath);
     final length = await source.length();
@@ -345,6 +362,7 @@ class S3StorageProvider
   @override
   Future<void> deleteFile(String fileId) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final session = await _requireSession();
     await session.client.deleteObject(fileId);
@@ -362,6 +380,7 @@ class S3StorageProvider
     String? parentFolderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final config = await _requireConfig();
     final base = parentFolderId ?? config.prefix;

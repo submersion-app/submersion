@@ -9,6 +9,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fab_clearance.dart';
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -37,6 +38,14 @@ Widget _buildPage(MockCurrentDiverIdNotifier diverIdNotifier, Locale locale) {
   );
 }
 
+/// Tall enough that every row is on screen: the page lists the types
+/// alphabetically (issue #5418), so a given type can sit anywhere in it.
+void _tallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   late MockCurrentDiverIdNotifier diverIdNotifier;
 
@@ -52,6 +61,7 @@ void main() {
   });
 
   testWidgets('English locale shows the built-in names', (tester) async {
+    _tallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
     await tester.pumpAndSettle();
 
@@ -60,6 +70,7 @@ void main() {
   });
 
   testWidgets('German locale translates the built-in names', (tester) async {
+    _tallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('de')));
     await tester.pumpAndSettle();
 
@@ -85,6 +96,7 @@ void main() {
     testWidgets(
       'adding a custom type with a short name shows both on its tile',
       (tester) async {
+        _tallView(tester);
         await tester.pumpWidget(
           _buildPage(diverIdNotifier, const Locale('en')),
         );
@@ -109,6 +121,7 @@ void main() {
     testWidgets('a custom type added with no short name shows no badge', (
       tester,
     ) async {
+      _tallView(tester);
       await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -143,6 +156,7 @@ void main() {
     testWidgets('tapping a built-in type opens the edit dialog', (
       tester,
     ) async {
+      _tallView(tester);
       await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -168,6 +182,7 @@ void main() {
       'a built-in type\'s disabled name field shows the localized name, '
       'not the seeded English value',
       (tester) async {
+        _tallView(tester);
         await tester.pumpWidget(
           _buildPage(diverIdNotifier, const Locale('de')),
         );
@@ -186,6 +201,7 @@ void main() {
     testWidgets(
       'unchecking "Header" and saving persists and survives a rebuild',
       (tester) async {
+        _tallView(tester);
         await tester.pumpWidget(
           _buildPage(diverIdNotifier, const Locale('en')),
         );
@@ -202,6 +218,7 @@ void main() {
 
         // Rebuilding the page (simulating navigating away and back) must not
         // silently revert the toggle.
+        _tallView(tester);
         await tester.pumpWidget(
           _buildPage(diverIdNotifier, const Locale('en')),
         );
@@ -217,6 +234,7 @@ void main() {
     testWidgets('unchecking "List" and saving leaves "Header" untouched', (
       tester,
     ) async {
+      _tallView(tester);
       await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -231,6 +249,7 @@ void main() {
     });
 
     testWidgets('cancelling the dialog persists nothing', (tester) async {
+      _tallView(tester);
       await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -246,6 +265,7 @@ void main() {
     testWidgets('editing a custom type\'s name and short name persists', (
       tester,
     ) async {
+      _tallView(tester);
       await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -281,6 +301,7 @@ void main() {
 
     testWidgets('clearing a custom type\'s short name field removes it '
         '(regression: copyWith could not clear shortName)', (tester) async {
+      _tallView(tester);
       await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -302,5 +323,17 @@ void main() {
       dive = await DiveTypeRepository().getAllDiveTypes(diverId: 'diver-1');
       expect(dive.firstWhere((t) => t.name == 'Cenote').shortName, isNull);
     });
+  });
+
+  testWidgets('both fields of a new type stay in reach above the keyboard in '
+      'a short window', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await tester.pumpWidget(_buildPage(diverIdNotifier, const Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await showFoldedDuoKeyboard(tester);
+    await expectCanReach(tester, find.byType(TextFormField).first);
+    await expectCanReach(tester, find.byType(TextFormField).last);
   });
 }

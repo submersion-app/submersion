@@ -65,8 +65,8 @@ void main() {
             TripsCompanion.insert(
               id: 't-$id',
               name: 'Red Sea',
-              startDate: 0,
-              endDate: 0,
+              startDate: const Value(0),
+              endDate: const Value(0),
               createdAt: 0,
               updatedAt: 0,
             ),
@@ -105,7 +105,7 @@ void main() {
               diverId: 'dv-$id',
               name: 'AOW',
               agency: 'PADI',
-              startDate: 0,
+              startDate: const Value(0),
               createdAt: 0,
               updatedAt: 0,
             ),
@@ -235,7 +235,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'm-$id',
-              diveId: Value(id),
+              legacyDiveId: Value(id),
               filePath: '/photos/$id.jpg',
               createdAt: 0,
               updatedAt: 0,
@@ -252,7 +252,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'sig-$id',
-              diveId: Value(id),
+              legacyDiveId: Value(id),
               filePath: '',
               fileType: const Value('instructor_signature'),
               createdAt: 0,
@@ -303,6 +303,19 @@ void main() {
     expect(summary.isEmpty, isFalse);
   });
 
+  test('a sighting of a group is counted as one (issue #5692)', () async {
+    await seedDive('d1');
+    await signals['sightings']!('d1');
+    expect((await query.forDive('d1'))!.sightings, 1);
+    expect((await query.forDive('d1'))!.groups, 0);
+
+    await db.customStatement('UPDATE species SET is_group = 1');
+    final summary = (await query.forDive('d1'))!;
+    expect(summary.sightings, 0);
+    expect(summary.groups, 1);
+    expect(summary.isEmpty, isFalse);
+  });
+
   test('reports several signals at once', () async {
     await seedDive('d1');
     await signals['gear']!('d1');
@@ -327,7 +340,7 @@ void main() {
         .insert(
           MediaCompanion.insert(
             id: 'v1',
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
             filePath: '/clips/v1.mp4',
             fileType: const Value('video'),
             createdAt: 0,

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 @GenerateNiceMocks([
   MockSpec<DiveImportService>(),
@@ -55,6 +58,7 @@ DiveComputer makeComputer({
 
 DownloadedDive makeDownloadedDive({
   DateTime? startTime,
+  bool startTimeReported = true,
   int durationSeconds = 47 * 60,
   double maxDepth = 32.4,
   double? avgDepth = 18.0,
@@ -65,6 +69,7 @@ DownloadedDive makeDownloadedDive({
 }) {
   return DownloadedDive(
     startTime: startTime ?? DateTime(2026, 3, 15, 10, 32),
+    startTimeReported: startTimeReported,
     durationSeconds: durationSeconds,
     maxDepth: maxDepth,
     avgDepth: avgDepth,
@@ -93,6 +98,9 @@ void main() {
       mockImportService.unmatchedTransmitterSerials,
     ).thenReturn(const <String>[]);
     mockComputerRepo = MockDiveComputerRepository();
+    // The Review step reads the stored record again; none unless a test
+    // says otherwise.
+    when(mockComputerRepo.getComputerById(any)).thenAnswer((_) async => null);
     mockDiveRepo = MockDiveRepository();
     mockConsolidationService = MockDiveConsolidationService();
     computer = makeComputer();
@@ -110,6 +118,98 @@ void main() {
     when(
       mockDiveRepo.getSourceKeysByDiveId(diverId: anyNamed('diverId')),
     ).thenAnswer((_) async => {});
+  });
+
+  // -------------------------------------------------------------------------
+  // newestDownloadedDiveId
+  // -------------------------------------------------------------------------
+
+  /// The phone's position during a download stands for its newest dive only
+  /// (issue #5967), whatever became of that dive.
+  group('newestDownloadedDiveId', () {
+    final morning = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 9));
+    final afternoon = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 14));
+
+    Future<String?> newestAfter(
+      Set<int> selected, {
+      Map<int, DuplicateAction> actions = const {},
+      bool interrupted = false,
+      bool deliversOldestFirst = false,
+      List<DownloadedDive>? downloaded,
+    }) async {
+      when(
+        mockImportService.importSingleDiveAsNew(
+          any,
+          computerId: anyNamed('computerId'),
+          diverId: anyNamed('diverId'),
+          descriptorVendor: anyNamed('descriptorVendor'),
+          descriptorProduct: anyNamed('descriptorProduct'),
+          descriptorModel: anyNamed('descriptorModel'),
+          libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
+          retainSourceDiveNumber: anyNamed('retainSourceDiveNumber'),
+        ),
+      ).thenAnswer(
+        (call) async => identical(call.positionalArguments.first, morning)
+            ? 'morning'
+            : 'afternoon',
+      );
+      // Newest first, as many computers send them.
+      adapter.setDownloadedDives(
+        downloaded ?? [afternoon, morning],
+        interrupted: interrupted,
+        deliversOldestFirst: deliversOldestFirst,
+      );
+      final result = await adapter.performImport(
+        await adapter.buildBundle(),
+        {ImportEntityType.dives: selected},
+        {ImportEntityType.dives: actions},
+      );
+      // What lets the wizard link the dives to a site at all.
+      expect(result.fromDeviceDownload, isTrue);
+      return result.newestDownloadedDiveId;
+    }
+
+    test('names the newest dive when it was written as new', () async {
+      expect(await newestAfter({0, 1}), 'afternoon');
+    });
+
+    test('is null when the newest dive was left unticked', () async {
+      expect(await newestAfter({1}), isNull);
+    });
+
+    test('is null when the newest dive was skipped as a duplicate', () async {
+      expect(
+        await newestAfter({1}, actions: {0: DuplicateAction.skip}),
+        isNull,
+      );
+    });
+
+    test('is null when the computer may still hold newer dives', () async {
+      // Sent oldest first, and cut off: what is missing is the newest.
+      expect(
+        await newestAfter({0, 1}, interrupted: true, deliversOldestFirst: true),
+        isNull,
+      );
+    });
+
+    test('names it when a cut off download sent the newest first', () async {
+      expect(await newestAfter({0, 1}, interrupted: true), 'afternoon');
+    });
+
+    test('names it when an oldest-first download finished', () async {
+      expect(await newestAfter({0, 1}, deliversOldestFirst: true), 'afternoon');
+    });
+
+    test('is null when a dive came without its time', () async {
+      // It carries the moment of the download, later than any real dive.
+      final undated = makeDownloadedDive(
+        startTime: DateTime(2026, 7, 1, 16),
+        startTimeReported: false,
+      );
+      expect(await newestAfter({0}, downloaded: [undated]), isNull);
+      // Nor is the newest dated one known to be the newest of all.
+      expect(await newestAfter({0, 1}, downloaded: [undated, morning]), isNull);
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -344,6 +444,66 @@ void main() {
           );
 
           expect(details.model, 'Cressi Cartesio');
+        });
+
+        // Issue #5877: the download step matches a Shearwater serial in
+        // either of its forms, so the Review step must too.
+        test('relabels a Shearwater whose stored serial is decimal', () async {
+          final perdix = DiveComputerAdapter(
+            importService: mockImportService,
+            computerRepository: mockComputerRepo,
+            diveRepository: mockDiveRepo,
+            consolidationService: mockConsolidationService,
+            diverId: diverId,
+            knownComputer: makeComputer(
+              name: 'Shearwater Perdix',
+              serialNumber: '12345678',
+            ),
+          );
+          await perdix.ensureComputer(
+            device: DiscoveredDevice(
+              id: 'device-1',
+              name: 'Perdix',
+              connectionType: DeviceConnectionType.ble,
+              address: 'AA:BB:CC:DD:EE:FF',
+              recognizedModel: const DeviceModel(
+                id: 'shearwater_perdix',
+                manufacturer: 'Shearwater',
+                model: 'Perdix',
+                connectionTypes: [DeviceConnectionType.ble],
+              ),
+              discoveredAt: DateTime(2026, 3, 20),
+            ),
+            serialNumber: '00BC614E',
+            reportedProduct: 'Perdix AI',
+            reportedModel: 6,
+          );
+          perdix.setDownloadedDives([]);
+
+          final details = (await perdix.buildBundle()).source.details;
+
+          expect(details.model, 'Shearwater Perdix AI');
+        });
+
+        // The download step saves the computer once it completes, keeping a
+        // name the diver gave while it ran; the adapter's copy predates both.
+        test('shows the computer as it is stored now', () async {
+          when(mockComputerRepo.getComputerById('computer-1')).thenAnswer(
+            (_) async => makeComputer(
+              name: "Dad's computer",
+              manufacturer: 'Cressi',
+              model: 'Donatello',
+              serialNumber: 'SN-1',
+            ),
+          );
+
+          final details = await detailsAfter(
+            adapter: cartesioAdapter(),
+            serial: 'SN-1',
+          );
+
+          expect(details.title, "Dad's computer");
+          expect(details.model, 'Cressi Donatello');
         });
       });
 
@@ -1331,6 +1491,33 @@ void main() {
       ).called(1);
     });
 
+    test('saves the fingerprint when every dive was skipped', () async {
+      // Issue #5820: a download whose dives were all already logged, or all
+      // before the date cutoff, finishes with nothing written. The next
+      // download must still stop at the newest of them.
+      final older = makeDownloadedDive(
+        startTime: DateTime(2026, 9, 19, 10),
+        fingerprint: 'fp-older',
+      );
+      final newer = makeDownloadedDive(
+        startTime: DateTime(2026, 9, 20, 10),
+        fingerprint: 'fp-newer',
+      );
+      adapter.setDownloadedDives([newer, older]);
+      final bundle = await adapter.buildBundle();
+
+      final result = await adapter.performImport(bundle, {
+        ImportEntityType.dives: <int>{},
+      }, {});
+
+      expect(result.errorMessage, isNull);
+      verifyNever(mockComputerRepo.incrementDiveCount(any, by: anyNamed('by')));
+      verify(mockComputerRepo.updateLastDownload('computer-1')).called(1);
+      verify(
+        mockComputerRepo.updateLastFingerprint('computer-1', 'fp-newer'),
+      ).called(1);
+    });
+
     group('after an interrupted download (issue #2902)', () {
       final older = makeDownloadedDive(
         startTime: DateTime(2026, 9, 19, 10),
@@ -1568,6 +1755,11 @@ void main() {
       expect(adapter.acquisitionSteps, hasLength(1));
       expect(adapter.acquisitionSteps.first.label, equals('Download'));
       expect(adapter.acquisitionSteps.first.autoAdvance, isTrue);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(
+        adapter.acquisitionSteps.first.labelFor(de),
+        de.importWizard_step_download,
+      );
     });
 
     test('discovery adapter has three acquisition steps', () {
@@ -1587,6 +1779,12 @@ void main() {
       expect(discoveryAdapter.acquisitionSteps[1].hideBottomBar, isTrue);
       expect(discoveryAdapter.acquisitionSteps[2].label, equals('Download'));
       expect(discoveryAdapter.acquisitionSteps[2].autoAdvance, isTrue);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(discoveryAdapter.acquisitionSteps.map((s) => s.labelFor(de)), [
+        de.importWizard_step_scan,
+        de.importWizard_step_confirm,
+        de.importWizard_step_download,
+      ]);
     });
 
     test('isKnownComputer returns true when knownComputer is provided', () {

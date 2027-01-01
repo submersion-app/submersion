@@ -2,18 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/firmware/presentation/widgets/firmware_settings_switches.dart';
 import 'package:submersion/features/notifications/presentation/widgets/draft_reminder_switch.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/equipment/presentation/widgets/profile_checklist_dialog.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/core/utils/app_version.dart';
-import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/providers/provider.dart';
 
+import 'package:submersion/features/problem_report/presentation/widgets/report_problem_tiles.dart';
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
 import 'package:submersion/features/settings/presentation/widgets/altitude_distance_unit_pickers.dart';
 import 'package:submersion/features/settings/presentation/widgets/apple_health_settings_section.dart';
+import 'package:submersion/features/settings/presentation/widgets/haptic_feedback_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/notification_permission_card.dart';
 import 'package:submersion/features/settings/presentation/pages/data_section_content.dart';
 import 'package:submersion/features/settings/presentation/pages/manage_section_content.dart';
@@ -28,6 +29,7 @@ import 'package:submersion/features/dive_sites/domain/services/site_location_bac
 import 'package:submersion/features/dive_sites/presentation/widgets/site_location_backfill_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/place_name_language_picker.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_value_tile.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/visibility_scale_picker.dart';
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
@@ -37,6 +39,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/brand_typography.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
@@ -50,7 +53,8 @@ import 'package:submersion/features/settings/presentation/pages/diver_profile_hu
 import 'package:submersion/features/settings/presentation/pages/language_settings_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/build_date_label.dart';
 import 'package:submersion/features/settings/presentation/widgets/diagnostics_card.dart';
-import 'package:submersion/features/settings/presentation/widgets/submersion_about_dialog.dart';
+import 'package:submersion/features/settings/presentation/widgets/about_submersion.dart';
+import 'package:submersion/features/settings/presentation/widgets/hosted_web_site_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/settings_root_set_up_card.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_list_content.dart';
 import 'package:submersion/core/router/section_navigation.dart';
@@ -65,6 +69,8 @@ import 'package:submersion/features/auto_update/domain/entities/release_channel.
 import 'package:submersion/features/auto_update/domain/entities/update_channel.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
+import 'package:submersion/features/auto_update/presentation/update_status_text.dart';
+import 'package:submersion/features/auto_update/presentation/user_update_check.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/settings/presentation/pages/network_settings_page.dart';
@@ -75,6 +81,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/shared/widgets/shared_items/item_bulk_share.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Main settings page with master-detail layout on desktop.
 ///
@@ -412,7 +419,7 @@ class _MobileSettingsTile extends StatelessWidget {
       'units' => context.l10n.settings_section_units_subtitle,
       'appearance' => context.l10n.settings_section_appearance_subtitle,
       'network' => context.l10n.settings_section_network_subtitle,
-      'notifications' => context.l10n.settings_section_notifications_subtitle,
+      'notifications' => notificationsSectionSubtitle(context),
       'manage' => context.l10n.settings_section_manage_subtitle,
       'data' => context.l10n.settings_section_data_tagline,
       'about' => context.l10n.settings_section_about_subtitle,
@@ -460,6 +467,7 @@ class _UnitsSectionContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_units_header_unitSystem,
@@ -573,27 +581,31 @@ class _UnitsSectionContent extends ConsumerWidget {
                       _showGasConsumptionPicker(context, ref, settings),
                 ),
                 const Divider(height: 1),
-                _buildUnitTile(
-                  context,
-                  title: context.l10n.settings_units_gasModel,
-                  value: settings.gasModel == GasModel.ideal
-                      ? context.l10n.settings_units_gasModel_ideal
-                      : context.l10n.settings_units_gasModel_real,
-                  onTap: () =>
-                      _showGasModelPicker(context, ref, settings.gasModel),
+                ViewOnlyLock(
+                  child: _buildUnitTile(
+                    context,
+                    title: context.l10n.settings_units_gasModel,
+                    value: settings.gasModel == GasModel.ideal
+                        ? context.l10n.settings_units_gasModel_ideal
+                        : context.l10n.settings_units_gasModel_real,
+                    onTap: () =>
+                        _showGasModelPicker(context, ref, settings.gasModel),
+                  ),
                 ),
                 const Divider(height: 1),
-                _buildUnitTile(
-                  context,
-                  title: context.l10n.settings_units_waterType,
-                  value: _plannerWaterTypeLabel(
+                ViewOnlyLock(
+                  child: _buildUnitTile(
                     context,
-                    settings.defaultPlannerWaterType,
-                  ),
-                  onTap: () => _showPlannerWaterTypePicker(
-                    context,
-                    ref,
-                    settings.defaultPlannerWaterType,
+                    title: context.l10n.settings_units_waterType,
+                    value: _plannerWaterTypeLabel(
+                      context,
+                      settings.defaultPlannerWaterType,
+                    ),
+                    onTap: () => _showPlannerWaterTypePicker(
+                      context,
+                      ref,
+                      settings.defaultPlannerWaterType,
+                    ),
                   ),
                 ),
               ],
@@ -612,12 +624,22 @@ class _UnitsSectionContent extends ConsumerWidget {
                   context,
                   title: context.l10n.settings_visibilityScale_title,
                   subtitle: context.l10n.settings_visibilityScale_subtitle,
-                  value: visibilityPresetLabel(
-                    context.l10n,
-                    settings.visibilityScalePreset,
-                  ),
-                  onTap: () =>
-                      showVisibilityScalePicker(context, ref, settings),
+                  // One preset name while fresh and brackish follow salt, as
+                  // before the split (issue #5212).
+                  value:
+                      appliedVisibilityPreset(settings, WaterType.fresh) ==
+                              null &&
+                          appliedVisibilityPreset(
+                                settings,
+                                WaterType.brackish,
+                              ) ==
+                              null
+                      ? visibilityPresetLabel(
+                          context.l10n,
+                          settings.visibilityScalePreset,
+                        )
+                      : context.l10n.settings_visibilityScale_perWaterType,
+                  onTap: () => context.push(kVisibilityScalesRoute),
                 ),
                 const Divider(height: 1),
                 _buildUnitTile(
@@ -631,24 +653,24 @@ class _UnitsSectionContent extends ConsumerWidget {
                       showCoordinateFormatPicker(context, ref, settings),
                 ),
                 const Divider(height: 1),
-                _buildUnitTile(
-                  context,
-                  title: context.l10n.settings_placeNameLanguage_title,
-                  subtitle: context.l10n.settings_placeNameLanguage_subtitle,
-                  value: placeNameLanguageLabel(settings.placeNameLanguage),
-                  onTap: () =>
-                      unawaited(_pickPlaceNameLanguage(context, ref, settings)),
+                ViewOnlyLock(
+                  child: _buildUnitTile(
+                    context,
+                    title: context.l10n.settings_placeNameLanguage_title,
+                    subtitle: context.l10n.settings_placeNameLanguage_subtitle,
+                    value: placeNameLanguageLabel(settings.placeNameLanguage),
+                    onTap: () => unawaited(
+                      _pickPlaceNameLanguage(context, ref, settings),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 _buildUnitTile(
                   context,
-                  title: context.l10n.settings_units_defaultCurrency,
+                  title: context.l10n.settings_currencies_title,
+                  subtitle: context.l10n.settings_currencies_subtitle,
                   value: settings.defaultCurrency,
-                  onTap: () => _showCurrencyPicker(
-                    context,
-                    ref,
-                    settings.defaultCurrency,
-                  ),
+                  onTap: () => context.push('/settings/currencies'),
                 ),
               ],
             ),
@@ -1133,51 +1155,6 @@ class _UnitsSectionContent extends ConsumerWidget {
     );
   }
 
-  void _showCurrencyPicker(
-    BuildContext context,
-    WidgetRef ref,
-    String currentCode,
-  ) {
-    final current = currentCode.trim().toUpperCase();
-    final codes = currencyCodesWith(current);
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.settings_units_dialog_defaultCurrency),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final code in codes)
-                ListTile(
-                  title: Text('$code  ${currencySymbol(code)}'),
-                  trailing: code == current
-                      ? Icon(
-                          Icons.check,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
-                      : null,
-                  onTap: () {
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setDefaultCurrency(code);
-                    Navigator.of(dialogContext).pop();
-                  },
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(context.l10n.common_action_cancel),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showTimeFormatPicker(
     BuildContext context,
     WidgetRef ref,
@@ -1334,6 +1311,7 @@ class _AppearanceSectionContentState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_appearance_general,
@@ -1421,6 +1399,7 @@ class _NotificationsSectionContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_notifications_header_serviceReminders,
@@ -1430,155 +1409,170 @@ class _NotificationsSectionContent extends ConsumerWidget {
               SettingsInfoSection.notifications,
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                SwitchListTile(
-                  title: Text(
-                    context.l10n.settings_notifications_enableServiceReminders,
-                  ),
-                  subtitle: Text(
-                    context
-                        .l10n
-                        .settings_notifications_enableServiceReminders_subtitle,
-                  ),
-                  secondary: const Icon(Icons.notifications_active),
-                  value: settings.notificationsEnabled,
-                  onChanged: (value) async {
-                    if (value) {
-                      // Request permission when enabling
-                      final granted = await NotificationService.instance
-                          .requestPermission();
-                      if (!granted && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              context
-                                  .l10n
-                                  .settings_notifications_permissionRequired,
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                    }
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setNotificationsEnabled(value);
-                  },
-                ),
-                if (settings.notificationsEnabled) ...[
-                  const Divider(height: 1),
-                  permissionAsync.when(
-                    data: (granted) {
-                      if (!granted) {
-                        return const NotificationPermissionCard();
-                      }
-                      return const SizedBox.shrink();
-                    },
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, _) => const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (settings.notificationsEnabled) ...[
-            const SizedBox(height: 24),
-            buildSettingsSectionHeader(
-              context,
-              context.l10n.settings_notifications_header_reminderSchedule,
-            ),
+          ...viewOnlyLocked([
             const SizedBox(height: 8),
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.settings_notifications_remindBeforeDue,
-                      style: Theme.of(context).textTheme.bodyMedium,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(
+                      context
+                          .l10n
+                          .settings_notifications_enableServiceReminders,
                     ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [7, 14, 30].map((days) {
-                        final isSelected = settings.serviceReminderDays
-                            .contains(days);
-                        return FilterChip(
-                          label: Text(
-                            context.l10n.settings_notifications_days(days),
-                          ),
-                          selected: isSelected,
-                          onSelected: (_) {
-                            ref
-                                .read(settingsProvider.notifier)
-                                .toggleReminderDay(days);
-                          },
-                        );
-                      }).toList(),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .settings_notifications_enableServiceReminders_subtitle,
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.access_time),
-                title: Text(context.l10n.settings_notifications_reminderTime),
-                subtitle: Text(
-                  '${settings.reminderTime.hour.toString().padLeft(2, '0')}:${settings.reminderTime.minute.toString().padLeft(2, '0')}',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _showTimePicker(context, ref, settings),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const DraftReminderSwitch(),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.luggage),
-                title: LabelWithControl(
-                  label: Text(
-                    context.l10n.settings_notifications_tripLeadTitle,
-                  ),
-                  control: DropdownButton<int>(
-                    value: settings.tripServiceLeadDays,
-                    underline: const SizedBox.shrink(),
-                    // Always include the persisted value so a non-standard lead
-                    // time (a future UI, manual edit, or migration) never trips
-                    // DropdownButton's "value must appear in items" assertion.
-                    items:
-                        ({7, 14, 21, 30, settings.tripServiceLeadDays}.toList()
-                              ..sort())
-                            .map(
-                              (days) => DropdownMenuItem(
-                                value: days,
-                                child: Text('$days'),
+                    secondary: const Icon(Icons.notifications_active),
+                    value: settings.notificationsEnabled,
+                    onChanged: (value) async {
+                      if (value) {
+                        // Request permission when enabling
+                        final granted = await NotificationService.instance
+                            .requestPermission();
+                        if (!granted && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                context
+                                    .l10n
+                                    .settings_notifications_permissionRequired,
                               ),
-                            )
-                            .toList(),
-                    onChanged: (days) {
-                      if (days != null) {
-                        ref
-                            .read(settingsProvider.notifier)
-                            .setTripServiceLeadDays(days);
+                            ),
+                          );
+                          return;
+                        }
                       }
+                      ref
+                          .read(settingsProvider.notifier)
+                          .setNotificationsEnabled(value);
                     },
                   ),
-                ),
-                subtitle: Text(
-                  context.l10n.settings_notifications_tripLeadDays(
-                    settings.tripServiceLeadDays,
+                  if (settings.notificationsEnabled) ...[
+                    const Divider(height: 1),
+                    permissionAsync.when(
+                      data: (granted) {
+                        if (!granted) {
+                          return const NotificationPermissionCard();
+                        }
+                        return const SizedBox.shrink();
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, _) => const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (settings.notificationsEnabled) ...[
+              const SizedBox(height: 24),
+              buildSettingsSectionHeader(
+                context,
+                context.l10n.settings_notifications_header_reminderSchedule,
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.settings_notifications_remindBeforeDue,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [7, 14, 30].map((days) {
+                          final isSelected = settings.serviceReminderDays
+                              .contains(days);
+                          return FilterChip(
+                            label: Text(
+                              context.l10n.settings_notifications_days(days),
+                            ),
+                            selected: isSelected,
+                            onSelected: (_) {
+                              ref
+                                  .read(settingsProvider.notifier)
+                                  .toggleReminderDay(days);
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.access_time),
+                  title: Text(context.l10n.settings_notifications_reminderTime),
+                  subtitle: Text(
+                    '${settings.reminderTime.hour.toString().padLeft(2, '0')}:${settings.reminderTime.minute.toString().padLeft(2, '0')}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showTimePicker(context, ref, settings),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const DraftReminderSwitch(),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.luggage),
+                  title: LabelWithControl(
+                    label: Text(
+                      context.l10n.settings_notifications_tripLeadTitle,
+                    ),
+                    control: DropdownButton<int>(
+                      value: settings.tripServiceLeadDays,
+                      underline: const SizedBox.shrink(),
+                      // Always include the persisted value so a non-standard lead
+                      // time (a future UI, manual edit, or migration) never trips
+                      // DropdownButton's "value must appear in items" assertion.
+                      items:
+                          ({
+                                7,
+                                14,
+                                21,
+                                30,
+                                settings.tripServiceLeadDays,
+                              }.toList()..sort())
+                              .map(
+                                (days) => DropdownMenuItem(
+                                  value: days,
+                                  child: Text('$days'),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (days) {
+                        if (days != null) {
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setTripServiceLeadDays(days);
+                        }
+                      },
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.settings_notifications_tripLeadDays(
+                      settings.tripServiceLeadDays,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            // Firmware update checks and notifications (issue #5104). Outside
+            // the service reminder block: they govern a network read and
+            // notices of their own, so they stay reachable when it is off.
+            // The widget brings its own gap, so a build without it has none.
+            const FirmwareSettingsSwitches(),
+          ]),
+          const HapticFeedbackSettingsGroup(),
         ],
       ),
     );
@@ -1647,7 +1641,9 @@ Future<void> _confirmAndBulkShareEquipment(
   final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
   if (diverId == null) return;
   final visible = await ref.read(allEquipmentProvider.future);
-  final ownedCount = visible.where((e) => e.diverId == diverId).length;
+  final ownedCount = visible
+      .where((e) => e.diverId == diverId && !e.isRental)
+      .length;
   if (ownedCount == 0) {
     if (!context.mounted) return;
     messenger.showSnackBar(
@@ -2130,21 +2126,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
 
   @override
   Widget build(BuildContext context) {
-    final packageInfoAsync = ref.watch(packageInfoProvider);
-    final isBetaChannel =
-        UpdateChannelConfig.isAutoUpdateEnabled &&
-        ref.watch(releaseChannelProvider) == ReleaseChannel.beta;
-    final versionString = packageInfoAsync.when(
-      data: (info) {
-        final version = formatAppVersion(info);
-        final base = context.l10n.settings_about_version(version);
-        return isBetaChannel
-            ? context.l10n.settings_updates_channelBadgeBeta(base)
-            : base;
-      },
-      loading: () => '',
-      error: (_, _) => '',
-    );
+    final versionString = watchAboutVersionLabel(context, ref);
     final builtOn = watchBuildDateLabel(context, ref);
 
     return SingleChildScrollView(
@@ -2163,8 +2145,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                 ListTile(
                   leading: const Icon(Icons.info_outline),
                   title: Text(context.l10n.settings_about_aboutSubmersion),
-                  onTap: () =>
-                      _showAboutDialog(context, versionString, builtOn),
+                  onTap: () => showAboutSubmersion(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -2196,6 +2177,8 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                     ),
                   ),
                 ],
+                // Submersion's own web sites point at each other (#4481).
+                const HostedWebSiteTile(),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.menu_book_outlined),
@@ -2203,11 +2186,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                   onTap: () => launchUserGuide(context),
                 ),
                 const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.bug_report),
-                  title: Text(context.l10n.settings_about_reportIssue),
-                  onTap: () => launchReportIssue(context),
-                ),
+                const ReportProblemTiles(),
                 // The CC BY bathymetry credit lives on the license page
                 // (BathymetryAttribution), not in this card.
               ],
@@ -2246,7 +2225,9 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                 const SizedBox(height: 16),
                 Text(
                   context.l10n.settings_about_appName,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  style: BrandTypography.wordmark(
+                    Theme.of(context).textTheme.headlineSmall,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
@@ -2292,20 +2273,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
     final prefs = ref.watch(updatePreferencesProvider);
     final channel = ref.watch(releaseChannelProvider);
 
-    final statusText = switch (updateStatus) {
-      UpToDate() => context.l10n.settings_updates_upToDate,
-      Checking() => context.l10n.settings_updates_checking,
-      UpdateAvailable(:final version) =>
-        context.l10n.settings_updates_versionAvailable(version),
-      Downloading(:final progress) => context.l10n.settings_updates_downloading(
-        (progress * 100).toInt().toString(),
-      ),
-      ReadyToInstall(:final version) =>
-        context.l10n.settings_updates_readyToInstall(version),
-      UpdateError(:final message) => context.l10n.settings_updates_error(
-        message,
-      ),
-    };
+    final statusText = updateStatusText(updateStatus, context.l10n);
 
     // #1512: this stamp was hand-rolled as M/D/YYYY with a 24-hour clock, so
     // it ignored both the date and the time preference.
@@ -2324,9 +2292,12 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
             subtitle: Text(statusText),
             onTap: updateStatus is Checking
                 ? null
-                : () => ref
-                      .read(updateStatusProvider.notifier)
-                      .checkForUpdateInteractively(),
+                : () => runUserUpdateCheck(
+                    ref.read(updateStatusProvider.notifier),
+                    messenger: () => context.mounted
+                        ? ScaffoldMessenger.maybeOf(context)
+                        : null,
+                  ),
           ),
           const Divider(height: 1),
           SwitchListTile(
@@ -2440,24 +2411,6 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
     // its next check.
     if (!mounted || !context.mounted) return;
     await ref.read(updateStatusProvider.notifier).checkForUpdate();
-  }
-
-  void _showAboutDialog(
-    BuildContext context,
-    String versionString,
-    String? builtOn,
-  ) {
-    showSubmersionAboutDialog(
-      context: context,
-      applicationName: context.l10n.settings_about_appName,
-      applicationVersion: versionString,
-      builtOn: builtOn,
-      applicationIcon: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.asset('assets/icon/icon.png', width: 64, height: 64),
-      ),
-      children: [Text(context.l10n.settings_about_description)],
-    );
   }
 }
 

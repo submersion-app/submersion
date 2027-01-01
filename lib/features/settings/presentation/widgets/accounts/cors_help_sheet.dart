@@ -2,20 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:submersion/core/platform/web/cors_diagnoser.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Shows why a browser's connection test failed and, where a CORS rule
 /// fixes it, the rule to add with the site's address filled in
 /// (issue #4121).
-Future<void> showCorsHelpSheet(BuildContext context, CorsDiagnosis diagnosis) =>
-    showModalBottomSheet<void>(
+///
+/// With [offerViewOnly], for a store that reads and does not write, it also
+/// offers to go on without writing (issue #4165). Returns true when that was
+/// taken.
+Future<bool> showCorsHelpSheet(
+  BuildContext context,
+  CorsDiagnosis diagnosis, {
+  bool offerViewOnly = false,
+}) async =>
+    await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => CorsHelpSheet(diagnosis: diagnosis),
-    );
+      builder: (_) =>
+          CorsHelpSheet(diagnosis: diagnosis, offerViewOnly: offerViewOnly),
+    ) ??
+    false;
 
 /// The verdict's title.
 String corsVerdictTitle(AppLocalizations l10n, CorsVerdict verdict) =>
@@ -27,6 +38,7 @@ String corsVerdictTitle(AppLocalizations l10n, CorsVerdict verdict) =>
       CorsVerdict.forbidden => l10n.web_cors_title_forbidden,
       CorsVerdict.notFound => l10n.web_cors_title_notFound,
       CorsVerdict.tlsOrUnreachable => l10n.web_cors_title_tlsOrUnreachable,
+      CorsVerdict.blockedOrUntrusted => l10n.web_cors_title_blockedOrUntrusted,
       CorsVerdict.ok => l10n.web_cors_title_ok,
       CorsVerdict.unknown => l10n.web_cors_title_unknown,
     };
@@ -42,14 +54,20 @@ String corsVerdictExplanation(
   CorsVerdict.forbidden => l10n.web_cors_explain_forbidden,
   CorsVerdict.notFound => l10n.web_cors_explain_notFound,
   CorsVerdict.tlsOrUnreachable => l10n.web_cors_explain_tlsOrUnreachable,
+  CorsVerdict.blockedOrUntrusted => l10n.web_cors_explain_blockedOrUntrusted,
   CorsVerdict.ok => l10n.web_cors_explain_ok,
   CorsVerdict.unknown => l10n.web_cors_explain_unknown,
 };
 
 class CorsHelpSheet extends StatelessWidget {
-  const CorsHelpSheet({super.key, required this.diagnosis});
+  const CorsHelpSheet({
+    super.key,
+    required this.diagnosis,
+    this.offerViewOnly = false,
+  });
 
   final CorsDiagnosis diagnosis;
+  final bool offerViewOnly;
 
   Future<void> _copy(BuildContext context) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -98,6 +116,20 @@ class CorsHelpSheet extends StatelessWidget {
                   onPressed: () => _copy(context),
                   icon: const Icon(Icons.copy),
                   label: Text(l10n.web_cors_copyRule),
+                ),
+              ),
+            ],
+            if (offerViewOnly) ...[
+              const SizedBox(height: Spacing.s16),
+              const Divider(height: 1),
+              const SizedBox(height: Spacing.s16),
+              Text(l10n.viewOnly_cannotWrite),
+              const SizedBox(height: Spacing.s12),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(l10n.viewOnly_useViewOnly),
                 ),
               ),
             ],

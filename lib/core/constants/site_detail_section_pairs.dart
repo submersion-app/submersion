@@ -53,6 +53,7 @@ SiteDetailSectionPair? siteDetailSectionPairFor(SiteDetailSectionId id) {
 const Set<SiteDetailSectionId> kSiteDetailFullWidthSections = {
   SiteDetailSectionId.divePhotos,
   SiteDetailSectionId.location,
+  SiteDetailSectionId.weather,
   SiteDetailSectionId.tide,
   SiteDetailSectionId.seascape,
   SiteDetailSectionId.reefHealth,

@@ -61,6 +61,7 @@ void main() {
           diveTypeLabelResolver: (id) => id,
           diveTypeShortLabelResolver: (id) => id,
           diveTypeListVisibilityPredicate: (_) => true,
+          diveTypeIdOrder: (ids) => ids.toList(),
         ),
       ),
     );

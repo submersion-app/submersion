@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_3d/domain/geometry/z_axis_spec.dart';
 import 'package:submersion/features/dive_3d/domain/metric_palette.dart';
 import 'package:submersion/features/dive_3d/domain/scene_3d.dart';
 import 'package:submersion/features/dive_3d/domain/scene_geometry_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 /// Assembles scene data from the primary/active source. Returns null when
 /// the dive has no usable profile (manual logs) so the UI can hide all 3D
@@ -41,6 +42,10 @@ final dive3dSceneDataProvider = FutureProvider.autoDispose
       final tankPressures = await ref.watch(
         tankPressuresProvider(diveId).future,
       );
+      // Only the pressures are labelled by cylinder.
+      final tanks = tankPressures.isEmpty
+          ? const <DiveTank>[]
+          : (await ref.watch(diveProvider(diveId).future))?.tanks ?? const [];
       final gasSwitches = await ref.watch(gasSwitchesProvider(diveId).future);
       final events = await ref.watch(diveComputerEventsProvider(diveId).future);
       final annotations = await ref.watch(
@@ -52,6 +57,7 @@ final dive3dSceneDataProvider = FutureProvider.autoDispose
         diveId: diveId,
         points: profile,
         tankPressures: tankPressures,
+        tanks: tanks,
         gasSwitches: gasSwitches,
         events: mergeChartEvents(events, annotations) ?? const [],
         photos: photos,

@@ -12,28 +12,30 @@ extension _CertificationDetailPhotos on _CertificationDetailContent {
             _sectionTitle(
               context,
               context.l10n.certifications_detail_sectionTitle_cardPhotos,
-              editing: _editing,
             ),
             const SizedBox(height: 12),
-            // Stacked full-width, not side by side: at card-width thumbnails
-            // a photographed card is too small to read (issue #966), and
+            // Stacked on a phone, where a half-width thumbnail is too small
+            // to read (issue #966); side by side and capped on a wide pane,
+            // where a full-width card fills the screen (issue #5791).
             // BoxFit.contain (not cover) shows the whole card instead of
             // cropping it.
-            if (certification.photoFront != null)
-              _buildPhotoThumbnail(
-                context,
-                imageData: certification.photoFront!,
-                label: context.l10n.certifications_detail_photoLabel_front,
-              ),
-            if (certification.photoFront != null &&
-                certification.photoBack != null)
-              const SizedBox(height: 16),
-            if (certification.photoBack != null)
-              _buildPhotoThumbnail(
-                context,
-                imageData: certification.photoBack!,
-                label: context.l10n.certifications_detail_photoLabel_back,
-              ),
+            CertificationCardPhotosLayout(
+              front: certification.photoFront == null
+                  ? null
+                  : _buildPhotoThumbnail(
+                      context,
+                      imageData: certification.photoFront!,
+                      label:
+                          context.l10n.certifications_detail_photoLabel_front,
+                    ),
+              back: certification.photoBack == null
+                  ? null
+                  : _buildPhotoThumbnail(
+                      context,
+                      imageData: certification.photoBack!,
+                      label: context.l10n.certifications_detail_photoLabel_back,
+                    ),
+            ),
           ],
         ),
       ),

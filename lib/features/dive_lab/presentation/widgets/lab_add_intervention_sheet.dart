@@ -10,8 +10,10 @@ import 'package:submersion/features/dive_lab/presentation/lab_format.dart';
 import 'package:submersion/features/dive_lab/presentation/providers/lab_draft_provider.dart';
 import 'package:submersion/features/dive_lab/presentation/providers/lab_request_inputs_provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
@@ -451,10 +453,10 @@ class _LabAddInterventionSheetState
               value: _kAllBailout,
               child: Text(l10n.diveLab_sheet_allBailout),
             ),
-            for (final t in bailout)
+            for (final t in bailout.inGasOrder)
               DropdownMenuItem(
                 value: t.id,
-                child: Text(labTankName(tanks, t.id)),
+                child: Text(labTankName(l10n, tanks, t.id)),
               ),
             DropdownMenuItem(
               value: _kHypothetical,
@@ -562,10 +564,10 @@ class _LabAddInterventionSheetState
           initialValue: _switchTankId,
           decoration: InputDecoration(labelText: l10n.diveLab_sheet_cylinder),
           items: [
-            for (final t in tanks)
+            for (final t in tanks.inGasOrder)
               DropdownMenuItem(
                 value: t.id,
-                child: Text(labTankName(tanks, t.id)),
+                child: Text(labTankName(l10n, tanks, t.id)),
               ),
             DropdownMenuItem(
               value: _kHypothetical,
@@ -587,8 +589,11 @@ class _LabAddInterventionSheetState
       initialValue: _loseTankId,
       decoration: InputDecoration(labelText: l10n.diveLab_sheet_cylinder),
       items: [
-        for (final t in losable)
-          DropdownMenuItem(value: t.id, child: Text(labTankName(tanks, t.id))),
+        for (final t in losable.inGasOrder)
+          DropdownMenuItem(
+            value: t.id,
+            child: Text(labTankName(l10n, tanks, t.id)),
+          ),
       ],
       onChanged: (v) => setState(() => _loseTankId = v),
     );
@@ -637,7 +642,12 @@ class _LabAddInterventionSheetState
                 min: 10,
                 max: 100,
                 divisions: 18,
-                onChanged: (v) => onChanged(v.round()),
+                onChanged: AppHaptics.of(context).slider(
+                  (v) => onChanged(v.round()),
+                  min: 10,
+                  max: 100,
+                  stepped: true,
+                ),
               ),
             ],
           ),

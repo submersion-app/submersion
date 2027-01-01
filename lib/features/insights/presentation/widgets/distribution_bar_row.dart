@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The colours of a category bar list with no pie (dive types, #3048; the
@@ -37,6 +38,17 @@ class DistributionBarRow extends StatelessWidget {
   /// Set to open the dives behind the row in one tap (issue #3805).
   final VoidCallback? onTap;
 
+  /// Replaces the "count • duration" text, for a list whose rows count
+  /// something else beside the dives (the roles of others, #5581).
+  final String? trailingText;
+
+  /// A second line under the bar, for a figure that would not fit beside
+  /// the trailing text on a phone (the people of a role, #5581).
+  final String? secondLine;
+
+  /// The label column's width; [secondLine] starts where the bar does.
+  static const double _labelWidth = 88;
+
   const DistributionBarRow({
     super.key,
     required this.label,
@@ -46,6 +58,8 @@ class DistributionBarRow extends StatelessWidget {
     required this.fraction,
     this.fillKey,
     this.onTap,
+    this.trailingText,
+    this.secondLine,
   });
 
   @override
@@ -54,57 +68,82 @@ class DistributionBarRow extends StatelessWidget {
     final theme = Theme.of(context);
     final duration = Duration(seconds: totalDurationSeconds ?? 0);
     final trailing =
+        trailingText ??
         '${l10n.insights_filterBar_diveCount(count)} • '
-        '${duration.inHours}h ${duration.inMinutes % 60}m';
+            '${duration.inHours}h ${duration.inMinutes % 60}m';
 
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 88,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+    final row = Row(
+      children: [
+        SizedBox(
+          width: _labelWidth,
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: SizedBox(
-              height: 14,
-              child: FractionallySizedBox(
-                alignment: AlignmentDirectional.centerStart,
-                widthFactor: fraction.clamp(0.03, 1.0),
-                child: Container(
-                  key: fillKey,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SizedBox(
+            height: 14,
+            child: FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: fraction.clamp(0.03, 1.0),
+              child: Container(
+                key: fillKey,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              trailing,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            trailing,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          if (onTap != null) const Icon(Icons.chevron_right, size: 16),
-        ],
-      ),
+        ),
+        if (onTap != null) const Icon(Icons.chevron_right, size: 16),
+      ],
+    );
+    final second = secondLine;
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
+      child: second == null
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: _labelWidth + Spacing.s8,
+                  ),
+                  child: Text(
+                    second,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
 
     return Semantics(
-      label: '$label, $trailing',
+      label: second == null
+          ? '$label, $trailing'
+          : '$label, $trailing, $second',
       button: onTap != null,
       onTap: onTap,
       excludeSemantics: true,

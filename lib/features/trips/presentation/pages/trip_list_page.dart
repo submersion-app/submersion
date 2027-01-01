@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
@@ -29,7 +30,7 @@ import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.da
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_summary_widget.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_detail_page.dart';
-import 'package:submersion/features/trips/presentation/pages/trip_edit_page.dart';
+import 'package:submersion/features/trips/presentation/pages/trip_edit_routes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_list_count_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
@@ -52,22 +53,24 @@ class _TripListPageState extends ConsumerState<TripListPage>
       ListReturnScope(returnTo: widget.returnTo, child: _buildPage(context));
 
   Widget _buildPage(BuildContext context) {
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(tripListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.goInPlace('$currentPath?mode=new');
-        } else {
-          context.push('/trips/new');
-        }
-      },
-      icon: const Icon(Icons.add),
-      label: Text(context.l10n.trips_list_fab_addTrip),
-      tooltip: context.l10n.trips_list_tooltip_addTrip,
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(tripListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.goInPlace('$currentPath?mode=new');
+              } else {
+                openNewTrip(context);
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.trips_list_fab_addTrip),
+            tooltip: context.l10n.trips_list_tooltip_addTrip,
+          );
 
     resetTableSelectionOffTable(tripListViewModeProvider);
 
@@ -95,11 +98,8 @@ class _TripListPageState extends ConsumerState<TripListPage>
           ),
           summaryBuilder: (context) => const TripSummaryWidget(),
           editBuilder: _buildEditPane,
-          createBuilder: (context, onSaved, onCancel) => TripEditPage(
-            embedded: true,
-            onSaved: onSaved,
-            onCancel: onCancel,
-          ),
+          createBuilder: (context, onSaved, onCancel) =>
+              newTripPane(context, onSaved, onCancel),
           selectedId: ref.watch(highlightedTripIdProvider),
           onEntitySelected: (id) {
             ref.read(highlightedTripIdProvider.notifier).state = id;
@@ -211,7 +211,7 @@ class _TripListPageState extends ConsumerState<TripListPage>
         summaryBuilder: (context) => const TripSummaryWidget(),
         editBuilder: _buildEditPane,
         createBuilder: (context, onSaved, onCancel) =>
-            TripEditPage(embedded: true, onSaved: onSaved, onCancel: onCancel),
+            newTripPane(context, onSaved, onCancel),
         floatingActionButton: fab,
       );
     }
@@ -223,23 +223,23 @@ class _TripListPageState extends ConsumerState<TripListPage>
   }
 }
 
-/// The pane's edit form, open at the section the URL names (#2880).
+/// The pane's edit, open at the section the URL names (#2880): the trip
+/// page opened unlocked (issue #4527).
 Widget _buildEditPane(
   BuildContext context,
   String tripId,
   void Function(String savedId) onSaved,
   VoidCallback onCancel,
 ) {
-  return TripEditPage(
-    tripId: tripId,
-    embedded: true,
-    onSaved: onSaved,
-    onCancel: onCancel,
-    initialSection: TripEditSection.fromQuery(
-      GoRouterState.of(context).uri.queryParameters['section'],
-    ),
-    noteDay: tripNoteDayFromQuery(
-      GoRouterState.of(context).uri.queryParameters,
-    ),
+  final query = GoRouterState.of(context).uri.queryParameters;
+  return tripEditPane(
+    context,
+    tripId,
+    onSaved,
+    onCancel,
+    section: TripEditSection.fromQuery(query['section']),
+    noteDay: tripNoteDayFromQuery(query),
+    // A delete from the pane returns it to the list, as from view mode.
+    onDeleted: () => context.goInPlace(GoRouterState.of(context).uri.path),
   );
 }

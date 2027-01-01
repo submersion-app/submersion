@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/agent_access/data/documents/gear_documents.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
@@ -18,13 +19,13 @@ void main() {
   late ChildWriteHarness h;
   const t = kSeedTime;
 
-  Future<void> equipment(String id, String owner) => db
+  Future<void> equipment(String id, String owner, {String type = 'tank'}) => db
       .into(db.equipment)
       .insert(
         EquipmentCompanion.insert(
           id: id,
           name: 'Cylinder $id',
-          type: 'tank',
+          type: type,
           status: const Value('active'),
           createdAt: t,
           updatedAt: t,
@@ -193,5 +194,77 @@ void main() {
 
     expect(plan.items[0].block, isNull);
     expect(plan.items[1].block, isNotNull);
+  });
+
+  // The configuration editor offers each transmitter item once, and only
+  // transmitter items (issue #5323); an agent's write is held to the same.
+  group('the transmitter on a cylinder', () {
+    Map<String, Object?> on(String? transmitter) => {
+      ...cylinder('backGas', 0.21),
+      'transmitter_equipment_id': transmitter,
+    };
+
+    setUp(() async {
+      await equipment('tx', kDiverA, type: 'transmitter');
+      await equipment('tank', kDiverA);
+    });
+
+    test('is stored and listed in the read document', () async {
+      final id = (await h.run([
+        createOp('cylinder_configs', {
+          'name': 'Doubles',
+          'items': [on('tx')],
+        }),
+      ])).created.single.id;
+
+      expect((await stored(id)).single.transmitterEquipmentId, 'tx');
+      final config = await CylinderConfigRepository().getConfigById(id);
+      expect(
+        cylinderConfigItemDocument(
+          config!.items.single,
+        )['transmitter_equipment_id'],
+        'tx',
+      );
+    });
+
+    test('must be a transmitter item', () async {
+      final plan = await h.preview([
+        createOp('cylinder_configs', {
+          'name': 'Doubles',
+          'items': [on('tank')],
+        }),
+      ]);
+
+      expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    });
+
+    test('is this profile\'s own, and exists', () async {
+      await equipment('their-tx', kDiverB, type: 'transmitter');
+
+      final plan = await h.preview([
+        createOp('cylinder_configs', {
+          'name': 'Theirs',
+          'items': [on('their-tx')],
+        }),
+        createOp('cylinder_configs', {
+          'name': 'Missing',
+          'items': [on('no-such-tx')],
+        }),
+      ]);
+
+      expect(plan.items[0].block!.reason, BlockReason.otherProfileReference);
+      expect(plan.items[1].block!.reason, BlockReason.unknownReference);
+    });
+
+    test('sits on one cylinder of a configuration', () async {
+      final plan = await h.preview([
+        createOp('cylinder_configs', {
+          'name': 'Doubles',
+          'items': [on('tx'), on('tx')],
+        }),
+      ]);
+
+      expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    });
   });
 }

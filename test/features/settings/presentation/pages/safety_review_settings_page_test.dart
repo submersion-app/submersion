@@ -45,7 +45,7 @@ void main() {
     expect(find.byType(InfoButton), findsWidgets);
   });
 
-  testWidgets('renders master toggle on and seven rule switches', (
+  testWidgets('renders master toggle on and eight rule switches', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(400, 1600));
@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Post-dive safety review'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsNWidgets(8));
+    expect(find.byType(SwitchListTile), findsNWidgets(9));
 
     final master = tester.widget<SwitchListTile>(
       find.byType(SwitchListTile).first,

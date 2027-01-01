@@ -7,7 +7,6 @@ import 'package:submersion/core/buoyancy/weight_prediction_engine.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_lead.dart';
 import 'package:submersion/features/equipment/domain/services/gear_feature_mapper.dart';
@@ -51,10 +50,14 @@ class BuoyancyTwinAssembler {
   /// Never on a dive that breathes an Avelo Hydrotank (issue #4657): its
   /// pressure is the water pumped in, not gas mass, and that water ballast,
   /// which sets the diver's buoyancy, is not modelled, so there is no line
-  /// rather than a wrong one, as for the dive's SAC.
+  /// rather than a wrong one, as for the dive's SAC. A surface supply hose
+  /// (issue #5753) is unmeasured too, but holds no water and is no cylinder
+  /// on the diver: its dive is modelled, without it.
   static bool isModelable(Dive dive) =>
-      !breathesUnmeasuredTank(dive.tanks) &&
-      (dive.tanks.isNotEmpty || _exposureSuit(dive.equipment) != null);
+      !dive.tanks.any((t) => t.role == TankRole.hydrotank) &&
+      // A hose is no cylinder (issue #5753): it gives nothing to model.
+      (dive.tanks.any((t) => t.role.isCylinder) ||
+          _exposureSuit(dive.equipment) != null);
 
   /// Returns null when there is nothing to model (no tanks and no exposure
   /// suit -- e.g. an apnea dive).
@@ -68,6 +71,8 @@ class BuoyancyTwinAssembler {
 
     final tanks = <TwinTankInput>[];
     for (final t in dive.tanks) {
+      // A hose weighs nothing on the diver (issue #5753).
+      if (!t.role.isCylinder) continue;
       final series = tankPressures[t.id];
       tanks.add(
         TwinTankInput(
@@ -117,7 +122,7 @@ class BuoyancyTwinAssembler {
       leadKg: _carriedLead(dive),
       droppableLeadKg: droppableLeadKg(dive),
       environment: DiveEnvironment.forConditions(
-        altitudeMeters: dive.altitude,
+        altitudeMeters: dive.effectiveAltitude,
         waterType: dive.effectiveWaterType,
       ),
       totalMassKg: rig.totalMassKg,
@@ -213,6 +218,8 @@ class BuoyancyTwinAssembler {
           label: feature.label,
           kg: fitted ?? feature.priorKg,
           source: source,
+          itemId: item.id,
+          priorKg: feature.priorKg,
         ),
       );
     }

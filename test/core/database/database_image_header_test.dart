@@ -33,11 +33,6 @@ void main() {
     });
   });
 
-  test('sqliteImageUserVersion reads the schema version', () {
-    expect(sqliteImageUserVersion(header(userVersion: 327)), 327);
-    expect(sqliteImageUserVersion(header()), 0);
-  });
-
   group('withRollbackJournal', () {
     test('turns a WAL header into a rollback one, in a copy', () {
       final wal = header(journal: 2);

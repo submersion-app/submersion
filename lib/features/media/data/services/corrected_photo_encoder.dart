@@ -5,10 +5,16 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/platform/compute/compute_jobs.dart';
+import 'package:submersion/core/services/images/platform_image_decoder.dart';
+import 'package:submersion/features/media/data/services/corrected_jpeg.dart';
 import 'package:submersion/features/media/data/services/local_exif_loader.dart';
 import 'package:submersion/features/media_store/data/image_resize_job.dart';
 import 'package:submersion/features/media_store/data/native_image_resize.dart';
 import 'package:submersion/features/media/domain/color/color_matrix.dart';
+
+export 'package:submersion/features/media/data/services/corrected_jpeg.dart'
+    show PhotoOverlaySprite, applyColorMatrixInPlace, blendSpritesInPlace;
 
 /// A photo re-encoded with its colour correction, for the share sheet.
 class CorrectedPhoto {
@@ -27,15 +33,28 @@ class CorrectedPhoto {
 /// time, location and camera details, with orientation 1 because its pixels
 /// are already upright. Null on any failure, and the caller shares the
 /// original instead.
+///
+/// With an [overlay] (issue #5143), it is asked for the images to draw
+/// over the corrected photo once the upright size is known, and they are
+/// blended in after the correction.
 Future<CorrectedPhoto?> encodeCorrectedPhoto({
   required Uint8List bytes,
   required ColorMatrix matrix,
   required String filename,
   required String mime,
+  Future<List<PhotoOverlaySprite>> Function(int width, int height)? overlay,
 }) async {
+  if (kIsWeb) {
+    // Nothing in a browser exports a photo with drawings over it yet.
+    if (overlay != null) return null;
+    return _encodeInBrowser(bytes, matrix, filename: filename, mime: mime);
+  }
   try {
     final decoded = await _decodeForIsolate(bytes);
     if (decoded == null) return null;
+    final sprites = overlay == null
+        ? const <PhotoOverlaySprite>[]
+        : await overlay(decoded.width, decoded.height);
     final exif = await _readExif(bytes, mime);
     final jpeg = await compute(
       _encodeCorrected,
@@ -45,7 +64,42 @@ Future<CorrectedPhoto?> encodeCorrectedPhoto({
         height: decoded.height,
         matrix: matrix.values,
         exif: exif,
+        overlay: sprites,
       ),
+    );
+    return CorrectedPhoto(
+      bytes: jpeg,
+      filename: '${p.basenameWithoutExtension(filename)}.jpg',
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The largest photo a browser corrects. Its pixels are held several times
+/// over on the way (400 MB each at this size), and a tab that runs out of
+/// memory takes the app with it; a larger photo is shared as it is.
+const _maxBrowserPixels = 100 * 1000 * 1000;
+
+/// [encodeCorrectedPhoto] in a browser (issue #4169), where the compute
+/// worker takes the isolate's place. Only a JPEG's EXIF is carried: the
+/// readers for other kinds need a file.
+Future<CorrectedPhoto?> _encodeInBrowser(
+  Uint8List bytes,
+  ColorMatrix matrix, {
+  required String filename,
+  required String mime,
+}) async {
+  try {
+    // Not decodeWithFlutterCodec: the browser's engine will not measure an
+    // image the way it asks.
+    final decoded = await decodeWithPlatformCodec(bytes, _maxBrowserPixels);
+    final jpeg = await ComputeJobs.correctedJpeg(
+      rgba: decoded.rgba,
+      width: decoded.width,
+      height: decoded.height,
+      matrix: matrix.values,
+      exif: mime == 'image/jpeg' ? _jpegExif(bytes) : null,
     );
     return CorrectedPhoto(
       bytes: jpeg,
@@ -82,14 +136,16 @@ _decodeForIsolate(Uint8List bytes) async {
   );
 }
 
-Future<img.ExifData?> _readExif(Uint8List bytes, String mime) async {
-  if (mime == 'image/jpeg') {
-    try {
-      return img.decodeJpgExif(bytes);
-    } catch (_) {
-      return null;
-    }
+img.ExifData? _jpegExif(Uint8List bytes) {
+  try {
+    return img.decodeJpgExif(bytes);
+  } catch (_) {
+    return null;
   }
+}
+
+Future<img.ExifData?> _readExif(Uint8List bytes, String mime) async {
+  if (mime == 'image/jpeg') return _jpegExif(bytes);
   // Anything else through the shared loader, which decides what it can
   // read (HEIC today). It walks a file; this scratch copy lives only for
   // the read.
@@ -110,8 +166,10 @@ class _EncodeJob {
     required this.height,
     required this.matrix,
     required this.exif,
+    this.overlay = const [],
   });
 
+  final List<PhotoOverlaySprite> overlay;
   final TransferableTypedData rgba;
   final int width;
   final int height;
@@ -119,60 +177,12 @@ class _EncodeJob {
   final img.ExifData? exif;
 }
 
-Uint8List _encodeCorrected(_EncodeJob job) {
-  // The image copies the pixels it is built from, and the matrix then runs
-  // over that copy in place: the handed-over buffer is unreferenced from
-  // here on, so only one full-size buffer outlives this line.
-  final image = img.Image.fromBytes(
-    width: job.width,
-    height: job.height,
-    bytes: job.rgba.materialize(),
-    numChannels: 4,
-  );
-  applyColorMatrixInPlace(image.toUint8List(), job.matrix);
-  final exif = shareableExif(job.exif);
-  if (exif != null) image.exif = exif;
-  return Uint8List.fromList(img.encodeJpg(image, quality: 92));
-}
-
-/// The most EXIF one JPEG APP1 segment holds: its 16-bit length counts
-/// itself (2) and the "Exif\0\0" header (6) as well.
-const _maxApp1Exif = 0xffff - 8;
-
-/// [source]'s EXIF made safe to carry into the re-encoded copy, or null.
-///
-/// The embedded thumbnail (IFD1) and the maker notes are dropped: the image
-/// package copies their offsets but not the bytes they point at, so in the
-/// new file they would point at nothing. Orientation becomes 1, since the
-/// pixels are already upright. If what is left still does not fit one APP1
-/// segment, the copy goes without EXIF rather than as a broken file.
-@visibleForTesting
-img.ExifData? shareableExif(img.ExifData? source) {
-  if (source == null || source.isEmpty) return null;
-  final exif = img.ExifData.from(source)..directories.remove('ifd1');
-  exif.imageIfd.orientation = 1;
-  if (exif.imageIfd.sub.containsKey('exif')) exif.exifIfd[0x927c] = null;
-  final out = img.OutputBuffer();
-  exif.write(out);
-  return out.length <= _maxApp1Exif ? exif : null;
-}
-
-/// Applies the 4x5 colour matrix [m] to every pixel of straight RGBA
-/// [rgba], in place (no second full-size buffer), and returns it. Matches
-/// [ColorMatrix.applyToPixel]; alpha is left as it is.
-Uint8List applyColorMatrixInPlace(Uint8List rgba, List<double> m) {
-  int channel(int r, int g, int b, int row) {
-    final o = row * 5;
-    final v =
-        m[o] * r + m[o + 1] * g + m[o + 2] * b + m[o + 3] * 255 + m[o + 4];
-    return v.round().clamp(0, 255);
-  }
-
-  for (var i = 0; i + 3 < rgba.length; i += 4) {
-    final r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
-    rgba[i] = channel(r, g, b, 0);
-    rgba[i + 1] = channel(r, g, b, 1);
-    rgba[i + 2] = channel(r, g, b, 2);
-  }
-  return rgba;
-}
+Uint8List _encodeCorrected(_EncodeJob job) => correctedJpeg(
+  // Handed over, not copied: unreferenced once the image has its own copy.
+  rgba: job.rgba.materialize().asUint8List(),
+  width: job.width,
+  height: job.height,
+  matrix: job.matrix,
+  exif: job.exif,
+  overlay: job.overlay,
+);

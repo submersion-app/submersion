@@ -90,6 +90,11 @@ class ServiceClockStatus extends Equatable {
   final DateTime anchor;
   final DateTime? dueDate;
 
+  /// Where the clock's usage counts from, in dive wall-clock time (issue
+  /// #5851): the newest service's stated time of day, else the start of its
+  /// day. Null only for a hand-built status, which reads as [anchor].
+  final DateTime? usageFrom;
+
   /// Progress per configured usage unit. Units with no interval are absent.
   final Map<ExposureUnit, ClockUsage> usageByUnit;
   final ServiceClockSeverity severity;
@@ -103,6 +108,7 @@ class ServiceClockStatus extends Equatable {
     required this.kind,
     required this.anchor,
     this.dueDate,
+    this.usageFrom,
     int? divesSinceAnchor,
     int? divesRemaining,
     double? hoursSinceAnchor,
@@ -156,14 +162,33 @@ class ServiceClockStatus extends Equatable {
   /// clock has no date trigger.
   int? get daysUntilDue => dueDate?.difference(now).inDays;
 
+  /// What a usage reminder is armed against: [usageFrom], else [anchor].
+  /// Two services on one day share the calendar-day [anchor], but a later
+  /// stated time starts a new count, which needs a reminder of its own.
+  DateTime get usagePeriodStart => usageFrom ?? anchor;
+
   @override
   List<Object?> get props => [
     schedule,
     kind,
     anchor,
     dueDate,
+    usageFrom,
     usageByUnit,
     severity,
     now,
   ];
+}
+
+/// The earliest date trigger across [statuses], epoch ms, or null when no
+/// clock has one (issue #1713). The engine sorts by severity first, so the
+/// worst clock can be a dive or hour clock with no date while a dated one
+/// falls due sooner; "due within N days" must see that one.
+int? soonestDueDateMs(Iterable<ServiceClockStatus> statuses) {
+  int? soonest;
+  for (final s in statuses) {
+    final ms = s.dueDate?.millisecondsSinceEpoch;
+    if (ms != null && (soonest == null || ms < soonest)) soonest = ms;
+  }
+  return soonest;
 }

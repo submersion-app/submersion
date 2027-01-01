@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -166,132 +165,6 @@ void main() {
     expect(results.map((f) => f?.path).toSet(), hasLength(1));
   });
 
-  test('no more than the limit are generated at once', () async {
-    var running = 0;
-    var peak = 0;
-    final release = Completer<void>();
-    final limited = LocalThumbnailCache(
-      store: () async => store,
-      maxConcurrent: 2,
-      write: (request) async {
-        running++;
-        if (running > peak) peak = running;
-        await release.future;
-        running--;
-        return resizeToJpegFileNative(request);
-      },
-    );
-    final sources = [
-      for (var i = 0; i < 5; i++) writePng('p$i.png', width: 40, height: 30),
-    ];
-
-    final all = Future.wait([
-      for (final s in sources) limited.generate(photo(s), file: s),
-    ]);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(peak, 2);
-    release.complete();
-    final made = await all;
-
-    expect(made.whereType<File>(), hasLength(5));
-    expect(peak, 2);
-  });
-
-  test(
-    'a waiting request asked for last goes first, so the tiles on screen '
-    'after a fast scroll are not stuck behind the ones scrolled past',
-    () async {
-      final order = <String>[];
-      final release = Completer<void>();
-      final single = LocalThumbnailCache(
-        store: () async => store,
-        maxConcurrent: 1,
-        write: (request) async {
-          order.add(p.basenameWithoutExtension(request.sourcePath!));
-          if (order.length == 1) await release.future;
-          return resizeToJpegFileNative(request);
-        },
-      );
-      final sources = [
-        for (var i = 0; i < 4; i++) writePng('p$i.png', width: 40, height: 30),
-      ];
-
-      final all = <Future<File?>>[];
-      for (final s in sources) {
-        all.add(single.generate(photo(s), file: s));
-        // Each request reaches the queue before the next is made.
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      release.complete();
-      await Future.wait(all);
-
-      expect(order, ['p0', 'p3', 'p2', 'p1']);
-    },
-  );
-
-  test('a request for a file already waiting moves it to the front, so a '
-      'tile scrolled back into view is not left behind its old place in '
-      'the queue', () async {
-    final order = <String>[];
-    final release = Completer<void>();
-    final single = LocalThumbnailCache(
-      store: () async => store,
-      maxConcurrent: 1,
-      write: (request) async {
-        order.add(p.basenameWithoutExtension(request.sourcePath!));
-        if (order.length == 1) await release.future;
-        return resizeToJpegFileNative(request);
-      },
-    );
-    final sources = [
-      for (var i = 0; i < 4; i++) writePng('p$i.png', width: 40, height: 30),
-    ];
-
-    final all = <Future<File?>>[];
-    for (final s in sources) {
-      all.add(single.generate(photo(s), file: s));
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    // p1 is asked for again: its tile is back on screen.
-    all.add(single.generate(photo(sources[1]), file: sources[1]));
-    release.complete();
-    await Future.wait(all);
-
-    expect(order, ['p0', 'p1', 'p3', 'p2']);
-  });
-
-  test('the original is fetched only once a slot is free, so waiting '
-      'requests hold no file in memory', () async {
-    final release = Completer<void>();
-    final single = LocalThumbnailCache(
-      store: () async => store,
-      maxConcurrent: 1,
-      write: (request) async {
-        await release.future;
-        return resizeToJpegFileNative(request);
-      },
-    );
-    final first = writePng('p0.png', width: 40, height: 30);
-    final second = writePng('p1.png', width: 40, height: 30);
-    var loads = 0;
-
-    final a = single.generateFrom(photo(first), () async {
-      loads++;
-      return (file: first, bytes: null);
-    });
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-    final b = single.generateFrom(photo(second), () async {
-      loads++;
-      return (file: null, bytes: second.readAsBytesSync());
-    });
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-
-    expect(loads, 1, reason: 'the second waits for its slot unloaded');
-    release.complete();
-    await Future.wait([a, b]);
-    expect(loads, 2);
-  });
-
   test('a loader with no original gives null', () async {
     final made = await cache.generateFrom(
       photo(File(p.join(photos.path, 'gone.png'))),
@@ -361,7 +234,6 @@ void main() {
   test('photos made at the same moment each get their own picture', () async {
     final perUse = LocalThumbnailCache(
       store: () async => MediaCacheStore(database: db, root: root),
-      maxConcurrent: 8,
     );
     File solid(String name, int red) {
       final image = img.Image(width: 64, height: 48);

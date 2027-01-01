@@ -63,20 +63,36 @@ class NumberValue extends QueryValue {
   /// though it is stored as a negative Celsius value. Null reads [value].
   final double? shown;
 
-  const NumberValue(this.value, this.typedUnit, {this.grain, this.shown});
+  /// The step below [value] where it is narrower than [grain], set with it:
+  /// visibility typed as 2 is shown for 1.95 to 2.5 m, since under 2 it
+  /// keeps a tenth (issue #5214). Null when the band is [grain] wide on
+  /// both sides.
+  final double? belowGrain;
+
+  const NumberValue(
+    this.value,
+    this.typedUnit, {
+    this.grain,
+    this.shown,
+    this.belowGrain,
+  });
   @override
   bool operator ==(Object other) =>
       other is NumberValue &&
       other.value == value &&
       other.typedUnit == typedUnit &&
       other.grain == grain &&
-      other.shown == shown;
+      other.shown == shown &&
+      other.belowGrain == belowGrain;
   @override
-  int get hashCode => Object.hash(value, typedUnit, grain, shown);
+  int get hashCode => Object.hash(value, typedUnit, grain, shown, belowGrain);
   @override
   String toString() => grain == null
       ? 'NumberValue($value, $typedUnit)'
-      : 'NumberValue($value, $typedUnit, grain: $grain, shown: $shown)';
+      : belowGrain == null
+      ? 'NumberValue($value, $typedUnit, grain: $grain, shown: $shown)'
+      : 'NumberValue($value, $typedUnit, grain: $grain, shown: $shown, '
+            'belowGrain: $belowGrain)';
 }
 
 class StringValue extends QueryValue {

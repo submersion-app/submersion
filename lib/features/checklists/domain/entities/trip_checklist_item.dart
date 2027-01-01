@@ -6,6 +6,7 @@ class TripChecklistItem extends Equatable {
   final String id;
   final String checklistId;
   final String title;
+  final String? equipmentId;
 
   /// The section this item is grouped under, if any (issue #3360). Replaces
   /// the free-text `category` field.
@@ -14,6 +15,11 @@ class TripChecklistItem extends Equatable {
 
   /// Absolute due date, resolved from the template offset at apply time.
   final DateTime? dueDate;
+
+  /// The template's offset, days before the trip start (issue #5287): kept
+  /// so an item applied to a trip with no dates gets its [dueDate] once the
+  /// trip is dated. Null for an item made by hand.
+  final int? dueOffsetDays;
   final bool isDone;
   final DateTime? completedAt;
   final int sortOrder;
@@ -24,9 +30,11 @@ class TripChecklistItem extends Equatable {
     required this.id,
     required this.checklistId,
     required this.title,
+    this.equipmentId,
     this.sectionId,
     this.notes = '',
     this.dueDate,
+    this.dueOffsetDays,
     this.isDone = false,
     this.completedAt,
     this.sortOrder = 0,
@@ -35,8 +43,8 @@ class TripChecklistItem extends Equatable {
   });
 
   /// Overdue when the due date has passed (date-only) and the item is
-  /// not done. Callers must additionally gate on Trip.isUpcoming so past
-  /// trips never nag.
+  /// not done. Callers must additionally gate on the trip not being over
+  /// (Trip.isUpcoming, or a trip with no dates yet) so past trips never nag.
   bool isOverdue(DateTime now) {
     final due = dueDate;
     if (due == null || isDone) return false;
@@ -49,9 +57,11 @@ class TripChecklistItem extends Equatable {
     String? id,
     String? checklistId,
     String? title,
+    Object? equipmentId = _undefined,
     Object? sectionId = _undefined,
     String? notes,
     Object? dueDate = _undefined,
+    Object? dueOffsetDays = _undefined,
     bool? isDone,
     Object? completedAt = _undefined,
     int? sortOrder,
@@ -62,11 +72,17 @@ class TripChecklistItem extends Equatable {
       id: id ?? this.id,
       checklistId: checklistId ?? this.checklistId,
       title: title ?? this.title,
+      equipmentId: equipmentId == _undefined
+          ? this.equipmentId
+          : equipmentId as String?,
       sectionId: sectionId == _undefined
           ? this.sectionId
           : sectionId as String?,
       notes: notes ?? this.notes,
       dueDate: dueDate == _undefined ? this.dueDate : dueDate as DateTime?,
+      dueOffsetDays: dueOffsetDays == _undefined
+          ? this.dueOffsetDays
+          : dueOffsetDays as int?,
       isDone: isDone ?? this.isDone,
       completedAt: completedAt == _undefined
           ? this.completedAt
@@ -82,9 +98,11 @@ class TripChecklistItem extends Equatable {
     id,
     checklistId,
     title,
+    equipmentId,
     sectionId,
     notes,
     dueDate,
+    dueOffsetDays,
     isDone,
     completedAt,
     sortOrder,

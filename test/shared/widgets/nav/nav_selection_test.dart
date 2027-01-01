@@ -34,14 +34,14 @@ final _blender = _d(
     queryValue: 'blender',
   ),
 );
-final _deco = _d(
-  'shortcut:deco-calculator',
-  '/shortcut/deco-calculator',
-  extra: ['/planning/deco-calculator'],
+final _weight = _d(
+  'shortcut:weight-calculator',
+  '/shortcut/weight-calculator',
+  extra: ['/planning/weight-calculator'],
   selection: const NavSelectionMatch(
     path: '/planning',
     queryKey: 'tool',
-    queryValue: 'deco-calculator',
+    queryValue: 'weight-calculator',
   ),
 );
 
@@ -68,13 +68,13 @@ void main() {
     });
 
     test('a desktop selection form outscores the hub it rides on', () {
-      final uri = Uri.parse('/planning?tool=deco-calculator');
+      final uri = Uri.parse('/planning?tool=weight-calculator');
       expect(navMatchScore(_planning, uri), 1);
-      expect(navMatchScore(_deco, uri), 2);
+      expect(navMatchScore(_weight, uri), 2);
     });
 
     test('a different selection value does not match', () {
-      expect(navMatchScore(_deco, Uri.parse('/planning?tool=no-fly')), 0);
+      expect(navMatchScore(_weight, Uri.parse('/planning?tool=no-fly')), 0);
     });
 
     test('the desktop selection form of a gas calculator matches it', () {

@@ -41,6 +41,9 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
   int exportFullCalls = 0;
   final appliedPayloads = <SyncPayload>[];
 
+  /// The peer's build passed with each apply, payload or full copy.
+  final appliedPeerSchemas = <int?>[];
+
   /// The content of each full copy applied, unpacked.
   final appliedFiles = <String>[];
 
@@ -68,17 +71,76 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
   @override
   Future<int> deltaBlobBytes(String watermark) async => blobBytes;
 
+  /// The `holdUnplacedMedia` each export was asked for, in order.
+  final holdRequests = <bool>[];
+
+  /// How many times held media was released, and how many rows each
+  /// release stamps again.
+  int heldMediaReleases = 0;
+  int heldMediaReleasedRows = 0;
+
   @override
-  Future<SyncPayload> exportDelta(String watermark) async {
+  Future<int> releaseHeldMedia() async {
+    heldMediaReleases++;
+    return heldMediaReleasedRows;
+  }
+
+  @override
+  Future<SyncPayload> exportDelta(
+    String watermark, {
+    bool holdUnplacedMedia = true,
+  }) async {
+    holdRequests.add(holdUnplacedMedia);
     exportDeltaCalls.add(watermark);
     return delta!;
+  }
+
+  /// What [exportDropped] answers for a peer last synced before [droppedAt].
+  SyncPayload? dropped;
+  DateTime? droppedAt;
+
+  @override
+  Future<SyncPayload?> exportDropped({required DateTime? since}) async {
+    final at = droppedAt;
+    return since == null || (at != null && at.isAfter(since)) ? dropped : null;
+  }
+
+  /// The rows any delta brings back here after they were deleted.
+  Map<String, Set<String>> revived = {};
+
+  /// Runs each time a delta is not applied for want of their children.
+  void Function()? onChildrenMissing;
+
+  /// What [exportChildrenOf] answers, and what it was asked for.
+  SyncPayload? children;
+  final childrenRequests = <Map<String, Set<String>>>[];
+
+  /// What [childrenBlobBytes] answers.
+  int childBytes = 0;
+
+  @override
+  Future<int> childrenBlobBytes(Map<String, Set<String>> parents) async =>
+      childBytes;
+
+  @override
+  Future<T> atOneMoment<T>(Future<T> Function() read) => read();
+
+  @override
+  Future<SyncPayload> exportChildrenOf(
+    Map<String, Set<String>> parents, {
+    bool holdUnplacedMedia = true,
+  }) async {
+    holdRequests.add(holdUnplacedMedia);
+    childrenRequests.add(parents);
+    return children!;
   }
 
   /// How long [exportFull] takes, for tests of a slow first copy.
   Duration exportDelay = Duration.zero;
 
   @override
-  Future<StreamedBase> exportFull() async {
+  Future<StreamedBase> exportFull({bool holdUnplacedMedia = true}) async {
+    holdRequests.add(holdUnplacedMedia);
     exportFullCalls++;
     if (exportDelay > Duration.zero) await Future<void>.delayed(exportDelay);
     final file = File(
@@ -115,29 +177,56 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
   Future<NearbyApplyResult> applyPayload(
     SyncPayload payload, {
     required String peerDeviceId,
+    int? peerSchemaVersion,
+    Map<String, Set<String>>? childrenOf,
   }) async {
     final error = applyError;
     if (error != null) throw error;
+    if (childrenOf != null) {
+      final missing = {
+        for (final MapEntry(key: type, value: ids) in revived.entries)
+          type: ids.difference(childrenOf[type] ?? const {}),
+      }..removeWhere((_, ids) => ids.isEmpty);
+      if (missing.isNotEmpty) {
+        onChildrenMissing?.call();
+        return (
+          recordsApplied: 0,
+          conflictsFound: 0,
+          recordsFailed: 0,
+          childrenMissingOf: missing,
+        );
+      }
+    }
     appliedPayloads.add(payload);
+    appliedPeerSchemas.add(peerSchemaVersion);
     _moveMarks();
-    return (recordsApplied: 1, conflictsFound: 0, recordsFailed: recordsFailed);
+    return _applied();
   }
+
+  NearbyApplyResult _applied() => (
+    recordsApplied: 1,
+    conflictsFound: 0,
+    recordsFailed: recordsFailed,
+    childrenMissingOf: const {},
+  );
 
   @override
   Future<NearbyApplyResult> applyBaseFile(
     String path, {
     required String peerDeviceId,
+    int? peerSchemaVersion,
     void Function(double fraction)? onProgress,
   }) async {
     final error = applyError;
     if (error != null) throw error;
+    appliedPeerSchemas.add(peerSchemaVersion);
     final file = File(path);
     stagedAtApply.add([
       for (final e in file.parent.listSync()) p.basename(e.path),
     ]);
     appliedFiles.add(utf8.decode(gzip.decode(await file.readAsBytes())));
     _moveMarks();
-    return (recordsApplied: 1, conflictsFound: 0, recordsFailed: recordsFailed);
+    return _applied();
   }
 
   @override

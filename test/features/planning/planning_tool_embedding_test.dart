@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/safety/presentation/providers/cns_otu_providers.dart';
 import 'package:submersion/features/safety/presentation/providers/flight_window_providers.dart';
 import 'package:submersion/features/safety/presentation/providers/no_fly_providers.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 
 import '../../helpers/mock_providers.dart';
@@ -43,11 +43,6 @@ void main() {
 
   /// Each tool, in both forms, with the title its chrome should show.
   final tools = <String, ({Widget embedded, Widget page, String title})>{
-    'deco calculator': (
-      embedded: const DecoCalculatorPage(embedded: true),
-      page: const DecoCalculatorPage(),
-      title: 'Deco Calculator',
-    ),
     'surface interval': (
       embedded: const SurfaceIntervalToolPage(embedded: true),
       page: const SurfaceIntervalToolPage(),
@@ -62,6 +57,11 @@ void main() {
       embedded: const CnsOtuPage(embedded: true),
       page: const CnsOtuPage(),
       title: 'Current dive load',
+    ),
+    'unit converter': (
+      embedded: const UnitConverterPage(embedded: true),
+      page: const UnitConverterPage(),
+      title: 'Unit converter',
     ),
   };
 
@@ -89,13 +89,9 @@ void main() {
     });
   }
 
-  // The three tools carrying AppBar actions must keep them in the pane, or
-  // the split view is strictly less capable than the full page.
+  // A tool carrying AppBar actions must keep them in the pane, or the split
+  // view is strictly less capable than the full page.
   testWidgets('embedded tools keep their actions', (tester) async {
-    await pump(tester, const DecoCalculatorPage(embedded: true));
-    expect(find.byIcon(Icons.refresh), findsOneWidget);
-    expect(find.byIcon(Icons.edit_calendar), findsOneWidget);
-
     await pump(tester, const SurfaceIntervalToolPage(embedded: true));
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });

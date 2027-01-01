@@ -90,6 +90,7 @@ class ProfileSample {
     this.aveloBuoyancy,
     this.aveloGasRemaining,
     this.computerRmv,
+    this.trim,
     this.gasMixIndex,
   });
   final int timeSeconds;
@@ -148,6 +149,10 @@ class ProfileSample {
   final double? aveloBuoyancy;
   final int? aveloGasRemaining;
   final double? computerRmv;
+
+  /// The computer's own pitch in degrees, positive head up, as the Halcyon
+  /// Symbios logs it (issue #5098). Null when the computer logs none.
+  final double? trim;
 
   /// Active gas mix index at this sample (from DC_SAMPLE_GASMIX), carried forward
   /// from the most recent gas switch; null if the computer reported no gas.
@@ -301,11 +306,16 @@ abstract class DiveComputerHostApi {
 
   void stopDiscovery();
 
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
   @async
   void startDownload(
     DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   );
 
   void cancelDownload();

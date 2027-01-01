@@ -9,9 +9,10 @@ import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_ki
 import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_page/catalogue_page_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// What lies near a built-in site: the diver's own sites, then other
-/// built-in sites, each with its distance. A row opens that site's page,
-/// the diver's own or the built-in one.
+/// What lies near a built-in site, or one of the diver's own (issue
+/// #5159): the diver's own sites, then other built-in sites, each with its
+/// distance. A row opens that site's page, the diver's own or the built-in
+/// one.
 ///
 /// Absent when there is nothing near.
 class CatalogueNearbyCard extends ConsumerWidget {

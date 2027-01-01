@@ -1,3 +1,4 @@
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist.dart';
@@ -6,8 +7,10 @@ import 'package:submersion/features/checklists/domain/entities/trip_checklist_se
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/liveaboard_details.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
+import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 
 /// The agent-facing document for a trip. Metric, unit-named keys.
 Map<String, Object?> tripDocument(Trip t) => {
@@ -28,6 +31,13 @@ Map<String, Object?> tripDocument(Trip t) => {
   'divers_sharing_cylinders': t.diversSharingCylinders,
   'dives_per_day_target': t.divesPerDayTarget,
   'parent_trip_id': t.parentTripId,
+  // The trip's own visibility scale (issue #5543); null is "Use my
+  // default". The thresholds are read only while it is custom.
+  'visibility_scale': t.visibilityScalePreset?.name,
+  'visibility_excellent_m': t.visibilityExcellentM,
+  'visibility_good_m': t.visibilityGoodM,
+  'visibility_moderate_m': t.visibilityModerateM,
+  'cover_media_id': t.coverMediaId,
 };
 
 Map<String, Object?> itineraryDayDocument(ItineraryDay d) => {
@@ -41,6 +51,66 @@ Map<String, Object?> itineraryDayDocument(ItineraryDay d) => {
   'longitude': d.longitude,
   'notes': d.notes,
   'planned_dives': d.plannedDives,
+};
+
+Map<String, Object?> tripSiteWishDocument(TripSiteWish w) => {
+  'id': w.id,
+  'trip_id': w.tripId,
+  'site_id': w.siteId,
+  'checked_off': w.isCheckedOff,
+  'checked_off_at': instant(w.checkedOffAt),
+};
+
+Map<String, Object?> tripCourseDocument(TripCourseLink l) => {
+  'id': l.id,
+  'trip_id': l.tripId,
+  'course_id': l.courseId,
+  'days': [for (final day in l.days) calendarDate(day)],
+};
+
+Map<String, Object?> tripCostDocument(TripCost c) => {
+  'id': c.id,
+  'trip_id': c.tripId,
+  'center_id': c.diveCenterId,
+  'source_price_id': c.sourcePriceId,
+  'kind': c.kind.name,
+  'description': c.description,
+  'quantity': c.quantity,
+  'unit_amount': c.unitAmount,
+  'total': c.total,
+  'currency': c.currency,
+  'status': c.status.name,
+  'paid_on': calendarDate(c.paidOn),
+  'notes': c.notes,
+  'dives_each': c.divesEach,
+  'dives_covered': c.divesCovered,
+  'dive_ids': c.diveIds,
+  'dive_share': c.diveShare,
+  'course_id': c.courseId,
+};
+
+/// The cost line a dive is on, as its document names it (issue #5959). While
+/// `status` is paid, `share` is what the dive cost and its own `cost` is not
+/// counted.
+Map<String, Object?> divePackageCostDocument(TripCost c) => {
+  'trip_cost_id': c.id,
+  'trip_id': c.tripId,
+  'description': c.description,
+  'status': c.status.name,
+  'share': c.diveShare,
+  'currency': c.currency,
+};
+
+/// A cost line that pays for a course, as the course's document names it.
+/// While any is paid, those are what the course cost and its own `cost` is
+/// not counted.
+Map<String, Object?> courseTripCostDocument(TripCost c) => {
+  'trip_cost_id': c.id,
+  'trip_id': c.tripId,
+  'description': c.description,
+  'status': c.status.name,
+  'total': c.total,
+  'currency': c.currency,
 };
 
 Map<String, Object?> liveaboardDetailsDocument(LiveaboardDetails l) => {

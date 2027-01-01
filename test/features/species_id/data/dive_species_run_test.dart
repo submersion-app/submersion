@@ -12,6 +12,7 @@ void main() {
   late Map<String, List<MediaItem>> media;
   late Set<String> dives;
   late List<String> asked;
+  late List<String> askedFresh;
   late Map<String, List<RunItemOutcome>> outcomes;
   late List<List<String>> applied;
   late List<String> cancelled;
@@ -23,6 +24,7 @@ void main() {
   late DiveSpeciesRun run;
   void Function()? onPlace;
   late List<int> appliedIn;
+  late List<String> upNext;
 
   MediaItem item(String id, {MediaType type = MediaType.photo}) => MediaItem(
     id: id,
@@ -40,6 +42,7 @@ void main() {
     };
     dives = {'d1', 'd2'};
     asked = [];
+    askedFresh = [];
     outcomes = {};
     applied = [];
     cancelled = [];
@@ -50,6 +53,7 @@ void main() {
     listFailure = null;
     onPlace = null;
     appliedIn = [];
+    upNext = [];
     run = DiveSpeciesRun(
       mediaForDive: (diveId) async {
         if (listFailure != null && diveId == 'd1') throw listFailure!;
@@ -69,7 +73,17 @@ void main() {
             ? RunItemOutcome.done
             : queue.removeAt(0);
       },
+      requestFresh: (item, location) async {
+        askedFresh.add(item.id);
+        await gate?.future;
+        final queue = outcomes[item.id];
+        return queue == null || queue.isEmpty
+            ? RunItemOutcome.done
+            : queue.removeAt(0);
+      },
       cancel: (mediaId) => cancelled.add(mediaId),
+      upNext: ({required asked, required next, required fresh}) =>
+          upNext.add('${asked?.id} then ${next?.id}${fresh ? ' fresh' : ''}'),
       applyAll: (items, generation) async {
         if (applyFailure != null) throw applyFailure!;
         appliedIn.add(generation);
@@ -83,6 +97,79 @@ void main() {
   tearDown(() => run.dispose());
 
   DiveSpeciesRunState state(String diveId) => run.stateOf(diveId)!;
+
+  group('the photo after the one asked for (issue #6264)', () {
+    test('is told before each item, never a video, and cleared at the '
+        'end', () async {
+      await run.start('d1');
+      expect(asked, ['p1', 'p2', 'v1']);
+      expect(upNext, [
+        'p1 then p2',
+        'p2 then null',
+        'v1 then null',
+        'null then null',
+      ]);
+    });
+
+    test('is told as fresh in a fresh run', () async {
+      await run.start('d1', fresh: true);
+      expect(upNext.first, 'p1 then p2 fresh');
+    });
+
+    test('is one in the media store too, whatever becomes of the run\'s '
+        'downloads', () async {
+      media['d1'] = [
+        item('p1'),
+        item('p2').copyWith(remoteUploadedAt: DateTime.utc(2026)),
+      ];
+      await run.start('d1');
+      await run.start('d1', discardDownloads: true);
+      expect(upNext.where((e) => e == 'p1 then p2'), hasLength(2));
+    });
+
+    test('is told again for a photo put back', () async {
+      outcomes['p1'] = [RunItemOutcome.tooHot];
+      final done = run.start('d1');
+      await pumpEventQueue();
+      expect(upNext, ['p1 then p2']);
+      run.resume('d1');
+      await done;
+      expect(upNext.take(3), ['p1 then p2', 'p1 then p2', 'p2 then null']);
+    });
+
+    // What was read of it would stay in memory for as long as the pause.
+    test('is cleared as the app leaves, and told again once it is '
+        'back', () async {
+      gate = Completer<void>();
+      final done = run.start('d1');
+      await pumpEventQueue();
+      run.appPaused();
+      expect(upNext, ['p1 then p2', 'null then null']);
+      gate!.complete();
+      gate = null;
+      await pumpEventQueue();
+      expect(state('d1').pauseReason, DiveRunPause.background);
+      run.appResumed();
+      await done;
+      expect(upNext[2], 'p2 then null');
+    });
+
+    test('is told of nothing as the app leaves without a run', () {
+      run.appPaused();
+      expect(upNext, isEmpty);
+    });
+
+    test('is cleared when the run is cancelled', () async {
+      gate = Completer<void>();
+      final done = run.start('d1');
+      await pumpEventQueue();
+      run.cancel('d1');
+      gate!.complete();
+      await done;
+      expect(asked, ['p1']);
+      expect(upNext, ['p1 then p2', 'null then null']);
+    });
+  });
 
   test(
     'disposed during a run, it ends without completing its run twice',
@@ -165,7 +252,23 @@ void main() {
     outcomes['p2'] = [RunItemOutcome.unreadable];
     await run.start('d1');
     expect(state('d1').summary.unreadable, 1);
+    expect(state('d1').summary.videosUnreadable, 0);
     expect(applied.single, ['p1', 'v1']);
+  });
+
+  test('a video that cannot be reached is counted among the videos too '
+      '(issue #5406)', () async {
+    outcomes['v1'] = [RunItemOutcome.unreadable];
+    await run.start('d1');
+    expect(state('d1').summary.unreadable, 1);
+    expect(state('d1').summary.videosUnreadable, 1);
+  });
+
+  test('a run keeps whether it checks again (issue #5406)', () async {
+    await run.start('d1', fresh: true);
+    expect(state('d1').fresh, isTrue);
+    await run.start('d2');
+    expect(state('d2').fresh, isFalse);
   });
 
   test('too warm pauses on that item, and resume carries on', () async {
@@ -305,5 +408,96 @@ void main() {
     await run.start('d1');
     expect(state('d1').summary.photos, 1);
     expect(applied.single, ['p1', 'v1']);
+  });
+
+  group('a fresh run (issue #4825)', () {
+    test('asks for every item afresh and tags nothing', () async {
+      await run.start('d1', fresh: true);
+      expect(askedFresh, ['p1', 'p2', 'v1']);
+      expect(asked, isEmpty);
+      expect(applied, isEmpty);
+      expect(state('d1').phase, DiveRunPhase.finished);
+      expect(state('d1').summary.photos, 2);
+      expect(state('d1').summary.videos, 1);
+      expect(state('d1').summary.speciesTagged, 0);
+    });
+
+    test('an item refused for heat is asked again where it stopped, not '
+        'from the start', () async {
+      outcomes['v1'] = [RunItemOutcome.tooHot];
+      final finished = run.start('d1', fresh: true);
+      await pumpEventQueue();
+      run.resume('d1');
+      await finished;
+      expect(askedFresh, ['p1', 'p2', 'v1']);
+      expect(asked, ['v1']);
+      expect(applied, isEmpty);
+    });
+
+    test('a video refused in the background is asked again where it '
+        'stopped', () async {
+      outcomes['v1'] = [RunItemOutcome.notForeground];
+      await run.start('d1', fresh: true);
+      expect(askedFresh, ['p1', 'p2', 'v1']);
+      expect(asked, ['v1']);
+    });
+
+    test('a photo refused for heat or the background is asked afresh '
+        'again: nothing of it was stored', () async {
+      outcomes['p1'] = [RunItemOutcome.tooHot];
+      outcomes['p2'] = [RunItemOutcome.notForeground];
+      final finished = run.start('d1', fresh: true);
+      await pumpEventQueue();
+      run.resume('d1');
+      await finished;
+      expect(askedFresh, ['p1', 'p1', 'p2', 'p2', 'v1']);
+      expect(asked, isEmpty);
+      expect(applied, isEmpty);
+    });
+
+    test('does not make the dive\'s next run fresh', () async {
+      await run.start('d1', fresh: true);
+      await run.start('d1');
+      expect(asked, ['p1', 'p2', 'v1']);
+      expect(applied, hasLength(1));
+    });
+
+    test('queued behind another dive\'s run stays fresh, and that one '
+        'ordinary', () async {
+      gate = Completer<void>();
+      final first = run.start('d1');
+      final second = run.start('d2', fresh: true);
+      await pumpEventQueue();
+      gate!.complete();
+      gate = null;
+      await first;
+      await second;
+      expect(asked, ['p1', 'p2', 'v1']);
+      expect(askedFresh, ['q1']);
+      expect(applied, [
+        ['p1', 'p2', 'v1'],
+      ]);
+    });
+
+    test('without its own way to ask, asks as an ordinary run does', () async {
+      final plain = DiveSpeciesRun(
+        mediaForDive: (diveId) async => media[diveId] ?? const [],
+        diveLocation: (_) async => (exists: true, site: null, entry: null),
+        request: (item, location) async {
+          asked.add(item.id);
+          return RunItemOutcome.done;
+        },
+        cancel: (_) {},
+        applyAll: (items, generation) async {
+          applied.add([for (final i in items) i.mediaId]);
+          return items.length;
+        },
+        databaseGeneration: () => 0,
+      );
+      addTearDown(plain.dispose);
+      await plain.start('d2', fresh: true);
+      expect(asked, ['q1']);
+      expect(applied, isEmpty);
+    });
   });
 }

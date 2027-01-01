@@ -57,16 +57,21 @@ void main() {
 
   /// [loggedAt] is when the record was written, which is what decides
   /// whether it came after a baseline; it defaults to the service date.
-  ServiceRecord record(String kindId, DateTime date, {DateTime? loggedAt}) =>
-      ServiceRecord(
-        id: 'r-$kindId-${date.millisecondsSinceEpoch}',
-        equipmentId: 'e1',
-        serviceCategory: ServiceCategory.other,
-        serviceKindId: kindId,
-        serviceDate: date,
-        createdAt: loggedAt ?? date,
-        updatedAt: loggedAt ?? date,
-      );
+  ServiceRecord record(
+    String kindId,
+    DateTime date, {
+    DateTime? loggedAt,
+    int? timeMinutes,
+  }) => ServiceRecord(
+    id: 'r-$kindId-${date.millisecondsSinceEpoch}-$timeMinutes',
+    equipmentId: 'e1',
+    serviceCategory: ServiceCategory.other,
+    serviceKindId: kindId,
+    serviceDate: date,
+    serviceTimeMinutes: timeMinutes,
+    createdAt: loggedAt ?? date,
+    updatedAt: loggedAt ?? date,
+  );
 
   List<ServiceClockStatus> run({
     required List<ServiceSchedule> schedules,
@@ -535,6 +540,169 @@ void main() {
       expect(s.divesRemaining, 8);
       expect(s.hoursSinceAnchor, closeTo(2, 1e-9));
       expect(s.hoursRemaining, closeTo(3, 1e-9));
+    });
+  });
+
+  // Issue #5851: dives are wall clock flagged UTC; a service is a local
+  // date, with a time of day only when the diver set one.
+  group('the service day', () {
+    DiveUsageSample hourAt(int day, int hour, [int minute = 0]) =>
+        DiveUsageSample(
+          date: DateTime.utc(2026, 6, day, hour, minute),
+          durationSeconds: 3600,
+        );
+    final day = [
+      hourAt(9, 23), // the evening before
+      hourAt(10, 0), // on the stroke of midnight
+      hourAt(10, 8),
+      hourAt(10, 13),
+    ];
+    List<ServiceClockStatus> repackedOn(
+      DateTime serviceDate, {
+      int? timeMinutes,
+    }) => run(
+      schedules: [sched('regulator-service', hours: 3.0)],
+      kinds: [regService()],
+      records: [
+        record('regulator-service', serviceDate, timeMinutes: timeMinutes),
+      ],
+      usage: day,
+    );
+
+    test('a service with no time counts every dive on its day and none '
+        'from the day before, in any time zone', () {
+      expect(
+        repackedOn(DateTime(2026, 6, 10)).single.hoursSinceAnchor,
+        closeTo(3.0, 1e-9),
+      );
+    });
+
+    test('a service with a time counts the dives from that time on', () {
+      expect(
+        repackedOn(
+          DateTime(2026, 6, 10),
+          timeMinutes: 12 * 60 + 30,
+        ).single.hoursSinceAnchor,
+        closeTo(1.0, 1e-9),
+      );
+    });
+
+    test('a dive starting at the stated time counts', () {
+      expect(
+        repackedOn(
+          DateTime(2026, 6, 10),
+          timeMinutes: 13 * 60,
+        ).single.hoursSinceAnchor,
+        closeTo(1.0, 1e-9),
+      );
+    });
+
+    test('the time of day inside a service date states nothing: older builds '
+        'saved the moment of entry, and local midnight from another zone '
+        'reads as a whole hour', () {
+      for (final date in [
+        DateTime(2026, 6, 10, 18, 42, 7, 123),
+        DateTime(2026, 6, 10, 9),
+      ]) {
+        expect(
+          repackedOn(date).single.hoursSinceAnchor,
+          closeTo(3.0, 1e-9),
+          reason: '$date',
+        );
+      }
+    });
+
+    test('a days clock is due from the start of its day, whatever time '
+        'the stored date carries', () {
+      final statuses = run(
+        schedules: [sched('hydro', days: 30)],
+        kinds: [hydro()],
+        records: [record('hydro', DateTime(2026, 6, 10, 18, 42, 7, 123))],
+      );
+      expect(statuses.single.anchor, DateTime(2026, 6, 10));
+      expect(statuses.single.dueDate, DateTime(2026, 7, 10));
+    });
+
+    test('a days clock stays on its calendar day across a DST change', () {
+      // June to November crosses a fall-back in the north and a spring
+      // forward in the south: a fixed 150 x 24 h lands at 23:00 the day
+      // before, or at 01:00, instead of the start of the due day.
+      final statuses = run(
+        schedules: [sched('hydro', days: 150)],
+        kinds: [hydro()],
+        records: [record('hydro', DateTime(2026, 6, 10))],
+      );
+      expect(statuses.single.dueDate, DateTime(2026, 11, 7));
+    });
+
+    test('of two untimed services on one day, the later saved is newest, '
+        'as before #5851', () {
+      final early = record('hydro', DateTime(2026, 6, 10, 8, 0, 0, 100));
+      final late = record('hydro', DateTime(2026, 6, 10, 18, 0, 0, 100));
+      expect(newestServiceRecord('hydro', [early, late]), same(late));
+      expect(newestServiceRecord('hydro', [late, early]), same(late));
+      expect(newestServiceRecord('other', [early, late]), isNull);
+    });
+
+    test('of two services on one day, the later time counts', () {
+      final statuses = run(
+        schedules: [sched('regulator-service', hours: 3.0)],
+        kinds: [regService()],
+        records: [
+          record('regulator-service', DateTime(2026, 6, 10), timeMinutes: 750),
+          record('regulator-service', DateTime(2026, 6, 10), timeMinutes: 480),
+          record('regulator-service', DateTime(2026, 6, 10)),
+        ],
+        usage: day,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(1.0, 1e-9));
+    });
+
+    test('a baseline counts every dive on its day', () {
+      final statuses = run(
+        schedules: [
+          sched(
+            'regulator-service',
+            hours: 3.0,
+            anchor: DateTime(2026, 6, 10),
+            setAt: DateTime(2026, 6, 10, 20),
+          ),
+        ],
+        kinds: [regService()],
+        usage: day,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
+    });
+
+    test('a baseline is a date: a time it carries never splits its day', () {
+      // A baseline copied from an imported lastServiceDate can be UTC
+      // midnight, a whole minute that is not local midnight.
+      final statuses = run(
+        schedules: [
+          sched(
+            'regulator-service',
+            hours: 3.0,
+            anchor: DateTime(2026, 6, 10, 10),
+            setAt: DateTime(2026, 6, 10, 20),
+          ),
+        ],
+        kinds: [regService()],
+        usage: day,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
+    });
+
+    test('an item added during the day counts every dive on that day', () {
+      final statuses = engine.evaluate(
+        schedules: [sched('regulator-service', hours: 3.0)],
+        kindsById: {'regulator-service': regService()},
+        records: const [],
+        usage: day,
+        equipmentCreatedAt: DateTime(2026, 6, 10, 14, 5),
+        dueSoonWindowDays: 30,
+        now: now,
+      );
+      expect(statuses.single.hoursSinceAnchor, closeTo(3.0, 1e-9));
     });
   });
 }

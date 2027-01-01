@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_weights_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/set_weights_choice_dialog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
@@ -22,6 +23,8 @@ import 'package:submersion/features/equipment/domain/services/set_bundle_form_pl
 import 'package:submersion/features/equipment/presentation/helpers/gear_expansion.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/set_bundle_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/features/weight_presets/domain/entities/weight_preset.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -73,7 +76,8 @@ class SetUseQuestions {
     );
   }
 
-  /// Whether the cylinders the set would change may be replaced.
+  /// Whether the cylinders the set would change may be replaced. The dialog
+  /// numbers [tanks] by place.
   Future<bool> cylinders({
     required String setName,
     required List<OverwriteTank> overwrites,
@@ -176,7 +180,14 @@ Future<SetUseResult?> _use(
       covered: covered,
     );
     if (!weightsDone || !alive()) return null;
-    await _applyCylinders(questions, session, set, bundle, auto: auto);
+    await _applyCylinders(
+      questions,
+      session,
+      set,
+      bundle,
+      auto: auto,
+      transmitterSerials: await _transmitterSerials(read, bundle),
+    );
     if (!alive()) return null;
   }
   return SetUseResult(before: before, after: setUseCardsOf(session));
@@ -288,6 +299,27 @@ Future<bool> _applyWeights(
   return true;
 }
 
+/// The serial of each transmitter the set's cylinders name (issue #5323),
+/// or none when they name none or the registry cannot be read.
+Future<Map<String, Set<String>>> _transmitterSerials(
+  ProviderRead read,
+  SetBundle bundle,
+) async {
+  if (bundle.cylinders.every((c) => c.transmitterEquipmentId == null)) {
+    return const {};
+  }
+  try {
+    return Transmitter.serialsByItem(await read(transmittersProvider.future));
+  } catch (error, stackTrace) {
+    _log.warning(
+      'Reading the transmitters failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return const {};
+  }
+}
+
 /// The set's cylinders, merged as a saved configuration is. What they would
 /// change is asked first, unless [auto], which changes nothing already on
 /// the dive.
@@ -297,6 +329,7 @@ Future<void> _applyCylinders(
   EquipmentSet set,
   SetBundle bundle, {
   required bool auto,
+  Map<String, Set<String>> transmitterSerials = const {},
 }) async {
   if (bundle.cylinders.isEmpty) return;
   const adapter = DiveTankConfigAdapter();
@@ -305,13 +338,14 @@ Future<void> _applyCylinders(
     tanks: tanks,
     items: bundle.cylinders,
     newId: (_) => newSittingTankId(),
+    transmitterSerials: transmitterSerials,
   );
   if (result.overwrites.isNotEmpty && !auto) {
     final confirmed =
         await questions?.cylinders(
           setName: set.name,
           overwrites: result.overwrites,
-          tanks: tanks,
+          tanks: cylindersAsListed(session),
         ) ??
         false;
     if (!confirmed || session.isDisposed || session.isFrozen) return;
@@ -322,6 +356,7 @@ Future<void> _applyCylinders(
       items: bundle.cylinders,
       newId: (_) => newSittingTankId(),
       overwrite: true,
+      transmitterSerials: transmitterSerials,
     );
   }
   if (!result.changed) return;

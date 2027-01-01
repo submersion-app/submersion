@@ -32,6 +32,7 @@ abstract final class PlatformZlib {
     final decoder = switch (framing) {
       ZlibFraming.zlib => io.ZLibCodec().decoder,
       ZlibFraming.gzip => io.GZipCodec().decoder,
+      ZlibFraming.raw => io.ZLibCodec(raw: true).decoder,
     };
     final sink = _BoundedByteSink(maxBytes);
     try {

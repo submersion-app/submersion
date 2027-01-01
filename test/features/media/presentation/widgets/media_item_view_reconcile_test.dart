@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -20,6 +22,7 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../support/capturing_media_repository.dart';
 
 /// A 1x1 transparent PNG, so Image.memory has something it can decode.
@@ -120,6 +123,7 @@ Future<void> _pump(
   bool isOrphaned = false,
   MediaItem? item,
   MediaStoreRuntime? runtime,
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -150,7 +154,14 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    // A network image keeps a loading animation running, so settling would
+    // never finish; two frames carry the resolution through.
+    await tester.pump();
+    await tester.pump();
+  }
 }
 
 void main() {
@@ -179,6 +190,30 @@ void main() {
     );
 
     expect(repository.writes, [(id: 'x', isOrphaned: false)]);
+  });
+
+  testWidgets('a network resolution leaves an orphan flag alone', (
+    tester,
+  ) async {
+    // NetworkData only names a URL; nothing was fetched, so it is no
+    // evidence that a subscription entry the poll marked missing is back.
+    final repository = CapturingMediaRepository();
+
+    await _pump(
+      tester,
+      data: NetworkData(
+        url: Uri.parse('https://example.invalid/photo1.jpg'),
+        servedFrom: ServedFrom.networkUrl,
+      ),
+      repository: repository,
+      isOrphaned: true,
+      settle: false,
+    );
+
+    // The resolution finished and reached the network image, so a
+    // reconcile, had there been one, has already run.
+    expect(find.byType(CachedNetworkImage), findsOneWidget);
+    expect(repository.writes, isEmpty);
   });
 
   testWidgets('a healthy row that resolves writes nothing', (tester) async {
@@ -291,6 +326,22 @@ void main() {
     await _pump(
       tester,
       data: const UnavailableData(kind: UnavailableKind.notFound),
+      repository: repository,
+      isOrphaned: true,
+    );
+
+    expect(repository.writes, isEmpty);
+  });
+
+  testWidgets('a view-only browser writes down nothing it finds (issue '
+      '#4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    final repository = CapturingMediaRepository();
+
+    await _pump(
+      tester,
+      data: BytesData(bytes: _png, servedFrom: ServedFrom.platformGallery),
       repository: repository,
       isOrphaned: true,
     );

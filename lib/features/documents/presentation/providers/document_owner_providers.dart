@@ -21,6 +21,24 @@ final documentOwnerOptionsProvider = FutureProvider.autoDispose
           .optionsFor(kind, diverId: diverId);
     });
 
+/// The active diver's records among a few ids of one kind (issue #5272):
+/// what labels the chips of a photo's or document's records, without
+/// reading every record of the kind. [key] is the kind and the ids joined
+/// with a comma, so the family keys by value.
+// no-tick: autoDispose and watched only by an open info panel or document
+// card, which reads it afresh each time it opens.
+final documentOwnerOptionsAmongProvider = FutureProvider.autoDispose
+    .family<List<DocumentOwnerOption>, ({DocumentOwnerKind kind, String ids})>((
+      ref,
+      key,
+    ) async {
+      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      if (diverId == null || key.ids.isEmpty) return const [];
+      return ref
+          .watch(documentOwnerOptionsRepositoryProvider)
+          .optionsFor(key.kind, diverId: diverId, ids: key.ids.split(','));
+    });
+
 /// The record a document form's owner points at, described as the picker
 /// lists it (a dive with its site and date, #3391).
 // no-tick: autoDispose and watched only by an open document form, which

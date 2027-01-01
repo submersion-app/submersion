@@ -2,13 +2,15 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:submersion/core/services/sync/changeset_log/base_apply_batch.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_parse_exception.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_parse_worker.dart';
 
 /// Main-isolate client for the base-file parse worker. Spawns a worker that
 /// reads and parses a serialized sync base document off the UI isolate and
-/// streams decoded rows back, pull-backpressured (one batch of at most 500
-/// rows per [nextDataBatch]). Operations are sequential: one in flight at a
+/// streams decoded rows back, pull-backpressured (one batch of at most
+/// [kBaseApplyBatchRows] rows or about [kBaseApplyBatchBytes] bytes of row
+/// JSON per [nextDataBatch]). Operations are sequential: one in flight at a
 /// time.
 class BaseParseClient {
   BaseParseClient._(
@@ -53,7 +55,8 @@ class BaseParseClient {
   /// through the decoder on every pass, and its progress counts compressed
   /// bytes.
   ///
-  /// [entryPoint] and [handshakeTimeout] are injectable for tests only.
+  /// [entryPoint], [handshakeTimeout] and [batchBytes] (the byte bound of a
+  /// data batch) are injectable for tests only.
   static Future<BaseParseClient> spawn(
     String filePath, {
     void Function(int bytes, int total)? onProgress,
@@ -61,6 +64,7 @@ class BaseParseClient {
     @visibleForTesting
     void Function(List<Object>) entryPoint = baseParseWorkerMain,
     @visibleForTesting Duration handshakeTimeout = const Duration(seconds: 10),
+    @visibleForTesting int batchBytes = kBaseApplyBatchBytes,
   }) async {
     final fromWorker = ReceivePort();
     final ready = Completer<SendPort>();
@@ -109,7 +113,7 @@ class BaseParseClient {
     try {
       isolate = await Isolate.spawn(
         entryPoint,
-        <Object>[fromWorker.sendPort, filePath, gzipped],
+        <Object>[fromWorker.sendPort, filePath, gzipped, batchBytes],
         onError: fromWorker.sendPort,
         errorsAreFatal: false,
       );
@@ -217,7 +221,7 @@ class BaseParseClient {
 
   /// Begins streaming `data`-section rows whose table is in [tables]. Pull the
   /// batches with [nextDataBatch] until it returns null. Strict backpressure:
-  /// the worker parses one ≤500-row batch per pull.
+  /// the worker parses one batch per pull.
   void startDataRows(Set<String> tables) {
     _dataFirstBatch = true;
     _dataEnded = false;
@@ -227,7 +231,8 @@ class BaseParseClient {
     });
   }
 
-  /// The next ≤500-row batch of `(table, row)` pairs, or null when exhausted.
+  /// The next batch of `(table, row)` pairs, or null when exhausted. A batch
+  /// is bounded by rows and by bytes (see [kBaseApplyBatchBytes]).
   Future<List<({String table, Map<String, dynamic> row})>?>
   nextDataBatch() async {
     if (_dataEnded) return null;

@@ -64,6 +64,9 @@ Future<void> _pump(
   EntityTableViewConfig<DiveCenterField>? tableConfig,
   List<DiveCenter>? centers,
   String? highlightedId,
+  // False lets each card read its count through the real per-centre
+  // provider, picked out of [counts], as the app does.
+  bool fixedCardCounts = true,
   SortState<DiveCenterSortField> sort = const SortState(
     field: DiveCenterSortField.name,
     direction: SortDirection.descending,
@@ -91,7 +94,10 @@ Future<void> _pump(
         ),
         diveCenterSortProvider.overrideWithValue(sort),
         diveCenterDiveCountsProvider.overrideWith((ref) => counts()),
-        diveCenterDiveCountProvider.overrideWith((ref, id) => _counts[id] ?? 0),
+        if (fixedCardCounts)
+          diveCenterDiveCountProvider.overrideWith(
+            (ref, id) => _counts[id] ?? 0,
+          ),
         highlightedDiveCenterIdProvider.overrideWith((ref) => highlightedId),
       ],
       child: const DiveCenterListContent(showAppBar: true),
@@ -332,6 +338,37 @@ void main() {
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(_namesTopToBottom(tester), [_alpha, _bravo, _charlie]);
+    });
+  });
+
+  // The detailed card reads its count through the per-centre provider, so a
+  // refresh of the counts must not pass it through loading (issue #5542
+  // review).
+  group('detailed mode', () {
+    testWidgets('the detailed card keeps its count during a refresh', (
+      tester,
+    ) async {
+      final refreshed = Completer<Map<String, int>>();
+      var reads = 0;
+      await _pump(
+        tester,
+        viewMode: ListViewMode.detailed,
+        fixedCardCounts: false,
+        counts: () => reads++ == 0 ? _counts : refreshed.future,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('41 dives'), findsOneWidget);
+
+      _containerOf(tester).invalidate(diveCenterDiveCountsProvider);
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('41 dives'), findsOneWidget);
+
+      refreshed.complete(const {_bravo: 42});
+      await tester.pumpAndSettle();
+
+      expect(find.text('42 dives'), findsOneWidget);
     });
   });
 }

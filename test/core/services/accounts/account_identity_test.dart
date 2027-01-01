@@ -87,9 +87,22 @@ void main() {
     expect(ids.length, 3);
   });
 
-  test('s3 and lightroom have no kind-only natural key', () {
+  test('s3, lightroom and immich have no kind-only natural key', () {
     expect(naturalKeyForKind(AccountKind.s3), isNull);
     expect(naturalKeyForKind(AccountKind.adobeLightroom), isNull);
+    expect(naturalKeyForKind(AccountKind.immich), isNull);
+  });
+
+  test('an Immich id follows the server and the user, not the key', () {
+    String id(String url, String user) => accountIdFor(
+      kind: AccountKind.immich,
+      naturalKey: immichNaturalKey(url, user),
+    );
+    const url = 'https://photos.example.com';
+    expect(id(url, 'u1'), id(url, 'u1'));
+    expect(id(url, 'u1'), isNot(id(url, 'u2')));
+    expect(id(url, 'u1'), isNot(id('https://other.example.com', 'u1')));
+    expect(isDeterministicAccountId(id(url, 'u1')), isTrue);
   });
 
   test('the namespace constant is frozen', () {

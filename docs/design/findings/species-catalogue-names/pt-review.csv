@@ -1,0 +1,296 @@
+id,scientificName,currentName,sourceName,wikiTitle,wikiUrl,secondSource,secondName,secondUrl,fishbase,newName,decision,evidence
+sp_achilles_tang,Acanthurus achilles,Cirurgião-de-Aquiles,Cirurgião-aquiles,cirurgião-de-cauda-vermelha,https://pt.wikipedia.org/wiki/Acanthurus_achilles,,,,,,single_source,wiki_lead
+sp_alligator_snapping_turtle,Macrochelys temminckii,Tartaruga-aligátor,Tartaruga-crocodilo,Tartaruga-aligator,https://pt.wikipedia.org/wiki/Tartaruga-aligator,,,,,,keep,wiki
+sp_american_paddlefish,Polyodon spathula,Peixe-espátula-americano,Peixe-espatula,Peixe-espátula-do-mississippi,https://pt.wikipedia.org/wiki/Peixe-esp%C3%A1tula-do-mississippi,Observation.org,Peixe-espatula,https://observation.org/species/598210/,Peixe-espatula (Portugal); Peixe-espátula (Portugal),,conflict,wiki!=second
+sp_anthias_lyretail,Pseudanthias squamipinnis,Antias-de-cauda-de-lira,Anthias-dourado,,,,,,,,no_evidence,-
+sp_arabian_angelfish,Pomacanthus asfur,Peixe-anjo-arábico,Peixe-anjo-árabe,,,,,,,,no_evidence,-
+sp_arc_eye_hawkfish,Paracirrhites arcatus,Peixe-falcão-de-arco-ocular,Peixe-falcão-de-olho-anelado,,,,,,,,no_evidence,-
+sp_arrow_crab,Stenorhynchus seticornis,Caranguejo-flecha,Caranguejo-aranha,,,,,,Brazil (); Brazil (),,no_evidence,-
+sp_atlantic_torpedo_ray,Torpedo nobiliana,Tremelga-do-Atlântico,Tremelga-negra,Tremelga-Negra,https://pt.wikipedia.org/wiki/Tremelga-Negra,Observation.org,Tremelga-negra,https://observation.org/species/2033/,Arrraia (Azores Is.); Raia (Azores Is.); Tremelga (Angola); Tremelga (Azores Is.); Tremelga-negra (Portugal),Tremelga-negra,take_suggestion,wiki+Observation.org
+sp_azure_vase_sponge,Callyspongia plicifera,Esponja-vaso-azul,Esponja-vaso-do-golfo,,,,,,,,no_evidence,-
+sp_bamboo_shark,Chiloscyllium punctatum,Tubarão-bambu-de-bandas-castanhas,Tubarão-bambu-comum,,,,,,,,no_evidence,-
+sp_banded_butterflyfish,Chaetodon striatus,Peixe-borboleta-de-bandas,Peixe-borboleta-listrado,Peixe-borboleta listrado,https://pt.wikipedia.org/wiki/Peixe-borboleta_listrado,Observation.org,Quebra-prato,https://observation.org/species/161232/,Borboleta (Brazil),,conflict,wiki!=second
+sp_banded_coral_shrimp,Stenopus hispidus,Camarão-limpador-de-bandas,Camarão-palhaço,,,,,,,,no_evidence,-
+sp_banded_sea_krait,Laticauda colubrina,Serpente-marinha-de-bandas,Serpente-marinha-de-faixas,,,,,,,,no_evidence,-
+sp_banggai_cardinalfish,Pterapogon kauderni,Peixe-cardeal-de-Banggai,Cardeal-de-Banggai,,,,,,,,no_evidence,-
+sp_bar_jack,Carangoides ruber,Xaréu-de-barra,Xaréu-de-dorso-neon,Xarelete-carvoeiro,https://pt.wikipedia.org/wiki/Xarelete-carvoeiro,Observation.org,Xerelete azul,https://observation.org/species/643518/,Xareu-carvoeiro (Portugal),,conflict,wiki!=second
+sp_barramundi,Lates calcarifer,Barramunda,Barramundi-comum,Perca-gigante,https://pt.wikipedia.org/wiki/Perca-gigante,Observation.org,Perca-gigante,https://observation.org/species/598505/,Perca-gigante (Portugal),Perca-gigante,other,wiki+Observation.org
+sp_basket_star,Astroboa nuda,Estrela-cesto,Estrela-medusa-delicada,,,,,,,,no_evidence,-
+sp_bat_star,Patiria miniata,Estrela-morcego,Estrela-do-mar-morcego,,,,,,,,no_evidence,-
+sp_batfish_orbicular,Platax orbicularis,Peixe-morcego-orbicular,Peixe-bumerangue-costeiro,,,Observation.org,Morcego,https://observation.org/species/79514/,Morcego (Mozambique),,single_source,second
+sp_batfish_pinnatus,Platax pinnatus,Peixe-morcego-pinado,Peixe-bumerangue-do-coral,,,Observation.org,Peixe-morcego,https://observation.org/species/719935/,Peixe-morcego (Portugal),,single_source,second
+sp_batfish_teira,Platax teira,Peixe-morcego-de-barbatana-longa,Peixe-bumerangue-bandeira,,,,,,,,no_evidence,-
+sp_beaded_sea_anemone,Heteractis aurora,Anémona-de-contas,Anêmona-carpete-aurora,,,,,,,,no_evidence,-
+sp_beluga_whale,Delphinapterus leucas,Beluga,Baleia-branca,Baleia-branca,https://pt.wikipedia.org/wiki/Baleia-branca,,,,,,single_source,wiki
+sp_bicolor_blenny,Ecsenius bicolor,Caboz-bicolor,Blênio-bicolor,,,,,,,,no_evidence,-
+sp_bigeye,Heteropriacanthus cruentatus,Olho-de-vidro,Fura-vasos,,,Observation.org,Vaso,https://observation.org/species/79508/,Alferaz (Portugal); Alfonism-de-rolo (Cape Verde); Alfonsim-da-costa (Cape Verde); Alforaz (Cape Verde); Boca-de-vaso (Portugal); Boca-de-vaso (Madeira Is.); Catalufa (Portugal); Fura-vasos (Madeira Is.); Fura-vasos alfonsim (Mozambique); Fura-vasos de rocha (Mozambique); Fura-vasos-da-rocha (Cape Verde); Fura-vasos-da-rocha (Portugal); Vaso (Cape Verde),,single_source,second
+sp_bigfin_reef_squid,Sepioteuthis lessoniana,Lula-de-recife-de-barbatanas-grandes,Lula-de-recife-do-Indo-Pacífico,,,,,,,,no_evidence,-
+sp_bird_wrasse,Gomphosus varius,Bodião-pássaro,Bodião-passarinho,,,,,,,,no_evidence,-
+sp_black_sea_cucumber,Holothuria atra,Pepino-do-mar-negro,Pepino-do-mar-manchado,,,,,,,,no_evidence,-
+sp_blackfin_barracuda,Sphyraena qenie,Barracuda-de-barbatanas-negras,Barracuda-crioula,,,Observation.org,Barracuda barbatana negra,https://observation.org/species/79549/,Barracuda barbatana negra (Mozambique),,single_source,second
+sp_blacktip_reef_shark,Carcharhinus melanopterus,Tubarão-de-pontas-negras-do-recife,Fungu,Tubarão-de-pontas-negras-do-recife,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-de-pontas-negras-do-recife,Observation.org,Xituo,https://observation.org/species/79887/,Fungu (Mozambique); Marracho tinteiro de coral (Mozambique); Nyatussue (Mozambique); Tubarão (Mozambique); Tubarão negro (Portugal); Xituo (Mozambique),,keep,wiki!=second
+sp_blue_blubber_jellyfish,Catostylus mosaicus,Alforreca-azul,Água-viva-mosaico,,,,,,,,no_evidence,-
+sp_blue_groper,Achoerodus viridis,Bodião-azul-australiano,Bodião-azul-oriental,,,,,,,,no_evidence,-
+sp_blue_linckia_starfish,Linckia laevigata,Líncia-azul,Estrela-azul,,,,,,,,no_evidence,-
+sp_blue_ringed_octopus,Hapalochlaena lunulata,Polvo-de-anéis-azuis,Polvo-de-anéis-azuis-grande,,,,,,,,no_evidence,-
+sp_blue_sea_star,Linckia multifora,Estrela-do-mar-azul,Estrela-coralina-pintada,,,,,,,,no_evidence,-
+sp_blue_shark,Prionace glauca,Tubarão-azul,Tintureira,Tubarão-azul,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-azul,Observation.org,Tintureira,https://observation.org/species/20568/,Bico-doce (Brazil); Guelha (Cape Verde); Guelha (Portugal); Guelha azul (Mozambique); Pas modrulj (Portugal); Quelha (Cape Verde); Tintureira (Cape Verde); Tintureira (Portugal); Tintureira (Madeira Is.); Tintureira (Azores Is.); Tintureiro (Portugal); Tubarão azul (Brazil); Tubarão azul (Azores Is.); Tubarão-azul (Cape Verde); Tubarão-de-focinho (Brazil),,keep,wiki!=second
+sp_blue_spotted_ribbontail_ray,Taeniura lymma,Raia-fita-de-pintas-azuis,Raia de pintas azuis,,,Observation.org,Ratão pintalgado,https://observation.org/species/79583/,Ratão pintalgado (Mozambique),,single_source,second
+sp_blue_spotted_stingray,Neotrygon kuhlii,Uge-de-pintas-azuis,Uge ponteado,,,Observation.org,Uge ponteado,https://observation.org/species/643929/,Uge ponteado (Mozambique),,single_source,second
+sp_blue_striped_grunt,Haemulon sciurus,Roncador-de-riscas-azuis,Cocoroca-boca-de-fogo,,,Observation.org,Xira amarela,https://observation.org/species/210601/,Boca-de-fogo (Brazil); Macassa (Brazil); Mibaco (Brazil),,single_source,second
+sp_blue_tang,Acanthurus coeruleus,Cirurgião-azul-das-Caraíbas,Cirugião-azul,Barbeiro,https://pt.wikipedia.org/wiki/Barbeiro,Observation.org,Peixe-doutor,https://observation.org/species/210595/,Acara-úna (Brazil); Acaraúna-azul (Brazil); Acaraúna-preta (Brazil); Barbeiro (Brazil),,conflict,wiki!=second
+sp_bluefin_trevally,Caranx melampygus,Xaréu-de-barbatanas-azuis,Xaréu-de-barbatana-azul,,,Observation.org,Xaru barbatana azul,https://observation.org/species/211941/,Xaréu barbatana azul (Mozambique),,single_source,second
+sp_bluestripe_snapper,Lutjanus kasmira,Luciano-de-riscas-azuis,Caranha-de-linhas-azuis,Caranha-de-linhas-azuis,https://pt.wikipedia.org/wiki/Caranha-de-linhas-azuis,Observation.org,Pargo de raios azuis,https://observation.org/species/80276/,Pargo de raios azuis (Mozambique),,conflict,wiki!=second
+sp_bluestriped_fangblenny,Plagiotremus rhinorhynchos,Caboz-de-presas-de-riscas-azuis,Blênio-sabre-de-focinho-arredondado,,,,,,,,no_evidence,-
+sp_bobtail_squid,Euprymna berryi,Sépiola,Choco-de-berry,,,,,,,,no_evidence,-
+sp_boring_clam,Tridacna crocea,Tridacna-perfuradora,Bivalve,,,,,,,,no_evidence,-
+sp_bottlenose_dolphin,Tursiops truncatus,Golfinho-roaz,Roaz-corvineiro,Golfinho-roaz,https://pt.wikipedia.org/wiki/Golfinho-roaz,Observation.org,Roaz,https://observation.org/species/422/,Global (); Global (); Global (); Global (); Global (); Global (); Global (),,keep,wiki!=second
+sp_box_jellyfish,Chironex fleckeri,Alforreca-caixa,Vespa-do-mar,,,,,,,,no_evidence,-
+sp_brain_coral,Diploria labyrinthiformis,Coral-cérebro,Coral-cérebro-de-Netuno,Coral-cérebro,https://pt.wikipedia.org/wiki/Coral-c%C3%A9rebro,,,,,,keep,wiki
+sp_broadclub_cuttlefish,Sepia latimanus,Choco-de-clava-larga,Choco-gigante-de-recife,,,,,,,,no_evidence,-
+sp_bubble_tip_anemone,Entacmaea quadricolor,Anémona-de-pontas-em-bolha,Anêmona-bolha,,,,,,,,no_evidence,-
+sp_bull_kelp,Nereocystis luetkeana,Kelp-touro,Kelp-rabo-de-boi,,,,,,,,no_evidence,-
+sp_bull_shark,Carcharhinus leucas,Tubarão-touro,Tubarão-buldogue,Tubarão-cabeça-chata,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-cabe%C3%A7a-chata,WoRMS,tubarão-cabeça-chata,https://www.marinespecies.org/aphia.php?p=taxdetails&id=105792,Marracho touro (Mozambique); Tubaráo (Portugal); Tubarão-buldogue (Portugal),,conflict,wiki+WoRMS
+sp_bumphead_parrotfish,Bolbometopon muricatum,Peixe-papagaio-de-cabeça-gibosa,Peixe-papagaio-testudo,,,Observation.org,Papagaio verde,https://observation.org/species/186724/,Papagaio verde (Mozambique),,single_source,second
+sp_by_the_wind_sailor,Velella velella,Veleiro-do-vento,Veleiro,,,Observation.org,Velela,https://observation.org/species/27080/,,,single_source,second
+sp_caribbean_reef_squid,Sepioteuthis sepioidea,Lula-de-recife-das-Caraíbas,Lula-de-recifes-do-caribe,Lula-de-recifes-do-caribe,https://pt.wikipedia.org/wiki/Sepioteuthis_sepioidea,,,,,,single_source,wiki_lead
+sp_caulerpa,Caulerpa racemosa,Alga-uva-verde,Uva-do-mar,,,,,,,,no_evidence,-
+sp_chambered_nautilus,Nautilus pompilius,Náutilo,Náutilo-imperador,,,,,,,,no_evidence,-
+sp_checkerboard_wrasse,Halichoeres hortulanus,Bodião-xadrez,Bodião-mármore,,,Observation.org,Bodião axedrezado,https://observation.org/species/80257/,Bodião axedrezado (Mozambique),,single_source,second
+sp_chocolate_chip_starfish,Protoreaster nodosus,Estrela-do-mar-pepita-de-chocolate,Estrela-gotas-de-chocolate,,,,,,,,no_evidence,-
+sp_christmas_tree_worm,Spirobranchus giganteus,Verme-árvore-de-Natal,Poliqueta árvore-de-Natal,,,,,,,,no_evidence,-
+sp_chromis_viridis,Chromis viridis,Castanheta-verde-azulada,Donzela-esverdeada,Donzela-esverdeada,https://pt.wikipedia.org/wiki/Donzela-esverdeada,,,,,,single_source,wiki
+sp_citron_goby,Gobiodon citrinus,Góbio-citrino,Góbio-do-coral-limão,,,,,,,,no_evidence,-
+sp_clarkii_clownfish,Amphiprion clarkii,Peixe-palhaço-de-Clark,Peixe-palhaço-de-cauda-amarela,Peixe-palhaço-de-cauda-amarela,https://pt.wikipedia.org/wiki/Peixe-palha%C3%A7o-de-cauda-amarela,,,,,,single_source,wiki
+sp_cleaner_wrasse,Labroides dimidiatus,Bodião-limpador,Bodião-limpador-comum,Bodião-limpador,https://pt.wikipedia.org/wiki/Bodi%C3%A3o-limpador,,,,,,keep,wiki
+sp_clown_filefish,Oxymonacanthus longirostris,Peixe-lima-de-pintas-laranja,Peixe-porco-arlequim-do-Pacífico,,,,,,,,no_evidence,-
+sp_clown_triggerfish,Balistoides conspicillum,Peixe-porco-palhaço,Cangulo-palhaço,,,Observation.org,Porco palhaço,https://observation.org/species/597772/,Porco palhaço (Mozambique),,single_source,second
+sp_coconut_octopus,Amphioctopus marginatus,Polvo-do-coco,Polvo venoso,,,,,,,,no_evidence,-
+sp_collector_urchin,Tripneustes gratilla,Ouriço-coletor,Ouriço-do-mar-decorador,,,,,,,,no_evidence,-
+sp_common_cuttlefish,Sepia officinalis,Choco-comum,Choco,Choco-comum,https://pt.wikipedia.org/wiki/Choco-comum,Observation.org,Choco,https://observation.org/species/16701/,Portugal (); Madeira Is. (); Portugal (); Portugal (),,keep,wiki!=second
+sp_common_eagle_ray,Myliobatis aquila,Raia-águia-comum,Ratão-águia,Ratão-águia,https://pt.wikipedia.org/wiki/Rat%C3%A3o-%C3%A1guia,Observation.org,Ratão-águia,https://observation.org/species/186028/,Arreião (Azores Is.); Chuco (Cape Verde); Dormideiro (Cape Verde); Raia (Angola); Raia (Madeira Is.); Ratão (Angola); Ratão (Cape Verde); Ratão (Portugal); Ratão (Azores Is.); Ratâo-aguia (Portugal); Ratão-águia (Portugal); Ratão-águia (Madeira Is.); Rato (Cape Verde),Ratão-águia,take_suggestion,wiki+Observation.org
+sp_common_lionfish,Pterois volitans,Peixe-leão-comum,Peixe-leão-vermelho,Peixe-leão-comum,https://pt.wikipedia.org/wiki/Peixe-le%C3%A3o-comum,,,,,,keep,wiki
+sp_common_seahorse,Hippocampus kuda,Cavalo-marinho-comum,Cavalo-marinho-de-Singapura,cavalo-marinho-de-singapura,https://pt.wikipedia.org/wiki/Hippocampus_kuda,,,,,,single_source,wiki_lead
+sp_compass_jellyfish,Chrysaora hysoscella,Alforreca-bússola,Medusa-radiada,,,,,,,,no_evidence,-
+sp_condylactis_anemone,Condylactis gigantea,Anémona-gigante-das-Caraíbas,Anêmona-gigante,Anêmona-gigante,https://pt.wikipedia.org/wiki/An%C3%AAmona-gigante,,,,,,single_source,wiki
+sp_convict_tang,Acanthurus triostegus,Cirurgião-condenado,Cirurgião-convicto,Peixe-cirurgião-convicto,https://pt.wikipedia.org/wiki/Peixe-cirurgi%C3%A3o-convicto,Observation.org,Cirurgião convicto,https://observation.org/species/186398/,Cirurgião convicto (Mozambique),,conflict,wiki!=second
+sp_copperband_butterflyfish,Chelmon rostratus,Peixe-borboleta-de-bandas-de-cobre,Peixe-borboleta-de-listras-prateadas,Borboleta-bicuda,https://pt.wikipedia.org/wiki/Borboleta-bicuda,,,,,,single_source,wiki
+sp_coral_crab,Trapezia tigrina,Caranguejo-guarda-do-coral,Caranguejo-cardinal-morango,,,,,,,,no_evidence,-
+sp_coral_trout,Plectropomus leopardus,Truta-de-coral,Garoupa-leopardo-vermelho,,,Observation.org,Garoupa celestial,https://observation.org/species/793074/,Garoupa celestial (Mozambique),,single_source,second
+sp_cornetfish,Fistularia commersonii,Peixe-corneta,Corneta Pintada,,,Observation.org,Corneta pintada,https://observation.org/species/79480/,Corneta pintada (Mozambique),,single_source,second
+sp_cowfish,Lactoria cornuta,Peixe-vaca-de-chifres-longos,Peixe-vaca-comum,Peixe-vaca,https://pt.wikipedia.org/wiki/Peixe-vaca,,,,,,single_source,wiki
+sp_cownose_ray,Rhinoptera bonasus,Raia-nariz-de-vaca,Gavião-do-mar-americano,,,Observation.org,Ticonha,https://observation.org/species/794498/,Arraia (Brazil); Arraia-boca-de-gaveta (Brazil); Arraia-gaveta (Brazil),,single_source,second
+sp_cowtail_stingray,Pastinachus ater,Uge-rabo-de-vaca,Raia-cauda-de-banana,,,,,,,,no_evidence,-
+sp_crocodilefish,Cymbacephalus beauforti,Peixe-crocodilo,Peixe-crocodilo-do-Pacífico,,,,,,,,no_evidence,-
+sp_crown_jellyfish,Cephea cephea,Alforreca-coroa,Água-viva-imperador,,,,,,,,no_evidence,-
+sp_crown_of_thorns_starfish,Acanthaster planci,Estrela-do-mar-coroa-de-espinhos,Coroa-de-espinhos,,,,,,,,no_evidence,-
+sp_cup_coral,Tubastraea coccinea,Coral-taça-laranja,Coral-sol-do-Indo-Pacífico,,,,,,,,no_evidence,-
+sp_cushion_star,Culcita novaeguineae,Estrela-almofada,Estrela-almofada-de-recife,,,,,,,,no_evidence,-
+sp_day_octopus,Octopus cyanea,Polvo-diurno,Polvo-de-recife-do-Indo-Pacífico,,,,,,,,no_evidence,-
+sp_dead_mans_fingers,Alcyonium digitatum,Dedos-de-defunto,Mão-de-morto,,,,,,,,no_evidence,-
+sp_doctorfish,Acanthurus chirurgus,Cirurgião-doutor,Peixe-doutor,Peixe-cirurgião,https://pt.wikipedia.org/wiki/Peixe-cirurgi%C3%A3o,Observation.org,Peixe-doutor,https://observation.org/species/210596/,Acaraúna (Brazil); Acaraúna-preta (Brazil); Barbeiro (Brazil),,conflict,wiki!=second
+sp_dogtooth_tuna,Gymnosarda unicolor,Atum-dentudo,Atum-mesofótico,,,Observation.org,Bonito-dente-de-cão,https://observation.org/species/598122/,Bonito dente-de-cão (Mozambique); Bonito-dente-de-cão (Portugal),,single_source,second
+sp_doris_nudibranch,Peltodoris nobilis,Limão-do-mar,Limão-do-mar-comum,,,,,,,,no_evidence,-
+sp_dottyback_orchid,Pseudochromis fridmani,Pseudocromis-orquídea,Pseudodonzela-do-Mar-Vermelho,Pseudodonzela-do-mar-vermelho,https://pt.wikipedia.org/wiki/Pseudodonzela-do-mar-vermelho,,,,,,single_source,wiki
+sp_dottyback_royal,Pseudochromis paccagnellae,Pseudocromis-real,Pseudodonzela-bicolor,,,,,,,,no_evidence,-
+sp_dragon_moray,Enchelycore pardalis,Moreia-dragão,Moréia-dragão-do-Pacífico,,,,,,,,no_evidence,-
+sp_eelgrass,Zostera marina,Zostera,Fita,Moliço,https://pt.wikipedia.org/wiki/Moli%C3%A7o,,,,,,single_source,wiki
+sp_elkhorn_coral,Acropora palmata,Coral-chifre-de-alce,Acropora-caribenha,,,,,,,,no_evidence,-
+sp_emperor_angelfish,Pomacanthus imperator,Peixe-anjo-imperador,Lebre imperador,peixe-anjo-imperador,https://pt.wikipedia.org/wiki/Pomacanthus_imperator,Observation.org,Lebre imperador,https://observation.org/species/79519/,Lebre imperador (Mozambique),,keep,wiki!=second
+sp_epaulette_shark,Hemiscyllium ocellatum,Tubarão-charreteira,Tubarão-epaulette-comum,,,,,,,,no_evidence,-
+sp_filefish_scrawled,Aluterus scriptus,Peixe-lima-rabiscado,Cangulo,,,Observation.org,Porgo rabiscado,https://observation.org/species/79568/,Cangulo-pavão (Brazil); Cangulovelho (Brazil); Peixe-porco-galhudo (Cape Verde); Porgo rabiscado (Mozambique),,single_source,second
+sp_finger_kelp,Laminaria digitata,Laminária-digitada,Kelp-do-Atlântico,raspilho,https://pt.wikipedia.org/wiki/Laminaria_digitata,,,,,,single_source,wiki_lead
+sp_fire_goby,Nemateleotris magnifica,Góbio-de-fogo,Peixe-fogo-vermelho,Peixe-fogo-vermelho,https://pt.wikipedia.org/wiki/Peixe-fogo-vermelho,,,,,,single_source,wiki
+sp_fire_worm,Hermodice carunculata,Verme-de-fogo-barbudo,Verme-de-fogo,,,,,,,,no_evidence,-
+sp_flamboyant_cuttlefish,Metasepia pfefferi,Choco-flamejante,Choco-do-paraíso,,,,,,,,no_evidence,-
+sp_flame_hawkfish,Neocirrhites armatus,Peixe-falcão-chama,Peixe-falcão-flamejante,,,,,,,,no_evidence,-
+sp_flamefish,Apogon maculatus,Peixe-cardeal-chama,Cardeal-fogo,,,Observation.org,Piranema,https://observation.org/species/789922/,,,single_source,second
+sp_flatback_sea_turtle,Natator depressus,Tartaruga-de-dorso-plano,Tartaruga-marinha-australiana,tartaruga-marinha-australiana,https://pt.wikipedia.org/wiki/Natator_depressus,,,,,,single_source,wiki_lead
+sp_french_angelfish,Pomacanthus paru,Peixe-anjo-francês,Paru,Peixe-frade,https://pt.wikipedia.org/wiki/Peixe-frade,,,,Frade (Brazil); Paru (Brazil); Peixe frade (Brazil),,single_source,wiki
+sp_french_grunt,Haemulon flavolineatum,Roncador-francês,Cambuba,,,Observation.org,Goibi,https://observation.org/species/161234/,Biquara (Brazil); Goibi (Brazil),,single_source,second
+sp_freshwater_angelfish,Pterophyllum scalare,Acará-bandeira,Acará bandeira,,,Observation.org,Piraque,https://observation.org/species/719936/,Acará bandeira (Brazil),,single_source,second
+sp_fried_egg_jellyfish,Cotylorhiza tuberculata,Alforreca-ovo-estrelado,Água-viva-ovo-frito,,,,,,,,no_evidence,-
+sp_fromia_starfish,Fromia monilis,Estrela-do-mar-elegante,Estrela-do-mar-apimentada,,,,,,,,no_evidence,-
+sp_fusilier_bluestreak,Pterocaesio tile,Fuzileiro-de-risca-azul,Fuzileiro-neon,,,Observation.org,Fuzileiro de banda negra,https://observation.org/species/719948/,Fuzileiro de banda negra (Mozambique),,single_source,second
+sp_galapagos_shark,Carcharhinus galapagensis,Tubarão-dos-Galápagos,Tubarão-das-Galápagos,Tubarão-das-galápagos,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-das-gal%C3%A1pagos,Observation.org,Tubaro-dos-Galpagos,https://observation.org/species/643694/,Tubarão-dos-Galápagos (Cape Verde),,conflict,wiki!=second
+sp_giant_carpet_anemone,Stichodactyla gigantea,Anémona-tapete-gigante,Anêmona-carpete-gigante,,,,,,,,no_evidence,-
+sp_giant_clam,Tridacna gigas,Tridacna-gigante,Ostra-gigante,Ostra-gigante,https://pt.wikipedia.org/wiki/Ostra-gigante,,,,,,single_source,wiki
+sp_giant_cuttlefish,Sepia apama,Choco-gigante,Choco-gigante-australiano,,,,,,,,no_evidence,-
+sp_giant_grouper,Epinephelus lanceolatus,Mero-gigante,Garoupa-gigante,Garoupa-gigante,https://pt.wikipedia.org/wiki/Garoupa-gigante,Observation.org,Garoupa fajardo,https://observation.org/species/598468/,Garoupa fajardo (Mozambique),,conflict,wiki!=second
+sp_giant_guitarfish,Rhynchobatus djiddensis,Peixe-viola-gigante,Peixe-guitarra-gigante,,,,,,,,no_evidence,-
+sp_giant_oceanic_manta_ray,Mobula birostris,Manta-gigante-oceânica,Jamanta,Jamanta,https://pt.wikipedia.org/wiki/Jamanta,,,,Arraia-dois-chifres (Brazil); Arraia-jamanta (Brazil); Arraia-morcego (Brazil); Diabo-do-mar (Brazil); Jamanta (Angola); Jamanta (Brazil); Jamanta (Cape Verde); Jamanta gigante (Mozambique); Manta (Angola); Manta (Cape Verde); Manta (Portugal); Manta (Madeira Is.); Maroma (Azores Is.); Morcego-do-mar (Brazil); Urjamanta (Cape Verde); Urjamanta (Azores Is.),,single_source,wiki
+sp_giant_sea_bass,Stereolepis gigas,Robalo-gigante,Garoupa-da-Califórnia,,,Observation.org,Mero-gigante-do-Pacfico,https://observation.org/species/719020/,Mero-gigante-do-Pacífico (Portugal),,single_source,second
+sp_giant_sea_hare,Aplysia vaccaria,Lebre-do-mar-gigante,Lebre-do-mar-vaca,,,,,,,,no_evidence,-
+sp_giant_trevally,Caranx ignobilis,Xaréu-gigante,Xaréu gigante,Xaréu-gigante,https://pt.wikipedia.org/wiki/Xar%C3%A9u-gigante,Observation.org,Xaru gigante,https://observation.org/species/598179/,Xaréu gigante (Mozambique),,keep,wiki!=second
+sp_goliath_grouper,Epinephelus itajara,Mero-golias,Mero,Mero-preto,https://pt.wikipedia.org/wiki/Mero-preto,Observation.org,Mérote,https://observation.org/species/187356/,Badejo (Brazil); Camapu (Brazil); Garoupa (Portugal); Merete (Brazil); Mero (Brazil); Mero (Portugal); Mero-canapu (Brazil); Mero-canapum (Brazil); Mero-preto (Brazil); Mero-tigre (Portugal); Merote (Brazil); Mirete (Brazil),,conflict,wiki!=second
+sp_gray_angelfish,Pomacanthus arcuatus,Peixe-anjo-cinzento,Frade,Paru-preto,https://pt.wikipedia.org/wiki/Paru-preto,Observation.org,Sambuio,https://observation.org/species/161239/,Paru-da-pedra (Brazil),,conflict,wiki!=second
+sp_great_barracuda,Sphyraena barracuda,Barracuda-gigante,Barracuda Bicuda,,,Observation.org,Goirana,https://observation.org/species/79550/,Barracuda (Brazil); Barracuda bicuda (Mozambique); Bicuda (Brazil); Bicuda-gigante (Portugal); Corama (Brazil); Gaviana (Brazil); Goirana (Brazil),,single_source,second
+sp_great_white_shark,Carcharodon carcharias,Tubarão-branco,Tubarão-de-São-Tomé,Tubarão-branco,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-branco,WoRMS,tubarâo branco,https://www.marinespecies.org/aphia.php?p=taxdetails&id=105838,Tubarão branco (Brazil); Tubarão branco (Azores Is.); Tubarao de Sao Tomé (Portugal); Tubarão de São Tome (Angola); Tubarão-anequim (Brazil); Tubarão-branco (Cape Verde); Tubarão-come-homens (Portugal); Tubarão-de-São-Tomé (Portugal),,keep,wiki+WoRMS
+sp_green_moray_eel,Gymnothorax funebris,Moreia-verde,Moréia-verde,,,Observation.org,Moreia-verde,https://observation.org/species/153047/,Caramuru (Brazil); Miroró (Brazil); Moreia-verde (Portugal); Mutuca (Brazil); Tororó (Brazil),,keep,second
+sp_green_sawfish,Pristis zijsron,Peixe-serra-verde,Peixe-serra-do-Indo-Pacífico,,,Observation.org,Tubaro-serra africano,https://observation.org/species/598330/,Tubarão-serra africano (Mozambique),,single_source,second
+sp_greenland_shark,Somniosus microcephalus,Tubarão-da-Gronelândia,Tubarao da Gronelândia,,,Observation.org,Tubarão-da-noite,https://observation.org/species/2207/,Pailona (Portugal); Tubarao da Gronelândia (Portugal); Tubarao de Gronelândia (Portugal); Tubarão-da-noite (Portugal),,single_source,second
+sp_grey_reef_shark,Carcharhinus amblyrhynchos,Tubarão-cinzento-do-recife,Tubarão cinzento de recife,Tubarão-cinzento-dos-recifes,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-cinzento-dos-recifes,Observation.org,Marracho enlutado,https://observation.org/species/80227/,Marracho enlutado (Mozambique),,conflict,wiki!=second
+sp_guineafowl_pufferfish,Arothron meleagris,Peixe-balão-de-pintas-brancas,Baiacu-pintado,peixe-balão-pintado,https://pt.wikipedia.org/wiki/Arothron_meleagris,,,,,,single_source,wiki_lead
+sp_haddon_carpet_anemone,Stichodactyla haddoni,Anémona-tapete-de-Haddon,Anêmona-carpete-de-Haddon,,,,,,,,no_evidence,-
+sp_harbor_seal,Phoca vitulina,Foca-comum,Foca-vitulina,Foca-comum,https://pt.wikipedia.org/wiki/Foca-comum,Observation.org,Foca-comum,https://observation.org/species/395/,,,keep,wiki+Observation.org
+sp_harlequin_sweetlips,Plectorhinchus chaetodonoides,Peixe-lábios-doces-arlequim,Peixe-arlequim-gracioso,Peixe-arlequim-gracioso,https://pt.wikipedia.org/wiki/Peixe-arlequim-gracioso,,,,,,single_source,wiki
+sp_harlequin_tuskfish,Choerodon fasciatus,Bodião-arlequim-de-presas,Bodião-dentuço-arlequim,,,,,,,,no_evidence,-
+sp_hawksbill_sea_turtle,Eretmochelys imbricata,Tartaruga-de-pente,Tartaruga-de-Escamas,Tartaruga-de-pente,https://pt.wikipedia.org/wiki/Tartaruga-de-pente,Observation.org,Tartaruga-imbricada,https://observation.org/species/81480/,,,keep,wiki!=second
+sp_hell_fire_anemone,Actinodendron plumosum,Anémona-fogo-do-inferno,Anêmona-pluma-do-inferno,,,,,,,,no_evidence,-
+sp_hermit_crab,Clibanarius tricolor,Ermita-de-patas-azuis,Caranguejo-eremita-azul,,,,,,,,no_evidence,-
+sp_horn_shark,Heterodontus francisci,Tubarão-corno,Tubarão-cornudo,Tubarão-cornudo,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-cornudo,,,,,,single_source,wiki
+sp_horse_eye_jack,Caranx latus,Xaréu-olho-de-boi,Caraximbora,Xaréu,https://pt.wikipedia.org/wiki/Xar%C3%A9u,Observation.org,Xixarro,https://observation.org/species/187446/,Caraximbó (Brazil); Guarajuba (Brazil); Guarambá (Brazil),,conflict,wiki!=second
+sp_humpback_whale,Megaptera novaeangliae,Baleia-de-bossa,Jubarte,Baleia-jubarte,https://pt.wikipedia.org/wiki/Baleia-jubarte,WoRMS,baleia jubarte,https://www.marinespecies.org/aphia.php?p=taxdetails&id=137092,Global (); Global (); Global (),,conflict,wiki+WoRMS
+sp_humphead_snapper,Macolor macularis,Luciano-da-meia-noite,Macolor-do-norte,,,,,,,,no_evidence,-
+sp_hypselodoris_bullockii,Hypselodoris bullockii,Hipselodóris-de-Bullock,Nudibrânquio-de-Bullock,,,,,,,,no_evidence,-
+sp_irish_moss,Chondrus crispus,Musgo-da-Irlanda,Musgo-gordo,,,,,,,,no_evidence,-
+sp_jackknife_fish,Equetus lanceolatus,Peixe-canivete,Bacalhau,,,Observation.org,Maria-negra,https://observation.org/species/790026/,Bacalhau (Brazil); Bilro (Brazil); Maria-nagô (Brazil); Maria-negra (Brazil),,single_source,second
+sp_kelp_forest_ecklonia,Ecklonia radiata,Kelp-ecklonia,Kelp-austral,,,,,,,,no_evidence,-
+sp_leafy_seadragon,Phycodurus eques,Dragão-marinho-folhado,Dragão-marinho,Dragão-marinho-folhado,https://pt.wikipedia.org/wiki/Drag%C3%A3o-marinho-folhado,,,,,,keep,wiki
+sp_lesser_devil_ray,Mobula munkiana,Jamanta-pigmeia,Manta-anã,,,,,,,,no_evidence,-
+sp_lingcod,Ophiodon elongatus,Lingcod,Lorcha-azul,,,Observation.org,Lorcha,https://observation.org/species/598304/,Lorcha (Portugal),,single_source,second
+sp_long_spined_sea_urchin,Diadema antillarum,Ouriço-de-espinhos-longos,Ouriço-do-mar-gigante,,,Observation.org,Ouriço-de-espinhos-longos,https://observation.org/species/187264/,,,keep,second
+sp_longfin_bannerfish,Heniochus acuminatus,Peixe-bandeira-de-barbatana-longa,Peixe-bandeira-comum,,,,,,,,no_evidence,-
+sp_longnose_butterflyfish,Forcipiger flavissimus,Peixe-borboleta-de-focinho-comprido,Peixe-borboleta-de-focinho-comprido-do-Pacífico,,,,,,,,no_evidence,-
+sp_longspine_squirrelfish,Holocentrus rufus,Peixe-esquilo-de-espinho-longo,Peixe-esquilo-espinhoso,,,,,,,,no_evidence,-
+sp_lyretail_grouper,Variola louti,Garoupa-de-cauda-de-lira,Garoupa-papagaio,garoupa-papagaio,https://pt.wikipedia.org/wiki/Variola_louti,Observation.org,Toi,https://observation.org/species/79499/,Garoupa papagaio (Mozambique); Toi (Portugal),,conflict,wiki!=second
+sp_magnificent_sea_anemone,Heteractis magnifica,Anémona-magnífica,Anêmona-gigante-do-Indo-Pacífico,,,,,,,,no_evidence,-
+sp_mangrove_snapper,Lutjanus griseus,Luciano-do-mangal,Caranha,caranha,https://pt.wikipedia.org/wiki/Lutjanus_griseus,Observation.org,Caranha,https://observation.org/species/210809/,Acará-aia (Brazil); Caranha (Brazil); Castanhola (Portugal); Luciano (Portugal),,variant_mismatch,wiki_lead+Observation.org
+sp_mantis_shrimp,Odontodactylus scyllarus,Camarão-louva-a-deus-pavão,Lagosta-boxeadora,Lagosta-Boxeadora,https://pt.wikipedia.org/wiki/Odontodactylus_scyllarus,,,,,,single_source,wiki_lead
+sp_maori_wrasse,Oxycheilinus unifasciatus,Bodião-maori,Bodião-coralino,,,,,,,,no_evidence,-
+sp_map_pufferfish,Arothron mappa,Peixe-balão-mapa,Baiacu-mapa,,,,,,,,no_evidence,-
+sp_marble_ray,Taeniurops meyeni,Uge-marmoreada,Raia-de-manchas-pretas-de-recife,,,Observation.org,Ratão cauda redonda,https://observation.org/species/793914/,Ratão cauda redonda (Mozambique),,single_source,second
+sp_maxima_clam,Tridacna maxima,Tridacna-máxima,Bivalve,,,,,,,,no_evidence,-
+sp_mediterranean_moray,Muraena helena,Moreia-do-Mediterrâneo,Moreia-pintada,moreia,https://pt.wikipedia.org/wiki/Muraena_helena,Observation.org,Moreia,https://observation.org/species/187319/,Moreão (Azores Is.); Moreia (Cape Verde); Moreia (Portugal); Moreia (Azores Is.); Moreia pintada (Azores Is.); Moreia preta (Azores Is.); Moreia-amarela (Cape Verde); Moreia-legítima (Cape Verde); Moreia-pintada (Madeira Is.); Moreia-preta (Portugal); Moreia-preta (Madeira Is.),,group_name,wiki_lead+Observation.org+WoRMS
+sp_mekong_giant_catfish,Pangasianodon gigas,Bagre-gigante-do-Mekong,Peixe-gato-gigante-do-Mekong,,,,,,,,no_evidence,-
+sp_moon_jellyfish,Aurelia aurita,Alforreca-da-lua,Medusa-da-lua,Medusa-da-lua,https://pt.wikipedia.org/wiki/Medusa-da-lua,Observation.org,Medusa-da-lua,https://observation.org/species/20160/,,,excluded,wiki+Observation.org+WoRMS
+sp_napoleon_wrasse,Cheilinus undulatus,Bodião-napoleão,Peixe-napoleão,,,Observation.org,Bodio napoleo,https://observation.org/species/79537/,Bodião napoleão (Mozambique),,single_source,second
+sp_nassau_grouper,Epinephelus striatus,Garoupa-de-Nassau,Garoupa-de-trindade,mero-crioulo,https://pt.wikipedia.org/wiki/Epinephelus_striatus,Observation.org,Mero-crioulo,https://observation.org/species/211351/,Garoupa (Brazil); Garoupa pintada (Brazil); Garoupa-de-nassau (Brazil); Garoupa-de-trindade (Brazil); Garoupa-trindade (Brazil); Mero-crioulo (Portugal),Mero-crioulo,other,wiki_lead+Observation.org
+sp_neon_goby,Elacatinus oceanops,Góbio-néon,Góbio-neon-oceânico,,,,,,,,no_evidence,-
+sp_nudibranch_berghia,Berghia coerulescens,Nudibrânquio-bérghia,Nudibrânquio-azul-celeste,,,Observation.org,Nudibrânquio aeolídeo (coerulescens),https://observation.org/species/187377/,,,single_source,second
+sp_nurse_shark,Ginglymostoma cirratum,Tubarão-lixa,Tubarão-dormedor,Tubarão-lixa,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-lixa,Observation.org,Gata atlantica,https://observation.org/species/157234/,Barroso (Brazil); Dormedor (Cape Verde); Dormedor (Portugal); Lambaru (Brazil); Lixa (Brazil); Tubarao-ama (Portugal); Tubarão-ama (Cape Verde); Tubarão-ama (Portugal); Tubarao-dormedor (Portugal); Tubarão-dormedor (Portugal); Tubarão-enfermeira (Brazil); Tubarão-enfermeira (Cape Verde); Tubarão-pajem (Brazil),,keep,wiki!=second
+sp_oceanic_whitetip_shark,Carcharhinus longimanus,Tubarão-de-pontas-brancas-oceânico,Tubarão-de-pontas-brancas,Tubarão-galha-branca-oceânico,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-galha-branca-oce%C3%A2nico,Observation.org,Tubaro-de-pontas-brancas,https://observation.org/species/790880/,Marracho (Azores Is.); Marracho oceánico (Mozambique); Marracho-de-pontas-brancas (Cape Verde); Tubarão (Azores Is.); Tubarão-de-pontas-brancas (Cape Verde); Tubarão-de-pontas-brancas (Portugal),,conflict,wiki!=second
+sp_ocellaris_clownfish,Amphiprion ocellaris,Peixe-palhaço-ocelar,Peixe-Palhaço-Comum,peixe-palhaço-comum,https://pt.wikipedia.org/wiki/Amphiprion_ocellaris,,,,,,single_source,wiki_lead
+sp_ocellate_river_stingray,Potamotrygon motoro,Raia-motoro,Raia-olho-de-pavão,,,Observation.org,Bor,https://observation.org/species/598326/,Arraia (Argentina); Arraia (Brazil); Arraia de fogo (Brazil); Raia (Argentina); Raia (Brazil),,single_source,second
+sp_orangeband_surgeonfish,Acanthurus olivaceus,Cirurgião-de-banda-laranja,Cirurgião-de-mancha-laranja,Cirurgião-de-mancha-laranja,https://pt.wikipedia.org/wiki/Cirurgi%C3%A3o-de-mancha-laranja,,,,,,single_source,wiki
+sp_orca,Orcinus orca,Orca,Roaz-de-bandeira,Orca,https://pt.wikipedia.org/wiki/Orca,Observation.org,Orca,https://observation.org/species/20695/,Global (); Global (); Global (),,keep,wiki+Observation.org+WoRMS
+sp_oriental_sweetlips,Plectorhinchus vittatus,Peixe-lábios-doces-oriental,Peixe-arlequim-oriental,,,Observation.org,Pargo oriental,https://observation.org/species/643931/,Pargo oriental (Mozambique),,single_source,second
+sp_ornate_ghost_pipefish,Solenostomus paradoxus,Peixe-cachimbo-fantasma-ornamentado,Peixe-cachimbo-fantasma-paradoxo,,,,,,,,no_evidence,-
+sp_ornate_wrasse,Thalassoma pavo,Peixe-verde,Rainha,Bodião-ornato,https://pt.wikipedia.org/wiki/Bodi%C3%A3o-ornato,Observation.org,Peixe-verde,https://observation.org/species/187205/,Bodeão (Azores Is.); Bodião (Azores Is.); Bodião-meredia (Cape Verde); Bodião-verde (Portugal); Cagão (Madeira Is.); Cambulo (Cape Verde); Peixe de rolo (Madeira Is.); Peixe-verde (Cape Verde); Peixe-verde (Madeira Is.); Rainha (Azores Is.); Realengo (Cape Verde); Torcida (Azores Is.); Verdugo (Azores Is.),,conflict,wiki!=second
+sp_pacific_sea_nettle,Chrysaora fuscescens,Urtiga-do-mar-do-Pacífico,Água-viva-laranja-do-Pacífico,,,,,,,,no_evidence,-
+sp_paddle_grass,Halophila decipiens,Erva-remo,Grama-marinha,,,,,,,,no_evidence,-
+sp_painted_spiny_lobster,Panulirus versicolor,Lagosta-pintada,Lagosta pintada,,,WoRMS,lagosta pintada,https://www.marinespecies.org/aphia.php?p=taxdetails&id=210359,,,keep,second
+sp_pajama_cardinalfish,Sphaeramia nematoptera,Peixe-cardeal-pijama,Cardeal-de-pijama,,,,,,,,no_evidence,-
+sp_peacock_flounder,Bothus lunatus,Linguado-pavão,Linguado-pavão-do-Atlântico,,,Observation.org,Solha,https://observation.org/species/161231/,,,single_source,second
+sp_peacock_grouper,Cephalopholis argus,Garoupa-pavão,Garoupa pavão,,,Observation.org,Garoupa pavo,https://observation.org/species/79492/,Garoupa pavão (Mozambique),,single_source,second
+sp_pelagic_thresher_shark,Alopias pelagicus,Tubarão-raposo-pelágico,Tubarão-raposo-do-índico,tubarão-raposa-pelágico,https://pt.wikipedia.org/wiki/Alopias_pelagicus,Observation.org,Zorro pelgico,https://observation.org/species/598555/,Tubarão-raposo-do-Indico (Portugal); Zorro pelágico (Mozambique),,conflict,wiki!=second
+sp_pencil_urchin,Heterocentrotus mamillatus,Ouriço-lápis,Ouriço-satélite-vermelho,,,,,,,,no_evidence,-
+sp_permit,Trachinotus falcatus,Pampo-real,Arabebéu,Sernambiguara,https://pt.wikipedia.org/wiki/Sernambiguara,Observation.org,Tambó,https://observation.org/species/210760/,Arecangura (Brazil); Aribebéu (Brazil); Sereia-de-pluma (Portugal); Sernambiguara (Brazil); Sernambiquara (Brazil); Tambó (Brazil),,conflict,wiki!=second
+sp_picasso_triggerfish,Rhinecanthus aculeatus,Peixe-porco-picasso,Peixe-gatilho,,,Observation.org,Porco estriado,https://observation.org/species/186403/,Peixe-gatilho (Cape Verde); Peixe-porco (Cape Verde); Porco (Cape Verde); Porco estriado (Mozambique),,single_source,second
+sp_pikachu_nudibranch,Thecacera pacifica,Nudibrânquio-pikachu,Lesma-do-mar-do-Pacífico,,,,,,,,no_evidence,-
+sp_pilot_whale,Globicephala macrorhynchus,Baleia-piloto-de-barbatanas-curtas,Baleia piloto de peitoral curta,Baleia-piloto-de-aleta-curta,https://pt.wikipedia.org/wiki/Baleia-piloto-de-aleta-curta,Observation.org,Baleia-piloto-tropical,https://observation.org/species/80563/,Global (); Global (),,conflict,wiki!=second
+sp_pineapple_sea_cucumber,Thelenota ananas,Pepino-do-mar-ananás,Pepino-do-mar-abacaxi,,,,,,Mozambique (),,no_evidence,-
+sp_porcelain_crab,Neopetrolisthes maculatus,Caranguejo-porcelana-de-anémona,Caranguejo-porcelana-de-anêmona,,,,,,,,no_evidence,-
+sp_porcupinefish,Diodon hystrix,Peixe-ouriço,Spotfin Porcupinefish,,,Observation.org,Sapo-de-espinhos,https://observation.org/species/85957/,Baiacu-de-espinho (Brazil); Graviola (Brazil); Ouriço-do-mar (Cape Verde); Peixe balão espinhoso (Azores Is.); Peixe lua (Azores Is.); Peixe-ouriço (Cape Verde); Peixe-ouriço (Portugal); Sapo (Madeira Is.); Sapo grande (Portugal); Sapo-de-espinhos (Madeira Is.),,single_source,second
+sp_porkfish,Anisotremus virginicus,Roncador-porco,Salema,Roncador-listado-americano,https://pt.wikipedia.org/wiki/Roncador-listado-americano,Observation.org,Selumixira,https://observation.org/species/157236/,Roncador-listado-americano (Portugal); Salema (Brazil); Salema-branca (Brazil); Sambuari (Brazil); Selumixira (Brazil),,conflict,wiki!=second
+sp_port_jackson_shark,Heterodontus portusjacksoni,Tubarão-de-Port Jackson,Tubarão-de-Port-Jackson,,,,,,,,no_evidence,-
+sp_portuguese_man_o_war,Physalia physalis,Caravela-portuguesa,Caravela-portuguesa-do-Atlântico,Caravela-portuguesa,https://pt.wikipedia.org/wiki/Caravela-portuguesa,Observation.org,Caravela-portuguesa,https://observation.org/species/104563/,,,keep,wiki+Observation.org+WoRMS
+sp_powder_blue_surgeonfish,Acanthurus leucosternon,Cirurgião-azul-celeste,Cirurgião-azul-claro,,,Observation.org,Cirurgio poeirento,https://observation.org/species/212039/,Cirurgião poeirento (Mozambique),,single_source,second
+sp_purple_firefish,Nemateleotris decora,Peixe-de-fogo-roxo,Peixe-fogo-elegante,Peixe-fogo-elegante,https://pt.wikipedia.org/wiki/Peixe-fogo-elegante,,,,,,single_source,wiki
+sp_purple_sea_urchin,Strongylocentrotus purpuratus,Ouriço-do-mar-roxo,Ouriço-do-mar-lavanda,,,,,,,,no_evidence,-
+sp_pygmy_seahorse,Hippocampus bargibanti,Cavalo-marinho-pigmeu-de-Bargibant,Cavalo-marinho-pigmeu,,,,,,,,no_evidence,-
+sp_pyjama_shark,Poroderma africanum,Tubarão-pijama,Tubarão-gato-listado,,,,,,,,no_evidence,-
+sp_queen_triggerfish,Balistes vetula,Peixe-porco-rainha,Cangulo-rei,Cangulo-rei,https://pt.wikipedia.org/wiki/Cangulo-rei,Observation.org,Piru,https://observation.org/species/161230/,Cangulo (Brazil); Cangulo-pintado (Cape Verde); Cangulo-real (Cape Verde); Cangulo-real (Portugal); Peixe porco (Azores Is.); Peixe-porco (Brazil); Peixe-porco (Cape Verde),,conflict,wiki!=second
+sp_razorfish,Aeoliscus strigatus,Peixe-navalha,Peixe-navalha-do-coral,,,,,,,,no_evidence,-
+sp_red_emperor,Lutjanus sebae,Imperador-vermelho,Caranha-imperador,,,Observation.org,Pargo imperial,https://observation.org/species/210835/,Pargo imperial (Mozambique),,single_source,second
+sp_red_lipped_batfish,Ogcocephalus darwini,Peixe-morcego-de-lábios-vermelhos,Peixe-morcego-de-Galápagos,,,,,,,,no_evidence,-
+sp_redlip_blenny,Ophioblennius macclurei,Caboz-de-lábios-vermelhos,Blênio-do-coral-caribenho,,,,,,,,no_evidence,-
+sp_reef_manta_ray,Mobula alfredi,Manta-de-recife,Manta-dos-recifes,,,,,,,,no_evidence,-
+sp_reef_squid,Sepioteuthis australis,Lula-de-recife,Lula-de-recife-da-Nova-Zelândia,,,,,,,,no_evidence,-
+sp_regal_blue_tang,Paracanthurus hepatus,Cirurgião-azul-real,Cirurgião-patela,Cirurgião-patela,https://pt.wikipedia.org/wiki/Cirurgi%C3%A3o-patela,Observation.org,Cirurgio,https://observation.org/species/597774/,Acaraúna-preta (Brazil); Cirurgião (Mozambique),,conflict,wiki!=second
+sp_remora,Echeneis naucrates,Rémora,Rêmora-oceânica,Agarrador,https://pt.wikipedia.org/wiki/Agarrador,Observation.org,Rmora,https://observation.org/species/79517/,Agarrador (Angola); Agarrador (Brazil); Agarrador (Cape Verde); Agarrador (Azores Is.); Agarrodo (Portugal); Pegador (Angola); Pegador (Cape Verde); Pegador (Azores Is.); Pegador-listado (Cape Verde); Pegador-listado (Portugal); Peixe-piolho (Angola); Peixe-piolho (Cape Verde); Peixe-sapato (Angola); Rémora (Angola); Rémora (Cape Verde); Rémora (Azores Is.),,conflict,wiki!=second
+sp_ribbon_eel,Rhinomuraena quaesita,Moreia-fita,Moréia-de-faixa,,,,,,,,no_evidence,-
+sp_ringed_pipefish,Doryrhamphus dactyliophorus,Peixe-cachimbo-anelado,Peixe-cachimbo-listrado,,,,,,,,no_evidence,-
+sp_rissos_dolphin,Grampus griseus,Golfinho-de-Risso,Grampo,Golfinho-de-risso,https://pt.wikipedia.org/wiki/Golfinho-de-risso,WoRMS,golfinho de Risso,https://www.marinespecies.org/aphia.php?p=taxdetails&id=137098,Global (); Global (); Global (),,keep,wiki+WoRMS
+sp_roach,Rutilus rutilus,Gardon,Pardelha-dos-Alpes,,,Observation.org,Ruivo (água-doce),https://observation.org/species/2184/,Pardelha-dos-Alpes (Portugal); Rutilo (Madeira Is.),,single_source,second
+sp_robust_ghost_pipefish,Solenostomus cyanopterus,Peixe-cachimbo-fantasma-robusto,Peixe-cachimbo-fantasma-comum,,,,,,,,no_evidence,-
+sp_rock_beauty,Holacanthus tricolor,Peixe-anjo-tricolor,Tricolor,Tricolor,https://pt.wikipedia.org/wiki/Tricolor,Observation.org,Vigrio,https://observation.org/species/187354/,Soldado (Brazil),,conflict,wiki!=second
+sp_round_stingray,Urobatis halleri,Uge-redonda,Raia-de-recife-redonda,uje-redonda,https://pt.wikipedia.org/wiki/Urolophus_halleri,,,,,,single_source,wiki_lead
+sp_royal_gramma,Gramma loreto,Gramma-real,Peixe-royal-gramma,Peixe-royal-gramma,https://pt.wikipedia.org/wiki/Peixe-royal-gramma,,,,,,single_source,wiki
+sp_sailfin_blenny,Emblemaria pandionis,Caboz-de-vela,Tubícula-dragão,,,,,,,,no_evidence,-
+sp_sailfin_snapper,Symphorichthys spilurus,Luciano-de-vela,Caranha-vela-ornata,,,,,,,,no_evidence,-
+sp_sand_anemone,Heteractis malu,Anémona-da-areia,Anêmona-dos-recifes-havaiana,,,,,,,,no_evidence,-
+sp_sand_tiger_shark,Carcharias taurus,Tubarão-de-areia,Tubarão-touro,Tubarão-mangona,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-mangona,Observation.org,Tubarão-toiro,https://observation.org/species/790885/,Dentudo (Cape Verde); Magonga (Brazil); Mangonga (Brazil); Tubarão de areia (Mozambique); Tubarão touro (Cape Verde); Tubarão- (Portugal); Tubarão-amarelo (Cape Verde); Tubarão-dentudo (Cape Verde); Tubarão-toiro (Cape Verde),,conflict,wiki!=second
+sp_sargassum,Sargassum natans,Sargaço,Sargaço-frondoso,,,,,,,,no_evidence,-
+sp_schoolmaster_snapper,Lutjanus apodus,Luciano-mestre-escola,Caranha,,,Observation.org,Vermelho,https://observation.org/species/210603/,,,single_source,second
+sp_sea_apple,Pseudocolochirus violaceus,Maçã-do-mar,Pepino-do-mar-arco-íris,,,,,,,,no_evidence,-
+sp_sea_hare,Aplysia dactylomela,Lebre-do-mar-pintada,Lebre-do-mar-ocelada,Obtusol,https://pt.wikipedia.org/wiki/Obtusol,,,,,,single_source,wiki
+sp_sergeant_major,Abudefduf saxatilis,Sargento,Castanheta-das-rochas,Castanheta-das-rochas,https://pt.wikipedia.org/wiki/Castanheta-das-rochas,Observation.org,Viuvinha,https://observation.org/species/161225/,Castanheta (Cape Verde); Maria-mole (Brazil); Querê-querê (Brazil); Sargento (Brazil),,conflict,wiki!=second
+sp_sevengill_shark,Notorynchus cepedianus,Tubarão-de-sete-guelras-de-focinho-largo,Cação-bruxa,Cação-bruxa,https://pt.wikipedia.org/wiki/Ca%C3%A7%C3%A3o-bruxa,Observation.org,Cao-bruxa,https://observation.org/species/795932/,,,conflict,wiki!=second
+sp_sexy_shrimp,Thor amboinensis,Camarão-sensual,Camarão-da-anémona,,,,,,,,no_evidence,-
+sp_sharpnose_pufferfish,Canthigaster rostrata,Peixe-balão-de-focinho-afiado,Peixe-balao,Balhaçu,https://pt.wikipedia.org/wiki/Balha%C3%A7u,Observation.org,Sapo,https://observation.org/species/211588/,Baiacu (Cape Verde); Balhacu (Cape Verde); Bola (Cape Verde); Peixe-balao (Portugal); Peixe-sapo (Cape Verde); Porquinho (Portugal); Porquinho (Madeira Is.); Sapinho (Cape Verde); Sapinho (Portugal); Sapo (Madeira Is.),,conflict,wiki!=second
+sp_shoal_grass,Halodule wrightii,Erva-de-baixio,Grama-marinha,,,Observation.org,"""grama-marinha""",https://observation.org/species/433701/,,,single_source,second
+sp_short_tail_stingray,Bathytoshia brevicaudata,Uge-de-cauda-curta,Raia-gigante-da-Nova-Zelândia,,,,,,Uge cauda-curta (Mozambique),,no_evidence,-
+sp_shovelnose_guitarfish,Pseudobatos productus,Peixe-viola-de-focinho-de-pá,Raia-viola-focinho-de-pá,,,,,,,,no_evidence,-
+sp_silky_shark,Carcharhinus falciformis,Tubarão-lombo-preto,Tubarão-luzidio,tubarão-seda',https://pt.wikipedia.org/wiki/Carcharhinus_falciformis,Observation.org,Tubarão-luzidio,https://observation.org/species/595881/,Marracho sedoso (Mozambique); Marracho-luzidio (Portugal); Tubarão-luzidio (Portugal),,conflict,wiki!=second
+sp_silvertip_shark,Carcharhinus albimarginatus,Tubarão-de-pontas-prateadas,Tubarão de pontas brancas de recife,tubarão-de-pontas-prateadas,https://pt.wikipedia.org/wiki/Carcharhinus_albimarginatus,Observation.org,Tubarão-de-pontas-prateadas,https://observation.org/species/598570/,Marracho de pontas (Mozambique); Tubarão-de-pontas-prateadas (Portugal),,keep,wiki_lead+Observation.org
+sp_slate_pencil_urchin,Eucidaris tribuloides,Ouriço-lápis-de-ardósia,Ouriço-satélite,,,,,,,,no_evidence,-
+sp_sling_jaw_wrasse,Epibulus insidiator,Bodião-de-mandíbula-projetável,Bodião-estilingue,Bodião-estilingue,https://pt.wikipedia.org/wiki/Bodi%C3%A3o-estilingue,Observation.org,Gurami,https://observation.org/species/79539/,Gurami (Mozambique),,conflict,wiki!=second
+sp_smalltooth_sawfish,Pristis pectinata,Peixe-serra-de-dentes-pequenos,Peixe-serra,Peixe-serra-de-dentes-pequenos,https://pt.wikipedia.org/wiki/Peixe-serra-de-dentes-pequenos,Observation.org,Tubarão-serra candú,https://observation.org/species/790180/,Espadarte-serra (Portugal); Peixe-serra (Portugal); Tubarão-serra (Cape Verde); Tubarão-serra candú (Mozambique),,keep,wiki!=second
+sp_smooth_hammerhead_shark,Sphyrna zygaena,Tubarão-martelo-liso,Tubarão-martelo,Tubarão-martelo-liso,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-martelo-liso,Observation.org,Tubarão-martelo,https://observation.org/species/187636/,Cornuda (Cape Verde); Cornuda (Portugal); Cornuda (Madeira Is.); Cornuda (Azores Is.); Pata (Brazil); Peixe martelo (Azores Is.); Peixe-cornudo (Cape Verde); Tubarão martelo liso (Mozambique); Tubarão-martelo (Brazil); Tubarão-martelo (Cape Verde); Tubarão-martelo (Portugal); Tubarão-martelo (Azores Is.),,keep,wiki!=second
+sp_snowflake_moray,Echidna nebulosa,Moreia-floco-de-neve,Moreia estrelada,,,Observation.org,Moreia estrelada,https://observation.org/species/79671/,Moreia estrelada (Mozambique),,single_source,second
+sp_social_feather_duster,Bispira brunnea,Verme-espanador-social,Poliqueta-pom-pom,,,,,,,,no_evidence,-
+sp_sohal_surgeonfish,Acanthurus sohal,Cirurgião-sohal,Cirurgião-de-Sohal,,,,,,,,no_evidence,-
+sp_soldierfish,Myripristis berndti,Peixe-soldado-de-escamas-grandes,Soldado-olho-manchado,,,Observation.org,Soldado olho manchado,https://observation.org/species/792388/,Soldado olho manchado (Mozambique),,single_source,second
+sp_southern_stingray,Hypanus americanus,Uge-do-sul,Uge-americana,,,,,,Arraia-bico-de-remo (Brazil); Arraia-mijona (Brazil),,no_evidence,-
+sp_spanish_hogfish,Bodianus rufus,Bodião-espanhol,Bodião-papagaio,Bodião-papagaio,https://pt.wikipedia.org/wiki/Bodi%C3%A3o-papagaio,Observation.org,Pretucano,https://observation.org/species/235298/,Bigodeiro (Brazil); Bodiao (Brazil); Papagaio (Brazil),,conflict,wiki!=second
+sp_spiny_lobster,Panulirus argus,Lagosta-das-Caraíbas,Lagosta-espinhosa,,,,,,Brazil (),,no_evidence,-
+sp_spiny_sea_star,Marthasterias glacialis,Estrela-do-mar-espinhosa,Estrela-do-mar-espinhosa-comum,,,Observation.org,Estrela-do-mar-de-espinhos,https://observation.org/species/187301/,,,single_source,second
+sp_splendid_garden_eel,Gorgasia preclara,Enguia-de-jardim-esplêndida,Enguia-de-jardim-listrada,,,,,,,,no_evidence,-
+sp_sponge_crab,Dromia personata,Caranguejo-esponja,Caranguejo-esponja-do-Mediterrâneo,,,,,,,,no_evidence,-
+sp_spotfin_butterflyfish,Chaetodon ocellatus,Peixe-borboleta-de-barbatana-manchada,Peixe-borboleta-ocelado,,,,,,,,no_evidence,-
+sp_spotted_dolphin,Stenella frontalis,Golfinho-pintado-do-Atlântico,Golfinho pintado do Atlantico,Golfinho-pintado-do-atlântico,https://pt.wikipedia.org/wiki/Golfinho-pintado-do-atl%C3%A2ntico,WoRMS,golfinho pintado do Atlantico,https://www.marinespecies.org/aphia.php?p=taxdetails&id=137108,,,keep,wiki+WoRMS
+sp_spotted_drum,Equetus punctatus,Peixe-tambor-pintado,Bacalhau,,,Observation.org,Bacalhau,https://observation.org/species/187358/,Bacalhau (Brazil),,single_source,second
+sp_spotted_eagle_ray,Aetobatus narinari,Raia-águia-pintada,Raia-pintada,Raia-pintada,https://pt.wikipedia.org/wiki/Raia-pintada,Observation.org,Ratão-pintado,https://observation.org/species/79886/,Arraia (Brazil); Arraia-bico-de-viúva (Brazil); Arraia-capote (Brazil); Arraia-chita (Brazil); Arraia-chita-de-viuva (Brazil); Arraia-fita-de-viúva (Brazil); Arraia-malhada (Brazil); Arraia-pinta-de-manga (Brazil); Arraia-pintada (Brazil); Papagaio (Brazil); Pintada (Brazil); Raia-pintada (Brazil); Ratão-leopardo (Cape Verde); Ratão-pintado (Cape Verde); Ratão-pintado (Portugal); Ratau ponteado (Mozambique),,conflict,wiki!=second
+sp_spotted_jellyfish,Mastigias papua,Alforreca-pintada,Água-viva-pintada-de-laguna,,,,,,,,no_evidence,-
+sp_spotted_moray_eel,Gymnothorax moringa,Moreia-pintada,Moréia-pintada,Moreia-pintada,https://pt.wikipedia.org/wiki/Moreia-pintada,Observation.org,Totoró,https://observation.org/species/596954/,Aimoré (Brazil); Caramuru (Brazil); Miroró pintado (Brazil); Morongo (Brazil),,keep,wiki!=second
+sp_spotted_wobbegong,Orectolobus maculatus,Tubarão-tapete-malhado,Tubarão-wobbegong-comum,,,,,,,,no_evidence,-
+sp_staghorn_coral,Acropora cervicornis,Coral-chifre-de-veado,Acropora-chifre-de-veado,,,,,,,,no_evidence,-
+sp_stonefish,Synanceia verrucosa,Peixe-pedra,Peixe-pedra-dos-recifes,,,Observation.org,Lacrau,https://observation.org/species/79486/,Lacrau (Mozambique),,single_source,second
+sp_stoplight_parrotfish,Sparisoma viride,Peixe-papagaio-semáforo,Peixe-papagaio-das-caraíbas,peixe-papagaio-caribenho ou bodião-comum,https://pt.wikipedia.org/wiki/Sparisoma_viride,Observation.org,Papagaio,https://observation.org/species/157235/,,,conflict,wiki!=second
+sp_striped_catfish,Plotosus lineatus,Bagre-listado,Bagre-enguia-do-coral,peixe-gato-enguia-listado,https://pt.wikipedia.org/wiki/Plotosus_lineatus,Observation.org,Patuna raiada,https://observation.org/species/598385/,Patuna raiada (Mozambique),,conflict,wiki!=second
+sp_surgeonfish_sailfin,Zebrasoma veliferum,Cirurgião-de-vela,Canivete Veleiro,,,Observation.org,Canivete veleiro,https://observation.org/species/596800/,Canivete veleiro (Mozambique),,single_source,second
+sp_sweetlip_emperor,Lethrinus nebulosus,Imperador-salpicado,Imperador-nebuloso,,,Observation.org,Ladrão relâmpago,https://observation.org/species/79675/,Ladrao (Mozambique); Ladrão relâmpago (Mozambique),,single_source,second
+sp_swell_shark,Cephaloscyllium ventriosum,Tubarão-balão,Tubarão-balão-do-Pacífico,Tubarão-balão-do-Pacífico,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-bal%C3%A3o-do-Pac%C3%ADfico,,,,,,single_source,wiki
+sp_tasselled_wobbegong,Eucrossorhinus dasypogon,Tubarão-tapete-franjado,Tubarão-wobbegong-rajado,Tubarão-tapete,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-tapete,,,,,,single_source,wiki
+sp_tawny_nurse_shark,Nebrius ferrugineus,Tubarão-lixa-fulvo,Tubarão-lixa-do-Indo-Pacífico,,,Observation.org,Tubaro-de-leite tostado,https://observation.org/species/792439/,Tubarão-de-leite tostado (Mozambique),,single_source,second
+sp_thorny_seahorse,Hippocampus histrix,Cavalo-marinho-espinhoso,Cavalo marinho,,,Observation.org,Cavalo marinho,https://observation.org/species/791917/,Cavalo marinho (Azores Is.),,single_source,second
+sp_threadfin_butterflyfish,Chaetodon auriga,Peixe-borboleta-de-filamento,Peixe-borboleta-de-barbatana-filamentosa,borboleta-de-barbatana-filamentosa,https://pt.wikipedia.org/wiki/Chaetodon_auriga,,,,,,single_source,wiki_lead
+sp_three_spot_damselfish,Stegastes planifrons,Donzela-de-três-manchas,Donzela-de-três-pintas,,,,,,,,no_evidence,-
+sp_tiger_shrimp,Penaeus monodon,Camarão-tigre,Camarão-tigre-gigante,,,,,,,,no_evidence,-
+sp_tilefish_sand,Malacanthus plumieri,Peixe-azulejo-da-areia,Pirá,Pirá,https://pt.wikipedia.org/wiki/Pir%C3%A1,Observation.org,Pir,https://observation.org/species/794408/,Bom-nome (Brazil),,conflict,wiki!=second
+sp_titan_triggerfish,Balistoides viridescens,Peixe-porco-titã,Cangulo-titã,Cangulo-titã,https://pt.wikipedia.org/wiki/Cangulo-tit%C3%A3,Observation.org,Porco ponteado,https://observation.org/species/79562/,Porco ponteado (Mozambique),,conflict,wiki!=second
+sp_toxic_sea_urchin,Toxopneustes pileolus,Ouriço-flor,Ouriço-flor-do-Indo-Pacífico,,,,,,,,no_evidence,-
+sp_tritons_trumpet,Charonia tritonis,Trombeta-de-tritão,Búzio,,,,,,,,no_evidence,-
+sp_trumpetfish,Aulostomus maculatus,Peixe-trombeta,Trombeta,Peixe-trombeta,https://pt.wikipedia.org/wiki/Peixe-trombeta,Observation.org,Trombeta,https://observation.org/species/161229/,Trombeta (Brazil),,keep,wiki!=second
+sp_tube_anemone,Cerianthus membranaceus,Anémona-de-tubo,Cerianto,,,,,,,,no_evidence,-
+sp_twinspot_snapper,Lutjanus bohar,Luciano-de-duas-manchas,Caranha-dominó,,,Observation.org,Pargo de manchas,https://observation.org/species/210791/,Pargo de manchas (Mozambique),,single_source,second
+sp_undulate_ray,Raja undulata,Raia-curva,Raia-riscada,raia-curva,https://pt.wikipedia.org/wiki/Raja_undulata,Observation.org,Raia-curva,https://observation.org/species/2187/,Curva (Portugal); Peixe-areia (Guinea-Bissau); Raia-curva (Portugal); Raia-mosaica (Portugal); Raia-riscada (Portugal),,keep,wiki_lead+Observation.org
+sp_undulated_moray,Gymnothorax undulatus,Moreia-ondulada,Moréia-undulada,,,Observation.org,Moreia leopardo,https://observation.org/species/597803/,Moreia leopardo (Mozambique),,single_source,second
+sp_unicornfish,Naso unicornis,Peixe-unicórnio-de-espinho-azul,Rufia Espigão Azul,unicórnio-de-espigão-azul ou unicórnio-de-nariz-curto,https://pt.wikipedia.org/wiki/Naso_unicornis,Observation.org,Rufia espigo azul,https://observation.org/species/79556/,Rufia espigão azul (Mozambique),,conflict,wiki!=second
+sp_upside_down_jellyfish,Cassiopea andromeda,Alforreca-invertida,Água-viva-de-ponta-cabeça-do-Indo-Pacífico,,,,,,,,no_evidence,-
+sp_water_hyacinth,Pontederia crassipes,Jacinto-d'água,Aguapé,Jacinto-de-água,https://pt.wikipedia.org/wiki/Jacinto-de-%C3%A1gua,,,,,,single_source,wiki
+sp_west_indian_manatee,Trichechus manatus,Peixe-boi-das-Caraíbas,Peixe-boi-marinho,Peixe-boi-marinho,https://pt.wikipedia.org/wiki/Peixe-boi-marinho,,,,,,single_source,wiki
+sp_whitemouth_moray,Gymnothorax meleagris,Moreia-de-boca-branca,Moréia-de-boca-branca,,,Observation.org,Moreia meleagrina,https://observation.org/species/211937/,Moreia meleagrina (Mozambique),,single_source,second
+sp_whitetip_reef_shark,Triaenodon obesus,Tubarão-de-pontas-brancas-do-recife,Galha-branca-dos-recifes,Tubarão-de-pontas-brancas-de-recife,https://pt.wikipedia.org/wiki/Tubar%C3%A3o-de-pontas-brancas-de-recife,Observation.org,Marracho de covas,https://observation.org/species/79584/,Marracho de covas (Mozambique),,conflict,wiki!=second
+sp_wolf_eel,Anarrhichthys ocellatus,Peixe-lobo-do-Pacífico,Enguia-Lobo,Enguia-lobo,https://pt.wikipedia.org/wiki/Enguia-lobo,,,,,,single_source,wiki
+sp_wonderpus_octopus,Wunderpus photogenicus,Polvo-wonderpus,Polvo-fotogênico,,,,,,,,no_evidence,-
+sp_yellow_bellied_sea_snake,Hydrophis platurus,Serpente-marinha-de-ventre-amarelo,Serpente-marinha-pelágica,Cobra-do-mar-pelágio,https://pt.wikipedia.org/wiki/Cobra-do-mar-pel%C3%A1gio,,,,,,single_source,wiki
+sp_yellowbar_angelfish,Pomacanthus maculosus,Peixe-anjo-de-barra-amarela,Peixe-anjo-meia-lua,,,Observation.org,Lebre velha,https://observation.org/species/79521/,Lebre mancha amarela (Mozambique); Lebre velha (Mozambique),,single_source,second
+sp_yellowhead_jawfish,Opistognathus aurifrons,Peixe-mandíbula-de-cabeça-amarela,Bocão-de-rosto-amarelo,,,,,,,,no_evidence,-
+sp_yellowmargin_triggerfish,Pseudobalistes flavimarginatus,Peixe-porco-de-margem-amarela,Cangulo-de-margem-amarela,,,Observation.org,Porco mascarado,https://observation.org/species/79565/,Porco mascarado (Mozambique),,single_source,second
+sp_yellownose_goby,Elacatinus randalli,Góbio-de-focinho-amarelo,Góbio-neon-de-focinho-amarelo,,,,,,,,no_evidence,-
+sp_yellowtail_coris,Coris gaimard,Coris-de-cauda-amarela,Bodião-de-Gaimard,Peixe-palhaço,https://pt.wikipedia.org/wiki/Peixe-palha%C3%A7o,,,,,,single_source,wiki
+sp_yellowtail_damselfish,Microspathodon chrysurus,Donzela-de-cauda-amarela,Donzela-florescente,,,,,,,,no_evidence,-
+sp_yellowtail_snapper,Ocyurus chrysurus,Luciano-de-cauda-amarela,Luciano-cauda-amarela,Guaiuba,https://pt.wikipedia.org/wiki/Guaiuba,Observation.org,Siova,https://observation.org/species/161238/,Cioba (Brazil); Luciano-cauda-amarela (Portugal); Mulata (Brazil); Sarmão (Brazil),,conflict,wiki!=second
+sp_zander,Sander lucioperca,Lúcioperca,Lúcio perca,,,Observation.org,Sandre,https://observation.org/species/2221/,Lúcio perca (Portugal); Lucioperca (Portugal); Lucioperca (Madeira Is.),,single_source,second

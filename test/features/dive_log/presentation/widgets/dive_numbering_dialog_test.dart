@@ -60,8 +60,10 @@ Future<_FakeDiveRepository> _pumpAndOpen(
   WidgetTester tester, {
   DiveNumberingInfo Function()? info,
   _FakeDiveRepository? repo,
+  Size size = const Size(1024, 768),
+  Locale? locale,
 }) async {
-  tester.view.physicalSize = const Size(1024, 768);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -73,6 +75,7 @@ Future<_FakeDiveRepository> _pumpAndOpen(
 
   await tester.pumpWidget(
     testApp(
+      locale: locale,
       overrides: [
         diveNumberingInfoProvider.overrideWith(
           (_) async => (info ?? _healthyInfo)(),
@@ -98,6 +101,19 @@ Future<_FakeDiveRepository> _pumpAndOpen(
 
 void main() {
   group('DiveNumberingDialog', () {
+    // Issue #5811: the German title is one long compound word that is wider
+    // than a phone-width dialog; it must shrink to fit, not overflow.
+    testWidgets('a long title fits a phone-width dialog', (tester) async {
+      await _pumpAndOpen(
+        tester,
+        size: const Size(360, 800),
+        locale: const Locale('de'),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Tauchgangnummerierung'), findsOneWidget);
+    });
+
     testWidgets('shows loading spinner while provider resolves', (
       tester,
     ) async {
@@ -165,6 +181,81 @@ void main() {
       await _pumpAndOpen(tester, info: _infoWithGap);
       expect(find.text('Gaps Detected'), findsOneWidget);
       expect(find.text('Missing dives #5-7'), findsOneWidget);
+    });
+
+    testWidgets('a one-dive gap names the single missing number', (
+      tester,
+    ) async {
+      await _pumpAndOpen(
+        tester,
+        info: () => DiveNumberingInfo(
+          dives: const [],
+          gaps: [DiveNumberGap(missingStart: 9, missingEnd: 9)],
+          hasGaps: true,
+          hasUnnumbered: false,
+        ),
+      );
+      expect(find.text('Missing dive #9'), findsOneWidget);
+    });
+
+    // #5811: a large log can have more gaps than the dialog lists; the rest
+    // are counted rather than hidden.
+    testWidgets('gaps beyond the first ten are counted, not hidden', (
+      tester,
+    ) async {
+      await _pumpAndOpen(
+        tester,
+        size: const Size(1024, 2000),
+        info: () => DiveNumberingInfo(
+          dives: const [],
+          gaps: [
+            for (var i = 0; i < 12; i++)
+              DiveNumberGap(missingStart: i * 10 + 5, missingEnd: i * 10 + 5),
+          ],
+          hasGaps: true,
+          hasUnnumbered: false,
+        ),
+      );
+
+      expect(find.text('Missing dive #95'), findsOneWidget);
+      expect(find.text('Missing dive #105'), findsNothing);
+      expect(find.text('2 more gaps'), findsOneWidget);
+    });
+
+    testWidgets('ten gaps or fewer add no count line', (tester) async {
+      await _pumpAndOpen(tester, info: _infoWithGap);
+      expect(find.textContaining('more gap'), findsNothing);
+    });
+
+    // #5811: the gap rows were English in every language.
+    testWidgets('gap descriptions follow the app language', (tester) async {
+      await _pumpAndOpen(
+        tester,
+        info: _infoWithGap,
+        locale: const Locale('de'),
+      );
+      expect(find.text('Fehlende Tauchgänge #5-7'), findsOneWidget);
+    });
+
+    // #5811: a gap among five-digit dive numbers must wrap on a phone, not
+    // push its missing count off the card.
+    testWidgets('a gap with large dive numbers fits a phone-width dialog', (
+      tester,
+    ) async {
+      await _pumpAndOpen(
+        tester,
+        size: const Size(360, 800),
+        info: () => DiveNumberingInfo(
+          dives: const [],
+          gaps: [DiveNumberGap(missingStart: 14998, missingEnd: 15003)],
+          hasGaps: true,
+          hasUnnumbered: false,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Missing dives #14998-15003'), findsOneWidget);
+      expect(find.text('6 missing'), findsOneWidget);
     });
 
     testWidgets('shows unnumbered dives warning', (tester) async {

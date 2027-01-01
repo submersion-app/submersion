@@ -115,6 +115,8 @@ void main() {
         of: find.text('Favorite'),
         matching: find.byType(BulkFieldGate),
       );
+      await tester.ensureVisible(favoriteGate);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(of: favoriteGate, matching: find.byType(Checkbox)),
       );

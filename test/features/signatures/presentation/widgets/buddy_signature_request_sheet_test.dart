@@ -35,22 +35,29 @@ void main() {
     savedCanvasSize = null;
   });
 
-  Future<void> openSheet(WidgetTester tester, {BuddyWithRole? who}) async {
+  Future<void> openSheet(
+    WidgetTester tester, {
+    BuddyWithRole? who,
+    ThemeData? theme,
+  }) async {
     await tester.pumpWidget(
       testApp(
         // Pinned: the assertions match English strings.
         locale: const Locale('en'),
-        child: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => showBuddySignatureRequestSheet(
-              context: context,
-              buddyWithRole: who ?? buddyWithRole,
-              onSave: (strokes, canvasSize) {
-                savedStrokes = strokes;
-                savedCanvasSize = canvasSize;
-              },
+        child: Theme(
+          data: theme ?? ThemeData(),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showBuddySignatureRequestSheet(
+                context: context,
+                buddyWithRole: who ?? buddyWithRole,
+                onSave: (strokes, canvasSize) {
+                  savedStrokes = strokes;
+                  savedCanvasSize = canvasSize;
+                },
+              ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -133,6 +140,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(canvas(), findsNothing);
+  });
+
+  testWidgets('Cancel before the hand-over closes the sheet unsigned', (
+    tester,
+  ) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hand your device to'), findsNothing);
+    expect(savedStrokes, isNull);
+  });
+
+  // A second finger on Done while the first is still drawing: no stroke is
+  // finished, so there is nothing to save yet.
+  testWidgets('Done during the first stroke asks for a signature', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await tester.tap(find.text('Ready to Sign'));
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(canvas()) - const Offset(60, 20),
+    );
+    for (var i = 0; i < 4; i++) {
+      await gesture.moveBy(const Offset(20, 5));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Done'), pointer: 7);
+    await tester.pump();
+
+    expect(find.text('Please draw a signature'), findsOneWidget);
+    expect(savedStrokes, isNull);
+    expect(canvas(), findsOneWidget);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(savedStrokes, hasLength(1));
   });
 
   testWidgets('Done stays disabled until something is drawn', (tester) async {
@@ -218,5 +267,23 @@ void main() {
       ),
     );
     expect(find.textContaining('Instructor, Safety Diver'), findsWidgets);
+  });
+
+  // Issue #5656: the buddy signed in black ink on a dark pad in a dark theme.
+  testWidgets('draws the ink in the theme text colour on a dark pad', (
+    tester,
+  ) async {
+    final dark = ThemeData(brightness: Brightness.dark);
+    await openSheet(tester, theme: dark);
+    await tester.tap(find.text('Ready to Sign'));
+    await tester.pumpAndSettle();
+    await drawStroke(tester);
+
+    expect(
+      tester.renderObject(
+        find.descendant(of: canvas(), matching: find.byType(CustomPaint)),
+      ),
+      paints..path(color: dark.colorScheme.onSurface),
+    );
   });
 }

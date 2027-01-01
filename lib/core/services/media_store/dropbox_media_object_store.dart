@@ -7,6 +7,7 @@ import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.da
 import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_api_client.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// Dropbox-backed media object store (design spec section 8.2).
 ///
@@ -17,7 +18,12 @@ import 'package:submersion/core/services/media_store/media_streaming.dart';
 /// through upload sessions with resume state {sessionId, offset}; resume
 /// validation is optimistic - a session error on resume restarts fresh
 /// (Dropbox has no ListParts equivalent).
-class DropboxMediaObjectStore implements MediaObjectStore, DirectLinkStore {
+class DropboxMediaObjectStore
+    implements
+        MediaObjectStore,
+        DirectLinkStore,
+        RangeReadStore,
+        ResumableDownloadStore {
   DropboxMediaObjectStore({
     required DropboxApiClient client,
     this.rootPath = '/submersion-media',
@@ -66,6 +72,26 @@ class DropboxMediaObjectStore implements MediaObjectStore, DirectLinkStore {
       return link;
     } on CloudStorageException catch (e) {
       throw _map('link', key, e);
+    }
+  }
+
+  /// Reads a video a piece at a time for a browser saving it (issue #4169).
+  /// Playback keeps to [directLink], which needs no page to relay it.
+  @override
+  Future<Uint8List> readRange(
+    String key, {
+    required int start,
+    required int endInclusive,
+  }) async {
+    try {
+      final range = await _client.downloadRange(
+        _path(key),
+        start: start,
+        endInclusive: endInclusive,
+      );
+      return range.bytes;
+    } on CloudStorageException catch (e) {
+      throw _map('get', key, e);
     }
   }
 
@@ -275,6 +301,60 @@ class DropboxMediaObjectStore implements MediaObjectStore, DirectLinkStore {
     } on CloudStorageException catch (e) {
       throw _map('get', key, e);
     }
+  }
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    await appendRanges(
+      key: key,
+      partial: partial,
+      total: total,
+      chunkBytes: chunkSizeBytes,
+      readRange: (start, end) async {
+        try {
+          final range = await _client.downloadRange(
+            _path(key),
+            start: start,
+            endInclusive: end,
+          );
+          if (isWholeObject(
+            range.bytes.length,
+            wanted: end - start + 1,
+            total: total,
+          )) {
+            throw WholeObjectAnswer(range.bytes);
+          }
+          return cutRangeAnswer(
+            range.bytes,
+            start: start,
+            endInclusive: end,
+            total: total,
+          );
+        } on CloudStorageException catch (e) {
+          throw _map('get', key, e);
+        }
+      },
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
   }
 
   @override

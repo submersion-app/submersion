@@ -11,8 +11,10 @@ import 'package:submersion/features/data_quality/domain/detectors/sample_gap_det
 import 'package:submersion/features/data_quality/domain/detectors/shared_gear_overlap_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/source_conflict_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/split_pair_detector.dart';
+import 'package:submersion/features/data_quality/domain/detectors/starter_cylinder_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/tank_assignment_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/temp_anomaly_detector.dart';
+import 'package:submersion/features/data_quality/domain/detectors/teric_serial_order_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/transmitter_gear_serial_mismatch_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/transmitter_role_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/unknown_transmitter_detector.dart';
@@ -35,6 +37,8 @@ const List<QualityDetector> kQualityDetectors = [
   SharedGearOverlapDetector(),
   TransmitterRoleDetector(),
   TransmitterGearSerialMismatchDetector(),
+  TericSerialOrderDetector(),
+  StarterCylinderDetector(),
 ];
 
 Map<String, int> qualityDetectorVersions() => {

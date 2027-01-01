@@ -9,8 +9,14 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 String _like(String column) => "search_fold({r}.$column) LIKE ? ESCAPE '\\'";
 
 /// A document's owner, as a name of [table] linked through [column].
+/// The ids of [column] the document `{r}` is filed under (issue #5272).
+String _filedUnder(String column) =>
+    'SELECT dol.$column FROM document_owner_links dol '
+    'WHERE dol.document_id = {r}.id';
+
 String _ownerName(String table, String column) =>
-    'EXISTS (SELECT 1 FROM $table towner WHERE towner.id = {r}.$column '
+    'EXISTS (SELECT 1 FROM $table towner '
+    'WHERE towner.id IN (${_filedUnder(column)}) '
     "AND search_fold(towner.name) LIKE ? ESCAPE '\\')";
 
 QueryField _text(String key, String column) => QueryField(
@@ -37,9 +43,13 @@ QueryRelation _owner(String key, QuerySubject target, String column) =>
     QueryRelation(
       key: key,
       target: target,
-      shape: RelationShape.fk,
-      joinSql: '{to}.id = {from}.$column',
-      isMany: false,
+      // A document can be filed under several records (issue #5272).
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT dol.$column FROM document_owner_links dol '
+          'WHERE dol.document_id = {from}.id)',
+      tables: const ['document_owner_links'],
+      isMany: true,
       labelKey: 'query_documents_$key',
     );
 
@@ -63,14 +73,14 @@ final documentQueryEntity = QueryEntity(
     // A certification with no custom name is titled by its agency and
     // level (#3366), so those find it too.
     'EXISTS (SELECT 1 FROM certifications towner '
-        'WHERE towner.id = {r}.certification_id '
+        "WHERE towner.id IN (${_filedUnder('certification_id')}) "
         "AND (search_fold(towner.name) LIKE ? ESCAPE '\\' "
         "OR search_fold(towner.agency) LIKE ? ESCAPE '\\' "
         "OR search_fold(towner.level) LIKE ? ESCAPE '\\'))",
     _ownerName('buddies', 'buddy_id'),
     _ownerName('dive_centers', 'dive_center_id'),
     'EXISTS (SELECT 1 FROM dives tdive LEFT JOIN dive_sites tsite '
-        'ON tsite.id = tdive.site_id WHERE tdive.id = {r}.dive_id '
+        "ON tsite.id = tdive.site_id WHERE tdive.id IN (${_filedUnder('dive_id')}) "
         "AND (search_fold(tdive.name) LIKE ? ESCAPE '\\' "
         "OR search_fold(tsite.name) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM document_tags tdt JOIN tags tt '
@@ -78,6 +88,7 @@ final documentQueryEntity = QueryEntity(
         "AND search_fold(tt.name) LIKE ? ESCAPE '\\')",
   ],
   textSearchTables: const [
+    'document_owner_links',
     'dive_sites',
     'trips',
     'equipment',

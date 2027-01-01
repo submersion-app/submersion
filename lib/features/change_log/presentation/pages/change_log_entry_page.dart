@@ -5,6 +5,7 @@ import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 import 'package:submersion/features/change_log/presentation/change_log_labels.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/change_log/presentation/change_log_value_for
 import 'package:submersion/features/change_log/presentation/providers/change_log_providers.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_revert_sheet.dart';
+import 'package:submersion/features/change_log/presentation/widgets/change_log_undo_by_dive.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/conflict_reference_labels.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -180,7 +182,8 @@ class _EntryBody extends ConsumerWidget {
 
   /// A field's Revert button, or why it has none. A field already back at
   /// its old value has neither, and nor does a row that goes back only with
-  /// the whole entry ([changeLogRevertsWithEntryOnly]).
+  /// the whole entry ([changeLogRevertsWithEntryOnly]). A view-only browser
+  /// takes nothing back.
   Widget? _fieldRevert(
     BuildContext context,
     WidgetRef ref,
@@ -188,6 +191,7 @@ class _EntryBody extends ConsumerWidget {
     ChangeLogEvent event,
     ChangeLogFieldChange field,
   ) {
+    if (!offersLogbookChanges) return null;
     if (changeLogRevertsWithEntryOnly.contains(event.table)) return null;
     final item = detail.plan?.items
         .where(
@@ -333,7 +337,7 @@ class _RevertAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final operation = detail.operation;
-    if (operation.isSummary || operation.isReverted) {
+    if (!offersLogbookChanges || operation.isSummary || operation.isReverted) {
       return const SizedBox.shrink();
     }
 
@@ -366,11 +370,14 @@ class _RevertAction extends ConsumerWidget {
               plan: (service) => service.planOperation(
                 operation.id,
                 onlyRoots: operation.shownRoots,
+                // What an undo by dive took back is not planned again.
+                leaveOutUndone: operation.isBulk,
               ),
               bulk: bulk,
             ),
             child: Text(label),
           ),
+          if (operation.isBulk) ChangeLogUndoByDive(operationId: operation.id),
           if (bulk) ...[
             const SizedBox(height: 8),
             Text(

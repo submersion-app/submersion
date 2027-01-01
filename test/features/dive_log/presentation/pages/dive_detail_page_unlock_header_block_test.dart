@@ -8,10 +8,12 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_hero_header.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/planned_dive_banner.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'dive_detail_page_unlock_harness.dart';
@@ -32,7 +34,7 @@ void main() {
 
   Finder pencil() => find.descendant(
     of: find.byType(DiveHeroHeader),
-    matching: find.byIcon(Icons.edit_outlined),
+    matching: find.byType(RecordPencilDisc),
   );
   testWidgets('locked: no pencil', (tester) async {
     await pumpPage(tester, stored: headed);
@@ -42,7 +44,7 @@ void main() {
 
   // The Add strip coming in under the bar moves the whole page down a page
   // that fits (#4566); the hero itself must not grow or shift sideways.
-  testWidgets('unlocked: a pencil in the title row, and the hero keeps its '
+  testWidgets('unlocked: a pencil at the top right, and the hero keeps its '
       'size', (tester) async {
     await pumpPage(tester, stored: headed);
     final locked = tester.getRect(find.byType(DiveHeroHeader));
@@ -53,6 +55,31 @@ void main() {
     final unlocked = tester.getRect(find.byType(DiveHeroHeader));
     expect(unlocked.size, locked.size);
     expect(unlocked.left, locked.left);
+
+    // At the card's far right like every other card's pencil, not after
+    // the name (issue #4888): inside the hero card's 16 px padding, clear of
+    // the mode badge.
+    final disc = tester.getRect(pencil());
+    final surface = tester.getRect(
+      find
+          .descendant(
+            of: find.descendant(
+              of: find.byType(DiveHeroHeader),
+              matching: find.byType(Card),
+            ),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(surface.right - disc.right, closeTo(16, 0.5));
+    expect(
+      disc.left,
+      greaterThanOrEqualTo(tester.getRect(find.byType(DiveModeBadge)).right),
+    );
+    expect(
+      disc.left,
+      greaterThan(tester.getRect(find.text('Morning drift')).right),
+    );
   });
 
   testWidgets('the pencil opens the header card where it sits', (tester) async {
@@ -179,50 +206,58 @@ void main() {
   });
 
   group('favourite', () {
-    testWidgets('editing offered: the bar shows it as a state, with no '
-        'button', (tester) async {
+    Finder heartButton(IconData icon) =>
+        find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton));
+
+    // A favourite saves at once, without unlocking (issue #5298).
+    for (final (label, size) in [
+      ('', const Size(900, 1000)),
+      (' on a phone', const Size(560, 1000)),
+    ]) {
+      testWidgets('locked$label: the bar\'s heart saves the favourite at '
+          'once', (tester) async {
+        late FavoriteSpyList list;
+        final page = await pumpPage(
+          tester,
+          stored: headed.copyWith(isFavorite: true),
+          size: size,
+          extra: [favoriteSpyOverride((made) => list = made)],
+        );
+
+        expect(heartButton(Icons.favorite), findsOneWidget);
+        expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.favorite));
+        await settle(tester);
+
+        expect(list.favoriteWrites, [(headed.id, false)]);
+        expect(page.save.calls, isEmpty);
+      });
+    }
+
+    testWidgets('a phone keeps the heart in the bar, not the menu', (
+      tester,
+    ) async {
       await pumpPage(
         tester,
         stored: headed.copyWith(isFavorite: true),
-        size: const Size(900, 1000),
+        size: const Size(560, 1000),
       );
 
-      expect(find.byIcon(Icons.favorite), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.byIcon(Icons.favorite),
-          matching: find.byType(IconButton),
-        ),
-        findsNothing,
-      );
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await settle(tester);
+
+      expect(find.text('Remove from Favorites'), findsNothing);
     });
 
-    testWidgets(
-      'editing offered on a phone: a state in the bar, no item in the menu',
-      (tester) async {
-        await pumpPage(
-          tester,
-          stored: headed.copyWith(isFavorite: true),
-          size: const Size(560, 1000),
-        );
+    testWidgets('unlocked, the bar offers no heart: the sitting sets it', (
+      tester,
+    ) async {
+      await pumpPage(tester, stored: headed, size: const Size(900, 1000));
+      await unlock(tester);
 
-        // PR review: with no menu item, the bar is the one place a phone
-        // shows that the dive is a favourite.
-        expect(find.byIcon(Icons.favorite), findsOneWidget);
-        expect(
-          find.ancestor(
-            of: find.byIcon(Icons.favorite),
-            matching: find.byType(IconButton),
-          ),
-          findsNothing,
-        );
-
-        await tester.tap(find.byIcon(Icons.more_vert));
-        await settle(tester);
-
-        expect(find.text('Remove from Favorites'), findsNothing);
-      },
-    );
+      expect(find.byTooltip('Add to favorites'), findsNothing);
+    });
   });
 
   testWidgets('a header changed in a sitting is saved as the header card', (

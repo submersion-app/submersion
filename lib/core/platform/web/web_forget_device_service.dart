@@ -1,3 +1,4 @@
+import 'package:submersion/core/platform/compute/opfs_files.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 
@@ -79,10 +80,9 @@ class WebForgetDeviceService {
     }
     await _step('close database', closeDatabase);
     await deleteDatabase();
-    await _step(
-      'remove $syncTempEntry',
-      () => removeStorageEntry(syncTempEntry),
-    );
+    for (final entry in const [syncTempEntry, kStagedDownloadDirectory]) {
+      await _step('remove $entry', () => removeStorageEntry(entry));
+    }
     announce();
     if (leftBehind.isNotEmpty) throw WebForgetIncompleteException(leftBehind);
     reload();

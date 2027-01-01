@@ -15,6 +15,7 @@ enum AccountUsageKind {
   mediaStorage,
   sharedLibrary,
   lightroom,
+  immich,
 
   /// The account the backup copy is pinned to (spec section 8.2). A copy
   /// that follows sync is covered by [databaseSync].
@@ -61,7 +62,7 @@ class AccountUsageSnapshot {
   final Map<String, List<String>> libraryNamesByAccount;
 
   /// [account]'s usages: database sync, media storage, shared libraries
-  /// (by name), then Lightroom. Empty when nothing here uses it.
+  /// (by name), then a media connector. Empty when nothing here uses it.
   List<AccountUsage> usagesOf(domain.ConnectedAccount account) => [
     if (account.id == syncAccountId)
       const AccountUsage(AccountUsageKind.databaseSync),
@@ -72,9 +73,11 @@ class AccountUsageSnapshot {
       const AccountUsage(AccountUsageKind.backupCopy),
     for (final name in libraryNamesByAccount[account.id] ?? const <String>[])
       AccountUsage(AccountUsageKind.sharedLibrary, libraryName: name),
-    // The Lightroom account IS the connector: it exists only to drive it.
+    // A connector account IS the connector: it exists only to drive it.
     if (account.kind == AccountKind.adobeLightroom)
       const AccountUsage(AccountUsageKind.lightroom),
+    if (account.kind == AccountKind.immich)
+      const AccountUsage(AccountUsageKind.immich),
   ];
 }
 

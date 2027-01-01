@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_drawdown.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 
 /// SAC calculation result for a single cylinder/tank.
@@ -45,6 +46,11 @@ class CylinderSac extends Equatable {
   /// correction: O2 and diluent use do not scale with ambient pressure the way
   /// open-circuit breathing does (issue #4082). Null off the loop.
   final double? loopRate;
+
+  /// Bar per minute of loop time on a CCR dive, with no depth correction, as
+  /// [loopRate]. Known without the cylinder's size, so the card can show a
+  /// rate for a cylinder logged without one (issue #1908). Null off the loop.
+  final double? loopBarRate;
 
   /// Start pressure in bar
   final double? startPressure;
@@ -106,6 +112,24 @@ class CylinderSac extends Equatable {
   /// end before it (see `DiveTank.hasPressureSeries`).
   final int surfaceSeconds;
 
+  /// The share of this cylinder's breathing time its transmitter series has
+  /// readings for (see `CylinderDrawdown.seriesCoverage`); null without a
+  /// series. The figures here read the start and end pressures either way
+  /// (issue #5308).
+  final double? seriesCoverage;
+
+  /// Whether the transmitter series covers only part of the time this
+  /// cylinder was breathed, so its readings say nothing about the rest.
+  /// A coverage of 0 is a flat or lost series that gave no drop, not one
+  /// that stopped early, so it is not partial (as
+  /// `CylinderDrawdown.partialSeries`).
+  bool get partialSeries {
+    final coverage = seriesCoverage;
+    return coverage != null &&
+        coverage > 0 &&
+        coverage < kPartialSeriesCoverage;
+  }
+
   const CylinderSac({
     required this.tankId,
     this.tankName,
@@ -114,6 +138,7 @@ class CylinderSac extends Equatable {
     this.tankVolume,
     this.sacRate,
     this.loopRate,
+    this.loopBarRate,
     this.startPressure,
     this.endPressure,
     this.gasModel = GasModel.ideal,
@@ -125,6 +150,7 @@ class CylinderSac extends Equatable {
     this.usageFromRecordedDuration = false,
     this.rateAmbientBar,
     this.surfaceSeconds = 0,
+    this.seriesCoverage,
   });
 
   /// Whether we have enough data to calculate SAC
@@ -154,6 +180,7 @@ class CylinderSac extends Equatable {
     double? tankVolume,
     double? sacRate,
     double? loopRate,
+    double? loopBarRate,
     double? startPressure,
     double? endPressure,
     GasModel? gasModel,
@@ -165,6 +192,7 @@ class CylinderSac extends Equatable {
     bool? usageFromRecordedDuration,
     double? rateAmbientBar,
     int? surfaceSeconds,
+    double? seriesCoverage,
   }) {
     return CylinderSac(
       tankId: tankId ?? this.tankId,
@@ -174,6 +202,7 @@ class CylinderSac extends Equatable {
       tankVolume: tankVolume ?? this.tankVolume,
       sacRate: sacRate ?? this.sacRate,
       loopRate: loopRate ?? this.loopRate,
+      loopBarRate: loopBarRate ?? this.loopBarRate,
       startPressure: startPressure ?? this.startPressure,
       endPressure: endPressure ?? this.endPressure,
       gasModel: gasModel ?? this.gasModel,
@@ -186,6 +215,7 @@ class CylinderSac extends Equatable {
           usageFromRecordedDuration ?? this.usageFromRecordedDuration,
       rateAmbientBar: rateAmbientBar ?? this.rateAmbientBar,
       surfaceSeconds: surfaceSeconds ?? this.surfaceSeconds,
+      seriesCoverage: seriesCoverage ?? this.seriesCoverage,
     );
   }
 
@@ -198,6 +228,7 @@ class CylinderSac extends Equatable {
     tankVolume,
     sacRate,
     loopRate,
+    loopBarRate,
     startPressure,
     endPressure,
     gasModel,
@@ -209,5 +240,6 @@ class CylinderSac extends Equatable {
     usageFromRecordedDuration,
     rateAmbientBar,
     surfaceSeconds,
+    seriesCoverage,
   ];
 }

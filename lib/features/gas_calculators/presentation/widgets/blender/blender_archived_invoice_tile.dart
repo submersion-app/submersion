@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/billed_fill.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
@@ -53,13 +54,14 @@ class BlenderArchivedInvoiceTile extends ConsumerWidget {
                 : formatMoney(total, invoice.currencyCode ?? fallbackCurrency),
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          IconButton(
-            key: Key('blender-archived-invoice-delete-${invoice.id}'),
-            icon: const Icon(Icons.delete_outline, size: 20),
-            visualDensity: VisualDensity.compact,
-            tooltip: l10n.gasCalculators_blender_invoiceArchiveDelete,
-            onPressed: () => deleteArchivedInvoice(context, ref, invoice.id),
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              key: Key('blender-archived-invoice-delete-${invoice.id}'),
+              icon: const Icon(Icons.delete_outline, size: 20),
+              visualDensity: VisualDensity.compact,
+              tooltip: l10n.gasCalculators_blender_invoiceArchiveDelete,
+              onPressed: () => deleteArchivedInvoice(context, ref, invoice.id),
+            ),
         ],
       ),
       onTap: () => context.push('$kBlenderInvoiceArchiveRoute/${invoice.id}'),

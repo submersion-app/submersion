@@ -15,6 +15,7 @@ void main() {
             EquipmentStatus.retired,
             EquipmentStatus.sold,
             EquipmentStatus.wanted,
+            EquipmentStatus.rental,
           }.contains(status)
           ? null
           : EquipmentStatus.inService;
@@ -36,6 +37,7 @@ void main() {
               EquipmentStatus.retired,
               EquipmentStatus.sold,
               EquipmentStatus.wanted,
+              EquipmentStatus.rental,
             }.contains(status)
             ? null
             : EquipmentStatus.loaned;
@@ -110,13 +112,15 @@ void main() {
     }
   });
 
-  test('wanted gear is not owned yet, so no move offers it a status', () {
+  test('gear that is not the diver\'s is offered no status by a move', () {
     for (final kind in [...EquipmentLocationKind.values, null]) {
-      expect(
-        offeredStatusAfterMove(kind, EquipmentStatus.wanted),
-        isNull,
-        reason: '$kind',
-      );
+      for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
+        expect(
+          offeredStatusAfterMove(kind, status),
+          isNull,
+          reason: '$kind ${status.name}',
+        );
+      }
     }
   });
 }

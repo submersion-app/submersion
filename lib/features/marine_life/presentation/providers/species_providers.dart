@@ -14,13 +14,16 @@ final speciesRepositoryProvider = Provider<SpeciesRepository>((ref) {
 });
 
 /// All species provider
-final allSpeciesProvider = FutureProvider<List<Species>>((ref) async {
+final allSpeciesProvider = FutureProvider<List<Species>>(readAllSpecies);
+
+/// The body of [allSpeciesProvider], also read by the Identify viewer's scope
+/// (issue #5122), where it reads that session's stores.
+Future<List<Species>> readAllSpecies(Ref ref) async {
   final repository = ref.watch(speciesRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchSpeciesChanges());
   return repository.getAllSpecies();
-});
+}
 
-/// Species by category provider
 /// Sighting counts per species, so a list can tell which species the
 /// repository will refuse to delete without running one query per row.
 final speciesSightingCountsProvider = FutureProvider<Map<String, int>>((
@@ -31,38 +34,49 @@ final speciesSightingCountsProvider = FutureProvider<Map<String, int>>((
   return repository.sightingCountsBySpecies();
 });
 
+/// Species by category provider
 final speciesByCategoryProvider =
-    FutureProvider.family<List<Species>, SpeciesCategory>((
-      ref,
-      category,
-    ) async {
-      final repository = ref.watch(speciesRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchSpeciesChanges());
-      return repository.getSpeciesByCategory(category);
-    });
+    FutureProvider.family<List<Species>, SpeciesCategory>(
+      readSpeciesByCategory,
+    );
+
+/// The body of [speciesByCategoryProvider], also read by the Identify
+/// viewer's scope (issue #5122), where it reads that session's stores.
+Future<List<Species>> readSpeciesByCategory(
+  Ref ref,
+  SpeciesCategory category,
+) async {
+  final repository = ref.watch(speciesRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchSpeciesChanges());
+  return repository.getSpeciesByCategory(category);
+}
 
 /// Species search provider
-final speciesSearchProvider = FutureProvider.family<List<Species>, String>((
-  ref,
-  query,
-) async {
+final speciesSearchProvider = FutureProvider.family<List<Species>, String>(
+  readSpeciesSearch,
+);
+
+/// The body of [speciesSearchProvider], also read by the Identify viewer's
+/// scope (issue #5122), where it reads that session's stores.
+Future<List<Species>> readSpeciesSearch(Ref ref, String query) async {
   if (query.isEmpty) {
     return ref.watch(allSpeciesProvider).value ?? [];
   }
   final repository = ref.watch(speciesRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchSpeciesChanges());
   return repository.searchSpecies(query);
-});
+}
 
 /// Single species provider
-final speciesProvider = FutureProvider.family<Species?, String>((
-  ref,
-  id,
-) async {
+final speciesProvider = FutureProvider.family<Species?, String>(readSpecies);
+
+/// The body of [speciesProvider], also read by the Identify viewer's scope
+/// (issue #5122), where it reads that session's stores.
+Future<Species?> readSpecies(Ref ref, String id) async {
   final repository = ref.watch(speciesRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchSpeciesChanges());
   return repository.getSpeciesById(id);
-});
+}
 
 /// Sightings for a dive provider
 final diveSightingsProvider = FutureProvider.family<List<Sighting>, String>((
@@ -134,50 +148,12 @@ class SightingsNotifier extends StateNotifier<List<Sighting>> {
     }
     state = state.map((s) => s.id == sighting.id ? sighting : s).toList();
   }
-
-  Future<void> removeSighting(String id) async {
-    if (_diveId != null) {
-      await _repository.deleteSighting(id);
-    }
-    state = state.where((s) => s.id != id).toList();
-  }
-
-  void setSightings(List<Sighting> sightings) {
-    state = sightings;
-  }
-
-  /// Save all sightings for a new dive
-  Future<void> saveForDive(String diveId) async {
-    for (final sighting in state) {
-      await _repository.addSighting(
-        diveId: diveId,
-        speciesId: sighting.speciesId,
-        abundance: sighting.abundance,
-        count: sighting.count,
-        notes: sighting.notes,
-      );
-    }
-  }
 }
-
-/// Sightings notifier provider (for editing)
-final sightingsNotifierProvider =
-    StateNotifierProvider.family<SightingsNotifier, List<Sighting>, String?>((
-      ref,
-      diveId,
-    ) {
-      final repository = ref.watch(speciesRepositoryProvider);
-      return SightingsNotifier(repository, diveId);
-    });
 
 /// Initialize species database with built-in species from bundled JSON asset
 // no-tick: a one-shot seeding ACTION, not a cached read. It returns void, so
 // there is no stale value to render, and ticking it on the species table would
 // make the seed re-run every time it wrote a row.
-final seedSpeciesProvider = FutureProvider<void>((ref) async {
-  final repository = ref.watch(speciesRepositoryProvider);
-  await repository.seedBuiltInSpecies();
-});
 
 // ===========================================================================
 // Species Management (CRUD)
@@ -379,15 +355,6 @@ class SiteExpectedSpeciesNotifier
     } finally {
       _adding.remove(speciesId);
     }
-  }
-
-  Future<void> removeSpecies(String speciesId) async {
-    await _repository.removeExpectedSpecies(
-      _siteId,
-      speciesId,
-      actingDiverId: await _actingDiverId(),
-    );
-    state = state.where((e) => e.speciesId != speciesId).toList();
   }
 
   Future<void> setSpecies(List<String> speciesIds) async {

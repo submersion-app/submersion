@@ -26,6 +26,17 @@ enum DiveResyncFailure {
   /// samples (issue #1921).
   ambiguousDiver,
 
+  /// The file holds this dive more than once (duplicate rows, or the same
+  /// dive from two computers), the copies match it equally well, and neither
+  /// the source UUID nor the computer serial the dive recorded tells them
+  /// apart, so any pick could replay the wrong copy (issue #5517).
+  ambiguousCopy,
+
+  /// The dive's start or primary source changed while its file was read,
+  /// again after one fresh look: nothing was written, and a resync once the
+  /// dive settles (a sync landing, an edit on another screen) can succeed.
+  diveChanged,
+
   /// Reading or parsing the stored file threw.
   unexpectedError,
 }

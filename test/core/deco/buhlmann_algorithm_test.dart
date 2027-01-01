@@ -786,19 +786,6 @@ void main() {
         expect(airN2Fraction, closeTo(0.7902, 0.000001));
       });
 
-      test('calculateAmbientPressure should be correct', () {
-        expect(calculateAmbientPressure(0), equals(1.0));
-        expect(calculateAmbientPressure(10), equals(2.0));
-        expect(calculateAmbientPressure(20), equals(3.0));
-        expect(calculateAmbientPressure(30), equals(4.0));
-      });
-
-      test('calculateDepthFromPressure should be inverse', () {
-        expect(calculateDepthFromPressure(1.0), equals(0.0));
-        expect(calculateDepthFromPressure(2.0), equals(10.0));
-        expect(calculateDepthFromPressure(3.0), equals(20.0));
-      });
-
       test('calculateInspiredN2 should account for water vapor', () {
         final inspiredN2 = calculateInspiredN2(1.0, airN2Fraction);
         // Should be less than straight ambient * fraction due to water vapor

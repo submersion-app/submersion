@@ -39,25 +39,38 @@ void main() {
   });
 
   test(
-    'clear() removes both the last-accepted and pending-replace markers',
+    'clear() removes the markers and the read a view-only browser refused',
     () async {
       await store.setLastAccepted(marker);
       await store.setPendingReplace(marker);
+      await store.setRefusedRead((at: DateTime(2026), files: {'part': '1/2'}));
 
       await store.clear();
 
       expect(store.lastAcceptedMarker, isNull);
       expect(store.pendingReplace, isNull);
+      expect(store.refusedRead, isNull);
     },
   );
+
+  test('a refused read round-trips and clears', () async {
+    expect(store.refusedRead, isNull);
+    await store.setRefusedRead((at: DateTime(2026), files: {'part': '1/2'}));
+    expect(store.refusedRead?.at, DateTime(2026));
+    expect(store.refusedRead?.files, {'part': '1/2'});
+    await store.setRefusedRead(null);
+    expect(store.refusedRead, isNull);
+  });
 
   test('corrupt stored JSON reads as null', () async {
     SharedPreferences.setMockInitialValues({
       'sync_last_accepted_epoch_marker': 'not json',
       'sync_pending_replace_marker': '{"replacedAt": 1}',
+      'sync_view_only_refused_read': '{"at": "yesterday"}',
     });
     store = LibraryEpochStore(await SharedPreferences.getInstance());
     expect(store.lastAcceptedMarker, isNull);
     expect(store.pendingReplace, isNull);
+    expect(store.refusedRead, isNull);
   });
 }

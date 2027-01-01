@@ -13,10 +13,19 @@ import 'package:submersion/features/settings/presentation/providers/media_badge_
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
+import 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
+import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
+import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
 
 /// The provider overrides the app's root [ProviderScope] installs.
 ///
@@ -60,13 +69,24 @@ List<dynamic> rootProviderOverrides({
       (ref) => MediaProvenanceBadgesNotifier(prefs),
     ),
     mediaTagBadgesProvider.overrideWith((ref) => MediaTagBadgesNotifier(prefs)),
+    overlayBarOpenProvider.overrideWith((ref) => OverlayBarOpenNotifier(prefs)),
     identifyFishOnOpenProvider.overrideWith(
       (ref) => IdentifyFishOnOpenNotifier(prefs),
     ),
     autoApplyProvider.overrideWith((ref) => AutoApplyNotifier(prefs)),
+    speciesDownloadPromptDismissedNotifierProvider.overrideWith(
+      (ref) => SpeciesDownloadPromptDismissedNotifier(prefs),
+    ),
     sightingTimingProvider.overrideWith((ref) => SightingTimingNotifier(prefs)),
-    namingLevelNotifierProvider.overrideWith(
-      (ref) => NamingLevelNotifier(prefs),
+    // The diver's synced level (issue #5844), not a per-device pref.
+    namingLevelNotifierProvider.overrideWith(syncedNamingLevel),
+    boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
+    playOriginalsProvider.overrideWith((ref) => PlayOriginalsNotifier(prefs)),
+    scanAtOriginalProvider.overrideWith((ref) => ScanAtOriginalNotifier(prefs)),
+    originalScanRecordProvider.overrideWith((ref) => OriginalScanRecord(prefs)),
+    labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
+    overlayExportChoicesProvider.overrideWith(
+      (ref) => OverlayExportChoicesNotifier(prefs),
     ),
     // Unstored by default for the same reason; here the media cache sizes
     // gain persistence, and a smaller disk size trims the thumbnail pool at
@@ -100,6 +120,11 @@ List<dynamic> rootProviderOverrides({
     // scans; here it gains persistence (issue #3361).
     autoConnectKnownComputersProvider.overrideWith(
       (ref) => AutoConnectKnownComputersNotifier(prefs),
+    ),
+    // Unstored by default so a split view in a container without prefs still
+    // builds; here the dragged list width survives a restart (issue #6241).
+    masterPaneWidthProvider.overrideWith(
+      (ref) => MasterPaneWidthNotifier(prefs),
     ),
   ];
 }

@@ -91,4 +91,47 @@ void main() {
       expect(stale, isNull);
     },
   );
+
+  group('peek', () {
+    final version = DateTime.utc(2026, 7);
+
+    Future<File> cached() async => cache.put(
+      'h5',
+      MediaCacheKind.rendition,
+      await staged([5]),
+      sourceVersion: version.millisecondsSinceEpoch,
+    );
+
+    test('finds what get would serve, and counts as no use of it', () async {
+      final file = await cached();
+      final before = await db.select(db.mediaCacheEntries).getSingle();
+      final found = await cache.peek(
+        'h5',
+        MediaCacheKind.rendition,
+        freshAfter: version,
+      );
+      expect(found!.path, file.path);
+      expect(await db.select(db.mediaCacheEntries).getSingle(), before);
+    });
+
+    test('misses an out-of-date copy and leaves it where it is', () async {
+      final file = await cached();
+      expect(
+        await cache.peek(
+          'h5',
+          MediaCacheKind.rendition,
+          freshAfter: version.add(const Duration(days: 1)),
+        ),
+        isNull,
+      );
+      expect(file.existsSync(), isTrue);
+      expect(await cache.contains('h5', MediaCacheKind.rendition), isTrue);
+    });
+
+    test('misses one never cached, and one whose file is gone', () async {
+      expect(await cache.peek('h6', MediaCacheKind.rendition), isNull);
+      await (await cached()).delete();
+      expect(await cache.peek('h5', MediaCacheKind.rendition), isNull);
+    });
+  });
 }

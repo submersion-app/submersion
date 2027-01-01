@@ -163,6 +163,8 @@ class MediaPersonTag extends Equatable {
 /// Me, which the chip labels itself).
 class MediaPersonChip extends Equatable {
   final MediaPersonTag tag;
+
+  /// The buddy as shown: the name with its suffix (issue #5795).
   final String? buddyName;
 
   const MediaPersonChip({required this.tag, this.buddyName});

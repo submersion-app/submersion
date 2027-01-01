@@ -11,12 +11,17 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_match_review_notifier.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
@@ -69,6 +74,7 @@ void main() {
       dives.getDivesNeedingSiteMatch(
         diverId: anyNamed('diverId'),
         limitToIds: anyNamed('limitToIds'),
+        alsoPositioned: anyNamed('alsoPositioned'),
       ),
     ).thenAnswer((_) async => eligible);
     when(dives.setSite(any, any)).thenAnswer((_) async {});
@@ -371,6 +377,7 @@ void main() {
       dives.getDivesNeedingSiteMatch(
         diverId: anyNamed('diverId'),
         limitToIds: anyNamed('limitToIds'),
+        alsoPositioned: anyNamed('alsoPositioned'),
       ),
     ).thenThrow(StateError('boom'));
     await _settle();
@@ -441,6 +448,96 @@ void main() {
       expect(empty, isEmpty);
     },
   );
+
+  group('dives an import wrote to another profile', () {
+    const theirs = ImportedDiveIds(['d1'], diverId: 'diver-2');
+
+    test('are looked up among that profile\'s dives', () async {
+      final container = makeContainer([_dive('d1', _eastMeters(33))]);
+
+      expect(
+        await container.read(eligibleImportedDivesProvider(theirs).future),
+        ['d1'],
+      );
+      verify(
+        dives.getDivesNeedingSiteMatch(
+          diverId: 'diver-2',
+          limitToIds: ['d1'],
+          alsoPositioned: anyNamed('alsoPositioned'),
+        ),
+      ).called(1);
+    });
+
+    test('are matched with its sensitivity, not the active one', () async {
+      await DiverRepository().createDiver(
+        Diver(
+          id: 'diver-2',
+          name: 'Bo',
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await DiverSettingsRepository().createSettingsForDiver(
+        'diver-2',
+        settings: const AppSettings(
+          siteMatchSensitivity: SiteMatchSensitivity.relaxed,
+        ),
+      );
+      // 1500 m away: Relaxed still suggests the site, Balanced does not.
+      final container = makeContainer([_dive('d1', _eastMeters(1500))]);
+      when(sites.getAllSites(diverId: anyNamed('diverId'))).thenAnswer(
+        (_) async => const [
+          DiveSite(id: 's1', name: 'Blue Hole', location: GeoPoint(0, 0)),
+        ],
+      );
+      addTearDown(
+        container.listen(siteMatchReviewProvider(theirs), (_, _) {}).close,
+      );
+      await pumpEventQueue();
+
+      ProposalStatus statusIn(ImportedDiveIds? key) =>
+          container.read(siteMatchReviewProvider(key)).proposals.single.status;
+      expect(statusIn(null), ProposalStatus.none);
+      expect(statusIn(theirs), ProposalStatus.review);
+    });
+
+    test('are matched to its sites, and get new ones as its own', () async {
+      final container = makeContainer([_dive('d1', _eastMeters(0))]);
+      addTearDown(
+        container.listen(siteMatchReviewProvider(theirs), (_, _) {}).close,
+      );
+      await _settle();
+
+      expect(
+        container.read(siteMatchReviewProvider(theirs)).proposals,
+        hasLength(1),
+      );
+      verify(
+        dives.getDivesNeedingSiteMatch(
+          diverId: 'diver-2',
+          limitToIds: ['d1'],
+          alsoPositioned: anyNamed('alsoPositioned'),
+        ),
+      ).called(1);
+      verify(sites.getAllSites(diverId: 'diver-2')).called(1);
+
+      await container
+          .read(siteMatchReviewProvider(theirs).notifier)
+          .createSiteHere(
+            'd1',
+            const DiveSite(id: '', name: 'Wall', location: GeoPoint(0, 0)),
+          );
+      final created =
+          verify(
+                sites.createSite(
+                  captureAny,
+                  classification: anyNamed('classification'),
+                ),
+              ).captured.single
+              as DiveSite;
+      expect(created.diverId, 'diver-2');
+    });
+  });
 
   test('createSiteHere links the dive and drops its proposal', () async {
     final container = makeContainer([_dive('d1', _eastMeters(0))]);

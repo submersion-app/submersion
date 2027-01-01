@@ -11,7 +11,7 @@ import '../../integration_test/helpers/color_encode_cases.dart';
 export '../../integration_test/helpers/color_encode_cases.dart';
 
 /// Host side of the colour-encode integration check (issue #3521), run by
-/// scripts/run_color_encode_it.sh: synthesizes input clips with ffmpeg for
+/// scripts/testing/run_color_encode_it.sh: synthesizes input clips with ffmpeg for
 /// the in-app encode, and reads its output back with ffprobe and ffmpeg.
 /// Kept out of the app because the sandboxed macOS app may not run ffmpeg.
 
@@ -153,16 +153,17 @@ Future<File> synthesize(
   expect(gen.exitCode, 0, reason: 'fixture ${c.name}: ${gen.stderr}');
   if (c.rotation == 0) return plain;
   final rotated = target;
+  final turn = await turnArguments(ffmpeg, c.rotation);
   final rot = await Process.run(ffmpeg, [
     '-y',
     '-v',
     'error',
-    '-display_rotation',
-    '${c.rotation}',
+    ...turn.input,
     '-i',
     plain.path,
     '-c',
     'copy',
+    ...turn.output,
     // A stream copy does not carry the movie header date over.
     '-metadata',
     'creation_time=2026-05-01T10:00:00Z',
@@ -172,6 +173,26 @@ Future<File> synthesize(
   await plain.delete();
   return rotated;
 }
+
+/// What [ffmpeg] says of its options.
+Future<String> ffmpegHelp(String ffmpeg) async {
+  final result = await Process.run(ffmpeg, ['-hide_banner', '-h', 'long']);
+  return result.stdout as String;
+}
+
+/// The options that make a copied track display [degrees] counterclockwise,
+/// before and after its `-i`. ffmpeg 6 brought `-display_rotation`; before it
+/// (4.4, on Ubuntu 22.04) a tag did it, written the same way round though read
+/// back clockwise.
+Future<({List<String> input, List<String> output})> turnArguments(
+  String ffmpeg,
+  int degrees,
+) async => (await ffmpegHelp(ffmpeg)).contains('-display_rotation')
+    ? (input: ['-display_rotation', '$degrees'], output: const <String>[])
+    : (
+        input: const <String>[],
+        output: ['-metadata:s:v:0', 'rotate=${degrees % 360}'],
+      );
 
 /// ffprobe's view of [file]: format and streams, plus the first frame's
 /// side data.
@@ -310,4 +331,93 @@ Future<List<List<double>>> bandColors(
               65535,
       ],
   ];
+}
+
+/// Writes a [spriteSize]-square PNG of one [colour] (an overlay sprite,
+/// issue #5143), its right half [rightHalf] when given.
+Future<void> solidPng(
+  String ffmpeg,
+  File target,
+  String colour, {
+  String? rightHalf,
+}) async {
+  const half = spriteSize ~/ 2;
+  final gen = await Process.run(ffmpeg, [
+    '-y',
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=$colour:s=${spriteSize}x$spriteSize',
+    if (rightHalf != null) ...[
+      '-vf',
+      'drawbox=x=$half:y=0:w=$half:h=$spriteSize:color=$rightHalf:t=fill',
+    ],
+    '-frames:v',
+    '1',
+    // The path names one file: ffmpeg 4.4 takes a "%" in it for a number.
+    '-update',
+    '1',
+    target.path,
+  ]);
+  expect(gen.exitCode, 0, reason: 'sprite $colour: ${gen.stderr}');
+}
+
+/// The frame of [file] at [seconds] as it is DISPLAYED (rotation applied),
+/// in its native planar format, raw: a range conversion would move the
+/// codes the checks compare. Returns the luma plane's code at ([x], [y])
+/// and the frame's display width.
+Future<({int luma, int width})> lumaAt(
+  String ffmpeg,
+  String ffprobe,
+  File file,
+  double seconds,
+  int x,
+  int y, {
+  required bool tenBit,
+}) async {
+  final result = await Process.run(ffmpeg, [
+    '-v',
+    'error',
+    '-ss',
+    '$seconds',
+    '-i',
+    file.path,
+    '-frames:v',
+    '1',
+    '-f',
+    'rawvideo',
+    // The native planar format, whose luma plane comes first: a gray
+    // format would be full range and rescale every code.
+    '-pix_fmt',
+    tenBit ? 'yuv420p10le' : 'yuv420p',
+    '-',
+  ], stdoutEncoding: null);
+  expect(result.exitCode, 0, reason: 'frame read: ${result.stderr}');
+  final bytes = Uint8List.fromList(result.stdout as List<int>);
+  final probe = await Process.run(ffprobe, [
+    '-v',
+    'error',
+    '-select_streams',
+    'v',
+    // ffmpeg 4.4 has no name for a stream's side data alone.
+    '-show_streams',
+    '-of',
+    'json',
+    file.path,
+  ]);
+  final stream =
+      ((jsonDecode(probe.stdout as String) as Map)['streams'] as List).first
+          as Map;
+  final rotation = '${stream['side_data_list'] ?? ''}'.contains('90');
+  final width = (rotation ? stream['height'] : stream['width']) as int;
+  if (tenBit) {
+    final data = ByteData.sublistView(bytes);
+    return (
+      luma: data.getUint16((y * width + x) * 2, Endian.little),
+      width: width,
+    );
+  }
+  return (luma: bytes[y * width + x], width: width);
 }

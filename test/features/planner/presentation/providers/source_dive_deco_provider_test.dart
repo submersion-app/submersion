@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -83,6 +84,62 @@ void main() {
     expect(
       await container.read(sourceDiveTtsSecondsProvider.future),
       loggedTtsSeconds(profile: primary, ttsCurve: analysis.ttsCurve),
+    );
+  });
+
+  test('the source dive deco time keeps the calculated stops when the chart '
+      'draws none (#5288)', () async {
+    final shape = buildProfile([
+      (40.0, 120),
+      (40.0, 1800),
+      (6.0, 900),
+      (3.0, 900),
+      (0.0, 60),
+    ]);
+    // The computer recorded an NDL, but neither a stop nor a deco flag.
+    final samples = [
+      for (final p in _computer(
+        depths: shape.depths,
+        timestamps: shape.timestamps,
+      ))
+        p.timestamp < 300 ? p.copyWith(ndl: 600) : p,
+    ];
+    final calculated = analyzeFixture(
+      depths: shape.depths,
+      timestamps: shape.timestamps,
+    );
+    final (analysis, _) = overlayComputerDecoData(
+      calculated,
+      samples,
+      decoStopSource: MetricDataSource.computer,
+    );
+    expect(analysis.decoStopCurve, everyElement(0));
+
+    final container = ProviderContainer(
+      overrides: [
+        sourceDiveForPlanProvider.overrideWith(
+          (ref) async => Dive(
+            id: 'dive-1',
+            dateTime: DateTime(2026, 9, 14),
+            profile: samples,
+          ),
+        ),
+        profileAnalysisProvider('dive-1').overrideWith((ref) async => analysis),
+        diveAnalysisSeriesProvider('dive-1').overrideWith(
+          (ref) async => (points: samples, sourceProfile: null, source: null),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final seconds = await container.read(sourceDiveDecoSecondsProvider.future);
+    expect(seconds, greaterThan(0));
+    expect(
+      seconds,
+      loggedDecoSeconds(
+        profile: samples,
+        decoStopCurve: calculated.decoStopCurve,
+      ),
     );
   });
 

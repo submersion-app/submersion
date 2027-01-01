@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_detail_pa
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -146,6 +147,8 @@ Future<SiteUnlockHarness> pumpSitePage(
   VoidCallback? onClose,
   Size size = const Size(600, 1400),
   String? initialLocation,
+  List<RouteBase> extraRoutes = const [],
+  TransitionBuilder? appBuilder,
   List<Override> extra = const [],
 }) async {
   tester.view.devicePixelRatio = 1.0;
@@ -190,6 +193,8 @@ Future<SiteUnlockHarness> pumpSitePage(
               },
               routes: [GoRoute(path: 'edit', redirect: siteEditRedirect)],
             ),
+            // Pages the site page opens, for a test that follows it there.
+            ...extraRoutes,
           ],
         );
   if (router != null) addTearDown(router.dispose);
@@ -200,7 +205,7 @@ Future<SiteUnlockHarness> pumpSitePage(
         ...await getBaseOverrides(settingsNotifier: notifier),
         validatedCurrentDiverIdProvider.overrideWith((_) async => 'me'),
         siteProvider(site.id).overrideWith((_) async => harness.stored),
-        siteDiveCountProvider(site.id).overrideWith((_) async => 0),
+        siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 0),
         siteEditSaveServiceProvider.overrideWithValue(harness.save),
         ...extra,
       ].cast<Override>(),
@@ -215,6 +220,9 @@ Future<SiteUnlockHarness> pumpSitePage(
               locale: const Locale('en'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
+              // Wraps the app, for a test that sets what the app reads
+              // above the page (its text scaler, say).
+              builder: appBuilder,
               home: embedded ? Scaffold(body: page) : page,
             ),
     ),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
@@ -148,11 +149,7 @@ void main() {
           QueryOp.inList,
           ListValue(const [EnumValue('regulator')]),
         ),
-        cond(
-          ['nextServiceDue'],
-          QueryOp.lte,
-          DateValue(DateTime(2026, 10, 30)),
-        ),
+        serviceDueWithinNode(30),
       ]),
     );
   });

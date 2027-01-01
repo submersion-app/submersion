@@ -87,7 +87,7 @@ void startDiveSitting(EditSession<Dive> session, ProviderRead read) {
   );
   holdSittingMedia(
     session,
-    SittingMediaWriters.forDive(read),
+    SittingMediaWriters.forDive(read, diveId: session.stored.id),
     cardId: DiveDetailSectionId.media.name,
   );
 }
@@ -118,8 +118,7 @@ RecordCardFadeReason? diveCardFadeReason(DiveDetailSectionId id) =>
       DiveDetailSectionId.decoStatus ||
       DiveDetailSectionId.tissueLoading ||
       DiveDetailSectionId.sacSegments ||
-      DiveDetailSectionId.tide ||
-      DiveDetailSectionId.buoyancy => RecordCardFadeReason.calculated,
+      DiveDetailSectionId.tide => RecordCardFadeReason.calculated,
       DiveDetailSectionId.health ||
       DiveDetailSectionId.surfaceGps => RecordCardFadeReason.imported,
       _ => null,
@@ -155,6 +154,9 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
     title: (context) => context.l10n.diveLog_detail_section_notes,
     // The Notes card is always on the page: empty, it says there are none.
     isEmpty: (_) => false,
+    // An annotation link broken by hand would be saved as the annotation
+    // removed (#4815).
+    isValid: annotationLinksIntact,
     editorBuilder: (context, session) => DiveNotesCardEditor(session: session),
   ),
   DiveDetailSectionId.tags: EditCard<Dive>(
@@ -171,8 +173,9 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
       size: 20,
       color: Theme.of(context).colorScheme.primary,
     ),
-    // The card is on the page only for a dive above sea level.
-    isEmpty: (dive) => (dive.altitude ?? 0) <= 0,
+    // The card is on the page only for a dive above sea level, its own
+    // altitude or its site's (issue #5040).
+    isEmpty: (dive) => (dive.effectiveAltitude ?? 0) <= 0,
     editorBuilder: (context, session) =>
         DiveAltitudeCardEditor(session: session),
   ),
@@ -238,20 +241,21 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
     title: (context) =>
         DiveDetailSectionId.signatures.localizedDisplayName(context.l10n),
     // Locked, the card decides for itself: it shows for a dive with
-    // buddies or a course.
+    // buddies or a course, and for one the diver signed.
     isEmpty: (_) => false,
-    // Nothing to sign until the dive has a buddy or a course. Until the
-    // sitting has read them, the card stays as the page has it.
+    // The same question of the sitting, so a solo dive the diver has not
+    // signed is offered the card in the strip (issue #6303). A signature the
+    // card would not draw, an instructor's kept from a course since removed,
+    // does not count. Until the sitting has read its rows, the card stays as
+    // the page has it.
     isEmptyInSitting: (session) {
       final buddies = diveBuddiesList.current(session);
       final signatures = diveSignaturesList.current(session);
       if (buddies == null || signatures == null) return false;
       return buddies.isEmpty &&
-          signatures.isEmpty &&
+          !signatures.any((s) => s.isSelfSignature) &&
           session.working.courseIds.isEmpty;
     },
-    // Nothing to edit until something else exists, so not offered.
-    offeredWhenEmpty: (_) => false,
     editorBuilder: (context, session) =>
         DiveSignaturesCardEditor(session: session),
   ),

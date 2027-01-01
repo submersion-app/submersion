@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -10,15 +11,23 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
+import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_gallery_page.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import '../../../media/presentation/support/capturing_media_repository.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 void main() {
   group('TripGalleryPage', () {
@@ -27,7 +36,7 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value(<Dive, List<MediaItem>>{});
+              return Future.value(<TripGalleryGroup>[]);
             }),
           ],
           child: const MaterialApp(
@@ -43,7 +52,7 @@ void main() {
 
     testWidgets('shows loading indicator initially', (tester) async {
       // Use a Completer to create a never-completing future without a timer
-      final completer = Completer<Map<Dive, List<MediaItem>>>();
+      final completer = Completer<List<TripGalleryGroup>>();
 
       await tester.pumpWidget(
         ProviderScope(
@@ -63,7 +72,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       // Complete the completer to clean up the test properly
-      completer.complete(<Dive, List<MediaItem>>{});
+      completer.complete(<TripGalleryGroup>[]);
     });
 
     testWidgets('shows error message when loading fails', (tester) async {
@@ -93,7 +102,7 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value(<Dive, List<MediaItem>>{});
+              return Future.value(<TripGalleryGroup>[]);
             }),
           ],
           child: const MaterialApp(
@@ -111,25 +120,6 @@ void main() {
         find.text('Tap the camera icon to scan your gallery'),
         findsOneWidget,
       );
-    });
-
-    testWidgets('shows camera icon button in app bar', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value(<Dive, List<MediaItem>>{});
-            }),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: TripGalleryPage(tripId: 'test-trip'),
-          ),
-        ),
-      );
-
-      expect(find.byIcon(Icons.photo_camera), findsOneWidget);
     });
 
     testWidgets('shows dive sections with photos', (tester) async {
@@ -156,9 +146,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia]),
+              ]);
             }),
             // Mock thumbnail provider to return empty bytes immediately
             assetThumbnailProvider('asset-1').overrideWith((ref) {
@@ -215,9 +205,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia1, testMedia2],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia1, testMedia2]),
+              ]);
             }),
             // Mock thumbnail providers
             assetThumbnailProvider('asset-1').overrideWith((ref) {
@@ -262,9 +252,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia]),
+              ]);
             }),
             assetThumbnailProvider('asset-1').overrideWith((ref) {
               return Future.value(Uint8List(0));
@@ -283,7 +273,9 @@ void main() {
       expect(find.text('Dive #1 - Unknown Site'), findsOneWidget);
     });
 
-    testWidgets('uses GridView with 4 columns for thumbnails', (tester) async {
+    testWidgets('shows the photos in the justified gallery (issue #5331)', (
+      tester,
+    ) async {
       final testDive = Dive(
         id: 'dive-1',
         dateTime: DateTime(2024, 1, 15, 10, 30),
@@ -304,9 +296,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia]),
+              ]);
             }),
             assetThumbnailProvider('asset-1').overrideWith((ref) {
               return Future.value(Uint8List(0));
@@ -322,15 +314,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Find the GridView and verify it uses a 4-column layout
-      final gridView = find.byType(GridView);
-      expect(gridView, findsOneWidget);
-
-      final gridViewWidget = tester.widget<GridView>(gridView);
-      final delegate =
-          gridViewWidget.gridDelegate
-              as SliverGridDelegateWithFixedCrossAxisCount;
-      expect(delegate.crossAxisCount, 4);
+      // One justified gallery for the whole trip, not a square grid per
+      // dive.
+      expect(find.byType(TripGalleryJustifiedView), findsOneWidget);
+      expect(find.byType(JustifiedMediaScrollView), findsOneWidget);
+      expect(find.byType(ExpansionTile), findsNothing);
     });
 
     testWidgets('orphaned media still renders through MediaItemView', (
@@ -364,9 +352,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [orphanedMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [orphanedMedia]),
+              ]);
             }),
             mediaResolverOverride(),
             mediaRepositoryProvider.overrideWithValue(repository),
@@ -436,9 +424,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [missingMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [missingMedia]),
+              ]);
             }),
             mediaResolverOverride(
               resolverData: const UnavailableData(
@@ -495,9 +483,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [video],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [video]),
+              ]);
             }),
             mediaResolverOverride(),
           ],
@@ -518,6 +506,118 @@ void main() {
       );
       expect(find.byIcon(Icons.videocam), findsOneWidget);
       semantics.dispose();
+    });
+  });
+
+  group('following the trip page lock (issue #4527)', () {
+    final trip = Trip(
+      id: 'test-trip',
+      name: 'Red Sea',
+      startDate: DateTime(2030, 6, 1),
+      endDate: DateTime(2030, 6, 8),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    Future<void> pumpGallery(
+      WidgetTester tester, {
+      RecordEditController<Trip>? sitting,
+      DeviceCapabilities? capabilities,
+    }) => tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          if (capabilities != null)
+            deviceCapabilitiesProvider.overrideWithValue(capabilities),
+          mediaForTripProvider(
+            'test-trip',
+          ).overrideWith((ref) => Future.value(<TripGalleryGroup>[])),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TripGalleryPage(tripId: 'test-trip', sitting: sitting),
+        ),
+      ),
+    );
+
+    testWidgets('opened by its address it offers no Scan', (tester) async {
+      await pumpGallery(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.photo_camera), findsNothing);
+    });
+
+    testWidgets('handed a sitting it offers Scan, shows what the sitting '
+        'holds, and drops the Scan when the sitting ends', (tester) async {
+      final controller = RecordEditController<Trip>(onSave: (_) async {});
+      addTearDown(controller.dispose);
+      controller.unlock(trip);
+      final session = controller.session!;
+      holdSittingMedia(
+        session,
+        SittingMediaWriters(
+          writeRows: (_) async => const [],
+          insertNetwork: (_) async => const [],
+          unlink: (_) async {},
+          replace: (_, _, _) async {},
+          drainDeletes: () async {},
+          enqueueUpload: (_) {},
+        ),
+        cardId: 'photos',
+      );
+      addMediaToSitting(session, [
+        HeldMediaRow((
+          item: MediaItem(
+            id: 'm1',
+            diveId: 'd1',
+            mediaType: MediaType.photo,
+            sourceType: MediaSourceType.platformGallery,
+            platformAssetId: 'a1',
+            takenAt: DateTime.utc(2030, 6, 2),
+            createdAt: DateTime.utc(2030, 6, 2),
+            updatedAt: DateTime.utc(2030, 6, 2),
+          ),
+          enrichment: null,
+        )),
+      ]);
+
+      await pumpGallery(tester, sitting: controller);
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.photo_camera), findsOneWidget);
+      expect(find.byKey(const Key('trip-held-photo-m1')), findsOneWidget);
+
+      controller.lock();
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.photo_camera), findsNothing);
+      expect(find.byKey(const Key('trip-held-photos')), findsNothing);
+    });
+
+    testWidgets('a browser offers no Add photos, even in a sitting '
+        '(issue #1746)', (tester) async {
+      final controller = RecordEditController<Trip>(onSave: (_) async {});
+      addTearDown(controller.dispose);
+      controller.unlock(trip);
+
+      await pumpGallery(
+        tester,
+        sitting: controller,
+        capabilities: DeviceCapabilities.web,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.add_photo_alternate_outlined), findsNothing);
+    });
+
+    testWidgets('a device that attaches media offers Add photos in a '
+        'sitting', (tester) async {
+      final controller = RecordEditController<Trip>(onSave: (_) async {});
+      addTearDown(controller.dispose);
+      controller.unlock(trip);
+
+      await pumpGallery(tester, sitting: controller);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.add_photo_alternate_outlined), findsOneWidget);
     });
   });
 }

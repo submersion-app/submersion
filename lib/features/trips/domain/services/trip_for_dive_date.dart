@@ -18,16 +18,19 @@ Trip? tripForDiveDate(DateTime diveDateTime, Iterable<Trip> trips) {
   final wall = diveDateTime.toUtc();
   final day = DateTime(wall.year, wall.month, wall.day);
   Trip? best;
+  DateTime? bestStart;
   for (final trip in trips) {
-    if (day.isBefore(tripDay(trip.startDate)) ||
-        day.isAfter(tripDay(trip.endDate))) {
+    // A trip with no dates covers no day (issue #5287).
+    final start = trip.startDate, end = trip.endDate;
+    if (start == null || end == null) continue;
+    if (day.isBefore(tripDay(start)) || day.isAfter(tripDay(end))) {
       continue;
     }
     if (best == null ||
-        trip.startDate.isAfter(best.startDate) ||
-        (trip.startDate.isAtSameMomentAs(best.startDate) &&
-            trip.id.compareTo(best.id) > 0)) {
+        start.isAfter(bestStart!) ||
+        (start.isAtSameMomentAs(bestStart) && trip.id.compareTo(best.id) > 0)) {
       best = trip;
+      bestStart = start;
     }
   }
   return best;

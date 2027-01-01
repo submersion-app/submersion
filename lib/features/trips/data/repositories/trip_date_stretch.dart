@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
+import 'package:submersion/features/checklists/data/repositories/checklist_due_offsets.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -47,9 +48,12 @@ Future<List<TripDateStretch>> stretchTripsToCoverDives(
   };
   for (final trip in trips.values) {
     final dates = divesByTrip[trip.id]!;
-    if (_cover(trip, dates) == null) continue;
     final parentId = effectiveParentId(trip, known);
-    if (parentId != null) (needed[parentId] ??= []).addAll(dates);
+    if (parentId == null) continue;
+    // A larger trip with no dates takes them from its side trip's dives
+    // too, moved or not: dives win, and it counts them (issue #5287).
+    if (_cover(trip, dates) == null && known[parentId]!.hasDates) continue;
+    (needed[parentId] ??= []).addAll(dates);
   }
 
   final stretches = <TripDateStretch>[];
@@ -74,6 +78,35 @@ Future<List<TripDateStretch>> stretchTripsToCoverDives(
   return stretches;
 }
 
+/// Stretches the trip of the dive [before] was read from, when a write
+/// that rewrote the dive from a recording (a resync of its file, a source
+/// promoted after Split or Remove source) moved it to another day. The same
+/// rule as the dive editor's Save ([diveSaveTouchesTrip]): a dive that
+/// stayed on its day leaves a trip it sits outside of alone, so a date the
+/// diver set by hand is never reopened. [before] is the dive row as read
+/// before the write; call it after the write, inside the same transaction.
+/// Opens no transaction and notifies nobody.
+Future<List<TripDateStretch>> stretchTripForMovedDive(
+  AppDatabase db,
+  SyncRepository sync, {
+  required Dive before,
+  required int now,
+}) async {
+  if (before.tripId == null) return const [];
+  final after = await (db.select(
+    db.dives,
+  )..where((t) => t.id.equals(before.id))).getSingleOrNull();
+  if (after == null) return const [];
+  final moved = diveSaveTouchesTrip(
+    tripId: after.tripId,
+    previousTripId: before.tripId,
+    date: wallClockUtcFromMillis(after.diveDateTime),
+    previousDate: wallClockUtcFromMillis(before.diveDateTime),
+  );
+  if (!moved) return const [];
+  return stretchTripsToCoverDives(db, sync, [before.id], now: now);
+}
+
 /// Puts [stretches] back, bound by bound: a bound that no longer holds what
 /// the stretch wrote was edited or stretched further since, and stays. A
 /// trip deleted since is skipped. Opens no transaction and notifies nobody.
@@ -95,13 +128,31 @@ Future<void> restoreStretchedTripDates(
     final restoresEnd =
         endMoved && row.endDate == stretch.end.millisecondsSinceEpoch;
     if (!restoresStart && !restoresEnd) continue;
+    final rowStart = row.startDate, rowEnd = row.endDate;
+    // A trip that had no dates goes back to none, but only when both bounds
+    // still hold what the stretch wrote: never only one date (#5287).
+    if (stretch.priorStart == null || stretch.priorEnd == null) {
+      if (restoresStart && restoresEnd) {
+        await _writeDates(db, sync, stretch.tripId, null, now: now);
+        // With the due dates the stretch gave its checklist.
+        await clearChecklistDueDatesFromOffsets(
+          db,
+          stretch.tripId,
+          stretch.start,
+          sync: sync,
+          now: now,
+        );
+      }
+      continue;
+    }
+    if (rowStart == null || rowEnd == null) continue;
     await _writeDates(db, sync, stretch.tripId, (
       start: restoresStart
-          ? stretch.priorStart
-          : DateTime.fromMillisecondsSinceEpoch(row.startDate),
+          ? stretch.priorStart!
+          : DateTime.fromMillisecondsSinceEpoch(rowStart),
       end: restoresEnd
-          ? stretch.priorEnd
-          : DateTime.fromMillisecondsSinceEpoch(row.endDate),
+          ? stretch.priorEnd!
+          : DateTime.fromMillisecondsSinceEpoch(rowEnd),
     ), now: now);
   }
 }
@@ -152,16 +203,28 @@ Future<void> _writeDates(
   AppDatabase db,
   SyncRepository sync,
   String tripId,
-  TripDateRange range, {
+  TripDateRange? range, {
   required int now,
 }) async {
+  // A null range clears both dates (undoing a stretch of an undated trip).
   await (db.update(db.trips)..where((t) => t.id.equals(tripId))).write(
     TripsCompanion(
-      startDate: Value(range.start.millisecondsSinceEpoch),
-      endDate: Value(range.end.millisecondsSinceEpoch),
+      startDate: Value(range?.start.millisecondsSinceEpoch),
+      endDate: Value(range?.end.millisecondsSinceEpoch),
       updatedAt: Value(now),
     ),
   );
+  // A trip dated from nothing gives its checklist the due dates their
+  // template offsets name (issue #5287).
+  if (range != null) {
+    await fillChecklistDueDatesFromOffsets(
+      db,
+      tripId,
+      range.start,
+      sync: sync,
+      now: now,
+    );
+  }
   await sync.markRecordPending(
     entityType: 'trips',
     recordId: tripId,

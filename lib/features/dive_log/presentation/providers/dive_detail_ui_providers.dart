@@ -82,16 +82,6 @@ class CollapsibleSectionNotifier
     );
   }
 
-  Future<void> setDecoExpanded(bool expanded) async {
-    state = state.copyWith(decoExpanded: expanded);
-    await _prefs.setBool(DiveDetailUiKeys.decoSectionExpanded, expanded);
-  }
-
-  Future<void> setO2ToxicityExpanded(bool expanded) async {
-    state = state.copyWith(o2ToxicityExpanded: expanded);
-    await _prefs.setBool(DiveDetailUiKeys.o2ToxicitySectionExpanded, expanded);
-  }
-
   Future<void> setSacSegmentsExpanded(bool expanded) async {
     state = state.copyWith(sacSegmentsExpanded: expanded);
     await _prefs.setBool(DiveDetailUiKeys.sacSegmentsSectionExpanded, expanded);
@@ -123,16 +113,6 @@ final collapsibleSectionProvider =
     });
 
 /// Convenience providers for individual section states
-final decoSectionExpandedProvider = Provider<bool>((ref) {
-  return ref.watch(collapsibleSectionProvider.select((s) => s.decoExpanded));
-});
-
-final o2ToxicitySectionExpandedProvider = Provider<bool>((ref) {
-  return ref.watch(
-    collapsibleSectionProvider.select((s) => s.o2ToxicityExpanded),
-  );
-});
-
 final sacSegmentsSectionExpandedProvider = Provider<bool>((ref) {
   return ref.watch(
     collapsibleSectionProvider.select((s) => s.sacSegmentsExpanded),

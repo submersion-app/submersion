@@ -51,6 +51,22 @@ void main() {
     expect(await remaining(), ['after']);
   });
 
+  test(
+    'keepConflicts spares unresolved conflicts, whatever their age',
+    () async {
+      await seed('before', 'synced', 1000);
+      await seed('old-conflict', 'conflict', 1000);
+      await seed('after', 'pending', 3000);
+
+      await repository.clearAllSyncRecords(
+        markedBefore: 2000,
+        keepConflicts: true,
+      );
+
+      expect(await remaining(), ['after', 'old-conflict']);
+    },
+  );
+
   test('without a cutoff every pending mark is cleared, as before', () async {
     await seed('a', 'pending', 1000);
     await seed('b', 'pending', 3000);

@@ -1,5 +1,6 @@
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_sharing_overlay.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Full composed title for a finding (rule + key numbers), shared by the
@@ -56,6 +57,12 @@ String safetyFindingTitle(
           : l10n.safetyReview_isobaricCounterdiffusion_title(
               _durationOf(finding),
             ),
+    // The same period reads differently on the two divers' dives: one gave
+    // the gas, the other breathed it.
+    SafetyRuleId.gasSharing =>
+      gasSharingIsDonor(finding)
+          ? l10n.safetyReview_gasSharing_donor_title(_durationOf(finding))
+          : l10n.safetyReview_gasSharing_receiver_title(_durationOf(finding)),
   };
 }
 
@@ -76,6 +83,7 @@ String safetyRuleLabel(SafetyRuleId rule, AppLocalizations l10n) {
     SafetyRuleId.lateGasSwitch => l10n.safetySettings_rule_lateGasSwitch,
     SafetyRuleId.isobaricCounterdiffusion =>
       l10n.safetySettings_rule_isobaricCounterdiffusion,
+    SafetyRuleId.gasSharing => l10n.safetySettings_rule_gasSharing,
   };
 }
 

@@ -15,16 +15,26 @@ import 'record_harness.dart';
 
 /// Rows that exist only as a relation on a parent: they arrive as a block.
 const _linkTables = {
+  // A group's members and a buddy's tags (issue #5814).
+  'buddy_group_members',
+  'buddy_tags',
   'course_requirement_dives',
+  // The dives that used a trip cost line (issue #5959).
+  'trip_cost_dives',
   'dive_buddies',
   'dive_buddy_roles',
+  'dive_center_tags',
   'dive_courses',
   'dive_dive_types',
   'dive_diver_roles',
   'dive_equipment',
   'dive_tags',
+  'document_owner_links',
   'document_tags',
   'equipment_tags',
+  'media_equipment',
+  // Issue #5272: read as a media item's owners[].
+  'media_owner_links',
   'media_people',
   'media_species',
   'media_tags',
@@ -65,6 +75,8 @@ const _foldedTables = {
 const _unexposedTables = {
   // A host's own connection details, device-local by design.
   'dive_computer_connections',
+  // Which lines the dive profile chart draws (issue #5504): screen state.
+  'chart_presets',
   // A history the app writes; a diver does not edit it.
   'equipment_ownership_events',
   // Layout presets for the app's own lists.
@@ -73,6 +85,11 @@ const _unexposedTables = {
   'imported_files',
   // Which insights a diver dismissed: screen state.
   'insight_observation_dismissals',
+  // Which found divers a diver asked not to be asked about (issue #5887):
+  // the state of marks the app derives on a device, screen state.
+  'media_diver_dismissals',
+  // A diver's ID practice boxes per species: screen state.
+  'species_practice',
   // Personal notes on a shared library site, keyed by a device-synced id.
   'library_site_notes',
   // Connection configuration, beside the credentials.
@@ -83,6 +100,9 @@ const _unexposedTables = {
   // What a profile hid from itself; visibility already honours it.
   'site_hides',
   'trip_hides',
+  // A diver's defaults for which dive types a site type adds (issue #2026),
+  // a preference like their settings; dive writes apply it.
+  'site_type_dive_types',
 };
 
 void main() {
@@ -253,7 +273,7 @@ void main() {
         .insert(
           DocumentsCompanion.insert(
             id: 'doc',
-            diverId: kDiverA,
+            diverId: const Value(kDiverA),
             type: 'insurance',
             createdAt: t,
             updatedAt: t,

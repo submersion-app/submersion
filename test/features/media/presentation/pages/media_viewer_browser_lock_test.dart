@@ -22,7 +22,7 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  testWidgets('the dive viewer: no Set time, and the info sheet reads only', (
+  testViewer('the dive viewer: no Set time, and the info sheet reads only', (
     tester,
   ) async {
     await pumpViewer(tester, browser: true);
@@ -34,7 +34,7 @@ void main() {
     expect(find.byKey(const ValueKey('media_info_editTags')), findsNothing);
   });
 
-  testWidgets('the site viewer: no Adjust color or Edit details', (
+  testViewer('the site viewer: no Adjust color or Edit details', (
     tester,
   ) async {
     await pumpViewerApp(

@@ -16,11 +16,16 @@ import 'package:submersion/features/equipment/domain/entities/exposure_unit.dart
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
 /// The agent-facing document for a piece of gear. Metric, unit-named keys;
-/// money is a bare number beside its currency.
-Map<String, Object?> equipmentDocument(EquipmentItem e) => {
+/// money is a bare number beside its currency. Only Sold gear reads a sale
+/// (issue #6254), whatever a sync left on another item.
+Map<String, Object?> equipmentDocument(EquipmentItem item) =>
+    _equipmentDocument(withSaleRules(item));
+
+Map<String, Object?> _equipmentDocument(EquipmentItem e) => {
   'id': e.id,
   'diver_id': e.diverId,
   'name': e.name,
@@ -40,6 +45,16 @@ Map<String, Object?> equipmentDocument(EquipmentItem e) => {
   'custom_reminder_days': e.customReminderDays,
   'parent_equipment_id': e.parentEquipmentId,
   'cover_media_id': e.coverMediaId,
+  // Who sold it (issue #5140): read-only links; the name is the `retailer`
+  // attribute either way.
+  'seller_buddy_id': e.sellerBuddyId,
+  'seller_dive_center_id': e.sellerDiveCenterId,
+  // What it sold for and to whom (issue #6254). The buyer's links are
+  // read-only too; the name is the `buyer` attribute either way.
+  'sale_price': e.salePrice,
+  'sale_currency': e.saleCurrency,
+  'buyer_buddy_id': e.buyerBuddyId,
+  'buyer_dive_center_id': e.buyerDiveCenterId,
   'attributes': [for (final a in e.attributes) _attributeDocument(a)],
   // The tag id the passport and gear tag cards link, a system attribute.
   'passport_id': [
@@ -64,11 +79,13 @@ Map<String, Object?> serviceRecordDocument(ServiceRecord r) => {
   'category': r.serviceCategory.name,
   'service_kind_id': r.serviceKindId,
   'service_date': calendarDate(r.serviceDate),
+  'service_time_minutes': r.serviceTimeMinutes,
   'next_service_due_date': calendarDate(r.nextServiceDue),
   'provider': r.provider,
   'cost': r.cost,
   'currency': r.currency,
   'notes': r.notes,
+  'firmware_version': r.firmwareVersion,
 };
 
 Map<String, Object?> _exposureIntervals(Map<ExposureUnit, double> intervals) =>
@@ -215,6 +232,7 @@ Map<String, Object?> transmitterDocument(Transmitter x) => {
   'equipment_id': x.equipmentId,
   'transmitter_equipment_id': x.transmitterEquipmentId,
   'is_configured': x.isConfigured,
+  'on_rental_cylinders': x.onRentalCylinders,
 };
 
 Map<String, Object?> cylinderConfigDocument(CylinderConfig c) => {
@@ -239,4 +257,5 @@ Map<String, Object?> cylinderConfigItemDocument(CylinderConfigItem i) => {
   'he_fraction': i.hePercent / 100,
   'default_start_pressure_bar': i.defaultStartPressureBar,
   'deco_switch_depth_m': i.decoSwitchDepth,
+  'transmitter_equipment_id': i.transmitterEquipmentId,
 };

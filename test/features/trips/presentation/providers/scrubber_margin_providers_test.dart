@@ -189,6 +189,40 @@ void main() {
     },
   );
 
+  test('a rebreather the diver does not own has none (#3326)', () async {
+    // Its repack clock is stored but shown nowhere, so nothing could correct
+    // the figure. It counts again once the unit is the diver's.
+    final repository = EquipmentRepository();
+    final ccr = await repository.createEquipment(
+      const EquipmentItem(
+        id: '',
+        name: 'Club CCR',
+        type: EquipmentType.rebreather,
+        status: EquipmentStatus.rental,
+        attributes: [
+          EquipmentAttribute(
+            id: '',
+            equipmentId: '',
+            key: 'scrubber_duration_h',
+            valueNum: 5,
+          ),
+        ],
+      ),
+    );
+    final june = await trip('June', DateTime(2026, 6, 1), DateTime(2026, 6, 5));
+    Future<List<ScrubberMargin>> margins() {
+      container.invalidate(tripScrubberMarginsProvider(june.id));
+      return container.read(tripScrubberMarginsProvider(june.id).future);
+    }
+
+    expect(await margins(), isEmpty);
+
+    await repository.updateEquipment(
+      ccr.copyWith(status: EquipmentStatus.active),
+    );
+    expect(await margins(), hasLength(1));
+  });
+
   test('a stale summary gives way to the runtime in the consumed '
       'minutes', () async {
     // A loop dive edited after its summary was built: the stored scrubber
@@ -289,9 +323,8 @@ void main() {
 
   test('a repack saved with a time of day on the start date is the '
       'anchor', () async {
-    // A new service record starts at DateTime.now() and saves unchanged
-    // unless the picker is opened, so a repack logged that morning carries
-    // a time after the trip's local midnight. It is still that day's
+    // A repack can carry a time of day (issue #5851), so one logged that
+    // morning is after the trip's local midnight. It is still that day's
     // repack.
     final ccr = await rebreather();
     await ServiceRecordRepository().createRecord(
@@ -313,7 +346,82 @@ void main() {
       tripScrubberMarginsProvider(t.id).future,
     )).single;
     expect(m.consumedMinutes, 0);
-    expect(m.consumedSince, DateTime(2026, 2, 1, 10, 37));
+    expect(m.consumedSince, DateTime(2026, 2, 1));
+  });
+
+  test('a repack with a stated time counts only the loop dives from that '
+      'time on (issue #5851)', () async {
+    final ccr = await rebreather();
+    await ServiceRecordRepository().createRecord(
+      ServiceRecord(
+        id: '',
+        equipmentId: ccr.id,
+        serviceCategory: ServiceCategory.values.first,
+        serviceKindId: 'scrubber-repack',
+        serviceDate: DateTime(2026, 1, 31),
+        serviceTimeMinutes: 12 * 60 + 30,
+        currency: 'USD',
+        notes: '',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await ccrDive('morning', DateTime(2026, 1, 31, 8), ccr.id, scrubber: 40);
+    await ccrDive('afternoon', DateTime(2026, 1, 31, 14), ccr.id, scrubber: 30);
+    final t = await trip('Feb', DateTime(2026, 2, 1), DateTime(2026, 2, 5));
+    final m = (await container.read(
+      tripScrubberMarginsProvider(t.id).future,
+    )).single;
+    // The morning dive went on the old fill.
+    expect(m.consumedMinutes, 30);
+  });
+
+  test('a repack with no time counts every loop dive on its day', () async {
+    final ccr = await rebreather();
+    await ServiceRecordRepository().createRecord(
+      ServiceRecord(
+        id: '',
+        equipmentId: ccr.id,
+        serviceCategory: ServiceCategory.values.first,
+        serviceKindId: 'scrubber-repack',
+        serviceDate: DateTime(2026, 1, 31),
+        currency: 'USD',
+        notes: '',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await ccrDive('evening', DateTime(2026, 1, 30, 23), ccr.id, scrubber: 50);
+    await ccrDive('morning', DateTime(2026, 1, 31, 8), ccr.id, scrubber: 40);
+    await ccrDive('afternoon', DateTime(2026, 1, 31, 14), ccr.id, scrubber: 30);
+    final t = await trip('Feb', DateTime(2026, 2, 1), DateTime(2026, 2, 5));
+    final m = (await container.read(
+      tripScrubberMarginsProvider(t.id).future,
+    )).single;
+    expect(m.consumedMinutes, 70);
+  });
+
+  test('a repack baseline counts every loop dive on its day, whatever '
+      'time it carries', () async {
+    final ccr = await rebreather();
+    await db.delete(db.serviceSchedules).go();
+    await ServiceScheduleRepository().createSchedule(
+      ServiceSchedule(
+        id: '',
+        equipmentId: ccr.id,
+        serviceKindId: 'scrubber-repack',
+        anchorDate: DateTime(2026, 1, 31, 10),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await ccrDive('morning', DateTime(2026, 1, 31, 8), ccr.id, scrubber: 40);
+    await ccrDive('afternoon', DateTime(2026, 1, 31, 14), ccr.id, scrubber: 30);
+    final t = await trip('Feb', DateTime(2026, 2, 1), DateTime(2026, 2, 5));
+    final m = (await container.read(
+      tripScrubberMarginsProvider(t.id).future,
+    )).single;
+    expect(m.consumedMinutes, 70);
   });
 
   test('a removed repack clock takes its margin off an open trip', () async {
@@ -373,7 +481,7 @@ void main() {
     // An active clock anchored that morning excludes the dive.
     final active = (await margins(true)).single;
     expect(active.consumedMinutes, 0);
-    expect(active.consumedSince, DateTime(2026, 3, 1, 9));
+    expect(active.consumedSince, DateTime(2026, 3, 1));
     expect(await margins(false), isEmpty);
   });
 

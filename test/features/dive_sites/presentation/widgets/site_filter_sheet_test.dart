@@ -89,6 +89,10 @@ void _useTallSurface(WidgetTester tester) {
   addTearDown(() => FlutterError.onError = originalOnError);
 }
 
+final _depthMax = find.byKey(const ValueKey('site-filter-depth-max'));
+final _altitudeMin = find.byKey(const ValueKey('site-filter-altitude-min'));
+final _altitudeMax = find.byKey(const ValueKey('site-filter-altitude-max'));
+
 Future<void> _openSheet(
   WidgetTester tester,
   ProviderContainer container, {
@@ -112,8 +116,12 @@ void main() {
       addTearDown(container.dispose);
       await _openSheet(tester, container);
 
-      expect(find.text('ft'), findsNWidgets(2));
-      expect(find.text('m'), findsNothing);
+      Finder inDepth(String text) => find.descendant(
+        of: find.byKey(const ValueKey('site-filter-depth-section')),
+        matching: find.text(text),
+      );
+      expect(inDepth('ft'), findsNWidgets(2));
+      expect(inDepth('m'), findsNothing);
     });
 
     testWidgets('seeds the fields by converting the stored meter bounds', (
@@ -142,7 +150,7 @@ void main() {
       addTearDown(container.dispose);
       await _openSheet(tester, container);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Max'), '100');
+      await tester.enterText(_depthMax, '100');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Apply Filters'));
       await tester.pumpAndSettle();
@@ -160,7 +168,7 @@ void main() {
       addTearDown(container.dispose);
       await _openSheet(tester, container);
 
-      final minField = find.widgetWithText(TextField, 'Min');
+      final minField = find.byKey(const ValueKey('site-filter-depth-min'));
       await tester.enterText(minField, '');
       await tester.enterText(minField, '12');
       await tester.enterText(minField, '1..2');
@@ -180,7 +188,7 @@ void main() {
       addTearDown(container.dispose);
       await _openSheet(tester, container);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Max'), '30');
+      await tester.enterText(_depthMax, '30');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Apply Filters'));
       await tester.pumpAndSettle();
@@ -189,11 +197,88 @@ void main() {
     });
   });
 
+  group('altitude filter (#5783)', () {
+    Future<ProviderContainer> open(
+      WidgetTester tester, {
+      AppSettings settings = const AppSettings(),
+      SiteFilterState filter = const SiteFilterState(),
+    }) async {
+      _useTallSurface(tester);
+      final container = await _container(settings: settings, filter: filter);
+      addTearDown(container.dispose);
+      await _openSheet(tester, container);
+      return container;
+    }
+
+    Future<void> apply(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply Filters'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('reads the altitude unit, not the depth unit', (tester) async {
+      final container = await open(
+        tester,
+        settings: const AppSettings(depthUnit: DepthUnit.feet),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('site-filter-altitude-section')),
+          matching: find.text('m'),
+        ),
+        findsNWidgets(2),
+      );
+      await tester.enterText(_altitudeMin, '800');
+      await apply(tester);
+      final applied = container.read(siteFilterProvider);
+      expect(applied.minAltitude, 800);
+      expect(applied.minDepth, isNull);
+    });
+
+    testWidgets('feet are stored in metres', (tester) async {
+      final container = await open(
+        tester,
+        settings: const AppSettings(altitudeUnit: AltitudeUnit.feet),
+      );
+      await tester.enterText(_altitudeMin, '2625');
+      await apply(tester);
+      expect(
+        container.read(siteFilterProvider).minAltitude,
+        closeTo(800.1, 0.01),
+      );
+    });
+
+    testWidgets('a bound below sea level is accepted', (tester) async {
+      final container = await open(tester);
+      await tester.enterText(_altitudeMax, '-430');
+      await apply(tester);
+      expect(container.read(siteFilterProvider).maxAltitude, -430);
+    });
+
+    testWidgets('seeds in the altitude unit; Clear All empties it', (
+      tester,
+    ) async {
+      final container = await open(
+        tester,
+        settings: const AppSettings(altitudeUnit: AltitudeUnit.feet),
+        filter: const SiteFilterState(minAltitude: 800, maxAltitude: 2000),
+      );
+      expect(find.widgetWithText(TextField, '2625'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '6562'), findsOneWidget);
+      await tester.tap(find.text('Clear All'));
+      await apply(tester);
+      final applied = container.read(siteFilterProvider);
+      expect((applied.minAltitude, applied.maxAltitude), (null, null));
+    });
+  });
+
   group('site type and tag filters (issue #1765)', () {
     final now = DateTime(2026);
 
     Future<ProviderContainer> classificationContainer({
       SiteFilterState filter = const SiteFilterState(),
+      bool withSiteTag = true,
+      bool withSiteTypes = true,
     }) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -206,20 +291,22 @@ void main() {
           siteFilterProvider.overrideWith((ref) => filter),
           siteTypesProvider.overrideWith(
             (ref) async => [
-              SiteTypeEntity(
-                id: 'wreck',
-                name: 'Wreck',
-                isBuiltIn: true,
-                createdAt: now,
-                updatedAt: now,
-              ),
-              SiteTypeEntity(
-                id: 'lake',
-                name: 'Lake',
-                isBuiltIn: true,
-                createdAt: now,
-                updatedAt: now,
-              ),
+              if (withSiteTypes)
+                SiteTypeEntity(
+                  id: 'wreck',
+                  name: 'Wreck',
+                  isBuiltIn: true,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              if (withSiteTypes)
+                SiteTypeEntity(
+                  id: 'lake',
+                  name: 'Lake',
+                  isBuiltIn: true,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
             ],
           ),
           tagsProvider.overrideWith(
@@ -231,13 +318,14 @@ void main() {
                 updatedAt: now,
                 scopes: const {TagScope.dives},
               ),
-              Tag(
-                id: 'site-tag',
-                name: 'To try',
-                createdAt: now,
-                updatedAt: now,
-                scopes: const {TagScope.sites},
-              ),
+              if (withSiteTag)
+                Tag(
+                  id: 'site-tag',
+                  name: 'To try',
+                  createdAt: now,
+                  updatedAt: now,
+                  scopes: const {TagScope.sites},
+                ),
             ],
           ),
         ],
@@ -303,6 +391,155 @@ void main() {
             .selected,
         isTrue,
       );
+    });
+
+    group('All chip (issue #2028)', () {
+      const typeAll = ValueKey('site_filter_type_all');
+      const tagAll = ValueKey('site_filter_tag_all');
+
+      bool selected(WidgetTester tester, Key key) => tester
+          .widget<FilterChip>(
+            find.descendant(
+              of: find.byKey(key),
+              matching: find.byType(FilterChip),
+            ),
+          )
+          .selected;
+
+      Future<void> apply(WidgetTester tester) async {
+        await tester.tap(find.text('Apply Filters'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('leads the site type row, ticked with no type chosen', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer();
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isTrue);
+        expect(
+          tester.getTopLeft(find.byKey(typeAll)).dx,
+          lessThan(
+            tester.getTopLeft(find.widgetWithText(FilterChip, 'Wreck')).dx,
+          ),
+        );
+      });
+
+      testWidgets('clears chosen types in one tap', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          filter: const SiteFilterState(siteTypeIds: {'wreck', 'lake'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isFalse);
+        await tester.tap(find.byKey(typeAll));
+        await tester.pumpAndSettle();
+        expect(selected(tester, typeAll), isTrue);
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Wreck'))
+              .selected,
+          isFalse,
+        );
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).siteTypeIds, isEmpty);
+      });
+
+      testWidgets('a held type keeps the row with no types listed', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          withSiteTypes: false,
+          filter: const SiteFilterState(siteTypeIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isFalse);
+        await tester.tap(find.byKey(typeAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).siteTypeIds, isEmpty);
+      });
+
+      testWidgets('leads the tag row, ticked with no tag chosen', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer();
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isTrue);
+      });
+
+      testWidgets('clears chosen tags in one tap', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          filter: const SiteFilterState(tagIds: {'site-tag'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
+      testWidgets('a held tag with no chip still unticks All', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          filter: const SiteFilterState(tagIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
+      testWidgets('a held tag keeps the row with no site tags left', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          withSiteTag: false,
+          filter: const SiteFilterState(tagIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
+      testWidgets('no All chip when there are no site tags', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(withSiteTag: false);
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(find.byKey(tagAll), findsNothing);
+      });
     });
   });
 

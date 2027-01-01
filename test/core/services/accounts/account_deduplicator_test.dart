@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
@@ -136,6 +137,63 @@ void main() {
     expect(canonical!.nickname, 'Dive sync');
   });
 
+  // The Dropbox account id a sign-in is checked against (v457) survives
+  // the collapse, as the nickname does.
+  test('carries a provider account id onto the canonical id', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await syncS3.save(syncConfig);
+    final a = await accounts.create(kind: AccountKind.s3, label: 'x');
+    await accounts.setProviderAccountId(a.id, 'dbid:personal');
+    await SyncRepository().setSyncAccount(
+      accountId: a.id,
+      providerType: CloudProviderType.s3,
+    );
+
+    await (await dedup(prefs)).run();
+
+    final canonical = await accounts.getById(syncCanonicalId());
+    expect(canonical!.providerAccountId, 'dbid:personal');
+  });
+
+  // The deduplicator runs at launch, before the first pull: a fresh clock on
+  // a canonical row a peer already published would let its stale copy undo
+  // the peer's newer edit. Every device collapses the same rows, so the id
+  // is carried locally, without a clock.
+  test('carries the id without stamping a row a peer published', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await syncS3.save(syncConfig);
+    final a = await accounts.create(kind: AccountKind.s3, label: 'x');
+    await accounts.setProviderAccountId(a.id, 'dbid:personal');
+    await SyncRepository().setSyncAccount(
+      accountId: a.id,
+      providerType: CloudProviderType.s3,
+    );
+    await accounts.ensureById(
+      id: syncCanonicalId(),
+      kind: AccountKind.s3,
+      label: 'x',
+    );
+    Future<String?> hlc() async =>
+        (await db
+                .customSelect(
+                  'SELECT hlc FROM connected_accounts WHERE id = ?',
+                  variables: [Variable.withString(syncCanonicalId())],
+                )
+                .getSingle())
+            .read<String?>('hlc');
+    final before = await hlc();
+
+    await (await dedup(prefs)).run();
+
+    expect(
+      (await accounts.getById(syncCanonicalId()))!.providerAccountId,
+      'dbid:personal',
+    );
+    expect(await hlc(), before);
+  });
+
   test('is a no-op on a second run', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -206,6 +264,32 @@ void main() {
 
     final ids = (await accounts.getAll()).map((a) => a.id).toSet();
     expect(ids, containsAll([lr.id, lr2.id]));
+    expect(await deletionCount(), 0);
+  });
+
+  test('leaves Immich rows untouched, even with a random id', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    const url = 'https://photos.example.com';
+    final deterministic = await accounts.ensureById(
+      id: accountIdFor(
+        kind: AccountKind.immich,
+        naturalKey: immichNaturalKey(url, 'user-1'),
+      ),
+      kind: AccountKind.immich,
+      label: 'photos.example.com',
+      accountIdentifier: url,
+    );
+    final random = await accounts.create(
+      kind: AccountKind.immich,
+      label: 'photos.example.com',
+      accountIdentifier: url,
+    );
+
+    await (await dedup(prefs)).run();
+
+    final ids = (await accounts.getAll()).map((a) => a.id).toSet();
+    expect(ids, containsAll([deterministic.id, random.id]));
     expect(await deletionCount(), 0);
   });
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/pages/offline_maps_page.dart';
 import 'package:submersion/features/maps/presentation/providers/offline_map_providers.dart';
@@ -14,10 +15,11 @@ void main() {
     WidgetTester tester, {
     void Function()? onRegionsRead,
     void Function()? onStatsRead,
+    // Tall enough that both sections are laid out on screen, so the order
+    // assertions below compare real positions.
+    Size size = const Size(800, 3000),
   }) async {
-    // Tall enough that the lazily built list lays out both sections, so the
-    // order assertions below compare real positions.
-    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -41,6 +43,8 @@ void main() {
             );
           }),
           bathymetryRepositoryProvider.overrideWithValue(null),
+          lakeTileCacheProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           swissBathyTileCacheRepositoryProvider.overrideWithValue(null),
           knownDiveSiteLocationsProvider.overrideWith((ref) async => const []),
         ],
@@ -96,6 +100,8 @@ void main() {
       tester,
       onRegionsRead: () => regionReads++,
       onStatsRead: () => statsReads++,
+      // The height of a phone: how far to pull depends on it.
+      size: const Size(800, 800),
     );
     expect(regionReads, 1);
     expect(statsReads, 1);

@@ -42,9 +42,6 @@ class ConnectionGraph extends Equatable {
   List<ConnectionEdge> edgesOf(NodeRef ref) =>
       edges.where((e) => e.touches(ref)).toList();
 
-  int weightedDegree(NodeRef ref) =>
-      edgesOf(ref).fold(0, (sum, e) => sum + e.weight);
-
   /// Keeps the top [budget] nodes by hop, then dive count, then weighted degree, then
   /// id, plus [keep] (the focus) if it would otherwise fall out. Edges that
   /// touch a removed node are dropped. Returns `this` when nothing is cut.

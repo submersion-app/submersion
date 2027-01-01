@@ -174,7 +174,8 @@ void main() {
 
     final tank = await row('t-t0');
     expect(tank.tankRole, 'sidemountLeft');
-    expect(tank.tankName, 'T2');
+    // The entry's label names the transmitter, not the cylinder.
+    expect(tank.tankName, isNull);
   });
 
   test('undo puts the serial back to empty', () async {

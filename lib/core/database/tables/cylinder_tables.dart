@@ -61,6 +61,16 @@ class CylinderConfigItems extends Table {
   /// for the cylinder's role. Named after dive_plan_tanks.deco_switch_depth,
   /// where a plan tank picked from it carries it.
   RealColumn get decoSwitchDepth => real().nullable()();
+
+  /// The Transmitter gear item on this cylinder when the diver dives this
+  /// configuration (v412, issue #5323). A download that reports exactly a
+  /// configuration's transmitters, in a mode that fits it, takes this
+  /// cylinder's role, label and size for that transmitter's tank.
+  TextColumn get transmitterEquipmentId => text().nullable().references(
+    Equipment,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -84,6 +94,9 @@ class TankPresets extends Table {
   TextColumn get material => text()(); // aluminum, steel, carbonFiber
   TextColumn get description =>
       text().withDefault(const Constant(''))(); // Optional description
+  // Manufacturer's rated capacity in cubic feet, kept by a copy of a built-in
+  // preset; null means the capacity is worked out from volume and pressure.
+  RealColumn get ratedCapacityCuft => real().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
@@ -141,6 +154,12 @@ class Transmitters extends Table {
   /// registry matcher ignores it until the diver saves it, so its placeholder
   /// name and guessed role never reach a tank.
   BoolColumn get isConfigured => boolean().withDefault(const Constant(true))();
+
+  /// Whether the diver moves this transmitter between rented cylinders
+  /// (v533, issue #5838). Such an entry is set up without naming a
+  /// cylinder, and a reader ignores equipment_id while this is set
+  BoolColumn get onRentalCylinders =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

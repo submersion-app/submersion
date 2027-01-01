@@ -13,8 +13,10 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_service_sitting.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_history_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/detail_row_finders.dart';
@@ -36,6 +38,7 @@ void main() {
     String? provider,
     DateTime? nextDue,
     String notes = '',
+    int? timeMinutes,
   }) {
     final when = date ?? DateTime(2026, 3, 14);
     return ServiceRecord(
@@ -44,6 +47,7 @@ void main() {
       serviceCategory: type,
       serviceKindId: kindId,
       serviceDate: when,
+      serviceTimeMinutes: timeMinutes,
       provider: provider,
       cost: cost,
       currency: currency,
@@ -64,6 +68,8 @@ void main() {
     AsyncValue<List<ServiceRecord>>? recordsState,
     _MockServiceRecordNotifier? notifier,
     _FakeExportService? exportService,
+    EditSession<EquipmentItem>? editing,
+    EditSession<EquipmentItem>? shown,
     bool settle = true,
   }) async {
     tester.view.devicePixelRatio = 1.0;
@@ -102,9 +108,13 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
+          home: Scaffold(
             body: SingleChildScrollView(
-              child: ServiceHistorySection(equipmentId: equipmentId),
+              child: ServiceHistorySection(
+                equipmentId: equipmentId,
+                editing: editing,
+                shown: shown,
+              ),
             ),
           ),
         ),
@@ -165,6 +175,21 @@ void main() {
 
     expect(find.textContaining('Packed 2.4kg'), findsOneWidget);
     expect(find.textContaining('Next due'), findsOneWidget);
+  });
+
+  testWidgets('a row shows the time of day only when one was stated '
+      '(issue #5851)', (tester) async {
+    await pumpSection(
+      tester,
+      records: [
+        record(id: 'r1', date: DateTime(2026, 3, 14), timeMinutes: 750),
+        record(id: 'r2', date: DateTime(2026, 3, 10, 18, 42, 7, 123)),
+      ],
+      kinds: const [],
+    );
+
+    expect(find.textContaining('12:30'), findsOneWidget);
+    expect(find.textContaining('6:42'), findsNothing);
   });
 
   testWidgets('a long German task name keeps its title width', (tester) async {
@@ -501,11 +526,43 @@ void main() {
   });
 
   group('record actions', () {
-    testWidgets('Add opens the record dialog', (tester) async {
+    /// The open Service history card: a sitting holding [records].
+    EditSession<EquipmentItem> openCard(List<ServiceRecord> records) {
+      final session = EditSession(
+        const EquipmentItem(
+          id: equipmentId,
+          name: 'JJ-CCR',
+          type: EquipmentType.rebreather,
+        ),
+      );
+      addTearDown(session.dispose);
+      gearItemServiceRecordsList
+        ..loadNone(session)
+        ..set(session, records);
+      return session;
+    }
+
+    testWidgets('locked, it offers no Add and a row opens nothing', (
+      tester,
+    ) async {
       await pumpSection(
         tester,
         records: [record(id: 'r1', kindId: 'disinfect')],
         kinds: [kind('disinfect', 'Disinfect')],
+      );
+
+      expect(find.text('Add'), findsNothing);
+      await tester.tap(find.text('Disinfect'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Service Record'), findsNothing);
+    });
+
+    testWidgets('Add opens the record dialog', (tester) async {
+      await pumpSection(
+        tester,
+        records: const [],
+        kinds: [kind('disinfect', 'Disinfect')],
+        editing: openCard([record(id: 'r1', kindId: 'disinfect')]),
       );
 
       await tester.tap(find.text('Add'));
@@ -514,11 +571,91 @@ void main() {
       expect(find.text('Add Service Record'), findsOneWidget);
     });
 
+    group('closed, in the unlocked page (issue #5381)', () {
+      testWidgets('offers Add, whose record is held and the card stays '
+          'closed', (tester) async {
+        final session = openCard([record(id: 'r1', kindId: 'disinfect')]);
+        await pumpSection(
+          tester,
+          records: const [],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: session,
+        );
+
+        await tester.tap(find.text('Add'));
+        await tester.pumpAndSettle();
+        expect(find.text('Add Service Record'), findsOneWidget);
+        // A new record needs its service kind.
+        await tester.tap(find.byIcon(Icons.build));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Disinfect').last);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Add').last);
+        await tester.tap(find.text('Add').last);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Add Service Record'), findsNothing);
+        expect(gearItemServiceRecordsList.current(session), hasLength(2));
+        // Still the closed card: no row offers edit or delete.
+        expect(find.byIcon(Icons.more_vert), findsOneWidget);
+      });
+
+      testWidgets('a row still opens nothing', (tester) async {
+        await pumpSection(
+          tester,
+          records: const [],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: openCard([record(id: 'r1', kindId: 'disinfect')]),
+        );
+
+        await tester.tap(find.text('Disinfect'));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit Service Record'), findsNothing);
+      });
+
+      testWidgets('offers no Add while the sitting is being saved', (
+        tester,
+      ) async {
+        final session = openCard([record(id: 'r1', kindId: 'disinfect')])
+          ..freeze();
+        await pumpSection(
+          tester,
+          records: const [],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: session,
+        );
+
+        expect(find.text('Add'), findsNothing);
+      });
+
+      testWidgets('offers no Add before the sitting has read the records', (
+        tester,
+      ) async {
+        final session = EditSession(
+          const EquipmentItem(
+            id: equipmentId,
+            name: 'JJ-CCR',
+            type: EquipmentType.rebreather,
+          ),
+        );
+        addTearDown(session.dispose);
+        await pumpSection(
+          tester,
+          records: [record(id: 'r1', kindId: 'disinfect')],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: session,
+        );
+
+        expect(find.text('Add'), findsNothing);
+      });
+    });
+
     testWidgets('tapping a row opens the dialog in edit mode', (tester) async {
       await pumpSection(
         tester,
-        records: [record(id: 'r1', kindId: 'disinfect')],
+        records: const [],
         kinds: [kind('disinfect', 'Disinfect')],
+        editing: openCard([record(id: 'r1', kindId: 'disinfect')]),
       );
 
       await tester.tap(find.text('Disinfect'));
@@ -530,8 +667,9 @@ void main() {
     testWidgets('the row menu offers edit and delete', (tester) async {
       await pumpSection(
         tester,
-        records: [record(id: 'r1', kindId: 'disinfect')],
+        records: const [],
         kinds: [kind('disinfect', 'Disinfect')],
+        editing: openCard([record(id: 'r1', kindId: 'disinfect')]),
       );
 
       await tester.tap(find.byIcon(Icons.more_vert).last);
@@ -540,54 +678,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Edit Service Record'), findsOneWidget);
-    });
-
-    testWidgets('deleting asks for confirmation and can be cancelled', (
-      tester,
-    ) async {
-      final notifier = _MockServiceRecordNotifier([
-        record(id: 'r1', kindId: 'disinfect'),
-      ]);
-      await pumpSection(
-        tester,
-        records: const [],
-        kinds: [kind('disinfect', 'Disinfect')],
-        notifier: notifier,
-      );
-
-      await tester.tap(find.byIcon(Icons.more_vert).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Delete Service Record?'), findsOneWidget);
-
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(notifier.deletedIds, isEmpty);
-    });
-
-    testWidgets('confirming a delete removes the record', (tester) async {
-      final notifier = _MockServiceRecordNotifier([
-        record(id: 'r1', kindId: 'disinfect'),
-      ]);
-      await pumpSection(
-        tester,
-        records: const [],
-        kinds: [kind('disinfect', 'Disinfect')],
-        notifier: notifier,
-      );
-
-      await tester.tap(find.byIcon(Icons.more_vert).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
-
-      expect(notifier.deletedIds, ['r1']);
-      expect(find.text('Service record deleted'), findsOneWidget);
     });
   });
 
@@ -768,15 +858,10 @@ void main() {
 class _MockServiceRecordNotifier
     extends StateNotifier<AsyncValue<List<ServiceRecord>>>
     implements ServiceRecordNotifier {
-  final List<String> deletedIds = [];
-
   _MockServiceRecordNotifier(
     List<ServiceRecord> records, {
     AsyncValue<List<ServiceRecord>>? state,
   }) : super(state ?? AsyncValue.data(records));
-
-  @override
-  Future<void> deleteRecord(String id) async => deletedIds.add(id);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

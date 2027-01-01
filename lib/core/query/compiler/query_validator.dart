@@ -236,7 +236,7 @@ void _checkValue(
             args: {'field': field.key},
           ),
         );
-      } else if (unit != null && dimensionOfUnit(unit) != field.dimension) {
+      } else if (unit != null && !unitFitsDimension(unit, field.dimension)) {
         out.add(
           QueryError(
             QueryErrorCode.wrongUnitDimension,

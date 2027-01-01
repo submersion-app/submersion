@@ -52,8 +52,22 @@ class TransmitterAutoRegistrar {
     await _db.transaction(() async {
       for (final serial in fresh) {
         final name = _nameFor(serial);
+        final match = await matchTransmitterItem(
+          _db,
+          serial: serial,
+          diverId: diverId,
+        );
+        // Matched on its Identifier: the item gains the serial, an edit of
+        // the diver's row, so it is staged.
+        if (match != null && await fillBlankItemSerial(_db, match, serial)) {
+          await _syncRepository.markRecordPending(
+            entityType: 'equipment',
+            recordId: match,
+            localUpdatedAt: now,
+          );
+        }
         final itemId =
-            await matchTransmitterItem(_db, serial: serial, diverId: diverId) ??
+            match ??
             await liveGearId(
               _db,
               transmitterGearSeedId(diverId, serial),
@@ -105,6 +119,9 @@ class TransmitterAutoRegistrar {
         }
       }
     });
+    // The item writes above are raw SQL, which Drift's streams do not see:
+    // an open item that was adopted shows its new serial.
+    _db.notifyUpdates({TableUpdate.onTable(_db.equipment)});
     SyncEventBus.notifyLocalChange();
     return fresh.toSet();
   }
@@ -129,16 +146,17 @@ class TransmitterAutoRegistrar {
   /// [serial], else back gas. An Avelo Hydrotank is passed over: it is a fact
   /// about the dive logged in Avelo mode (issue #4657), while the registry
   /// role applies to every dive with the transmitter, so the role before it
-  /// stands.
+  /// stands. A logged dive's role comes before a plan's, which can be dated
+  /// months ahead (issue #5166).
   Future<String> _latestRole(String serial, String? diverId) async {
     final row = await _db
         .customSelect(
           'SELECT dt.tank_role AS role FROM dive_tanks dt '
           'JOIN dives d ON d.id = dt.dive_id '
-          'WHERE TRIM(dt.transmitter_serial) = ? '
+          'WHERE ${canonicalTransmitterSerialSql('dt.transmitter_serial')} = ? '
           "AND dt.tank_role IS NOT '${TankRole.hydrotank.name}' "
           'AND (? IS NULL OR d.diver_id = ?) '
-          'ORDER BY d.dive_date_time DESC, d.id LIMIT 1',
+          'ORDER BY d.is_planned, d.dive_date_time DESC, d.id LIMIT 1',
           variables: [
             Variable<String>(serial),
             Variable<String>(diverId),

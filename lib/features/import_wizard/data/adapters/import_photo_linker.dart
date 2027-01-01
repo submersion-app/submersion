@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:submersion/features/import_wizard/data/adapters/owner_media_attacher.dart';
 import 'package:submersion/features/import_wizard/data/adapters/resolved_photo_attachment.dart';
 import 'package:submersion/features/media/data/services/local_file_link_service.dart';
 import 'package:submersion/features/universal_import/domain/services/bundled_photo_exporter.dart';
@@ -15,6 +16,7 @@ class ImportPhotoLinker {
 
   final LocalFileLinkService _linker;
   final _linkedPathsByDive = <String, Set<String>>{};
+  final _linkedPathsByOwner = <String, Set<String>>{};
   var _alreadyLinked = 0;
 
   /// Photos handed to a link call that were already on their dive. The
@@ -52,6 +54,26 @@ class ImportPhotoLinker {
     longitude: photo.longitude,
     caption: photo.caption,
   );
+
+  /// A picture or document the logbook attached to a site or a piece of
+  /// gear, resolved on this device and linked in place (#5944). Deduped per
+  /// owner like a dive's photos, so re-running an import adds nothing twice.
+  Future<void> linkResolvedOwner(OwnerMediaAttachment attachment) async {
+    final siteId = attachment.siteId;
+    final equipmentId = attachment.equipmentId;
+    final key = siteId != null ? 'site:$siteId' : 'equipment:$equipmentId';
+    final linked = _linkedPathsByOwner[key] ??= siteId != null
+        ? await _linker.linkedPathsForSite(siteId)
+        : await _linker.linkedPathsForEquipment(equipmentId!);
+    final item = await _linker.linkFileForOwner(
+      path: attachment.file.path,
+      siteId: siteId,
+      equipmentId: equipmentId,
+      linkedPaths: linked,
+      caption: attachment.caption,
+    );
+    if (item == null) _alreadyLinked++;
+  }
 
   Future<void> _link({
     required String path,

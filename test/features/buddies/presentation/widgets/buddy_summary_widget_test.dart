@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -146,7 +147,7 @@ void main() {
 
       final names = tester
           .widgetList<ListTile>(find.byType(ListTile))
-          .map((tile) => (tile.title as Text).data)
+          .map((tile) => (tile.title as BuddyName).name)
           .toList();
       expect(names, ['Zoe', 'Alice']);
     });
@@ -223,7 +224,7 @@ void main() {
       expect(find.text('Most Dives'), findsOneWidget);
       final names = tester
           .widgetList<ListTile>(find.byType(ListTile))
-          .map((tile) => (tile.title as Text).data)
+          .map((tile) => (tile.title as BuddyName).name)
           .toList();
       expect(names, ['Zoe', 'Alice']);
     });
@@ -253,7 +254,7 @@ void main() {
 
       final names = tester
           .widgetList<ListTile>(find.byType(ListTile))
-          .map((tile) => (tile.title as Text).data)
+          .map((tile) => (tile.title as BuddyName).name)
           .toList();
       expect(names, ['Anna']);
       expect(

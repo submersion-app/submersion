@@ -63,9 +63,14 @@ void main() {
     }
   });
 
-  test('every row carries its scientific name in the generated map', () {
-    expect(kBuiltInSpeciesScientificNames.length, catalog.length);
-    for (final row in catalog) {
+  test('every species carries its scientific name in the generated map', () {
+    // A group is no one species, so it has none (issue #5692).
+    final species = [
+      for (final row in catalog)
+        if (row['isGroup'] != true) row,
+    ];
+    expect(kBuiltInSpeciesScientificNames.length, species.length);
+    for (final row in species) {
       final id = row['id'] as String;
       expect(
         kBuiltInSpeciesScientificNames[id],

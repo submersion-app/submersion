@@ -24,7 +24,7 @@ class PlatformVideoTranscoder implements VideoTranscoder {
   final _log = LoggerService.forClass(PlatformVideoTranscoder);
 
   /// Whether this platform can transcode video right now (used by the
-  /// settings hint; on Linux this reflects ffmpeg's presence on PATH).
+  /// settings hint; on Linux it needs an ffmpeg with an H.264 encoder).
   Future<bool> isAvailable() async {
     final engine = _engine;
     if (engine == null) return false;
@@ -62,9 +62,8 @@ class PlatformVideoTranscoder implements VideoTranscoder {
         onProgress: onProgress,
       );
     } on TranscodeException catch (e) {
-      // isAvailable() only proves ffmpeg is on PATH -- it may lack the H.264
-      // encoder (libx264), so transcode always throws. Falling back to the
-      // original (spec: "platforms without their engine upload originals")
+      // An engine that is available can still fail on this video, every time
+      // it is tried. Falling back to the original (spec: "platforms without their engine upload originals")
       // keeps the media flowing instead of failing the queue entry forever.
       _log.warning('Transcode failed for ${item.id}; uploading original: $e');
       return null;

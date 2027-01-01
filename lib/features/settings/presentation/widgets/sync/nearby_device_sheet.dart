@@ -73,40 +73,42 @@ class NearbyDeviceSheet extends ConsumerWidget {
     }
 
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            title: Text(
-              peer.displayName,
-              style: Theme.of(context).textTheme.titleMedium,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                peer.displayName,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
-          ),
-          ListTile(
-            key: const Key('nearby-sheet-rename'),
-            leading: const Icon(Icons.edit_outlined),
-            title: Text(l10n.settings_nearby_sheet_rename),
-            onTap: rename,
-          ),
-          ListTile(
-            key: const Key('nearby-sheet-sync'),
-            leading: const Icon(Icons.sync),
-            title: Text(l10n.settings_cloudSync_syncNow),
-            onTap: syncNow,
-          ),
-          ListTile(
-            key: const Key('nearby-sheet-unpair'),
-            leading: Icon(
-              Icons.link_off,
-              color: Theme.of(context).colorScheme.error,
+            ListTile(
+              key: const Key('nearby-sheet-rename'),
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l10n.settings_nearby_sheet_rename),
+              onTap: rename,
             ),
-            title: Text(
-              l10n.settings_nearby_sheet_unpair,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ListTile(
+              key: const Key('nearby-sheet-sync'),
+              leading: const Icon(Icons.sync),
+              title: Text(l10n.settings_cloudSync_syncNow),
+              onTap: syncNow,
             ),
-            onTap: unpair,
-          ),
-        ],
+            ListTile(
+              key: const Key('nearby-sheet-unpair'),
+              leading: Icon(
+                Icons.link_off,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                l10n.settings_nearby_sheet_unpair,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              onTap: unpair,
+            ),
+          ],
+        ),
       ),
     );
   }

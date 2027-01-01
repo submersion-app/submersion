@@ -27,11 +27,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// Bottom sheet that starts a pre-dive checklist session: pick a template,
 /// optionally pick an equipment set (only offered when the template has an
 /// equipmentSet item), then compose the snapshot and open the runner.
-Future<void> showStartSessionSheet(
-  BuildContext context, {
-  String? diveId,
-  String? tripId,
-}) {
+Future<void> showStartSessionSheet(BuildContext context, {String? diveId}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -40,13 +36,14 @@ Future<void> showStartSessionSheet(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
       ),
-      child: _StartSessionSheet(diveId: diveId, tripId: tripId),
+      child: _StartSessionSheet(diveId: diveId),
     ),
   );
 }
 
 /// The members of [set] a pre-dive session checks: every member in [all]
-/// except one on the wishlist (#2025), which is not in the diver's kit.
+/// except one that is not in the diver's kit: wanted (#2025) or not owned
+/// (#3326).
 /// [gearIds] is what the set applies when that is more than its own
 /// members, the gear of the sets it includes (issue #4525).
 List<EquipmentItem> sessionSetGear(
@@ -57,15 +54,14 @@ List<EquipmentItem> sessionSetGear(
   final ids = (gearIds ?? set.equipmentIds).toSet();
   return [
     for (final g in all)
-      if (ids.contains(g.id) && !g.isWanted) g,
+      if (ids.contains(g.id) && !g.isOutsideKit) g,
   ];
 }
 
 class _StartSessionSheet extends ConsumerStatefulWidget {
   final String? diveId;
-  final String? tripId;
 
-  const _StartSessionSheet({this.diveId, this.tripId});
+  const _StartSessionSheet({this.diveId});
 
   @override
   ConsumerState<_StartSessionSheet> createState() => _StartSessionSheetState();
@@ -167,7 +163,6 @@ class _StartSessionSheetState extends ConsumerState<_StartSessionSheet> {
             sections: composed.sections,
             diverId: diverId,
             diveId: widget.diveId,
-            tripId: widget.tripId,
             equipmentSetId: chosenSet?.id,
             equipmentSetName: chosenSet?.name,
           );
@@ -176,16 +171,16 @@ class _StartSessionSheetState extends ConsumerState<_StartSessionSheet> {
       // items are shared across every diver.
       if (!template.isBuiltIn) {
         final templateRepo = ref.read(preDiveTemplateRepositoryProvider);
-        // A remembered device on the wishlist (#2025) was hidden from the
-        // picker, not unchosen: keep it remembered for when it is bought.
-        final wantedIds = {
+        // A remembered device outside the kit (#2025, #3326) was hidden from
+        // the picker, not unchosen: keep it remembered for when it is bought.
+        final hiddenIds = {
           for (final e in ref.read(allEquipmentProvider).value ?? const [])
-            if (e.isWanted) e.id,
+            if (e.isOutsideKit) e.id,
         };
         for (final item in _equipmentItems) {
           final chosen = _equipmentByItemId[item.id];
           final chosenId = chosen?.id;
-          if (chosenId == null && wantedIds.contains(item.equipmentId)) {
+          if (chosenId == null && hiddenIds.contains(item.equipmentId)) {
             continue;
           }
           if (chosenId != item.equipmentId) {
@@ -257,11 +252,12 @@ class _StartSessionSheetState extends ConsumerState<_StartSessionSheet> {
     final setsAsync = ref.watch(equipmentSetsProvider);
     final sets = setsAsync.value ?? const [];
     final equipmentAsync = ref.watch(allEquipmentProvider);
-    // Wishlist gear (#2025) is not something to check before a dive, and a
-    // remembered device the diver has since set to Wanted is not pre-filled.
+    // Gear outside the kit (#2025, #3326) is not something to check before a
+    // dive, and a remembered device the diver has since set to Wanted or Not
+    // owned is not pre-filled.
     final equipmentList = [
       for (final e in equipmentAsync.value ?? const <EquipmentItem>[])
-        if (!e.isWanted) e,
+        if (!e.isOutsideKit) e,
     ];
 
     // Pre-select the diver's default equipment set once sets load.

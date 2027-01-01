@@ -208,12 +208,6 @@ void main() {
     expect(q.unplaced, isEmpty);
   });
 
-  test('withoutClause and withoutMention drop by index', () {
-    final q = ParsedQuery.fromJson(sample());
-    expect(q.withoutClause(0).clauses.single.field, 'visibility');
-    expect(q.withoutMention(1).mentions.single.kind, MentionKind.species);
-  });
-
   test('a pinned mention identity survives a JSON round trip', () {
     final q = ParsedQuery.fromJson({
       'schemaVersion': kQuerySchemaVersion,
@@ -244,8 +238,8 @@ void main() {
       'clauses': const [],
     });
     expect(q.subject, ParsedSubject.dives);
-    // 6 since #4409 added the myRole field.
-    expect(kQuerySchemaVersion, 6);
+    // 9 since #5783 added the altitude field.
+    expect(kQuerySchemaVersion, 9);
   });
 
   group('time (#2838)', () {

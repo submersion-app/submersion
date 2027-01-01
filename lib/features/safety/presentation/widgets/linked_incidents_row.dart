@@ -18,7 +18,9 @@ class LinkedIncidentsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final incidents = ref.watch(incidentsForDiveProvider(diveId)).value;
+    final incidents = incidentsForDiveShown(
+      ref.watch(incidentsForDiveProvider(diveId)),
+    );
     if (incidents == null || incidents.isEmpty) {
       return const SizedBox.shrink();
     }

@@ -45,6 +45,9 @@ abstract final class MdiIcons {
   );
   static const IconData weight = IconData(0xf05a1, fontFamily: fontFamily);
 
+  /// A dive center's WhatsApp number (#5660).
+  static const IconData whatsapp = IconData(0xf05a3, fontFamily: fontFamily);
+
   // Five of the six equipment types added for #1518 found their shape already
   // sitting in the bundled font: a literal snorkel, a bezelled compass card, a
   // needle gauge for the instrument family (SPG, depth gauge, bottom timer), a
@@ -61,6 +64,7 @@ abstract final class MdiIcons {
   static const IconData tshirtCrew = IconData(0xf0a7b, fontFamily: fontFamily);
 
   static const IconData fish = IconData(0xf023a, fontFamily: fontFamily);
+  static const IconData fishOff = IconData(0xf13f3, fontFamily: fontFamily);
   static const IconData turtle = IconData(0xf0cd7, fontFamily: fontFamily);
   static const IconData shark = IconData(0xf18ba, fontFamily: fontFamily);
   static const IconData jellyfish = IconData(0xf0f01, fontFamily: fontFamily);

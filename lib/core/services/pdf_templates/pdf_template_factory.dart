@@ -39,11 +39,4 @@ class PdfTemplateFactory {
         return PdfTemplateNaui();
     }
   }
-
-  /// Get all available template builders.
-  ///
-  /// Useful for populating template selection UI.
-  List<PdfTemplateBuilder> getAllBuilders() {
-    return PdfTemplate.values.map((t) => getBuilder(t)).toList();
-  }
 }

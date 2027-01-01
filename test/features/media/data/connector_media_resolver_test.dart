@@ -64,7 +64,7 @@ void main() {
     bool hasAccount = true,
     MediaCacheStore? withCache,
   }) => ConnectorMediaResolver(
-    hasLightroomAccount: hasAccount,
+    lightroomAccountId: hasAccount ? 'acct1' : null,
     apiClient: () async => api,
     catalogId: () async => 'cat1',
     cache: () async => withCache,

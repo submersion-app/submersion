@@ -66,6 +66,7 @@ ConversionPlan _plan() => planLegacyConversion(
 Future<List<ConversionPlan?>> _open(
   WidgetTester tester, [
   ConversionPlan? plan,
+  BuddyNameMatcher? matcher,
 ]) async {
   final results = <ConversionPlan?>[];
   await tester.pumpWidget(
@@ -82,7 +83,7 @@ Future<List<ConversionPlan?>> _open(
                 await showLegacyBuddyReviewSheet(
                   context,
                   plan: plan ?? _plan(),
-                  matcher: _matcher,
+                  matcher: matcher ?? _matcher,
                 ),
               ),
               child: const Text('open'),
@@ -270,6 +271,73 @@ void main() {
       find.text(_l10n.buddies_linkText_tie(2, 'Jack Evans')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('an existing buddy and a suggestion read with their suffix '
+      '(issue #5795)', (tester) async {
+    final namesakes = BuddyNameMatcher([
+      MatchCandidate(
+        id: 'eg',
+        name: 'Jack Evans',
+        nameSuffix: 'Egypt',
+        diverId: 'me',
+        createdAt: _epoch,
+      ),
+      MatchCandidate(
+        id: 'mx',
+        name: 'Jack Evans',
+        nameSuffix: 'Mexico',
+        diverId: 'me',
+        createdAt: _epoch,
+      ),
+      MatchCandidate(
+        id: 'lc',
+        name: 'Leo Cox',
+        nameSuffix: 'Dahab',
+        diverId: 'me',
+        createdAt: _epoch,
+      ),
+    ], diverId: 'me');
+    Finder reads(String text) => find.byWidgetPredicate(
+      (w) => w is RichText && w.text.toPlainText() == text,
+    );
+    await _open(
+      tester,
+      planLegacyConversion(
+        diveId: 'd1',
+        buddyText: 'Jack Evans, Leo',
+        matcher: namesakes,
+      ),
+      namesakes,
+    );
+
+    // The tie warning names the matched text, which has no suffix.
+    expect(
+      find.text(_l10n.buddies_linkText_tie(2, 'Jack Evans')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_l10n.buddies_linkText_suggestion('Leo Cox (Dahab)')),
+      findsOneWidget,
+    );
+    final shownFirst = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((w) => w.text.toPlainText())
+        .firstWhere((s) => s.startsWith('Jack Evans ('));
+
+    // Re-point the row at the other namesake: the row says which one.
+    final other = shownFirst == 'Jack Evans (Egypt)' ? 'Mexico' : 'Egypt';
+    final identity = shownFirst == 'Jack Evans (Egypt)' ? 'id:eg' : 'id:mx';
+    await _menu(tester, identity, _l10n.buddies_linkText_chooseExisting);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BuddyCandidatePickerSheet),
+        matching: reads('Jack Evans ($other)'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(reads('Jack Evans ($other)'), findsOneWidget);
   });
 
   testWidgets('Link is disabled once every row is removed', (tester) async {

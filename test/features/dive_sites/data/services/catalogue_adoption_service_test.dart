@@ -6,6 +6,7 @@ import 'package:submersion/core/services/geocoding/sea_area_index.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_adoption_service.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
@@ -55,11 +56,13 @@ void main() {
     Future<double?> Function(GeoPoint point)? fetchElevation,
     Future<SeaAreaIndex?> Function()? loadSeas,
     String Function()? placeNameLanguage,
+    Future<DateTime?> Function()? catalogueDate,
   }) => CatalogueAdoptionService(
     siteRepository: sites,
     fetchElevation: fetchElevation,
     loadSeas: loadSeas,
     placeNameLanguage: placeNameLanguage,
+    catalogueDate: catalogueDate,
   );
 
   group('the sea of an adopted site', () {
@@ -201,6 +204,20 @@ void main() {
     );
     expect(types.map((t) => t.id).toSet(), {'reef', 'pier'});
   });
+
+  test(
+    'an adopted site remembers what its record said (issue #5218)',
+    () async {
+      final date = DateTime.utc(2026, 11, 17);
+      final adoption = await service(
+        catalogueDate: () async => date,
+      ).adopt(_saltPier, diverId: null);
+      final stored = (await sites.getSiteById(adoption.site.id))!;
+      final seen = stored.catalogueAnswers.seen['osm_node_1']!;
+      expect(seen.asOf, date);
+      expect(seen.values, siteCatalogueSeenValues(_saltPier));
+    },
+  );
 
   test('a record another site stands for is not adopted again', () async {
     // A merge folded the site adopted from this record into another one.

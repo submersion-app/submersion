@@ -145,6 +145,31 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('the transmitter is numbered in gas order (issue #5806)', (
+    tester,
+  ) async {
+    // Stored first, listed after the diluent.
+    final [dil, tx, oc] = dive.tanks;
+    await start(
+      tester,
+      executor: _FakeExecutor(),
+      diveToLoad: dive.copyWith(
+        tanks: [
+          tx.copyWith(order: 0),
+          oc.copyWith(order: 1),
+          dil.copyWith(order: 2),
+        ],
+      ),
+    );
+
+    expect(
+      find.text(
+        'Removes the duplicate Bailout cylinder (switches move to Cylinder 2)',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('confirming hands the executor the tank, its transmitter and '
       'the diver', (tester) async {
     final executor = _FakeExecutor(mixesKept: 2);
@@ -153,7 +178,7 @@ void main() {
     // The dive page numbers tanks by position: the transmitter is Tank 2.
     expect(
       find.text(
-        'Removes the duplicate Bailout cylinder (switches move to Tank 2)',
+        'Removes the duplicate Bailout cylinder (switches move to Cylinder 2)',
       ),
       findsOneWidget,
     );
@@ -167,7 +192,9 @@ void main() {
       'findingId': 'f1',
       'register': true,
       'serial': '180777',
-      'label': 'OC',
+      // Named for the transmitter, not after the cylinder: a label names
+      // the transmitter (issue #5353).
+      'label': l10n.transmitters_serial('180777'),
       'diverId': 'diver-1',
     });
     expect(ran, isTrue);

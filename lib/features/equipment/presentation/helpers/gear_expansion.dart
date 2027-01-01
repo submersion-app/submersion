@@ -8,15 +8,16 @@ import 'package:submersion/features/equipment/domain/services/gear_expander.dart
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 
-/// True for gear the expander may attach as a part. Retired, sold, lost and
-/// wishlist (#2025) gear never is, even on an older row whose isActive was
-/// left true. Matches the repository's own expansion (`_activeIdsAmong`).
+/// True for gear the expander may attach as a part. Retired, sold and lost gear
+/// never is, nor gear that is not the diver's (#2025, #3326), even on an older
+/// row whose isActive was left true. Matches the repository's own expansion
+/// (`_activeIdsAmong`).
 bool isGearActive(EquipmentItem item) =>
     item.isActive &&
     item.status != EquipmentStatus.retired &&
     item.status != EquipmentStatus.sold &&
     item.status != EquipmentStatus.lost &&
-    item.status != EquipmentStatus.wanted;
+    !item.isOutsideKit;
 
 /// The ids among [items] a gear list can leave out because an assembly it
 /// also lists brings them along (#2514); see [ComponentsIndex.partsWithin]

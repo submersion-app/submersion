@@ -7,6 +7,7 @@ import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/services/pdf_in_memory.dart';
 
 /// Signature of the PDF page-1 render seam, injectable so tests do not need
 /// a pdfium binary. Matches [PdfPageRenderer.renderFirstPageJpeg].
@@ -16,27 +17,6 @@ import 'package:submersion/core/services/logger_service.dart';
 /// the seam, and neither feature should have to import the other to name it.
 typedef PdfThumbRenderer =
     Future<Uint8List?> Function({
-      File? file,
-      Uint8List? bytes,
-      int maxDimension,
-      int quality,
-    });
-
-/// A page-1 render with the document's page count, for the large site card
-/// (issue #1039).
-class PdfPagePreview {
-  const PdfPagePreview({required this.jpeg, required this.pageCount});
-
-  final Uint8List jpeg;
-
-  /// Null when it is unknown (a cache entry written without one).
-  final int? pageCount;
-}
-
-/// Signature of the large-preview seam, injectable for the same reason as
-/// [PdfThumbRenderer]. Matches [PdfPageRenderer.renderFirstPagePreview].
-typedef PdfPreviewRenderer =
-    Future<PdfPagePreview?> Function({
       File? file,
       Uint8List? bytes,
       int maxDimension,
@@ -58,22 +38,17 @@ class PdfPageRenderer {
   /// substitute [pdfrxInitialize] (which fetches a host pdfium build).
   static Future<void> Function() initializer = pdfrxFlutterInitialize;
 
-  static Future<Uint8List?> renderFirstPageJpeg({
-    File? file,
-    Uint8List? bytes,
-    int maxDimension = 512,
-    int quality = 80,
-  }) async => (await renderFirstPagePreview(
-    file: file,
-    bytes: bytes,
-    maxDimension: maxDimension,
-    quality: quality,
-  ))?.jpeg;
+  /// Opens a bytes source, in memory up to [inMemoryPdfLimitBytes], so
+  /// pdfium does not wait on the main isolate for each block (issue #4785);
+  /// readable so a test can pin it.
+  @visibleForTesting
+  static const Future<PdfDocument> Function(Uint8List bytes) openBytes =
+      openInMemoryPdf;
 
   /// JPEG-encodes a BGRA page bitmap on a background isolate.
   ///
-  /// package:image is pure Dart: converting and encoding a 2048 px site card
-  /// render takes long enough to drop frames, and the caller is a widget on
+  /// package:image is pure Dart: converting and encoding a large page render
+  /// takes long enough to drop frames, and the caller is a widget on
   /// the UI isolate. Raw pixels and two ints are the sendable form of the
   /// page, so they cross; the image object is built on the other side.
   static Future<Uint8List> encodeBgraJpeg({
@@ -120,9 +95,9 @@ class PdfPageRenderer {
     );
   }
 
-  /// Page 1 as JPEG with its longest side at [maxDimension], plus the page
-  /// count; null on every failure path.
-  static Future<PdfPagePreview?> renderFirstPagePreview({
+  /// Page 1 as JPEG with its longest side at [maxDimension]; null on every
+  /// failure path.
+  static Future<Uint8List?> renderFirstPageJpeg({
     File? file,
     Uint8List? bytes,
     int maxDimension = 512,
@@ -135,9 +110,13 @@ class PdfPageRenderer {
         await initializer();
         _initialized = true;
       }
+      // Opening needs pdfium, which only PDFIUM_PATH hosts load in tests;
+      // pdf_page_renderer_test pins openBytes itself.
+      // coverage:ignore-start
       document = file != null
           ? await PdfDocument.openFile(file.path)
-          : await PdfDocument.openData(bytes!);
+          : await openBytes(bytes!);
+      // coverage:ignore-end
       if (document.pages.isEmpty) return null;
       final pageImage = await renderWholePage(document.pages[0], maxDimension);
       if (pageImage == null) return null;
@@ -153,14 +132,11 @@ class PdfPageRenderer {
       } finally {
         pageImage.dispose();
       }
-      return PdfPagePreview(
-        jpeg: await encodeBgraJpeg(
-          pixels: pixels,
-          width: width,
-          height: height,
-          quality: quality,
-        ),
-        pageCount: document.pages.length,
+      return await encodeBgraJpeg(
+        pixels: pixels,
+        width: width,
+        height: height,
+        quality: quality,
       );
     } on Exception catch (e) {
       _log.warning('PDF page render failed: $e');

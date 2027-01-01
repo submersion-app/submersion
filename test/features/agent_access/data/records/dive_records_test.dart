@@ -111,7 +111,7 @@ void main() {
             MediaCompanion.insert(
               id: id,
               filePath: 'path/$id.jpg',
-              diveId: Value(dive),
+              legacyDiveId: Value(dive),
               takenAt: const Value(t),
               createdAt: t,
               updatedAt: t,
@@ -123,6 +123,19 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   group('the dive document', () {
+    test('a swell band pick shows as its range (issue #5197)', () async {
+      await (db.update(db.dives)..where((d) => d.id.equals('a1'))).write(
+        const DivesCompanion(
+          swellMinMeters: Value(0.5),
+          swellMaxMeters: Value(1.25),
+        ),
+      );
+      final doc = (await h.one('dives', 'a1'))!;
+      expect(doc['swell_height_m'], isNull);
+      expect(doc['swell_min_m'], 0.5);
+      expect(doc['swell_max_m'], 1.25);
+    });
+
     test('the document carries every diver-entered field', () async {
       await (db.update(db.dives)..where((d) => d.id.equals('a1'))).write(
         const DivesCompanion(
@@ -383,6 +396,35 @@ void main() {
       });
     }
 
+    test('a tank carries the number the dive page shows it under, beside its '
+        'stored order (issue #5806)', () async {
+      // Stored first, listed after the seeded air cylinder.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(
+              id: 'ean50-a1',
+              diveId: 'a1',
+              o2Percent: const Value(50),
+            ),
+          );
+      await (db.update(db.diveTanks)..where((row) => row.id.equals('tank-a1')))
+          .write(const DiveTanksCompanion(tankOrder: Value(1)));
+      List<(Object?, Object?)> numbers(Object? tanks) => [
+        for (final tank in (tanks as List).cast<Map<String, Object?>>())
+          (tank['id'], tank['number']),
+      ];
+      const expected = [('ean50-a1', 2), ('tank-a1', 1)];
+
+      final dive = (await h.one('dives', 'a1', include: ['tanks']))!;
+      expect(numbers(dive['tanks']), expected);
+      final listed = await h.listing('dive_tanks', parentId: 'a1');
+      expect(numbers(listed['records']), expected);
+      // One read alone still counts the dive's other cylinder.
+      final alone = (await h.one('dive_tanks', 'ean50-a1'))!;
+      expect((alone['number'], alone['order']), (2, 0));
+    });
+
     test('safety findings read with their dismissal, by profile', () async {
       for (final dive in const ['a1', 'b1']) {
         await db
@@ -436,7 +478,7 @@ void main() {
             MediaCompanion.insert(
               id: 'undated',
               filePath: 'path/undated.jpg',
-              diveId: const Value('a1'),
+              legacyDiveId: const Value('a1'),
               createdAt: t,
               updatedAt: t,
             ),
@@ -460,7 +502,7 @@ void main() {
               filePath: '',
               sourceType: const Value('manifestEntry'),
               url: const Value('https://example.test/a.jpg?token=secret'),
-              diveId: const Value('a1'),
+              legacyDiveId: const Value('a1'),
               createdAt: t,
               updatedAt: t,
             ),

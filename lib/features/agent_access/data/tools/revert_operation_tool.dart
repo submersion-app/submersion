@@ -74,7 +74,12 @@ class RevertOperationTool implements AgentTool {
         details: {'operation_id': id, 'reverted_by': operation.revertedById},
       );
     }
-    final plan = await _revert.planOperation(id);
+    // As the entry page does: what an undo by dive took back (issue #5127)
+    // is not planned again.
+    final plan = await _revert.planOperation(
+      id,
+      leaveOutUndone: operation.isBulk,
+    );
     final result = await _revert.execute(
       plan,
       includeChangedSince: args['include_changed_since'] == true,

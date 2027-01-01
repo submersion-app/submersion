@@ -1,7 +1,7 @@
-// Inserts species name and description keys for new catalog rows into every
-// ARB file, from the localized file the freshwater generator writes.
+// Inserts species name and description keys for one batch's new catalog rows
+// into every ARB file, from the localized file the catalog generator writes.
 //
-//   dart run tool/generate_species_arb_keys.dart [tool/data/freshwater_species_localized.json]
+//   dart run tool/generate_species_arb_keys.dart tool/data/species_batches/<batch>_localized.json
 //
 // No network. Follow with: flutter gen-l10n
 import 'dart:convert';
@@ -10,9 +10,14 @@ import 'dart:io';
 import 'src/species_tool_support.dart';
 
 Future<void> main(List<String> args) async {
-  final source = args.isEmpty
-      ? 'tool/data/freshwater_species_localized.json'
-      : args.first;
+  if (args.length != 1) {
+    stderr.writeln(
+      'Usage: dart run tool/generate_species_arb_keys.dart '
+      'tool/data/species_batches/<batch>_localized.json',
+    );
+    exit(64);
+  }
+  final source = args.single;
   final localized = (jsonDecode(await File(source).readAsString()) as List)
       .cast<Map<String, dynamic>>();
 

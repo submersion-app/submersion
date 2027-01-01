@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -10,14 +11,42 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart'
     as domain;
 import 'package:submersion/features/dive_log/data/repositories/dive_parent_links.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_parent_cascade.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
 class DiveCenterRepository {
+  /// Injectable seams like `EquipmentRepository`'s: tests hand in a
+  /// coordinator over an in-memory queue, production builds the default.
+  /// Generative, so test fakes that extend this keep their implicit super().
+  DiveCenterRepository({
+    MediaRepository? mediaRepository,
+    MediaDeletionCoordinator? mediaDeletionCoordinator,
+  }) : _mediaRepositoryOverride = mediaRepository,
+       _coordinatorOverride = mediaDeletionCoordinator;
+
+  final MediaRepository? _mediaRepositoryOverride;
+  final MediaDeletionCoordinator? _coordinatorOverride;
+  late final MediaRepository _mediaRepository =
+      _mediaRepositoryOverride ?? MediaRepository();
+  late final MediaDeletionCoordinator _mediaDeletionCoordinator =
+      _coordinatorOverride ??
+      MediaDeletionCoordinator(
+        mediaRepository: _mediaRepository,
+        queue: () => MediaTransferQueueRepository(),
+        // No worker kick from the data layer (provider cycles): queued
+        // intents drain on the next connectivity event, app start, or any
+        // other kick.
+      );
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
   final _uuid = const Uuid();
@@ -182,15 +211,20 @@ class DiveCenterRepository {
               longitude: Value(center.longitude),
               country: Value(center.country),
               phone: Value(center.phone),
+              whatsapp: Value(center.whatsapp),
               email: Value(center.email),
               website: Value(center.website),
               affiliations: Value(center.affiliations.join(',')),
+              affiliationNumbers: Value(_storedNumbers(center)),
               rating: Value(center.rating),
               notes: Value(center.notes),
               fillOpensAt: Value(center.fillOpensAt),
               fillClosesAt: Value(center.fillClosesAt),
+              openingHours: Value(encodeOpeningHours(center.openingHours)),
               isPermanentlyClosed: Value(center.isPermanentlyClosed),
               logo: Value(center.logo),
+              stampSvg: Value(center.stampSvg),
+              pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -306,15 +340,20 @@ class DiveCenterRepository {
           longitude: Value(center.longitude),
           country: Value(center.country),
           phone: Value(center.phone),
+          whatsapp: Value(center.whatsapp),
           email: Value(center.email),
           website: Value(center.website),
           affiliations: Value(center.affiliations.join(',')),
+          affiliationNumbers: Value(_storedNumbers(center)),
           rating: Value(center.rating),
           notes: Value(center.notes),
           fillOpensAt: Value(center.fillOpensAt),
           fillClosesAt: Value(center.fillClosesAt),
+          openingHours: Value(encodeOpeningHours(center.openingHours)),
           isPermanentlyClosed: Value(center.isPermanentlyClosed),
           logo: Value(center.logo),
+          stampSvg: Value(center.stampSvg),
+          pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
           updatedAt: Value(now),
         ),
       );
@@ -342,18 +381,77 @@ class DiveCenterRepository {
   /// write no deletion-log rows, so a peer would otherwise resurrect them
   /// (issue #2075). One transaction, so a failed delete leaves the dives
   /// linked and the notes in place.
-  Future<void> deleteDiveCenter(String id) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.deletedRecord,
-    body: () => _deleteDiveCenterInner(id),
-  );
+  ///
+  /// [holdRemoteMedia] leaves the center photos' uploaded copies alone for
+  /// now, for a delete that can still be reverted (an agent's change).
+  Future<void> deleteDiveCenter(String id, {bool holdRemoteMedia = false}) =>
+      ChangeLogScope.bulk(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.deletedRecord,
+        body: () =>
+            _deleteDiveCenterInner(id, holdRemoteMedia: holdRemoteMedia),
+      );
 
-  Future<void> _deleteDiveCenterInner(String id) async {
+  /// A center's own photos (issue #1744), once the center's delete has
+  /// committed: rows only this center linked die, tombstoned, their uploaded
+  /// copies queued for removal; rows a dive, site or piece of gear still
+  /// needs (or the diver kept) survive with the center link cleared and
+  /// stamped, which a silent FK SET NULL never does. The original files are
+  /// never touched.
+  ///
+  /// After the commit, never before it: the coordinator's queue lives in
+  /// another database, and a failed center delete must leave the photos as
+  /// they were. The center is gone by now, so a failure here is logged, not
+  /// rethrown; a missed row is the orphan sweep's. Survivors go first, as
+  /// the diver delete does, and each doomed row is judged again inside the
+  /// delete's own transaction.
+  Future<void> _applyMediaCascade(
+    String id,
+    MediaCascadePlan plan, {
+    required bool holdRemoteMedia,
+  }) async {
+    try {
+      await unlinkMediaFromDeletedParents(_db, _syncRepository, plan.survivors);
+      final doomed = await recheckDoomed(_db, plan);
+      if (doomed.isNotEmpty) {
+        await _mediaDeletionCoordinator.deleteMediaItems(
+          doomed,
+          keepIf: (row, owners) => mediaRowLivesOn(row, owners, plan.parents),
+          holdRemoteDelete: holdRemoteMedia,
+        );
+      }
+    } catch (e, stackTrace) {
+      _log.error(
+        'Deleted dive center $id, but could not finish with its photos',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<void> _deleteDiveCenterInner(
+    String id, {
+    required bool holdRemoteMedia,
+  }) async {
     try {
       _log.info('Deleting dive center: $id');
+      // What the delete does to the center's photos, read before it: the
+      // delete's SET NULL clears the link this classifies by.
+      final mediaPlan = await planMediaCascade(
+        _db,
+        DyingMediaParents(diveCenterIds: {id}),
+      );
       await _db.transaction(() async {
         final notes = await (_db.select(
           _db.diveCenterGearNotes,
+        )..where((t) => t.diveCenterId.equals(id))).get();
+        // Prices and tag links cascade too (issue #5286), tombstoned the
+        // same way.
+        final prices = await (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.diveCenterId.equals(id))).get();
+        final tagLinks = await (_db.select(
+          _db.diveCenterTags,
         )..where((t) => t.diveCenterId.equals(id))).get();
         await clearDiveCenterLinks(_db, _syncRepository, [
           id,
@@ -374,7 +472,20 @@ class DiveCenterRepository {
             recordId: note.id,
           );
         }
+        for (final price in prices) {
+          await _syncRepository.logDeletion(
+            entityType: 'diveCenterPrices',
+            recordId: price.id,
+          );
+        }
+        for (final link in tagLinks) {
+          await _syncRepository.logDeletion(
+            entityType: 'diveCenterTags',
+            recordId: link.id,
+          );
+        }
       });
+      await _applyMediaCascade(id, mediaPlan, holdRemoteMedia: holdRemoteMedia);
       SyncEventBus.notifyLocalChange();
       _log.info('Deleted dive center: $id');
     } catch (e, stackTrace) {
@@ -386,6 +497,11 @@ class DiveCenterRepository {
       rethrow;
     }
   }
+
+  /// How many photos a delete of [centerIds] unlinks (issue #1744), for its
+  /// confirmation.
+  Future<int> getLinkedPhotoCount(List<String> centerIds) =>
+      DiveCenterMediaRepository().countForDiveCenters(centerIds);
 
   /// How many dives a delete of [centerIds] would leave without a center.
   /// stats-scope-exempt: the delete clears every dive, excluded and planned
@@ -496,19 +612,27 @@ class DiveCenterRepository {
       longitude: row.longitude,
       country: row.country,
       phone: row.phone,
+      whatsapp: row.whatsapp,
       email: row.email,
       website: row.website,
       affiliations: _parseAffiliations(row.affiliations),
+      affiliationNumbers: parseAffiliationNumbers(row.affiliationNumbers),
       rating: row.rating,
       notes: row.notes,
       fillOpensAt: row.fillOpensAt,
       fillClosesAt: row.fillClosesAt,
+      openingHours: decodeOpeningHours(row.openingHours),
       isPermanentlyClosed: row.isPermanentlyClosed,
       logo: row.logo,
+      stampSvg: row.stampSvg,
+      pricesAsOf: _utcOrNull(row.pricesAsOf),
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );
   }
+
+  static DateTime? _utcOrNull(int? ms) =>
+      ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 
   domain.DiveCenter _mapCustomRowToDiveCenter(QueryRow row) {
     return domain.DiveCenter(
@@ -522,16 +646,23 @@ class DiveCenterRepository {
       longitude: (row.data['longitude'] as num?)?.toDouble(),
       country: row.data['country'] as String?,
       phone: row.data['phone'] as String?,
+      whatsapp: row.data['whatsapp'] as String?,
       email: row.data['email'] as String?,
       website: row.data['website'] as String?,
       affiliations: _parseAffiliations(row.data['affiliations'] as String?),
+      affiliationNumbers: parseAffiliationNumbers(
+        row.data['affiliation_numbers'] as String?,
+      ),
       rating: (row.data['rating'] as num?)?.toDouble(),
       notes: (row.data['notes'] as String?) ?? '',
       fillOpensAt: row.data['fill_opens_at'] as int?,
       fillClosesAt: row.data['fill_closes_at'] as int?,
+      openingHours: decodeOpeningHours(row.data['opening_hours'] as String?),
       isPermanentlyClosed:
           (row.data['is_permanently_closed'] as int? ?? 0) == 1,
       logo: row.data['logo'] as Uint8List?,
+      stampSvg: row.data['stamp_svg'] as String?,
+      pricesAsOf: _utcOrNull(row.data['prices_as_of'] as int?),
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,
       ),
@@ -540,6 +671,13 @@ class DiveCenterRepository {
       ),
     );
   }
+
+  /// [center]'s affiliation numbers as every save stores them: cleaned, and
+  /// without one whose affiliation is gone (issue #5661).
+  static String? _storedNumbers(domain.DiveCenter center) =>
+      encodeAffiliationNumbers(
+        cleanAffiliationNumbers(center.affiliationNumbers, center.affiliations),
+      );
 
   List<String> _parseAffiliations(String? affiliationsStr) {
     if (affiliationsStr == null || affiliationsStr.isEmpty) {

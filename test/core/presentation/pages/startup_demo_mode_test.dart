@@ -78,6 +78,29 @@ void main() {
     }
   }
 
+  /// Moves both clocks until [done] holds, then lets what startup still does
+  /// land, so a step too many shows as well.
+  ///
+  /// Each run of startup waits out a one-second splash on the fake clock
+  /// alongside the open, and leaving demo mode writes and deletes files on
+  /// the real one. How long the files take depends on the machine: a fixed
+  /// wait was over too soon in CI now and then (issue #6279).
+  Future<void> settleUntil(
+    WidgetTester tester,
+    bool Function() done, {
+    required String reason,
+  }) async {
+    const maxRounds = 1000;
+    for (var round = 0; round < maxRounds && !done(); round++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    if (!done()) fail('startup: not within $maxRounds rounds ($reason)');
+    await settleRealAsync(tester);
+  }
+
   Widget wrapper({
     required List<String> probed,
     required void Function() onInitializeStarted,
@@ -108,7 +131,7 @@ void main() {
     await tester.pumpWidget(
       wrapper(probed: probed, onInitializeStarted: () => started = true),
     );
-    await settleRealAsync(tester);
+    await settleUntil(tester, () => started, reason: 'startup goes on');
 
     expect(probed, [demoPath]);
     expect(started, isTrue);
@@ -156,14 +179,18 @@ void main() {
       await tester.pumpWidget(
         wrapper(probed: probed, onInitializeStarted: () => started = true),
       );
-      await settleRealAsync(tester);
+      await settleUntil(
+        tester,
+        () => find.byType(LockScreenView).evaluate().isNotEmpty,
+        reason: 'the lock prompts',
+      );
 
       expect(find.byType(LockScreenView), findsOneWidget);
       expect(started, isFalse);
 
       await tester.enterText(find.byType(TextField), 'hunter2');
       await tester.tap(find.text('Unlock'));
-      await settleRealAsync(tester);
+      await settleUntil(tester, () => started, reason: 'startup goes on');
 
       expect(started, isTrue);
       expect(probed, [demoPath]);
@@ -180,16 +207,18 @@ void main() {
       supportedSchemaVersion: AppDatabase.currentSchemaVersion,
     );
 
-    /// Each run of startup waits out a one-second splash alongside the open,
-    /// so a failure only surfaces once fake time passes it: once for the
-    /// sample logbook, once more for the user's own.
-    Future<void> settleThroughSplash(WidgetTester tester) async {
-      await settleRealAsync(tester);
-      for (var run = 0; run < 2; run++) {
-        await tester.pump(const Duration(seconds: 1));
-        await settleRealAsync(tester);
-      }
-    }
+    Future<void> settleToOwnLogbook(WidgetTester tester, List<String> probed) =>
+        settleUntil(
+          tester,
+          () => probed.contains(realPath),
+          reason: 'the user\'s own logbook is opened',
+        );
+
+    Future<void> settleToMismatchScreen(WidgetTester tester) => settleUntil(
+      tester,
+      () => find.byType(VersionMismatchView).evaluate().isNotEmpty,
+      reason: 'the mismatch screen shows',
+    );
 
     /// Startup in demo mode whose open of the n-th database (1-based) runs
     /// [open]. Records which files the schema probe saw and how often demo
@@ -244,7 +273,7 @@ void main() {
               attempt == 1 ? Future.error(tooNew) : Completer<void>().future,
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToOwnLogbook(tester, probed);
 
       expect(probed, [demoPath, realPath]);
       expect(abandoned, [1]);
@@ -268,7 +297,7 @@ void main() {
               : Completer<void>().future,
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToOwnLogbook(tester, probed);
 
       expect(probed, [demoPath, realPath]);
       expect(abandoned, [1]);
@@ -288,7 +317,7 @@ void main() {
           open: (_) => Future.error(tooNew),
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToMismatchScreen(tester);
 
       expect(probed, [demoPath, realPath]);
       expect(abandoned, [1]);
@@ -316,7 +345,7 @@ void main() {
               : Completer<void>().future,
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToOwnLogbook(tester, probed);
 
       expect(probed, [demoPath, realPath]);
       expect(abandoned, [1]);
@@ -347,7 +376,7 @@ void main() {
               attempt == 1 ? Future.error(tooNew) : Completer<void>().future,
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToOwnLogbook(tester, probed);
 
       expect(probed, [demoPath, realPath]);
       expect(Directory(p.dirname(demoPath)).existsSync(), isFalse);
@@ -370,7 +399,7 @@ void main() {
               attempt == 1 ? Future.error(tooNew) : Completer<void>().future,
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToMismatchScreen(tester);
 
       expect(probed, [demoPath]);
       expect(abandoned, [1]);
@@ -393,7 +422,7 @@ void main() {
               attempt == 1 ? Future.error(tooNew) : Completer<void>().future,
         ),
       );
-      await settleThroughSplash(tester);
+      await settleToMismatchScreen(tester);
 
       expect(probed, [demoPath]);
       expect(abandoned, isEmpty);

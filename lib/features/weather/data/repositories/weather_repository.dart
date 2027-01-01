@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 
 /// Orchestrates weather data fetching and persistence.
 ///
@@ -59,6 +60,15 @@ class WeatherRepository {
         humidity: weatherData.humidity,
         weatherDescription: weatherData.description,
         weatherCode: weatherData.weatherCode,
+        // The fetch replaces the weather: what the old code implied goes,
+        // the new code's Fog or Thunderstorm comes in, the diver's own
+        // conditions stay (issue #5578).
+        weatherConditions: {
+          ...stored.weatherConditions.difference(
+            weatherConditionsForCode(stored.weatherCode),
+          ),
+          ...weatherConditionsForCode(weatherData.weatherCode),
+        },
         weatherSource: WeatherSource.openMeteo,
         weatherFetchedAt: DateTime.now(),
         // Only populate airTemp/surfacePressure if currently null

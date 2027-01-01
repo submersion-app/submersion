@@ -84,8 +84,7 @@ String formatAttributePair(
   final def = EquipmentAttributeCatalog.defFor(attribute.key);
   if (def == null || number == null) return raw;
   if (def.kind == AttributeKind.date) {
-    final date = DateTime.fromMillisecondsSinceEpoch(number.round());
-    return '${attribute.key}=${units.date(date)}';
+    return '${attribute.key}=${units.date(def.dateOfNumber(number))}';
   }
   final key = myUnitsKeyFor(attribute.key);
   if (key == null) return raw;
@@ -249,14 +248,9 @@ CsvAttribute? _readCurated(
       if (ms != null) return withNumber(ms);
       final date = parseCsvDate(value, dateFormat);
       if (date == null) return null;
-      // Date attributes are stored as local midnight, as the date picker
-      // writes them.
+      // The midnight the date picker gives, stored as the form stores it.
       return withNumber(
-        DateTime(
-          date.year,
-          date.month,
-          date.day,
-        ).millisecondsSinceEpoch.toDouble(),
+        def.numberOfDate(DateTime(date.year, date.month, date.day)),
       );
     case AttributeKind.thickness:
       return (
@@ -287,9 +281,26 @@ CsvAttribute? _readCurated(
       return code == null || !hasColor
           ? (key: def.key, isCustom: true, valueText: value, valueNum: null)
           : (key: def.key, isCustom: false, valueText: code, valueNum: null);
+    case AttributeKind.choice:
+      // A choice the row's type does not list (an SPG's `naked` mount on a
+      // computer row, issue #1808, or a hand-edited word) stays the diver's
+      // own field, as a stray colour does: nothing is lost, and the editor
+      // never meets a choice its dropdown cannot show. Without a row type
+      // the key-only definition, every choice any type offers, decides.
+      final choices = type == null
+          ? def.choiceKeys
+          : EquipmentAttributeCatalog.attributesFor(
+                  type,
+                ).where((d) => d.key == def.key).firstOrNull?.choiceKeys ??
+                def.choiceKeys;
+      return (
+        key: def.key,
+        isCustom: !choices.contains(value),
+        valueText: value,
+        valueNum: null,
+      );
     case AttributeKind.text:
     case AttributeKind.url:
-    case AttributeKind.choice:
       return (key: def.key, isCustom: false, valueText: value, valueNum: null);
   }
 }

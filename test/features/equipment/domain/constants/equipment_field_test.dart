@@ -41,6 +41,43 @@ void main() {
     notes: 'Annual service due',
   );
 
+  // Issue #5838: a rental has no purchase details or service history, so
+  // values stored before it became one are not shown in the table.
+  group('a rental in the table', () {
+    final rental = testItem.copyWith(status: EquipmentStatus.rental);
+    final adapter = EquipmentFieldAdapter.instance;
+
+    test('shows no purchase date or price', () {
+      expect(adapter.extractValue(EquipmentField.purchaseDate, rental), isNull);
+      expect(
+        adapter.extractValue(EquipmentField.purchasePrice, rental),
+        isNull,
+      );
+    });
+
+    test('shows no last service date', () {
+      expect(
+        adapter.extractValue(EquipmentField.lastServiceDate, rental),
+        isNull,
+      );
+    });
+
+    test('an owned item still shows all three', () {
+      expect(
+        adapter.extractValue(EquipmentField.purchaseDate, testItem),
+        DateTime(2023, 1, 15),
+      );
+      expect(
+        adapter.extractValue(EquipmentField.purchasePrice, testItem),
+        isNotNull,
+      );
+      expect(
+        adapter.extractValue(EquipmentField.lastServiceDate, testItem),
+        DateTime(2024, 6, 1),
+      );
+    });
+  });
+
   group('EquipmentField.components', () {
     test('extracts the count from the adapter map and defaults to zero', () {
       final adapter = EquipmentFieldAdapter(componentCounts: {'equip-1': 3});
@@ -98,10 +135,10 @@ void main() {
     });
 
     test('is appended last, so saved layouts keep their order', () {
-      // Owner (issue #2046) and location (issue #3625) were appended after
-      // it; see their own tests.
+      // Owner (issue #2046), location (issue #3625) and firmware (issue
+      // #5104) were appended after it; see their own tests.
       const values = EquipmentField.values;
-      expect(values[values.length - 3], EquipmentField.tags);
+      expect(values[values.length - 4], EquipmentField.tags);
       expect(EquipmentField.tags.categoryName, 'other');
       expect(EquipmentField.tags.sortable, isFalse);
       expect(EquipmentField.tags.isRightAligned, isFalse);
@@ -302,10 +339,24 @@ void main() {
       );
     });
 
-    test('returns purchasePrice', () {
+    test('returns purchasePrice with its currency', () {
       expect(
         adapter.extractValue(EquipmentField.purchasePrice, testItem),
-        equals(599.99),
+        equals(const MoneyAmount(599.99, 'USD')),
+      );
+    });
+
+    test('returns null for an item with no price', () {
+      expect(
+        adapter.extractValue(
+          EquipmentField.purchasePrice,
+          const EquipmentItem(
+            id: 'equip-2',
+            name: 'Unpriced',
+            type: EquipmentType.regulator,
+          ),
+        ),
+        isNull,
       );
     });
 
@@ -534,6 +585,31 @@ void main() {
       expect(
         adapter.formatValue(EquipmentField.purchasePrice, 599.99, units),
         equals(formatMoney(599.99, 'USD')),
+      );
+    });
+
+    // Issue #5657 follow-up: the column used the diver's default currency
+    // for every item, so gear bought in pesos showed as dollars.
+    test('formats purchasePrice in the item\'s own currency', () {
+      final value = adapter.extractValue(
+        EquipmentField.purchasePrice,
+        testItem.copyWith(purchasePrice: 3000, purchaseCurrency: 'MXN'),
+      );
+      expect(
+        adapter.formatValue(EquipmentField.purchasePrice, value, units),
+        formatMoney(3000, 'MXN'),
+      );
+    });
+
+    test('a blank item currency falls back to the diver default', () {
+      const euroUnits = UnitFormatter(AppSettings(defaultCurrency: 'EUR'));
+      expect(
+        adapter.formatValue(
+          EquipmentField.purchasePrice,
+          const MoneyAmount(20, ' '),
+          euroUnits,
+        ),
+        formatMoney(20, 'EUR'),
       );
     });
 

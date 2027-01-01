@@ -490,6 +490,57 @@ void main() {
         60,
       );
     });
+
+    // Issue #5293: on a phone in portrait the days of a long trip scroll, so
+    // the strip shows its edge fade. The fade once took an unbounded height
+    // from the Column above, which broke the strip's layout and left the page
+    // under it blank.
+    group('a trip whose days scroll on a phone in portrait', () {
+      final tenDays = _story(
+        _trip(start: DateTime(2026, 11, 24), end: DateTime(2026, 12, 3)),
+        dives: [
+          for (var day = 0; day < 10; day++)
+            _dive('d$day', DateTime(2026, 11, 24 + day, 9)),
+        ],
+        today: DateTime(2027, 1, 10),
+      );
+      const portrait = Size(393, 852);
+
+      testWidgets('lays the strip out without an error', (tester) async {
+        await pumpView(tester, tenDays, viewSize: portrait);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(TripDayPicker.moreAfterKey), findsOneWidget);
+        // The strip is only as tall as its tiles.
+        expect(
+          tester.getSize(find.byType(TripDayPicker)).height,
+          lessThan(200),
+        );
+      });
+
+      testWidgets('keeps the days after the Trip tile', (tester) async {
+        await pumpView(tester, tenDays, viewSize: portrait);
+
+        expect(
+          tester.getTopLeft(find.byKey(TripDayPicker.dayTileKey(1))).dx,
+          greaterThanOrEqualTo(
+            tester.getTopRight(find.byKey(TripDayPicker.tripTileKey)).dx,
+          ),
+        );
+      });
+
+      testWidgets('shows the Trip page under the strip', (tester) async {
+        await pumpView(tester, tenDays, viewSize: portrait);
+
+        final totals = find.byKey(TripStoryTripPage.totalsKey);
+        expect(totals, findsOneWidget);
+        expect(
+          tester.getTopLeft(totals).dy,
+          greaterThan(tester.getBottomLeft(find.byType(TripDayPicker)).dy),
+        );
+        expect(tester.getTopLeft(totals).dy, lessThan(portrait.height));
+      });
+    });
   });
 
   group('what each day is handed', () {

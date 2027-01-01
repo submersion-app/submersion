@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_orphan_reconciler.dart';
@@ -14,16 +15,29 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_serving_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_tile_image_memo.dart';
+import 'package:submersion/features/media/presentation/providers/network_headers_refresh.dart';
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/limited_access_actions.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+
+part 'media_item_view_placeholders.dart';
+part 'media_item_view_resolution.dart';
 
 /// Decode target used when a caller asks for a [MediaItemView.thumbnail]
 /// without naming a size. Matches the largest tile in the app (the media
 /// grid), so it is safe for any of them and still two orders of magnitude
 /// cheaper than the original.
 const Size kDefaultThumbnailTarget = Size(200, 200);
+
+/// The size of the display [context] is on, in logical points, for a
+/// [MediaItemView.targetSize] that follows the whole display rather than the
+/// window, so resizing the window never asks for it again.
+Size displaySizeInPointsOf(BuildContext context) {
+  final display = View.of(context).display;
+  return display.size / display.devicePixelRatio;
+}
 
 /// How far past the viewport a full-screen image is decoded, so pinch-zoom
 /// still has pixels to show.
@@ -32,7 +46,7 @@ const Size kDefaultThumbnailTarget = Size(200, 200);
 /// Two times the screen's long side is 5736 px on an iPhone 17 Pro Max: a
 /// 50 MP photo keeps about 70% of its pixels, sharp to about 4x zoom, and
 /// holds about 146 MiB (#4699). The cost grows with the square of this.
-const double _viewerZoomHeadroom = 2.0;
+const double viewerZoomHeadroom = 2.0;
 
 /// Universal display widget for any [MediaItem] regardless of its source
 /// type.
@@ -61,8 +75,12 @@ class MediaItemView extends ConsumerStatefulWidget {
   final MediaItem item;
   final BoxFit fit;
 
-  /// Decode target for [thumbnail] requests. Defaults to
+  /// The size a [thumbnail] is drawn at, in logical points. Defaults to
   /// [kDefaultThumbnailTarget]; ignored when [thumbnail] is false.
+  ///
+  /// The view turns it into device pixels itself, for both the size it asks
+  /// the source for and the decode bound, so callers pass layout sizes and
+  /// never multiply by the pixel ratio (issue #5258).
   final Size? targetSize;
 
   /// Whether this view only ever draws a tile. Thumbnail requests never touch
@@ -93,6 +111,35 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// placeholder (a dive card falls back to another photo, then the map).
   final VoidCallback? onImageFailed;
 
+  /// Whether finding the original missing, or back again, is written to the
+  /// row ([MediaItem.isOrphaned]), which syncs. False for a photo the app
+  /// picked itself: looking at one must not queue a sync (issue #6062).
+  final bool recordsMissing;
+
+  /// Whether a photo still downloading when the wait for it runs out keeps
+  /// its loading tile and is asked for again, joining the same download, in
+  /// place of the placeholder that waits for a tap. After
+  /// [maxSlowFetchRetries] it counts as failed ([onImageFailed]). For a photo
+  /// the app picked itself, behind which nobody waits (issue #6062).
+  final bool waitsForSlowFetch;
+
+  /// How long [waitsForSlowFetch] pauses before it asks again, on top of the
+  /// wait each request already makes.
+  static const slowFetchRetryDelay = Duration(seconds: 1);
+
+  /// How often [waitsForSlowFetch] asks again: about three minutes in all.
+  static const maxSlowFetchRetries = 5;
+
+  /// Whether an image from the web fades in as its placeholder fades out.
+  /// The full-size viewers turn it off: they swap a thumbnail for the photo
+  /// once it has decoded, when either fade would still be under way (issue
+  /// #3338).
+  final bool fades;
+
+  /// Draws a photo that is slow to arrive in place of the tile that retries
+  /// on a tap, given what tries again. Nothing is drawn while it does.
+  final Widget Function(VoidCallback retry)? stillFetchingBuilder;
+
   /// Where the image sits in its box when [fit] crops it.
   final Alignment alignment;
 
@@ -106,6 +153,10 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageSize,
     this.onImageReady,
     this.onImageFailed,
+    this.recordsMissing = true,
+    this.waitsForSlowFetch = false,
+    this.fades = true,
+    this.stillFetchingBuilder,
     this.alignment = Alignment.center,
   });
 
@@ -113,45 +164,15 @@ class MediaItemView extends ConsumerStatefulWidget {
   ConsumerState<MediaItemView> createState() => _MediaItemViewState();
 }
 
-/// What [_MediaItemViewState._resolve] produced.
-///
-/// [videoPosterMissing] separates "this video has no poster frame here" from
-/// the missing-media reading [MediaSourceData] would otherwise force: the
-/// store holds the item, it simply has no still image to draw, and pulling
-/// the video down to discover that is exactly what the resolver declines to
-/// do. Carried alongside the data rather than folded into it so the resolver
-/// contract stays a plain "bytes or a reason".
-///
-/// [documentRenderable] marks a document resolution whose bytes are an
-/// IMAGE rather than the document itself — a page-1 render, produced either
-/// locally by [PdfThumbnailService] or by the upload pipeline and served
-/// back as the store's THUMB. Every other document resolution (local
-/// original, store original) is raw document bytes that Image widgets
-/// cannot decode, and draws the placeholder instead.
-///
-/// [storeFallbackUsed] records that the row's own source could not produce
-/// bytes here and the media store was asked to cover. No resolver can report
-/// this: it is a fact about the SEQUENCE of attempts rather than about any
-/// single one, and it is what lets the info panel say "the photo library
-/// lookup failed" instead of merely "served from cloud".
-///
-/// [nativeFailure] is why the row's OWN source could not produce bytes, or
-/// null when it did. Deliberately separate from [data], which is what ended
-/// up on screen: when the store covers for a dead origin, `data` is bytes and
-/// carries no failure at all, so anything reasoning about whether the ORIGIN
-/// still exists has to read this instead. `MediaItem.isOrphaned` is exactly
-/// such a fact, and driving it from `data` would clear the flag every time
-/// the cloud successfully covered for a missing local file.
-typedef _Resolution = ({
-  MediaSourceData data,
-  bool videoPosterMissing,
-  bool documentRenderable,
-  bool storeFallbackUsed,
-  UnavailableKind? nativeFailure,
-});
-
 class _MediaItemViewState extends ConsumerState<MediaItemView> {
   late Future<_Resolution> _future;
+
+  /// Counts the lookups [_resolve] has begun, and whether the latest has
+  /// answered. An earlier one may answer late, or its picture stay on screen
+  /// meanwhile: neither says anything about the item as it is now, which a
+  /// sync can point at another source under the same id.
+  int _lookup = 0;
+  bool _answered = false;
 
   /// The item the last finished resolution was for. Rebuilt for another
   /// item, the FutureBuilder keeps drawing the old answer until the new one
@@ -168,14 +189,40 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// The item [MediaItemView.onImageFailed] has been called for.
   String? _failureReportedFor;
 
+  /// The screen's pixel ratio the current resolution asked for, read in
+  /// [didChangeDependencies] because [initState] cannot read MediaQuery.
+  double? _pixelRatio;
+
   @override
-  void initState() {
-    super.initState();
-    _future = _resolve();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    if (ratio == _pixelRatio) return;
+    final first = _pixelRatio == null;
+    _pixelRatio = ratio;
+    // The first resolution, and a thumbnail's again on a screen with another
+    // ratio (a window dragged across monitors): its source was asked in
+    // device pixels. A full-size original does not depend on the ratio.
+    if (first || widget.thumbnail) _future = _resolve();
+  }
+
+  /// The next try of [MediaItemView.waitsForSlowFetch], and how many this
+  /// item has had.
+  Timer? _slowFetchTimer;
+  int _slowFetchRetries = 0;
+
+  void _waitLonger() {
+    if (!widget.waitsForSlowFetch) return;
+    if (_slowFetchRetries == MediaItemView.maxSlowFetchRetries) {
+      return _reportFailed();
+    }
+    _slowFetchRetries++;
+    _slowFetchTimer = Timer(MediaItemView.slowFetchRetryDelay, _retry);
   }
 
   @override
   void dispose() {
+    _slowFetchTimer?.cancel();
     _stopSizeWatch();
     super.dispose();
   }
@@ -187,17 +234,21 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     _sizeListener = null;
   }
 
-  /// Tells [MediaItemView.onImageFailed] that [itemId] cannot be drawn,
-  /// once, after the frame, and only while the view still shows it.
-  void _reportFailed(String itemId) {
+  /// Tells [MediaItemView.onImageFailed] that the item cannot be drawn,
+  /// once, after the frame, and only if no newer lookup has begun by then.
+  void _reportFailed() {
     final report = widget.onImageFailed;
+    final itemId = widget.item.id;
     if (report == null || _failureReportedFor == itemId) return;
-    _failureReportedFor = itemId;
+    final lookup = _lookup;
     // A frame is asked for: a resolution that lands while nothing else on
     // screen moves would otherwise leave the report waiting.
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted && widget.item.id == itemId) report();
+        if (!mounted || lookup != _lookup) return;
+        if (_failureReportedFor == itemId) return;
+        _failureReportedFor = itemId;
+        report();
       })
       ..ensureVisualUpdate();
   }
@@ -220,12 +271,15 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     final itemId = widget.item.id;
     final listener = ImageStreamListener(
       (info, _) {
-        if (!mounted || _sizeReportedFor == itemId) return;
-        _sizeReportedFor = itemId;
         final size = Size(
           info.image.width.toDouble(),
           info.image.height.toDouble(),
         );
+        // A listener is handed its own handle on the pixels, which stay in
+        // memory until it is let go.
+        info.dispose();
+        if (!mounted || _sizeReportedFor == itemId) return;
+        _sizeReportedFor = itemId;
         // A cached image answers synchronously, inside this build; the caller
         // may setState with the size, so it hears after the frame.
         // By then the view may have been rebuilt for another item: what was
@@ -239,7 +293,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
       },
       onError: (_, _) {
         _stopSizeWatch();
-        _reportFailed(itemId);
+        _reportFailed();
       },
     );
     _sizeStream = stream;
@@ -251,6 +305,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   void didUpdateWidget(covariant MediaItemView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_inputsChanged(oldWidget)) {
+      _slowFetchRetries = 0;
       _future = _resolve();
     }
   }
@@ -288,22 +343,22 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// phase: it happens after [_resolveInner] has completed, which is well
   /// past that method's own opening yield.
   Future<_Resolution> _resolve() async {
-    final forId = widget.item.id;
+    final lookup = ++_lookup;
+    _answered = false;
+    _slowFetchTimer?.cancel();
+    _stopSizeWatch();
     final resolution = await _resolveInner();
-    _resolvedFor = forId;
-    // A grid tile can scroll out and be disposed while its resolution is
-    // still in flight. Riverpod's WidgetRef.read asserts the element is still
-    // mounted and throws StateError otherwise (flutter_riverpod
-    // consumer.dart, read -> _assertNotDisposed), and because FutureBuilder
-    // keeps an onError callback registered across dispose, that throw is
-    // silently swallowed rather than surfaced. The observable cost is a
-    // thrown-and-discarded exception per tile on every fast scroll, and a
-    // real error here would be just as invisible. Nothing to record anyway:
-    // no one is watching this resolution.
-    if (!mounted) return resolution;
+    // Nothing to say for a lookup that was replaced, nor for a tile scrolled
+    // away while it ran: [ref] throws once unmounted, and FutureBuilder
+    // would swallow that, along with any real error beside it.
+    if (!mounted || lookup != _lookup) return resolution;
+    _answered = true;
+    _resolvedFor = widget.item.id;
     final data = resolution.data;
-    if (data is UnavailableData && data.kind != UnavailableKind.stillFetching) {
-      _reportFailed(forId);
+    if (data is UnavailableData) {
+      data.kind == UnavailableKind.stillFetching
+          ? _waitLonger()
+          : _reportFailed();
     }
     ref
         .read(mediaServingRecorderProvider)
@@ -315,12 +370,13 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           failure: data is UnavailableData ? data.kind : null,
           storeFallbackUsed: resolution.storeFallbackUsed,
         );
-    // A thumbnail found again in the cache was served without looking at
-    // the original, so it proves nothing about whether the original is
-    // still there. Reconciling on it would clear the orphan flag of every
-    // missing photo that still has a thumbnail. The resolver checks the
-    // original itself, off this path, and reports what it finds.
-    if (!(data is FileData && data.originUntouched)) {
+    // A cached thumbnail proves nothing about the original, and a network
+    // resolution fetches nothing at all, so neither may reconcile: that would
+    // clear the orphan flag of a missing photo. The resolver, the poll and the
+    // network scan check the source themselves.
+    if (widget.recordsMissing &&
+        !(data is FileData && data.originUntouched) &&
+        data is! NetworkData) {
       _reconcileOrphanState(resolution.nativeFailure);
     }
     return resolution;
@@ -340,7 +396,10 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// `MediaRepository` write calls `markRecordPending`, and a write per
   /// visible tile would queue one pending sync row per thumbnail scrolled
   /// past.
+  ///
+  /// A view-only browser writes nothing down (issue #4165).
   void _reconcileOrphanState(UnavailableKind? nativeFailure) {
+    if (!offersLogbookChanges) return;
     final desired = reconciledOrphanFlag(
       currentlyOrphaned: widget.item.isOrphaned,
       failure: nativeFailure,
@@ -462,10 +521,15 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           remote: () async =>
               (await ref.read(mediaStoreRuntimeProvider.future))?.resolver,
           probeRemote: () => ref.read(mediaStoreProbeResolverProvider.future),
+          kept: ref.read(keptCopiesLookupProvider).find,
         ).resolve(
           widget.item,
           thumbnail: widget.thumbnail,
-          thumbnailTarget: widget.targetSize ?? kDefaultThumbnailTarget,
+          checksOrigin: widget.recordsMissing,
+          // In device pixels: the source returns as many as it is asked for.
+          thumbnailTarget:
+              (widget.targetSize ?? kDefaultThumbnailTarget) *
+              (_pixelRatio ?? 1),
         );
     return (
       data: tile.data,
@@ -474,6 +538,14 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
       storeFallbackUsed: tile.storeFallbackUsed,
       nativeFailure: tile.nativeFailure,
     );
+  }
+
+  /// The movie placeholder for a video with no poster frame here, reported
+  /// to [MediaItemView.onImageFailed] as no image, so a caller waiting on
+  /// one (a card behind a video cover, issue #5767) falls back.
+  Widget _videoPlaceholderReportingFailure() {
+    if (_answered) _reportFailed();
+    return const _VideoThumbnailPlaceholder();
   }
 
   /// Draws [file], and notes that it did so the next mount of this item can
@@ -502,9 +574,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// draws asks for nothing.
   Widget _correctedImage(ImageProvider provider, {required bool resolved}) {
     final ownPixels = !resolved || _resolvedFor == widget.item.id;
-    // Rebuilt for another item, the old answer is still drawn until the new
-    // one lands: its size, readiness or failure are not this item's.
-    if (ownPixels) _watchSize(provider);
+    // Looked up again, the old answer is still drawn until the new one
+    // lands: its size, readiness or failure are not the item's any more.
+    if (!resolved || _answered) _watchSize(provider);
     return Image(
       image: provider,
       fit: widget.fit,
@@ -539,6 +611,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
 
   @override
   Widget build(BuildContext context) {
+    ref.resolveAgainWhenHeadersStale(widget.item, _retry);
     final memo = ref.watch(mediaTileImageMemoProvider);
     return FutureBuilder<_Resolution>(
       future: _future,
@@ -548,7 +621,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           // this item's own resolution has settled: while another item
           // resolves, the snapshot still carries the previous one's error.
           if (snapshot.connectionState == ConnectionState.done) {
-            _reportFailed(widget.item.id);
+            _reportFailed();
           }
           return const UnavailableMediaPlaceholder(
             data: UnavailableData(kind: UnavailableKind.notFound),
@@ -591,7 +664,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ? (target.longestSide * dpr).round()
             : (MediaQuery.sizeOf(context).longestSide *
                       dpr *
-                      _viewerZoomHeadroom)
+                      viewerZoomHeadroom)
                   .round();
         if (!snapshot.hasData) {
           // A tile scrolling back into view: resolution is asynchronous, but
@@ -616,7 +689,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
         }
         final resolution = snapshot.data!;
         if (resolution.videoPosterMissing) {
-          return const _VideoThumbnailPlaceholder();
+          return _videoPlaceholderReportingFailure();
         }
         final data = resolution.data;
         // A document resolves to raw document bytes (PDF, docx, ...), which
@@ -636,7 +709,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           // tell the two apart. (Connector video posters arrive as BytesData
           // JPEGs below and render normally.)
           FileData(isPoster: false) when widget.item.isVideo =>
-            const _VideoThumbnailPlaceholder(),
+            _videoPlaceholderReportingFailure(),
           FileData(file: final f) => _fileImage(memo, f, cacheWidth),
           NetworkData(url: final u, headers: final h) => CachedNetworkImage(
             imageUrl: u.toString(),
@@ -659,8 +732,11 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
               resolved: true,
             ),
             placeholder: (_, _) => _loading(),
+            // The package's own durations, or none (see [fades]).
+            fadeInDuration: Duration(milliseconds: widget.fades ? 500 : 0),
+            fadeOutDuration: Duration(milliseconds: widget.fades ? 1000 : 0),
             errorWidget: (_, _, _) {
-              _reportFailed(widget.item.id);
+              if (_answered) _reportFailed();
               return const UnavailableMediaPlaceholder(
                 data: UnavailableData(kind: UnavailableKind.networkError),
               );
@@ -674,6 +750,14 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
             resolved: true,
           ),
+          UnavailableData(kind: UnavailableKind.stillFetching)
+              when widget.waitsForSlowFetch =>
+            _loading(),
+          UnavailableData(kind: UnavailableKind.stillFetching)
+              when widget.stillFetchingBuilder != null =>
+            snapshot.connectionState == ConnectionState.done
+                ? widget.stillFetchingBuilder!(_retry)
+                : _loading(),
           UnavailableData(kind: UnavailableKind.stillFetching) =>
             GestureDetector(
               onTap: _retry,
@@ -686,113 +770,16 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
           // The viewer offers the ways back to a photo outside a limited
           // selection (spec 6.3); a grid tile has no room for buttons and
-          // shows the placeholder alone. Only the viewer sets the flag, and
-          // it lays this out in bounded height.
+          // shows the placeholder alone. Only the viewer sets the flag.
           UnavailableData(
             kind: UnavailableKind.accessDenied,
             limitedAccess: true,
           )
               when widget.showAccessActions =>
-            Column(
-              children: [
-                Expanded(child: UnavailableMediaPlaceholder(data: data)),
-                LimitedAccessActions(onChanged: _retry),
-              ],
-            ),
+            LimitedAccessPage(data: data, onChanged: _retry),
           UnavailableData() => UnavailableMediaPlaceholder(data: data),
         };
       },
     );
   }
-}
-
-class _ShimmerThumbnail extends StatelessWidget {
-  const _ShimmerThumbnail();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    );
-  }
-}
-
-/// Neutral tile shown for document attachments, whose raw bytes the Image
-/// widgets cannot render. The grid stacks its extension badge over this.
-class _DocumentThumbnailPlaceholder extends StatelessWidget {
-  final MediaItem item;
-  const _DocumentThumbnailPlaceholder({required this.item});
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              item.isPdf
-                  ? Icons.picture_as_pdf_outlined
-                  : Icons.description_outlined,
-              color: scheme.onSurfaceVariant,
-            ),
-            if (item.originalFilename != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  item.originalFilename!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Neutral tile shown in place of a decodable image for local videos (whose
-/// raw bytes Image.file/Image.memory cannot render). The grid stacks its own
-/// videocam badge over this.
-class _VideoThumbnailPlaceholder extends StatelessWidget {
-  const _VideoThumbnailPlaceholder();
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(Icons.movie_outlined, color: scheme.onSurfaceVariant),
-      ),
-    );
-  }
-}
-
-final _imageErrorLog = LoggerService.forClass(MediaItemView);
-
-/// Graceful fallback when image bytes fail to decode (corrupt/unsupported), so
-/// the raw "Invalid image data" exception never reaches the UI. Shows a
-/// broken-image tile rather than the "file not found" placeholder: the file is
-/// present, it just couldn't be rendered.
-///
-/// The underlying error is logged: `errorBuilder` suppresses the framework's
-/// own console report, so without this a load/decode failure (sandbox denial,
-/// truncated bytes, unsupported codec) leaves no trace anywhere.
-Widget _imageError(BuildContext context, Object error, StackTrace? stack) {
-  _imageErrorLog.warning(
-    'Image failed to load/decode',
-    error: error,
-    stackTrace: stack,
-  );
-  final scheme = Theme.of(context).colorScheme;
-  return ColoredBox(
-    color: scheme.surfaceContainerHighest,
-    child: Center(
-      child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant),
-    ),
-  );
 }

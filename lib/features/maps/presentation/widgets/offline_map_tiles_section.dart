@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -412,6 +413,20 @@ class _OfflineMapTilesSectionState
                   ),
                 ],
               ),
+              // The tiles are done and the region's depth is being saved
+              // (issue #5356): without this the card would sit at 100%.
+              if (state.depthSquaresTotal > 0) ...[
+                const SizedBox(height: Spacing.s4),
+                Text(
+                  context.l10n.maps_offline_depthProgress(
+                    state.depthSquaresDone,
+                    state.depthSquaresTotal,
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ],
               if (state.tilesPerSecond > 0) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -562,7 +577,7 @@ class _OfflineMapTilesSectionState
 
     showModalBottomSheet(
       context: context,
-      builder: (context) => Padding(
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

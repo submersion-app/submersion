@@ -109,6 +109,20 @@ void main() {
     );
   });
 
+  test('a fill card expiry keeps its calendar day in every timezone', () {
+    final units = CsvExportUnits.fromSettings(_imperial);
+    final ms = DateTime.utc(2027, 6, 30).millisecondsSinceEpoch.toDouble();
+    final pair = formatAttributePair(_num('expires_on', ms), units);
+    expect(pair, 'expires_on=06/30/2027');
+    expect(
+      parseAttributePair(
+        pair,
+        dateFormat: DateFormatPreference.mmddyyyy,
+      )!.valueNum,
+      ms,
+    );
+  });
+
   test('a My units date reads with the file date format as local midnight', () {
     final units = CsvExportUnits.fromSettings(_imperial);
     final ms = DateTime(2025, 3, 15).millisecondsSinceEpoch.toDouble();
@@ -371,6 +385,41 @@ void main() {
         formatAttributePair(_num('diluent_cylinder_l', 3), imperial),
         'diluent_cylinder=3 L',
       );
+    });
+  });
+
+  // Issue #1808: a choice is checked against the row's type. A value that
+  // type does not list stays the diver's own field, as a stray colour does,
+  // so nothing is lost and the editor never meets a choice it cannot show.
+  group('choice values', () {
+    test('a naked mount on an instrument row is the curated choice', () {
+      expect(
+        parseAttributePair('mount=naked', type: EquipmentType.instrument),
+        (key: 'mount', isCustom: false, valueText: 'naked', valueNum: null),
+      );
+    });
+
+    test('a naked mount on a computer row is kept as a custom field', () {
+      for (final type in [EquipmentType.computer, EquipmentType.compass]) {
+        expect(parseAttributePair('mount=naked', type: type), (
+          key: 'mount',
+          isCustom: true,
+          valueText: 'naked',
+          valueNum: null,
+        ), reason: type.name);
+      }
+    });
+
+    test('a word no type lists is kept as a custom field', () {
+      expect(
+        parseAttributePair('mount=lanyard', type: EquipmentType.instrument),
+        (key: 'mount', isCustom: true, valueText: 'lanyard', valueNum: null),
+      );
+    });
+
+    test('without a row type a choice is checked against every type', () {
+      expect(parseAttributePair('mount=naked')!.isCustom, isFalse);
+      expect(parseAttributePair('mount=lanyard')!.isCustom, isTrue);
     });
   });
 }

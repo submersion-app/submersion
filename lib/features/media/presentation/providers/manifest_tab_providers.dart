@@ -26,6 +26,7 @@
 //   override marker").
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/parsers/manifest_format.dart';
 import 'package:submersion/features/media/data/parsers/manifest_parse_result.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
@@ -102,7 +103,20 @@ class ManifestTabShowingPreview extends ManifestTabState {
 class ManifestTabError extends ManifestTabState {
   final String url;
   final String message;
-  const ManifestTabError({required this.url, required this.message});
+
+  /// The source asked for credentials (HTTP 401, or a share without a
+  /// saved password), so the panel can offer to enter them.
+  final bool unauthorized;
+
+  /// The source's own reason, kept when [message] replaces it with a
+  /// generic hint (e.g. "needs its password" vs "did not accept it").
+  final String? detail;
+  const ManifestTabError({
+    required this.url,
+    required this.message,
+    this.unauthorized = false,
+    this.detail,
+  });
 }
 
 /// In flight: the user tapped Import and we are awaiting the commit /
@@ -123,10 +137,24 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
 
   final ManifestFetchService _fetchService;
 
+  /// Counts what the user asked for: a read, an import, a reset. A read or
+  /// an import answers only while nothing was asked since, or a slow read of
+  /// one album would replace the one being added now.
+  int _request = 0;
+
+  bool _isCurrent(int request) => mounted && request == _request;
+
+  final _log = LoggerService.forClass(ManifestTabNotifier);
+
   /// Triggered by the Fetch button. Validates the URL, transitions to
   /// `Fetching`, then either `ShowingPreview` (success) or `Error`
   /// (any failure mode).
-  Future<void> fetch(String urlText) async {
+  /// [subscribe] is what the preview starts with. The Synology Photos page
+  /// passes true (issue #5984): an album is added to be kept up to date,
+  /// while the photo picker's URL tab keeps a one-off import as its default.
+  /// Passed per fetch, not kept here: a retry says it again.
+  Future<void> fetch(String urlText, {bool subscribe = false}) async {
+    final request = ++_request;
     final trimmed = urlText.trim();
     final url = Uri.tryParse(trimmed);
     if (url == null || !url.hasScheme || !url.hasAuthority) {
@@ -136,9 +164,14 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
     }
     state = ManifestTabFetching(trimmed);
     final outcome = await _fetchService.fetch(url);
+    if (!_isCurrent(request)) return;
     switch (outcome) {
       case ManifestFetchSuccess():
-        state = ManifestTabShowingPreview(url: trimmed, result: outcome.parsed);
+        state = ManifestTabShowingPreview(
+          url: trimmed,
+          result: outcome.parsed,
+          subscribe: subscribe,
+        );
       case ManifestFetchNotModified():
         // TODO(media): l10n
         state = ManifestTabError(
@@ -150,7 +183,12 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
         final reason = outcome.unauthorized
             ? 'Unauthorized — sign in via Settings → Network Sources'
             : outcome.message;
-        state = ManifestTabError(url: trimmed, message: reason);
+        state = ManifestTabError(
+          url: trimmed,
+          message: reason,
+          unauthorized: outcome.unauthorized,
+          detail: outcome.message,
+        );
     }
   }
 
@@ -161,9 +199,11 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   Future<void> changeFormatOverride(ManifestFormat? format) async {
     final current = state;
     if (current is! ManifestTabShowingPreview) return;
+    final request = ++_request;
     state = ManifestTabFetching(current.url);
     final url = Uri.parse(current.url);
     final outcome = await _fetchService.fetch(url, formatOverride: format);
+    if (!_isCurrent(request)) return;
     switch (outcome) {
       case ManifestFetchSuccess():
         state = ManifestTabShowingPreview(
@@ -178,7 +218,12 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
         final reason = outcome.unauthorized
             ? 'Unauthorized — sign in via Settings → Network Sources'
             : outcome.message;
-        state = ManifestTabError(url: current.url, message: reason);
+        state = ManifestTabError(
+          url: current.url,
+          message: reason,
+          unauthorized: outcome.unauthorized,
+          detail: outcome.message,
+        );
       case ManifestFetchNotModified():
         // 304 → re-show the existing preview but with the new override
         // marker recorded.
@@ -206,7 +251,17 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
 
   /// Drop back to the idle state (used by the panel's "try again" /
   /// reset path after an error).
-  void reset() => state = const ManifestTabIdle();
+  void reset() {
+    _request++;
+    state = const ManifestTabIdle();
+  }
+
+  /// Shows [message] for [url] without reading it: a page that only takes
+  /// a certain kind of link refuses the others before any request.
+  void refuse(String url, String message) {
+    _request++;
+    state = ManifestTabError(url: url, message: message);
+  }
 
   /// Triggered by the Import button. Transitions
   /// `ShowingPreview` -> `Committing` -> `Idle` (success) or
@@ -224,22 +279,43 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   }) async {
     final s = state;
     if (s is! ManifestTabShowingPreview) return;
+    final request = ++_request;
     state = ManifestTabCommitting(s);
     try {
       await onCommit(s);
+      if (!_isCurrent(request)) return;
       state = const ManifestTabIdle();
-    } catch (e) {
+    } catch (e, stack) {
+      if (!_isCurrent(request)) {
+        // The panel shows something else by now, or is gone.
+        _log.warning('An import failed', error: e, stackTrace: stack);
+        return;
+      }
       // TODO(media): l10n
       state = ManifestTabError(url: s.url, message: '$e');
     }
   }
 }
 
+/// A provider of one panel's state.
+typedef ManifestTabProvider =
+    StateNotifierProvider<ManifestTabNotifier, ManifestTabState>;
+
 /// StateNotifierProvider for the Manifest panel. Composes the existing
 /// [manifestFetchServiceProvider] from
 /// `media_resolver_providers.dart` so both the panel and the
 /// subscription poller share one fetch service instance.
 final manifestTabProvider =
+    StateNotifierProvider<ManifestTabNotifier, ManifestTabState>(
+      (ref) => ManifestTabNotifier(
+        fetchService: ref.watch(manifestFetchServiceProvider),
+      ),
+    );
+
+/// The Add album page's own panel state (issue #5984). Apart from
+/// [manifestTabProvider], or an album read there and not imported would show
+/// up in the photo picker's URL tab.
+final synologyAddAlbumTabProvider =
     StateNotifierProvider<ManifestTabNotifier, ManifestTabState>(
       (ref) => ManifestTabNotifier(
         fetchService: ref.watch(manifestFetchServiceProvider),

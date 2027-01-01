@@ -6,6 +6,7 @@ import 'package:submersion/features/surface_interval_tool/presentation/providers
 import 'package:submersion/features/surface_interval_tool/presentation/widgets/gas_mix_input.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/widgets/si_slider_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Input card for the first (previous) dive parameters.
 /// Allows setting depth, time, and gas mix (O2/He percentages).
@@ -73,9 +74,14 @@ class PreviousDiveInput extends ConsumerWidget {
                   min: 6,
                   max: 60,
                   divisions: 54,
-                  onChanged: (value) {
-                    ref.read(siFirstDiveDepthProvider.notifier).state = value;
-                  },
+                  onChanged: AppHaptics.of(context).slider(
+                    (value) {
+                      ref.read(siFirstDiveDepthProvider.notifier).state = value;
+                    },
+                    min: 6,
+                    max: 60,
+                    stepped: true,
+                  ),
                 ),
               ),
               minLabel:
@@ -98,10 +104,15 @@ class PreviousDiveInput extends ConsumerWidget {
                   min: 5,
                   max: 120,
                   divisions: 23,
-                  onChanged: (value) {
-                    ref.read(siFirstDiveTimeProvider.notifier).state = value
-                        .round();
-                  },
+                  onChanged: AppHaptics.of(context).slider(
+                    (value) {
+                      ref.read(siFirstDiveTimeProvider.notifier).state = value
+                          .round();
+                    },
+                    min: 5,
+                    max: 120,
+                    stepped: true,
+                  ),
                 ),
               ),
               minLabel: context.l10n.surfaceInterval_format_minutes(5),

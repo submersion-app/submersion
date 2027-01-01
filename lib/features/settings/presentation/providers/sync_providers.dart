@@ -17,6 +17,7 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/services/cloud_storage/read_only_cloud_storage_provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_provider_instances.dart';
 export 'package:submersion/core/services/cloud_storage/cloud_provider_instances.dart'
@@ -31,6 +32,7 @@ import 'package:submersion/core/services/cloud_storage/s3/s3_credentials_store.d
 import 'package:submersion/core/services/cloud_storage/s3_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_credentials_store.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_credentials_store.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_sweep.dart';
 import 'package:submersion/core/services/sync/crypto/crypto_errors.dart';
 import 'package:submersion/core/services/sync/crypto/encryption_key_store.dart';
@@ -53,6 +55,9 @@ import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/services/sync/synced_google_project.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -61,9 +66,11 @@ import 'package:submersion/features/gps_log/presentation/providers/gps_log_provi
 import 'package:submersion/features/media/presentation/providers/gallery_cloud_id_backfill_provider.dart';
 import 'package:submersion/features/media/presentation/providers/gallery_origin_backfill_provider.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/settings/domain/data_health/sync_health.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -71,6 +78,7 @@ import 'package:submersion/features/settings/presentation/providers/git_provider
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 /// Sync repository provider
 final syncRepositoryProvider = Provider<SyncRepository>((ref) {
@@ -564,7 +572,8 @@ Future<void> _mirrorLegacyCredentials(
     // Session-managed / not a sync kind: no keychain blob to mirror.
     AccountKind.googledrive ||
     AccountKind.icloud ||
-    AccountKind.adobeLightroom => null,
+    AccountKind.adobeLightroom ||
+    AccountKind.immich => null,
   };
   if (legacyKey == null) return;
   await ref
@@ -621,7 +630,10 @@ final cloudStorageProviderProvider = Provider<CloudStorageProvider?>((ref) {
   } else {
     raw = cloudProviderInstanceFor(providerType);
   }
-  return wrapForLibrary(raw, ref.watch(encryptionKeyNotifierProvider));
+  final store = wrapForLibrary(raw, ref.watch(encryptionKeyNotifierProvider));
+  return ref.watch(viewOnlyProvider)
+      ? ReadOnlyCloudStorageProvider(store)
+      : store;
 });
 
 /// End-to-end encryption: with an unlocked [session], every byte through
@@ -690,21 +702,36 @@ final conflictLocalDeviceProvider =
 // call (applyResolutionHints) is a write made inside a callback at merge
 // time, so there is no cached row to go stale.
 final syncServiceProvider = Provider<SyncService>((ref) {
-  return SyncService(
+  // A sync runs on the service it started with, and this provider rebuilds
+  // while one is in flight whenever a dependency changes (the cloud provider
+  // settling at launch, encryption turned on, a sign-out). The callbacks read
+  // through the container, never through [ref]: one reading through the
+  // disposed [ref] threw, failing the sync after every launch (issue #5971).
+  // The replaced service is retired, so its run stops before it pulls or
+  // publishes through the old provider and the notifier runs again.
+  final container = ref.container;
+  final service = SyncService(
     syncRepository: ref.watch(syncRepositoryProvider),
     serializer: ref.watch(syncDataSerializerProvider),
     cloudProvider: ref.watch(cloudStorageProviderProvider),
     syncInitializer: ref.watch(syncInitializerProvider),
     epochStore: ref.watch(libraryEpochStoreProvider),
     encryptionService: ref.watch(syncEncryptionServiceProvider),
-    localizations: () => l10nForLocaleTag(ref.read(localeProvider)),
+    localizations: () => l10nForLocaleTag(container.read(localeProvider)),
     peerNames: ref.watch(peerDeviceNameStoreProvider),
     peerSnapshots: PeerSyncSnapshotStore(ref.watch(sharedPreferencesProvider)),
     // A synced cloud id or upload lifts a gallery search's backoff, and a
     // relink drops the old photo's mapping (spec 6.2).
-    onMediaResolutionHints: (hints) =>
-        ref.read(localAssetCacheRepositoryProvider).applyResolutionHints(hints),
+    onMediaResolutionHints: (hints) => container
+        .read(localAssetCacheRepositoryProvider)
+        .applyResolutionHints(hints),
+    // A peer's re-analysis deletes this device's identifications; their
+    // crop files and embeddings go with them (issue #4890).
+    onIdentificationsDeleted: (deleted) =>
+        container.read(identificationCleanupProvider).onDeletedBySync(deleted),
   );
+  ref.onDispose(service.retire);
+  return service;
 });
 
 /// Sync status enum
@@ -759,6 +786,12 @@ class SyncState {
   /// no matching key; sync is paused until the user enters the passphrase.
   final bool needsPassphrase;
 
+  /// True while a sync's flight runs: from the request, before [status]
+  /// reads syncing, through the post-sync settle after it reads success.
+  /// Operations that must not overlap a sync (Rebuild) gate on this as well
+  /// as on [status] (issue #5812).
+  final bool inFlight;
+
   /// The replacement marker behind [replaceAwaitingAdoption] (who/when).
   final LibraryEpochMarker? replaceMarker;
 
@@ -773,10 +806,15 @@ class SyncState {
   /// old backend, whose orphaned data the user can now choose to delete.
   final String? cleanupOldBackendProviderId;
 
+  /// Why the last update of a view-only browser (issue #4165) left something
+  /// out, or null when it brought everything.
+  final ViewOnlyBehind? behind;
+
   static const Object _messageSentinel = Object();
   static const Object _markerSentinel = Object();
   static const Object _movedSentinel = Object();
   static const Object _cleanupSentinel = Object();
+  static const Object _behindSentinel = Object();
 
   const SyncState({
     this.status = SyncStatus.idle,
@@ -794,9 +832,11 @@ class SyncState {
     this.postRestoreSyncing = false,
     this.replaceAwaitingAdoption = false,
     this.needsPassphrase = false,
+    this.inFlight = false,
     this.replaceMarker,
     this.movedMarker,
     this.cleanupOldBackendProviderId,
+    this.behind,
   });
 
   SyncState copyWith({
@@ -818,9 +858,11 @@ class SyncState {
     bool? postRestoreSyncing,
     bool? replaceAwaitingAdoption,
     bool? needsPassphrase,
+    bool? inFlight,
     Object? replaceMarker = _markerSentinel,
     Object? movedMarker = _movedSentinel,
     Object? cleanupOldBackendProviderId = _cleanupSentinel,
+    Object? behind = _behindSentinel,
   }) {
     return SyncState(
       status: status ?? this.status,
@@ -844,6 +886,7 @@ class SyncState {
       replaceAwaitingAdoption:
           replaceAwaitingAdoption ?? this.replaceAwaitingAdoption,
       needsPassphrase: needsPassphrase ?? this.needsPassphrase,
+      inFlight: inFlight ?? this.inFlight,
       replaceMarker: identical(replaceMarker, _markerSentinel)
           ? this.replaceMarker
           : replaceMarker as LibraryEpochMarker?,
@@ -854,6 +897,9 @@ class SyncState {
           identical(cleanupOldBackendProviderId, _cleanupSentinel)
           ? this.cleanupOldBackendProviderId
           : cleanupOldBackendProviderId as String?,
+      behind: identical(behind, _behindSentinel)
+          ? this.behind
+          : behind as ViewOnlyBehind?,
     );
   }
 }
@@ -898,6 +944,28 @@ class SyncNotifier extends StateNotifier<SyncState> {
   int _pendingCountGeneration = 0;
   bool _syncInFlight = false;
 
+  /// Sets [_syncInFlight] and mirrors it into [SyncState.inFlight], so the
+  /// UI can gate on the whole flight, not just the syncing status. A
+  /// disposed notifier's state is gone with it, so only the flag is set then.
+  void _setInFlight(bool inFlight) {
+    _syncInFlight = inFlight;
+    if (mounted && state.inFlight != inFlight) {
+      state = state.copyWith(inFlight: inFlight);
+    }
+  }
+
+  /// Each [refreshState] takes the next number; [_publishedRefresh] is the
+  /// newest that has published. An older refresh landing after a newer one
+  /// (the sync's own settle included) carries older readings and is dropped
+  /// (issue #5812).
+  int _refreshGeneration = 0;
+  int _publishedRefresh = 0;
+
+  /// Bumped each time a sync (or an adopt) sets [SyncStatus.syncing], so a
+  /// [refreshState] can tell that a sync ran while its queries were out and
+  /// that its own reading is older than that sync's outcome (issue #5812).
+  int _syncingRuns = 0;
+
   /// A sync requested while one was in flight, run once that flight ends
   /// (issue #3265). Null when none is waiting; otherwise whether every
   /// request folded into it was an auto sync, so one manual press among them
@@ -917,9 +985,46 @@ class SyncNotifier extends StateNotifier<SyncState> {
   String? _preCheckCloudError;
 
   SyncNotifier(this._syncRepository, this._ref) : super(const SyncState()) {
+    _held = HeldAutoSync(
+      holds: _ref.read(autoSyncHoldsProvider),
+      runHeld: _runHeldAutoSync,
+      resume: _scheduleAutoSync,
+      onHeld: _deferArmedAutoSync,
+    );
     _initialize();
     _listenForChanges();
   }
+
+  /// Auto sync deferred while bulk work holds it (issue #5406).
+  late final HeldAutoSync _held;
+
+  /// The sync a hold lets through once per interval; auto sync may have been
+  /// turned off since the change it stands for. One that fails is asked
+  /// again, as a failed auto sync re-arms its timer: held, that is the next
+  /// interval.
+  Future<void> _runHeldAutoSync() async {
+    if (!mounted || !_ref.read(syncBehaviorProvider).autoSyncEnabled) return;
+    await performSync(auto: true);
+    if (mounted && state.status == SyncStatus.error) _scheduleAutoSync();
+  }
+
+  /// A hold taken while a change's sync waited out its debounce, or while an
+  /// auto sync was queued behind the one in flight: that sync is deferred
+  /// with the rest, not run into the work that took the hold. A queued run
+  /// with a manual press among its requests is left to run.
+  void _deferArmedAutoSync() {
+    final armed = _autoSyncTimer?.isActive ?? false;
+    final queuedAuto = _queuedSyncAuto == true;
+    if (!armed && !queuedAuto) return;
+    _autoSyncTimer?.cancel();
+    if (queuedAuto) _queuedSyncAuto = null;
+    _held.defer();
+  }
+
+  /// An automatic sync asked for outside a change, such as the app coming
+  /// back to the foreground: deferred like a change's while auto sync is
+  /// held, else scheduled as one.
+  void requestAutoSync() => _scheduleAutoSync();
 
   /// Get the current sync service (reads dynamically to get latest cloudProvider)
   SyncService get _syncService => _ref.read(syncServiceProvider);
@@ -942,6 +1047,9 @@ class SyncNotifier extends StateNotifier<SyncState> {
     } catch (_) {
       // Non-fatal: proceed with whatever provider state exists.
     }
+    if (!mounted) return;
+    // On every page load, so the project is on record before an id changes.
+    await _settleGoogleProject();
     if (!mounted) return;
     await refreshState();
     if (!mounted) return;
@@ -1006,6 +1114,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   void _listenForChanges() {
     _changeSubscription = SyncEventBus.changes.listen((_) {
+      // What a view-only browser saves is a result it worked out itself.
+      if (ViewOnlyMode.instance.isActive) return;
       // Refresh the displayed count REGARDLESS of the auto-sync setting.
       // _scheduleAutoSync returns immediately when auto-sync is off, which is
       // how the "Synced" chip used to survive a whole session of edits (#990):
@@ -1058,6 +1168,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   void _scheduleAutoSync() {
     final settings = _ref.read(syncBehaviorProvider);
     if (!settings.autoSyncEnabled) return;
+    // Bulk work changing something every few seconds holds auto sync: one
+    // sync per change kept the device syncing for the whole run, next to
+    // the work (issue #5406). Checked before the in-flight queueing, so a
+    // held change never queues a run behind the current one either.
+    if (_held.defer()) return;
     if (state.status == SyncStatus.syncing) {
       // A change landing mid-sync may postdate the publish snapshot, so this
       // sync might not carry it. Queue a run for after the flight instead of
@@ -1073,20 +1188,47 @@ class SyncNotifier extends StateNotifier<SyncState> {
     });
   }
 
-  void _setupProgressCallback() {
+  /// [floor] is the share of the bar a superseded attempt already filled
+  /// (issue #5971): its rerun fills the rest, so the bar never goes back.
+  void _setupProgressCallback({double floor = 0.0}) {
     _syncService.setProgressCallback((progress) {
       // A launch-triggered sync can outlive this notifier (container torn
       // down mid-upload); progress ticks must not touch a disposed notifier.
       if (!mounted) return;
       state = state.copyWith(
-        progress: progress.progress,
+        progress: floor + (1.0 - floor) * progress.progress,
         message: progress.message,
       );
     });
   }
 
-  /// Refresh the sync state from the database
+  /// Refresh the sync state from the database.
+  ///
+  /// While a sync is running the status and message are that sync's: this
+  /// updates only the counts then (issue #5812). The launch path and every
+  /// visit to Cloud Sync call this, and a reset to idle mid-pull was never
+  /// undone, because progress ticks write only progress and message: Home
+  /// showed "Synced" over an import still in progress. Checked when the
+  /// result lands, not when the queries start, since a sync can begin while
+  /// they run. Keyed on the status, not [_syncInFlight]: the sync's own
+  /// post-run settle calls this inside the flight to land idle.
+  ///
+  /// A sync that ran during the queries and has since ended owns the status
+  /// and message too: this reading predates its outcome, and publishing an
+  /// idle from it would hide that outcome, a failure included. After a
+  /// successful sync (success, or hasConflicts from its result) the whole
+  /// reading is dropped, since that sync's own settle lands fresher counts.
+  /// After any other outcome the counts still land: nothing else would.
+  ///
+  /// Newest wins: a refresh that lands after a newer one has published (the
+  /// sync's own settle included) is dropped, since its reading is older.
   Future<void> refreshState() async {
+    final generation = ++_refreshGeneration;
+    final syncingAtStart = state.status == SyncStatus.syncing;
+    final runsAtStart = _syncingRuns;
+    bool syncEndedMeanwhile() =>
+        state.status != SyncStatus.syncing &&
+        (syncingAtStart || _syncingRuns != runsAtStart);
     try {
       // Scope the displayed "last synced" to the active backend: after a
       // switch, showing the cursor from the old backend would claim we are
@@ -1103,7 +1245,15 @@ class SyncNotifier extends StateNotifier<SyncState> {
       final conflictCount = await _syncRepository.getConflictCount();
       final isAvailable = await _syncService.isSyncAvailable();
 
-      if (!mounted) return;
+      if (!mounted || generation < _publishedRefresh) return;
+      final ended = syncEndedMeanwhile();
+      if (ended &&
+          (state.status == SyncStatus.success ||
+              state.status == SyncStatus.hasConflicts)) {
+        return;
+      }
+      final keepStatus = ended || state.status == SyncStatus.syncing;
+      _publishedRefresh = generation;
       state = state.copyWith(
         lastSync: lastSync,
         // A backend this device never synced with has no time of its own;
@@ -1112,11 +1262,29 @@ class SyncNotifier extends StateNotifier<SyncState> {
         pendingChanges: pendingCount,
         conflicts: conflictCount,
         isAuthenticated: isAvailable,
-        status: conflictCount > 0 ? SyncStatus.hasConflicts : SyncStatus.idle,
-        message: null,
+        status: keepStatus
+            ? state.status
+            : conflictCount > 0
+            ? SyncStatus.hasConflicts
+            : SyncStatus.idle,
+        message: keepStatus ? state.message : null,
       );
     } catch (e) {
-      if (!mounted) return;
+      // A newer refresh has already published: its reading stands.
+      if (!mounted || generation < _publishedRefresh) return;
+      // A failed status query must not end a running sync as an error, nor
+      // replace the outcome of one that ended meanwhile; the sync reports its
+      // own.
+      if (state.status == SyncStatus.syncing || syncEndedMeanwhile()) {
+        _log.error(
+          'Failed to refresh sync state while a sync ran; keeping its status',
+          error: e,
+        );
+        return;
+      }
+      // Published too: an older refresh landing later must not replace this
+      // newer error with its idle reading.
+      _publishedRefresh = generation;
       state = state.copyWith(
         status: SyncStatus.error,
         message: _l10n.settings_cloudSync_message_loadStateFailed(e),
@@ -1124,12 +1292,62 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
   }
 
+  /// Before anything asks what this device has synced: a browser whose
+  /// Google client id moved to another project has not synced with the
+  /// library there (issue #4167). Never in the sample logbook, whose
+  /// database holds none of these records.
+  ///
+  /// For any step outside a sync. While a sync runs, the records may still
+  /// be another project's, and [_recheckFirstContact] keeps that in mind.
+  Future<void> _settleGoogleProject() async {
+    final settled = await _checkGoogleProject((p) => p.settleBetweenSyncs());
+    _recheckFirstContact = !settled;
+  }
+
+  /// Whether the sync the user starts next has to look for a first contact
+  /// itself: the check before it may have gone by another project's records.
+  /// An earlier sync, or another tab, may drop them before it runs, and then
+  /// it finds nothing amiss.
+  bool _recheckFirstContact = false;
+
+  /// What [check] answers, or false when it fails.
+  Future<bool> _checkGoogleProject(
+    Future<bool> Function(SyncedGoogleProject project) check,
+  ) async {
+    if (DemoModeGate.instance.isActive) return false;
+    try {
+      return await check(_ref.read(syncedGoogleProjectProvider));
+    } catch (e, st) {
+      _log.warning(
+        'Could not check the Google project of the sync records',
+        error: e,
+        stackTrace: st,
+      );
+    }
+    return false;
+  }
+
   /// Non-null when the NEXT sync would be this device's first contact with
   /// existing cloud data while this device already holds dives -- the case
   /// where a sync irreversibly combines two libraries (and duplicates any
   /// dives that were imported separately on each device). The UI must
   /// confirm before running that sync; auto-sync defers it entirely.
+  ///
+  /// Always null in a view-only browser (issue #4165): it has no dives of
+  /// its own to combine.
   Future<FirstSyncMergeInfo?> firstSyncMergeInfo() async {
+    await _settleGoogleProject();
+    if (!mounted) return null;
+    final info = await _firstContact();
+    // The caller asks now, so the sync need not.
+    if (info != null) _recheckFirstContact = false;
+    return info;
+  }
+
+  /// [firstSyncMergeInfo] by the records as they stand: a sync has settled
+  /// whose they are.
+  Future<FirstSyncMergeInfo?> _firstContact() async {
+    if (ViewOnlyMode.instance.isActive) return null;
     try {
       final provider = _ref.read(cloudStorageProviderProvider);
       if (provider == null) return null;
@@ -1170,7 +1388,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// Non-null when the cloud library was replaced under an epoch this device
   /// has not accepted -- the next sync would halt for adoption. Mirrors the
   /// [firstSyncMergeInfo] pre-check pattern for the Sync Now button.
+  ///
+  /// Always null in a view-only browser, which follows the replacement by
+  /// itself.
   Future<LibraryEpochMarker?> libraryReplaceInfo() async {
+    if (ViewOnlyMode.instance.isActive) return null;
     try {
       // Load any stored encryption key BEFORE resolving the provider, for the
       // same reason performSync does: the provider wrap watches the SESSION, so
@@ -1296,6 +1518,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
       );
       return;
     }
+    await _ref.read(settleBeforeReplaceProvider)();
+    if (!mounted) return;
     final store = _ref.read(libraryEpochStoreProvider);
     // Already armed (a previous attempt failed mid-flight): do not mint a
     // second epoch, just drive the pending one to completion.
@@ -1412,7 +1636,17 @@ class SyncNotifier extends StateNotifier<SyncState> {
         if (type == null) {
           _log.warning('Old-backend cleanup skipped: unknown backend $id');
         } else {
-          await _syncService.cleanupOldBackend(cloudProviderInstanceFor(type));
+          // The offer was made for the library Google Drive opened then. A
+          // client id of another project opens another one, and drops the
+          // stored offer (issue #4167), here or in another tab.
+          await _ref.read(syncedGoogleProjectProvider).settleWaiting();
+          if (store.pendingCleanup == id) {
+            await _syncService.cleanupOldBackend(
+              cloudProviderInstanceFor(type),
+            );
+          } else {
+            _log.info('Old-backend cleanup skipped: $id is not that one now');
+          }
         }
       } catch (e) {
         _log.warning('Old-backend cleanup failed for $id: $e');
@@ -1445,6 +1679,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// this device's freshly stamped file.
   Future<void> adoptReplacedLibrary() async {
     if (_syncInFlight || state.status == SyncStatus.syncing) return;
+    _syncingRuns++;
     state = state.copyWith(
       status: SyncStatus.syncing,
       message: _l10n.settings_cloudSync_message_adopting,
@@ -1491,7 +1726,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       _log.debug('Already syncing, returning early');
       return;
     }
-    _syncInFlight = true;
+    _setInFlight(true);
     try {
       var runAuto = auto;
       var followUpAllowed = true;
@@ -1519,6 +1754,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // devices whose post-sync work rewrites each other's rows would
         // otherwise keep triggering each other's follow-ups.
         if (succeeded && followUpAllowed && state.pendingChanges > 0) {
+          // While bulk work holds auto sync it keeps writing, so this would
+          // run after every held sync, next to the work (issue #5406): an
+          // automatic run leaves what is left to the hold, like a change.
+          if (runAuto && _held.defer()) return;
           _log.info(
             'Running a follow-up sync for ${state.pendingChanges} changes '
             'made after the publish',
@@ -1529,7 +1768,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
         return;
       }
     } finally {
-      _syncInFlight = false;
+      _setInFlight(false);
     }
   }
 
@@ -1580,6 +1819,85 @@ class SyncNotifier extends StateNotifier<SyncState> {
     await _recordSyncFailure(SyncFailureKind.auth, result.message ?? '');
   }
 
+  /// The backend and account a sync runs against, as far as the notifier
+  /// can tell: a rerun into the same one needs no fresh consent. An account
+  /// still loading counts as unknown, as in [cloudStorageProviderProvider]:
+  /// while it reloads it still reports the previous account, so a switch to
+  /// another account of the same kind would read as no change.
+  String? _currentBackendKey() {
+    final provider = _ref.read(cloudStorageProviderProvider);
+    if (provider == null) return null;
+    final accountAsync = _ref.read(selectedSyncAccountProvider);
+    final account = accountAsync.isLoading ? null : accountAsync.value;
+    return '${provider.providerId}/${account?.id}';
+  }
+
+  /// Runs a sync on the current service, and again, up to three times, while
+  /// a settings change replaces the service under the run: a replaced run
+  /// stops before pulling or publishing through the old provider (issue
+  /// #5971). Null when it stopped instead, with the state set: the notifier
+  /// was disposed, or the current backend needs first-contact confirmation.
+  ///
+  /// [coveredBackend] is the backend and account (see [_currentBackendKey])
+  /// the run already has the diver's go-ahead for: the one a manual sync
+  /// was confirmed against, or the one this device has just adopted its
+  /// whole library from. A rerun into it skips the first-contact check,
+  /// which would ask again about a merge already agreed to, or about the
+  /// adopted library itself (an adopt records no sync time). A rerun into
+  /// any other backend or account is checked.
+  ///
+  /// What the superseded attempts pulled is added to the final result: the
+  /// rerun finds those rows already merged. Their conflicts stay recorded,
+  /// as every unresolved conflict does.
+  Future<SyncResult?> _syncRerunningSuperseded({
+    required String? coveredBackend,
+  }) async {
+    // A service nobody listens to is only replaced, and so retired, once
+    // something reads it again. Held for the run, it is retired as soon as
+    // the settings under it change.
+    final held = _ref.container.listen(syncServiceProvider, (_, _) {});
+    try {
+      return await _syncRerunning(coveredBackend: coveredBackend);
+    } finally {
+      held.close();
+    }
+  }
+
+  Future<SyncResult?> _syncRerunning({required String? coveredBackend}) async {
+    _setupProgressCallback();
+    var result = await _syncService.performSync();
+    var earlierRecords = 0;
+    var earlierConflicts = 0;
+    for (var rerun = 0; result.superseded && rerun < 3; rerun++) {
+      if (!mounted) return null;
+      earlierRecords += result.recordsSynced;
+      earlierConflicts += result.conflictsFound;
+      final covered =
+          coveredBackend != null && _currentBackendKey() == coveredBackend;
+      if (!covered && await firstSyncMergeInfo() != null) {
+        if (!mounted) return null;
+        _log.info(
+          'Not re-running a superseded sync: first contact with the '
+          'current backend needs confirmation',
+        );
+        state = state.copyWith(
+          status: SyncStatus.idle,
+          firstSyncAwaitingConfirmation: true,
+          message: _l10n.settings_cloudSync_message_firstSyncNeedsConfirm,
+          progress: null,
+        );
+        return null;
+      }
+      if (!mounted) return null;
+      _setupProgressCallback(floor: state.progress ?? 0.0);
+      result = await _syncService.performSync();
+    }
+    return result.withEarlierPulls(
+      recordsSynced: earlierRecords,
+      conflictsFound: earlierConflicts,
+    );
+  }
+
   /// One sync, run inside [performSync]'s single flight. True when it
   /// completed successfully (with or without conflicts).
   Future<bool> _runSyncOnce({required bool auto}) async {
@@ -1587,23 +1905,44 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // disposed while another merge held the gate.
     if (!mounted) return false;
     var succeeded = false;
+    // A run starts (issue #5218): a listener notes which sync it is on.
+    final runs = _ref.read(syncRunsProvider.notifier);
+    runs.state = (
+      started: runs.state.started + 1,
+      completed: runs.state.completed,
+    );
     // An auto-sync armed before this run is covered by it: the publish reads
     // every change made so far. Firing afterwards would only repeat it. A run
     // that fails re-arms it below, keeping the retry that timer would have
     // been.
     final autoSyncWasArmed = _autoSyncTimer?.isActive ?? false;
     _autoSyncTimer?.cancel();
+    // Files found damaged are read again when the diver asks (issue #4165).
+    if (!auto && ViewOnlyMode.instance.isActive) {
+      await _ref.read(libraryEpochStoreProvider).setRefusedRead(null);
+      if (!mounted) return false;
+    }
     // Load any stored encryption key BEFORE resolving the sync service:
     // the provider wrap watches the session, so a launch-triggered sync
     // must not race the async key load and run unencrypted-eyed.
     await _ref.read(encryptionKeyNotifierProvider.notifier).ensureLoaded();
     if (!mounted) return false;
+    final projectMoved = await _checkGoogleProject((p) => p.settle());
+    if (!mounted) return false;
 
-    if (auto) {
-      final info = await firstSyncMergeInfo();
+    // A sync the user started was checked before it began, but not against
+    // records moved to another project since, by this run or before it. A
+    // Replace joins no library, so it has nothing to ask.
+    final checkedTooEarly =
+        (projectMoved || _recheckFirstContact) &&
+        _ref.read(libraryEpochStoreProvider).pendingReplace == null;
+    if (!auto) _recheckFirstContact = false;
+    if (auto || checkedTooEarly) {
+      final info = await _firstContact();
+      if (!mounted) return false;
       if (info != null) {
         _log.info(
-          'Deferring auto sync: first contact with existing cloud data '
+          'Deferring a sync: first contact with existing cloud data '
           'needs user confirmation',
         );
         state = state.copyWith(
@@ -1614,6 +1953,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       }
     }
 
+    _syncingRuns++;
     state = state.copyWith(
       status: SyncStatus.syncing,
       message: _l10n.settings_cloudSync_message_startingSync,
@@ -1628,16 +1968,21 @@ class SyncNotifier extends StateNotifier<SyncState> {
       replaceMarker: null,
     );
 
-    // Set up progress callback on the current sync service
-    _setupProgressCallback();
-
-    _log.debug('Calling _syncService.performSync()...');
     // Consumed here whatever the outcome, so a later, unrelated sign-in
     // failure never replays it.
     final preCheckCloudError = _preCheckCloudError;
     _preCheckCloudError = null;
     try {
-      var result = await _syncService.performSync();
+      // Inside the try: this may be the run's first read of the sync service,
+      // and a throw before the catch would leave the status on syncing, which
+      // refreshState no longer resets (issue #5812), so every later run would
+      // be refused as already syncing.
+      _log.debug('Calling _syncService.performSync()...');
+      final first = await _syncRerunningSuperseded(
+        coveredBackend: _currentBackendKey(),
+      );
+      if (first == null) return false;
+      var result = first;
       if (result.status == SyncResultStatus.authError &&
           preCheckCloudError != null) {
         result = SyncResult(
@@ -1662,12 +2007,17 @@ class SyncNotifier extends StateNotifier<SyncState> {
         if (diveCount == 0) {
           // Nothing local to lose: adopt silently, like an empty device
           // joining sync, then run the normal sync to upload our file.
+          final adoptedFrom = _currentBackendKey();
           final adopt = await _syncService.adoptReplacedLibrary();
           if (adopt.isSuccess) {
             await realignActiveDiverAfterDataReplace(
               _ref.read(sharedPreferencesProvider),
             );
-            result = await _syncService.performSync();
+            final followUp = await _syncRerunningSuperseded(
+              coveredBackend: adoptedFrom,
+            );
+            if (followUp == null) return false;
+            result = followUp;
           } else {
             result = adopt;
           }
@@ -1699,13 +2049,22 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
       if (result.isSuccess) {
         succeeded = true;
+        // A completed pull, with or without conflicts (issue #5218).
+        runs.state = (
+          started: runs.state.started,
+          completed: runs.state.completed + 1,
+        );
         await _ref
             .read(syncFailureProvider.notifier)
             .clearFor(_ref.read(cloudStorageProviderProvider)?.providerId);
         if (!mounted) return false;
-        final defaultMessage = result.conflictsFound > 0
-            ? _l10n.settings_cloudSync_message_completedWithConflicts
-            : _l10n.settings_cloudSync_message_completedSuccessfully;
+        final defaultMessage = switch (result.behind) {
+          ViewOnlyBehind.incomplete => _l10n.viewOnly_behind_incomplete,
+          ViewOnlyBehind.newerVersion => _l10n.viewOnly_behind_newer,
+          null when result.conflictsFound > 0 =>
+            _l10n.settings_cloudSync_message_completedWithConflicts,
+          null => _l10n.settings_cloudSync_message_completedSuccessfully,
+        };
         state = state.copyWith(
           status: result.conflictsFound > 0
               ? SyncStatus.hasConflicts
@@ -1726,6 +2085,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
             result.readFailedPeerDeviceIds,
             result.readFailedPeerNames,
           ),
+          behind: result.behind,
           progress: 1.0,
         );
         // Mark this provider established and consume any post-restore intent:
@@ -1739,7 +2099,21 @@ class SyncNotifier extends StateNotifier<SyncState> {
               .add(syncedProvider.providerId);
         }
         await _ref.read(postRestoreSyncStoreProvider).clear();
-        await _surfaceOldBackendCleanupOffer();
+        // The jobs below either write what other devices should have, or offer
+        // to change a store, so a view-only browser (issue #4165) runs only
+        // the two sweeps.
+        final viewOnly = ViewOnlyMode.instance.isActive;
+        if (!viewOnly) await _surfaceOldBackendCleanupOffer();
+        // Dropbox rows with no account id on record get it here, after the
+        // pull: a roster write before it would stamp a fresh clock on a stale
+        // row and undo a peer's edit to it. Every completed sync, so a lookup
+        // that failed, or a row an older peer synced in without an id, is
+        // picked up again; the pass spaces out its own retries, and a roster
+        // with nothing to record costs one read. Swallows its own errors, and
+        // each lookup has a deadline, so a Dropbox that never answers cannot
+        // hold the sync lock.
+        if (!viewOnly) await _ref.read(dropboxAccountIdBackfillProvider).run();
+        if (!mounted) return false;
         // Sensor summaries and derived metrics are device-local: dives this
         // sync pulled in have none until the stale sweep builds them, and a
         // first sync can land after the launch sweep ran. The sweep is also
@@ -1750,50 +2124,15 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // runs.
         SensorSummaryScheduler.instance.scheduleStaleSweep();
         DerivedMetricsScheduler.instance.scheduleStaleSweep();
-        // A straggler syncing into a backend another device moved away from
-        // learns of the move here -- the moment it is actively writing into
-        // the now-orphaned copy.
+        // A device syncing with a backend another one moved away from learns
+        // of the move here, the moment it is using the now-orphaned copy. It
+        // only reads, so a view-only browser hears of it too.
         await checkLibraryMoved();
-        // A GPS track that just synced in may cover dives imported earlier
-        // on this device (phone-records/desktop-imports race): sweep
-        // GPS-less dives against the freshly merged tracks. Best-effort.
-        try {
-          await _ref.read(gpsTrackMatchServiceProvider).sweep();
-        } catch (e, stackTrace) {
-          // Matching is an enhancement; the sync itself succeeded. Log so
-          // "why didn't my dives get positioned?" is diagnosable.
-          _log.error(
-            'Post-sync GPS match sweep failed',
-            error: e,
-            stackTrace: stackTrace,
-          );
+        if (!mounted) return false;
+        if (!viewOnly) {
+          await _writingPostSyncJobs();
+          if (!mounted) return false;
         }
-        // No underwater-route sweep here: a sweep no longer links
-        // anything by itself (#2394: confirming a dive is always the
-        // diver's own choice), and the routes list's pending-choice hint
-        // already refreshes when synced routes land.
-        // Gallery rows linked before links recorded an origin learn it
-        // here (media sync program spec 6.1). After a sync, never at
-        // launch: a stamp bumps the row clock, so this device's copies
-        // should be as fresh as a pull makes them. Awaited, so it stays
-        // inside this sync's single flight: a stamp republishes the row,
-        // and a second sync merging or publishing mid-stamp would reopen
-        // the stale-copy window it waits here to avoid. Once per device
-        // (a flag read after that), and it contains its own failures.
-        await _ref.read(galleryOriginBackfillProvider)();
-        // The notifier can be disposed while the backfill runs, and the
-        // settle below reads state.
-        if (!mounted) return false;
-        // Then the iCloud identifiers of this device's own gallery rows
-        // (spec 6.2), for the same reasons, once the origins it relies on
-        // are stamped. At most once a day, and contains its own failures.
-        await _ref.read(galleryCloudIdBackfillProvider)();
-        if (!mounted) return false;
-        // Gear files a peer linked, or that only became readable here once
-        // this sync fetched their store copy, move into Documents (#3333).
-        // Outside the flight: it may download and copy files, and nothing
-        // in this sync waits on it. Contains its own failures.
-        unawaited(_ref.read(equipmentFileConversionProvider)());
       } else {
         final message =
             result.message ?? _l10n.settings_cloudSync_message_syncFailed;
@@ -1848,6 +2187,51 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
     if (!succeeded && autoSyncWasArmed && mounted) _scheduleAutoSync();
     return succeeded;
+  }
+
+  /// The jobs after a successful sync that write to the logbook, so its
+  /// other devices get the results at the next one.
+  Future<void> _writingPostSyncJobs() async {
+    // A GPS track that just synced in may cover dives imported earlier
+    // on this device (phone-records/desktop-imports race): sweep
+    // GPS-less dives against the freshly merged tracks. Best-effort.
+    try {
+      await _ref.read(gpsTrackMatchServiceProvider).sweep();
+    } catch (e, stackTrace) {
+      // Matching is an enhancement; the sync itself succeeded. Log so
+      // "why didn't my dives get positioned?" is diagnosable.
+      _log.error(
+        'Post-sync GPS match sweep failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+    // No underwater-route sweep here: a sweep no longer links
+    // anything by itself (#2394: confirming a dive is always the
+    // diver's own choice), and the routes list's pending-choice hint
+    // already refreshes when synced routes land.
+    // Gallery rows linked before links recorded an origin learn it
+    // here (media sync program spec 6.1). After a sync, never at
+    // launch: a stamp bumps the row clock, so this device's copies
+    // should be as fresh as a pull makes them. Awaited, so it stays
+    // inside this sync's single flight: a stamp republishes the row,
+    // and a second sync merging or publishing mid-stamp would reopen
+    // the stale-copy window it waits here to avoid. Once per device
+    // (a flag read after that), and it contains its own failures.
+    await _ref.read(galleryOriginBackfillProvider)();
+    // The notifier can be disposed while the backfill runs, and the
+    // settle below reads state.
+    if (!mounted) return;
+    // Then the iCloud identifiers of this device's own gallery rows
+    // (spec 6.2), for the same reasons, once the origins it relies on
+    // are stamped. At most once a day, and contains its own failures.
+    await _ref.read(galleryCloudIdBackfillProvider)();
+    if (!mounted) return;
+    // Gear files a peer linked, or that only became readable here once
+    // this sync fetched their store copy, move into Documents (#3333).
+    // Outside the flight: it may download and copy files, and nothing
+    // in this sync waits on it. Contains its own failures.
+    unawaited(_ref.read(equipmentFileConversionProvider)());
   }
 
   /// Resolve a conflict
@@ -2035,7 +2419,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// Escape a stuck library replacement whose uploader went offline (issue
   /// #509): rebuild this backend from THIS device's library, then publish it so
   /// peers adopt from us. Un-pauses the awaiting-adoption state.
-  Future<void> rebuildBackendFromThisDevice({
+  ///
+  /// False when it did not run because a sync's flight was running; true once
+  /// it ran, whether it succeeded or failed (a failure leaves
+  /// [SyncStatus.error] with the reason).
+  Future<bool> rebuildBackendFromThisDevice({
     SyncCleanupProgress? onProgress,
 
     /// Fires once the clear-out is done and the (much longer) full-library
@@ -2043,15 +2431,52 @@ class SyncNotifier extends StateNotifier<SyncState> {
     /// leave a completed file count on screen for minutes (issue #1032).
     void Function()? onPublishStarted,
   }) async {
-    final result = await _syncService.rebuildBackendFromThisDevice(
-      onProgress: onProgress,
-    );
+    // Never beside a sync: the two would overlap on the backend, and the idle
+    // written below would relabel the sync, so Home read "Synced" over it
+    // (issue #5812). The flight, not just the status: it starts before the
+    // status reads syncing and runs on after it settles. The Troubleshoot
+    // page disables Rebuild while syncing and reads the false for the rest.
+    if (_syncInFlight || state.status == SyncStatus.syncing) return false;
+    // Hold the flight for the clear-out and for dropping the pending Replace
+    // intent, so a sync asked for meanwhile (a debounced change, a press)
+    // queues instead of publishing into a backend being cleared, or acting on
+    // that intent and replacing the library again. From the release to the
+    // publish below nothing is awaited, so no other sync can start first.
+    // The flag covers this notifier only: the coordinator turn and every
+    // tab's sync lock keep another browser tab's sync out too. The publish
+    // takes them itself after the turn ends (Web Locks are not reentrant).
+    _setInFlight(true);
+    final SyncResult result;
+    try {
+      result = await SyncCoordinator.joinAcrossTabs(() async {
+        final cleared = await _syncService.rebuildBackendFromThisDevice(
+          onProgress: onProgress,
+        );
+        if (cleared.status == SyncResultStatus.success) {
+          await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
+        }
+        return cleared;
+      });
+    } finally {
+      _setInFlight(false);
+    }
+    final queued = _queuedSyncAuto;
+    _queuedSyncAuto = null;
     if (result.status != SyncResultStatus.success) {
       // Keep the error visible: refreshState (which recomputes status from the
       // repository) must NOT run here, or it would clear the reason.
       state = state.copyWith(status: SyncStatus.error, message: result.message);
       await _recordRefusal(result);
-      return;
+      // A sync asked for during the rebuild is not lost; it runs shortly,
+      // after the caller has read this failure.
+      if (queued != null && mounted) {
+        _autoSyncTimer?.cancel();
+        _autoSyncTimer = Timer(
+          const Duration(seconds: 5),
+          () => performSync(auto: queued),
+        );
+      }
+      return true;
     }
     state = state.copyWith(
       replaceAwaitingAdoption: false,
@@ -2059,14 +2484,16 @@ class SyncNotifier extends StateNotifier<SyncState> {
       status: SyncStatus.idle,
       message: null,
     );
-    await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
     onPublishStarted?.call();
+    // Also the sync any request made during the rebuild asked for.
     await performSync(); // publish our library as the epoch's base
     await refreshState();
+    return true;
   }
 
   @override
   void dispose() {
+    _held.dispose();
     _autoSyncTimer?.cancel();
     _pendingCountTimer?.cancel();
     _changeSubscription?.cancel();
@@ -2104,24 +2531,9 @@ final pendingChangesCountProvider = Provider<int>((ref) {
   return ref.watch(syncStateProvider).pendingChanges;
 });
 
-/// Conflicts count provider
-final conflictsCountProvider = Provider<int>((ref) {
-  return ref.watch(syncStateProvider).conflicts;
-});
-
 /// Is syncing provider
 final isSyncingProvider = Provider<bool>((ref) {
   return ref.watch(syncStateProvider).status == SyncStatus.syncing;
-});
-
-/// Sync progress provider
-final syncProgressProvider = Provider<double?>((ref) {
-  return ref.watch(syncStateProvider).progress;
-});
-
-/// Sync message provider
-final syncMessageProvider = Provider<String?>((ref) {
-  return ref.watch(syncStateProvider).message;
 });
 
 /// The unresolved sync conflicts, read fresh each time the Resolve Conflicts
@@ -2138,20 +2550,16 @@ final conflictsProvider = FutureProvider.autoDispose<List<SyncConflict>>((
 /// Sync initializer provider
 final syncInitializerProvider = Provider<SyncInitializer>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
+  // Through the container, as in syncServiceProvider: a sync in flight keeps
+  // the initializer it started with after this provider rebuilds (issue
+  // #5971).
+  final container = ref.container;
   return SyncInitializer(
     syncRepository: ref.watch(syncRepositoryProvider),
     prefs: prefs,
-    localizations: () => l10nForLocaleTag(ref.read(localeProvider)),
+    localizations: () => l10nForLocaleTag(container.read(localeProvider)),
     peerNames: ref.watch(peerDeviceNameStoreProvider),
   );
-});
-
-/// Sync check on launch provider
-/// Returns the result of checking sync status on app launch
-final syncLaunchCheckProvider = FutureProvider<SyncCheckResult>((ref) async {
-  final initializer = ref.watch(syncInitializerProvider);
-  final provider = ref.watch(cloudStorageProviderProvider);
-  return initializer.checkSyncOnLaunch(provider);
 });
 
 /// Reconcile the sync device identity on app launch.
@@ -2204,3 +2612,17 @@ final dropboxAuthDataProvider = FutureProvider<DropboxAuthData?>((ref) async {
 final dropboxConfiguredProvider = Provider<bool>(
   (ref) => dropboxAppKey.isNotEmpty,
 );
+
+/// The queue behind a sync in flight, for tests of what an auto sync hold
+/// does with it (issue #5406). An extension, so the notifier's stand-ins in
+/// tests need not implement it.
+@visibleForTesting
+extension SyncNotifierQueueForTesting on SyncNotifier {
+  /// Queues a run behind the one in flight, as a request landing mid-sync
+  /// does.
+  void debugQueueSync({required bool auto}) => _queueSync(auto: auto);
+
+  /// The run queued behind the one in flight, if any (see
+  /// [SyncNotifier._queuedSyncAuto]).
+  bool? get debugQueuedSyncAuto => _queuedSyncAuto;
+}

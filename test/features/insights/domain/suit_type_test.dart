@@ -17,8 +17,13 @@ void main() {
       expect(const SuitType.wetsuit().key, 'wetsuit::');
     });
 
+    test('no suit keys as none (issue #5144)', () {
+      expect(const SuitType.none().key, 'none');
+    });
+
     test('fromKey reads every key back', () {
       for (final type in const [
+        SuitType.none(),
         SuitType.drysuit(),
         SuitType.wetsuit(mm: 5, style: 'full'),
         SuitType.wetsuit(mm: 6.5),
@@ -79,6 +84,34 @@ void main() {
         SuitType.wetsuit(mm: 5, style: 'zz_custom'),
         SuitType.wetsuit(mm: 5),
       ]);
+    });
+  });
+
+  group('SuitType no suit (issue #5144)', () {
+    test('sorts before every suit', () {
+      final sorted = [
+        const SuitType.drysuit(),
+        const SuitType.wetsuit(),
+        const SuitType.none(),
+        const SuitType.wetsuit(mm: 3, style: 'shorty'),
+      ]..sort();
+
+      expect(sorted, const [
+        SuitType.none(),
+        SuitType.wetsuit(mm: 3, style: 'shorty'),
+        SuitType.wetsuit(),
+        SuitType.drysuit(),
+      ]);
+    });
+
+    test('is neither a drysuit nor a bare wetsuit', () {
+      expect(const SuitType.none(), isNot(const SuitType.wetsuit()));
+      expect(const SuitType.none(), isNot(const SuitType.drysuit()));
+      expect(const SuitType.none().isDrysuit, isFalse);
+      expect(<SuitType>{
+        const SuitType.none(),
+        const SuitType.wetsuit(),
+      }, hasLength(2));
     });
   });
 

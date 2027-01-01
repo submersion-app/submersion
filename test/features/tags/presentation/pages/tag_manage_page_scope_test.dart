@@ -144,7 +144,7 @@ void main() {
 
     expect(
       find.text(
-        'Choose at least one: dives, sites, equipment, media, or documents',
+        'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies',
       ),
       findsOneWidget,
     );
@@ -154,7 +154,7 @@ void main() {
     // Still open, nothing written.
     expect(
       find.text(
-        'Choose at least one: dives, sites, equipment, media, or documents',
+        'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies',
       ),
       findsOneWidget,
     );

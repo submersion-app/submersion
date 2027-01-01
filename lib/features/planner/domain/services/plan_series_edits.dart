@@ -33,10 +33,13 @@ PlanSeries appendDive(
   final tanks = [
     for (final tank in previous.tanks) tank.copyWith(id: tankIds[tank.id]),
   ];
+  final segmentIds = {
+    for (final segment in previous.segments) segment.id: newId(),
+  };
   final segments = [
     for (final segment in previous.segments)
       segment.copyWith(
-        id: newId(),
+        id: segmentIds[segment.id],
         tankId: tankIds[segment.tankId] ?? segment.tankId,
       ),
   ];
@@ -45,6 +48,9 @@ PlanSeries appendDive(
     id: newId(),
     tanks: tanks,
     segments: segments,
+    // An overhead route names the segments it runs through: it follows the
+    // copies (issue #5534).
+    overhead: previous.overhead?.withSegmentIds(segmentIds, dropOthers: true),
     surfaceInterval: defaultSeriesSurfaceInterval,
     clearInitialTissueState: true,
     clearInitialExposure: true,

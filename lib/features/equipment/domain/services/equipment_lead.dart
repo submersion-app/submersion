@@ -87,21 +87,4 @@ abstract final class EquipmentLead {
     }
     return sum;
   }
-
-  /// `WeightType.name` -> kg for gear-carried ballast that names a placement.
-  /// Ballast with no placement is omitted rather than guessed at, so callers
-  /// can tell "carried, placement unknown" from "carried on the belt".
-  static Map<String, double> placementKg(Iterable<EquipmentItem> items) {
-    final byType = <String, double>{};
-    for (final item in items) {
-      final kg = kgFor(item);
-      if (kg <= 0) continue;
-      final placement = placementFor(
-        item.attrText(EquipmentAttrKeys.weightStyle),
-      );
-      if (placement == null) continue;
-      byType.update(placement.name, (v) => v + kg, ifAbsent: () => kg);
-    }
-    return byType;
-  }
 }

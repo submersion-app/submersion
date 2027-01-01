@@ -15,6 +15,7 @@ const planSetupSectionKeys = [
   'contingencies',
   'dpvTeam',
   'gear',
+  'notes',
 ];
 
 /// The info sheet for the setup section [key] (one of
@@ -79,6 +80,11 @@ InfoContent planSetupSectionInfo(
       l10n.info_plannerSetup_gear_summary,
       l10n.info_plannerSetup_gear_howToUse,
       const [DiveTerm.netBuoyancy],
+    ),
+    'notes' => (
+      l10n.info_plannerSetup_notes_summary,
+      l10n.info_plannerSetup_notes_howToUse,
+      const <DiveTerm>[],
     ),
     _ => throw ArgumentError.value(key, 'key', 'no info for this section'),
   };

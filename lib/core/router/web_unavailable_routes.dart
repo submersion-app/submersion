@@ -1,11 +1,12 @@
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 
 /// Where a browser sends the user for a screen it cannot serve.
 const String webUnavailableLocation = '/unavailable-in-browser';
 
 /// Why a feature is missing in a browser, which is what the page explains.
-enum WebUnavailableReason { hardware, background, files, icloud, git }
+enum WebUnavailableReason { hardware, background, files, icloud }
 
 /// Features whose screens a browser cannot serve, each with its reason.
 enum WebUnavailableFeature {
@@ -15,7 +16,12 @@ enum WebUnavailableFeature {
   nearby(WebUnavailableReason.hardware),
   offlineMaps(WebUnavailableReason.files),
   agentAccess(WebUnavailableReason.background),
-  marineLifeId(WebUnavailableReason.files);
+  marineLifeId(WebUnavailableReason.files),
+  offlineCopies(WebUnavailableReason.files),
+
+  /// Dive day records a GPS track with the page in the background and marks
+  /// dives from the lock screen (issue #6052).
+  diveDay(WebUnavailableReason.background);
 
   const WebUnavailableFeature(this.reason);
 
@@ -38,6 +44,10 @@ const webUnavailableRoutePrefixes = <String, WebUnavailableFeature>{
   '/settings/reparse-dives': WebUnavailableFeature.diveComputers,
   // On-device models kept as files, run by a native engine (issue #4668).
   '/settings/marine-life-identification': WebUnavailableFeature.marineLifeId,
+  // Copies of the store's media kept as files on the device (issue #5443).
+  '/settings/photos-media/offline': WebUnavailableFeature.offlineCopies,
+  // Records in the background and marks from the lock screen (issue #6052).
+  kDiveDayLocation: WebUnavailableFeature.diveDay,
 };
 
 /// Sections a browser cannot serve on a page it can, by the page's route and
@@ -45,7 +55,11 @@ const webUnavailableRoutePrefixes = <String, WebUnavailableFeature>{
 /// them out; this covers a bookmark or a typed link to one.
 const webUnavailableSections = <String, Map<String, WebUnavailableFeature>>{
   // The section's auto-connect starts a Bluetooth scan as it opens.
-  '/transfer': {'computers': WebUnavailableFeature.diveComputers},
+  // A navigation console is reached over Bluetooth as well (issue #5586).
+  '/transfer': {
+    'computers': WebUnavailableFeature.diveComputers,
+    'navConsoles': WebUnavailableFeature.diveComputers,
+  },
 };
 
 /// The feature [location] belongs to when a browser cannot serve it, or null.

@@ -55,20 +55,43 @@
 // new projection is needed. The direction the floor cannot reach, an older
 // peer's concrete value arriving here, decodes as a plain override; the
 // migration_v305/v306/v308 tests pin the floor itself.
+//
+// The floor moved 402 -> 411 with the plan's printed runtime (#5240): v411
+// adds dive_plans.summary_printed_runtime_minutes, which must describe the
+// plan's current runtime. The direction the floor cannot reach, an older
+// peer's plan edit arriving here without the key, is covered through the
+// real merge path by sync_plan_printed_runtime_old_peer_test.dart.
+//
+// The floor moved 442 -> 540 with animal groups (#5692): v540 adds the
+// synced column species.is_group. The direction the floor cannot reach, an
+// older peer's edit of a group arriving here without the key, is the second
+// to last group below: the flag this device holds must survive it.
+//
+// The floor moved 540 -> 590 with the numbers agencies give a dive center
+// (#5661): v590 adds the synced column dive_centers.affiliation_numbers. The
+// direction the floor cannot reach, an older peer's edit of a center
+// arriving here without the key, is the last group below.
+//
+// The floor moved 640 -> 650 with a dive center's WhatsApp number (#5660):
+// v650 adds the synced column dive_centers.whatsapp, covered by the same
+// group.
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
-import 'package:submersion/core/database/database.dart' hide Trip;
+import 'package:submersion/core/database/database.dart' hide DiveCenter, Trip;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
+import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
@@ -85,6 +108,7 @@ import 'package:submersion/features/checklists/domain/entities/checklist_templat
     as checklist_template;
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart'
     as trip_checklist;
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_repository.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_template_repository.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart'
@@ -102,7 +126,8 @@ import '../../../helpers/test_database.dart';
 /// The dives-table JSON keys a schema-137 (v1.7.2) build does not know.
 /// From the migration ladder: v144 added dives.visibility_meters; no other
 /// dives column landed between 138 and 153. v278 added
-/// dives.visibility_min_meters and visibility_max_meters (issue #3226).
+/// dives.visibility_min_meters and visibility_max_meters (issue #3226), and
+/// v425 dives.swell_min_meters and swell_max_meters (issue #5197).
 /// Extend this list when a later migration adds a dives column, so the
 /// projection stays a faithful model of what the oldest supported reader
 /// republishes.
@@ -110,6 +135,8 @@ const postV137DiveKeys = [
   'visibilityMeters',
   'visibilityMinMeters',
   'visibilityMaxMeters',
+  'swellMinMeters',
+  'swellMaxMeters',
 ];
 
 void main() {
@@ -121,7 +148,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -279,7 +312,13 @@ void main() {
       );
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -344,7 +383,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -537,7 +582,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     /// A regulator whose service clock carries a stamped baseline, returned
     /// as the full exported schedule row.
@@ -655,7 +706,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     test('the floor holds readers that cannot apply a scope', () {
       expect(
@@ -744,7 +801,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     test('the floor is at least 336', () {
       // v336 raised it again for issue #3356 (trip_id -> checklist_id on
@@ -858,7 +921,13 @@ void main() {
       await SyncRepository().resetSyncState();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -1017,7 +1086,13 @@ void main() {
         cloud = FakeCloudStorageProvider();
       });
 
-      tearDown(() => DatabaseService.instance.resetForTesting());
+      tearDown(() {
+        DatabaseService.instance.resetForTesting();
+        // The pulls advance the process-wide clock past a peer's, a minute
+        // ahead; left there, a later file's writes stamp clocks later than its
+        // own deletes (issue #2500).
+        SyncClock.instance.reset();
+      });
 
       SyncService buildService() => SyncService(
         syncRepository: SyncRepository(),
@@ -1104,7 +1179,13 @@ void main() {
         cloud = FakeCloudStorageProvider();
       });
 
-      tearDown(() => DatabaseService.instance.resetForTesting());
+      tearDown(() {
+        DatabaseService.instance.resetForTesting();
+        // The pulls advance the process-wide clock past a peer's, a minute
+        // ahead; left there, a later file's writes stamp clocks later than its
+        // own deletes (issue #2500).
+        SyncClock.instance.reset();
+      });
 
       SyncService buildService() => SyncService(
         syncRepository: SyncRepository(),
@@ -1191,7 +1272,13 @@ void main() {
         cloud = FakeCloudStorageProvider();
       });
 
-      tearDown(() => DatabaseService.instance.resetForTesting());
+      tearDown(() {
+        DatabaseService.instance.resetForTesting();
+        // The pulls advance the process-wide clock past a peer's, a minute
+        // ahead; left there, a later file's writes stamp clocks later than its
+        // own deletes (issue #2500).
+        SyncClock.instance.reset();
+      });
 
       SyncService buildService() => SyncService(
         syncRepository: SyncRepository(),
@@ -1282,6 +1369,232 @@ void main() {
         expect(after!['note'], 'Edited on old device');
         expect(after['sectionId'], sections.single.id);
       });
+
+      // v480 (issue #6075): the same peer knows neither re-check time.
+      Future<pre_dive_session.PreDiveSessionItem> afterPeerEdit(
+        Map<String, dynamic> Function(Map<String, dynamic> row) edit,
+      ) async {
+        final template = await PreDiveTemplateRepository().createTemplate(
+          pre_dive_template.PreDiveChecklistTemplate(
+            id: '',
+            name: 'Custom',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        );
+        final repository = PreDiveSessionRepository();
+        final session = await repository.startSession(
+          template: template,
+          items: [
+            pre_dive_session.PreDiveSessionItem(
+              id: '',
+              sessionId: '',
+              title: 'Loop assembled',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+          ],
+        );
+        final id = (await repository.getItemsForSession(session.id)).single.id;
+        Future<void> tick() => repository.updateItemState(
+          sessionId: session.id,
+          itemId: id,
+          state: pre_dive_session.PreDiveItemState.done,
+        );
+        await tick();
+        Future<DateTime> ticked() async => (await repository.getItemsForSession(
+          session.id,
+        )).single.completedAt!;
+        await repository.recordRecheckFailed(
+          sessionId: session.id,
+          itemId: id,
+          tickedAt: await ticked(),
+        );
+        await tick();
+        await repository.recordReconfirmed(
+          sessionId: session.id,
+          itemId: id,
+          tickedAt: await ticked(),
+        );
+        final row = (await SyncDataSerializer().fetchRecord(
+          'preDiveSessionItems',
+          id,
+        ))!;
+        expect(row['reconfirmedAt'], isNotNull, reason: 'precondition');
+        expect(row['recheckFailedAt'], isNotNull, reason: 'precondition');
+        await SyncRepository().resetSyncState();
+
+        final peerRow = edit(Map<String, dynamic>.from(row))
+          ..remove('reconfirmedAt')
+          ..remove('recheckFailedAt')
+          ..['hlc'] = Hlc(
+            Hlc.parse(row['hlc'] as String).physicalTime + 60000,
+            0,
+            'peer-pre480',
+          ).toString()
+          ..['updatedAt'] = (row['updatedAt'] as int) + 60000;
+        final data = SyncData(preDiveSessionItems: [peerRow]);
+        await seedPeerBaseFromPayload(
+          cloud,
+          'peer-pre480',
+          SyncPayload(
+            version: syncFormatVersion,
+            exportedAt: 9000,
+            deviceId: 'peer-pre480',
+            checksum: sha256
+                .convert(utf8.encode(jsonEncode(data.toJson())))
+                .toString(),
+            data: data,
+            deletions: const {},
+          ),
+        );
+        final result = await buildService().performSync();
+        expect(result.status, isNot(SyncResultStatus.error));
+        return (await repository.getItemsForSession(session.id)).single;
+      }
+
+      test('a note edited there keeps both local re-check times', () async {
+        final item = await afterPeerEdit(
+          (row) => row..['note'] = 'Edited on old device',
+        );
+        expect(item.note, 'Edited on old device');
+        expect(item.validReconfirmedAt, isNotNull);
+        expect(item.recheckFailedAt, isNotNull);
+      });
+
+      test('a step re-ticked there no longer counts as re-confirmed', () async {
+        final item = await afterPeerEdit(
+          (row) => row..['completedAt'] = (row['reconfirmedAt'] as int) + 30000,
+        );
+        expect(item.reconfirmedAt, isNotNull, reason: 'the peer cannot clear');
+        expect(item.validReconfirmedAt, isNull);
+        expect(item.recheckFailedAt, isNotNull);
+      });
     },
   );
+
+  group('v442 peer round-trip of an animal group (#5692)', () {
+    late FakeCloudStorageProvider cloud;
+
+    setUp(() async {
+      await setUpTestDatabase();
+      cloud = FakeCloudStorageProvider();
+    });
+
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      SyncClock.instance.reset();
+    });
+
+    test('an old peer that renames a group leaves it a group', () async {
+      final group = await SpeciesRepository().createSpecies(
+        commonName: 'Lobster',
+        category: SpeciesCategory.invertebrate,
+        isGroup: true,
+      );
+      final row = await SyncDataSerializer().fetchRecord('species', group.id);
+      expect(row!['isGroup'], isTrue, reason: 'precondition');
+      await SyncRepository().resetSyncState();
+
+      final peerRow = Map<String, dynamic>.from(row)
+        ..remove('isGroup')
+        ..['commonName'] = 'Lobsters'
+        ..['hlc'] = Hlc(
+          Hlc.parse(row['hlc'] as String).physicalTime + 60000,
+          0,
+          'peer-442',
+        ).toString();
+      final data = SyncData(species: [peerRow]);
+      final payload = SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 9000,
+        deviceId: 'peer-442',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: const {},
+      );
+      await seedPeerBaseFromPayload(cloud, 'peer-442', payload);
+      final result = await SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: cloud,
+      ).performSync();
+      expect(result.status, isNot(SyncResultStatus.error));
+
+      final after = await SyncDataSerializer().fetchRecord('species', group.id);
+      expect(after!['commonName'], 'Lobsters');
+      expect(after['isGroup'], isTrue);
+    });
+  });
+
+  group('v540 peer round-trip of a numbered dive center (#5661)', () {
+    late FakeCloudStorageProvider cloud;
+
+    setUp(() async {
+      await setUpTestDatabase();
+      cloud = FakeCloudStorageProvider();
+    });
+
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      SyncClock.instance.reset();
+    });
+
+    test('an old peer that edits a center leaves its numbers and its '
+        'WhatsApp number', () async {
+      final center = await DiveCenterRepository().createDiveCenter(
+        DiveCenter(
+          id: '',
+          name: 'Reef Divers',
+          affiliations: const ['SSI'],
+          affiliationNumbers: const {'SSI': '810100'},
+          whatsapp: '+599 717 9000',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+      final row = await SyncDataSerializer().fetchRecord(
+        'diveCenters',
+        center.id,
+      );
+      expect(row!['affiliationNumbers'], isNotNull, reason: 'precondition');
+      expect(row['whatsapp'], isNotNull, reason: 'precondition');
+      await SyncRepository().resetSyncState();
+
+      final peerRow = Map<String, dynamic>.from(row)
+        ..remove('affiliationNumbers')
+        ..remove('whatsapp')
+        ..['phone'] = '+599 717 2500'
+        ..['hlc'] = Hlc(
+          Hlc.parse(row['hlc'] as String).physicalTime + 60000,
+          0,
+          'peer-540',
+        ).toString();
+      final data = SyncData(diveCenters: [peerRow]);
+      final payload = SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 9000,
+        deviceId: 'peer-540',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: const {},
+      );
+      await seedPeerBaseFromPayload(cloud, 'peer-540', payload);
+      final result = await SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: cloud,
+      ).performSync();
+      expect(result.status, isNot(SyncResultStatus.error));
+
+      final after = await DiveCenterRepository().getDiveCenterById(center.id);
+      expect(after!.phone, '+599 717 2500');
+      expect(after.affiliationNumbers, {'SSI': '810100'});
+      expect(after.whatsapp, '+599 717 9000');
+    });
+  });
 }

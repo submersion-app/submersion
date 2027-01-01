@@ -69,6 +69,81 @@ void main() {
       );
       expect(dive['notes'], 'Current: Gegenströmung');
     });
+
+    test('the equipment weight, which no field holds, goes to the notes '
+        '(#5944)', () {
+      final dive = <String, dynamic>{'notes': 'great dive'};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          diveMate: DiveMateDiveExtras(equipmentWeightKg: 38.3),
+        ),
+        _book,
+      );
+      expect(dive['notes'], 'great dive\n\nEquipment weight: 38.3 kg');
+    });
+
+    test('a whole-kilogram equipment weight reads without decimals', () {
+      final dive = <String, dynamic>{};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          diveMate: DiveMateDiveExtras(equipmentWeightKg: 5.0),
+        ),
+        _book,
+      );
+      expect(dive['notes'], 'Equipment weight: 5 kg');
+    });
+
+    test('no equipment weight leaves the notes alone', () {
+      final dive = <String, dynamic>{'notes': 'n'};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          diveMate: DiveMateDiveExtras(equipmentWeightKg: 0),
+        ),
+        _book,
+      );
+      expect(dive['notes'], 'n');
+    });
+
+    test(
+      'splits the serial DiveMate appends to the computer model (#5943)',
+      () {
+        final dive = <String, dynamic>{
+          'diveComputerModel': 'Shearwater Perdix AI 1A2B3C4D',
+        };
+        DiveMateDiveFields.applyToDive(
+          dive,
+          const DivingLogRawDive(
+            id: 1,
+            computer: 'Shearwater Perdix AI 1A2B3C4D',
+            diveMate: DiveMateDiveExtras(),
+          ),
+          _book,
+        );
+        expect(dive['diveComputerModel'], 'Shearwater Perdix AI');
+        expect(dive['diveComputerSerial'], '1A2B3C4D');
+      },
+    );
+
+    test('leaves a computer model without a serial as it is', () {
+      final dive = <String, dynamic>{'diveComputerModel': 'Shearwater Perdix2'};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          computer: 'Shearwater Perdix2',
+          diveMate: DiveMateDiveExtras(),
+        ),
+        _book,
+      );
+      expect(dive['diveComputerModel'], 'Shearwater Perdix2');
+      expect(dive.containsKey('diveComputerSerial'), isFalse);
+    });
   });
 
   group('applyToTanks', () {

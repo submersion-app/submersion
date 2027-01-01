@@ -4429,6 +4429,12 @@ Create `lib/features/trips/presentation/widgets/trip_dives_tab.dart` holding `cl
 
 - [ ] **Step 5: The tab widget**
 
+> Superseded 2026-12-05: the pre-dive checklist button in `_ChecklistTab`
+> below, its `trips_detail_preDive_action` string and
+> `showStartSessionSheet`'s `tripId` argument were removed (see
+> `docs/design/specs/2026-12-05-pre-dive-trip-entry-removal-design.md`).
+> The tab now renders `TripChecklistsPanel` alone.
+
 Append to `lib/features/trips/presentation/widgets/trip_detail_tabs.dart`:
 
 ```dart

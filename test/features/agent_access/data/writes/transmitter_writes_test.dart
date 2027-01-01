@@ -92,6 +92,64 @@ void main() {
     expect(await h.one('transmitters', id), isNull);
   });
 
+  // Issue #5838: a transmitter moved between rented cylinders is set up
+  // with no cylinder.
+  test('on rental cylinders is stored, drops the cylinder, and stays when a '
+      'later write leaves it out', () async {
+    final id = await created({
+      'transmitter_serial': '123456',
+      'equipment_id': 'al80',
+      'on_rental_cylinders': true,
+    });
+
+    var doc = (await h.one('transmitters', id))!;
+    expect(doc['on_rental_cylinders'], isTrue);
+    expect(doc['equipment_id'], isNull);
+
+    await h.run([
+      updateOp('transmitters', id, {'role': 'stage'}),
+    ]);
+    doc = (await h.one('transmitters', id))!;
+    expect(doc['on_rental_cylinders'], isTrue);
+    expect(doc['role'], 'stage');
+
+    await h.run([
+      updateOp('transmitters', id, {
+        'on_rental_cylinders': false,
+        'equipment_id': 'al80',
+      }),
+    ]);
+    doc = (await h.one('transmitters', id))!;
+    expect(doc['on_rental_cylinders'], isFalse);
+    expect(doc['equipment_id'], 'al80');
+  });
+
+  test('a cylinder for a transmitter on rental cylinders is refused until '
+      'the switch is turned off', () async {
+    final id = await created({
+      'transmitter_serial': '123456',
+      'on_rental_cylinders': true,
+    });
+
+    final plan = await h.preview([
+      updateOp('transmitters', id, {'equipment_id': 'al80'}),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    expect(plan.items.single.block!.detail, contains('on_rental_cylinders'));
+  });
+
+  test('the transmitter write codec rejects surfaceSupply (#5753)', () async {
+    // A surface supply hose has no transmitter.
+    final plan = await h.preview([
+      createOp(
+        'transmitters',
+        key({'transmitter_serial': '123456', 'role': 'surfaceSupply'}),
+      ),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
   test('a key needs a serial or a computer channel', () async {
     final plan = await h.preview([
       createOp('transmitters', key({'role': 'backGas'})),
@@ -136,6 +194,87 @@ void main() {
 
     expect(plan.items.first.block!.reason, BlockReason.duplicateRecord);
     expect(plan.items.last.block!.reason, BlockReason.duplicateRecord);
+  });
+
+  // A placed download key stays unconfigured, and is set up all the same.
+  test('a key that shares its serial with one on a configuration can still be '
+      'edited (#3367)', () async {
+    final first = await created({'transmitter_serial': '076287'});
+    await gear('tx2', 'transmitter');
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'placed',
+            diverId: const Value(kDiverA),
+            label: 'Transmitter 76287',
+            tankRole: 'backGas',
+            transmitterSerial: const Value('76287'),
+            transmitterEquipmentId: const Value('tx2'),
+            isConfigured: const Value(false),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    final edit = updateOp('transmitters', first, {'role': 'deco'});
+    expect((await h.preview([edit])).items.single.block, isNotNull);
+
+    await db.customStatement(
+      "INSERT INTO cylinder_configs (id, diver_id, name, created_at, "
+      "updated_at) VALUES ('cfg', '$kDiverA', 'Doubles', 1, 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO cylinder_config_items (id, config_id, tank_role, '
+      'transmitter_equipment_id, created_at, updated_at) '
+      "VALUES ('i1', 'cfg', 'backGas', 'tx2', 1, 1)",
+    );
+    expect((await h.preview([edit])).items.single.block, isNull);
+  });
+
+  // One serial typed as the label prints it and as a download reports it
+  // (issue #3367).
+  test('a key that shares its stored serial with another set-up key can still '
+      'be edited, and a new clash is refused', () async {
+    final first = await created({'transmitter_serial': '76287'});
+    await gear('tx2', 'transmitter');
+    final other = await created({
+      'transmitter_serial': '99001',
+      'transmitter_equipment_id': 'tx2',
+    });
+    await (db.update(db.transmitters)..where((r) => r.id.equals(other))).write(
+      const TransmittersCompanion(transmitterSerial: Value('076287')),
+    );
+
+    final edit = await h.preview([
+      updateOp('transmitters', first, {'role': 'deco'}),
+    ]);
+    expect(edit.items.single.block, isNull);
+    await h.apply(edit);
+    expect((await h.one('transmitters', first))!['role'], 'deco');
+
+    // Both in one set: neither takes the serial from the other.
+    final both = await h.preview([
+      updateOp('transmitters', first, {'role': 'stage'}),
+      updateOp('transmitters', other, {'role': 'bailout'}),
+    ]);
+    expect([for (final i in both.items) i.block], [null, null]);
+    await h.apply(both);
+    expect((await h.one('transmitters', first))!['role'], 'stage');
+    expect((await h.one('transmitters', other))!['role'], 'bailout');
+
+    // Two that take a serial new to both still clash.
+    final taken = await h.preview([
+      updateOp('transmitters', first, {'transmitter_serial': '42'}),
+      updateOp('transmitters', other, {'transmitter_serial': '042'}),
+    ]);
+    expect(taken.items.first.block, isNull);
+    expect(taken.items.last.block!.reason, BlockReason.duplicateRecord);
+
+    final third = await created({'transmitter_serial': '555'});
+    final plan = await h.preview([
+      updateOp('transmitters', third, {'transmitter_serial': '0076287'}),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.duplicateRecord);
   });
 
   test('setup fields apply to every key of the item, listed', () async {

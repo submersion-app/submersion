@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_gap_service.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
@@ -84,6 +85,37 @@ const _blueHole = CataloguePair(
   fields: {CatalogueGapField.position, CatalogueGapField.country},
 );
 
+/// A linked site whose record corrected its depth from 25 m to 30 m while
+/// the diver typed 28 m (issue #5218), with a description to fill.
+const _bari = CataloguePair(
+  site: DiveSite(
+    id: 'bari',
+    name: 'Bari Reef',
+    location: _here,
+    maxDepth: 28,
+    catalogueId: 'r_bari',
+  ),
+  record: CatalogueSite(
+    id: 'r_bari',
+    name: 'Bari Reef',
+    location: _here,
+    maxDepth: 30,
+    description: 'Reef off the hotel pier',
+    source: 'osm',
+  ),
+  kind: CataloguePairKind.linked,
+  fields: {CatalogueGapField.description},
+  distanceMeters: 0,
+  updates: {
+    CatalogueGapField.depth: (
+      was: [null, 25.0],
+      now: [null, 30.0],
+      yours: [null, 28.0],
+      startTicked: false,
+    ),
+  },
+);
+
 final _pairs = StateProvider<List<CataloguePair>?>((ref) => null);
 
 void main() {
@@ -99,6 +131,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     required List<CataloguePair>? pairs,
+    DepthUnit depthUnit = DepthUnit.meters,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -108,7 +141,9 @@ void main() {
     container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        settingsProvider.overrideWith(
+          (ref) => MockSettingsNotifier(AppSettings(depthUnit: depthUnit)),
+        ),
         validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
         catalogueGapServiceProvider.overrideWithValue(service),
         _pairs.overrideWith((ref) => pairs),
@@ -652,5 +687,73 @@ void main() {
     await pump(tester, pairs: [_thistlegorm]);
 
     expect(find.text('Adds: link, 32m'), findsOneWidget);
+  });
+
+  group('updates (issue #5218)', () {
+    testWidgets('the Updated section sits between the others', (tester) async {
+      await pump(tester, pairs: [_saltPier, _bari, _thistlegorm]);
+      final same = tester.getTopLeft(find.text('Same site (1)')).dy;
+      final updated = tester
+          .getTopLeft(find.text('Updated in the catalogue (1)'))
+          .dy;
+      final check = tester.getTopLeft(find.text('Check these (1)')).dy;
+      expect(same < updated && updated < check, isTrue);
+    });
+
+    testWidgets("depths read in the diver's units", (tester) async {
+      await pump(tester, pairs: [_bari], depthUnit: DepthUnit.feet);
+      final changed = find.textContaining('Changed: Depth Range');
+      expect(changed, findsOneWidget);
+      final text = (tester.widget(changed) as Text).data!;
+      expect(text, contains('ft'));
+      expect(text, contains('yours'));
+      expect(text, isNot(contains('m)')));
+    });
+
+    testWidgets('a correction chosen in the comparison is not applied once '
+        'the catalogue changes it again', (tester) async {
+      await pump(tester, pairs: [_bari]);
+      // The diver ticks the 30 m correction and closes the comparison.
+      await tester.tap(find.text('Bari Reef'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Depth Range'));
+      await tester.pump();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      // A newer catalogue now says 35 m, which the diver has not seen.
+      container.read(_pairs.notifier).state = [
+        CataloguePair(
+          site: _bari.site,
+          record: _bari.record,
+          kind: CataloguePairKind.linked,
+          fields: _bari.fields,
+          distanceMeters: 0,
+          updates: {
+            CatalogueGapField.depth: (
+              was: const [null, 25.0],
+              now: const [null, 35.0],
+              yours: const [null, 28.0],
+              startTicked: false,
+            ),
+          },
+        ),
+      ];
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply (1)'));
+      await tester.pumpAndSettle();
+      expect(service.applied.single.single.updates, isEmpty);
+    });
+
+    testWidgets('the list leaves an unticked update offered', (tester) async {
+      await pump(tester, pairs: [_bari]);
+      // The description ticks the row; the depth update starts unticked.
+      expect(ticked(tester, 'Bari Reef'), isTrue);
+      await tester.tap(find.text('Apply (1)'));
+      await tester.pumpAndSettle();
+      final request = service.applied.single.single;
+      expect(request.fields, {CatalogueGapField.description});
+      expect(request.updates, isEmpty);
+      expect(request.settleUnticked, isFalse);
+    });
   });
 }

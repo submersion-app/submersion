@@ -46,7 +46,13 @@ class PrivacyCheck {
   /// Whether [column] holds text the check compares against the sources.
   static bool isPersonalText(GeneratedColumn<Object> column) =>
       column.type == DriftSqlType.string &&
+      !_schemaIdentifierColumns.contains(column.name) &&
       personalColumn.hasMatch(column.name);
+
+  /// Columns whose names end like a personal one but that hold the app's own
+  /// table and column names (the sync change log), which every logbook
+  /// carries too.
+  static const _schemaIdentifierColumns = {'table_name', 'column_name'};
 
   static final personalColumn = RegExp(
     r'(name|notes|note|description|serial|email|phone|address|buddy|'
