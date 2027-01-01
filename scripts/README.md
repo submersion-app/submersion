@@ -42,6 +42,8 @@ came from in its docstring.
   stays in its own process.
 - `scripts/checks/check_dependabot_gemfiles.py`: Dependabot can parse every
   Gemfile and an update entry covers it.
+- `scripts/checks/check_dex_jni_members.py`: an Android APK or AAB defines the
+  members `libdc_jni.cpp` looks up by name.
 - `scripts/checks/check_docs_links.py`: links into and within `docs/`
   resolve, and the retired docs folders stay gone.
 - `scripts/checks/check_flutter_setup_retried.py`: every workflow sets up

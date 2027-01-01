@@ -317,7 +317,9 @@ class NativeTraceTests(unittest.TestCase):
     def test_kept_bridge_passes(self):
         ok, lines = self._run(TRACE_GREEN)
         self.assertTrue(ok)
-        self.assertTrue(any("ok    NativeTrace" in line for line in lines))
+        self.assertTrue(any("ok    NativeTrace" in line
+                            and "INSTANCE not renamed" in line
+                            for line in lines))
 
     def test_removed_class_fails(self):
         ok, lines = self._run("")
@@ -351,7 +353,8 @@ class NativeTraceTests(unittest.TestCase):
 
     def test_renamed_instance_field_fails(self):
         # The JNI code reads the Kotlin object through its INSTANCE field. R8
-        # lists a field only when it renames it, so absence is healthy.
+        # lists a field only when it renames it; check_dex_jni_members.py
+        # proves that it exists.
         ok, lines = self._run(
             TRACE_GREEN +
             "    com.submersion.libdivecomputer.NativeTrace INSTANCE -> a\n")

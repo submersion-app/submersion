@@ -165,16 +165,23 @@ static int fake_write(void *userdata, const void *data, size_t size,
     return LIBDC_STATUS_SUCCESS;
 }
 
-static int fake_close(void *userdata) { (void)userdata; return 0; }
+// The summary lines logged by the time the link was closed.
+static char g_lines_before_close[1024];
+static char g_summary_lines[1024];
+
+static int fake_close(void *userdata) {
+    (void)userdata;
+    memcpy(g_lines_before_close, g_summary_lines, sizeof(g_summary_lines));
+    return 0;
+}
 
 static void on_dive(const libdc_parsed_dive_t *dive, void *userdata) {
     (void)dive; (void)userdata;
 }
 
-// Every "Fingerprint:" line the run logged, newline-separated, and the
-// lines it logged at the summary level the exported log keeps.
+// Every "Fingerprint:" line the run logged, newline-separated.
+// g_summary_lines holds those at the summary level the exported log keeps.
 static char g_fingerprint_lines[1024];
-static char g_summary_lines[1024];
 
 static void append(char *buf, size_t size, const char *message) {
     size_t used = strlen(buf);
@@ -197,6 +204,7 @@ static void run_session(const char *vendor, const char *product,
                         unsigned int size, int has_cutoff) {
     g_fingerprint_lines[0] = '\0';
     g_summary_lines[0] = '\0';
+    g_lines_before_close[0] = '\0';
     libdc_set_log_callback(capture_log, NULL);
 
     libdc_io_callbacks_t cbs;
@@ -288,6 +296,22 @@ static void test_a_computer_that_does_not_open_logs_its_transfer(void) {
     printf("PASS: test_a_computer_that_does_not_open_logs_its_transfer\n");
 }
 
+// Closing talks to some computers: the Oceanic Atom2 driver sends a quit
+// command and can retry it. That time belongs in the line, so it comes after
+// the close, which is the last thing the run does with the link.
+static void test_the_transfer_line_covers_the_close(void) {
+    run_with(NULL, 0);
+    assert(strstr(g_lines_before_close, "Fingerprint:") != NULL);
+    assert(strstr(g_lines_before_close, "Transfer:") == NULL);
+    assert(strstr(g_summary_lines, "Transfer:") != NULL);
+
+    // The same for a computer that does not open.
+    run_computer("Mares", "Genius", 0x1C);
+    assert(strcmp(g_lines_before_close, "") == 0);
+    assert(strstr(g_summary_lines, "Transfer:") != NULL);
+    printf("PASS: test_the_transfer_line_covers_the_close\n");
+}
+
 static void test_a_run_logs_a_refused_fingerprint(void) {
     const unsigned char fingerprint[] = {1, 2, 3, 4, 5};
     run_with(fingerprint, sizeof(fingerprint));
@@ -348,6 +372,7 @@ int main(void) {
     test_a_run_with_a_cutoff_says_it_stops_there();
     test_a_run_ends_with_its_transfer_line();
     test_a_computer_that_does_not_open_logs_its_transfer();
+    test_the_transfer_line_covers_the_close();
     printf("All download log line tests passed.\n");
     return 0;
 }

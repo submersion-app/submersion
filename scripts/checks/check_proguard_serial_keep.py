@@ -232,8 +232,10 @@ def _check_trace(report):
         return False, [f"  FAIL  {b} -- libdc_jni.cpp looks up this exact name, "
                        "and libdivecomputer's errors never reach the exported "
                        "log without it" for b in bad]
-    return True, [f"  ok    NativeTrace: class, {TRACE_FIELD} and "
-                  f"{TRACE_METHOD}() preserved"]
+    # A mapping has no line for a field R8 removed, so that it still exists is
+    # for check_dex_jni_members.py to say.
+    return True, [f"  ok    NativeTrace: class and {TRACE_METHOD}() preserved, "
+                  f"{TRACE_FIELD} not renamed"]
 
 
 def check_mapping(path):

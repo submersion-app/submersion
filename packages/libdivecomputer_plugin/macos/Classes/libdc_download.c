@@ -1252,7 +1252,9 @@ static void log_download_line(const char *line) {
     }
 }
 
-// Says where the run's time went, once it has nothing left to transfer.
+// Says where the run's time went. Logged once the device and the stream are
+// closed: closing talks to some computers, such as the Oceanic Atom2 family,
+// and the caller waits for that too.
 static void log_transfer(const bridge_io_t *io, int dives_delivered,
                          unsigned long long started_us) {
     char line[256];
@@ -1410,8 +1412,8 @@ int libdc_download_run(
                              iostream);
     if (status != DC_STATUS_SUCCESS) {
         set_error(&state, "Failed to open device");
-        log_transfer(&bridge_io, 0, started_us);
         dc_iostream_close(iostream);
+        log_transfer(&bridge_io, 0, started_us);
         dc_descriptor_free(state.descriptor);
         return (int)status;
     }
@@ -1464,8 +1466,6 @@ int libdc_download_run(
         device, sync_clock,
         status == DC_STATUS_SUCCESS && !cancel_flag_get(&session->cancelled));
 
-    log_transfer(&bridge_io, state.dive_count, started_us);
-
     int result = 0;
     if (status != DC_STATUS_SUCCESS) {
         if (cancel_flag_get(&session->cancelled)) {
@@ -1499,6 +1499,7 @@ int libdc_download_run(
     // 9. Cleanup.
     dc_device_close(device);
     dc_iostream_close(iostream);
+    log_transfer(&bridge_io, state.dive_count, started_us);
     dc_descriptor_free(state.descriptor);
 
     return result;
