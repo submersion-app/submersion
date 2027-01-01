@@ -171,6 +171,7 @@ class _Controls extends ConsumerWidget {
               computer.isBackup,
           stored: computer.isBackup,
           onChanged: _backupChange(ref, controller),
+          removePastBlocked: operations?.reason,
           onRemovePast: () => runDiveComputerOperation(
             operations,
             () => removeBackupCylinders(
