@@ -288,10 +288,9 @@ List<CellFilterOption> diveCellFilterOptions({
     case DiveColumnFilterKind.text:
       return onlyExclude(StringValue(raw as String), raw);
     case DiveColumnFilterKind.enumValue:
-      return onlyExclude(
-        EnumValue((raw as Enum).name, label: displayed),
-        displayed,
-      );
+      // The stored name alone, as the rules builder writes it: the rule is
+      // saved and synced, and the parser reads a built-in value by its name.
+      return onlyExclude(EnumValue((raw as Enum).name), displayed);
     case DiveColumnFilterKind.boolean:
       return onlyExclude(BoolValue(raw as bool), displayed);
     case DiveColumnFilterKind.headerOnly:

@@ -3,7 +3,10 @@ import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart' as enums;
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/query/compiler/query_validator.dart';
+import 'package:submersion/core/query/domain/query_json.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/core/query/syntax/query_parser.dart';
+import 'package:submersion/core/query/syntax/query_printer.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -445,6 +448,44 @@ void main() {
           name,
           name,
         ], reason: '$field ${l10n.localeName}');
+      }
+    }
+  });
+
+  // The rule is saved and synced, and its text can be edited, so it holds the
+  // stored name alone: a translated label would print in every language and
+  // the parser would refuse it.
+  test('an enum rule holds no display text and reads back', () {
+    final d = base.copyWith(
+      entryMethod: enums.EntryMethod.shore,
+      exitMethod: enums.EntryMethod.shore,
+      diveMode: enums.DiveMode.ccr,
+    );
+    final printer = QueryPrinter(
+      appQueryRegistry,
+      diveQueryEntity,
+      kMetricPrefs,
+    );
+    final parser = QueryParser(
+      appQueryRegistry,
+      diveQueryEntity,
+      ParseContext(
+        prefs: kMetricPrefs,
+        now: DateTime(2026, 4, 1),
+        names: const MapNameResolver({}),
+      ),
+    );
+    for (final field in [
+      DiveField.entryMethod,
+      DiveField.exitMethod,
+      DiveField.diveMode,
+    ]) {
+      for (final o in options(field, d, l10n: AppLocalizationsDe())) {
+        expect('${queryNodeToJson(o.rule)}', isNot(contains('label')));
+        final text = printer.print(o.rule);
+        final parsed = parser.parse(text);
+        expect(parsed, isA<ParseOk>(), reason: text);
+        expect((parsed as ParseOk).node, o.rule, reason: text);
       }
     }
   });
