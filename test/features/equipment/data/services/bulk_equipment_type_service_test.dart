@@ -22,6 +22,13 @@ import '../../../../helpers/test_database.dart';
 /// written by then, so only the savepoint can take it back.
 class _FailingRepository extends EquipmentRepository {
   String? failingId;
+  String? unreadableId;
+
+  @override
+  Future<EquipmentItem?> getEquipmentById(String id) {
+    if (id == unreadableId) throw StateError('row cannot be read');
+    return super.getEquipmentById(id);
+  }
 
   @override
   Future<List<EquipmentAttribute>> saveAttributes(
@@ -374,6 +381,18 @@ void main() {
     expect(result.receipt.failed, 1);
     expect(result.receipt.retyped.single.id, fine.id);
     expect((await stored(broken)).type, EquipmentType.other);
+    expect((await stored(fine)).type, EquipmentType.fins);
+  });
+
+  test('an item that cannot be read does not stop the rest', () async {
+    final broken = await add('Broken');
+    final fine = await add('Fine');
+    repo.unreadableId = broken.id;
+
+    final result = await change([broken, fine], EquipmentType.fins);
+
+    expect(result.receipt.failed, 1);
+    expect(result.receipt.retyped, hasLength(1));
     expect((await stored(fine)).type, EquipmentType.fins);
   });
 

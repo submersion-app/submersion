@@ -102,12 +102,10 @@ class BulkEquipmentTypeService {
   );
 
   /// [ids] with each item after the one it is fitted to, otherwise in the
-  /// order given.
+  /// order given. One that cannot be read keeps its place: its own change
+  /// reports the failure.
   Future<Set<String>> _hostsFirst(List<String> ids) async {
-    final hostOf = {
-      for (final id in ids)
-        id: (await _repository.getEquipmentById(id))?.parentEquipmentId,
-    };
+    final hostOf = {for (final id in ids) id: await _hostOf(id)};
     final ordered = <String>{};
     for (final id in ids) {
       final chain = <String>{};
@@ -118,6 +116,19 @@ class BulkEquipmentTypeService {
       ordered.addAll(chain.toList().reversed);
     }
     return ordered;
+  }
+
+  Future<String?> _hostOf(String id) async {
+    try {
+      return (await _repository.getEquipmentById(id))?.parentEquipmentId;
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read what equipment $id is fitted to',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 
   Future<RetypedItem> _retype(EquipmentItem before, EquipmentItem next) async {
