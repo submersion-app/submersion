@@ -231,6 +231,7 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.action),
       content: Column(
         mainAxisSize: MainAxisSize.min,

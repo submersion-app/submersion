@@ -39,6 +39,7 @@ class CenterWrites extends WritableEntry {
       'postal_code',
       'country',
       'phone',
+      'whatsapp',
       'email',
       'website',
     ])
@@ -233,6 +234,7 @@ class CenterWrites extends WritableEntry {
       longitude: kept('longitude', center.longitude),
       country: kept('country', center.country),
       phone: kept('phone', center.phone),
+      whatsapp: kept('whatsapp', center.whatsapp),
       email: kept('email', center.email),
       website: kept('website', center.website),
       affiliations: affiliations is String

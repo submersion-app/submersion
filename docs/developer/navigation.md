@@ -151,7 +151,11 @@ GoRoute(
 |------|------|--------|
 | `/sites` | sites | SiteListPage |
 | `/sites/map` | sitesMap | SiteMapPage |
-| `/sites/import` | importSite | SiteImportPage |
+| `/sites/catalogue` | siteCatalogue | SiteCatalogueBrowserPage (`section`, `country`, `region` and `q` say what it shows) |
+| `/sites/catalogue/:catalogueId` | catalogueSite | CatalogueSitePage |
+| `/sites/import` | importSite | Redirects to `/sites/catalogue`, keeping `q` |
+| `/sites/lakes` | lakeList | Redirects to `/sites/catalogue?section=lakes` |
+| `/sites/lakes/:waterId` | lakeMap | LakeMapPage |
 | `/sites/new` | newSite | SiteDetailPage (a new site, unlocked) |
 | `/sites/merge` | mergeSite | SiteMergePage |
 | `/sites/:siteId` | siteDetail | SiteDetailPage |
@@ -235,7 +239,7 @@ GoRoute(
 | `/planning` | planning | PlanningPage |
 | `/planning/dive-planner` | divePlanner | DivePlannerPage |
 | `/planning/dive-planner/:planId` | editPlan | DivePlannerPage |
-| `/planning/deco-calculator` | decoCalculator | DecoCalculatorPage |
+| `/planning/deco-calculator` | (none) | Redirects to `/planning/dive-planner` (the Deco Calculator was removed, issue #6135) |
 | `/planning/gas-calculators` | gasCalculators | GasCalculatorsPage |
 | `/planning/weight-calculator` | weightCalculator | WeightCalculatorPage |
 | `/planning/surface-interval` | surfaceInterval | SurfaceIntervalToolPage |

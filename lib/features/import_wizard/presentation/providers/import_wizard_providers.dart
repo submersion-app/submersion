@@ -11,6 +11,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_computer/data/services/download_site_linker.dart';
+import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_match_service.dart';
 import 'package:submersion/features/gps_log/data/services/import_track_stamp.dart';
@@ -66,6 +68,7 @@ class ImportWizardState {
     this.duplicateActions = const {},
     this.pendingDuplicateReview = const {},
     this.retainSourceDiveNumbers = false,
+    this.pickedPriceCurrency,
     this.duplicateCheckFailed = false,
     this.isRetargeting = false,
     this.diveSortField = DiveReviewSortField.date,
@@ -84,6 +87,9 @@ class ImportWizardState {
     this.rulesFailed = false,
     this.ruleSkippedRules = const [],
     this.ruleSkippedActions = const [],
+    this.autoSites = AutoSiteAssignment.empty,
+    this.autoSitesUndone = false,
+    this.autoSitesUndoFailed = false,
   });
 
   /// The current wizard step index.
@@ -110,6 +116,11 @@ class ImportWizardState {
   /// When true, imported dives keep their original dive numbers from the
   /// source file instead of being auto-assigned sequential numbers.
   final bool retainSourceDiveNumbers;
+
+  /// The currency the diver picked for prices the file gives without one
+  /// (issue #6235), or null while the default stands. Kept beside the bundle
+  /// because going Back and Next builds a new one.
+  final String? pickedPriceCurrency;
 
   /// Which field the dive tab's non-duplicate rows are sorted by.
   final DiveReviewSortField diveSortField;
@@ -178,6 +189,16 @@ class ImportWizardState {
   final List<String> ruleSkippedRules;
   final List<String> ruleSkippedActions;
 
+  /// The dives a dive computer download linked to the nearest own site
+  /// (issue #5967), for the summary to list and undo.
+  final AutoSiteAssignment autoSites;
+
+  /// The summary's Undo unlinked [autoSites].
+  final bool autoSitesUndone;
+
+  /// The summary's Undo failed; the links stand.
+  final bool autoSitesUndoFailed;
+
   ImportWizardState copyWith({
     int? currentStep,
     ImportBundle? bundle,
@@ -186,6 +207,7 @@ class ImportWizardState {
     Map<ImportEntityType, Map<int, DuplicateAction>>? duplicateActions,
     Map<ImportEntityType, Set<int>>? pendingDuplicateReview,
     bool? retainSourceDiveNumbers,
+    String? pickedPriceCurrency,
     bool? duplicateCheckFailed,
     bool? isRetargeting,
     DiveReviewSortField? diveSortField,
@@ -207,6 +229,9 @@ class ImportWizardState {
     bool? rulesFailed,
     List<String>? ruleSkippedRules,
     List<String>? ruleSkippedActions,
+    AutoSiteAssignment? autoSites,
+    bool? autoSitesUndone,
+    bool? autoSitesUndoFailed,
   }) {
     return ImportWizardState(
       currentStep: currentStep ?? this.currentStep,
@@ -217,6 +242,7 @@ class ImportWizardState {
           pendingDuplicateReview ?? this.pendingDuplicateReview,
       retainSourceDiveNumbers:
           retainSourceDiveNumbers ?? this.retainSourceDiveNumbers,
+      pickedPriceCurrency: pickedPriceCurrency ?? this.pickedPriceCurrency,
       duplicateCheckFailed: duplicateCheckFailed ?? this.duplicateCheckFailed,
       isRetargeting: isRetargeting ?? this.isRetargeting,
       diveSortField: diveSortField ?? this.diveSortField,
@@ -238,6 +264,9 @@ class ImportWizardState {
       rulesFailed: rulesFailed ?? this.rulesFailed,
       ruleSkippedRules: ruleSkippedRules ?? this.ruleSkippedRules,
       ruleSkippedActions: ruleSkippedActions ?? this.ruleSkippedActions,
+      autoSites: autoSites ?? this.autoSites,
+      autoSitesUndone: autoSitesUndone ?? this.autoSitesUndone,
+      autoSitesUndoFailed: autoSitesUndoFailed ?? this.autoSitesUndoFailed,
     );
   }
 
@@ -284,6 +313,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     DiveHealthMetricsService? healthMetrics,
     ImportJobNotifier? job,
     bool continuesWithoutWizard = false,
+    DownloadSiteLinker? siteLinker,
   }) : _tagRepository = tagRepository,
        _diverId = diverId,
        _ruleEngine = ruleEngine,
@@ -292,6 +322,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
        _healthMetrics = healthMetrics,
        _job = job,
        _continuesWithoutWizard = continuesWithoutWizard,
+       _siteLinker = siteLinker,
        super(const ImportWizardState());
 
   static final _log = LoggerService.forClass(ImportWizardNotifier);
@@ -317,6 +348,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// (issue #637). Null where Health is not available, and in tests that do
   /// not need it.
   final DiveHealthMetricsService? _healthMetrics;
+
+  /// Links the new dives of a dive computer download, or of a Garmin watch
+  /// read by cable, to the nearest own site (issue #5967). Null for a source
+  /// that never reads a device, and in tests that do not need it.
+  final DownloadSiteLinker? _siteLinker;
   String? _diverId;
 
   /// The app-wide job an import runs as (see [importJobProvider]): it owns
@@ -421,8 +457,29 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     state = state.copyWith(isCancellationRequested: true);
   }
 
+  /// Unlinks the sites the download linked on its own (issue #5967).
+  Future<void> undoAutoSites() async {
+    final linker = _siteLinker;
+    final linked = state.autoSites.linked;
+    if (linker == null || linked.isEmpty || state.autoSitesUndone) return;
+    try {
+      await linker.undo(linked);
+      if (!mounted) return;
+      state = state.copyWith(autoSitesUndone: true, autoSitesUndoFailed: false);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Undoing the automatic site links failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) return;
+      state = state.copyWith(autoSitesUndoFailed: true);
+    }
+  }
+
   @override
   void dispose() {
+    _siteLinker?.dispose();
     final token = _cancelToken;
     if (token != null) {
       final job = _job;
@@ -480,6 +537,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// fingerprint or source UUID is already one of the matched dive's
   /// `dive_data_sources` keys) — auto-consolidating it would fold the same
   /// data in a second time.
+  ///
+  /// A currency the diver already picked for this import replaces the one
+  /// [bundle] offers, when it has prices to ask about (issue #6235).
   ///
   /// [duplicateCheckFailed] records that [bundle] is shown without duplicate
   /// detection, which the review step reports.
@@ -583,7 +643,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     }
 
     state = state.copyWith(
-      bundle: bundle,
+      bundle: bundle.priceCurrency == null
+          ? bundle
+          : bundle.copyWith(priceCurrency: state.pickedPriceCurrency),
       duplicateCheckFailed: duplicateCheckFailed,
       selections: selections,
       duplicateActions: duplicateActions,
@@ -733,6 +795,17 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// the source file.
   void setRetainSourceDiveNumbers(bool value) {
     state = state.copyWith(retainSourceDiveNumbers: value);
+  }
+
+  /// Reads the file's prices in [code] for this import (issue #6235). Does
+  /// nothing when the review step has no currency to ask about.
+  void setPriceCurrency(String code) {
+    final bundle = state.bundle;
+    if (bundle?.priceCurrency == null) return;
+    state = state.copyWith(
+      bundle: bundle!.copyWith(priceCurrency: code),
+      pickedPriceCurrency: code,
+    );
   }
 
   /// Change the dive review list's sort field.
@@ -1280,6 +1353,15 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
               isCancelled: () => token.isCancelled,
             );
 
+      // The nearest own site for the new dives that still have none, after
+      // the rules so a rule's site wins (issue #5967). Dives read from files
+      // keep the site review. Never throws.
+      final linker = _siteLinker;
+      final autoSites =
+          token.isCancelled || linker == null || !result.fromDeviceDownload
+          ? AutoSiteAssignment.empty
+          : await linker.link(result, activeDiverId: _diverId);
+
       // Heart rate and recovery from Apple Health for the recent dives, the
       // new ones included (issue #637). In the background: Health reads must
       // not hold the summary, and they never throw.
@@ -1296,6 +1378,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         rulesFailed: rules.failed,
         ruleSkippedRules: rules.skippedRules,
         ruleSkippedActions: rules.skippedActions,
+        autoSites: autoSites,
       );
     } catch (e, stackTrace) {
       // The summary shows only the message; the trace is what finds the

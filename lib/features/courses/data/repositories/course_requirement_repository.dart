@@ -244,7 +244,7 @@ class CourseRequirementRepository {
     RequirementKind.ccrHours => {
       'dives',
       ...measuredRuntimeTables,
-      if (requirement.equipmentId != null) 'dive_equipment',
+      if (requirement.equipmentId != null) ...kDiveGearTables,
     },
     _ => query?.tablesTouched ?? const {},
   };
@@ -279,9 +279,8 @@ class CourseRequirementRepository {
           'SELECT COALESCE(SUM(${measuredRuntimeSecondsSql('d')}), 0) '
           'AS seconds FROM dives d '
           "WHERE d.dive_mode = 'ccr' AND ${_loggedDiveScope('d')} "
-          '${equipmentId == null ? '' : 'AND EXISTS (SELECT 1 FROM '
-                    'dive_equipment de WHERE de.dive_id = d.id '
-                    'AND de.equipment_id = ?)'}',
+          // Any gear link counts, as in the dive list these hours open.
+          '${equipmentId == null ? '' : 'AND ? IN (${gearIdsOfDiveSql('d.id')})'}',
           variables: [
             Variable.withString(diverId),
             if (equipmentId != null) Variable.withString(equipmentId),
@@ -587,7 +586,17 @@ class CourseRequirementRepository {
       final completionDate = course.completionDate;
       // Course dates are local timestamps (Mark as Completed stores now), and
       // dive times are wall-clock UTC, so compare whole wall-clock days.
-      final courseStart = _wallClockDayStart(course.startDate);
+      if (course.startDate == null && completionDate == null) {
+        return await _selectCandidates(
+          course,
+          window: 'AND $assigned',
+          orderAndLimit: 'ORDER BY d.dive_date_time DESC LIMIT 10',
+          variables: const [],
+        );
+      }
+      final courseStart = _wallClockDayStart(
+        course.startDate ?? completionDate!,
+      );
       final courseEnd = completionDate == null
           ? null
           : _wallClockDayStart(completionDate) + Duration.millisecondsPerDay;

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 
 void main() {
@@ -29,24 +28,6 @@ void main() {
       expect(GasColors.nitrox, isNot(GasColors.oxygen));
       expect(GasColors.nitrox, isNot(GasColors.trimix));
       expect(GasColors.oxygen, isNot(GasColors.trimix));
-    });
-  });
-
-  group('GasColors.forGasType', () {
-    test('returns air color for GasType.air', () {
-      expect(GasColors.forGasType(GasType.air), GasColors.air);
-    });
-
-    test('returns nitrox color for GasType.nitrox', () {
-      expect(GasColors.forGasType(GasType.nitrox), GasColors.nitrox);
-    });
-
-    test('returns oxygen color for GasType.oxygen', () {
-      expect(GasColors.forGasType(GasType.oxygen), GasColors.oxygen);
-    });
-
-    test('returns trimix color for GasType.trimix', () {
-      expect(GasColors.forGasType(GasType.trimix), GasColors.trimix);
     });
   });
 
@@ -85,40 +66,6 @@ void main() {
     test('trimix takes precedence over oxygen', () {
       const mix = GasMix(o2: 100, he: 1);
       expect(GasColors.forGasMix(mix), GasColors.trimix);
-    });
-  });
-
-  group('GasColors.forMixPercent', () {
-    test('returns air for standard air percentages', () {
-      expect(GasColors.forMixPercent(21, 0), GasColors.air);
-    });
-
-    test('returns air for 22% O2 (boundary)', () {
-      expect(GasColors.forMixPercent(22, 0), GasColors.air);
-    });
-
-    test('returns nitrox for O2 above 22%', () {
-      expect(GasColors.forMixPercent(32, 0), GasColors.nitrox);
-    });
-
-    test('returns trimix when He is present', () {
-      expect(GasColors.forMixPercent(21, 35), GasColors.trimix);
-    });
-
-    test('returns oxygen for 99% O2', () {
-      expect(GasColors.forMixPercent(99, 0), GasColors.oxygen);
-    });
-
-    test('returns oxygen for 100% O2', () {
-      expect(GasColors.forMixPercent(100, 0), GasColors.oxygen);
-    });
-
-    test('trimix takes precedence over nitrox', () {
-      expect(GasColors.forMixPercent(32, 20), GasColors.trimix);
-    });
-
-    test('trimix takes precedence over oxygen', () {
-      expect(GasColors.forMixPercent(100, 1), GasColors.trimix);
     });
   });
 

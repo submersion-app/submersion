@@ -376,7 +376,9 @@ class _AccountChooserState extends ConsumerState<AccountChooser> {
   String? _offerHint(BuildContext context, AccountKindOffer offer) {
     final l10n = context.l10n;
     if (offer == AccountKindOffer.git) {
-      return l10n.settings_cloudSync_provider_git_subtitle;
+      return ref.watch(deviceCapabilitiesProvider).isBrowser
+          ? l10n.settings_cloudSync_provider_git_subtitle_browser
+          : l10n.settings_cloudSync_provider_git_subtitle;
     }
     if (!widget.offerHints) return null;
     return switch (offer) {

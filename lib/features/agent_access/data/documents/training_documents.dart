@@ -11,6 +11,7 @@ import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 
 /// The agent-facing document for a buddy. Contact details stay in; the photo
 /// bytes never do.
@@ -194,4 +195,12 @@ Map<String, Object?> speciesDocument(Species s) => {
   'description': s.description,
   'photo_path': s.photoPath,
   'is_built_in': s.isBuiltIn,
+};
+
+Map<String, Object?> speciesCoverDocument(SpeciesCoverRecord c) => {
+  'id': c.id,
+  'species_id': c.speciesId,
+  'species_name': c.speciesName,
+  'media_id': c.mediaId,
+  'identification_id': c.identificationId,
 };

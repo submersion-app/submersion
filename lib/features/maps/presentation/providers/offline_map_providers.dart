@@ -102,9 +102,6 @@ class DownloadState {
 
   /// Whether the download has completed (with or without errors).
   bool get isComplete => !isDownloading && downloadedTiles > 0;
-
-  /// Whether the download completed with errors.
-  bool get hasErrors => error != null || failedTiles > 0;
 }
 
 /// Notifier for managing region downloads.
@@ -394,30 +391,6 @@ final cachedRegionByIdProvider = FutureProvider.family<CachedRegion?, String>((
   ref.invalidateSelfWhen(repository.watchRegionsChanges());
   return repository.getRegionById(id);
 });
-
-/// Provider for estimating tile count for a region.
-///
-/// Takes a tuple-like record of region bounds and zoom levels.
-final tileCountEstimateProvider =
-    FutureProvider.family<
-      int,
-      ({
-        LatLng southWest,
-        LatLng northEast,
-        int minZoom,
-        int maxZoom,
-        List<RegionTileSource> sources,
-      })
-    >((ref, params) async {
-      final service = ref.watch(tileCacheServiceProvider);
-      return service.estimateTileCount(
-        southWest: params.southWest,
-        northEast: params.northEast,
-        minZoom: params.minZoom,
-        maxZoom: params.maxZoom,
-        sources: params.sources,
-      );
-    });
 
 /// Notifier for managing cached regions (CRUD operations).
 class CachedRegionsNotifier

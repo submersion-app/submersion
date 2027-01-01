@@ -13,6 +13,7 @@ import 'package:submersion/features/reef/domain/entities/reef_health.dart';
 import 'package:submersion/features/reef/presentation/providers/reef_providers.dart';
 import 'package:submersion/features/reef/presentation/widgets/water_conditions_lines.dart';
 import 'package:submersion/features/tides/presentation/providers/tide_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 // What the section list needs to know to lay the page out: whether a section
 // has anything to show, which is what decides if it takes a slot and if a pair
@@ -183,13 +184,17 @@ bool watchHasSacSegments(
   return hasSegments || retention.sacSegmentsFor(key) != null;
 }
 
-/// Whether the Buoyancy card has a modelled result to show.
+/// Whether the Buoyancy card has a modelled result to show: never while the
+/// diver hides the model (issue #6320).
 ///
 /// `BuoyancySection` renders nothing until it has an outcome, or for an
 /// unmodelable dive, and keeps its last outcome through a reload; this reads
 /// the provider the same way, narrowed to that answer.
 bool watchHasBuoyancy(WidgetRef ref, Dive dive) {
   if (!diveHasBuoyancyInputs(dive)) return false;
+  if (!ref.watch(settingsProvider.select((s) => s.showModeledBuoyancy))) {
+    return false;
+  }
   return ref.watch(
     buoyancyTwinProvider(dive.id).select((a) => a.value != null),
   );

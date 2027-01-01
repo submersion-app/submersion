@@ -4675,6 +4675,109 @@ void main() {
       expect(cert.agency, CertificationAgency.ssi.name);
     });
 
+    test('creates a full buddy-owned row for each listed card', () async {
+      when(mockBuddyRepo.createBuddy(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as Buddy,
+      );
+      when(mockCertificationRepo.createCertification(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as Certification,
+      );
+
+      final data = UddfImportResult(
+        buddies: [
+          {
+            'name': 'Jane',
+            'uddfId': 'b-1',
+            'certifications': [
+              {
+                'name': 'Open Water Diver',
+                'level': 'Open Water Diver',
+                'agency': 'PADI',
+                'cardNumber': '0601AB1234',
+                'issueDate': DateTime(2005, 6, 26),
+              },
+              {
+                'name': 'Rescue Diver',
+                'level': 'Rescue Diver',
+                'agency': CertificationAgency.other,
+              },
+            ],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(buddies: {0}),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final buddy =
+          verify(mockBuddyRepo.createBuddy(captureAny)).captured.single
+              as Buddy;
+      final cards = verify(
+        mockCertificationRepo.createCertification(captureAny),
+      ).captured.cast<Certification>();
+      // The title is kept even where it names no built-in level (#6150).
+      expect(cards.map((c) => c.name), ['Open Water Diver', 'Rescue Diver']);
+      expect(cards.map((c) => c.buddyId), everyElement(buddy.id));
+      expect(cards.map((c) => c.diverId), everyElement(isNull));
+      expect(cards.first.agency, CertificationAgency.padi.name);
+      expect(cards.first.cardNumber, '0601AB1234');
+      expect(cards.first.issueDate, DateTime(2005, 6, 26));
+      expect(cards.last.agency, CertificationAgency.other.name);
+      expect(cards.last.level, CertificationLevel.rescue.name);
+    });
+
+    test('a card known from two merged files is created once', () async {
+      when(mockBuddyRepo.createBuddy(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as Buddy,
+      );
+      when(mockCertificationRepo.createCertification(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as Certification,
+      );
+
+      // Folding a Submersion backup's buddy with another app's leaves the
+      // backup's level and agency beside the other file's cards (#6150).
+      Map<String, dynamic> buddy(String level) => {
+        'name': 'Sam',
+        'certificationLevel': level,
+        'certificationAgency': CertificationAgency.ssi,
+        'certifications': [
+          {
+            'name': 'Rescue Diver',
+            'level': 'Rescue Diver',
+            'agency': 'SSI',
+            'cardNumber': 'R-1',
+          },
+        ],
+      };
+
+      await importer.import(
+        data: UddfImportResult(buddies: [buddy('rescue'), buddy('nitrox')]),
+        selections: const UddfImportSelections(buddies: {0, 1}),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final cards = verify(
+        mockCertificationRepo.createCertification(captureAny),
+      ).captured.cast<Certification>();
+      expect(
+        [for (final c in cards) (c.level, c.cardNumber)],
+        unorderedEquals([
+          // The same card in both files, kept as the fuller one.
+          (CertificationLevel.rescue.name, 'R-1'),
+          // Two different cards, both kept.
+          (CertificationLevel.nitrox.name, null),
+          (CertificationLevel.rescue.name, 'R-1'),
+        ]),
+      );
+    });
+
     test('returns null for unrecognized certificationLevel', () async {
       when(mockBuddyRepo.createBuddy(any)).thenAnswer(
         (invocation) async => invocation.positionalArguments[0] as Buddy,

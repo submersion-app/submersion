@@ -143,12 +143,16 @@ class ConflictReferenceResolver {
     // The role junctions (#1221).
     'roleId': 'diveRoles',
     'regulatorEquipmentId': 'equipment',
+    'fillCardId': 'equipment',
     'viaEquipmentId': 'equipment',
     'viaSetId': 'equipmentSets',
     'parentEquipmentId': 'equipment',
     // Who sold a gear item (issue #5140).
     'sellerBuddyId': 'buddies',
     'sellerDiveCenterId': 'diveCenters',
+    // Who bought it (issue #6254).
+    'buyerBuddyId': 'buddies',
+    'buyerDiveCenterId': 'diveCenters',
     'cylinderAId': 'equipment',
     'cylinderBId': 'equipment',
     'componentEquipmentId': 'equipment',

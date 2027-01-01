@@ -234,10 +234,6 @@ class Diver extends Equatable {
     return name.isNotEmpty ? name[0].toUpperCase() : '?';
   }
 
-  /// Check if diver has complete emergency info (at least one contact)
-  bool get hasEmergencyInfo =>
-      emergencyContact.isComplete || emergencyContact2.isComplete;
-
   /// Check if diver has valid insurance
   bool get hasValidInsurance => insurance.isValid;
 
@@ -247,24 +243,6 @@ class Diver extends Equatable {
       bloodType != null ||
       allergies != null ||
       medications != null;
-
-  /// Check if medical clearance is expired
-  bool get isMedicalClearanceExpired {
-    if (medicalClearanceExpiryDate == null) return false;
-    return DateTime.now().isAfter(medicalClearanceExpiryDate!);
-  }
-
-  /// Check if medical clearance is expiring within 30 days
-  bool get isMedicalClearanceExpiringSoon {
-    if (medicalClearanceExpiryDate == null) return false;
-    final thirtyDaysFromNow = DateTime.now().add(const Duration(days: 30));
-    return medicalClearanceExpiryDate!.isBefore(thirtyDaysFromNow) &&
-        !isMedicalClearanceExpired;
-  }
-
-  /// Check if medical clearance is valid (set and not expired)
-  bool get hasMedicalClearance =>
-      medicalClearanceExpiryDate != null && !isMedicalClearanceExpired;
 
   /// Sentinel marking a `copyWith` parameter as "not provided". Lets callers
   /// distinguish omitting a nullable field (keep the current value) from

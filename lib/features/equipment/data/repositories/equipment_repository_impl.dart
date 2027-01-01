@@ -21,6 +21,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_computer_rep
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_share_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_tag_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_color_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
@@ -35,6 +36,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/services/attribute_service_baselines.dart';
 import 'package:submersion/features/equipment/domain/services/dive_sensor_summary_service.dart';
@@ -46,6 +48,7 @@ import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulato
 import 'package:submersion/features/equipment/data/repositories/cylinder_gear_links.dart';
 import 'package:submersion/features/safety/data/repositories/incident_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_key_sql.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_equipment_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -116,7 +119,8 @@ class EquipmentRepository {
         // status=retired with isActive still true, so filter on both (#636).
         // "Sold" is the same kind of terminal status -- gear that has left
         // the kit -- so it drops out of the active list the same way, and
-        // "Wanted" gear has not joined the kit yet (#2025).
+        // "Wanted" gear has not joined the kit yet (#2025). Gear the diver
+        // does not own (#3326) is part of it while it is active.
         ..where(
           (t) =>
               t.isActive.equals(true) &
@@ -151,15 +155,16 @@ class EquipmentRepository {
       // Either retirement marker counts, so items retired before the two
       // fields were kept in sync are still listed (#636). Sold gear is also
       // isActive=false but is not retired -- keep it out of this list so the
-      // Sold status stays distinct. Wanted gear (#2025) is inactive too and
-      // is not retired either.
+      // Sold status stays distinct. Wanted gear (#2025) and gear the diver
+      // does not own (#3326) are inactive too and not retired either.
       final query = _db.select(_db.equipment)
         ..where(
           (t) =>
               (t.isActive.equals(false) |
                   t.status.equals(EquipmentStatus.retired.name)) &
               t.status.isNotValue(EquipmentStatus.sold.name) &
-              t.status.isNotValue(EquipmentStatus.wanted.name),
+              t.status.isNotValue(EquipmentStatus.wanted.name) &
+              t.status.isNotValue(EquipmentStatus.rental.name),
         )
         ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]);
 
@@ -240,14 +245,15 @@ class EquipmentRepository {
     try {
       // The Retired filter also matches legacy rows that only ever had
       // isActive flipped, so nothing becomes unreachable in the UI (#636) --
-      // but not sold or wanted gear (#2025), which are isActive=false yet
-      // have their own status.
+      // but not sold, wanted (#2025) or not owned (#3326) gear, which are
+      // isActive=false yet have their own status.
       final query = _db.select(_db.equipment)
         ..where(
           (t) => status == EquipmentStatus.retired
               ? (t.status.equals(status.name) | t.isActive.equals(false)) &
                     t.status.isNotValue(EquipmentStatus.sold.name) &
-                    t.status.isNotValue(EquipmentStatus.wanted.name)
+                    t.status.isNotValue(EquipmentStatus.wanted.name) &
+                    t.status.isNotValue(EquipmentStatus.rental.name)
               : t.status.equals(status.name),
         )
         ..orderBy([
@@ -357,9 +363,11 @@ class EquipmentRepository {
   /// Create new equipment. With [notify] false the caller notifies sync once
   /// its own transaction commits, as [createEquipmentWithTags] does.
   Future<EquipmentItem> createEquipment(
-    EquipmentItem equipment, {
+    EquipmentItem item, {
     bool notify = true,
   }) async {
+    // Only Sold gear has a sale (issue #6254).
+    final equipment = withSaleRules(item);
     try {
       // One seller at most (issue #5140).
       await applySellerRules(_db, stored: null, next: equipment);
@@ -401,6 +409,10 @@ class EquipmentRepository {
               catalogueAnswers: Value(equipment.catalogueAnswers.encode()),
               sellerBuddyId: Value(equipment.sellerBuddyId),
               sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
+              buyerBuddyId: Value(equipment.buyerBuddyId),
+              buyerDiveCenterId: Value(equipment.buyerDiveCenterId),
+              salePrice: Value(equipment.salePrice),
+              saleCurrency: Value(equipment.saleCurrency),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -423,16 +435,15 @@ class EquipmentRepository {
       // added manually later; log and continue.
       // Each step is caught on its own so one failing does not skip the
       // other, and so the log names the step that actually failed.
-      // A rental is not the diver's to service, so it gets none (#5838).
+      // A rental gets them too, though none is read while it is one (#5838):
+      // gear the diver later buys has its clocks at once (#3326).
       try {
-        if (equipment.status != EquipmentStatus.rental) {
-          await ServiceScheduleRepository().autoAttachForEquipment(
-            equipmentId: id,
-            type: equipment.type,
-            diverId: equipment.diverId,
-            notify: notify,
-          );
-        }
+        await ServiceScheduleRepository().autoAttachForEquipment(
+          equipmentId: id,
+          type: equipment.type,
+          diverId: equipment.diverId,
+          notify: notify,
+        );
       } catch (e, stackTrace) {
         _log.error(
           'Auto-attach of default service clocks failed for equipment $id; '
@@ -563,11 +574,11 @@ class EquipmentRepository {
       await _db.transaction(() async {
         // A retailer changed by anything but the Seller field drops the
         // seller links (issue #5140), judged against the row as this
-        // transaction reads it.
+        // transaction reads it. And only Sold gear has a sale (#6254).
         final equipment = await applySellerRules(
           _db,
           stored: await getEquipmentById(item.id),
-          next: item,
+          next: withSaleRules(item),
         );
         await (_db.update(
           _db.equipment,
@@ -597,6 +608,10 @@ class EquipmentRepository {
             parentEquipmentId: Value(equipment.parentEquipmentId),
             sellerBuddyId: Value(equipment.sellerBuddyId),
             sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
+            buyerBuddyId: Value(equipment.buyerBuddyId),
+            buyerDiveCenterId: Value(equipment.buyerDiveCenterId),
+            salePrice: Value(equipment.salePrice),
+            saleCurrency: Value(equipment.saleCurrency),
             updatedAt: Value(now),
           ),
         );
@@ -965,7 +980,9 @@ class EquipmentRepository {
     }
   }
 
-  /// Retire equipment
+  /// Retire equipment. For gear the diver does not own (issue #3326) that is
+  /// turning its Keep with my gear switch off: it stays not owned, and has no
+  /// day it left them.
   Future<void> retireEquipment(String id) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -981,37 +998,39 @@ class EquipmentRepository {
         )..where((t) => t.id.equals(id))).getSingleOrNull();
         // An item gone already (deleted by a sync) gets no orphan date.
         if (before == null) return false;
+        final notOwned = before.status == EquipmentStatus.rental.name;
         final rows =
             await (_db.update(
               _db.equipment,
             )..where((t) => t.id.equals(id))).write(
               EquipmentCompanion(
                 isActive: const Value(false),
-                // A rental keeps its status (issue #5838), as a row retired
-                // by is_active alone does: it reads Retired, and
-                // reactivating it brings back a rental, not owned gear.
-                status: before.status == EquipmentStatus.rental.name
+                status: notOwned
                     ? const Value.absent()
                     : Value(EquipmentStatus.retired.name),
                 updatedAt: Value(now),
               ),
             );
         if (rows == 0) return false;
-        // A date on gear that was already gone (Lost, then retired) is the
-        // real one; on gear still owned it is stale (issue #5588).
-        final beforeStatus = EquipmentStatus.values.asNameMap()[before.status];
-        await _stampOwnershipEnd(
-          id,
-          now,
-          keepExisting:
-              beforeStatus != null &&
-              endsOwnership(
-                EquipmentItem.effectiveStatusOf(
-                  beforeStatus,
-                  isActive: before.isActive,
+        await clearEquipmentSale(_db, _syncRepository, [id]);
+        if (!notOwned) {
+          // A date on gear that was already gone (Lost, then retired) is the
+          // real one; on gear still owned it is stale (issue #5588).
+          final beforeStatus = EquipmentStatus.values
+              .asNameMap()[before.status];
+          await _stampOwnershipEnd(
+            id,
+            now,
+            keepExisting:
+                beforeStatus != null &&
+                endsOwnership(
+                  EquipmentItem.effectiveStatusOf(
+                    beforeStatus,
+                    isActive: before.isActive,
+                  ),
                 ),
-              ),
-        );
+          );
+        }
         // Retiring is a real edit to the row, so it has to be staged for
         // sync like create/update -- otherwise the item stays active on
         // every other device, which now also hides it from the active-gear
@@ -1112,6 +1131,7 @@ class EquipmentRepository {
             updatedAt: Value(now),
           ),
         );
+        await clearEquipmentSale(_db, _syncRepository, list);
         for (final id in list) {
           // Lost gear found again is back in hand (issue #5588).
           if (!EquipmentItem.endsOwnershipStatuses.contains(status)) {
@@ -1208,7 +1228,8 @@ class EquipmentRepository {
     });
   }
 
-  /// Reactivate equipment
+  /// Reactivate equipment. For gear the diver does not own (issue #3326) that
+  /// is turning its Keep with my gear switch on; it stays not owned.
   Future<void> reactivateEquipment(String id) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -1239,6 +1260,7 @@ class EquipmentRepository {
             updatedAt: Value(now),
           ),
         );
+        await clearEquipmentSale(_db, _syncRepository, [id]);
         // Back in hand, so no longer gone (issue #5588); lost gear stays
         // lost.
         final after = clearsTerminalStatus
@@ -1375,6 +1397,10 @@ class EquipmentRepository {
           parentEquipmentId: row.data['parent_equipment_id'] as String?,
           sellerBuddyId: row.data['seller_buddy_id'] as String?,
           sellerDiveCenterId: row.data['seller_dive_center_id'] as String?,
+          buyerBuddyId: row.data['buyer_buddy_id'] as String?,
+          buyerDiveCenterId: row.data['buyer_dive_center_id'] as String?,
+          salePrice: (row.data['sale_price'] as num?)?.toDouble(),
+          saleCurrency: row.data['sale_currency'] as String?,
           createdAt: DateTime.fromMillisecondsSinceEpoch(
             row.data['created_at'] as int,
           ),
@@ -1568,17 +1594,13 @@ class EquipmentRepository {
           UNION ALL
           -- A transmitter item: the tanks that carried a serial the
           -- registry assigns to it. That link writes no dive_equipment
-          -- row. Only the entry's diver, and a blank or all-zero serial
-          -- (normalizeTransmitterSerial) names no transmitter.
+          -- row.
           SELECT t.dive_id, NULL, 0
             FROM transmitters r
-            JOIN dive_tanks t
-              ON TRIM(t.transmitter_serial) = TRIM(r.transmitter_serial)
+            JOIN dive_tanks t ON t.transmitter_serial IS NOT NULL
             JOIN dives rd ON rd.id = t.dive_id
             WHERE r.transmitter_equipment_id = ?1
-              AND LTRIM(TRIM(r.transmitter_serial), '0') <> ''
-              AND (r.diver_id IS NULL OR rd.diver_id IS NULL
-                OR rd.diver_id = r.diver_id)
+              AND ${transmitterKeyOfTankSql(key: 'r', tank: 't', dive: 'rd')}
           UNION ALL
           SELECT dive_id, NULL, 1 FROM dive_equipment WHERE equipment_id = ?2
           UNION ALL
@@ -1946,12 +1968,9 @@ class EquipmentRepository {
           SELECT o.owner_id, t.dive_id, NULL, 0
             FROM owners o
             JOIN transmitters r ON r.transmitter_equipment_id = o.owner_id
-            JOIN dive_tanks t
-              ON TRIM(t.transmitter_serial) = TRIM(r.transmitter_serial)
+            JOIN dive_tanks t ON t.transmitter_serial IS NOT NULL
             JOIN dives rd ON rd.id = t.dive_id
-            WHERE LTRIM(TRIM(r.transmitter_serial), '0') <> ''
-              AND (r.diver_id IS NULL OR rd.diver_id IS NULL
-                OR rd.diver_id = r.diver_id)
+            WHERE ${transmitterKeyOfTankSql(key: 'r', tank: 't', dive: 'rd')}
           UNION ALL
           -- A NULL parent matches nothing, as the single query's '' does.
           SELECT o.owner_id, de.dive_id, NULL, 1
@@ -2163,6 +2182,10 @@ class EquipmentRepository {
       catalogueAnswers: EquipmentCatalogueAnswers.decode(row.catalogueAnswers),
       sellerBuddyId: row.sellerBuddyId,
       sellerDiveCenterId: row.sellerDiveCenterId,
+      buyerBuddyId: row.buyerBuddyId,
+      buyerDiveCenterId: row.buyerDiveCenterId,
+      salePrice: row.salePrice,
+      saleCurrency: row.saleCurrency,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     );
   }

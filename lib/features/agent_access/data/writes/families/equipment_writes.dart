@@ -52,6 +52,12 @@ class EquipmentWrites extends WritableEntry {
       nullable: true,
     ),
     'purchase_currency': const FieldCodec.text(maxLength: 3, trim: true),
+    'sale_price': const FieldCodec.number(
+      min: 0,
+      max: 10000000,
+      nullable: true,
+    ),
+    'sale_currency': const FieldCodec.text(maxLength: 3, trim: true),
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
     'custom_reminder_enabled': const FieldCodec.flag(nullable: true),
     'custom_reminder_days': const FieldCodec.integerList(
@@ -108,7 +114,9 @@ class EquipmentWrites extends WritableEntry {
       'replace a fitted part (the new one copies it, the old one retires); '
       'custom_reminder_enabled true uses custom_reminder_days (some of 7, '
       '14 and 30; all three when none are named), null the app\'s default '
-      'reminders; is_active follows status; last_service_date and '
+      'reminders; is_active follows status, except on '
+      'rental gear, where it is the diver\'s Keep with my gear switch, not '
+      'writable here, and retired is refused; last_service_date and '
       'service_interval_days are legacy and not writable; attributes are '
       'the whole list, built-in keys of the item\'s type plus custom ones '
       '(is_custom true), the app\'s own system keys left out; a built-in '
@@ -116,7 +124,12 @@ class EquipmentWrites extends WritableEntry {
       'pounds, cubicFeet, dual on a gauge range, ...), while value_num stays '
       'metric; a regulator with a first stage part keeps its connection, '
       'ports, cold-water and sealed ratings on that part, so write them '
-      'there; $coverKey takes ${AgentCover.gear.rule}, in an update';
+      'there; sale_price, sale_currency and the buyer attribute are for an '
+      'item whose status is sold, and leaving sold clears them; a change to '
+      'sold is dated today unless it writes attributes, so one that names '
+      'the buyer also lists ownership_end_date, the day it sold (value_num, '
+      'that day\'s midnight in UTC, in epoch milliseconds); $coverKey takes '
+      '${AgentCover.gear.rule}, in an update';
 
   @override
   Set<String> get viewerReferences => const {coverKey};
@@ -152,6 +165,17 @@ class EquipmentWrites extends WritableEntry {
     final links =
         await _tagBlock(check) ?? _shareBlock(check) ?? reminderProblem(check);
     if (links != null) return links;
+    final status = statusProblem(
+      stored: check.document?['status'] as String?,
+      next: check.values['status'] as String?,
+    );
+    if (status != null) return status;
+    final sale = saleProblem(
+      stored: check.document?['status'] as String?,
+      storedPrice: (check.document?['sale_price'] as num?)?.toDouble(),
+      values: check.values,
+    );
+    if (sale != null) return sale;
     final type = EquipmentType.values.byName(
       check.values['type'] as String? ?? check.document!['type']! as String,
     );
@@ -167,14 +191,20 @@ class EquipmentWrites extends WritableEntry {
         : null;
     if (parentId == null) return null;
     final parent = await _parentAsSoFar(parentId, check.soFar);
-    final status =
+    final nextStatus =
         check.values['status'] as String? ??
         check.document?['status'] as String?;
     return parentProblem(
       type,
       parent,
       check.id,
-      wanted: status == EquipmentStatus.wanted.name,
+      // A rental is fitted to gear only while it is kept with the diver's
+      // own (#3326), as one that becomes a rental starts out.
+      outsideKit:
+          nextStatus == EquipmentStatus.wanted.name ||
+          nextStatus == EquipmentStatus.rental.name &&
+              check.document?['status'] == nextStatus &&
+              check.document?['is_active'] == false,
     );
   }
 
@@ -200,9 +230,17 @@ class EquipmentWrites extends WritableEntry {
   Future<EquipmentItem?> _parentAsSoFar(String id, SetSoFar soFar) async {
     final stored = await _r.equipment.getEquipmentById(id);
     if (stored == null) return null;
-    final type = soFar.values[('equipment', id)]?['type'];
+    final written = soFar.values[('equipment', id)];
+    final type = written?['type'];
+    final status = written?['status'];
     return stored.copyWith(
-      isActive: inKitSoFar(soFar, id, stored: stored.isActive),
+      status: status is String ? EquipmentStatus.values.byName(status) : null,
+      isActive: inKitSoFar(
+        soFar,
+        id,
+        stored: stored.isActive,
+        storedStatus: stored.status.name,
+      ),
       type: type is String ? EquipmentType.values.byName(type) : null,
     );
   }
@@ -244,14 +282,21 @@ class EquipmentWrites extends WritableEntry {
       UniqueClaim('passport/$passport'),
   ];
 
-  /// The currency the edit page starts a new item in, listed in the plan.
+  /// The currencies the edit page starts a new item in, listed in the plan.
   @override
   Future<Map<String, Object?>> createDefaults(
     String diverId,
     Map<String, Object?> values,
-  ) async => values.containsKey(replacesKey)
-      ? const {}
-      : {'purchase_currency': await defaultCurrencyOf(diverId)};
+  ) async {
+    if (values.containsKey(replacesKey)) return const {};
+    final currency = await defaultCurrencyOf(diverId);
+    return {
+      'purchase_currency': currency,
+      // A sale follows the purchase's currency, as in the editor (#6254).
+      if (values['sale_price'] != null)
+        'sale_currency': values['purchase_currency'] ?? currency,
+    };
+  }
 
   /// A replacement retires the part it replaces.
   @override

@@ -983,47 +983,50 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     final format = await showModalBottomSheet<_BulkExportFormat>(
       context: context,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Text(
-                    context.l10n.diveLog_bulkExport_title(count),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    tooltip: context.l10n.common_action_close,
-                    onPressed: () => Navigator.pop(sheetContext),
-                  ),
-                ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Text(
+                      context.l10n.diveLog_bulkExport_title(count),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: context.l10n.common_action_close,
+                      onPressed: () => Navigator.pop(sheetContext),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.picture_as_pdf),
-              title: Text(context.l10n.diveLog_bulkExport_pdf),
-              subtitle: Text(context.l10n.diveLog_bulkExport_pdfDescription),
-              onTap: () => Navigator.pop(sheetContext, _BulkExportFormat.pdf),
-            ),
-            ListTile(
-              leading: const Icon(Icons.table_chart),
-              title: Text(context.l10n.diveLog_bulkExport_csv),
-              subtitle: Text(context.l10n.diveLog_bulkExport_csvDescription),
-              onTap: () => Navigator.pop(sheetContext, _BulkExportFormat.csv),
-            ),
-            ListTile(
-              leading: const Icon(Icons.code),
-              title: Text(context.l10n.diveLog_bulkExport_uddf),
-              subtitle: Text(context.l10n.diveLog_bulkExport_uddfDescription),
-              onTap: () => Navigator.pop(sheetContext, _BulkExportFormat.uddf),
-            ),
-            const SizedBox(height: 8),
-          ],
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.picture_as_pdf),
+                title: Text(context.l10n.diveLog_bulkExport_pdf),
+                subtitle: Text(context.l10n.diveLog_bulkExport_pdfDescription),
+                onTap: () => Navigator.pop(sheetContext, _BulkExportFormat.pdf),
+              ),
+              ListTile(
+                leading: const Icon(Icons.table_chart),
+                title: Text(context.l10n.diveLog_bulkExport_csv),
+                subtitle: Text(context.l10n.diveLog_bulkExport_csvDescription),
+                onTap: () => Navigator.pop(sheetContext, _BulkExportFormat.csv),
+              ),
+              ListTile(
+                leading: const Icon(Icons.code),
+                title: Text(context.l10n.diveLog_bulkExport_uddf),
+                subtitle: Text(context.l10n.diveLog_bulkExport_uddfDescription),
+                onTap: () =>
+                    Navigator.pop(sheetContext, _BulkExportFormat.uddf),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );

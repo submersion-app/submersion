@@ -602,12 +602,18 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
             : lockedBar,
         // The strip comes and goes as the page unlocks and locks, and as
         // cards are added and closed; the page under it stays where it is.
-        body: AddStripLayout(
-          strip: _editStrip(controller, shown),
-          body: RecordEditScope<T>(
-            controller: controller,
-            cardUnlock: _cardUnlock,
-            child: content,
+        // The sides are kept clear of a cutout or camera here too, for a new
+        // buddy's page, which opens over the shell (issue #6253).
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: AddStripLayout(
+            strip: _editStrip(controller, shown),
+            body: RecordEditScope<T>(
+              controller: controller,
+              cardUnlock: _cardUnlock,
+              child: content,
+            ),
           ),
         ),
       ),

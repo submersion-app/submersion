@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -167,6 +168,40 @@ void main() {
       final dive = _entry(state, config: settings).newDive(state, null);
       expect(dive.setpointLow, isNull);
       expect(dive.setpointHigh, isNull);
+      expect(dive.setpointDeco, isNull);
+    });
+
+    group('ascent switches (#5923)', () {
+      const stages = [
+        SetpointStage(depthMeters: 6, setpointBar: 1.5),
+        SetpointStage(depthMeters: 21, setpointBar: 1.4),
+      ];
+      final withStages = settings.copyWith(ccrAscentSetpointStages: stages);
+
+      test('the shallowest switch is logged as the deco setpoint', () {
+        final state = ccrState();
+        final dive = _entry(state, config: withStages).newDive(state, null);
+        expect(dive.setpointDeco, 1.5);
+      });
+
+      test('a plan with the switches Off logs no deco setpoint', () {
+        final state = ccrState().copyWith(ascentSetpointStages: const []);
+        final dive = _entry(state, config: withStages).newDive(state, null);
+        expect(dive.setpointDeco, isNull);
+      });
+
+      test('an update writes, compares and clears the deco setpoint', () {
+        final state = ccrState();
+        final entry = _entry(state, config: withStages);
+        final logged = entry.newDive(state, null);
+        expect(entry.matches(logged, entry.profile, state, null), isTrue);
+
+        final off = ccrState().copyWith(ascentSetpointStages: const []);
+        final offEntry = _entry(off, config: withStages);
+        expect(offEntry.matches(logged, offEntry.profile, off, null), isFalse);
+        expect(offEntry.update(logged, off, null).setpointDeco, isNull);
+        expect(entry.update(logged, state, null).setpointDeco, 1.5);
+      });
     });
   });
 

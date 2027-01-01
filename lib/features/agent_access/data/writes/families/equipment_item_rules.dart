@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
@@ -42,7 +43,8 @@ class _AttributeListCodec extends ObjectListCodec {
       );
 
   /// The list as a save stores it, so a plan compares like with like: a
-  /// large cylinder volume is stamped in litres (issue #4534).
+  /// large cylinder volume is stamped in litres (issue #4534), and a day
+  /// written as its midnight in UTC is held as the app holds it.
   @override
   Object parseValue(Object raw) => jsonEncode(
     _ordered([
@@ -52,6 +54,10 @@ class _AttributeListCodec extends ObjectListCodec {
         else
           {
             ...item,
+            'value_num': _localDay(
+              item['key']! as String,
+              item['value_num'] as num?,
+            ),
             'value_unit': stampedCylinderVolumeUnit(
               item['key']! as String,
               (item['value_num'] as num?)?.toDouble(),
@@ -60,6 +66,28 @@ class _AttributeListCodec extends ObjectListCodec {
           },
     ]),
   );
+}
+
+/// The furthest a [DateTime] reaches from 1970, in milliseconds.
+const _maxDateMs = 8640000000000000;
+
+/// [value] as the date attribute [key] stores it. Agents write a day as its
+/// midnight in UTC, while most date attributes hold the device's local
+/// midnight, so west of Greenwich UTC's would read as the day before. Only an
+/// exact UTC midnight is moved: a local one, as a read lists it, is never
+/// one unless the two are the same. Any other attribute's number is as given.
+num? _localDay(String key, num? value) {
+  final def = EquipmentAttributeCatalog.defFor(key);
+  if (value == null ||
+      def == null ||
+      def.kind != AttributeKind.date ||
+      def.isCalendarDay ||
+      value % Duration.millisecondsPerDay != 0 ||
+      value.abs() > _maxDateMs) {
+    return value;
+  }
+  final day = DateTime.fromMillisecondsSinceEpoch(value.round(), isUtc: true);
+  return def.numberOfDate(DateTime(day.year, day.month, day.day));
 }
 
 List<Map<String, Object?>> _ordered(List<Map<String, Object?>> items) => [
@@ -122,6 +150,12 @@ String? attributeProblem(Object parsed, EquipmentType type) {
     }
     if (def.kind == AttributeKind.choice && !def.choiceKeys.contains(text)) {
       return 'attributes: $key takes one of ${def.choiceKeys.join(', ')}.';
+    }
+    // A local midnight would be read as another day (issue #6093).
+    if (def.isCalendarDay &&
+        (item['value_num'] as num? ?? 0) % Duration.millisecondsPerDay != 0) {
+      return 'attributes: $key takes value_num as the day\'s midnight in UTC, '
+          'in epoch milliseconds.';
     }
     if (unit != null && parseAttributeUnit(def, unit) == null) {
       final choices = attributeUnitChoices(def);
@@ -203,12 +237,13 @@ PlanBlock? parentProblem(
   EquipmentType type,
   EquipmentItem? parent,
   String? id, {
-  bool wanted = false,
+  bool outsideKit = false,
 }) {
-  if (wanted) {
+  if (outsideKit) {
     return const PlanBlock(
       BlockReason.invalidValue,
-      'parent_equipment_id: an item not bought yet is fitted to nothing.',
+      'parent_equipment_id: a wanted item, or one not owned and not kept '
+      'with the diver\'s gear, is fitted to nothing.',
     );
   }
   final allowed = parentTypesFor(type);
@@ -235,10 +270,64 @@ PlanBlock? parentProblem(
   return null;
 }
 
+/// Why gear stored as [stored] cannot be set to [next], or null. Retiring
+/// gear the diver does not own turns its Keep with my gear switch off and
+/// leaves the status (#3326), so a plan naming Retired would show the diver a
+/// status that is not stored.
+PlanBlock? statusProblem({required String? stored, required String? next}) =>
+    stored == EquipmentStatus.rental.name &&
+        next == EquipmentStatus.retired.name
+    ? const PlanBlock(
+        BlockReason.invalidValue,
+        'status: gear the diver does not own is not retired. The diver takes '
+        'it out of their gear with its Keep with my gear switch.',
+      )
+    : null;
+
+/// Why [values] cannot write a sale (issue #6254) over gear stored with the
+/// status [stored] and the sale price [storedPrice], or null: only Sold gear
+/// has one, and a currency means nothing without a price. The save would drop
+/// either, so a plan naming it would show what is not stored.
+PlanBlock? saleProblem({
+  required String? stored,
+  required double? storedPrice,
+  required Map<String, Object?> values,
+}) {
+  final price = values.containsKey('sale_price')
+      ? values['sale_price']
+      : storedPrice;
+  final written = [
+    for (final key in const ['sale_price', 'sale_currency'])
+      if (values[key] != null) key,
+    if (values['attributes'] case final Object attributes)
+      if (ObjectListCodec.items(attributes).any(
+        (a) => a['is_custom'] != true && a['key'] == EquipmentAttrKeys.buyer,
+      ))
+        'attributes: ${EquipmentAttrKeys.buyer}',
+  ];
+  if (written.isEmpty) return null;
+  if ((values['status'] ?? stored) != EquipmentStatus.sold.name) {
+    return PlanBlock(
+      BlockReason.invalidValue,
+      '${written.join(', ')}: only gear whose status is sold has a sale; '
+      'write status sold with it.',
+    );
+  }
+  if (values['sale_currency'] != null && price == null) {
+    return const PlanBlock(
+      BlockReason.invalidValue,
+      'sale_currency: the item has no sale_price; write one with it.',
+    );
+  }
+  return null;
+}
+
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
-/// purchase date as Mark purchased does, and a type change drops the
-/// built-in attributes and the fitting the new type has no place for.
+/// purchase date as Mark purchased does, as does gear not owned becoming the
+/// diver's (#3326), and a type change drops the built-in attributes and the
+/// fitting the new type has no place for. Gear that is not Sold keeps no
+/// sale (issue #6254).
 ///
 /// [parent] is the item the result is fitted to, read by the caller; a part
 /// keeps it only while its type can hold the part and it is in the kit, as
@@ -259,9 +348,13 @@ EquipmentItem nextItem(
   // Renting a wishlist item is no purchase (issue #5838).
   final purchased =
       current.id.isNotEmpty &&
-      current.status == EquipmentStatus.wanted &&
-      status != EquipmentStatus.wanted &&
-      status != EquipmentStatus.rental &&
+      (current.status == EquipmentStatus.wanted &&
+              status != EquipmentStatus.wanted &&
+              status != EquipmentStatus.rental ||
+          current.isRental &&
+              status != EquipmentStatus.rental &&
+              status != EquipmentStatus.wanted &&
+              !endsOwnership(status)) &&
       current.purchaseDate == null &&
       !values.containsKey('purchase_date');
   final ofType = {
@@ -298,7 +391,7 @@ EquipmentItem nextItem(
     'custom_reminder_enabled',
     current.customReminderEnabled,
   );
-  return EquipmentItem(
+  final next = EquipmentItem(
     id: current.id,
     diverId: current.diverId,
     name: values['name'] as String? ?? current.name,
@@ -306,14 +399,7 @@ EquipmentItem nextItem(
     brand: kept('brand', current.brand),
     model: kept('model', current.model),
     serialNumber: kept('serial_number', current.serialNumber),
-    // A rental that is retired keeps Rental underneath (issue #5838), as a
-    // row retired by is_active alone keeps its status: it reads Retired,
-    // and reactivating it brings back a rental, not owned gear.
-    status:
-        status == EquipmentStatus.retired &&
-            current.status == EquipmentStatus.rental
-        ? EquipmentStatus.rental
-        : status,
+    status: status,
     purchaseDate: purchased
         ? today()
         : values.containsKey('purchase_date')
@@ -328,7 +414,12 @@ EquipmentItem nextItem(
     isActive:
         status != EquipmentStatus.retired &&
         status != EquipmentStatus.sold &&
-        status != EquipmentStatus.wanted,
+        status != EquipmentStatus.wanted &&
+        // Gear not owned keeps the switch it is stored with (#3326), and
+        // gear that becomes it starts in the kit, as in the editor.
+        (status != EquipmentStatus.rental ||
+            !current.isRental ||
+            current.isActive),
     attributes: attributes,
     customReminderEnabled: enabled,
     customReminderDays: enabled == true
@@ -347,7 +438,10 @@ EquipmentItem nextItem(
         parent != null &&
             parent.id ==
                 kept('parent_equipment_id', current.parentEquipmentId) &&
-            parent.isActive &&
+            // Turning a rental's switch off unfits nothing (#3326), so a part
+            // already on it stays; a new one needs a host in the kit.
+            (parent.isActive ||
+                parent.isRental && parent.id == current.parentEquipmentId) &&
             parentTypesFor(type).contains(parent.type)
         ? parent.id
         : null,
@@ -355,8 +449,13 @@ EquipmentItem nextItem(
     // changed retailer clears them in the repository (issue #5140).
     sellerBuddyId: current.sellerBuddyId,
     sellerDiveCenterId: current.sellerDiveCenterId,
+    buyerBuddyId: current.buyerBuddyId,
+    buyerDiveCenterId: current.buyerDiveCenterId,
+    salePrice: kept('sale_price', current.salePrice),
+    saleCurrency: kept('sale_currency', current.saleCurrency),
     createdAt: current.createdAt,
   );
+  return withSaleRules(next);
 }
 
 /// The document values a save of [next] changes that [values] did not name.
@@ -371,6 +470,15 @@ Map<String, Object?> derivedFields(
   if (!values.containsKey('purchase_date') &&
       next.purchaseDate != current.purchaseDate)
     'purchase_date': calendarDate(next.purchaseDate),
+  if (!values.containsKey('sale_price') && next.salePrice != current.salePrice)
+    'sale_price': next.salePrice,
+  if (!values.containsKey('sale_currency') &&
+      next.saleCurrency != current.saleCurrency)
+    'sale_currency': next.saleCurrency,
+  if (next.buyerBuddyId != current.buyerBuddyId)
+    'buyer_buddy_id': next.buyerBuddyId,
+  if (next.buyerDiveCenterId != current.buyerDiveCenterId)
+    'buyer_dive_center_id': next.buyerDiveCenterId,
   if (!values.containsKey('attributes') &&
       jsonEncode(attributeDocuments(next)) !=
           jsonEncode(attributeDocuments(current)))
@@ -471,18 +579,21 @@ bool _sameDays(List<int>? a, List<int>? b) =>
     a == null || b == null ? a == b : a.join(',') == b.join(',');
 
 /// Whether item [id] is in the kit once the changes earlier in the set
-/// apply: a status an earlier update writes decides, else [stored].
-bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
-    switch (soFar.values[('equipment', id)]?['status']) {
-      final String status => !const {
-        'retired',
-        'sold',
-        'wanted',
-      }.contains(status),
-      _ => stored,
-    };
+/// apply: a status an earlier update writes decides, else [stored]. A rental
+/// written over one leaves it as [stored] too, by its switch (#3326).
+bool inKitSoFar(
+  SetSoFar soFar,
+  String id, {
+  required bool stored,
+  required String storedStatus,
+}) => switch (soFar.values[('equipment', id)]?['status']) {
+  'rental' when storedStatus == 'rental' => stored,
+  final String status => !const {'retired', 'sold', 'wanted'}.contains(status),
+  _ => stored,
+};
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it
-/// back (#636). Sold, lost and wanted keep their own, as on the item page.
+/// back (#636). Sold, lost, wanted and not owned keep their own, as on the
+/// item page.
 EquipmentStatus seededStatus(EquipmentItem item) => item.effectiveStatus;

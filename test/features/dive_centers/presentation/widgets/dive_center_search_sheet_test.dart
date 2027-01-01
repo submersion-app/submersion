@@ -20,6 +20,7 @@ const _shop = OsmPlace(
   city: 'Cairns City',
   country: 'Australia',
   phone: '+61 7 4031 5255',
+  whatsapp: '+61 400 000 000',
   website: 'https://prodive.example',
   openingHours: 'Mo-Su 08:00-17:00',
 );
@@ -142,7 +143,7 @@ void main() {
       top(l.diveCenters_search_diveBusinesses),
       top('Pro Dive Cairns'),
       top('Shields Street, Cairns City, Australia'),
-      top('Phone · Website · Opening hours'),
+      top('Phone · WhatsApp · Website · Opening hours'),
       top(l.diveCenters_search_otherPlaces),
       top('Pro Dive Hotel'),
       top('Cairns'),

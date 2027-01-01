@@ -47,6 +47,24 @@ void main() {
       expect(inspired.pHe, 0.0);
     });
 
+    test('the diluent bounds the setpoint from below only when asked to', () {
+      ClosedCircuit loop({required bool atLeastDiluent}) => ClosedCircuit(
+        setpoint: 0.7,
+        diluentFO2: 0.30,
+        diluentFHe: 0.30,
+        atLeastDiluent: atLeastDiluent,
+      );
+      const diluent = OpenCircuit(fO2: 0.30, fHe: 0.30);
+
+      expect(loop(atLeastDiluent: false).inspiredAt(5.0).pO2, 0.7);
+      final floored = loop(atLeastDiluent: true).inspiredAt(5.0);
+      expect(floored.pO2, closeTo(diluent.inspiredAt(5.0).pO2, 1e-12));
+      expect(floored.pN2, closeTo(diluent.inspiredAt(5.0).pN2, 1e-12));
+      expect(floored.pHe, closeTo(diluent.inspiredAt(5.0).pHe, 1e-12));
+      // Shallow enough for the loop to hold it.
+      expect(loop(atLeastDiluent: true).inspiredAt(2.0).pO2, 0.7);
+    });
+
     test('CCR loads less inert gas than OC on the diluent at depth', () {
       const ccr = ClosedCircuit(
         setpoint: 1.3,

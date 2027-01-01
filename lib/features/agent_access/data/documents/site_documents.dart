@@ -97,6 +97,7 @@ Map<String, Object?> centerDocument(DiveCenter c) => {
   'latitude': c.latitude,
   'longitude': c.longitude,
   'phone': c.phone,
+  'whatsapp': c.whatsapp,
   'email': c.email,
   'website': c.website,
   'affiliations': c.affiliations,

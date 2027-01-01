@@ -39,7 +39,6 @@ import 'package:submersion/core/services/sync/changeset_log/base_part_file_sink.
 import 'package:submersion/core/services/sync/changeset_log/byte_progress_stream.dart';
 import 'package:submersion/core/services/sync/changeset_log/gzip_size_check.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
-import 'package:submersion/core/services/sync/changeset_log/sync_temp_sweep.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_writer.dart';
@@ -834,11 +833,6 @@ class SyncService {
     return _syncRepository.hasUnsyncedChanges();
   }
 
-  /// Get the number of pending changes
-  Future<int> getPendingChangesCount() async {
-    return _syncRepository.getPendingCount();
-  }
-
   /// Get all current conflicts
   Future<List<SyncConflict>> getConflicts() async {
     final conflictRecords = await _syncRepository.getConflictRecords();
@@ -1485,7 +1479,7 @@ class SyncService {
   SyncResult _runFailure(Object e, StackTrace stackTrace) {
     switch (e) {
       case TimeoutException():
-        _log.warning('Sync timed out');
+        _log.warning('Sync timed out: $e');
         return SyncResult(
           status: SyncResultStatus.networkError,
           message: _l10n.settings_cloudSync_result_timedOut,
@@ -4233,6 +4227,10 @@ class SyncService {
     'navTracks': {
       'diveId': ['linkMode'],
     },
+    // A fill count says nothing without its card (v690, issue #6093).
+    'diveTanks': {
+      'fillCardId': ['fillCardFills'],
+    },
   };
 
   /// A device that has not connected a shared site library holds no copy of its
@@ -4458,6 +4456,10 @@ class SyncService {
       // item outlives its seller, whose name stays in `retailer`.
       (field: 'sellerBuddyId', parent: 'buddies', nullable: true),
       (field: 'sellerDiveCenterId', parent: 'diveCenters', nullable: true),
+      // v780: who bought it (issue #6254), the same way; the name stays in
+      // `buyer`.
+      (field: 'buyerBuddyId', parent: 'buddies', nullable: true),
+      (field: 'buyerDiveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'diveTanks': [
       (field: 'diveId', parent: 'dives', nullable: false),
@@ -4468,6 +4470,9 @@ class SyncService {
       // v232: the trip cylinder slot; nullable, so a slot the peer never
       // sent, or has deleted, only clears the link.
       (field: 'tripCylinderId', parent: 'tripCylinders', nullable: true),
+      // v690: the fill card (issue #6093); a deleted card clears the link and
+      // the count with it, see [alsoClearedWithParent].
+      (field: 'fillCardId', parent: 'equipment', nullable: true),
       (field: 'computerId', parent: 'diveComputers', nullable: true),
       // v251: the data source the tank row came from (#2716); nullable, as
       // on tank pressure series, so a source the peer deleted only clears
@@ -6007,25 +6012,6 @@ class SyncService {
   Future<void> resetSyncState() async {
     await _syncRepository.resetSyncState(clearDeletionLog: false);
     _log.info('Sync state reset');
-  }
-
-  /// Comprehensive local sync reset: everything [resetSyncState] clears, PLUS
-  /// both library-epoch anchors (the SharedPreferences markers -- see
-  /// [LibraryEpochStore.clear] -- and the DB's accepted epoch, which
-  /// [resetSyncState] leaves alone) and any leftover base temp files.
-  /// A true reinstall-equivalent for sync state that never touches dive data.
-  /// The notifier-level caller still runs the identity/cloud-file cleanup.
-  ///
-  /// Both anchors must go together. Clearing only the mirror strands this
-  /// device on a DB epoch it can no longer republish a marker for, and the
-  /// reader then skips every peer stamped differently -- turning the repair
-  /// into a worse wedge than the one it was invoked to escape.
-  Future<void> repairLocalSyncState() async {
-    await resetSyncState();
-    await _syncRepository.setLastAcceptedEpochId(null);
-    await _epochStore?.clear();
-    await sweepLeftoverSyncTempFiles();
-    _log.info('Local sync state repaired');
   }
 
   /// Best-effort removal of [deviceId]'s entire changeset log from the cloud

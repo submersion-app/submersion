@@ -131,7 +131,9 @@ class PdfCourseExportService {
                     pw.SizedBox(height: 10),
                     _buildInfoRow(
                       l10n.pdf_startDate,
-                      localDates.date(course.startDate),
+                      course.startDate == null
+                          ? l10n.common_placeholder_notSet
+                          : localDates.date(course.startDate!),
                     ),
                     if (course.completionDate != null)
                       _buildInfoRow(
@@ -142,6 +144,8 @@ class PdfCourseExportService {
                       l10n.pdf_status,
                       course.isCompleted
                           ? l10n.pdf_statusCompleted
+                          : course.isUndated
+                          ? l10n.trips_list_undatedSection
                           : course.isUpcoming
                           ? l10n.courses_status_upcoming
                           : l10n.pdf_statusInProgress,
@@ -396,7 +400,13 @@ class PdfCourseExportService {
             pw.Row(
               children: [
                 pw.Text(
-                  l10n.pdf_labelValue(l10n.pdf_verifiedBy, ''),
+                  // A diver's own signature verifies nothing (issue #6303).
+                  l10n.pdf_labelValue(
+                    signatures.any((s) => s.isSelfSignature)
+                        ? l10n.signatures_title
+                        : l10n.pdf_verifiedBy,
+                    '',
+                  ),
                   style: const pw.TextStyle(
                     fontSize: 9,
                     fontWeight: pw.FontWeight.bold,
@@ -407,7 +417,7 @@ class PdfCourseExportService {
                   child: pw.Wrap(
                     spacing: 8,
                     runSpacing: 4,
-                    children: signatures
+                    children: PdfSharedComponents.printedSignatures(signatures)
                         .map(
                           (sig) => PdfSharedComponents.buildSignatureBlock(
                             sig,

@@ -150,6 +150,7 @@ class DiveTypesPage extends ConsumerWidget {
     final result = await showDialog<({String name, String? shortName})>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(dialogContext.l10n.diveTypes_addDialog_title),
         content: Form(
           key: formKey,

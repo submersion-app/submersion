@@ -571,10 +571,16 @@ class _CheckNowButtonState extends ConsumerState<_CheckNowButton> {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.media_info_checkNeedsPassword)),
         );
+        final opening = await subscriptionOpening(
+          ref,
+          url,
+          ownSubscriptionId: subscriptionId,
+        );
+        if (!mounted) return;
         await resolveSharePassword(
           context,
           ref,
-          subscriptionId: subscriptionId,
+          subscriptionId: opening,
           askFirst: true,
         );
         if (!mounted) return;

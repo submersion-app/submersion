@@ -1098,20 +1098,6 @@ void main() {
     });
   });
 
-  group('tripSitesWithLocationsProvider', () {
-    test('returns empty list when trip has no dives', () async {
-      final t = await tripRepo.createTrip(_makeTrip(name: 'EmptyTrip'));
-
-      final container = makeContainer();
-      addTearDown(container.dispose);
-
-      final sites = await container.read(
-        tripSitesWithLocationsProvider(t.id).future,
-      );
-      expect(sites, isEmpty);
-    });
-  });
-
   group('assignDivesToTrip', () {
     test('batch-assigns to new trip and refreshes', () async {
       final container = makeContainer();

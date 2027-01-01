@@ -526,26 +526,11 @@ class ProfileAnalysis {
   /// Whether diver went into decompression obligation
   bool get hadDecoObligation => ndlCurve.any((ndl) => ndl < 0);
 
-  /// Whether any ascent rate violations occurred
-  bool get hadAscentViolations => ascentRateViolations.isNotEmpty;
-
-  /// Whether any critical ascent violations occurred
-  bool get hadCriticalAscentViolations =>
-      ascentRateViolations.any((v) => v.isCritical);
-
   /// Whether ppO2 exceeded warning threshold
   bool get hadPpO2Warning => o2Exposure.ppO2Warning;
 
   /// Whether ppO2 exceeded critical threshold
   bool get hadPpO2Critical => o2Exposure.ppO2Critical;
-
-  /// Get all warning events
-  List<ProfileEvent> get warningEvents =>
-      events.where((e) => e.severity == EventSeverity.warning).toList();
-
-  /// Get all alert events
-  List<ProfileEvent> get alertEvents =>
-      events.where((e) => e.severity == EventSeverity.alert).toList();
 
   /// Whether ppN2 curve data is available
   bool get hasPpN2Data => ppN2Curve != null && ppN2Curve!.isNotEmpty;

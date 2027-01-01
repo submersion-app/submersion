@@ -18,6 +18,10 @@ class DiveCenter extends Equatable {
   final double? longitude;
   final String? country;
   final String? phone;
+
+  /// WhatsApp number or link (v650, issue #5660), as typed; `whatsAppUri`
+  /// reads the chat it opens.
+  final String? whatsapp;
   final String? email;
   final String? website;
   final List<String> affiliations; // PADI, SSI, etc.
@@ -70,6 +74,7 @@ class DiveCenter extends Equatable {
     this.longitude,
     this.country,
     this.phone,
+    this.whatsapp,
     this.email,
     this.website,
     this.affiliations = const [],
@@ -154,6 +159,7 @@ class DiveCenter extends Equatable {
     double? longitude,
     String? country,
     String? phone,
+    String? whatsapp,
     String? email,
     String? website,
     List<String>? affiliations,
@@ -182,6 +188,7 @@ class DiveCenter extends Equatable {
       longitude: longitude ?? this.longitude,
       country: country ?? this.country,
       phone: phone ?? this.phone,
+      whatsapp: whatsapp ?? this.whatsapp,
       email: email ?? this.email,
       website: website ?? this.website,
       affiliations: affiliations ?? this.affiliations,
@@ -227,6 +234,7 @@ class DiveCenter extends Equatable {
     longitude,
     country,
     phone,
+    whatsapp,
     email,
     website,
     affiliations,

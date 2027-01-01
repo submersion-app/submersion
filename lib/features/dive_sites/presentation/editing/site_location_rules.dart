@@ -105,6 +105,7 @@ void moveSiteTo(
 }
 
 const _moveKey = 'site.altitude.move';
+const _moveFoundKey = 'site.altitude.move.found';
 const _foundAskedKey = 'site.altitude.found';
 const _foundKey = 'site.altitude.found.value';
 
@@ -136,8 +137,29 @@ void scheduleAltitudeAfterMove(
     if (session.valueOf(siteLocationField) != point) return;
     if (session.valueOf(siteAltitudeField) != null) return;
     session.set(siteAltitudeField, metres);
+    // For a move that is taken back ([takeBackAltitudeFoundAt]).
+    session.remember(_moveFoundKey, (
+      point: point,
+      revision: session.fieldRevisionOf(siteAltitudeField.id),
+    ));
   }();
   session.track(work);
+}
+
+/// Takes back the altitude [scheduleAltitudeAfterMove] found for [point],
+/// for a move that is itself taken back: the altitude belongs to the
+/// position, and an empty one is all a later move fills. It stays when the
+/// diver has changed it since, and when it was found before [since], a
+/// revision of the altitude field read before the move.
+void takeBackAltitudeFoundAt(
+  EditSession<DiveSite> session,
+  GeoPoint point, {
+  required int since,
+}) {
+  final found = session.recall<({GeoPoint point, int revision})>(_moveFoundKey);
+  if (found == null || found.point != point || found.revision <= since) return;
+  if (session.fieldRevisionOf(siteAltitudeField.id) != found.revision) return;
+  session.set(siteAltitudeField, null);
 }
 
 /// The elevation found for a site whose stored position is set and whose

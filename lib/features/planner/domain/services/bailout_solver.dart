@@ -25,6 +25,7 @@ import 'package:submersion/features/planner/domain/services/diluent_switch_time.
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
@@ -413,13 +414,7 @@ class BailoutSolver {
     // #3743) is a plan-level choice, not something that varies by which
     // instant the loop is assumed to die at.
     final stressedAmv = config.sacStressedFor(plan);
-    // Never below the stressed rate: the phase is layered over stressed SAC,
-    // so a low factor or custom AMV must not shrink the bailout requirement
-    // the diver would get with the phase off.
-    final hypercapniaAmv = math.max(
-      config.hypercapniaAmvFor(plan) ?? stressedAmv,
-      stressedAmv,
-    );
+    final hypercapniaAmv = config.bailoutHypercapniaAmvFor(plan);
     final hypercapniaSeconds = config.hypercapniaSecondsFor(plan) ?? 0;
     // The end of the first deco stop is set per failure point below: it
     // depends on that point's own schedule (issue #5628).
@@ -509,6 +504,9 @@ class BailoutSolver {
           segment,
           stretch,
           switchDepth: config.setpointSwitchDepthFor(plan),
+          ascentStages: leg.onFinalAscent
+              ? config.ascentSetpointStagesFor(plan)
+              : const [],
         )) {
           // Same mode-aware breathing PlanEngine.compute replays authored
           // legs with: a segment can override to PlanMode.oc for a
@@ -521,6 +519,7 @@ class BailoutSolver {
             piece.avgDepth,
             config: config,
             segment: segment,
+            onFinalAscent: leg.onFinalAscent,
           );
           state = model.applySegment(state, piece, breathing);
           final ambient = environment.pressureAtDepth(piece.avgDepth);
@@ -818,9 +817,10 @@ class BailoutSolver {
           : breathingFor(
               plan,
               leg.segment.gasMix,
-              depth,
+              legEndSetpointDepth(plan, leg, depth, config: config),
               config: config,
               segment: leg.segment,
+              onFinalAscent: leg.onFinalAscent,
             ).inspiredAt(ambient).pO2;
       rows.add(
         PlanScheduleRow(
@@ -873,7 +873,14 @@ class BailoutSolver {
         );
       }
     }
-    return rows;
+    // Marked as PlanEngine marks its own table (#5923), up to the failure.
+    return withSetpointChanges(rows, [
+      for (final change in setpointChangesAlong(
+        legSetpointPieces(plan, legs, config),
+        cutDepths: setpointChangeDepthsFor(plan, config),
+      ))
+        if (change.seconds < point.runtimeSeconds) change,
+    ]);
   }
 
   /// The worst-case point's schedule as printable table lines: every stop

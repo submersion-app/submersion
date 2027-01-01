@@ -101,25 +101,6 @@ void main() {
     });
   });
 
-  group('MacDiveValueMapper.normalizeDiveType', () {
-    test('trims whitespace', () {
-      expect(
-        MacDiveValueMapper.normalizeDiveType('  Recreational  '),
-        'Recreational',
-      );
-      expect(MacDiveValueMapper.normalizeDiveType('\tNight\n'), 'Night');
-    });
-
-    test('passes through arbitrary strings', () {
-      expect(MacDiveValueMapper.normalizeDiveType('Night'), 'Night');
-      expect(MacDiveValueMapper.normalizeDiveType('Cave'), 'Cave');
-      expect(
-        MacDiveValueMapper.normalizeDiveType('custom-dive-type'),
-        'custom-dive-type',
-      );
-    });
-  });
-
   group('MacDiveValueMapper.equipmentType', () {
     // MacDive's type field is free text, so real libraries carry values that
     // match no enum name. Before this mapping nearly everything imported as
@@ -429,6 +410,31 @@ void main() {
           reason: input,
         );
       });
+    });
+
+    test('a prepaid card is a fill card, whatever it fills (#6093)', () {
+      for (final name in [
+        'Fill card',
+        'Nitrox fill card',
+        'Tank fill card',
+        'Air card',
+        'Gas card (Dive Shack)',
+        'Punch card 10x',
+        'Fillcard',
+      ]) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.fillCard,
+          reason: name,
+        );
+      }
+      for (final name in ['SD card', 'Memory card', 'Certification card']) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          isNot(EquipmentType.fillCard),
+          reason: name,
+        );
+      }
     });
 
     test('a bag named for what it holds is a bag (#2952)', () {

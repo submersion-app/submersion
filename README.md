@@ -1,6 +1,7 @@
 <img src="assets/brand/readme-banner.png" alt="Submersion: Dive safe. Log everything." width="100%">
 
 [![Website](https://img.shields.io/badge/Website-submersion.app-0a7ea4?logo=safari&logoColor=white)](https://submersion.app)
+[![Discord](https://img.shields.io/badge/Discord-Dive%20in%20%F0%9F%A4%BF-5865F2?logo=discord&logoColor=white)](https://discord.gg/x3UjPXP7Bw)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/submersion-app/submersion/ci.yaml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/submersion-app/submersion/actions/workflows/ci.yaml)
 
@@ -30,8 +31,8 @@ rebreathers, and every item of equipment has a service schedule.
 
 ### [Your data stays yours](#your-data)
 
-Submersion has no accounts or servers. Sync uses your own storage, and all data
-exports to open formats.
+Submersion has no accounts, and your dive log is never sent to a Submersion
+server. Sync uses your own storage, and all data exports to open formats.
 
 ## Logbook
 
@@ -702,6 +703,8 @@ See the [roadmap](docs/contributing/roadmap.md) for what is built, what is in pr
 
 Contributions are welcome! Submersion is built by divers, for divers.
 
+Looking for a buddy? Come say hi on [Discord](https://discord.gg/x3UjPXP7Bw) 🤿 Bugs, feature requests and decisions stay on GitHub.
+
 1. Fork the repository
 2. Clone and initialize submodules: `git clone --recurse-submodules <your-fork-url>`
 3. Create a feature branch: `git checkout -b feature/your-feature`
@@ -720,9 +723,9 @@ See [LICENSE](LICENSE) for the full text.
 
 ### Bundled dive site data
 
-The GPL covers the software, not the built-in dive site catalogue (`assets/data/site_catalogue.json`). Most of the catalogue is a database under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), compiled from OpenStreetMap and open wreck and reef registers. The records from New Jersey, Hawaii, Texas and North Carolina are not part of that database: they stay under their publishers' own terms, and the Hawaii, Texas and North Carolina records may not be used commercially.
+The GPL covers the software, not the built-in dive site catalogue (`assets/data/site_catalogue.json`). Most of the catalogue is a database under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), compiled from OpenStreetMap and open wreck and reef registers. The records from New Jersey, Hawaii, Texas, North Carolina and OpenCaves are not part of that database: they stay under their publishers' own terms. The Hawaii, Texas and North Carolina records may not be used commercially, and the OpenCaves records are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), credited to OpenCaves and contributors.
 
-Every source and its terms are listed in the file's own notice and on the app's licenses page (**Dive site data**). The catalogue is built and released by [submersion-app/site-catalogue](https://github.com/submersion-app/site-catalogue). Anyone redistributing the app commercially can ship the catalogue without those four sources: each release carries `site_catalogue_open.json`, the ODbL database alone, which replaces `assets/data/site_catalogue.json`. Write that file's SHA-256 (lowercase hex, no newline) to `assets/data/site_catalogue.version` too, or installs that already hold the full catalogue never re-import it, and remove New Jersey's metadata, `assets/data/site_catalogue_njdep_metadata.xml`, with it. Maryland's metadata (`assets/data/site_catalogue_md_dnr_metadata.xml`) stays: Maryland's reef records are part of the ODbL database, and its terms let them be redistributed freely as long as that metadata travels with them unmodified.
+Every source and its terms are listed in the file's own notice and on the app's licenses page (**Dive site data**). The catalogue is built and released by [submersion-app/site-catalogue](https://github.com/submersion-app/site-catalogue). Anyone redistributing the app commercially can ship the catalogue without those five sources: each release carries `site_catalogue_open.json`, the ODbL database alone, which replaces `assets/data/site_catalogue.json`. Write that file's SHA-256 (lowercase hex, no newline) to `assets/data/site_catalogue.version` too, or installs that already hold the full catalogue never re-import it, and remove New Jersey's metadata, `assets/data/site_catalogue_njdep_metadata.xml`, with it. Maryland's metadata (`assets/data/site_catalogue_md_dnr_metadata.xml`) stays: Maryland's reef records are part of the ODbL database, and its terms let them be redistributed freely as long as that metadata travels with them unmodified.
 
 ## Acknowledgments
 

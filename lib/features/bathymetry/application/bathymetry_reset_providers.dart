@@ -43,6 +43,12 @@ final bathymetryOtherSourcesClearProvider = Provider<Future<void> Function()>((
   };
 });
 
+/// Counts the times cached bathymetry was cleared. Whatever keeps grids of
+/// its own in memory, beyond [bathymetryGridProvider], reads it and lets go
+/// of them when it has moved on: the diver cleared the cache to have the
+/// data read again.
+final bathymetryCacheGenerationProvider = StateProvider<int>((ref) => 0);
+
 /// Both providers above delete rows out from under two other providers that
 /// never learn about it on their own:
 ///
@@ -58,6 +64,7 @@ final bathymetryOtherSourcesClearProvider = Provider<Future<void> Function()>((
 /// currently-watched instance; anything not currently watched has nothing to
 /// invalidate anyway. Found missing by code review.
 void _invalidateAfterCacheChange(Ref ref) {
+  ref.read(bathymetryCacheGenerationProvider.notifier).state++;
   ref.invalidate(mapReloadEstimateProvider);
   ref.invalidate(bathymetryGridProvider);
 }

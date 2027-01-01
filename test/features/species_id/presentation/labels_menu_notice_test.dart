@@ -5,11 +5,14 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
@@ -18,6 +21,7 @@ import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../data/identification_fixtures.dart';
+import 'original_scan_fakes.dart';
 import 'species_id_fakes.dart';
 
 /// What the store holds for the item: [before] as the Analyse starts,
@@ -29,6 +33,9 @@ class _StoredRepository extends MediaIdentificationRepository {
   MediaIdentificationRun? run;
   List<MediaIdentification> rows;
   var _reads = 0;
+
+  /// The next Analyse starts: [before] is read once more.
+  void startOver() => _reads = 0;
 
   /// Runs as the finished Analyse is read: the diver leaving meanwhile.
   void Function()? onFinishedRead;
@@ -103,6 +110,7 @@ void main() {
     LabelMode mode = LabelMode.names,
     MediaAnalysisState state = MediaAnalysisState.partial,
     List<Object> extra = const [],
+    String pick = 'analyse',
   }) async {
     final shown = item ?? testMediaItem(id: 'm1');
     final overrides = await getBaseOverrides();
@@ -156,7 +164,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('labels'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('labels_menu_analyse')));
+    await tester.tap(find.byKey(ValueKey('labels_menu_$pick')));
     await tester.pumpAndSettle();
   }
 
@@ -314,6 +322,88 @@ void main() {
         ],
       );
       expect(failed(), findsNothing);
+    });
+
+    // Issue #6158: that failure was the smaller copy's, an earlier day.
+    testWidgets('an original stopped or failed is not taken for an earlier '
+        'failed download of the smaller copy', (tester) async {
+      stored.run = null;
+      await analyse(
+        tester,
+        item: immichVideo,
+        pick: 'analyse_other',
+        extra: [
+          scanVideoDownloadsProvider.overrideWithValue(
+            _Downloads(failed: {'v1'}),
+          ),
+          originalScanLaneProvider.overrideWith((ref) => RecordingScanLane()),
+          originalHereProvider(immichVideo).overrideWith((ref) async => false),
+          videoVersionSizesProvider(
+            immichVideo,
+          ).overrideWith((ref) async => const VideoVersionSizes()),
+        ],
+      );
+      expect(failed(), findsNothing);
+    });
+
+    // Issue #6158: a scan reads the file the player holds, which may be an
+    // original it can show and the scan cannot decode.
+    group('of an original the scan cannot decode', () {
+      Finder unreadable() => find.text('The original could not be analysed');
+
+      Future<void> analyseUndecodable(WidgetTester tester) {
+        service.unreadable.add('v1');
+        return analyse(
+          tester,
+          item: immichVideo,
+          extra: [
+            scanVideoDownloadsProvider.overrideWithValue(_Downloads()),
+            originalScanLaneProvider.overrideWith((ref) => RecordingScanLane()),
+            originalHereProvider(
+              immichVideo,
+            ).overrideWith((ref) async => false),
+          ],
+        );
+      }
+
+      testWidgets('says so, and offers the smaller copy', (tester) async {
+        stored.run = null;
+        await analyseUndecodable(tester);
+        expect(unreadable(), findsOneWidget);
+        await tester.tap(find.text('Analyse smaller copy'));
+        await tester.pumpAndSettle();
+        expect(service.requested, ['v1', 'v1']);
+        expect(service.resolvers.last, isNotNull);
+      });
+
+      testWidgets('says so of a video analysed before too', (tester) async {
+        stored.before = stored.run;
+        await analyseUndecodable(tester);
+        expect(unreadable(), findsOneWidget);
+      });
+
+      testWidgets('says nothing once the diver has left', (tester) async {
+        stored
+          ..run = null
+          ..onFinishedRead = () => showing = false;
+        await analyseUndecodable(tester);
+        expect(unreadable(), findsNothing);
+      });
+
+      testWidgets('and the smaller copy taken instead says how it '
+          'ended', (tester) async {
+        stored.run = null;
+        await analyseUndecodable(tester);
+        service.unreadable.clear();
+        stored.run = _run('v1', scannedMs: 30000, lengthMs: 30000);
+        // As the smaller copy's scan starts there is none.
+        stored
+          ..before = null
+          ..startOver();
+        await tester.tap(find.text('Analyse smaller copy'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 found, none named'), findsOneWidget);
+      });
     });
 
     testWidgets('one that downloaded and stored nothing new says nothing', (

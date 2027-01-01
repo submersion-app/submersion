@@ -9,10 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/dense_site_list_tile.dart';
@@ -43,6 +45,7 @@ import 'package:submersion/features/divers/presentation/providers/item_shares_pr
 import 'package:submersion/core/services/database_service.dart';
 
 import '../../../../helpers/list_create_router.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/selection_contract.dart';
@@ -573,7 +576,7 @@ void main() {
       // Every entry carries its icon, as in the full app bar's menu.
       expect(
         find.ancestor(
-          of: find.byIcon(Icons.download),
+          of: find.byIcon(kSiteCatalogueIcon),
           matching: find.byType(PopupMenuItem<String>),
         ),
         findsOneWidget,
@@ -1831,7 +1834,84 @@ void main() {
       // Beside an open form it reads as the form's submit button, but it only
       // reopens the create form, so nothing gets saved (issue #3192).
       expect(find.text('Add Your First Site'), findsNothing);
-      expect(find.text('Import'), findsOneWidget);
+      expect(find.text('Site catalogue'), findsOneWidget);
+    });
+
+    testWidgets('offers the site catalogue in a view-only browser too, '
+        'where nothing can be added', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await pumpEmpty(tester, isFormOpen: false);
+
+      expect(find.text('Add Your First Site'), findsNothing);
+      expect(find.text('Site catalogue'), findsOneWidget);
+    });
+  });
+
+  group('the menu\'s way into the site catalogue', () {
+    // The list has the menu twice: in its own app bar, and in the compact
+    // bar it draws inside a page that has one already.
+    Future<void> pumpList(WidgetTester tester, {bool ownAppBar = true}) async {
+      _setMobileTestSurfaceSize(tester);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => ownAppBar
+                ? const SiteListContent(showAppBar: true)
+                : const Scaffold(body: SiteListContent(showAppBar: false)),
+          ),
+          GoRoute(
+            path: '/sites/catalogue',
+            builder: (_, _) => const Scaffold(body: Text('the catalogue')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        testAppRouter(
+          router: router,
+          locale: const Locale('en'),
+          overrides: await _buildPhoneOverrides(
+            sites: [_makeSite(id: 's1', name: 'Salt Pier')],
+            viewMode: ListViewMode.detailed,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is named for the catalogue and opens the browser', (
+      tester,
+    ) async {
+      await pumpList(tester);
+
+      expect(find.text('Import'), findsNothing);
+      await tester.tap(find.text('Site catalogue'));
+      await tester.pumpAndSettle();
+      expect(find.text('the catalogue'), findsOneWidget);
+    });
+
+    testWidgets('opens the browser from the compact bar\'s menu too', (
+      tester,
+    ) async {
+      await pumpList(tester, ownAppBar: false);
+
+      await tester.tap(find.text('Site catalogue'));
+      await tester.pumpAndSettle();
+      expect(find.text('the catalogue'), findsOneWidget);
+    });
+
+    testWidgets('stays in a view-only browser, where the entries that '
+        'change the logbook go', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await pumpList(tester);
+
+      expect(find.text('Site catalogue'), findsOneWidget);
+      expect(find.text('Fill in missing location details'), findsNothing);
     });
   });
 
@@ -1869,7 +1949,7 @@ void main() {
 
     expect(find.byKey(kSearchBuiltInSitesRowKey), findsOneWidget);
     expect(
-      find.text('Search built-in sites for "thistlegorm"'),
+      find.text('Search the site catalogue for "thistlegorm"'),
       findsOneWidget,
     );
   });

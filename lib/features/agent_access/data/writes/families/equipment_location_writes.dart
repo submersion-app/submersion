@@ -225,7 +225,8 @@ class EquipmentLocationMoveWrites extends WritableEntry {
       if (status == EquipmentStatus.rental.name) {
         return const PlanBlock(
           BlockReason.invalidValue,
-          'equipment_id: rented gear is not tracked by place.',
+          'equipment_id: gear the diver does not own is not tracked by '
+          'place.',
         );
       }
     }

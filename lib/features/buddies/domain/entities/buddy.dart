@@ -185,10 +185,6 @@ class Buddy extends Equatable {
   /// Check if buddy has contact info
   bool get hasContactInfo => email != null || phone != null;
 
-  /// Check if buddy has certification info
-  bool get hasCertificationInfo =>
-      certificationLevel != null || certificationAgency != null;
-
   Buddy copyWith({
     String? id,
     String? diverId,

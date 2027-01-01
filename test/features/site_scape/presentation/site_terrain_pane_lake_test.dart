@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -37,6 +38,7 @@ void main() {
     required bool inLake,
     LakePackManifest? Function()? copy,
     Stream<NetworkKind>? network,
+    Override? coverage,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -44,7 +46,13 @@ void main() {
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
       lakeMapOfferedProvider.overrideWithValue(true),
-      siteLakeProvider.overrideWith((ref, id) async => inLake ? water : null),
+      siteLakeProvider.overrideWith((ref, id) async {
+        if (!inLake) return null;
+        // As the real one: from the release the coverage now names.
+        if (coverage == null) return water;
+        final locator = await ref.watch(lakeLocatorProvider.future);
+        return locator?.manifest.waterById(water.id);
+      }),
       lakeSiteOverlayProvider.overrideWith(
         (ref, request) async => LakeSiteOverlay(
           water: water,
@@ -55,6 +63,7 @@ void main() {
         ),
       ),
       lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+      coverage ?? lakeCoverage(lakeManifest()),
       lakeTileRepositoryProvider.overrideWith(
         (ref) async =>
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
@@ -70,17 +79,25 @@ void main() {
   testWidgets('a site in a pack lake opens in the lake renderer, and a '
       'device without Flutter GPU falls back to the seascape', (tester) async {
     await tester.pumpWidget(
-      page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
+      page(
+        readyState(),
+        ownLake: true,
+        extraOverrides: await lakeOverrides(inLake: true),
+      ),
     );
     await tester.pump();
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsOneWidget);
     expect(find.byType(Dive3dInteractiveViewport), findsNothing);
     expect(
-      find.byKey(const ValueKey('seascapeOpenLakeMap')),
+      find.byKey(const ValueKey('seascapeHomeButton')),
       findsOneWidget,
-      reason: 'the way into the full-screen lake map',
+      reason: 'the way back to the start view',
     );
+    // The site's own view shows the lake: it carries no link to the lake
+    // map, which the site catalogue lists (issue #6219).
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byIcon(Icons.open_in_full), findsNothing);
 
     // The test device has no Flutter GPU: the lake view reports it and the
     // pane keeps the seascape from then on.
@@ -91,11 +108,38 @@ void main() {
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
   });
 
+  for (final insidePage in [false, true]) {
+    testWidgets('the home button sends the lake camera to its start view '
+        '(${insidePage ? 'card on the site page' : 'full screen'})', (
+      tester,
+    ) async {
+      withRendererLoading();
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          ownLake: true,
+          insideScrollingPage: insidePage,
+          extraOverrides: await lakeOverrides(inLake: true),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      var asked = 0;
+      tester
+          .widget<LakeTerrainView>(find.byType(LakeTerrainView))
+          .homeRequests!
+          .addListener(() => asked++);
+      await tester.tap(find.byKey(const ValueKey('seascapeHomeButton')));
+      expect(asked, 1);
+    });
+  }
+
   testWidgets('a lake whose terrain could not be loaded keeps the seascape, '
-      'without the way into the lake map', (tester) async {
+      'without a camera to send home', (tester) async {
     await tester.pumpWidget(
       page(
         readyState(),
+        ownLake: true,
         extraOverrides: [
           ...await lakeOverrides(inLake: true),
           lakeTerrainUnavailableProvider.overrideWith((ref, id) => true),
@@ -106,7 +150,7 @@ void main() {
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsNothing);
   });
 
   group('after its terrain could not be loaded, an open pane', () {
@@ -118,31 +162,155 @@ void main() {
       }
     }
 
-    /// Opens the pane and has its lake view report that it failed.
+    /// Opens the pane and has its lake view report [status].
     Future<ProviderContainer> fail(
       WidgetTester tester, {
       LakePackManifest? Function()? copy,
       required Stream<NetworkKind> network,
+      LakeViewStatus status = LakeViewStatus.failed,
+      Override? coverage,
     }) async {
       await tester.pumpWidget(
         page(
           readyState(),
+          ownLake: true,
           extraOverrides: await lakeOverrides(
             inLake: true,
             copy: copy,
             network: network,
+            coverage: coverage,
           ),
         ),
       );
       await settle(tester);
       final view = find.byType(LakeTerrainView);
       final container = ProviderScope.containerOf(tester.element(view));
-      tester.widget<LakeTerrainView>(view).onStatus!(LakeViewStatus.failed);
+      tester.widget<LakeTerrainView>(view).onStatus!(status);
       await settle(tester);
       expect(find.byType(SiteLakeScene), findsNothing);
       expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
       return container;
     }
+
+    testWidgets('shows the seascape for a lake with nothing to draw too', (
+      tester,
+    ) async {
+      // [fail] expects the seascape in place of the lake.
+      await fail(
+        tester,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+    });
+
+    LakeWater withArchive(String digit) {
+      final water = lakeWater();
+      return water.copyWith(asset: water.asset.copyWith(sha256: digit * 64));
+    }
+
+    testWidgets('tries an empty lake again once its archive is replaced', (
+      tester,
+    ) async {
+      var published = lakeWater();
+      final container = await fail(
+        tester,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+        coverage: lakeLocatorProvider.overrideWith(
+          () => _ChangingCoverage(() => published),
+        ),
+      );
+      // A release that leaves the archive as it is changes nothing.
+      published = lakeWater().copyWith(waterLevelM: 401);
+      container.invalidate(lakeLocatorProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+      published = withArchive('c');
+      container.invalidate(lakeLocatorProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
+
+    testWidgets('keeps the seascape of an empty lake when the network '
+        'changes', (tester) async {
+      final network = StreamController<NetworkKind>();
+      addTearDown(network.close);
+      network.add(NetworkKind.offline);
+      await fail(tester, network: network.stream, status: LakeViewStatus.empty);
+      for (final kind in [NetworkKind.cellular, NetworkKind.unmetered]) {
+        network.add(kind);
+        await settle(tester);
+        expect(find.byType(SiteLakeScene), findsNothing, reason: '$kind');
+      }
+    });
+
+    testWidgets('keeps the seascape of an empty lake when that archive is '
+        'downloaded', (tester) async {
+      LakePackManifest? copy;
+      final container = await fail(
+        tester,
+        copy: () => copy,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+      copy = lakeCopy(lakeWater());
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+    });
+
+    for (final status in [LakeViewStatus.failed, LakeViewStatus.empty]) {
+      testWidgets('a late "${status.name}" from the replaced archive does not '
+          'count against the new one', (tester) async {
+        var published = lakeWater();
+        await tester.pumpWidget(
+          page(
+            readyState(),
+            ownLake: true,
+            extraOverrides: await lakeOverrides(
+              inLake: true,
+              coverage: lakeLocatorProvider.overrideWith(
+                () => _ChangingCoverage(() => published),
+              ),
+            ),
+          ),
+        );
+        await settle(tester);
+        final finder = find.byType(LakeTerrainView);
+        final container = ProviderScope.containerOf(tester.element(finder));
+        final old = tester.widget<LakeTerrainView>(finder);
+        published = withArchive('c');
+        container.invalidate(lakeLocatorProvider);
+        // The new release is known, but no frame was built with it yet.
+        await container.read(lakeLocatorProvider.future);
+        old.onStatus!(status);
+        await settle(tester);
+        expect(finder, findsOneWidget);
+        final now = tester.widget<LakeTerrainView>(finder);
+        expect(now.terrain.revision, startsWith('c' * 12));
+        // The new archive's own report does count, the same status included.
+        now.onStatus!(status);
+        await settle(tester);
+        expect(find.byType(SiteLakeScene), findsNothing);
+        expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+      });
+    }
+
+    testWidgets('tries the lake again once its empty old copy is removed', (
+      tester,
+    ) async {
+      LakePackManifest? copy = lakeCopy(withArchive('b'));
+      final container = await fail(
+        tester,
+        copy: () => copy,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+      copy = null;
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
 
     testWidgets('tries the lake again once the network is back', (
       tester,
@@ -194,33 +362,63 @@ void main() {
 
   testWidgets('a site in no pack lake keeps the seascape', (tester) async {
     await tester.pumpWidget(
-      page(readyState(), extraOverrides: await lakeOverrides(inLake: false)),
+      page(
+        readyState(),
+        ownLake: true,
+        extraOverrides: await lakeOverrides(inLake: false),
+      ),
     );
     await tester.pump();
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsNothing);
   });
 
-  testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
+  testWidgets('chart mode in a lake keeps the lake view, seen from above', (
+    tester,
+  ) async {
     // A renderer still preparing: the lake map is offered until it is
     // known not to draw.
     withRendererLoading();
     await tester.pumpWidget(
-      page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
+      page(
+        readyState(),
+        ownLake: true,
+        extraOverrides: await lakeOverrides(inLake: true),
+      ),
     );
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    LakeTerrainView view() =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+    expect(view().chart, isFalse);
+    expect(view().showWater, isTrue);
+    final state = tester.state(find.byType(LakeTerrainView));
+    await tester.tap(find.byKey(const ValueKey('seascapeChartButton')));
     await tester.pump();
     await tester.pump();
-    final viewport = tester.widget<Dive3dInteractiveViewport>(
-      find.byType(Dive3dInteractiveViewport),
+    expect(find.byType(Dive3dInteractiveViewport), findsNothing);
+    expect(view().chart, isTrue);
+    expect(view().showWater, isFalse);
+    expect(
+      tester.state(find.byType(LakeTerrainView)),
+      same(state),
+      reason: 'the loaded terrain is kept',
     );
-    expect(viewport.chartMode, isTrue);
-    // The lake map stays one tap away.
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+    // The home button centres the chart again.
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);
+
+    // The mountain is the way back to 3D, and selected while it is shown.
+    IconButton button(String key) =>
+        tester.widget<IconButton>(find.byKey(ValueKey(key)));
+    expect(button('seascapeTerrainButton').isSelected, isFalse);
+    expect(button('seascapeChartButton').isSelected, isTrue);
+    await tester.tap(find.byKey(const ValueKey('seascapeTerrainButton')));
+    await tester.pump();
+    expect(view().chart, isFalse);
+    expect(button('seascapeTerrainButton').isSelected, isTrue);
+    expect(button('seascapeChartButton').isSelected, isFalse);
   });
 
   /// With the renderer still loading the pane keeps the lake view.
@@ -253,6 +451,7 @@ void main() {
           readyState(),
           playbackContext: DivePlaybackContext(diveId),
           leadingActions: leadingActions,
+          ownLake: true,
           extraOverrides: [
             ...await lakeOverrides(inLake: true),
             lakeActivePathProvider.overrideWith((ref, request) async {
@@ -277,6 +476,31 @@ void main() {
       await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
       expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
       expect(find.byType(ScenePlayerBar), findsOneWidget);
+    });
+
+    testWidgets('has no switch for its path, which is always drawn', (
+      tester,
+    ) async {
+      await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
+      expect(find.widgetWithText(FilterChip, 'Markers'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsNothing);
+    });
+
+    testWidgets('the site on its own still has one for its dives', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          ownLake: true,
+          extraOverrides: await lakeOverrides(inLake: true),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsOneWidget);
     });
 
     testWidgets('names the device of a recorded one', (tester) async {
@@ -341,4 +565,15 @@ void main() {
       expect(position(), stopped);
     });
   });
+}
+
+/// Coverage of the water [published] names each time it is read.
+class _ChangingCoverage extends FixedLakeCoverage {
+  _ChangingCoverage(this.published) : super(null);
+
+  final LakeWater Function() published;
+
+  @override
+  Future<LakeLocator?> build() async =>
+      lakeLocator(lakeManifest(waters: [published()]));
 }

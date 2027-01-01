@@ -147,7 +147,8 @@ InventoryReport buildInventoryReport({
         ?.name,
     itemCount: rows.length,
     unpricedCount: kept
-        .where((family) => family.first.item.purchasePrice == null)
+        .map((family) => family.first.item)
+        .where((item) => item.purchasePrice == null && !item.isFillCard)
         .length,
     totals: _sum(rows, fallbackCurrency),
     groups: groups,
@@ -209,11 +210,16 @@ List<InventoryGroup> _byLocation(
   ];
 }
 
+/// The value of [rows]' gear. A fill card (issue #6093) is listed but its
+/// price counts in dive spending, not here.
 List<MapEntry<String, double>> _sum(
   List<ReportRow> rows,
   String fallbackCurrency,
 ) => sumByCurrency<ReportRow>(
-  rows,
+  [
+    for (final row in rows)
+      if (!row.item.isFillCard) row,
+  ],
   amountOf: (row) => row.item.purchasePrice,
   currencyOf: (row) => row.item.purchaseCurrency,
   fallbackCode: fallbackCurrency,

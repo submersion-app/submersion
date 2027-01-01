@@ -52,6 +52,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
@@ -911,7 +912,8 @@ class UddfExportBuilders {
               builder.element(
                 'equipment',
                 nest: () {
-                  for (final item in equipment) {
+                  // Only Sold gear has a sale (issue #6254).
+                  for (final item in equipment.map(withSaleRules)) {
                     builder.element(
                       'item',
                       attributes: {'id': 'equip_${item.id}'},
@@ -950,6 +952,29 @@ class UddfExportBuilders {
                             'purchasecurrency',
                             nest: item.purchaseCurrency,
                           );
+                        }
+                        // When it left the diver (issue #5588) and what it
+                        // sold for (issue #6254): theirs alone, as what
+                        // they paid is.
+                        if (!omitPurchaseDetails && item.hasEndedOwnership) {
+                          if (item.ownershipEndDate case final end?) {
+                            builder.element(
+                              'ownershipenddate',
+                              nest: end.toIso8601String(),
+                            );
+                          }
+                        }
+                        if (!omitPurchaseDetails) {
+                          if (item.salePrice case final price?) {
+                            builder.element(
+                              'saleprice',
+                              nest: price.toString(),
+                            );
+                            builder.element(
+                              'salecurrency',
+                              nest: item.saleCurrency,
+                            );
+                          }
                         }
                         if (item.lastServiceDate != null) {
                           builder.element(
@@ -1014,6 +1039,21 @@ class UddfExportBuilders {
                         if (backup) {
                           if (_passportIdOf(item) case final passportId?) {
                             builder.element('passportid', nest: passportId);
+                          }
+                          // Who gear the diver does not own came from
+                          // (issue #3326). It can name a person, so a file
+                          // made to share leaves it out.
+                          if (item.borrowedFrom case final from?) {
+                            builder.element('borrowedfrom', nest: from);
+                          }
+                          // Who sold it to the diver (issue #5140), and who
+                          // they sold it to (issue #6254), for the same
+                          // reason.
+                          if (item.retailer case final seller?) {
+                            builder.element('seller', nest: seller);
+                          }
+                          if (item.buyer case final buyer?) {
+                            builder.element('soldto', nest: buyer);
                           }
                           // The item's service clocks (issue #2651).
                           UddfServiceClockWriters.writeSchedules(
@@ -1137,6 +1177,9 @@ class UddfExportBuilders {
                         }
                         if (center.phone != null) {
                           builder.element('phone', nest: center.phone);
+                        }
+                        if (center.whatsapp != null) {
+                          builder.element('whatsapp', nest: center.whatsapp);
                         }
                         if (center.email != null) {
                           builder.element('email', nest: center.email);
@@ -1669,10 +1712,15 @@ class UddfExportBuilders {
                           'agency',
                           nest: catalog.agencyExportText(course.agency),
                         );
-                        builder.element(
-                          'startdate',
-                          nest: course.startDate.toIso8601String(),
-                        );
+                        if (course.startDate == null) {
+                          builder.element('datesnotset', nest: 'true');
+                        }
+                        if (course.startDate != null) {
+                          builder.element(
+                            'startdate',
+                            nest: course.startDate!.toIso8601String(),
+                          );
+                        }
                         if (course.completionDate != null) {
                           builder.element(
                             'completiondate',

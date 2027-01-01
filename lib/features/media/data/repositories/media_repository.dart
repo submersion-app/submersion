@@ -1004,10 +1004,11 @@ class MediaRepository {
 
   /// Moves detached manifest rows under [subscriptionId], each with the
   /// entry key the subscription's manifest gives it. Only the ownership
-  /// columns change; the dive link and everything the user added stay.
+  /// columns change; the dive link and everything the user added stay. Null
+  /// gives a row back that no subscription held.
   Future<void> adoptManifestEntries(
     Map<String, String> entryKeyByMediaId,
-    String subscriptionId,
+    String? subscriptionId,
   ) async {
     if (entryKeyByMediaId.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -1900,7 +1901,9 @@ class MediaRepository {
   }
 
   /// Gallery rows linked to [diveId], carrying only what gallery dedupe
-  /// reads (see [galleryLinkFromRow]): no image data, no enrichment.
+  /// reads (see [galleryLinkFromRow]): no image data, no enrichment. With
+  /// them the rows a connector holds, which name no gallery asset: a gallery
+  /// scan would otherwise add their photos again (issue #6293).
   Future<List<domain.MediaItem>> getGalleryLinksForDive(String diveId) =>
       _getGalleryLinks(_ownedBy(MediaOwnerKind.dive, diveId), 'dive: $diveId');
 
@@ -1924,7 +1927,11 @@ class MediaRepository {
       final m = _db.media;
       final query = _db.selectOnly(m)
         ..addColumns(galleryLinkColumns(m))
-        ..where(scope & m.platformAssetId.isNotNull());
+        ..where(
+          scope &
+              (m.platformAssetId.isNotNull() |
+                  m.sourceType.equals(MediaSourceType.serviceConnector.name)),
+        );
       final rows = await query.get();
       return await withOwners(_db, [
         for (final row in rows) galleryLinkFromRow(row, m),

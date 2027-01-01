@@ -16,17 +16,25 @@ import 'package:submersion/core/utils/log_failure.dart';
 /// Modal dive picker for choosing a dive by id: import review, a file whose
 /// time cannot be read, a gear check-in. Resolves to the chosen dive id, or
 /// null on dismiss.
-Future<String?> showDivePickerSheet(BuildContext context) =>
-    showDivePickerRowSheet(context).then((row) => row?.id);
+///
+/// [title] heads the sheet, for a caller that does not move anything to the
+/// dive.
+Future<String?> showDivePickerSheet(BuildContext context, {String? title}) =>
+    showDivePickerRowSheet(context, title: title).then((row) => row?.id);
 
 /// As [showDivePickerSheet], resolving to the picked row, for a caller that
 /// names the dive afterwards (the library's Move to dive asks first).
-Future<DivePickerRow?> showDivePickerRowSheet(BuildContext context) {
+/// [loggedOnly] leaves plans and drafts out.
+Future<DivePickerRow?> showDivePickerRowSheet(
+  BuildContext context, {
+  String? title,
+  bool loggedOnly = false,
+}) {
   return showModalBottomSheet<DivePickerRow>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _DivePickerSheet(),
+    builder: (_) => _DivePickerSheet(title: title, loggedOnly: loggedOnly),
   );
 }
 
@@ -44,7 +52,10 @@ String divePickerRowLabel(DivePickerRow dive) {
 }
 
 class _DivePickerSheet extends ConsumerStatefulWidget {
-  const _DivePickerSheet();
+  const _DivePickerSheet({this.title, this.loggedOnly = false});
+
+  final String? title;
+  final bool loggedOnly;
 
   @override
   ConsumerState<_DivePickerSheet> createState() => _DivePickerSheetState();
@@ -94,6 +105,7 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
   }) async {
     // Read before the first await: the sheet can close during it.
     final repository = ref.read(diveRepositoryProvider);
+    final loggedOnly = widget.loggedOnly;
     // The validated id, as every diver-scoped read uses: a stale raw id
     // (a deleted diver) would list nothing, or none of this diver's dives.
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -101,6 +113,7 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
       diverId: diverId,
       query: query,
       cursor: cursor,
+      loggedOnly: loggedOnly,
     );
   }
 
@@ -200,7 +213,7 @@ class _DivePickerSheetState extends ConsumerState<_DivePickerSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                 child: Text(
-                  context.l10n.media_divePicker_title,
+                  widget.title ?? context.l10n.media_divePicker_title,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),

@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/data/services/equipment_move_flow.
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_clone_seed.dart';
 import 'package:submersion/features/equipment/presentation/editing/equipment_detail_section_cards.dart';
@@ -30,7 +31,6 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_creating.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 /// A new gear item's sitting (issue #4527, phase 3, plan 11): what its
 /// opener asks for, its seed, a clone's copy of another item, the cards
@@ -135,21 +135,24 @@ Future<GearCloneSource?> readGearClone(
     final place = places[itemId];
     return place != null && mine.any((l) => l.id == place.id) ? place : null;
   }, 'place');
-  final copy = cloneFormSeed(source, copyName: copyName);
-  // A seller link only to the diver's own buddy or centre (issue #5140):
-  // shared gear's owner sold it through their contacts, so the clone keeps
-  // the name alone.
-  final ownSeller = await _readOrNull(() async {
-    final buddies = await read(allBuddiesProvider.future);
-    final centers = await read(allDiveCentersProvider.future);
-    return (copy.sellerBuddyId == null ||
-            buddies.any((b) => b.id == copy.sellerBuddyId)) &&
-        (copy.sellerDiveCenterId == null ||
-            centers.any((c) => c.id == copy.sellerDiveCenterId));
-  }, 'seller');
+  var copy = cloneFormSeed(source, copyName: copyName);
+  // A seller or buyer link only to the diver's own buddy or centre (issues
+  // #5140, #6254): shared gear's owner bought and sold it through their
+  // contacts, so the clone keeps the name alone.
+  for (final role in GearContactRole.values) {
+    final buddyId = role.buddyIdOf(copy);
+    final centerId = role.diveCenterIdOf(copy);
+    final isOwn = await _readOrNull(() async {
+      final buddies = await read(allBuddiesProvider.future);
+      final centers = await read(allDiveCentersProvider.future);
+      return (buddyId == null || buddies.any((b) => b.id == buddyId)) &&
+          (centerId == null || centers.any((c) => c.id == centerId));
+    }, role.name);
+    if (isOwn != true) copy = role.withoutLinks(copy);
+  }
   return (
     sourceId: itemId,
-    copy: ownSeller == true ? copy : copy.copyWith(clearSellerLinks: true),
+    copy: copy,
     ownTags: [
       for (final t in tags ?? const <Tag>[])
         if (isOwnOrUnowned(ownerId: t.diverId, activeDiverId: diverId)) t,
@@ -219,6 +222,8 @@ Future<void> applyNewGearItemPrefill(
       ..set(gearNameField, copy.name)
       ..set(gearTypeField, copy.type)
       ..set(gearStatusField, gearShownStatus(copy))
+      // After the status, whose write starts a rental with the switch on.
+      ..set(gearKeptField, gearKeptField.read(copy))
       ..set(gearParentField, copy.parentEquipmentId)
       ..set(gearBrandField, copy.brand)
       ..set(gearModelField, copy.model)
@@ -226,6 +231,10 @@ Future<void> applyNewGearItemPrefill(
       ..set(gearPriceField, (
         price: copy.purchasePrice,
         currency: copy.purchaseCurrency,
+      ))
+      ..set(gearSalePriceField, (
+        price: copy.salePrice,
+        currency: copy.saleCurrency,
       ))
       ..set(gearCustomReminderField, (
         enabled: copy.customReminderEnabled,
@@ -237,8 +246,9 @@ Future<void> applyNewGearItemPrefill(
           if (a.isCustom) a,
       ]);
     for (final a in copy.attributes) {
-      // The retailer is the Seller's name, set with its link below.
-      if (!a.isCustom && a.key != EquipmentAttrKeys.retailer) {
+      // The seller's and buyer's names are set with their links below.
+      if (!a.isCustom &&
+          !GearContactRole.values.any((r) => r.attrKey == a.key)) {
         session.set(gearAttributeField(a.key), a);
       }
     }
@@ -247,6 +257,12 @@ Future<void> applyNewGearItemPrefill(
       buddyId: copy.sellerBuddyId,
       centerId: copy.sellerDiveCenterId,
       name: copy.retailer ?? '',
+    ));
+    // And who bought it (issue #6254).
+    session.set(gearBuyerField, (
+      buddyId: copy.buyerBuddyId,
+      centerId: copy.buyerDiveCenterId,
+      name: copy.buyer ?? '',
     ));
     final itemId = session.stored.id;
     // The item's first move, held as a move made on its Location card is,

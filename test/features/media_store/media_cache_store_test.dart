@@ -471,8 +471,11 @@ void main() {
       final thumbB = await stored('bb${'2' * 62}', MediaCacheKind.thumb);
       final original = await stored('cc${'3' * 62}', MediaCacheKind.original);
 
-      await cache.clear(MediaCacheKind.thumb);
+      final result = await cache.clear(MediaCacheKind.thumb);
 
+      // Two three-byte thumbnails; the original is another pool's.
+      expect(result.freedBytes, 6);
+      expect(result.complete, isTrue);
       expect(await thumbA.exists(), isFalse);
       expect(await thumbB.exists(), isFalse);
       expect(await cache.totalBytes(MediaCacheKind.thumb), 0);
@@ -491,9 +494,23 @@ void main() {
       expect(await stray.exists(), isFalse);
     });
 
+    test('a second clear frees nothing more (issue #6008)', () async {
+      await stored('ee${'5' * 62}', MediaCacheKind.thumb);
+
+      final first = cache.clear(MediaCacheKind.thumb);
+      final second = cache.clear(MediaCacheKind.thumb);
+
+      expect([(await first).freedBytes, (await second).freedBytes]..sort(), [
+        0,
+        3,
+      ]);
+    });
+
     test('an empty pool clears without error, and takes new entries '
         'after', () async {
-      await cache.clear(MediaCacheKind.thumb);
+      final result = await cache.clear(MediaCacheKind.thumb);
+      expect(result.freedBytes, 0);
+      expect(result.complete, isTrue);
       final again = await stored('dd${'4' * 62}', MediaCacheKind.thumb);
       expect(await again.exists(), isTrue);
     });

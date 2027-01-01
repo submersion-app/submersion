@@ -37,11 +37,6 @@ void main() {
       expect(prefs.checkIntervalHours, 4);
     });
 
-    test('setCheckIntervalHours persists value', () async {
-      await prefs.setCheckIntervalHours(12);
-      expect(prefs.checkIntervalHours, 12);
-    });
-
     test('isDueForCheck returns true when no previous check', () {
       expect(prefs.isDueForCheck, true);
     });

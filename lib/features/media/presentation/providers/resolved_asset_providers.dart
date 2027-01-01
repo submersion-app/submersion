@@ -7,16 +7,21 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/resolvers/local_file_resolver.dart'
     show kLocalResolveConcurrency, kVolumeProbeTtl;
+import 'package:submersion/features/media/data/repositories/connector_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
+import 'package:submersion/features/media/data/services/gallery_titles.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -61,11 +66,25 @@ final assetResolutionServiceProvider = Provider<AssetResolutionService>((ref) {
   );
 });
 
+/// The names of photos in this device's library that came without one. See
+/// [GalleryTitles].
+final galleryTitlesProvider = Provider<GalleryTitles>((ref) {
+  return GalleryTitles(
+    picker: ref.watch(photoPickerServiceProvider),
+    library: const PhotoManagerTitleLookup(),
+    resolve: ref.watch(assetResolutionServiceProvider).resolveAssetId,
+  );
+});
+
 /// Recognises gallery assets already linked to a dive or site, as this
 /// device knows them. See [LinkedGalleryAssets].
+// no-tick: holds a function, not its answer: the accounts are read afresh by
+// each scan that asks.
 final linkedGalleryAssetsProvider = Provider<LinkedGalleryAssets>((ref) {
   return LinkedGalleryAssets(
     resolve: ref.watch(assetResolutionServiceProvider).resolveAssetId,
+    titles: ref.watch(galleryTitlesProvider),
+    accountIds: () => ConnectorLinkRepository().accountIds(),
   );
 });
 
@@ -211,14 +230,25 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
 Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
   // A network video (a shared album's, a video link): downloaded with the
   // source's headers and played from disk, since a player sends none. The
-  // diver may switch a conversion to its original.
+  // version the player has open, never one the default asks for: a share or
+  // an export must not fetch an original on its own (issue #6158).
   if (isNetworkVideo(item)) {
-    final original = ref.watch(playVideoOriginalProvider(item.id));
-    final url = networkVideoUrl(item, original: original);
-    if (url != null) {
-      final path = await ref.read(networkVideoCacheProvider).fileFor(url);
+    final originalOpen = ref.watch(
+      openVideoVersionProvider(
+        item.id,
+      ).select((version) => version == VideoVersion.original),
+    );
+    final cache = ref.read(networkVideoCacheProvider);
+    // Only while it is here: the cache may have let go of a file the player
+    // still has open, and it can be several GB.
+    if (originalOpen) {
+      final url = networkVideoUrl(item, original: true);
+      final path = url == null ? null : await cache.pathIfHere(url);
       if (path != null) return path;
     }
+    final url = networkVideoUrl(item, original: false);
+    final path = url == null ? null : await cache.fileFor(url);
+    if (path != null) return path;
   }
 
   // This device's offline copy (issue #5443), which needs no store.

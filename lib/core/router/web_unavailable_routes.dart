@@ -6,7 +6,7 @@ import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 const String webUnavailableLocation = '/unavailable-in-browser';
 
 /// Why a feature is missing in a browser, which is what the page explains.
-enum WebUnavailableReason { hardware, background, files, icloud, git }
+enum WebUnavailableReason { hardware, background, files, icloud }
 
 /// Features whose screens a browser cannot serve, each with its reason.
 enum WebUnavailableFeature {

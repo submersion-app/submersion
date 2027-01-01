@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
@@ -9,8 +11,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -76,6 +80,11 @@ class PlanRuntimeTable extends ConsumerWidget {
     Widget glyph(String text) =>
         SizedBox(width: 20, child: Text(text, style: glyphStyle));
     final marks = _routeMarks(lines);
+    // The setpoint a line changes to, on a CCR loop (#6017).
+    final setpoints = setpointChangesByRow(
+      outcome.schedule,
+      outcome.setpointChanges,
+    );
 
     return Column(
       children: [
@@ -117,6 +126,7 @@ class PlanRuntimeTable extends ConsumerWidget {
                 cell,
                 glyph,
                 switchStyle,
+                setpoint: setpoints[i],
               ),
             ),
           ),
@@ -243,8 +253,9 @@ class PlanRuntimeTable extends ConsumerWidget {
     Map<int, int> stopMinimums,
     Widget Function(String, {TextStyle? style, int flex}) cell,
     Widget Function(String) glyph,
-    TextStyle? switchStyle,
-  ) {
+    TextStyle? switchStyle, {
+    double? setpoint,
+  }) {
     final isStop = line.row.kind == PlanScheduleRowKind.stop;
     final stopDepth = line.row.depthMeters.round();
     final hasMinimum = isStop && (stopMinimums[stopDepth] ?? 0) > 0;
@@ -278,7 +289,17 @@ class PlanRuntimeTable extends ConsumerWidget {
             style: line.row.gasSwitch ? switchStyle : null,
             flex: 2,
           ),
-          cell(line.row.ppO2.toStringAsFixed(2)),
+          // A setpoint change is marked in the ppO2 it changes, as a gas
+          // switch is in the gas. A line whose ppO2 does not show the new
+          // setpoint (a computed ascent, read at its deeper end) names it
+          // under the ppO2, so a narrow column never breaks it mid-label.
+          cell(
+            setpoint == null || ppO2ShowsSetpoint(line.row.ppO2, setpoint)
+                ? line.row.ppO2.toStringAsFixed(2)
+                : '${line.row.ppO2.toStringAsFixed(2)}\n'
+                      '${setpointFlagLabel(context.l10n, setpoint)}',
+            style: setpoint != null ? switchStyle : null,
+          ),
           cell(units.formatDepth(line.row.endMeters, decimals: 0)),
         ],
       ),
@@ -291,7 +312,11 @@ class PlanRuntimeTable extends ConsumerWidget {
         context: context,
         builder: (dialogContext) => _StopMinimumDialog(
           stopDepth: stopDepth,
-          currentMinutes: (line.row.durationSeconds / 60).round(),
+          // The stop's own whole minutes, without the travel its line folds
+          // in: the minimum applies to the hold, so a larger number would
+          // lengthen the stop when applied unedited. At least 1, as a stop
+          // can last seconds (#5929) and 0 clears the minimum.
+          currentMinutes: math.max(1, line.row.durationSeconds ~/ 60),
           currentMinimumSeconds: stopMinimums[stopDepth],
           depthLabel: units.formatDepth(stopDepth.toDouble(), decimals: 0),
         ),

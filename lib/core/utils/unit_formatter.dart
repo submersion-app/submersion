@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
-import 'package:submersion/core/deco/altitude_calculator.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_formatter.dart'
     as coords;
@@ -166,13 +165,15 @@ class UnitFormatter {
   /// distance unit (issue #2030): kilometres -> m under 1 km else km; miles ->
   /// ft under 1 mile else mi. Unit symbols are latin (m/km/ft/mi),
   /// consistent with [formatDepth].
-  String formatGeoDistance(double meters) {
+  ///
+  /// [decimals] is for less than 10 km or mi; from there on one fewer.
+  String formatGeoDistance(double meters, {int decimals = 1}) {
     if (settings.distanceUnit == DistanceUnit.kilometers) {
       if (meters < 1000) return '${meters.round()} m';
       final km = meters / 1000;
       final text = km < 10
-          ? formatFixedForDisplay(km, 1)
-          : km.round().toString();
+          ? formatFixedForDisplay(km, decimals)
+          : formatFixedForDisplay(km, decimals - 1);
       return '$text km';
     }
     final miles = DistanceUnit.kilometers.convert(
@@ -184,8 +185,8 @@ class UnitFormatter {
       return '${feet.round()} ft';
     }
     final text = miles < 10
-        ? formatFixedForDisplay(miles, 1)
-        : miles.round().toString();
+        ? formatFixedForDisplay(miles, decimals)
+        : formatFixedForDisplay(miles, decimals - 1);
     return '$text mi';
   }
 
@@ -549,15 +550,6 @@ class UnitFormatter {
   String formatAltitudeNumber(double meters) =>
       NumberFormat('#,##0').format(convertAltitude(meters).round());
 
-  /// Format altitude with altitude group label
-  String formatAltitudeWithGroup(double? value, {int decimals = 0}) {
-    if (value == null) return '--';
-    final altitudeStr = formatAltitude(value, decimals: decimals);
-    final group = AltitudeGroup.fromAltitude(value);
-    if (group == AltitudeGroup.seaLevel) return altitudeStr;
-    return '$altitudeStr (${group.displayName})';
-  }
-
   /// Format barometric pressure
   String formatBarometricPressure(double? bar, {int decimals = 3}) {
     if (bar == null) return '--';
@@ -870,7 +862,4 @@ class UnitFormatter {
 
   /// Get the time format pattern for direct use
   String get timePattern => settings.timeFormat.pattern;
-
-  /// Get the date format pattern for direct use
-  String get datePattern => settings.dateFormat.pattern;
 }

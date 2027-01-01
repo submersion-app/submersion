@@ -201,5 +201,25 @@ void main() {
       );
       expect(lines, ['Lumens: 3000']);
     });
+
+    test('lists nothing of a fill card: its fills are its own (#6093)', () {
+      final card = EquipmentItem(
+        id: 'c1',
+        name: 'Reef Divers card',
+        type: EquipmentType.fillCard,
+        brand: 'Reef Divers',
+        attributes: [
+          _attr('fill_capacity', number: 10),
+          _attr('fill_gas_kind', text: 'nitrox'),
+          _attr('other_fills_used', number: 3),
+        ],
+      );
+      final lines = newModelSpecLines(
+        card,
+        label: (key) => key,
+        shown: (attr) => attr.valueText ?? '${attr.valueNum}',
+      );
+      expect(lines, isEmpty);
+    });
   });
 }

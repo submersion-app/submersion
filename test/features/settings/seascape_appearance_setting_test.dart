@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -99,6 +100,7 @@ void main() {
       rampMaxDepthMeters: 40.0,
       contourMode: SeascapeContourMode.custom,
       customLevels: [SeascapeContourLevel(depthMeters: 10.0)],
+      visibleOverlays: {SceneOverlay.paths, SceneOverlay.steepWalls},
     );
     await container.read(settingsProvider.notifier).setSeascapeAppearance(next);
 
@@ -107,6 +109,36 @@ void main() {
     expect(stored!.seascapeAppearance, next);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(SettingsKeys.seascapeAppearance), isNull);
+  });
+
+  test('an overlay tapped while the settings load keeps the rest', () async {
+    const stored = SeascapeAppearance(rampBanded: true, wallAngleDeg: 30.0);
+    final container = await containerWith({});
+    final notifier = container.read(settingsProvider.notifier);
+    await notifier.setSeascapeAppearance(stored);
+
+    // A fresh start: the switch arrives before the diver's row does.
+    final prefs = await SharedPreferences.getInstance();
+    final restarted = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(restarted.dispose);
+    final loading = restarted.read(settingsProvider.notifier);
+    await Future.wait([
+      loading.updateSeascapeAppearance(
+        (a) => a.withOverlay(SceneOverlay.steepWalls, on: true),
+      ),
+      loading.updateSeascapeAppearance(
+        (a) => a.withOverlay(SceneOverlay.markers, on: false),
+      ),
+    ]);
+
+    expect(
+      restarted.read(settingsProvider).seascapeAppearance,
+      stored
+          .withOverlay(SceneOverlay.steepWalls, on: true)
+          .withOverlay(SceneOverlay.markers, on: false),
+    );
   });
 
   test('with no diver the pref remains the fallback store', () async {

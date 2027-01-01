@@ -340,6 +340,16 @@ void main() {
               fields: {'species_id': FieldChange(null, 'sp_nurse_shark')},
               names: {'sp_nurse_shark': 'Nurse Shark'},
             ),
+            const PlanItem(
+              operation: 3,
+              kind: ChangeKind.update,
+              entity: 'species_covers',
+              id: 'cover-1',
+              diverId: 'diver-a',
+              title: 'Green Sea Turtle',
+              context: {'species_id': 'sp_green_sea_turtle'},
+              fields: {'media_id': FieldChange('photo-1', null)},
+            ),
           ],
         ),
       ),
@@ -351,6 +361,7 @@ void main() {
     expect(find.textContaining('Walhai'), findsOneWidget);
     expect(find.textContaining('Weißer Hai'), findsOneWidget);
     expect(find.textContaining('Atlantischer Ammenhai'), findsOneWidget);
+    expect(find.textContaining('Suppenschildkröte'), findsOneWidget);
     expect(find.textContaining('Whale Shark'), findsNothing);
     expect(find.textContaining('Nurse Shark'), findsNothing);
     await _close(tester);

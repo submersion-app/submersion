@@ -52,6 +52,7 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
         DiveCenterCardId.contact.localizedDisplayName(context.l10n),
     isEmpty: (c) =>
         c.phone == null &&
+        c.whatsapp == null &&
         c.email == null &&
         c.website == null &&
         c.fillOpensAt == null &&

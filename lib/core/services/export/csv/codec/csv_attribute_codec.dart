@@ -84,8 +84,7 @@ String formatAttributePair(
   final def = EquipmentAttributeCatalog.defFor(attribute.key);
   if (def == null || number == null) return raw;
   if (def.kind == AttributeKind.date) {
-    final date = DateTime.fromMillisecondsSinceEpoch(number.round());
-    return '${attribute.key}=${units.date(date)}';
+    return '${attribute.key}=${units.date(def.dateOfNumber(number))}';
   }
   final key = myUnitsKeyFor(attribute.key);
   if (key == null) return raw;
@@ -249,14 +248,9 @@ CsvAttribute? _readCurated(
       if (ms != null) return withNumber(ms);
       final date = parseCsvDate(value, dateFormat);
       if (date == null) return null;
-      // Date attributes are stored as local midnight, as the date picker
-      // writes them.
+      // The midnight the date picker gives, stored as the form stores it.
       return withNumber(
-        DateTime(
-          date.year,
-          date.month,
-          date.day,
-        ).millisecondsSinceEpoch.toDouble(),
+        def.numberOfDate(DateTime(date.year, date.month, date.day)),
       );
     case AttributeKind.thickness:
       return (

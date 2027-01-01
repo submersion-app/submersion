@@ -77,6 +77,7 @@ DiveCenterFill fillDiveCenterFrom(
     (diveCenterPostalCodeField, place.postalCode),
     (diveCenterCountryField, place.country),
     (diveCenterPhoneField, place.phone),
+    (diveCenterWhatsappField, place.whatsapp),
     (
       diveCenterEmailField,
       diveCenterEmailValid(place.email) ? place.email : null,

@@ -14,6 +14,7 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/ascent_rate_thresholds_tile.dart';
+import 'package:submersion/features/settings/presentation/widgets/ccr_ascent_stages_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/ccr_ppo2_limit_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/gradient_factor_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/gtr_reserve_dialog.dart';
@@ -119,6 +120,8 @@ class DecompressionSettingsContent extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   const CcrPpO2LimitTile(),
+                  const Divider(height: 1),
+                  const CcrAscentStagesTile(),
                 ],
               ),
             ),

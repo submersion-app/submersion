@@ -4,6 +4,7 @@ import 'package:submersion/features/planner/domain/entities/plan_annotation.dart
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -260,6 +261,12 @@ class DivePlan extends Equatable {
   /// switching back to a custom depth restores it.
   final bool setpointSwitchOff;
 
+  /// The setpoints the loop rises to on the ascent, each from its own depth
+  /// up (issue #5923); null follows the diver's Settings through
+  /// `PlanEngineConfig.ascentSetpointStagesFor`, and an empty list turns
+  /// them off for this plan.
+  final List<SetpointStage>? ascentSetpointStages;
+
   /// Semi-closed loop flow, surface L/min (issue #4660): the CMF supply
   /// injection rate and VO2, and the passive (pSCR) loop's VO2. Null = use
   /// the diver's Settings default, resolved by `PlanEngineConfig.resolvedFor`.
@@ -365,6 +372,7 @@ class DivePlan extends Equatable {
     this.setpointHigh,
     this.setpointSwitchDepth,
     this.setpointSwitchOff = false,
+    this.ascentSetpointStages,
     this.scrInjectionRate,
     this.scrVo2,
     this.pscrVo2,
@@ -528,6 +536,8 @@ class DivePlan extends Equatable {
     double? setpointSwitchDepth,
     bool clearSetpointSwitchDepth = false,
     bool? setpointSwitchOff,
+    List<SetpointStage>? ascentSetpointStages,
+    bool clearAscentSetpointStages = false,
     double? scrInjectionRate,
     bool clearScrInjectionRate = false,
     double? scrVo2,
@@ -659,6 +669,9 @@ class DivePlan extends Equatable {
           ? null
           : (setpointSwitchDepth ?? this.setpointSwitchDepth),
       setpointSwitchOff: setpointSwitchOff ?? this.setpointSwitchOff,
+      ascentSetpointStages: clearAscentSetpointStages
+          ? null
+          : (ascentSetpointStages ?? this.ascentSetpointStages),
       scrInjectionRate: clearScrInjectionRate
           ? null
           : (scrInjectionRate ?? this.scrInjectionRate),
@@ -752,6 +765,7 @@ class DivePlan extends Equatable {
     setpointHigh,
     setpointSwitchDepth,
     setpointSwitchOff,
+    ascentSetpointStages,
     scrInjectionRate,
     scrVo2,
     pscrVo2,

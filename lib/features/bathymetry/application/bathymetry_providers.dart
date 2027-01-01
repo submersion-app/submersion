@@ -172,8 +172,11 @@ void _followLakePack(Ref ref, BathymetryRepository repository) {
     if (!next.hasValue) return;
     final locator = next.value;
     if (locator?.manifest == previous?.value?.manifest) return;
+    // A reload, not a refresh: the grid now has another source to come from,
+    // where the retry after a failed fetch only asks the same ones again.
+    // SiteScapeModeToggle tells the two apart.
     ref
-      ..invalidate(bathymetryGridProvider)
+      ..invalidate(bathymetryGridProvider, asReload: true)
       ..invalidate(mapBathymetryGridProvider)
       ..invalidate(bathymetryPatchGridProvider);
     dropStale(locator);

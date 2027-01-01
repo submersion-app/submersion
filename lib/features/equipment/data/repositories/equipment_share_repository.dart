@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -232,7 +233,8 @@ class EquipmentShareRepository {
   }
 
   /// Shares every item [ownerId] owns with each of [diverIds], for Settings >
-  /// Shared data.
+  /// Shared data. An item the diver marked Not owned (#3326) is only recorded
+  /// under them, so it is left out; [shareMany] still shares it by hand.
   Future<EquipmentShareResult> shareAllForDiver({
     required String ownerId,
     required List<String> diverIds,
@@ -240,7 +242,12 @@ class EquipmentShareRepository {
     final owned =
         await (_db.selectOnly(_db.equipment)
               ..addColumns([_db.equipment.id])
-              ..where(_db.equipment.diverId.equals(ownerId)))
+              ..where(
+                _db.equipment.diverId.equals(ownerId) &
+                    _db.equipment.status.isNotValue(
+                      EquipmentStatus.rental.name,
+                    ),
+              ))
             .map((r) => r.read(_db.equipment.id)!)
             .get();
     if (owned.isEmpty) return const EquipmentShareResult();
