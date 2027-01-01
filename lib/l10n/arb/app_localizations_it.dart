@@ -52119,8 +52119,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count immersioni unite',
-      one: '1 immersione unita',
+      other: 'Unione di $count immersioni completata',
+      one: 'Unione di 1 immersione completata',
     );
     return '$_temp0';
   }

@@ -15095,7 +15095,7 @@
   "dataQuality_profileMerge_sameClock": "Gli orologi coincidono",
   "dataQuality_profileMerge_depthDifference": "{depth} di differenza media di profondità",
   "dataQuality_profileMerge_confirm": "{count, plural, =1{Unisci 1 immersione} other{Unisci {count} immersioni}}",
-  "dataQuality_profileMerge_done": "{count, plural, =1{1 immersione unita} other{{count} immersioni unite}}",
+  "dataQuality_profileMerge_done": "{count, plural, =1{Unione di 1 immersione completata} other{Unione di {count} immersioni completata}}",
   "dataQuality_redundantSources_button": "Rimuovi le fonti da file ridondanti",
   "dataQuality_redundantSources_title": "{count, plural, =1{Rimuovere 1 fonte da file ridondante?} other{Rimuovere {count} fonti da file ridondanti?}}",
   "dataQuality_redundantSources_body": "Ognuna ripete solo una registrazione scaricata dello stesso computer nella stessa immersione e non ha profilo, bombole o eventi propri. Un numero di serie che conosce solo lei passa alla fonte scaricata. Annulla ripristina tutto.",
