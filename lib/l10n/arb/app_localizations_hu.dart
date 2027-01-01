@@ -42513,6 +42513,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a formátum még nem támogatott. Exportálj UDDF vagy CSV formátumban.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'Ugyanaz a mélységprofil, mint egy naplózott merülésé.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'Ugyanaz a mélységprofil, mint egy naplózott merülésé. Az óra késése: $duration.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'Ugyanaz a mélységprofil, mint egy naplózott merülésé. Az óra sietése: $duration.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -51138,6 +51152,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'Ugyanaz a mélységprofil, mint egy másik merülésé, az órák eltérése: $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'Ugyanaz a mélységprofil, mint egy másik merülésé';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'Ugyanaz a számítógép $minutes perces felszíni szünet után folytatódott';
   }
@@ -51733,6 +51756,64 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count sikertelen';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'Azonos profilú merülések összevonása ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title =>
+      'Azonos profilú merülések összevonása';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'Ezeket a merüléseket két számítógép is rögzítette. Az elsőként naplózott merülés marad meg, a dátumával, idejével és adataival. A másik felvétel második számítógépként kerül hozzá.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$count / $total kiválasztva';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'Hozzáadva: $recording';
+  }
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'Órák eltérése: $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'Az órák egyeznek';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '$depth átlagos mélységeltérés';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés összevonása',
+      one: '1 merülés összevonása',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés összevonva',
+      one: '1 merülés összevonva',
+    );
+    return '$_temp0';
   }
 
   @override

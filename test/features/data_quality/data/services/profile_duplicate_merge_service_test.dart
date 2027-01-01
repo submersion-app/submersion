@@ -1,0 +1,119 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/data_quality/data/services/profile_duplicate_merge_service.dart';
+import 'package:submersion/features/data_quality/data/services/quality_context_builder.dart';
+import 'package:submersion/features/data_quality/domain/detectors/duplicate_detector.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
+
+import '../../../../helpers/profile_match_fixtures.dart';
+import '../../../../helpers/test_database.dart';
+
+/// Issue #6392: from stored dives through the detector to the bulk merge.
+void main() {
+  late AppDatabase db;
+  late DiveRepository dives;
+  late ProfileDuplicateMergeService service;
+
+  final day = DateTime.utc(2026, 5, 3, 10);
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    dives = DiveRepository();
+    service = ProfileDuplicateMergeService(
+      consolidation: DiveConsolidationService(dives),
+    );
+  });
+  tearDown(tearDownTestDatabase);
+
+  /// A dive on two computers, the second 70 minutes late and logged later.
+  Future<void> logPair(int n) async {
+    final at = day.add(Duration(days: n));
+    await dives.createDive(
+      recordedDive('first$n', at, recordDive(reefDive), model: 'Petrel 3'),
+    );
+    await dives.createDive(
+      recordedDive(
+        // Sorts before its partner, so the id cannot decide who stays.
+        'a-second$n',
+        at.add(const Duration(minutes: 70)),
+        recordDive(reefDive, ripple: 0.2),
+        model: 'Nerd 2',
+      ),
+    );
+    for (final (id, created) in [('first$n', 1000), ('a-second$n', 2000)]) {
+      await (db.update(db.dives)..where((d) => d.id.equals(id))).write(
+        DivesCompanion(createdAt: Value(created)),
+      );
+    }
+  }
+
+  Future<List<QualityFinding>> scan() async {
+    final ids = [for (final d in await db.select(db.dives).get()) d.id];
+    final found = {
+      for (final ctx in await QualityContextBuilder().buildAll(ids))
+        for (final f in const DuplicateDetector().detect(ctx)) f.id: f,
+    };
+    return found.values.toList();
+  }
+
+  Future<Set<String>> ids() async => {
+    for (final d in await db.select(db.dives).get()) d.id,
+  };
+
+  test(
+    'the detector reports the pair once, with the clock difference',
+    () async {
+      await logPair(1);
+      final finding = (await scan()).single;
+      expect(finding.params['profileMatch'], isTrue);
+      expect(finding.params['clockDiffSeconds'], closeTo(4200, 15));
+      expect(finding.params['sameComputer'], isFalse);
+    },
+  );
+
+  test(
+    'pairs merge into the dive logged first, and Undo restores all',
+    () async {
+      await logPair(2);
+      await logPair(1);
+      final before = await ids();
+      final pairs = await service.previewAll(await scan());
+      expect([for (final p in pairs) p.keepDiveId], ['first1', 'first2']);
+      expect(pairs.first.mergeComputer, 'Nerd 2');
+      expect(pairs.first.clockDifference.inMinutes, closeTo(70, 1));
+
+      final progress = <int>[];
+      final result = await service.mergeAll(
+        pairs,
+        onProgress: (done, _) => progress.add(done),
+      );
+      expect(result.merged, hasLength(2));
+      expect(result.failed, 0);
+      expect(progress, [1, 2]);
+      expect(await ids(), {'first1', 'first2'});
+
+      expect(await service.undo(result), isTrue);
+      expect(await ids(), before);
+    },
+  );
+
+  test('a pair that no longer exists is not offered', () async {
+    await logPair(1);
+    final findings = await scan();
+    await dives.bulkDeleteDives(['a-second1']);
+    expect(await service.previewAll(findings), isEmpty);
+  });
+
+  test('a pair that fails leaves the others merged', () async {
+    await logPair(1);
+    await logPair(2);
+    final pairs = await service.previewAll(await scan());
+    await dives.bulkDeleteDives(['a-second1']);
+    final result = await service.mergeAll(pairs);
+    expect(result.failed, 1);
+    expect(result.merged.single.keepDiveId, 'first2');
+  });
+}

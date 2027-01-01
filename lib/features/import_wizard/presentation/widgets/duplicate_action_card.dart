@@ -9,6 +9,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
 import 'package:submersion/features/import_wizard/presentation/widgets/import_target_chip.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_trip_line.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/needs_decision_pill.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/profile_match_line.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A collapsed/expandable card summarising one duplicate item.
@@ -292,6 +293,8 @@ class _CollapsedHeader extends StatelessWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
+                      if (matchResult.profileClockOffset case final offset?)
+                        ProfileMatchLine(clockOffset: offset),
                       if (tripName case final trip?)
                         ImportTripLine(tripName: trip),
                       if (item.target case final target?)

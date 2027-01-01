@@ -389,6 +389,40 @@ void main() {
         expect(notifier.state.pendingFor(ImportEntityType.dives), equals({0}));
       });
 
+      test('a match by depth profile alone stays pending whatever its score, '
+          'and the bulk Consolidate takes it (#6392)', () {
+        notifier.setBundle(
+          buildBundle(
+            diveItems: [makeItem('Dive 1')],
+            diveDuplicateIndices: {0},
+            diveMatchResults: {
+              0: const DiveMatchResult(
+                diveId: 'existing',
+                score: 0.99,
+                timeDifferenceMs: 4080000,
+                matchedComputerId: 'computer-other',
+                profileClockOffset: Duration(minutes: -68),
+              ),
+            },
+            currentComputerId: 'computer-current',
+          ),
+        );
+        expect(notifier.state.pendingFor(ImportEntityType.dives), {0});
+
+        when(
+          mockAdapter.duplicateActionsFor(any),
+        ).thenReturn(DuplicateAction.values.toSet());
+        notifier.applyBulkAction(
+          ImportEntityType.dives,
+          DuplicateAction.consolidate,
+        );
+        expect(notifier.state.pendingFor(ImportEntityType.dives), isEmpty);
+        expect(
+          notifier.state.duplicateActions[ImportEntityType.dives]?[0],
+          DuplicateAction.consolidate,
+        );
+      });
+
       test('score below kAutoConsolidateScore with a different computer seeds '
           'nothing -- stays pending per #200', () {
         final bundle = buildBundle(

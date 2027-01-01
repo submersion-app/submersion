@@ -42472,6 +42472,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit formaat wordt nog niet ondersteund. Exporteer als UDDF of CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'Zelfde diepteprofiel als een gelogde duik.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'Zelfde diepteprofiel als een gelogde duik. Klok loopt $duration achter.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'Zelfde diepteprofiel als een gelogde duik. Klok loopt $duration voor.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -51107,6 +51121,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'Zelfde diepteprofiel als een andere duik, klokken lopen $duration uiteen';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'Zelfde diepteprofiel als een andere duik';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'Dezelfde computer hervatte na een oppervlakte-interval van $minutes min';
   }
@@ -51701,6 +51724,64 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count mislukt';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'Duiken met hetzelfde profiel samenvoegen ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title =>
+      'Duiken met hetzelfde profiel samenvoegen';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'Twee computers hebben elk van deze duiken vastgelegd. De duik die je het eerst logde blijft, met datum, tijd en gegevens. De andere opname komt erbij als tweede computer.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$count van $total geselecteerd';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'Voegt toe: $recording';
+  }
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'Klokken lopen $duration uiteen';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'Klokken komen overeen';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '$depth gemiddeld diepteverschil';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken samenvoegen',
+      one: '1 duik samenvoegen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken samengevoegd',
+      one: '1 duik samengevoegd',
+    );
+    return '$_temp0';
   }
 
   @override

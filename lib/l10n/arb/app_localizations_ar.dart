@@ -43494,6 +43494,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه الصيغة غير مدعومة بعد. يرجى التصدير كـ UDDF أو CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'نفس ملف العمق لغوصة مسجلة.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'نفس ملف العمق لغوصة مسجلة. الساعة متأخرة بمقدار $duration.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'نفس ملف العمق لغوصة مسجلة. الساعة متقدمة بمقدار $duration.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -52255,6 +52269,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'نفس ملف العمق لغوصة أخرى، والفرق بين الساعتين $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'نفس ملف العمق لغوصة أخرى';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'استؤنف الكمبيوتر نفسه بعد فترة سطح مدتها $minutes دقيقة';
   }
@@ -52889,6 +52912,71 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return 'فشل $count';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'دمج الغوصات ذات الملف نفسه ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => 'دمج الغوصات ذات الملف نفسه';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'سجّل جهازا كمبيوتر كل غوصة من هذه الغوصات. تبقى الغوصة التي سجلتها أولاً بتاريخها ووقتها وبياناتها، ويُضاف إليها التسجيل الآخر ككمبيوتر ثانٍ.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return 'تم تحديد $count من $total';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'يُضاف $recording';
+  }
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'الفرق بين الساعتين $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'الساعتان متطابقتان';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return 'متوسط فرق العمق $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دمج $count غوصة',
+      many: 'دمج $count غوصة',
+      few: 'دمج $count غوصات',
+      two: 'دمج غوصتين',
+      one: 'دمج غوصة واحدة',
+      zero: 'دمج $count غوصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم دمج $count غوصة',
+      many: 'تم دمج $count غوصة',
+      few: 'تم دمج $count غوصات',
+      two: 'تم دمج غوصتين',
+      one: 'تم دمج غوصة واحدة',
+      zero: 'تم دمج $count غوصة',
+    );
+    return '$_temp0';
   }
 
   @override

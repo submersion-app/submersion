@@ -527,7 +527,8 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// current download's computer is pre-selected with
   /// [DuplicateAction.consolidate] and removed from the pending-review set.
   /// A same-computer match (a plain re-download) is never auto-selected —
-  /// it stays pending like any other duplicate.
+  /// it stays pending like any other duplicate. So does a match found by
+  /// depth profile alone ([DiveMatchResult.isProfileMatch]).
   ///
   /// Exact-source-hit default: a dive duplicate whose
   /// [DiveMatchResult.matchedExistingSource] is true is ALWAYS pre-selected
@@ -595,7 +596,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             // Auto-consolidate only for dive-computer downloads
             // (currentComputerId non-null): a file-based import cannot
             // prove the match is cross-computer, so it stays pending.
+            // A match by depth profile alone is only ever suggested (#6392).
             if (match.score >= kAutoConsolidateScore &&
+                !match.isProfileMatch &&
                 currentComputerId != null &&
                 matchedComputerId != null &&
                 matchedComputerId != currentComputerId) {

@@ -42726,6 +42726,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este formato ainda não é suportado. Exporte como UDDF ou CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'Mesmo perfil de profundidade de um mergulho registrado.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'Mesmo perfil de profundidade de um mergulho registrado. O relógio está $duration atrasado.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'Mesmo perfil de profundidade de um mergulho registrado. O relógio está $duration adiantado.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -51403,6 +51417,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'Mesmo perfil de profundidade de outro mergulho, relógios com $duration de diferença';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'Mesmo perfil de profundidade de outro mergulho';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'O mesmo computador foi retomado após um intervalo de superfície de $minutes min';
   }
@@ -51998,6 +52021,64 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count falharam';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'Mesclar mergulhos com o mesmo perfil ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title =>
+      'Mesclar mergulhos com o mesmo perfil';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'Dois computadores registraram cada um destes mergulhos. Fica o que você registrou primeiro, com data, hora e dados. A outra gravação é adicionada a ele como segundo computador.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$count de $total selecionados';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'Adiciona $recording';
+  }
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'Relógios com $duration de diferença';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'Os relógios coincidem';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '$depth de diferença média de profundidade';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mesclar $count mergulhos',
+      one: 'Mesclar $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos mesclados',
+      one: '$count mergulho mesclado',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -66273,6 +66273,24 @@ abstract class AppLocalizations {
   /// **'This format is not yet supported. Please export as UDDF or CSV.'**
   String get universalImport_error_unsupportedFormat;
 
+  /// Import review: an already logged dive was found by its depth profile; the clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive.'**
+  String get universalImport_profileMatch_sameClock;
+
+  /// Import review: a logged dive was found by its depth profile; the clock of the computer being downloaded is behind by {duration}, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive. Clock is {duration} behind.'**
+  String universalImport_profileMatch_clockBehind(String duration);
+
+  /// As universalImport_profileMatch_clockBehind, with the clock ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive. Clock is {duration} ahead.'**
+  String universalImport_profileMatch_clockAhead(String duration);
+
   /// No description provided for @universalImport_fillDraft_ambiguous.
   ///
   /// In en, this message translates to:
@@ -79919,6 +79937,18 @@ abstract class AppLocalizations {
   /// **'{percent}% match with a dive {minutes} min apart'**
   String dataQuality_msg_duplicate(int percent, int minutes);
 
+  /// Finding: two logged dives are one dive on two computers, found by the depth profile; {duration} is how far the clocks differ, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as another dive, clocks {duration} apart'**
+  String dataQuality_msg_duplicateProfile(String duration);
+
+  /// As dataQuality_msg_duplicateProfile, when the clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as another dive'**
+  String get dataQuality_msg_duplicateProfile_sameClock;
+
   /// No description provided for @dataQuality_msg_split.
   ///
   /// In en, this message translates to:
@@ -80597,6 +80627,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
+
+  /// Tooltip of the inbox button that merges dives two computers recorded; {count} is the number of pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge dives with the same profile ({count})'**
+  String dataQuality_profileMerge_button(int count);
+
+  /// Title of the sheet listing the pairs to merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge dives with the same profile'**
+  String get dataQuality_profileMerge_title;
+
+  /// Explains the bulk merge above the list of pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries. The other recording is added to it as a second computer.'**
+  String get dataQuality_profileMerge_body;
+
+  /// Checkbox that ticks all pairs or none, naming how many are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} selected'**
+  String dataQuality_profileMerge_selected(int count, int total);
+
+  /// Row of the sheet, under the dive that stays: the recording added to it, named by computer, number and date.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {recording}'**
+  String dataQuality_profileMerge_adds(String recording);
+
+  /// Row of the sheet: how far the two computers' clocks differ, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocks {duration} apart'**
+  String dataQuality_profileMerge_clockApart(String duration);
+
+  /// Row of the sheet: the two computers' clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocks agree'**
+  String get dataQuality_profileMerge_sameClock;
+
+  /// Row of the sheet: the mean depth difference between the two recordings, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{depth} mean depth difference'**
+  String dataQuality_profileMerge_depthDifference(String depth);
+
+  /// Button that merges the ticked pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merge 1 dive} other{Merge {count} dives}}'**
+  String dataQuality_profileMerge_confirm(int count);
+
+  /// Snackbar after the pairs were merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merged 1 dive} other{Merged {count} dives}}'**
+  String dataQuality_profileMerge_done(int count);
 
   /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
   ///

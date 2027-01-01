@@ -24870,6 +24870,28 @@
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
   "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
+  "universalImport_profileMatch_sameClock": "Same depth profile as a logged dive.",
+  "@universalImport_profileMatch_sameClock": {
+    "description": "Import review: an already logged dive was found by its depth profile; the clocks agree."
+  },
+  "universalImport_profileMatch_clockBehind": "Same depth profile as a logged dive. Clock is {duration} behind.",
+  "@universalImport_profileMatch_clockBehind": {
+    "description": "Import review: a logged dive was found by its depth profile; the clock of the computer being downloaded is behind by {duration}, e.g. 1h 8m.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "universalImport_profileMatch_clockAhead": "Same depth profile as a logged dive. Clock is {duration} ahead.",
+  "@universalImport_profileMatch_clockAhead": {
+    "description": "As universalImport_profileMatch_clockBehind, with the clock ahead.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
     "placeholders": {
@@ -31312,6 +31334,19 @@
       }
     }
   },
+  "dataQuality_msg_duplicateProfile": "Same depth profile as another dive, clocks {duration} apart",
+  "@dataQuality_msg_duplicateProfile": {
+    "description": "Finding: two logged dives are one dive on two computers, found by the depth profile; {duration} is how far the clocks differ, e.g. 1h 8m.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_duplicateProfile_sameClock": "Same depth profile as another dive",
+  "@dataQuality_msg_duplicateProfile_sameClock": {
+    "description": "As dataQuality_msg_duplicateProfile, when the clocks agree."
+  },
   "dataQuality_msg_split": "Same computer resumed after a {minutes} min surface interval",
   "@dataQuality_msg_split": {
     "placeholders": {
@@ -32065,6 +32100,84 @@
   "dataQuality_bulk_failed": "{count} failed",
   "@dataQuality_bulk_failed": {
     "description": "Added to the bulk removal summary: dives the removal could not change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_profileMerge_button": "Merge dives with the same profile ({count})",
+  "@dataQuality_profileMerge_button": {
+    "description": "Tooltip of the inbox button that merges dives two computers recorded; {count} is the number of pairs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_profileMerge_title": "Merge dives with the same profile",
+  "@dataQuality_profileMerge_title": {
+    "description": "Title of the sheet listing the pairs to merge."
+  },
+  "dataQuality_profileMerge_body": "Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries. The other recording is added to it as a second computer.",
+  "@dataQuality_profileMerge_body": {
+    "description": "Explains the bulk merge above the list of pairs."
+  },
+  "dataQuality_profileMerge_selected": "{count} of {total} selected",
+  "@dataQuality_profileMerge_selected": {
+    "description": "Checkbox that ticks all pairs or none, naming how many are ticked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_profileMerge_adds": "Adds {recording}",
+  "@dataQuality_profileMerge_adds": {
+    "description": "Row of the sheet, under the dive that stays: the recording added to it, named by computer, number and date.",
+    "placeholders": {
+      "recording": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_profileMerge_clockApart": "Clocks {duration} apart",
+  "@dataQuality_profileMerge_clockApart": {
+    "description": "Row of the sheet: how far the two computers' clocks differ, e.g. 1h 8m.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_profileMerge_sameClock": "Clocks agree",
+  "@dataQuality_profileMerge_sameClock": {
+    "description": "Row of the sheet: the two computers' clocks agree."
+  },
+  "dataQuality_profileMerge_depthDifference": "{depth} mean depth difference",
+  "@dataQuality_profileMerge_depthDifference": {
+    "description": "Row of the sheet: the mean depth difference between the two recordings, with its unit.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_profileMerge_confirm": "{count, plural, =1{Merge 1 dive} other{Merge {count} dives}}",
+  "@dataQuality_profileMerge_confirm": {
+    "description": "Button that merges the ticked pairs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_profileMerge_done": "{count, plural, =1{Merged 1 dive} other{Merged {count} dives}}",
+  "@dataQuality_profileMerge_done": {
+    "description": "Snackbar after the pairs were merged.",
     "placeholders": {
       "count": {
         "type": "int"
