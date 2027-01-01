@@ -556,6 +556,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'name': 'User-defined dive name',
     'otu': 'OTU accumulated this dive',
     'outing_id': 'Shared id across the sibling dives created by one mirror action',
+    'recording_validity': 'explicit recording validity for pressure-test and sensor-corrupt records',
     'removed_cylinders': 'the cylinders the diver removed, so a resync or re-parse does not add them back, and the sources whose cylinders a resync or re-parse has accounted for',
     'runtime': 'seconds (total runtime)',
     'scr_addition_ratio': 'e.g., 0.33 for 1:3 (PASCR)',

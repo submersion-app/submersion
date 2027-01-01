@@ -532,6 +532,10 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => DiveField.ratingStars.localizedDisplayName(l),
     FieldKind.number,
   ),
+  'recordingValidity': ConflictField(
+    (l) => l.diveLog_edit_recordingValidity,
+    FieldKind.enumValue,
+  ),
   'rawData': ConflictField(
     (l) => l.settings_conflict_field_rawData,
     FieldKind.opaque,
