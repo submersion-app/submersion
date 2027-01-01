@@ -58496,6 +58496,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'נתון 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'נתון 3 (אופציונלי)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'נתון 4 (אופציונלי)';
+
+  @override
+  String get columnConfig_slot_empty => 'ריק';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'הנתונים האופציונליים מופיעים רק כשהרשימה רחבה מספיק, נתון 4 אחרון. גובה השורות אינו משתנה.';
+
+  @override
   String get columnConfig_slot_subtitle => 'כותרת משנה';
 
   @override

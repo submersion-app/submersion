@@ -56077,6 +56077,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get columnConfig_slot_stat2 => '统计 2';
 
   @override
+  String get columnConfig_slot_stat3 => '统计 3（可选）';
+
+  @override
+  String get columnConfig_slot_stat4 => '统计 4（可选）';
+
+  @override
+  String get columnConfig_slot_empty => '空';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      '仅当列表足够宽时才显示可选统计，统计 4 最后显示。行高保持不变。';
+
+  @override
   String get columnConfig_slot_subtitle => '副标题';
 
   @override

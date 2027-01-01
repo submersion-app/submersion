@@ -59422,6 +59422,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get columnConfig_slot_stat2 => '2. statisztika';
 
   @override
+  String get columnConfig_slot_stat3 => '3. statisztika (opcionális)';
+
+  @override
+  String get columnConfig_slot_stat4 => '4. statisztika (opcionális)';
+
+  @override
+  String get columnConfig_slot_empty => 'Üres';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'Az opcionális statisztikák csak elég széles listán jelennek meg, a 4. utolsóként. A sorok magassága nem változik.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Alcím';
 
   @override

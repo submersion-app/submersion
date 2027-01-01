@@ -57298,6 +57298,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get columnConfig_slot_stat2 => '統計2';
 
   @override
+  String get columnConfig_slot_stat3 => '統計3（任意）';
+
+  @override
+  String get columnConfig_slot_stat4 => '統計4（任意）';
+
+  @override
+  String get columnConfig_slot_empty => '空';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      '任意の統計は、リストの幅が十分なときだけ表示されます。統計4は最後に表示されます。行の高さは変わりません。';
+
+  @override
   String get columnConfig_slot_subtitle => 'サブタイトル';
 
   @override

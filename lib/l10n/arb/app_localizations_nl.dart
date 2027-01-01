@@ -59385,6 +59385,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Statistiek 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Statistiek 3 (optioneel)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Statistiek 4 (optioneel)';
+
+  @override
+  String get columnConfig_slot_empty => 'Leeg';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'De optionele statistieken verschijnen alleen als de lijst breed genoeg is, statistiek 4 als laatste. De rijhoogte blijft gelijk.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Ondertitel';
 
   @override

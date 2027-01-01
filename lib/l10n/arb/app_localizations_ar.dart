@@ -60699,6 +60699,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'الإحصاء 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'الإحصاء 3 (اختياري)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'الإحصاء 4 (اختياري)';
+
+  @override
+  String get columnConfig_slot_empty => 'فارغ';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'لا تظهر الإحصاءات الاختيارية إلا عندما تكون القائمة عريضة بما يكفي، والإحصاء 4 آخرها. يبقى ارتفاع الصفوف كما هو.';
+
+  @override
   String get columnConfig_slot_subtitle => 'العنوان الفرعي';
 
   @override
