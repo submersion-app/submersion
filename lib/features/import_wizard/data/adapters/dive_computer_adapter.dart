@@ -31,6 +31,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_source_details.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_number_conflict_notice.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/backup_computer_import_option.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
@@ -88,7 +89,10 @@ final dcAdapterDownloadCanAdvanceProvider = StateProvider<bool>((ref) => false);
 /// **Quick download (known computer)** -- [knownComputer] is provided.
 /// One acquisition step: Download (auto-scans for the known device).
 class DiveComputerAdapter
-    implements ImportSourceAdapter, RetargetableImportAdapter {
+    implements
+        ImportSourceAdapter,
+        RetargetableImportAdapter,
+        BackupComputerImportOption {
   static final _log = LoggerService.forClass(DiveComputerAdapter);
 
   DiveComputerAdapter({
@@ -282,6 +286,16 @@ class DiveComputerAdapter
 
   /// The computer used for import (set during discovery or provided at construction).
   DiveComputer? get computer => _computer ?? _knownComputer;
+
+  /// The diver's choice for this import; null follows the computer's setting.
+  bool? _treatAsBackup;
+
+  @override
+  bool get treatsComputerAsBackup =>
+      _treatAsBackup ?? computer?.isBackup ?? false;
+
+  @override
+  set treatsComputerAsBackup(bool value) => _treatAsBackup = value;
 
   /// Load the list of downloaded dives into this adapter.
   ///

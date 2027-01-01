@@ -78722,4 +78722,93 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Tu último envío no tuvo respuesta, así que este informe puede ser ya público. Si lo descartas, no podrás seguirlo ni quitarlo desde aquí.';
+
+  @override
+  String get diveComputer_backup_title => 'Ordenador de respaldo';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Al combinar sus inmersiones con las de otro ordenador, se omiten las botellas que solo figuran en este. Se conservan las botellas con presiones o un cambio de gas.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Quitar botellas adicionales de inmersiones anteriores';
+
+  @override
+  String get diveComputer_backup_removeTitle => '¿Quitar botellas adicionales?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Estas botellas solo figuran en este ordenador, en inmersiones cuyo ordenador principal es otro.';
+
+  @override
+  String get diveComputer_backup_unused => 'Sin presiones ni cambios de gas';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Quitar también las botellas con presiones o un cambio de gas';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. También se quitan sus lecturas.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Quitar';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'No se encontraron botellas adicionales';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Se quitó: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'No se pudo restaurar todo';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Botellas solo en el otro ordenador';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Las botellas marcadas se añaden a la inmersión.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Tiene presiones o un cambio de gas';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Editada por ti';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Omitir botellas adicionales';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Para un ordenador de respaldo: al combinar una inmersión, no se añaden las botellas que solo figuran en este ordenador. Se conservan las botellas con presiones o un cambio de gas.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Botellas adicionales de un ordenador de respaldo quitadas';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders botellas',
+      one: '1 botella',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives inmersiones',
+      one: '1 inmersión',
+    );
+    return '$_temp0 en $_temp1';
+  }
 }

@@ -241,5 +241,12 @@ extension RungsFromV454 on AppDatabase {
     // Numbered 790: main holds 700, and open PRs claim 701 to 780.
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
+
+    // v820 (issue #6410): dive_computers.is_backup, whether a merge leaves
+    // out the cylinders only this computer lists. Defaulted off, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 820: main
+    // holds 790, and open PRs claim 791 to 810.
+    if (from < 820) await _assertDiveComputerBackupColumn();
+    if (from < 820) await reportProgress();
   }
 }

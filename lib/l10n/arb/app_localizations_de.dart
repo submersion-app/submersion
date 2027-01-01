@@ -78539,4 +78539,95 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen.';
+
+  @override
+  String get diveComputer_backup_title => 'Backup-Computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Werden seine Tauchgänge mit denen eines anderen Computers zusammengeführt, bleiben Flaschen weg, die nur dieser Computer aufführt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Zusätzliche Flaschen aus früheren Tauchgängen entfernen';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Zusätzliche Flaschen entfernen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Diese Flaschen führt nur dieser Computer auf, bei Tauchgängen mit einem anderen primären Computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Ohne Druckwerte oder Gaswechsel';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Auch Flaschen mit Druckwerten oder Gaswechsel entfernen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Ihre Messwerte werden ebenfalls entfernt.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Entfernen';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'Keine zusätzlichen Flaschen gefunden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Entfernt: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Es konnte nicht alles wiederhergestellt werden';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flaschen nur auf dem anderen Computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Angekreuzte Flaschen werden zum Tauchgang hinzugefügt.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Hat Druckwerte oder einen Gaswechsel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Von dir bearbeitet';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Zusätzliche Flaschen weglassen';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Für einen Backup-Computer: Beim Zusammenführen werden Flaschen, die nur dieser Computer aufführt, nicht hinzugefügt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Zusätzliche Flaschen eines Backup-Computers entfernt';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders Flaschen',
+      one: '1 Flasche',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives Tauchgängen',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0 bei $_temp1';
+  }
 }

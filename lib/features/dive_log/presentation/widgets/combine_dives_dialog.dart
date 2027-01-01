@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/consolidation_
 import 'package:submersion/features/dive_log/presentation/widgets/source_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/consolidation_preview_cache.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/run_dive_consolidation.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unmatched_cylinder_choice.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -74,6 +75,10 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
 
   /// How a secondary that does not overlap the primary is lined up.
   ConsolidationAlignment _alignment = ConsolidationAlignment.bestFit;
+
+  /// The cylinders the diver leaves out of the merge (issue #6410), or null
+  /// while the choice is each computer's own setting.
+  Set<String>? _leaveOut;
 
   /// The consolidation classification and plan, kept between frames.
   late final _preview = ConsolidationPreviewCache(_dives!);
@@ -664,6 +669,13 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
                       ],
                     ),
                   ),
+                  UnmatchedCylinderChoice(
+                    plan: plan,
+                    load: ref
+                        .read(diveConsolidationServiceProvider)
+                        .unmatchedCylinders,
+                    onChanged: (ids) => _leaveOut = ids,
+                  ),
                 ],
               ),
             ),
@@ -711,6 +723,7 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
     // A fully overlapping selection keeps the strict check at apply time, so
     // a dive moved by a sync after this preview is still rejected.
     final alignment = ready.realignedIds.isEmpty ? null : _alignment;
+    final leaveOut = _leaveOut;
 
     Navigator.of(context).pop(null);
 
@@ -720,6 +733,7 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       targetDiveId: targetId,
       secondaryDiveIds: secondaryIds,
       alignment: alignment,
+      leaveOutTankIds: leaveOut,
       onlyCopies: _onlyCopies(ready),
       onConsolidated: () {
         // Captured via the container (rather than `ref`) so this still works

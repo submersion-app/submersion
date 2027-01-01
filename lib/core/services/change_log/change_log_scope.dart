@@ -78,6 +78,9 @@ abstract final class ChangeLogLabels {
   /// #5484).
   static const sidemountStandIn = 'sidemount_stand_in';
 
+  /// The extra cylinders a backup computer added to dives (issue #6410).
+  static const removeBackupCylinders = 'remove_backup_cylinders';
+
   /// The media library's bulk actions (issue #4527).
   static const moveMedia = 'move_media';
   static const unlinkMedia = 'unlink_media';

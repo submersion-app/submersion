@@ -120,6 +120,17 @@ void main() {
     expect(bad.items.single.block!.reason, BlockReason.invalidValue);
   });
 
+  // Issue #6410.
+  test('a computer can be marked as a backup', () async {
+    await computer('c1');
+    await h.apply(
+      await h.preview([
+        updateOp('dive_computers', 'c1', {'is_backup': true}),
+      ]),
+    );
+    expect((await h.one('dive_computers', 'c1'))!['is_backup'], isTrue);
+  });
+
   test('renaming a computer points to its gear item', () async {
     await computer('c1');
 

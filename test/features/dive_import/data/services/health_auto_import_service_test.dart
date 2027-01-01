@@ -52,6 +52,8 @@ class _FailingConsolidation extends DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    Set<String>? leaveOutTankIds,
+    bool? treatAsBackup,
   }) async => throw StateError('merge failed');
 }
 

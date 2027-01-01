@@ -95,6 +95,7 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
       await _consolidationService.apply(
         targetDiveId: targetDiveId,
         secondaryDiveIds: [newDiveId],
+        treatAsBackup: _treatAsBackup,
       );
       return (outcome: _ConsolidateOutcome.consolidated, diveId: newDiveId);
     } on UnreadableSeriesException catch (e) {

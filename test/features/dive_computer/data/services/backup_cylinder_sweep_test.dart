@@ -1,0 +1,204 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
+import 'package:submersion/features/dive_computer/data/services/backup_cylinder_sweep.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
+import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// Issue #6410: the extra cylinders a backup computer added to dives merged
+/// before it was marked as one are removed in one go, with one Undo.
+void main() {
+  late AppDatabase db;
+  late BackupCylinderSweep sweep;
+  final announced = <String>[];
+  final nowMs = DateTime.utc(2026, 3, 7, 9).millisecondsSinceEpoch;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    announced.clear();
+    sweep = BackupCylinderSweep(db: db, afterDiveWrites: announced.addAll);
+    for (final id in const ['main', 'backup']) {
+      await db.customStatement(
+        'INSERT INTO dive_computers (id, name, created_at, updated_at) '
+        'VALUES (?, ?, 1, 1)',
+        [id, id],
+      );
+    }
+  });
+  tearDown(() => tearDownTestDatabase());
+
+  Future<void> dive(
+    String id, {
+    String primary = 'main',
+    bool planned = false,
+  }) async {
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: Value(id),
+            diveDateTime: Value(nowMs),
+            computerId: Value(primary),
+            isPlanned: Value(planned),
+            notes: const Value(''),
+            createdAt: Value(nowMs),
+            updatedAt: Value(nowMs),
+          ),
+        );
+    for (final computer in const ['main', 'backup']) {
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion.insert(
+              id: '$id-$computer',
+              diveId: id,
+              importedAt: DateTime.utc(2026, 3, 7),
+              createdAt: DateTime.utc(2026, 3, 7),
+            ).copyWith(
+              isPrimary: Value(computer == primary),
+              computerId: Value(computer),
+            ),
+          );
+    }
+  }
+
+  Future<void> tank(
+    String diveId,
+    String id,
+    String? computerId, {
+    double o2 = 99,
+    String role = 'bailout',
+    double? start,
+    String? handSet,
+    String shared = '[]',
+    int order = 0,
+  }) => db
+      .into(db.diveTanks)
+      .insert(
+        DiveTanksCompanion(
+          id: Value('$diveId-$id'),
+          diveId: Value(diveId),
+          o2Percent: Value(o2),
+          startPressure: Value(start),
+          tankOrder: Value(order),
+          sourceTankIndex: Value(order),
+          tankRole: Value(role),
+          computerId: Value(computerId),
+          handSetFields: Value(handSet),
+          sharedComputerIds: Value(shared),
+        ),
+      );
+
+  Future<Set<String>> tankIds() async => {
+    for (final t in await db.select(db.diveTanks).get()) t.id,
+  };
+
+  test('only cylinders that are the backup\'s alone qualify', () async {
+    await dive('a');
+    await tank('a', 'dil', 'main', role: 'diluent', o2: 21);
+    await tank('a', 'extra', 'backup');
+    await tank('a', 'shared', 'backup', o2: 50, shared: '["main"]');
+    await tank('a', 'hand', null, o2: 32);
+    await tank('a', 'edited', 'backup', o2: 40, handSet: '["gasMix"]');
+    await tank('a', 'used', 'backup', o2: 36, start: 180);
+
+    final plan = await sweep.plan('backup');
+
+    expect(plan.unused, {
+      'a': ['a-extra'],
+    });
+    expect(plan.withReadings, {
+      'a': ['a-used'],
+    });
+    expect(countCylinders(plan.selected(includeReadings: false)), (
+      cylinders: 1,
+      dives: 1,
+    ));
+    expect(countCylinders(plan.selected(includeReadings: true)), (
+      cylinders: 2,
+      dives: 1,
+    ));
+  });
+
+  test('a dive the backup is primary for, a plan, and a dive with no other '
+      'cylinder to breathe from are left alone', () async {
+    await dive('own', primary: 'backup');
+    await tank('own', 'x', 'backup');
+    await tank('own', 'y', 'main', o2: 21);
+    await dive('plan', planned: true);
+    await tank('plan', 'x', 'backup');
+    await tank('plan', 'y', 'main', o2: 21);
+    await dive('only');
+    await tank('only', 'x', 'backup');
+    await tank('only', 'suit', 'main', role: 'suitInflation', o2: 21);
+
+    expect((await sweep.plan('backup')).isEmpty, isTrue);
+  });
+
+  test('removing records the cylinder as removed and refreshes only the '
+      'changed dives', () async {
+    await dive('a');
+    await tank('a', 'dil', 'main', o2: 21);
+    await tank('a', 'extra', 'backup', order: 1);
+    await dive('b');
+    await tank('b', 'dil', 'main', o2: 21);
+
+    final plan = await sweep.plan('backup');
+    final progress = <(int, int)>[];
+    final result = await sweep.remove(
+      plan.selected(includeReadings: false),
+      onProgress: (done, total) => progress.add((done, total)),
+    );
+
+    expect(result.cylinders, 1);
+    expect(result.diveIds, ['a']);
+    expect(result.failedDives, 0);
+    expect(progress.last, (1, 1));
+    expect(announced, ['a']);
+    expect(await tankIds(), {'a-dil', 'b-dil'});
+    final removed = (await RemovedCylinders.read(db, 'a')).removed;
+    expect(removed.single.o2Percent, 99);
+    expect((await sweep.plan('backup')).isEmpty, isTrue);
+  });
+
+  test('one undo brings every cylinder back with its pressures', () async {
+    final series = TankPressureSeriesRepository(database: db);
+    for (final id in const ['a', 'b']) {
+      await dive(id);
+      await tank(id, 'dil', 'main', o2: 21);
+      await tank(id, 'used', 'backup', start: 180, order: 1);
+      await series.insertSeries(
+        diveId: id,
+        tankId: '$id-used',
+        computerId: 'backup',
+        samples: const [
+          TankPressureSample(timestamp: 0, pressure: 180),
+          TankPressureSample(timestamp: 600, pressure: 120),
+        ],
+        now: nowMs,
+      );
+    }
+    final before = await tankIds();
+
+    final result = await sweep.remove(
+      (await sweep.plan('backup')).selected(includeReadings: true),
+    );
+    expect(await tankIds(), {'a-dil', 'b-dil'});
+    expect(await db.select(db.tankPressureSeries).get(), isEmpty);
+
+    expect(await undoChangeLogOperation(result.operationId), isTrue);
+    expect(await tankIds(), before);
+    expect(await db.select(db.tankPressureSeries).get(), hasLength(2));
+    expect((await RemovedCylinders.read(db, 'a')).removed, isEmpty);
+  });
+
+  test('nothing selected changes nothing', () async {
+    final result = await sweep.remove(const {});
+    expect(result.cylinders, 0);
+    expect(announced, isEmpty);
+  });
+}

@@ -77525,4 +77525,93 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.';
+
+  @override
+  String get diveComputer_backup_title => 'Backup computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'When its dives are merged into another computer\'s, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Remove extra cylinders from past dives';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Remove extra cylinders?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Only this computer lists these cylinders, on dives another computer is primary for.';
+
+  @override
+  String get diveComputer_backup_unused => 'No pressures or gas switches';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Also remove cylinders with pressures or a gas switch';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Their readings are removed too.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Remove';
+
+  @override
+  String get diveComputer_backup_noneFound => 'No extra cylinders found';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Removed $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Not everything could be restored';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Cylinders only on the other computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Ticked cylinders are added to the dive.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Has pressures or a gas switch';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Edited by you';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Leave out extra cylinders';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Removed a backup computer\'s extra cylinders';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders cylinders',
+      one: '1 cylinder',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives dives',
+      one: '1 dive',
+    );
+    return '$_temp0 on $_temp1';
+  }
 }

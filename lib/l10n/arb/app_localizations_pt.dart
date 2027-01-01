@@ -78663,4 +78663,94 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Seu último envio ficou sem resposta, então este relatório pode já estar público. Se você o descartar, não poderá mais acompanhá-lo nem removê-lo aqui.';
+
+  @override
+  String get diveComputer_backup_title => 'Computador de reserva';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Quando os seus mergulhos são unidos aos de outro computador, as garrafas que só este lista são omitidas. As garrafas com pressões ou uma troca de gás são mantidas.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Remover garrafas a mais de mergulhos anteriores';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Remover garrafas a mais?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Só este computador lista estas garrafas, em mergulhos cujo computador principal é outro.';
+
+  @override
+  String get diveComputer_backup_unused => 'Sem pressões nem trocas de gás';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Remover também garrafas com pressões ou uma troca de gás';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. As suas leituras também são removidas.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Remover';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'Nenhuma garrafa a mais encontrada';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Removido: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Não foi possível restaurar tudo';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Garrafas apenas no outro computador';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'As garrafas marcadas são adicionadas ao mergulho.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Tem pressões ou uma troca de gás';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Editada por você';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Omitir garrafas a mais';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Para um computador de reserva: ao unir um mergulho, as garrafas que só este computador lista não são adicionadas. As garrafas com pressões ou uma troca de gás são mantidas.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Garrafas a mais de um computador de reserva removidas';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders garrafas',
+      one: '1 garrafa',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives mergulhos',
+      one: '1 mergulho',
+    );
+    return '$_temp0 em $_temp1';
+  }
 }

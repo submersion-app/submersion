@@ -207,6 +207,100 @@ void main() {
   // Non-atomic import+consolidate hardening (Task 8, PR review finding 2)
   // ---------------------------------------------------------------------------
 
+  // Issue #6410: (marked as backup, this import's choice, gases after).
+  for (final (marked, choice, gases) in const [
+    (false, null, [21.0, 50.0]),
+    (true, null, [21.0]),
+    (true, false, [21.0, 50.0]),
+    (false, true, [21.0]),
+  ]) {
+    test('a computer marked $marked with the import set to $choice merges to '
+        '$gases', () async {
+      await computerRepository.createComputer(
+        DiveComputer.create(id: 'main', name: 'Main', diverId: diverId),
+      );
+      final backup = await computerRepository.createComputer(
+        DiveComputer.create(
+          id: 'backup',
+          name: 'Backup',
+          diverId: diverId,
+        ).copyWith(isBackup: marked),
+      );
+      final entryTime = DateTime.utc(2026, 7, 1, 9);
+      await diveRepository.createDive(
+        domain.Dive(
+          id: 'target-dive',
+          dateTime: entryTime,
+          entryTime: entryTime,
+          runtime: const Duration(minutes: 40),
+          maxDepth: 25,
+          diverId: diverId,
+          tanks: const [
+            domain.DiveTank(id: 'air', gasMix: domain.GasMix(o2: 21)),
+          ],
+        ),
+      );
+      await (db.update(db.dives)..where((t) => t.id.equals('target-dive')))
+          .write(const DivesCompanion(computerId: Value('main')));
+
+      final adapter = DiveComputerAdapter(
+        importService: DiveImportService(
+          repository: computerRepository,
+          diveRepository: diveRepository,
+        ),
+        computerRepository: computerRepository,
+        diveRepository: diveRepository,
+        consolidationService: consolidationService,
+        diverId: diverId,
+        knownComputer: backup,
+      );
+      expect(adapter.treatsComputerAsBackup, marked);
+      if (choice != null) adapter.treatsComputerAsBackup = choice;
+      adapter.setDownloadedDives([
+        DownloadedDive(
+          startTime: entryTime,
+          durationSeconds: 2400,
+          maxDepth: 24.5,
+          profile: const [
+            ProfileSample(timeSeconds: 0, depth: 0),
+            ProfileSample(timeSeconds: 60, depth: 24.5),
+          ],
+          tanks: const [DownloadedTank(index: 0, o2Percent: 50)],
+        ),
+      ]);
+      final raw = await adapter.buildBundle();
+      final result = await adapter.performImport(
+        ImportBundle(
+          source: raw.source,
+          groups: {
+            ImportEntityType.dives: EntityGroup(
+              items: raw.groups[ImportEntityType.dives]!.items,
+              duplicateIndices: const {0},
+              matchResults: const {
+                0: DiveMatchResult(
+                  diveId: 'target-dive',
+                  score: 0.9,
+                  timeDifferenceMs: 0,
+                  matchedComputerId: 'main',
+                ),
+              },
+            ),
+          },
+        ),
+        {
+          ImportEntityType.dives: {0},
+        },
+        {
+          ImportEntityType.dives: {0: DuplicateAction.consolidate},
+        },
+      );
+
+      expect(result.consolidatedCount, 1);
+      final merged = (await diveRepository.getDiveById('target-dive'))!;
+      expect([for (final t in merged.tanks) t.gasMix.o2]..sort(), gases);
+    });
+  }
+
   test('consolidating onto a same-computer target is pre-validated and '
       'skipped WITHOUT importing anything', () async {
     await computerRepository.createComputer(

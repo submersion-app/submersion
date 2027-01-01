@@ -156,6 +156,7 @@ Map<String, Object?> diveComputerDocument(DiveComputer c) => {
   'sidemount_stand_in': c.sidemountStandIn,
   'stand_in_real_slot': c.standInRealSlot,
   'stand_in_left_slot': c.standInLeftSlot,
+  'is_backup': c.isBackup,
   'notes': c.notes,
   'equipment_id': c.equipmentId,
 };

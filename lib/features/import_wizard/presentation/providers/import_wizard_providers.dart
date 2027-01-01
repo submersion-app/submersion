@@ -17,6 +17,7 @@ import 'package:submersion/features/equipment/data/services/dive_equipment_defau
 import 'package:submersion/features/gps_log/data/services/gps_track_match_service.dart';
 import 'package:submersion/features/gps_log/data/services/import_track_stamp.dart';
 import 'package:submersion/features/import_wizard/data/services/import_positioned_equipment.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/backup_computer_import_option.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
@@ -887,6 +888,22 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// auto-tagging applies to this import. See
   /// [ImportWizardState.autoTagThisImport].
   bool get isAutoTagForThisImportEnabled => state.autoTagThisImport;
+
+  /// Whether this import treats its dive computer as a backup (issue #6410),
+  /// or null where no one computer's dives are imported.
+  bool? get treatsComputerAsBackup => switch (_adapter) {
+    final BackupComputerImportOption option => option.treatsComputerAsBackup,
+    _ => null,
+  };
+
+  /// Treats the import's computer as a backup or not, for this import only.
+  void setTreatComputerAsBackup(bool value) {
+    final adapter = _adapter;
+    if (adapter is! BackupComputerImportOption) return;
+    (adapter as BackupComputerImportOption).treatsComputerAsBackup = value;
+    // The choice is the adapter's; a new state redraws the switch.
+    state = state.copyWith();
+  }
 
   /// Adds or removes this bundle's default tag, for the Import Options
   /// sheet's live switch (issue #998 follow-up).

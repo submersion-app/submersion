@@ -121938,6 +121938,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.'**
   String get problemReport_discardUnconfirmed;
+
+  /// No description provided for @diveComputer_backup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup computer'**
+  String get diveComputer_backup_title;
+
+  /// No description provided for @diveComputer_backup_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When its dives are merged into another computer\'s, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.'**
+  String get diveComputer_backup_subtitle;
+
+  /// No description provided for @diveComputer_backup_removePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove extra cylinders from past dives'**
+  String get diveComputer_backup_removePast;
+
+  /// No description provided for @diveComputer_backup_removeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove extra cylinders?'**
+  String get diveComputer_backup_removeTitle;
+
+  /// No description provided for @diveComputer_backup_removeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this computer lists these cylinders, on dives another computer is primary for.'**
+  String get diveComputer_backup_removeBody;
+
+  /// No description provided for @diveComputer_backup_unused.
+  ///
+  /// In en, this message translates to:
+  /// **'No pressures or gas switches'**
+  String get diveComputer_backup_unused;
+
+  /// No description provided for @diveComputer_backup_withReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remove cylinders with pressures or a gas switch'**
+  String get diveComputer_backup_withReadings;
+
+  /// Below the option to also remove cylinders with readings; count is diveComputer_backup_count
+  ///
+  /// In en, this message translates to:
+  /// **'{count}. Their readings are removed too.'**
+  String diveComputer_backup_withReadingsNote(String count);
+
+  /// No description provided for @diveComputer_backup_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get diveComputer_backup_remove;
+
+  /// No description provided for @diveComputer_backup_noneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra cylinders found'**
+  String get diveComputer_backup_noneFound;
+
+  /// After removing; count is diveComputer_backup_count
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count}'**
+  String diveComputer_backup_removed(String count);
+
+  /// No description provided for @diveComputer_backup_undoPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be restored'**
+  String get diveComputer_backup_undoPartial;
+
+  /// No description provided for @diveLog_consolidate_unmatchedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinders only on the other computer'**
+  String get diveLog_consolidate_unmatchedTitle;
+
+  /// No description provided for @diveLog_consolidate_unmatchedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked cylinders are added to the dive.'**
+  String get diveLog_consolidate_unmatchedHint;
+
+  /// No description provided for @diveLog_consolidate_unmatchedReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Has pressures or a gas switch'**
+  String get diveLog_consolidate_unmatchedReadings;
+
+  /// No description provided for @diveLog_consolidate_unmatchedEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by you'**
+  String get diveLog_consolidate_unmatchedEdited;
+
+  /// No description provided for @universalImport_label_leaveOutCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out extra cylinders'**
+  String get universalImport_label_leaveOutCylinders;
+
+  /// No description provided for @universalImport_label_leaveOutCylindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.'**
+  String get universalImport_label_leaveOutCylindersSubtitle;
+
+  /// No description provided for @changeLog_label_removeBackupCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a backup computer\'s extra cylinders'**
+  String get changeLog_label_removeBackupCylinders;
+
+  /// How many cylinders on how many dives, used inside other texts
+  ///
+  /// In en, this message translates to:
+  /// **'{cylinders, plural, =1{1 cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  String diveComputer_backup_count(int cylinders, int dives);
 }
 
 class _AppLocalizationsDelegate

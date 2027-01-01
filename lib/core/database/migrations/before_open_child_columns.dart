@@ -115,6 +115,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // same reason.
     await _assertDiveComputerStandInColumns();
 
+    // v820: dive_computers.is_backup (issue #6410), for the same reason.
+    await _assertDiveComputerBackupColumn();
+
     // v354: dives.is_draft (issue #637). Every dive read selects the whole
     // row, for the same reason as the tank columns.
     await _assertDiveIsDraftColumn();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/presentation/widgets/dive_sparkline.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -8,6 +9,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/unmatched_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
@@ -805,6 +807,97 @@ void main() {
       expect(service.capturedTargetDiveId, 'a');
       expect(service.capturedSecondaryDiveIds, ['b']);
       expect(service.capturedAlignment, ConsolidationAlignment.starts);
+    });
+
+    // Issue #6410: the cylinders only the other computer lists.
+    group('unmatched cylinders', () {
+      UnmatchedCylinder cylinder(
+        String id, {
+        CylinderHold? hold,
+        bool leftOut = false,
+      }) => UnmatchedCylinder(
+        tankId: id,
+        diveId: 'b',
+        hold: hold,
+        fromBackup: leftOut,
+      );
+
+      Future<FakeDiveConsolidationService> open(
+        WidgetTester tester,
+        List<UnmatchedCylinder> unmatched,
+      ) async {
+        final service = FakeDiveConsolidationService(mergedDiveId: 'a')
+          ..unmatched = unmatched;
+        final pair = _skewedPair();
+        await pumpCombineDialog(
+          tester,
+          dives: [
+            pair.first,
+            pair.last.copyWith(
+              tanks: const [
+                domain.DiveTank(
+                  id: 'b1',
+                  gasMix: domain.GasMix(o2: 99),
+                  role: TankRole.bailout,
+                ),
+                domain.DiveTank(
+                  id: 'b2',
+                  gasMix: domain.GasMix(o2: 50),
+                  role: TankRole.bailout,
+                ),
+              ],
+            ),
+          ],
+          consolidationService: service,
+        );
+        return service;
+      }
+
+      Future<void> confirm(WidgetTester tester) async {
+        await tester.tap(find.text('Keep as one dive with both computers'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('a backup\'s start unticked and the choice reaches apply', (
+        tester,
+      ) async {
+        final service = await open(tester, [
+          cylinder('b1', leftOut: true),
+          cylinder('b2', hold: CylinderHold.readings),
+        ]);
+        expect(
+          find.text('Cylinders only on the other computer'),
+          findsOneWidget,
+        );
+        expect(find.text('Has pressures or a gas switch'), findsOneWidget);
+        bool? ticked(String id) => tester
+            .widget<CheckboxListTile>(find.byKey(ValueKey('unmatched_$id')))
+            .value;
+        expect(ticked('b1'), isFalse);
+        expect(ticked('b2'), isTrue);
+
+        for (final id in const ['b1', 'b2']) {
+          final tile = find.byKey(ValueKey('unmatched_$id'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+        }
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
+      testWidgets('untouched, the preset choice is passed on', (tester) async {
+        final service = await open(tester, [cylinder('b1', leftOut: true)]);
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b1'});
+      });
+
+      testWidgets('with none, the list stays away', (tester) async {
+        final service = await open(tester, const []);
+        expect(find.text('Cylinders only on the other computer'), findsNothing);
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, isEmpty);
+      });
     });
 
     testWidgets('a mixed selection shows the alignment toggle instead of the '
