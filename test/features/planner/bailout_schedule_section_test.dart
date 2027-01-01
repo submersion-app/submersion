@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_key_figures.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
@@ -23,6 +26,57 @@ BailoutOutcome _solve(DivePlan plan) => const BailoutSolver().solve(plan)!;
 
 DivePlan _at100(DivePlan plan) =>
     plan.copyWith(bailoutGfLow: 100, bailoutGfHigh: 100);
+
+PlanScheduleRow _row(
+  PlanScheduleRowKind kind,
+  double depth, {
+  required int seconds,
+  required int endsAt,
+}) => PlanScheduleRow(
+  kind: kind,
+  depthMeters: depth,
+  durationSeconds: seconds,
+  runtimeSeconds: endsAt,
+  gasFO2: 0.21,
+  gasFHe: 0,
+);
+
+PlanStop _stop(double depth, {required int seconds, required int arrival}) =>
+    PlanStop(
+      depthMeters: depth,
+      durationSeconds: seconds,
+      gasFO2: 0.21,
+      gasFHe: 0,
+      arrivalRuntimeSeconds: arrival,
+    );
+
+/// A loop lost at 30 min at [depth], surfacing where the last of [rows] ends.
+BailoutOutcome _outcome(
+  double depth, {
+  required List<PlanScheduleRow> rows,
+  required List<PlanStop> stops,
+}) {
+  final tts = rows.last.runtimeSeconds - 1800;
+  final worst = BailoutPoint(
+    runtimeSeconds: 1800,
+    depthMeters: depth,
+    ttsSeconds: tts,
+    litersRequired: 100,
+    schedule: DecoSchedule(stops: const [], ttsSeconds: tts),
+  );
+  return BailoutOutcome(
+    worstCaseCnsEnd: 0,
+    points: [worst],
+    worstCase: worst,
+    availableLiters: 2000,
+    worstCaseRows: rows,
+    ccrRows: const [],
+    bailoutTanks: const [],
+    bailoutTankUsages: const [],
+    ceilingTrace: const [],
+    ocStops: stops,
+  );
+}
 
 Future<(ProviderContainer, CountingPlanResultRunner)> _mount(
   WidgetTester tester,
@@ -90,6 +144,45 @@ void main() {
         ),
       );
       expect(figures.minutesToShallow, lessThan(figures.minutesToSurface));
+    });
+
+    test('the time to 6 m is the minute its row prints', () {
+      // Twenty seconds up to a stop at 6 m print as a minute in the table.
+      final outcome = _outcome(
+        9,
+        rows: [
+          _row(PlanScheduleRowKind.level, 9, seconds: 1800, endsAt: 1800),
+          _row(PlanScheduleRowKind.ascent, 6, seconds: 20, endsAt: 1820),
+          _row(PlanScheduleRowKind.stop, 6, seconds: 120, endsAt: 1940),
+          _row(PlanScheduleRowKind.ascent, 0, seconds: 60, endsAt: 2000),
+        ],
+        stops: [_stop(6, seconds: 120, arrival: 1820)],
+      );
+      final lines = scheduleLines(outcome.worstCaseRows);
+      expect(lines[1].runtimeMinutes - lines[0].runtimeMinutes, 1);
+      expect(BailoutKeyFigures.of(outcome).minutesToShallow, 1);
+    });
+
+    test('6 m reached within a row counts from the row before it', () {
+      // The stop at 6 m carries the twenty seconds up from 9 m.
+      final outcome = _outcome(
+        12,
+        rows: [
+          _row(PlanScheduleRowKind.level, 12, seconds: 1800, endsAt: 1800),
+          _row(PlanScheduleRowKind.ascent, 9, seconds: 20, endsAt: 1820),
+          _row(PlanScheduleRowKind.stop, 9, seconds: 100, endsAt: 1920),
+          _row(PlanScheduleRowKind.stop, 6, seconds: 200, endsAt: 2120),
+          _row(PlanScheduleRowKind.ascent, 0, seconds: 60, endsAt: 2180),
+        ],
+        stops: [
+          _stop(9, seconds: 100, arrival: 1820),
+          _stop(6, seconds: 180, arrival: 1940),
+        ],
+      );
+      // The table leaves 9 m at minute 32, so 6 m is minute 33 at the
+      // earliest.
+      expect(scheduleLines(outcome.worstCaseRows)[2].runtimeMinutes, 32);
+      expect(BailoutKeyFigures.of(outcome).minutesToShallow, 3);
     });
 
     test('at 100/100 every figure is shallower or shorter', () {

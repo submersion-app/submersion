@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
@@ -39,12 +42,32 @@ class BailoutKeyFigures {
           ?.depthMeters,
       minutesToShallow: reached == null
           ? null
-          : (ScheduleLine.minutesOf(reached) - minutes.ascentStart).clamp(
-              0,
-              minutes.tts,
-            ),
+          : (_printedMinutesAt(reached, outcome.worstCaseRows) -
+                    minutes.ascentStart)
+                .clamp(0, minutes.tts),
       minutesToSurface: minutes.tts,
     );
+  }
+
+  /// The runtime the table of [rows] gives [seconds]. Where a row ends there,
+  /// that row's. Within a row, as on the way to a stop that carries its own
+  /// travel, what the table would print for a leg ending there: at least a
+  /// minute after the row before, and never past the row itself.
+  static int _printedMinutesAt(int seconds, List<PlanScheduleRow> rows) {
+    ScheduleLine? before;
+    for (final line in scheduleLines(rows)) {
+      if (line.row.runtimeSeconds == seconds) return line.runtimeMinutes;
+      if (line.row.runtimeSeconds > seconds) {
+        final printed = printedRuntimeMinutes(
+          previousMinutes: before?.runtimeMinutes ?? 0,
+          runtimeSeconds: seconds,
+          durationSeconds: seconds - (before?.row.runtimeSeconds ?? 0),
+        );
+        return math.min(printed, line.runtimeMinutes);
+      }
+      before = line;
+    }
+    return before?.runtimeMinutes ?? ScheduleLine.minutesOf(seconds);
   }
 
   /// The runtime at which the ascent reaches [shallowMeters].
