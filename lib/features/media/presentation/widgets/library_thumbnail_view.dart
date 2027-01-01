@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/presentation/providers/media_provenance_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_notice.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
@@ -62,7 +64,11 @@ class LibraryThumbnailNotice extends ConsumerWidget {
 /// [LibraryThumbnailNotice] when the media store holds nothing more of it.
 ///
 /// Asks only for the still: the video itself may be gigabytes in iCloud.
-class LibraryThumbnailView extends StatefulWidget {
+///
+/// The still may be one this device drew itself: a phone keeps it after
+/// Google Photos freed up the video's space. It says nothing about the video,
+/// so the library is then asked why that will not play.
+class LibraryThumbnailView extends ConsumerStatefulWidget {
   LibraryThumbnailView({
     required this.item,
     this.unavailable,
@@ -71,28 +77,78 @@ class LibraryThumbnailView extends StatefulWidget {
 
   final MediaItem item;
 
-  /// Shown in place of anything but the store's thumbnail: a still this
-  /// device's own library gave explains nothing about a video that will not
-  /// play. Null shows whatever there is.
+  /// Shown in place of a still that cannot be had or explained: the library
+  /// has the video after all, or cannot be asked. Null shows whatever there
+  /// is.
   final Widget? unavailable;
 
   /// [MediaItemView.showAccessActions].
   final bool showAccessActions;
 
   @override
-  State<LibraryThumbnailView> createState() => _LibraryThumbnailViewState();
+  ConsumerState<LibraryThumbnailView> createState() =>
+      _LibraryThumbnailViewState();
 }
 
-class _LibraryThumbnailViewState extends State<LibraryThumbnailView> {
-  bool _answered = false;
+class _LibraryThumbnailViewState extends ConsumerState<LibraryThumbnailView> {
+  /// There is no still, or nothing to say about it.
+  bool _unexplained = false;
   UnavailableKind? _failure;
   Size? _picture;
+
+  /// Counts the answers, so a slow check of an earlier one is dropped, or of
+  /// a still that turned out not to be there: bringing that one back would
+  /// ask for it all over again.
+  int _answers = 0;
+
+  void _onAnswer(UnavailableKind? failure) {
+    _answers++;
+    setState(() {
+      _unexplained = false;
+      _failure = failure;
+    });
+    if (failure == null && widget.unavailable != null) _askLibrary();
+  }
+
+  void _onNoStill() {
+    if (!mounted) return;
+    _answers++;
+    setState(() => _unexplained = true);
+  }
+
+  Future<void> _askLibrary() async {
+    final answer = _answers;
+    UnavailableKind? failure;
+    try {
+      final verdict = await ref
+          .read(mediaSourceResolverRegistryProvider)
+          .resolverFor(widget.item.sourceType)
+          .verify(widget.item);
+      failure = switch (verdict) {
+        VerifyResult.notFound => UnavailableKind.notFound,
+        VerifyResult.keptAsThumbnail => UnavailableKind.keptAsThumbnail,
+        VerifyResult.fromOtherDevice => UnavailableKind.fromOtherDevice,
+        VerifyResult.accessDenied => UnavailableKind.accessDenied,
+        VerifyResult.available ||
+        VerifyResult.unauthenticated ||
+        VerifyResult.transientError ||
+        VerifyResult.volumeOffline => null,
+      };
+    } on Object {
+      // Nothing learned: the page says what it would without a still.
+    }
+    if (!mounted || answer != _answers) return;
+    setState(() {
+      _failure = failure;
+      _unexplained = failure == null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final failure = _failure;
     final picture = _picture;
-    if (_answered && failure == null) {
+    if (_unexplained) {
       if (widget.unavailable case final unavailable?) return unavailable;
     }
     return Stack(
@@ -104,10 +160,8 @@ class _LibraryThumbnailViewState extends State<LibraryThumbnailView> {
           thumbnail: true,
           targetSize: displaySizeInPointsOf(context),
           showAccessActions: widget.showAccessActions,
-          onLibraryThumbnail: (failure) => setState(() {
-            _answered = true;
-            _failure = failure;
-          }),
+          onLibraryThumbnail: _onAnswer,
+          onImageFailed: _onNoStill,
           onImageReady: (_, size) {
             if (mounted) setState(() => _picture = size);
           },

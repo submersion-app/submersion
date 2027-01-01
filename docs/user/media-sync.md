@@ -188,6 +188,8 @@ save an edit over the original. That includes photos you wrote dive data into fr
 your Apple devices can remove copies of Apple Photos items.
 
 If your devices sync, removal waits until this one has caught up with the others.
+Turning the switch off on any device ends a removal that is still waiting, even if
+you turn it back on. Choose **Remove full copies** to start again.
 A missing thumbnail has to be uploaded first, and over cellular that follows your
 photo setting. An Android phone reads each photo to check it, which takes free
 space for large videos. If one can't be read, its copy stays, and Uploads shows

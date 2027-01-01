@@ -9,6 +9,7 @@ import 'package:submersion/features/media/data/services/media_source_resolver_re
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/presentation/providers/media_provenance_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/library_thumbnail_view.dart';
@@ -25,6 +26,19 @@ import '../../../media_store/support/fake_local_file_resolver.dart';
 class _Gallery extends FakeLocalFileResolver {
   @override
   MediaSourceType get sourceType => MediaSourceType.platformGallery;
+
+  VerifyResult verdict = VerifyResult.available;
+  Object? verifyFailure;
+  Duration? verifyDelay;
+  int verified = 0;
+
+  @override
+  Future<VerifyResult> verify(MediaItem item) async {
+    verified++;
+    if (verifyDelay case final delay?) await Future<void>.delayed(delay);
+    if (verifyFailure case final failure?) throw failure;
+    return verdict;
+  }
 }
 
 /// A store that holds a thumbnail, or whatever [answer] is.
@@ -257,6 +271,99 @@ void main() {
       );
       expect(find.byWidget(missing), findsOneWidget);
       expect(label, findsNothing);
+    });
+
+    testWidgets('nor does a late answer bring back a still that is not there', (
+      tester,
+    ) async {
+      remote.answer = null;
+      gallery
+        ..verdict = VerifyResult.keptAsThumbnail
+        ..verifyDelay = const Duration(milliseconds: 60);
+      await show(
+        tester,
+        LibraryThumbnailView(
+          item: item(type: MediaType.video),
+          unavailable: missing,
+        ),
+        library: UnavailableKind.keptAsThumbnail,
+        kind: PhotoLibraryKind.android,
+      );
+      // Past the fake clock's share of the delay as well.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      expect(find.byWidget(missing), findsOneWidget);
+      expect(gallery.verified, 1);
+    });
+
+    // The phone keeps the still it drew for its tile after Google Photos
+    // freed up the video's space.
+    group('whose still is this device\'s own', () {
+      Future<void> showOwn(WidgetTester tester, {PhotoLibraryKind? kind}) {
+        gallery.thumbnailData = BytesData(
+          bytes: Uint8List.fromList(
+            img.encodePng(img.Image(width: 512, height: 384)),
+          ),
+        );
+        return show(
+          tester,
+          LibraryThumbnailView(
+            item: item(type: MediaType.video),
+            unavailable: missing,
+          ),
+          library: UnavailableKind.keptAsThumbnail,
+          kind: kind ?? PhotoLibraryKind.android,
+        );
+      }
+
+      for (final (verdict, kind, text) in [
+        (
+          VerifyResult.keptAsThumbnail,
+          PhotoLibraryKind.android,
+          "Thumbnail only. The full video isn't on this phone. Look for it "
+              'in Google Photos.',
+        ),
+        (
+          VerifyResult.notFound,
+          PhotoLibraryKind.apple,
+          'Thumbnail only. The full video is no longer in your Photos '
+              'library.',
+        ),
+        (
+          VerifyResult.fromOtherDevice,
+          PhotoLibraryKind.apple,
+          'Thumbnail only. The full video is in the photo library on Dive '
+              'phone.',
+        ),
+        (
+          VerifyResult.accessDenied,
+          PhotoLibraryKind.android,
+          'No photo library access',
+        ),
+      ]) {
+        testWidgets('shows it and says why: ${verdict.name}', (tester) async {
+          gallery.verdict = verdict;
+          await showOwn(tester, kind: kind);
+          expect(find.text(text), findsOneWidget);
+          expect(find.byType(RawImage), findsOneWidget);
+          expect(find.byWidget(missing), findsNothing);
+        });
+      }
+
+      testWidgets('says what it did before when the video is there', (
+        tester,
+      ) async {
+        await showOwn(tester);
+        expect(find.byWidget(missing), findsOneWidget);
+        expect(label, findsNothing);
+      });
+
+      testWidgets('and when the library cannot be asked', (tester) async {
+        gallery.verifyFailure = StateError('no answer');
+        await showOwn(tester);
+        expect(find.byWidget(missing), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
     });
   });
 

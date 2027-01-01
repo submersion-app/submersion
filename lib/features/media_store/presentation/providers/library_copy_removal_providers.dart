@@ -16,6 +16,7 @@ final libraryCopyRemovalProvider = Provider<LibraryCopyRemoval>(
     queue: ref.watch(mediaTransferQueueRepositoryProvider),
     rule: ref.watch(libraryThumbnailsPolicyProvider).rule,
     consent: ref.watch(removalConsentProvider),
+    switchedAt: ref.watch(libraryThumbnailsPolicyProvider).ownChangedAt,
     storeId: () => ref.read(mediaAttachedStoreIdProvider.future),
     announcedStoreId: () async =>
         (await ref.read(mediaStoresRepositoryProvider).getActive())?.id,

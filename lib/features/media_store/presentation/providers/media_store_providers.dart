@@ -706,6 +706,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
                 if (await loadedNow && ref.mounted) ref.invalidateSelf();
               },
       );
+      final agreedAt = ref.watch(removalAgreementProvider);
       // Only a device with a photo library can vouch for a photo in it.
       final removalProcessor = ref.watch(photoLibraryKindProvider) == null
           ? null
@@ -719,6 +720,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
               rule: ref.watch(libraryThumbnailsPolicyProvider).rule,
               presence: ref.watch(libraryPhotoCheckProvider).check,
               takesOver: takesOver,
+              agreed: () async => await agreedAt(attachedId) != null,
               maySendThumbnail: gate.maySendThumbnail,
             );
       // Suspend all transfers when this device detached or when the store no

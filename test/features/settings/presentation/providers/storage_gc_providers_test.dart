@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
@@ -348,7 +349,13 @@ void main() {
     }
 
     expect(await clean(), isEmpty, reason: 'the user never agreed');
-    await RemovalConsent().grant('store-1', DateTime.now());
+    await RemovalConsent().grant(
+      'store-1',
+      DateTime.now(),
+      switchedAt: (await AppSettingsRepository().getSettingChangedAt(
+        LibraryThumbnailsPolicy.appleKey,
+      ))!,
+    );
     final queued = await clean();
     expect(queued.single.direction, kRemovalDirection);
     final key = StoreKeys.objectKey('aabb', extension: 'jpg');

@@ -72,6 +72,7 @@ class _RecordingRemovalProcessor extends FullCopyRemovalProcessor {
     required super.rule,
     required super.presence,
     required super.takesOver,
+    required super.agreed,
     required super.maySendThumbnail,
   });
 
@@ -185,6 +186,7 @@ void main() {
       rule: () async => LibraryThumbnailRule.off,
       presence: (_, _) async => LibraryPresence.unknown,
       takesOver: () async => true,
+      agreed: () async => true,
       maySendThumbnail: () async => true,
     );
     await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);

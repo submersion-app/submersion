@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/core/services/storage/gc/cloud_usage_measure.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -239,7 +240,13 @@ void main() {
     await sweeper().read(mediaVerifyRunnerProvider)();
     expect((await queue.watchRemovals().first).outstanding, isEmpty);
 
-    await RemovalConsent().grant('store-1', DateTime.now());
+    await RemovalConsent().grant(
+      'store-1',
+      DateTime.now(),
+      switchedAt: (await AppSettingsRepository().getSettingChangedAt(
+        LibraryThumbnailsPolicy.appleKey,
+      ))!,
+    );
     await sweeper().read(mediaVerifyRunnerProvider)();
     expect((await queue.watchRemovals().first).outstanding, hasLength(1));
     expect(

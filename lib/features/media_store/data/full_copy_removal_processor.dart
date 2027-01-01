@@ -36,9 +36,10 @@ enum _Outcome {
 ///
 /// The copy it deletes may be the only other one there is, so every
 /// question is asked here, at the last moment, and any answer short of a
-/// clear yes keeps the copy: the switch is still on, this exact photo is in
-/// this device's library, the thumbnail is in the store, and no other item
-/// needs the same bytes.
+/// clear yes keeps the copy: the switch is still on and the user's agreement
+/// stands, the copy is the one that was queued, this exact photo is in this
+/// device's library, the thumbnail is in the store, and no other item needs
+/// the same bytes.
 ///
 /// Never touches the photo library itself.
 class FullCopyRemovalProcessor {
@@ -56,6 +57,7 @@ class FullCopyRemovalProcessor {
     )
     presence,
     required Future<bool> Function() takesOver,
+    required Future<bool> Function() agreed,
     required Future<bool> Function() maySendThumbnail,
     DateTime Function()? now,
   }) : _queue = queue,
@@ -67,6 +69,7 @@ class FullCopyRemovalProcessor {
        _rule = rule,
        _presence = presence,
        _takesOver = takesOver,
+       _agreed = agreed,
        _maySendThumbnail = maySendThumbnail,
        _now = now ?? DateTime.now;
 
@@ -84,6 +87,11 @@ class FullCopyRemovalProcessor {
   /// device left on an older store changes no records.
   final Future<bool> Function() _takesOver;
 
+  /// Whether the user's yes to removing copies still stands
+  /// (`RemovalConsent`). That the switch is on does not say so: it may have
+  /// been turned off and on elsewhere since, and the copies kept.
+  final Future<bool> Function() _agreed;
+
   /// Whether the connection and the cellular setting let a thumbnail go out
   /// now. The gate cannot ask: only a look in the store tells that one on
   /// record is gone.
@@ -100,7 +108,7 @@ class FullCopyRemovalProcessor {
   Future<void> process(MediaTransferQueueEntry entry) async {
     await _queue.markTransferring(entry.id);
     try {
-      final outcome = await _remove(entry.mediaId, strayCopyKeys(entry));
+      final outcome = await _remove(entry);
       if (outcome == _Outcome.dropped) {
         // As turning the switch off here does. Finished, it would read as
         // a copy removed.
@@ -124,8 +132,9 @@ class FullCopyRemovalProcessor {
     }
   }
 
-  Future<_Outcome> _remove(String mediaId, List<String> strays) async {
-    final found = await _stillWanted(mediaId);
+  Future<_Outcome> _remove(MediaTransferQueueEntry entry) async {
+    final mediaId = entry.mediaId;
+    final found = await _stillWanted(entry);
     if (found == null) return _Outcome.dropped;
     if (await _store.head(StoreKeys.thumbKey(found.item.contentHash!)) ==
         null) {
@@ -143,19 +152,16 @@ class FullCopyRemovalProcessor {
     // Everything slow is done, so the photo is looked for now, however
     // recently it was: an edit while the thumbnail went out would otherwise
     // go unseen.
-    final checked = await _stillWanted(mediaId);
+    final checked = await _stillWanted(entry);
     if (checked == null) return _Outcome.dropped;
     final kept = await _whyKept(checked);
     if (kept != null) return kept;
 
     // The look takes time of its own, and can outlast the user turning the
     // switch off elsewhere.
-    final latest = await _stillWanted(mediaId);
+    final latest = await _stillWanted(entry);
     if (latest == null) return _Outcome.dropped;
     final hash = latest.item.contentHash!;
-    if (hash != found.item.contentHash || hash != checked.item.contentHash) {
-      throw StateError('the photo was uploaded again meanwhile');
-    }
     final sharing = await _copies.rowsWithHash(hash);
     final needed = sharing.any(
       (row) => row.id != mediaId && _needsFullCopy(row, latest.rule),
@@ -163,7 +169,7 @@ class FullCopyRemovalProcessor {
     if (needed) {
       await _copies.clearFullCopyStamps(mediaId);
     } else {
-      await _deleteCopies(latest.item, sharing, strays);
+      await _deleteCopies(latest.item, sharing, strayCopyKeys(entry));
     }
     return _Outcome.removed;
   }
@@ -180,18 +186,22 @@ class FullCopyRemovalProcessor {
   };
 
   /// The row and rule as they are now, or null when the removal no longer
-  /// applies: the item is gone, is not covered, or another store is in play.
+  /// applies: the item is gone, is not covered, or has other bytes on record
+  /// than [entry] was queued for; the agreement ended; or another store is in
+  /// play.
   Future<({MediaItem item, LibraryThumbnailRule rule})?> _stillWanted(
-    String mediaId,
+    MediaTransferQueueEntry entry,
   ) async {
-    final item = await _mediaRepository.getMediaById(mediaId);
+    final item = await _mediaRepository.getMediaById(entry.mediaId);
     if (item == null ||
         (item.contentHash ?? '').isEmpty ||
+        item.contentHash != entry.contentHash ||
         stampedElsewhere(item, _storeId)) {
       return null;
     }
     final rule = await _rule();
     if (!rule.ownIsOn || !rule.covers(item) || !await _takesOver()) return null;
+    if (!await _agreed()) return null;
     return (item: item, rule: rule);
   }
 

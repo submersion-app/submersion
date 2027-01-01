@@ -91,13 +91,15 @@ class LibraryCopyRemoval {
     required Future<String?> Function() announcedStoreId,
     required Future<void> Function() drain,
     required RemovalConsent consent,
+    required Future<DateTime?> Function() switchedAt,
   }) : _copies = copies,
        _queue = queue,
        _rule = rule,
        _storeId = storeId,
        _announcedStoreId = announcedStoreId,
        _drain = drain,
-       _consent = consent;
+       _consent = consent,
+       _switchedAt = switchedAt;
 
   final LibraryFullCopiesRepository _copies;
   final MediaTransferQueueRepository _queue;
@@ -106,6 +108,9 @@ class LibraryCopyRemoval {
   final Future<String?> Function() _announcedStoreId;
   final Future<void> Function() _drain;
   final RemovalConsent _consent;
+
+  /// When the switch was last set, here or on another device.
+  final Future<DateTime?> Function() _switchedAt;
   final _log = LoggerService.forClass(LibraryCopyRemoval);
 
   /// The copies a removal would be queued for: none with the switch off,
@@ -124,10 +129,13 @@ class LibraryCopyRemoval {
       FullCopiesLeft.of(await find(), await _queue.watchRemovals().first);
 
   /// Queues every removal the user agreed to and wakes the worker; returns
-  /// how many.
+  /// how many. None when the agreement cannot be recorded: each removal
+  /// asks for it before it deletes.
   Future<int> start() async {
     final storeId = await _storeId();
-    if (storeId != null) await _consent.grant(storeId, DateTime.now());
+    final switchedAt = await _switchedAt();
+    if (storeId == null || switchedAt == null) return 0;
+    await _consent.grant(storeId, DateTime.now(), switchedAt: switchedAt);
     final queued = await _queue.enqueueRemovals([
       for (final copy in await find())
         (mediaId: copy.mediaId, contentHash: copy.contentHash),

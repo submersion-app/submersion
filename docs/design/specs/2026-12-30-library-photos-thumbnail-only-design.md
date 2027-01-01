@@ -154,10 +154,15 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
 - A removal that stops halfway is finished on the next run. "Verify the copies"
   also has to recognise and remove a full copy no item uses any more; today a
   thumbnail alone keeps every copy with the same bytes.
-- That check, and the scheduled cleanup, remove such a copy only with the user's
-  agreement on record: "Remove copies" confirmed on this device for this store,
-  after the copy arrived and after the switch was last changed. "Keep them" and
-  turning the switch off end the agreement.
+- Every removal needs the user's agreement on record when it deletes: "Remove
+  copies" confirmed on this device for this store, with the switch as it was
+  last set. "Keep them" and any later change of the switch end the agreement,
+  also on another device, and also when it ends up on again. The change itself
+  is compared, not its time, since another device's clock may be slow.
+- The check for copies no item uses, and the scheduled cleanup, remove only ones
+  that had arrived when the user agreed.
+- A removal is for the bytes it was queued for. If the item has others on record
+  by the time it runs or is tried again, it removes nothing.
 - Turning the switch off stops removals that have not run yet.
 
 ### Turning it off

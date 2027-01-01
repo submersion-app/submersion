@@ -93,7 +93,7 @@ void main() {
 
   test('a copy there when the user agreed is queued', () async {
     await switchOn(switchedOn);
-    await RemovalConsent().grant('s1', agreed);
+    await RemovalConsent().grant('s1', agreed, switchedAt: switchedOn);
     expect(await queues(modified: DateTime(2026, 6)), isTrue);
   });
 
@@ -104,19 +104,25 @@ void main() {
 
   test('an agreement for another store does not count', () async {
     await switchOn(switchedOn);
-    await RemovalConsent().grant('s2', agreed);
+    await RemovalConsent().grant('s2', agreed, switchedAt: switchedOn);
     expect(await queues(modified: DateTime(2026, 6)), isFalse);
   });
 
   test('a copy sent since the agreement stays', () async {
     await switchOn(switchedOn);
-    await RemovalConsent().grant('s1', agreed);
+    await RemovalConsent().grant('s1', agreed, switchedAt: switchedOn);
     expect(await queues(modified: DateTime(2026, 7, 3)), isFalse);
   });
 
   test('a switch turned off and on elsewhere since asks anew', () async {
-    await RemovalConsent().grant('s1', agreed);
+    await RemovalConsent().grant('s1', agreed, switchedAt: switchedOn);
     await switchOn(agreed.add(const Duration(days: 1)));
+    expect(await queues(modified: DateTime(2026, 6)), isFalse);
+  });
+
+  test('so does one turned off and on by a device with a slow clock', () async {
+    await RemovalConsent().grant('s1', agreed, switchedAt: switchedOn);
+    await switchOn(switchedOn.subtract(const Duration(days: 1)));
     expect(await queues(modified: DateTime(2026, 6)), isFalse);
   });
 }

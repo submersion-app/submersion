@@ -7,6 +7,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/services/media_store/library_thumbnails_policy.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -107,5 +108,30 @@ void main() {
 
     await policy.set(PhotoLibraryKind.apple, false);
     await until((left) => left?.count == 0);
+  });
+
+  // What a removal asks before it deletes. This device only ever reads the
+  // switch as on.
+  test('turning the switch off and on elsewhere ends the agreement', () async {
+    await addCopy('one');
+    final agreedAt = container.read(removalAgreementProvider);
+    await container
+        .read(libraryThumbnailsPolicyProvider)
+        .set(PhotoLibraryKind.apple, true);
+    expect(await agreedAt('s1'), isNull);
+    expect(await container.read(libraryCopyRemovalProvider).start(), 1);
+    expect(await agreedAt('s1'), isNotNull);
+    expect(await agreedAt('s2'), isNull);
+
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          const SettingsCompanion(
+            key: Value(LibraryThumbnailsPolicy.appleKey),
+            value: Value('true'),
+            updatedAt: Value(1000),
+          ),
+        );
+    expect(await agreedAt('s1'), isNull);
   });
 }

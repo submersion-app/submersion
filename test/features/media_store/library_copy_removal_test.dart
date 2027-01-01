@@ -79,6 +79,7 @@ void main() {
     late MediaTransferQueueRepository queue;
     late int kicks;
     late RemovalConsent consent;
+    final switchedAt = DateTime(2026, 7, 1);
 
     setUp(() {
       cacheDb = LocalCacheDatabase(
@@ -97,6 +98,7 @@ void main() {
       String? storeId = 's1',
       String? announced = 's1',
       Future<void> Function()? drain,
+      DateTime? Function()? switched,
     }) => LibraryCopyRemoval(
       copies: copies,
       queue: queue,
@@ -109,6 +111,7 @@ void main() {
       announcedStoreId: () async => announced,
       drain: drain ?? () async => kicks++,
       consent: consent,
+      switchedAt: () async => switched == null ? switchedAt : switched(),
     );
 
     test('start queues every copy and wakes the worker', () async {
@@ -138,14 +141,33 @@ void main() {
 
     test('start records the agreement; keeping them or stop ends it', () async {
       final r = removal(_Copies([_copy('a')]));
-      expect(await consent.grantedAt('s1'), isNull);
+      Future<DateTime?> granted() =>
+          consent.grantedAt('s1', switchedAt: switchedAt);
+      expect(await granted(), isNull);
       await r.start();
-      expect(await consent.grantedAt('s1'), isNotNull);
+      expect(await granted(), isNotNull);
       await r.decline();
-      expect(await consent.grantedAt('s1'), isNull);
+      expect(await granted(), isNull);
       await r.start();
       await r.stop();
-      expect(await consent.grantedAt('s1'), isNull);
+      expect(await granted(), isNull);
+    });
+
+    test('starting again agrees under the switch as it is now', () async {
+      var at = switchedAt;
+      final r = removal(_Copies([_copy('a')]), switched: () => at);
+      await r.start();
+      at = DateTime(2026, 7, 2);
+      expect(await consent.grantedAt('s1', switchedAt: at), isNull);
+      await r.start();
+      expect(await consent.grantedAt('s1', switchedAt: at), isNotNull);
+    });
+
+    test('queues nothing that no agreement could cover', () async {
+      final copies = _Copies([_copy('a')]);
+      expect(await removal(copies, switched: () => null).start(), 0);
+      expect(await removal(copies, storeId: null).start(), 0);
+      expect((await queue.watchRemovals().first).outstanding, isEmpty);
     });
 
     test('finds nothing with the switch off or no store', () async {

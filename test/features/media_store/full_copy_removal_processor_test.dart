@@ -76,6 +76,7 @@ void main() {
   late LibraryThumbnailRule rule;
   late LibraryPresence presence;
   late bool takesOver;
+  late bool agreed;
   late bool maySend;
   late FullCopyRemovalProcessor processor;
   late String me;
@@ -101,6 +102,7 @@ void main() {
     );
     presence = LibraryPresence.present;
     takesOver = true;
+    agreed = true;
     maySend = true;
     checked.clear();
     whileChecking = null;
@@ -123,6 +125,7 @@ void main() {
         return presence;
       },
       takesOver: () async => takesOver,
+      agreed: () async => agreed,
       maySendThumbnail: () async => maySend,
     );
     store.objects[original] = [1, 2, 3];
@@ -281,6 +284,26 @@ void main() {
     expectAllKept(await read(id));
   });
 
+  // Another device turned the shared switch off and on and kept the copies:
+  // the switch this device reads is on all along.
+  test('a removal no longer agreed to leaves every copy', () async {
+    final id = await add();
+    agreed = false;
+
+    await expectDropped(id);
+    expect(checked, isEmpty);
+    expectAllKept(await read(id));
+  });
+
+  test('an agreement that ends during the library check does too', () async {
+    final id = await add();
+    whileChecking = () => agreed = false;
+
+    await expectDropped(id);
+    expect(checked, [id]);
+    expectAllKept(await read(id));
+  });
+
   test('an item deleted since is left to the delete job', () async {
     final id = await add();
     await db.delete(db.media).go();
@@ -357,21 +380,53 @@ void main() {
     expectAllKept(await read(id));
   });
 
-  test('bytes replaced on record during the check are not deleted', () async {
-    final id = await add();
-    final pending = <Future<void>>[];
-    whileChecking = () => pending.add(
-      (db.update(db.media)..where((m) => m.id.equals(id))).write(
-        const MediaCompanion(contentHash: Value('ffee')),
-      ),
-    );
+  group('a full copy of other bytes uploaded since', () {
     final newer = StoreKeys.objectKey('ffee', extension: 'jpg');
-    store.objects[newer] = [7];
+    final newerThumb = StoreKeys.thumbKey('ffee');
 
-    final entry = await run(id);
-    await Future.wait(pending);
-    expect(entry.state, 'pending');
-    expect(store.objects.keys, containsAll([original, newer]));
+    Future<void> replaceBytes(String id) =>
+        (db.update(db.media)..where((m) => m.id.equals(id))).write(
+          const MediaCompanion(contentHash: Value('ffee')),
+        );
+
+    setUp(() {
+      store.objects[newer] = [7];
+      store.objects[newerThumb] = [8];
+    });
+
+    test('is not what was agreed to', () async {
+      final id = await add();
+      await queue.enqueueRemovals([(mediaId: id, contentHash: hash)]);
+      await replaceBytes(id);
+
+      await processor.process((await queue.allForTesting()).single);
+      expect(await queue.allForTesting(), isEmpty);
+      expect(checked, isEmpty);
+      expect(store.objects.keys, containsAll([original, newer]));
+      expect((await read(id)).remoteUploadedAt, isNotNull);
+    });
+
+    test('ends the removal when it arrives during the check', () async {
+      final id = await add();
+      final pending = <Future<void>>[];
+      whileChecking = () => pending.add(replaceBytes(id));
+
+      await expectDropped(id);
+      await Future.wait(pending);
+      expect(store.objects.keys, containsAll([original, newer]));
+    });
+
+    test('is safe from the retry of a removal that failed', () async {
+      final id = await add();
+      store.failDeleteWith = Exception('store said no');
+      final entry = await run(id);
+      expect(entry.state, 'pending');
+      await replaceBytes(id);
+
+      await processor.process(entry);
+      expect(await queue.allForTesting(), isEmpty);
+      expect(store.objects.keys, containsAll([original, newer]));
+    });
   });
 
   test('a thumbnail in the store but not on record is recorded', () async {

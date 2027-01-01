@@ -74,33 +74,31 @@ final removalConsentProvider = Provider<RemovalConsent>(
   (ref) => RemovalConsent(),
 );
 
+/// When the user agreed to remove the full copies in a store, or null when
+/// they did not or the switch was changed since, on any device.
+final removalAgreementProvider =
+    Provider<Future<DateTime?> Function(String storeId)>((ref) {
+      final consent = ref.watch(removalConsentProvider);
+      final policy = ref.watch(libraryThumbnailsPolicyProvider);
+      return (storeId) async =>
+          consent.grantedAt(storeId, switchedAt: await policy.ownChangedAt());
+    });
+
 /// Queues the removal of a full copy the storage check found in store
 /// `storeId` with no item recording it, when only thumbnails are to be kept,
 /// this device can look for the photo, and the user agreed to remove the full
 /// copies while it was already there.
-///
-/// Agreed since the switch was last changed, on any device: turned off and on
-/// again, it asks anew.
 final leftoverCopyQueueProvider =
     Provider<Future<void> Function(String storeId, LeftoverCopy copy)>(
       (ref) => (storeId, copy) async {
-        final policy = ref.read(libraryThumbnailsPolicyProvider);
-        final agreed = await ref
-            .read(removalConsentProvider)
-            .grantedAt(storeId);
-        final switched = await policy.ownChangedAt();
-        if (agreed == null ||
-            switched == null ||
-            switched.isAfter(agreed) ||
-            copy.modified.isAfter(agreed)) {
-          return;
-        }
+        final agreed = await ref.read(removalAgreementProvider)(storeId);
+        if (agreed == null || copy.modified.isAfter(agreed)) return;
         final mediaId = await ref
             .read(libraryFullCopiesRepositoryProvider)
             .leftoverOwner(
               copy.contentHash,
               storeId: storeId,
-              rule: await policy.rule(),
+              rule: await ref.read(libraryThumbnailsPolicyProvider).rule(),
             );
         if (mediaId == null) return;
         await ref
