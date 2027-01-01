@@ -479,21 +479,23 @@ class _PreDiveSessionRunnerPageState
     return null;
   }
 
-  /// The source item's current value when it no longer matches the reading
-  /// frozen onto [item], or null when there is nothing to flag.
+  /// Whether the source item no longer holds the reading frozen onto [item]:
+  /// it was taken again, or cleared, which an optional value allows (#6271).
+  /// A source that is not there says nothing: it may not have synced yet.
   ///
   /// Only a resolved item can be stale: a pending one has frozen nothing
   /// yet, so there is no discrepancy to report.
-  static double? _staleSourceValue(
+  static bool _isSourceStale(
     List<PreDiveSessionItem> items,
     PreDiveSessionItem item,
   ) {
-    if (!item.isCellLinearity) return null;
+    if (!item.isCellLinearity) return false;
     final frozen = item.sourceValueNumber;
-    if (frozen == null) return null;
-    final current = _currentSourceValue(items, item);
-    if (current == null || current == frozen) return null;
-    return current;
+    if (frozen == null) return false;
+    return items.any(
+      (source) =>
+          source.id == item.sourceItemId && source.valueNumber != frozen,
+    );
   }
 
   Future<void> _addNote(PreDiveSessionItem item) async {
@@ -742,7 +744,7 @@ class _PreDiveSessionRunnerPageState
                           onFlag: () => _act(() => _flag(item), on: item),
                           onEditValue: () =>
                               _act(() => _editValue(items, item), on: item),
-                          staleSourceValue: _staleSourceValue(items, item),
+                          isSourceStale: _isSourceStale(items, item),
                           onAddNote: () => _addNote(item),
                           onReset: () => _reset(displayOrdered, item),
                         ),

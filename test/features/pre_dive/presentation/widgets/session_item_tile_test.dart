@@ -1160,7 +1160,7 @@ void main() {
             session: session(),
             sortedItems: [linearity()],
             item: linearity(),
-            staleSourceValue: 9.4,
+            isSourceStale: true,
             onDone: () {},
             onSkip: () {},
             onFlag: () {},

@@ -34,14 +34,13 @@ class SessionItemTile extends ConsumerWidget {
   final VoidCallback onAddNote;
   final VoidCallback onReset;
 
-  /// The source item's current value, when this is a cell linearity item
-  /// whose frozen air reading no longer matches it. Null means there is no
-  /// discrepancy to report.
+  /// Whether this is a cell linearity item whose frozen air reading is no
+  /// longer the one its source item holds: taken again since, or cleared.
   ///
   /// Supplied by the page, because a tile cannot see its siblings. The
-  /// frozen figure is never recomputed from this; a resolved item is an
+  /// frozen figure is never recomputed; a resolved item is an
   /// audit record and only the diver may redo it.
-  final double? staleSourceValue;
+  final bool isSourceStale;
 
   const SessionItemTile({
     super.key,
@@ -54,7 +53,7 @@ class SessionItemTile extends ConsumerWidget {
     required this.onEditValue,
     required this.onAddNote,
     required this.onReset,
-    this.staleSourceValue,
+    this.isSourceStale = false,
   });
 
   /// The item's linked equipment's service entries to display -- every
@@ -249,7 +248,7 @@ class SessionItemTile extends ConsumerWidget {
             fontWeight: item.valueOutOfRange ? FontWeight.bold : null,
           ),
         ),
-      if (staleSourceValue != null)
+      if (isSourceStale)
         Text(
           l10n.preDive_runner_sourceChanged,
           style: theme.textTheme.bodySmall?.copyWith(

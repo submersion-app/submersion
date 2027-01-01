@@ -1012,6 +1012,62 @@ void main() {
       expect(find.textContaining('Air 9.4 mV'), findsOneWidget);
     });
 
+    testWidgets('the stale hint appears when the source was cleared', (
+      tester,
+    ) async {
+      // The air step was undone and then confirmed blank, which an optional
+      // value allows (#6271): the percentage has lost its basis.
+      await pumpRunner(
+        tester,
+        s: session(strict: false),
+        items: pair(
+          airValue: null,
+          o2Value: 48.0,
+          o2State: PreDiveItemState.done,
+          frozenAir: 10.1,
+        ),
+      );
+
+      expect(find.textContaining('has changed since'), findsOneWidget);
+      expect(find.textContaining('Air 10.1 mV'), findsOneWidget);
+    });
+
+    testWidgets('no hint while the source step itself is missing', (
+      tester,
+    ) async {
+      // A synced run can hold the linearity step before its source.
+      await pumpRunner(
+        tester,
+        s: session(strict: false),
+        items: [
+          pair(
+            o2Value: 48.0,
+            o2State: PreDiveItemState.done,
+            frozenAir: 10.1,
+          ).last,
+        ],
+      );
+
+      expect(find.textContaining('Air 10.1 mV'), findsOneWidget);
+      expect(find.textContaining('has changed since'), findsNothing);
+    });
+
+    testWidgets('no hint when the result never had an air reading', (
+      tester,
+    ) async {
+      await pumpRunner(
+        tester,
+        s: session(strict: false),
+        items: pair(
+          airValue: null,
+          o2Value: 48.0,
+          o2State: PreDiveItemState.done,
+        ),
+      );
+
+      expect(find.textContaining('has changed since'), findsNothing);
+    });
+
     testWidgets('no hint while the source still matches', (tester) async {
       await pumpRunner(
         tester,
