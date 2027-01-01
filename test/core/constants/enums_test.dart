@@ -54,4 +54,15 @@ void main() {
       expect(DiveMode.fromCode('nonsense'), DiveMode.oc);
     });
   });
+
+  test('freedive and snorkeling are non-scuba while scuba modes are scuba', () {
+    expect(DiveMode.freedive.isNonScuba, isTrue);
+    expect(DiveMode.snorkeling.isNonScuba, isTrue);
+    expect(DiveMode.unspecified.isNonScuba, isFalse);
+    expect(DiveMode.oc.isScuba, isTrue);
+    expect(DiveMode.ccr.isScuba, isTrue);
+    expect(DiveMode.scr.isScuba, isTrue);
+    expect(DiveMode.gauge.isScuba, isTrue);
+    expect(DiveMode.freedive.isScuba, isFalse);
+  });
 }

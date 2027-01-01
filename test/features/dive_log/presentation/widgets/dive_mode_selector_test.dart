@@ -22,8 +22,21 @@ void main() {
   ) async {
     await pump(tester);
 
-    for (final label in ['OC', 'CCR', 'SCR', 'GAUGE']) {
+    for (final label in [
+      'OC',
+      'CCR',
+      'SCR',
+      'GAUGE',
+      'FREEDIVE',
+      'SNORKELING',
+      'UNSPECIFIED',
+    ]) {
       expect(find.text(label), findsOneWidget);
+    }
+
+    final context = tester.element(find.byType(DiveModeSelector));
+    for (final mode in DiveMode.values) {
+      expect(DiveModeSelector.descriptionFor(context, mode), isNotEmpty);
     }
 
     // Longest label stays on a single line, scaled to fit its segment.

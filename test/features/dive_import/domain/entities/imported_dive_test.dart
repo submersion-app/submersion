@@ -1,9 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 
 void main() {
   group('ImportedDive', () {
+    test('equality includes the explicit dive mode', () {
+      ImportedDive make(DiveMode? mode) => ImportedDive(
+        sourceId: 'mode',
+        source: ImportSource.appleWatch,
+        startTime: DateTime(2026, 1, 15, 10),
+        endTime: DateTime(2026, 1, 15, 10, 45),
+        maxDepth: 18.5,
+        diveMode: mode,
+        profile: const [],
+      );
+
+      expect(make(DiveMode.freedive), isNot(make(DiveMode.snorkeling)));
+      expect(make(DiveMode.freedive), make(DiveMode.freedive));
+    });
+
     test('creates instance with required fields', () {
       final dive = ImportedDive(
         sourceId: 'healthkit-uuid-123',

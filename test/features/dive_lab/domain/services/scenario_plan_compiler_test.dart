@@ -221,6 +221,24 @@ void main() {
     expect(c.forcedTankId, isNull);
   });
 
+  test('non-OC recorded modes compile to an OC planning mode', () {
+    for (final mode in [
+      DiveMode.gauge,
+      DiveMode.freedive,
+      DiveMode.snorkeling,
+      DiveMode.unspecified,
+    ]) {
+      final c = compileScenarioPlan(
+        request: _request(mode: mode),
+        branch: branch,
+        settings: const ScenarioSettings(),
+        interventions: const [],
+        remainingBottom: bottom,
+      );
+      expect(c.plan.mode, domain.PlanMode.oc, reason: mode.name);
+    }
+  });
+
   test('loseTank removes the tank', () {
     final c = compileScenarioPlan(
       request: _request(),

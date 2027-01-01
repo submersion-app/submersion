@@ -6,6 +6,28 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 
 void main() {
+  test('profile gas segments are absent for non-scuba modes', () {
+    for (final mode in [
+      DiveMode.freedive,
+      DiveMode.snorkeling,
+      DiveMode.unspecified,
+    ]) {
+      final dive = Dive(
+        id: mode.name,
+        dateTime: DateTime.utc(2026, 1, 1),
+        diveMode: mode,
+      );
+      expect(
+        buildRebreatherProfileGasSegments(
+          dive,
+          profile: const [],
+          rebreatherPpO2: null,
+        ),
+        isNull,
+      );
+    }
+  });
+
   test(
     'diveProfileAnalysisProvider returns profile-only analysis for gauge dives, '
     'ignoring any computer-reported deco in the profile',
@@ -53,4 +75,33 @@ void main() {
       expect(analysis.ascentRates, isNotEmpty);
     },
   );
+
+  test('diveProfileAnalysisProvider leaves non-scuba gas segments absent', () {
+    final dive = Dive(
+      id: 'freedive-1',
+      dateTime: DateTime.utc(2026, 1, 1),
+      diveMode: DiveMode.freedive,
+      profile: const [
+        DiveProfilePoint(timestamp: 0, depth: 0),
+        DiveProfilePoint(timestamp: 60, depth: 10),
+        DiveProfilePoint(timestamp: 120, depth: 0),
+      ],
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        profileAnalysisServiceProvider.overrideWithValue(
+          ProfileAnalysisService(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final analysis = container.read(diveProfileAnalysisProvider(dive));
+
+    expect(analysis, isNotNull);
+    final result = analysis!;
+    expect(result.ppO2Curve, isEmpty);
+    expect(result.esotGas, isNotNull);
+  });
 }

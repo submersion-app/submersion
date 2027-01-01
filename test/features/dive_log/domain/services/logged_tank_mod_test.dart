@@ -65,7 +65,13 @@ void main() {
     });
 
     test('a diluent left on an open-circuit dive takes the bottom limit', () {
-      for (final mode in [DiveMode.oc, DiveMode.gauge]) {
+      for (final mode in [
+        DiveMode.oc,
+        DiveMode.gauge,
+        DiveMode.freedive,
+        DiveMode.snorkeling,
+        DiveMode.unspecified,
+      ]) {
         expect(
           loggedTankModLimit(TankRole.diluent, air, mode),
           ModLimitClass.bottom,
