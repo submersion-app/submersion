@@ -54,30 +54,6 @@ void main() {
       expect(out.single.params['offsetHours'], 3);
     });
 
-    test('a source merged by its profile is not told its clock is off', () {
-      List<QualityFinding> at(Map<String, int> placements) => det.detect(
-        makeContext(
-          dive: makeTestDive(entry: entry),
-          sources: [
-            for (final (id, minutes) in [('s-primary', 0), ('s-off', 60)])
-              DiveDataSource(
-                id: id,
-                diveId: 'd1',
-                isPrimary: minutes == 0,
-                entryTime: entry.add(Duration(minutes: minutes)),
-                importedAt: entry,
-                createdAt: entry,
-              ),
-          ],
-          sourcePlacements: placements,
-        ),
-      );
-      expect(at(const {'s-off': 20}), isEmpty);
-      // Placed by its clock, or never placed: the clock still counts.
-      expect(at(const {'s-off': 3600}), hasLength(1));
-      expect(at(const {}), hasLength(1));
-    });
-
     test('45 min offset is NOT a timezone signature (remainder 15 > 5)', () {
       final ctx = makeContext(
         dive: makeTestDive(entry: entry),

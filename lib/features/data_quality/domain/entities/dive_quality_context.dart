@@ -101,7 +101,6 @@ class DiveQualityContext {
     this.tericSerialCorrections = const {},
     this.starterCylinder,
     this.profileMatch,
-    this.sourcePlacements = const {},
   });
 
   /// The dive, with its [domain.Dive.profile] empty on nearly every context:
@@ -182,10 +181,6 @@ class DiveQualityContext {
 
   /// Null when no other dive's profile fits, or more than one does.
   final QualityProfileMatch? profileMatch;
-
-  /// Source id -> seconds a merge moved that source's samples by to place
-  /// them on the dive's timeline. Sources never moved by one are absent.
-  final Map<String, int> sourcePlacements;
 
   /// For each stored Shearwater Teric download on the dive of log version 16
   /// or newer, what its raw bytes say about the serials the old parser

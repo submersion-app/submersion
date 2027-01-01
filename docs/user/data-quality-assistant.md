@@ -169,6 +169,10 @@ that is added to it, the clock difference and the mean depth difference. Untick
 the pairs you do not want and confirm. The dive you logged first stays, with
 its date, time and entries. **Undo** takes all of them back.
 
+If the clock was off by whole hours, **Clock & timezone** reports the added
+recording afterwards. Its first repair corrects the times of that recording only
+and leaves the dive as it is.
+
 Profile repairs (despiking, gap filling, temperature smoothing) never destroy
 what your computer recorded. They work like editing a profile by hand: each one
 is saved as a new profile revision labelled **Data quality repair**, and the

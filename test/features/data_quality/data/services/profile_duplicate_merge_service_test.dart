@@ -4,6 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/data_quality/data/services/profile_duplicate_merge_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_context_builder.dart';
 import 'package:submersion/features/data_quality/domain/detectors/clock_offset_detector.dart';
+import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart';
 import 'package:submersion/features/data_quality/domain/detectors/duplicate_detector.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -130,7 +131,7 @@ void main() {
     },
   );
 
-  test('pairs an hour apart raise no clock finding once merged', () async {
+  test('a clock an hour off is the added recording\'s to correct', () async {
     await logPair(1);
     await (db.update(db.dives)..where((d) => d.id.equals('a-second1'))).write(
       DivesCompanion(
@@ -142,7 +143,10 @@ void main() {
     await service.mergeAll(await service.previewAll(await scan()));
     final ctx = (await QualityContextBuilder().buildAll(['first1'])).single;
     expect(ctx.sources, hasLength(2));
-    expect(const ClockOffsetDetector().detect(ctx), isEmpty);
+    final finding = const ClockOffsetDetector().detect(ctx).single;
+    final added = ctx.sources.singleWhere((s) => !s.isPrimary);
+    expect(finding.params, {'offsetHours': 1, 'sourceId': added.id});
+    expect(repairOptionsFor(finding).first, isA<SourceClockShiftRepair>());
   });
 
   test('a pair that no longer exists is not offered', () async {

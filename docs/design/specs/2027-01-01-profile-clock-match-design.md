@@ -84,7 +84,7 @@ missing. Profiles that agree within 3 cm are one recording stored twice.
 | One change log entry for the whole bulk merge? | One per pair | Each can then be reverted alone; the Undo in the message covers all |
 | Where does a merged recording go on the timeline? | Where the matcher found it | Searching again with `ProfileAligner` trusts a clock up to 5 minutes off and looks no further than 15 minutes |
 | Offer Replace source for a profile match? | No | The logged dive holds no source of this computer, so there is nothing to replace |
-| Report a merged source's clock as an hour off? | Not when the profile placed it | The repair for that finding shifts the dive to the wrong clock |
+| Silence the whole-hour clock check for a merged source? | No | The clock is wrong, and the first repair offered corrects only that source's times. Silencing it would also hide sources merged by hand |
 
 ## Checks
 
