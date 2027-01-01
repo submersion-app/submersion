@@ -81,42 +81,85 @@ void main() {
       position: LatLng(lat, lon),
     );
 
+    // A 40 px mark at zoom 18, where a pixel is about 0.58 m at 12 N.
+    Map<String, ({int slot, int of, LatLng anchor})> slots(
+      List<MapLandmark> landmarks,
+    ) => landmarkSlots(landmarks, closestZoom: 18, footprint: 40);
+
     test('landmarks at one position share it, each with its own slot', () {
-      final slots = landmarkSlots([
+      final placed = slots([
         at('b', 12.1, -68.2),
         at('a', 12.1, -68.2),
         at('c', 12.1, -68.2),
       ]);
       // In id order, whatever order they were read in.
-      expect(slots, {
-        'a': (slot: 0, of: 3),
-        'b': (slot: 1, of: 3),
-        'c': (slot: 2, of: 3),
-      });
+      expect(placed.keys, unorderedEquals(['a', 'b', 'c']));
+      expect(
+        [
+          for (final id in ['a', 'b', 'c']) placed[id]!.slot,
+        ],
+        [0, 1, 2],
+      );
+      expect(placed.values.map((s) => s.of).toSet(), {3});
+      for (final place in placed.values) {
+        expect(place.anchor.latitude, closeTo(12.1, 1e-7));
+        expect(place.anchor.longitude, closeTo(-68.2, 1e-7));
+      }
     });
 
-    test('a few metres apart counts as one position; a few steps apart '
-        'does not', () {
-      // 0.00003 degrees of latitude is about 3 m, 0.0005 about 55 m.
-      final slots = landmarkSlots([
+    test('marks that would overlap at the closest zoom are set around one '
+        'point between them; marks that would not keep their places', () {
+      // 0.0001 degrees of latitude is about 11 m: 19 px at zoom 18, so one
+      // 40 px mark would cover the other's centre. 0.0005 is about 55 m.
+      final placed = slots([
         at('a', 12.1, -68.2),
-        at('near', 12.10003, -68.2),
-        at('far', 12.1005, -68.2),
+        at('near', 12.1001, -68.2),
+        at('far', 12.1006, -68.2),
       ]);
-      expect(slots.keys, unorderedEquals(['a', 'near']));
+      expect(placed.keys, unorderedEquals(['a', 'near']));
+      expect(placed['a']!.anchor, placed['near']!.anchor);
+      expect(placed['a']!.anchor.latitude, closeTo(12.10005, 1e-6));
+    });
+
+    test('a chain of overlapping marks is one group', () {
+      // Each about 17 m (29 px) from the next; the ends are 58 px apart.
+      final placed = slots([
+        at('a', 12.1, -68.2),
+        at('b', 12.10015, -68.2),
+        at('c', 12.1003, -68.2),
+      ]);
+      expect(placed.values.map((s) => s.of).toSet(), {3});
+    });
+
+    test('a mark that a group\'s ring would cover joins the group', () {
+      // Clear of both marks of the pair (52 px from the nearer), but a
+      // pair is set 20 px either side of its middle.
+      final placed = slots([
+        at('a', 12.1, -68.2),
+        at('b', 12.1, -68.2),
+        at('c', 12.1, -68.19972),
+      ]);
+      expect(placed.values.map((s) => s.of).toSet(), {3});
+    });
+
+    test('the closest zoom decides: the same marks part when the map can '
+        'zoom further in', () {
+      final pair = [at('a', 12.1, -68.2), at('near', 12.1001, -68.2)];
+      expect(landmarkSlots(pair, closestZoom: 18, footprint: 40), hasLength(2));
+      expect(landmarkSlots(pair, closestZoom: 20, footprint: 40), isEmpty);
     });
 
     test('a landmark alone, or no landmark, has no slot', () {
-      expect(landmarkSlots(const []), isEmpty);
-      expect(landmarkSlots([at('a', 12.1, -68.2)]), isEmpty);
+      expect(slots(const []), isEmpty);
+      expect(slots([at('a', 12.1, -68.2)]), isEmpty);
     });
 
     test('either side of the date line is still one position', () {
-      final slots = landmarkSlots([
+      final placed = slots([
         at('east', -17.0, 179.99999),
         at('west', -17.0, -179.99999),
       ]);
-      expect(slots, hasLength(2));
+      expect(placed, hasLength(2));
     });
   });
 }

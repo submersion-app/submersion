@@ -28,6 +28,9 @@ const String kLandmarksLayerId = 'landmarks';
 /// The marker a landmark is drawn in, as on the site's own map.
 const double _markerSize = 40;
 
+/// The closest zoom assumed for a map that sets none.
+const double _fallbackClosestZoom = 18;
+
 /// The features the diver marked on their sites, drawn when the map is
 /// zoomed in far enough to tell them apart (issue #6306): the wreck, the
 /// mooring, the hazard, with the glyphs the site's own map uses.
@@ -109,18 +112,19 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
   /// What the legend was last told.
   bool? _reported;
 
-  /// Which landmarks share a position, worked out once per load.
+  /// Which landmarks' marks would overlap at the map's closest zoom,
+  /// worked out once per load and closest zoom.
   List<MapLandmark>? _slotsOf;
-  Map<String, ({int slot, int of})> _slots = const {};
+  double? _slotsAtZoom;
+  Map<String, LandmarkSlot> _slots = const {};
 
-  /// Where a landmark's marker sits relative to its position: on it, or,
-  /// when others are marked on the same spot, in its place on a ring
-  /// around it wide enough that the marks touch and none covers another.
-  /// Two sit left and right.
+  /// Where a landmark's marker sits relative to its point: on it, or, in a
+  /// group, in its place on the ring around the group's middle. Two sit
+  /// left and right.
   Alignment _placeOf(MapLandmark landmark) {
     final place = _slots[landmark.id];
     if (place == null) return Alignment.center;
-    final radius = (_markerSize / 2) / math.sin(math.pi / place.of);
+    final radius = landmarkRingRadius(place.of, _markerSize);
     final angle = math.pi + 2 * math.pi * place.slot / place.of;
     // flutter_map moves a marker by half its size times its alignment.
     return Alignment(
@@ -128,6 +132,11 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
       radius * math.sin(angle) / (_markerSize / 2),
     );
   }
+
+  /// The point a landmark's marker is tied to: its own position, or its
+  /// group's middle.
+  LatLng _pointOf(MapLandmark landmark) =>
+      _slots[landmark.id]?.anchor ?? landmark.position;
 
   /// Tells the legend whether landmarks are being drawn, after this frame:
   /// a provider cannot be written while the tree is building. Zooming out
@@ -176,9 +185,16 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    if (!identical(landmarks, _slotsOf)) {
+    // Overlap is judged where zooming can do no more to part two marks.
+    final closestZoom = camera.maxZoom ?? _fallbackClosestZoom;
+    if (!identical(landmarks, _slotsOf) || closestZoom != _slotsAtZoom) {
       _slotsOf = landmarks;
-      _slots = landmarkSlots(landmarks);
+      _slotsAtZoom = closestZoom;
+      _slots = landmarkSlots(
+        landmarks,
+        closestZoom: closestZoom,
+        footprint: _markerSize,
+      );
     }
     // Only what the view holds: a library can carry thousands of features,
     // and at this zoom the view holds one site's.
@@ -186,9 +202,9 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
       key: const ValueKey('landmark_marks'),
       markers: [
         for (final landmark in landmarks)
-          if (_inView(camera, landmark.position))
+          if (_inView(camera, _pointOf(landmark)))
             Marker(
-              point: landmark.position,
+              point: _pointOf(landmark),
               width: _markerSize,
               height: _markerSize,
               alignment: _placeOf(landmark),

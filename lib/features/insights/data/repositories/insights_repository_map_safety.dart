@@ -128,7 +128,9 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
   /// A dive the review can never mark is not "unreviewed": one with no
   /// profile, or with a profile of a single sample, which has no ascent to
   /// look at. A hand-logged logbook would otherwise carry that note for
-  /// ever.
+  /// ever. Any series counts as a profile, primary or not: a dive imported
+  /// from a file can have no primary series, and the review reads its
+  /// samples as the chart does.
   Future<MapSafetyFindings> getMapSafetyFindings({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -170,9 +172,10 @@ extension InsightsRepositoryMapSafety on InsightsRepository {
           .customSelect(
             'SELECT COUNT(*) AS n FROM dives d WHERE 1 = 1 '
             '${diverId != null ? 'AND d.diver_id = ? ' : ''}${df.clause} '
+            // Any series, not only a primary one: a file import can have
+            // none, and the review analyses its samples all the same.
             'AND EXISTS (SELECT 1 FROM dive_profile_series ps '
-            'WHERE ps.dive_id = d.id AND ps.is_primary = 1 '
-            'AND ps.sample_count > 1) '
+            'WHERE ps.dive_id = d.id AND ps.sample_count > 1) '
             'AND NOT EXISTS (SELECT 1 FROM dive_safety_reviews r '
             'WHERE r.dive_id = d.id)',
             variables: [

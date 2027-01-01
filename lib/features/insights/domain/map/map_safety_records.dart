@@ -65,12 +65,18 @@ class MapIncidentSite {
 /// The near-misses the map can place, by site, and how many it cannot.
 @immutable
 class MapIncidents {
-  const MapIncidents(this.sites, this.unplaced);
+  const MapIncidents(this.sites, this.unplaced, {this.diverId});
 
   static const empty = MapIncidents([], 0);
 
   final List<MapIncidentSite> sites;
   final int unplaced;
+
+  /// The diver these were read for (null: no active diver). A report is
+  /// private to its diver, and a provider keeps its last result while it
+  /// re-reads and after a failed read, so whoever shows these checks this
+  /// against the diver now active and shows nothing on a mismatch.
+  final String? diverId;
 }
 
 /// The most serious of [all]; minor when there is none.
@@ -82,7 +88,10 @@ IncidentSeverity worstIncidentSeverity(Iterable<IncidentSeverity> all) =>
 
 /// [incidents] by site, each site's newest first, in the order of each
 /// site's newest report; a report with no position is counted as unplaced.
-MapIncidents groupIncidentSites(List<MapIncident> incidents) {
+MapIncidents groupIncidentSites(
+  List<MapIncident> incidents, {
+  String? diverId,
+}) {
   final sorted = [...incidents]
     ..sort((a, b) {
       final byTime = b.occurredAt.compareTo(a.occurredAt);
@@ -98,15 +107,19 @@ MapIncidents groupIncidentSites(List<MapIncident> incidents) {
       (bySite[siteId] ??= []).add(incident);
     }
   }
-  return MapIncidents([
-    for (final MapEntry(:key, :value) in bySite.entries)
-      MapIncidentSite(
-        siteId: key,
-        name: value.first.siteName ?? '',
-        position: value.first.position!,
-        incidents: List.unmodifiable(value),
-      ),
-  ], unplaced);
+  return MapIncidents(
+    [
+      for (final MapEntry(:key, :value) in bySite.entries)
+        MapIncidentSite(
+          siteId: key,
+          name: value.first.siteName ?? '',
+          position: value.first.position!,
+          incidents: List.unmodifiable(value),
+        ),
+    ],
+    unplaced,
+    diverId: diverId,
+  );
 }
 
 /// How many open findings of one rule and severity a site's dives carry.

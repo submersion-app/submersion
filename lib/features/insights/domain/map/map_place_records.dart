@@ -241,63 +241,158 @@ class MapLandmark {
 /// site sit on top of each other and of the site's bubble.
 const double kLandmarkMinZoom = 14;
 
-/// How close two landmarks are before the map cannot tell their marks
-/// apart at its closest zoom, in metres. An entry and a mooring marked on
-/// the same spot are one position.
-const double kLandmarkTogetherMeters = 10;
+/// Where a landmark that shares its place with others sits: `slot` of `of`
+/// on a ring around `anchor`, the middle of the group.
+typedef LandmarkSlot = ({int slot, int of, LatLng anchor});
 
-const double _metersPerDegree = 111320;
+/// The side of a map tile in pixels at zoom 0 (Web Mercator).
+const double _tilePixels = 256;
 
-/// For each landmark that shares its position with others (closer than
-/// [kLandmarkTogetherMeters] to the first of its group), its place among
-/// them: `slot` of `of`, in id order. A landmark on its own is not in the
-/// map.
+/// The latitude Web Mercator stops at.
+const double _mercatorMaxLatitude = 85.05112878;
+
+/// A group of landmarks whose marks are set around one point.
+class _LandmarkGroup {
+  _LandmarkGroup(this.members, this.x, this.y);
+
+  final List<int> members;
+
+  /// The middle of its members, in pixels at the closest zoom.
+  final double x;
+  final double y;
+
+  /// How far from its middle the group's marks reach: one mark's half
+  /// width, or for several the ring they are set on and a half width more.
+  double reach(double footprint) => members.length == 1
+      ? footprint / 2
+      : landmarkRingRadius(members.length, footprint) + footprint / 2;
+}
+
+/// The radius of the ring [count] marks of [footprint] pixels are set on
+/// so that neighbours touch and none covers another. Two sit half a mark
+/// either side of the middle.
+double landmarkRingRadius(int count, double footprint) =>
+    (footprint / 2) / math.sin(math.pi / count);
+
+/// For each landmark whose mark would overlap another's at [closestZoom],
+/// the closest the map zooms, its place in a group set around one point.
+/// A landmark whose mark stands clear is not in the map.
 ///
-/// Marks at one position cover each other, and the one on top takes every
-/// tap, so the layer sets them side by side. Sorted by latitude and
-/// compared within a narrow band, so a library of thousands costs little.
-Map<String, ({int slot, int of})> landmarkSlots(List<MapLandmark> landmarks) {
-  final sorted = [...landmarks]
-    ..sort((a, b) {
-      final byLatitude = a.position.latitude.compareTo(b.position.latitude);
-      return byLatitude != 0 ? byLatitude : a.id.compareTo(b.id);
-    });
-  const band = kLandmarkTogetherMeters / _metersPerDegree;
-  final groups = <List<MapLandmark>>[];
-  var oldest = 0;
-  for (final landmark in sorted) {
-    final here = landmark.position;
-    // Groups whose first member lies further south than the band are done.
-    while (oldest < groups.length &&
-        here.latitude - groups[oldest].first.position.latitude > band) {
-      oldest++;
+/// Marks that overlap cover each other, and the one on top takes every
+/// tap. Zooming in parts most of them; those it cannot part (an entry and
+/// a mooring marked on one spot, two features a few metres apart) are set
+/// on a ring around their middle, each with room of its own. Overlap is
+/// judged in pixels, as the marks are drawn: [footprint] is a mark's width,
+/// and a metre is a different number of pixels at every latitude and zoom.
+///
+/// Groups are merged until none reaches into another, so a mark is never
+/// moved onto a neighbour: a chain of near marks is one group, and so is a
+/// mark that a pair's ring would cover. Looked up through a grid, so a
+/// library of thousands costs little.
+Map<String, LandmarkSlot> landmarkSlots(
+  List<MapLandmark> landmarks, {
+  required double closestZoom,
+  required double footprint,
+}) {
+  if (landmarks.length < 2) return const {};
+  final world = _tilePixels * math.pow(2, closestZoom);
+  double xOf(double longitude) => (longitude + 180) / 360 * world;
+  double yOf(double latitude) {
+    final sine = math.sin(
+      latitude.clamp(-_mercatorMaxLatitude, _mercatorMaxLatitude) *
+          math.pi /
+          180,
+    );
+    return (0.5 - math.log((1 + sine) / (1 - sine)) / (4 * math.pi)) * world;
+  }
+
+  // The short way round, so the date line parts no two neighbours.
+  double across(double from, double to) =>
+      ((to - from + world * 1.5) % world) - world / 2;
+
+  final xs = [for (final l in landmarks) xOf(l.position.longitude)];
+  final ys = [for (final l in landmarks) yOf(l.position.latitude)];
+
+  _LandmarkGroup groupOf(List<int> members) {
+    final x0 = xs[members.first];
+    var dx = 0.0, y = 0.0;
+    for (final m in members) {
+      dx += across(x0, xs[m]);
+      y += ys[m];
     }
-    List<MapLandmark>? home;
-    for (var g = oldest; g < groups.length; g++) {
-      final there = groups[g].first.position;
-      // The short way round, so the date line does not part two neighbours.
-      final east = ((here.longitude - there.longitude + 540) % 360) - 180;
-      final dx =
-          east * _metersPerDegree * math.cos(here.latitude * math.pi / 180);
-      final dy = (here.latitude - there.latitude) * _metersPerDegree;
-      if (dx * dx + dy * dy <=
-          kLandmarkTogetherMeters * kLandmarkTogetherMeters) {
-        home = groups[g];
-        break;
+    return _LandmarkGroup(
+      members,
+      (x0 + dx / members.length) % world,
+      y / members.length,
+    );
+  }
+
+  var groups = [
+    for (var i = 0; i < landmarks.length; i++) groupOf([i]),
+  ];
+  while (true) {
+    final reaches = [for (final g in groups) g.reach(footprint)];
+    final cell = 2 * reaches.reduce(math.max);
+    final columns = math.max(1, (world / cell).floor());
+    (int, int) cellOf(_LandmarkGroup g) =>
+        ((g.x / cell).floor() % columns, (g.y / cell).floor());
+    final grid = <(int, int), List<int>>{};
+    for (var i = 0; i < groups.length; i++) {
+      (grid[cellOf(groups[i])] ??= []).add(i);
+    }
+
+    // Which group each group has joined.
+    final joined = [for (var i = 0; i < groups.length; i++) i];
+    int rootOf(int i) {
+      var root = i;
+      while (joined[root] != root) {
+        root = joined[root];
+      }
+      return root;
+    }
+
+    var merged = false;
+    for (var i = 0; i < groups.length; i++) {
+      final (column, row) = cellOf(groups[i]);
+      for (var dc = -1; dc <= 1; dc++) {
+        for (var dr = -1; dr <= 1; dr++) {
+          final near = grid[((column + dc) % columns, row + dr)];
+          if (near == null) continue;
+          for (final j in near) {
+            if (j <= i) continue;
+            final dx = across(groups[i].x, groups[j].x);
+            final dy = groups[j].y - groups[i].y;
+            final clear = reaches[i] + reaches[j];
+            if (dx * dx + dy * dy < clear * clear) {
+              final a = rootOf(i), b = rootOf(j);
+              if (a != b) {
+                joined[b] = a;
+                merged = true;
+              }
+            }
+          }
+        }
       }
     }
-    if (home == null) {
-      groups.add([landmark]);
-    } else {
-      home.add(landmark);
+    if (!merged) break;
+    final members = <int, List<int>>{};
+    for (var i = 0; i < groups.length; i++) {
+      (members[rootOf(i)] ??= []).addAll(groups[i].members);
     }
+    groups = [for (final m in members.values) groupOf(m)];
   }
-  final slots = <String, ({int slot, int of})>{};
+
+  final slots = <String, LandmarkSlot>{};
   for (final group in groups) {
-    if (group.length < 2) continue;
-    final ids = [for (final l in group) l.id]..sort();
+    if (group.members.length < 2) continue;
+    final mercator = math.pi * (1 - 2 * group.y / world);
+    final anchor = LatLng(
+      math.atan((math.exp(mercator) - math.exp(-mercator)) / 2) * 180 / math.pi,
+      group.x / world * 360 - 180,
+    );
+    final ids = [for (final m in group.members) landmarks[m].id]..sort();
     for (final (slot, id) in ids.indexed) {
-      slots[id] = (slot: slot, of: ids.length);
+      slots[id] = (slot: slot, of: ids.length, anchor: anchor);
     }
   }
   return slots;

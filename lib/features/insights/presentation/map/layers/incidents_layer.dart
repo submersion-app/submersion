@@ -64,7 +64,7 @@ class IncidentsLayer extends InsightsMapLayer {
 
   @override
   List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
-    ref.watch(mapIncidentsProvider),
+    ref.watch(mapIncidentsShownProvider),
     (data) => data.sites.map((s) => s.position),
   );
 }
@@ -74,7 +74,7 @@ class _IncidentsMapLayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sites = ref.watch(mapIncidentsProvider).value?.sites;
+    final sites = ref.watch(mapIncidentsShownProvider).value?.sites;
     if (sites == null || sites.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final byId = {for (final s in sites) s.siteId: s};
@@ -165,7 +165,7 @@ class IncidentsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(mapIncidentsProvider);
+    final async = ref.watch(mapIncidentsShownProvider);
     final site = async.value?.sites
         .where((s) => s.siteId == siteId)
         .firstOrNull;
@@ -255,7 +255,7 @@ class _IncidentsLegend extends ConsumerWidget {
     final title = l10n.insights_map_layer_incidents;
     return MapLegendBlock.async<MapIncidents>(
       title: title,
-      value: ref.watch(mapIncidentsProvider),
+      value: ref.watch(mapIncidentsShownProvider),
       isEmpty: (data) => data.sites.isEmpty && data.unplaced == 0,
       onRetry: () => ref.invalidate(mapIncidentsProvider),
       data: (data) {

@@ -590,7 +590,20 @@ right.
   draw.** Fills that name no centre, and fills in a cylinder's own
   history, are said even when the layer draws nothing; "None in this
   view" hid them.
-- **Landmarks marked on one spot sit side by side.** Marks within 10 m of
-  each other cannot be told apart at the closest zoom, and the one on top
-  took every tap. They are set around the position, touching, so each
-  opens its own card; landmarks further apart keep their true places.
+- **Landmarks whose marks would overlap sit side by side.** Overlap is
+  judged in pixels at the map's closest zoom, where zooming can do no more:
+  marks closer than one mark's width there are set on a ring around their
+  middle, touching, so each opens its own card. Groups merge until none
+  reaches into another (a chain of near marks, or a mark a pair's ring
+  would cover, is one group). Landmarks that zooming can part keep their
+  true places. The first cut used a 10 m cutoff and moved each mark around
+  its own position, which left marks 11 m apart covering each other.
+- **Near-misses are shown only to the diver they were read for.** A
+  provider keeps its last result while it re-reads and after a failed
+  read, so after a diver switch it held the previous diver's reports. The
+  result is stamped with its diver (the validated id, as the near-miss log
+  reads), and the marks, legend, card and framing read it through a guard
+  that shows nothing on a mismatch.
+- **"Haven't been reviewed" counts any series with more than one sample,**
+  primary or not: a dive imported from a file can have no primary series,
+  and the review analyses its samples all the same.

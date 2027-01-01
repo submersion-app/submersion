@@ -1,7 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -98,6 +100,96 @@ void main() {
       2,
     );
     expect(count, 2);
+  });
+
+  test("after a diver switch nothing of the previous diver's near-misses "
+      'is shown, at any moment', () async {
+    final a = await seed.diver(name: 'A');
+    final b = await seed.diver(name: 'B');
+    final siteA = await seed.site(name: 'A site', diverId: a);
+    final siteB = await seed.site(name: 'B site', diverId: b, lat: 13);
+    await seed.incident(
+      diverId: a,
+      diveId: await seed.dive(siteId: siteA, diverId: a),
+    );
+    await seed.incident(
+      diverId: b,
+      diveId: await seed.dive(siteId: siteB, diverId: b),
+    );
+    final container = await containerFor(a);
+    final sub = container.listen(mapIncidentsShownProvider, (_, _) {});
+    addTearDown(sub.close);
+    String? shownSites() => container
+        .read(mapIncidentsShownProvider)
+        .value
+        ?.sites
+        .map((s) => s.name)
+        .join(',');
+    expect(await settle(() async => shownSites(), 'A site'), 'A site');
+
+    await container.read(currentDiverIdProvider.notifier).setCurrentDiver(b);
+    // From the switch itself until B's reports have loaded.
+    final seen = <String?>[];
+    for (var i = 0; i < 300; i++) {
+      seen.add(shownSites());
+      if (seen.last != null) break;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(seen.first, isNull);
+    expect(seen.where((s) => s != null), ['B site']);
+  });
+
+  test('a read that fails after a diver switch shows no reports, not the '
+      'ones it held', () async {
+    final who = StateProvider<String>((ref) => 'a');
+    final container = ProviderContainer(
+      overrides: [
+        ...await getBaseOverrides(),
+        validatedCurrentDiverIdProvider.overrideWith(
+          (ref) async => ref.watch(who),
+        ),
+        mapIncidentsProvider.overrideWith((ref) async {
+          final diver = ref.watch(who);
+          if (diver == 'b') throw StateError('read failed');
+          return MapIncidents(
+            [
+              const MapIncidentSite(
+                siteId: 's',
+                name: 'A site',
+                position: LatLng(12, -68),
+                incidents: [],
+              ),
+            ],
+            0,
+            diverId: diver,
+          );
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(mapIncidentsShownProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect(
+      await settle(
+        () async => container.read(mapIncidentsShownProvider).value != null,
+        true,
+      ),
+      isTrue,
+    );
+
+    container.read(who.notifier).state = 'b';
+    expect(
+      await settle(
+        () async => container.read(mapIncidentsProvider).hasError,
+        true,
+      ),
+      isTrue,
+    );
+    // The failed read still holds diver A's reports.
+    expect(container.read(mapIncidentsProvider).value, isNotNull);
+    final shown = container.read(mapIncidentsShownProvider);
+    expect(shown.value, isNull);
+    expect(shown.hasError, isTrue);
   });
 
   test('open findings are read under the filter, without the rules the '

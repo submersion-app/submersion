@@ -318,6 +318,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('landmarks eleven metres apart, which the closest zoom cannot '
+      'separate, can both be opened there', (tester) async {
+    // 0.0001 degrees of latitude: about 38 px at this map's closest zoom,
+    // less than one mark.
+    const close = LatLng(12.1041, -68.287);
+    const one = MapLandmark(
+      id: 'one',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'wreck',
+      position: hooker,
+    );
+    const two = MapLandmark(
+      id: 'two',
+      siteId: 's',
+      siteName: 'Hilma Hooker',
+      typeName: 'hazard',
+      position: close,
+    );
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([one, two]),
+      center: hooker,
+      zoom: 19,
+    );
+    final a = tester.getRect(markOf('one'));
+    final b = tester.getRect(markOf('two'));
+    expect(a.contains(b.center), isFalse);
+    expect(b.contains(a.center), isFalse);
+    expect(a.overlaps(b.deflate(1)), isFalse);
+
+    for (final id in ['one', 'two']) {
+      await tester.tap(markOf(id));
+      await settleMap(tester);
+      expect(
+        container.read(selectedMapItemProvider),
+        InsightsMapSelection(kLandmarksLayerId, id),
+        reason: id,
+      );
+    }
+  });
+
   testWidgets('landmarks a few steps apart keep their own positions', (
     tester,
   ) async {

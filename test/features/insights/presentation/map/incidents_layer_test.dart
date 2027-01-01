@@ -42,9 +42,9 @@ void main() {
     position: at,
   );
 
-  List<Object> data(List<MapIncident> reports) => [
+  List<Object> data(List<MapIncident> reports, {String? diverId}) => [
     mapIncidentsProvider.overrideWith(
-      (ref) async => groupIncidentSites(reports),
+      (ref) async => groupIncidentSites(reports, diverId: diverId),
     ),
   ];
 
@@ -223,7 +223,51 @@ void main() {
   });
 
   testWidgets('frame points are the sites\' positions', (tester) async {
-    final points = await readFramePoints(tester, layer, overrides: data(three));
+    // With the app's own providers: the reports wait for the diver they
+    // are read for.
+    final points = await readFramePoints(
+      tester,
+      layer,
+      overrides: [...await getBaseOverrides(), ...data(three)],
+    );
     expect(points, [elphinstone, daedalus]);
+  });
+
+  testWidgets('reports held for another diver are not drawn, counted, '
+      'listed or framed', (tester) async {
+    // What a diver switch leaves behind while the new diver's load: the
+    // previous diver's reports, which are private to them.
+    final stale = data(three, diverId: 'the-previous-diver');
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: stale,
+      center: const LatLng(25.1, 35.3),
+      zoom: 8,
+    );
+    expect(find.byType(MapMark), findsNothing);
+    expect(find.textContaining('Serious'), findsNothing);
+    expect(find.textContaining('Moderate'), findsNothing);
+
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [...await getBaseOverrides(), ...stale],
+        child: const IncidentsCard(siteId: 'a'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Site a'), findsNothing);
+    expect(find.byType(InkWell), findsNothing);
+
+    expect(
+      await readFramePoints(
+        tester,
+        layer,
+        overrides: [...await getBaseOverrides(), ...stale],
+      ),
+      isNull,
+    );
   });
 }

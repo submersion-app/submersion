@@ -13,18 +13,47 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// filter's caches. The tables behind them are not among those Insights
 /// follows, so each also ticks on the layers' own change stream.
 
-/// The near-misses under the Insights filter, by site.
+/// The near-misses under the Insights filter, by site, read for the
+/// validated diver (the id new reports are saved under, as the near-miss
+/// log reads them) and stamped with it. Show [mapIncidentsShownProvider],
+/// never this: after a diver switch it still holds the previous diver's.
 final mapIncidentsProvider = FutureProvider<MapIncidents>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
-  final diverId = ref.watch(currentDiverIdProvider);
   final filter = ref.watch(insightsFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapSafetyChanges());
   retainFor(ref, const Duration(minutes: 5));
+  // Re-read only when the diver changes: the id re-resolves on every write
+  // to the divers table.
+  final diverId = await ref.watch(
+    validatedCurrentDiverIdProvider.selectAsync((id) => id),
+  );
   await awaitInsightsFilterCaches(ref);
   return groupIncidentSites(
     await repository.getMapIncidents(diverId: diverId, filter: filter),
+    diverId: diverId,
   );
+});
+
+/// [mapIncidentsProvider] as the map may show it: only a result read for
+/// the diver now active. A near-miss report is private to its diver, and
+/// after a switch the provider still holds the previous diver's while it
+/// re-reads, and goes on holding them if that read fails. The marks, the
+/// legend, the card and the map's framing all read this, so none of them
+/// can show one diver's reports to another.
+final mapIncidentsShownProvider = Provider<AsyncValue<MapIncidents>>((ref) {
+  final incidents = ref.watch(mapIncidentsProvider);
+  final diver = ref.watch(validatedCurrentDiverIdProvider);
+  final held = incidents.value;
+  final theirs =
+      held != null &&
+      diver.hasValue &&
+      !diver.isLoading &&
+      held.diverId == diver.value;
+  if (theirs) return incidents;
+  return incidents.hasError
+      ? AsyncError(incidents.error!, incidents.stackTrace ?? StackTrace.empty)
+      : const AsyncLoading();
 });
 
 /// Whether the Safety findings layer also counts info-level findings.

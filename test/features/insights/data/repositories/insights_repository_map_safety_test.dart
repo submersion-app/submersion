@@ -272,6 +272,21 @@ void main() {
       expect((await repository.getMapSafetyFindings()).unreviewedDives, 1);
     });
 
+    test('a file import with samples and no primary series counts as '
+        'unreviewed: the review analyses it all the same', () async {
+      final site = await seed.site();
+      final imported = await seed.dive(siteId: site);
+      await seed.profile(imported, samples: 40, primary: false);
+      // A single sample stays out, primary or not.
+      await seed.profile(
+        await seed.dive(siteId: site),
+        samples: 1,
+        primary: false,
+      );
+
+      expect((await repository.getMapSafetyFindings()).unreviewedDives, 1);
+    });
+
     test('the filter and the diver narrow every figure', () async {
       final me = await seed.diver();
       final other = await seed.diver(name: 'Other');
