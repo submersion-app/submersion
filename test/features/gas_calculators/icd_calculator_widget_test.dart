@@ -83,15 +83,33 @@ void main() {
   ) async {
     final ref = await _pump(tester);
 
-    ref.read(icdAmbientPressureProvider.notifier).state = 3.1;
+    // Gas A and Gas B each have O2 and He sliders; the fifth is pressure.
+    final pressureSlider = find.byType(Slider).at(4);
+    expect(pressureSlider, findsOneWidget);
+    await tester.drag(pressureSlider, const Offset(1000, 0));
     await tester.pumpAndSettle();
 
+    expect(ref.read(icdAmbientPressureProvider), greaterThan(1.0));
+    expect(ref.read(icdNitrogenRiseBarProvider), greaterThan(0.5));
+
+    ref.read(icdAmbientPressureProvider.notifier).state = 3.1;
+    await tester.pumpAndSettle();
     expect(ref.read(icdNitrogenRiseBarProvider), closeTo(0.961, 0.001));
     expect(
       find.textContaining('Nitrogen-rise heuristic exceeded'),
       findsOneWidget,
     );
     expect(find.textContaining('limit: 0.50 bar'), findsOneWidget);
+  });
+
+  testWidgets('reset restores the ambient pressure input', (tester) async {
+    final ref = await _pump(tester);
+
+    ref.read(icdAmbientPressureProvider.notifier).state = 3.1;
+    resetIcdCalculator(ref);
+    await tester.pumpAndSettle();
+
+    expect(ref.read(icdAmbientPressureProvider), 1.0);
   });
 
   testWidgets("applying the current gas's He fix resolves without touching the "
