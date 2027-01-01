@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
@@ -12,6 +13,8 @@ import 'package:submersion/features/dive_log/domain/entities/tank_shared_compute
 import 'package:submersion/features/rules/data/services/rule_applier_support.dart';
 
 const _log = LoggerService('BackupCylinderSweep');
+
+TankRole _roleOf(DiveTank tank) => TankRole.fromName(tank.tankRole);
 
 /// The extra cylinders of one computer, by dive.
 class BackupCylinderPlan {
@@ -61,7 +64,8 @@ typedef BackupCylinderResult = ({
 ///
 /// A cylinder qualifies when it is this computer's alone, and the dive still
 /// has one to breathe from without it. One the diver edited or linked to
-/// gear, a trip cylinder or a fill card never does. Each is recorded as
+/// gear, a trip cylinder or a fill card never does, nor the last one that
+/// says which gas this computer was set to ([soleGasOf]). Each is recorded as
 /// removed, so a re-parse does not add it back.
 class BackupCylinderSweep {
   BackupCylinderSweep({
@@ -82,10 +86,12 @@ class BackupCylinderSweep {
         .customSelect(
           'SELECT DISTINCT d.id FROM dive_tanks t '
           'JOIN dives d ON d.id = t.dive_id '
+          'LEFT JOIN dive_data_sources s '
+          'ON s.dive_id = d.id AND s.is_primary = 1 '
           'WHERE t.computer_id = ?1 AND d.is_planned = 0 '
-          'AND COALESCE((SELECT s.computer_id FROM dive_data_sources s '
-          'WHERE s.dive_id = d.id AND s.is_primary = 1 LIMIT 1), '
-          "d.computer_id, '') NOT IN ('', ?1)",
+          // The primary recording may name no computer, as a file's does.
+          "AND COALESCE(s.computer_id, d.computer_id, '') <> ?1 "
+          'AND (s.id IS NOT NULL OR d.computer_id IS NOT NULL)',
           variables: [Variable.withString(computerId)],
           readsFrom: {db.diveTanks, db.dives, db.diveDataSources},
         )
@@ -104,12 +110,26 @@ class BackupCylinderSweep {
             t.computerId == computerId &&
             (decodeSharedComputerIds(t.sharedComputerIds) ?? const []).isEmpty;
         final keepsOne = tanks.any(
-          (t) => !isExtra(t) && TankRole.fromName(t.tankRole).isBreathingGas,
+          (t) => !isExtra(t) && _roleOf(t).isBreathingGas,
         );
         if (!keepsOne) continue;
+        final extras = tanks.where(isExtra).toList()
+          ..sort((a, b) => a.tankOrder.compareTo(b.tankOrder));
+        // With no cylinder shared with another computer, one stays: it alone
+        // says which gas this computer was set to.
+        final sharesOne = tanks.any(
+          (t) =>
+              !isExtra(t) &&
+              _roleOf(t).isBreathingGas &&
+              (t.computerId == null ||
+                  t.computerId == computerId ||
+                  (decodeSharedComputerIds(t.sharedComputerIds) ?? const [])
+                      .contains(computerId)),
+        );
+        final kept = sharesOne ? null : soleGasOf(extras, _roleOf)?.id;
         extraByDive[diveId] = [
-          for (final t in tanks)
-            if (isExtra(t)) t.id,
+          for (final t in extras)
+            if (t.id != kept) t.id,
         ];
       }
     }
@@ -138,46 +158,49 @@ class BackupCylinderSweep {
   }) async {
     var cylinders = 0;
     var failedDives = 0;
-    String? operationId;
+    final entryId = const Uuid().v4();
     final changed = <String>[];
-    await ChangeLogScope.run(
-      db,
-      source: ChangeLogSource.manual,
-      label: ChangeLogLabels.removeBackupCylinders,
-      body: () async {
-        operationId = ChangeLogScope.currentOperationId;
-        for (final (i, MapEntry(key: diveId, value: ids))
-            in selection.entries.indexed) {
-          onProgress?.call(i, selection.length);
-          try {
-            final removed = await db.transaction(() async {
+    for (final (i, MapEntry(key: diveId, value: ids))
+        in selection.entries.indexed) {
+      onProgress?.call(i, selection.length);
+      try {
+        // One short transaction per dive, all filed under one entry: the
+        // log's context is database-wide, so the scope opens and closes
+        // inside the transaction and no sync write lands in it.
+        final removed = await db.transaction(
+          () => ChangeLogScope.run(
+            db,
+            source: ChangeLogSource.manual,
+            label: ChangeLogLabels.removeBackupCylinders,
+            reopenId: entryId,
+            body: () async {
               var n = 0;
               for (final id in ids) {
                 if (await _rows.deleteTank(id, recordRemoval: true)) n++;
               }
               return n;
-            });
-            if (removed == 0) continue;
-            cylinders += removed;
-            changed.add(diveId);
-          } catch (error, stackTrace) {
-            failedDives++;
-            _log.warning(
-              'Could not remove the backup cylinders of dive $diveId',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }
-        }
-        onProgress?.call(selection.length, selection.length);
-      },
-    );
+            },
+          ),
+        );
+        if (removed == 0) continue;
+        cylinders += removed;
+        changed.add(diveId);
+      } catch (error, stackTrace) {
+        failedDives++;
+        _log.warning(
+          'Could not remove the backup cylinders of dive $diveId',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+    }
+    onProgress?.call(selection.length, selection.length);
     announce(changed);
     return (
       cylinders: cylinders,
       diveIds: changed,
       failedDives: failedDives,
-      operationId: operationId,
+      operationId: changed.isEmpty ? null : entryId,
     );
   }
 

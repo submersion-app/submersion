@@ -254,6 +254,86 @@ void main() {
     expect(await mixes(), [21, 50, 99]);
   });
 
+  test('the one gas a backup was set to stays when none of its cylinders '
+      'matched, or its recording would be analysed on air', () async {
+    await seedDive('t', 'main', const [(32, TankRole.backGas)]);
+    await seedDive('s', 'backup', const [
+      (36, TankRole.backGas),
+      (99, TankRole.deco),
+    ]);
+    await markBackup();
+    await merge();
+    expect(await mixes(), [32, 36]);
+  });
+
+  test('on a rebreather that is the diluent', () async {
+    await seedDive('t', 'main', const [(21, TankRole.diluent)]);
+    await seedDive('s', 'backup', const [
+      (50, TankRole.bailout),
+      (18, TankRole.diluent),
+    ]);
+    await markBackup();
+    await merge();
+    expect(await mixes(), [18, 21]);
+  });
+
+  for (final (what, column) in const [
+    ('named', 'tank_name'),
+    ('tagged', 'passport_id'),
+  ]) {
+    test('a cylinder the diver $what is kept', () async {
+      await seedPair();
+      await markBackup();
+      await db.customStatement(
+        "UPDATE dive_tanks SET $column = 'x' WHERE id = 's-t1'",
+      );
+      await merge();
+      expect(await mixes(), [21, 50, 99]);
+    });
+  }
+
+  test('each cylinder is judged by its own computer', () async {
+    await seedPair();
+    await markBackup();
+    await db.customStatement(
+      "INSERT INTO dive_computers (id, name, created_at, updated_at) "
+      "VALUES ('third', 'third', 1, 1)",
+    );
+    await db.customStatement(
+      "UPDATE dive_tanks SET computer_id = 'third' WHERE id = 's-t1'",
+    );
+    await merge();
+    expect(await mixes(), [21, 50, 99]);
+  });
+
+  test('a cylinder added by hand to the backup\'s dive is kept', () async {
+    await seedPair();
+    await markBackup();
+    await db.customStatement(
+      "UPDATE dive_tanks SET computer_id = NULL, source_tank_index = NULL "
+      "WHERE id = 's-t1'",
+    );
+    await merge();
+    expect(await mixes(), [21, 50, 99]);
+  });
+
+  test('leaving out a cylinder of a dive without a computer records no '
+      'removal, which would hide the other computer\'s', () async {
+    await seedPair();
+    await db.customStatement(
+      "UPDATE dive_tanks SET computer_id = NULL WHERE dive_id = 's'",
+    );
+    await db.customStatement(
+      "UPDATE dives SET computer_id = NULL WHERE id = 's'",
+    );
+    await db.customStatement(
+      "UPDATE dive_data_sources SET computer_id = NULL WHERE dive_id = 's'",
+    );
+    await merge(leaveOut: const {'s-t1'});
+    expect(await mixes(), [21, 50]);
+    expect((await RemovedCylinders.read(db, 't')).removed, isEmpty);
+  });
+
   test('undo brings back both dives with the cylinder', () async {
     await seedPair();
     await markBackup();

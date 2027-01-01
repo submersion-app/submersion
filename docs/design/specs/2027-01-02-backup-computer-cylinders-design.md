@@ -41,10 +41,13 @@ backup **and** it holds nothing beyond its mix, size and role:
 | --- | --- | --- |
 | Nothing | yes | yes |
 | A pressure, a pressure series, a usage time, a gas switch or an event | no | only when ticked |
-| A value the diver set, a regulator, a trip cylinder or a fill card | no | never |
+| A value or name the diver set, linked gear, a tagged cylinder, a trip cylinder or a fill card | no | never |
+| Nothing, but no cylinder of its computer matched and it is the gas that computer was set to | no | never |
 
-`cylinderHolds` answers this in one query for both the merge and the bulk
-removal.
+`cylinderHolds` reads what a cylinder holds, and `soleGasOf` picks the gas a
+computer was set to, for both the merge and the bulk removal. Each cylinder is
+judged by its own computer, not by the dive's: a dive merged earlier can hold
+several. One the diver added by hand belongs to no computer.
 
 A dive never loses its last cylinder to breathe from. If the primary dive has
 none (a suit inflation bottle does not count), nothing is left out.
@@ -62,6 +65,11 @@ none (a suit inflation bottle does not count), nothing is left out.
   merge restores it. Alternative: keep left-out cylinders with the data
   source. Rejected as a second store for data that is a gas list entry with no
   reading.
+- **A computer keeps one gas.** If none of a backup's cylinders matched, the
+  one it was set to stays: the diluent, else the first one breathed from. The
+  analysis of a single computer's recording uses only the cylinders of that
+  computer and falls back to air without one, which would show wrong ppO2, CNS
+  and decompression. The diver can still untick it in **Combine dives**.
 - **A cylinder with readings is kept, not asked about, during a download.** A
   download can merge dozens of dives, and a question per dive would stall it.
   Keeping is the choice that loses nothing. **Combine dives** shows it, with a

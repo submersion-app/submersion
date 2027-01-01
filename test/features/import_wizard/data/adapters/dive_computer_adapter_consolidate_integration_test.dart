@@ -265,7 +265,10 @@ void main() {
             ProfileSample(timeSeconds: 0, depth: 0),
             ProfileSample(timeSeconds: 60, depth: 24.5),
           ],
-          tanks: const [DownloadedTank(index: 0, o2Percent: 50)],
+          tanks: const [
+            DownloadedTank(index: 0, o2Percent: 21),
+            DownloadedTank(index: 1, o2Percent: 50),
+          ],
         ),
       ]);
       final raw = await adapter.buildBundle();
@@ -298,6 +301,10 @@ void main() {
       expect(result.consolidatedCount, 1);
       final merged = (await diveRepository.getDiveById('target-dive'))!;
       expect([for (final t in merged.tanks) t.gasMix.o2]..sort(), gases);
+
+      // The choice was for this import only.
+      adapter.resetState();
+      expect(adapter.treatsComputerAsBackup, marked);
     });
   }
 

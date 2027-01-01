@@ -120,7 +120,12 @@ class DiveConsolidationService {
   /// for the diver to choose from.
   Future<List<UnmatchedCylinder>> unmatchedCylinders(
     DiveConsolidationPlan plan,
-  ) => unmatchedCylindersOf(_db, plan);
+  ) async => unmatchedCylindersOf(
+    _db,
+    plan,
+    // As [apply] sees it: a placeholder it takes away is no cylinder.
+    removedTankIds: await unclaimedStarterIdsOfFold(plan),
+  );
 
   /// Runs [body] in one transaction filed under one change log entry
   /// labelled [label], or under [reopenId] when given, and returns the
@@ -553,11 +558,17 @@ class DiveConsolidationService {
         for (final tank in secTanks) {
           if (starterIds.contains(tank.id)) continue;
           if (leftOutIds.contains(tank.id)) {
-            leftOut.add(
-              RemovedCylinder.fromRow(
-                tank.copyWith(computerId: Value(secRow.computerId)),
-              ),
-            );
+            // An entry naming no computer would hide the target's own
+            // cylinder of that index, and no re-parse can add one back from
+            // a dive with no computer ([combinedRemovedCylinders]).
+            final computerId = tank.computerId ?? secRow.computerId;
+            if (computerId != null) {
+              leftOut.add(
+                RemovedCylinder.fromRow(
+                  tank.copyWith(computerId: Value(computerId)),
+                ),
+              );
+            }
             continue;
           }
           final mergeInto = plan.tankMerges[tank.id];

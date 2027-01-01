@@ -170,6 +170,7 @@ Turn on **Backup computer** on the computer's page to leave them out. From then 
 - A cylinder both computers list stays one cylinder, and keeps the pressures of either.
 - A cylinder only the backup lists is left out, unless it has pressures, a gas switch or something you entered yourself.
 - If your main computer recorded no cylinder to breathe from, the backup's are all added.
+- If none of the backup's cylinders match, the one it was set to (the diluent, or the first one you breathe from) stays, so its own recording is still calculated with the right gas.
 
 On a dive where the backup is the only or the primary computer, its cylinders count as usual.
 

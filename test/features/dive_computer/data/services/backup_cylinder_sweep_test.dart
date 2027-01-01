@@ -131,7 +131,7 @@ void main() {
     await tank('own', 'y', 'main', o2: 21);
     await dive('plan', planned: true);
     await tank('plan', 'x', 'backup');
-    await tank('plan', 'y', 'main', o2: 21);
+    await tank('plan', 'y', 'main', o2: 21, shared: '["backup"]');
     await dive('only');
     await tank('only', 'x', 'backup');
     await tank('only', 'suit', 'main', role: 'suitInflation', o2: 21);
@@ -142,7 +142,7 @@ void main() {
   test('removing records the cylinder as removed and refreshes only the '
       'changed dives', () async {
     await dive('a');
-    await tank('a', 'dil', 'main', o2: 21);
+    await tank('a', 'dil', 'main', o2: 21, shared: '["backup"]');
     await tank('a', 'extra', 'backup', order: 1);
     await dive('b');
     await tank('b', 'dil', 'main', o2: 21);
@@ -169,7 +169,7 @@ void main() {
     final series = TankPressureSeriesRepository(database: db);
     for (final id in const ['a', 'b']) {
       await dive(id);
-      await tank(id, 'dil', 'main', o2: 21);
+      await tank(id, 'dil', 'main', o2: 21, shared: '["backup"]');
       await tank(id, 'used', 'backup', start: 180, order: 1);
       await series.insertSeries(
         diveId: id,
@@ -196,9 +196,54 @@ void main() {
     expect((await RemovedCylinders.read(db, 'a')).removed, isEmpty);
   });
 
+  test('the last cylinder that says which gas the backup was set to '
+      'stays', () async {
+    await dive('a');
+    await tank('a', 'main', 'main', o2: 32);
+    await tank('a', 'b1', 'backup', o2: 36, role: 'backGas');
+    await tank('a', 'b2', 'backup', order: 1);
+
+    expect((await sweep.plan('backup')).unused, {
+      'a': ['a-b2'],
+    });
+  });
+
+  test('a dive whose primary recording names no computer counts', () async {
+    await dive('file');
+    await tank('file', 'x', 'backup');
+    await tank('file', 'y', null, o2: 21);
+    await db.customStatement(
+      "UPDATE dive_data_sources SET computer_id = NULL WHERE is_primary = 1",
+    );
+    await db.customStatement('UPDATE dives SET computer_id = NULL');
+
+    expect((await sweep.plan('backup')).unused, {
+      'file': ['file-x'],
+    });
+  });
+
+  test('a run over several dives is one History entry', () async {
+    for (final id in const ['a', 'b', 'c']) {
+      await dive(id);
+      await tank(id, 'dil', 'main', o2: 21, shared: '["backup"]');
+      await tank(id, 'x', 'backup', order: 1);
+    }
+    await db.customStatement('DELETE FROM change_log_operations');
+
+    final result = await sweep.remove((await sweep.plan('backup')).unused);
+
+    final operations = await db
+        .customSelect('SELECT id FROM change_log_operations')
+        .map((row) => row.read<String>('id'))
+        .get();
+    expect(operations, [result.operationId]);
+    expect(result.cylinders, 3);
+  });
+
   test('nothing selected changes nothing', () async {
     final result = await sweep.remove(const {});
     expect(result.cylinders, 0);
+    expect(result.operationId, isNull);
     expect(announced, isEmpty);
   });
 }

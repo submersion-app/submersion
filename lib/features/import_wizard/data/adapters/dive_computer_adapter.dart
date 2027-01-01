@@ -560,6 +560,7 @@ class DiveComputerAdapter
   @override
   void resetState() {
     _sinceCutoff = null;
+    _treatAsBackup = null;
     _chosenDiverId = null;
     _ownerDiverId = null;
     _downloadInterrupted = false;

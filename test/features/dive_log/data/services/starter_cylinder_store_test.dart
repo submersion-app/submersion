@@ -239,6 +239,18 @@ void main() {
       expect(await storedGases('hand'), [100, 50, 18]);
     });
 
+    test('no cylinder is offered to leave out where only a placeholder '
+        'would stay, as apply adds them all (issue #6410)', () async {
+      await seedDive('hand', tanks: [placeholder()]);
+      await seedPerdix();
+      final plan = const DiveConsolidationBuilder().build(
+        await dives.getDivesByIds(['hand', 'perdix']),
+        primaryDiveId: 'hand',
+      );
+
+      expect(await service.unmatchedCylinders(plan), isEmpty);
+    });
+
     test('undo puts the placeholder back with no tombstone left', () async {
       await seedDive('hand', tanks: [placeholder(), oxygen()]);
       await seedPerdix();
