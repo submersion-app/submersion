@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
@@ -481,11 +482,10 @@ void main() {
           const DivingLogRawDive(id: 1, diveTypeIds: [1]),
         ],
       );
-      expect(DivingLogReferenceMapper.diveTypes(book).keys, [
-        '\u30ca\u30a4\u30c8',
-      ]);
+      final type = DivingLogReferenceMapper.diveTypes(book).values.single;
+      expect(type['name'], '\u30ca\u30a4\u30c8');
       expect(DivingLogReferenceMapper.diveTypeIdsFor(book, book.dives.single), [
-        '\u30ca\u30a4\u30c8',
+        type['id'],
       ]);
     });
 
@@ -514,6 +514,58 @@ void main() {
         types.keys.toList(),
       );
       expect(DivingLogReferenceMapper.unresolvedDiveTypeCount(book, dive), 1);
+    });
+
+    test("the diver's own types in such a script stay apart (#6232)", () {
+      const names = [
+        '\u05e6\u05dc\u05d9\u05dc\u05ea \u05e6\u05d9\u05dc\u05d5\u05dd',
+        '\u05e6\u05dc\u05d9\u05dc\u05ea \u05dc\u05d9\u05de\u05d5\u05d3',
+        '\u05e7\u05d5\u05e8\u05e1 2',
+        '\u05de\u05d1\u05d7\u05df 2',
+        '\u05e7\u05d5\u05e8\u05e1 *',
+        '\u05e7\u05d5\u05e8\u05e1 **',
+        '\u05e7\u05d5\u05e8\u05e1 A',
+        '\u05de\u05d1\u05d7\u05df A',
+      ];
+      final book = logbook(
+        diveTypes: {
+          for (final (i, name) in names.indexed)
+            i: DivingLogRawDiveType(id: i, name: name),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [0, 1, 2, 3, 4, 5, 6, 7]),
+        ],
+      );
+      final types = DivingLogReferenceMapper.diveTypes(book);
+      expect(types.values.map((t) => t['name']), names);
+      // As stored ids they survive a UDDF round trip.
+      expect(types.keys.map(mapDiveType), types.keys);
+      final dive = book.dives.single;
+      expect(
+        DivingLogReferenceMapper.diveTypeIdsFor(book, dive),
+        types.keys.toList(),
+      );
+      expect(DivingLogReferenceMapper.unresolvedDiveTypeCount(book, dive), 0);
+    });
+
+    test('a name spelled with separate marks is the same type', () {
+      final book = logbook(
+        diveTypes: {
+          1: const DivingLogRawDiveType(
+            id: 1,
+            name: '\u30db\u3099\u30fc\u30c8\u91e3\u308a',
+          ),
+          2: const DivingLogRawDiveType(
+            id: 2,
+            name: '\u30dc\u30fc\u30c8\u91e3\u308a',
+          ),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [1, 2]),
+        ],
+      );
+      final type = DivingLogReferenceMapper.diveTypes(book).values.single;
+      expect(type['name'], '\u30dc\u30fc\u30c8\u91e3\u308a');
     });
 
     test('counts a dive type whose name yields no slug as unresolved', () {

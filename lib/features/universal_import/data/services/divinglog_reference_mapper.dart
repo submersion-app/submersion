@@ -1,5 +1,6 @@
+import 'package:submersion/core/text/compose_marks.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
-import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_row_values.dart';
@@ -303,7 +304,8 @@ class DivingLogReferenceMapper {
       if (slug == null || out.containsKey(slug)) continue;
       out[slug] = <String, dynamic>{
         'id': slug,
-        'name': entry.value.name!.trim(),
+        // Composed, so a name is one type whichever way a file spells it.
+        'name': composeMarks(entry.value.name!.trim()),
         'uddfId': slug,
         'isBuiltIn': false,
         if (entry.value.sortOrder != null) 'sortOrder': entry.value.sortOrder,
@@ -312,8 +314,8 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// The key dive type [id] resolves to, its slug if it has one, or null when it reaches nothing
-  /// importable.
+  /// The key dive type [id] resolves to, its slug if that says anything, or
+  /// null when it reaches nothing importable.
   ///
   /// One predicate for the entity, the ref and the count. Two of those
   /// agreeing and a third testing something close but different is how a
@@ -324,11 +326,13 @@ class DivingLogReferenceMapper {
     final name = book.diveTypesById[id]?.name?.trim();
     if (name == null || name.isEmpty) return null;
     final slug = DiveTypeEntity.generateSlug(name);
-    if (_slugCharacter.hasMatch(slug)) return slug;
-    // A name in a script the slug keeps nothing of can still be one the app
-    // shows a built-in type under (#6232). It is keyed by the name itself:
-    // the duplicate check, which knows the diver's own types, links it.
-    return builtInDiveTypeIdNamed(name) == null ? null : name.toLowerCase();
+    // The slug drops every letter of another script: what is left of such a
+    // name is at most an underscore, a number or an abbreviation that several
+    // types can share. It is keyed by its characters instead (#6232), and the
+    // duplicate check, which knows the built-in names and the diver's own
+    // types, links it.
+    if (hasNonLatinLetter(name)) return diveTypeNameKey(name);
+    return _slugCharacter.hasMatch(slug) ? slug : null;
   }
 
   /// Two words in such a script leave only the underscore between them, which

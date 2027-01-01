@@ -13,6 +13,7 @@ import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
@@ -538,9 +539,11 @@ class Dive extends Equatable {
     return (name == null || name.isEmpty) ? null : name;
   }
 
-  /// Capitalize a slug for display, e.g. 'deep_wreck' -> 'Deep wreck'.
+  /// Capitalize a slug for display, e.g. 'deep_wreck' -> 'Deep wreck'. A key
+  /// that spells a name in another script gives that name (issue #6232).
   static String diveTypeDisplayName(String id) {
     if (id.isEmpty) return 'Recreational';
+    if (diveTypeNameOfKey(id) case final name?) return name;
     return id[0].toUpperCase() + id.substring(1).replaceAll('_', ' ');
   }
 

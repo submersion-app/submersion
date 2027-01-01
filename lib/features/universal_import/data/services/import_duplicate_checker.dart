@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/text/compose_marks.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -718,7 +719,8 @@ class ImportDuplicateChecker {
     final existingByName = <String, DiveTypeEntity>{};
     final existingById = <String, DiveTypeEntity>{};
     for (final t in existingTypes) {
-      existingByName[t.name.toLowerCase()] = t;
+      // Composed: a letter and its mark can be one character or two.
+      existingByName[composeMarks(t.name.toLowerCase())] = t;
       existingById[t.id.toLowerCase()] = t;
     }
 
@@ -731,7 +733,7 @@ class ImportDuplicateChecker {
 
       DiveTypeEntity? existing;
       if (name != null) {
-        existing = existingByName[name.toLowerCase()];
+        existing = existingByName[composeMarks(name.toLowerCase())];
       }
       if (existing == null && id != null) {
         existing = existingById[id.toLowerCase()];

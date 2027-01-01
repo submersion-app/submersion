@@ -1,3 +1,4 @@
+import 'package:submersion/core/text/compose_marks.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show normalize;
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
@@ -14,11 +15,13 @@ final Map<String, String> _idsByTranslatedName = Map.unmodifiable({
     for (final id in kBuiltInDiveTypeIds)
       if (builtInDiveTypeName(lookupAppLocalizations(locale), id)
           case final name?)
-        normalize(name): id,
+        _keyOf(name): id,
 });
 
+String _keyOf(String name) => normalize(composeMarks(name));
+
 /// The id of the built-in dive type the app shows as [name] in any of its
-/// languages, ignoring case, accents and surrounding whitespace, or null
-/// (issue #6232).
+/// languages, ignoring case, accents, surrounding whitespace and whether a
+/// letter and its mark are one character or two, or null (issue #6232).
 String? builtInDiveTypeIdNamed(String name) =>
-    _idsByTranslatedName[normalize(name)];
+    _idsByTranslatedName[_keyOf(name)];

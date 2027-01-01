@@ -18,6 +18,11 @@ void main() {
     expect(builtInDiveTypeIdNamed('epave'), 'wreck');
   });
 
+  test('finds a name whose letters and marks are apart', () {
+    // The Japanese Boat label, written the way a Mac file system does.
+    expect(builtInDiveTypeIdNamed('\u30db\u3099\u30fc\u30c8'), 'boat');
+  });
+
   test('a name that only resembles a translation is no match', () {
     expect(builtInDiveTypeIdNamed('Nachttauchgang'), isNull);
     expect(builtInDiveTypeIdNamed('Nacht und Wrack'), isNull);

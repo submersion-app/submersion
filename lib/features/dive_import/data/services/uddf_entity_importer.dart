@@ -120,6 +120,7 @@ import 'package:submersion/features/trips/domain/services/imported_dive_trip.dar
 import 'package:submersion/features/trips/domain/services/trip_for_dive_date.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/core/text/blank_text.dart';
+import 'package:submersion/core/text/compose_marks.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_catalogue_restorer.dart';
 import 'package:submersion/features/marine_life/data/services/imported_species_resolver.dart';
@@ -1972,8 +1973,8 @@ class UddfEntityImporter {
   /// type and so says nothing about the type beyond its id. A built-in type
   /// also goes by every name the app shows for it (issue #6232).
   static bool _isSameDiveType(DiveTypeEntity existing, String id, String name) {
-    final incoming = name.trim().toLowerCase();
-    return existing.name.trim().toLowerCase() == incoming ||
+    final incoming = composeMarks(name.trim().toLowerCase());
+    return composeMarks(existing.name.trim().toLowerCase()) == incoming ||
         Dive.diveTypeDisplayName(id).toLowerCase() == incoming ||
         (existing.isBuiltIn && builtInDiveTypeIdNamed(name) == existing.id);
   }
