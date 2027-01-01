@@ -6107,6 +6107,14 @@
       }
     }
   },
+  "diveLog_fetchConditions_summaryChangedMeanwhile": "{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}",
+  "@diveLog_fetchConditions_summaryChangedMeanwhile": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{{count} of {total} selected dives is missing conditions.} other{{count} of {total} selected dives are missing conditions.}} Only empty fields are filled, so nothing you have already entered will change.",
   "@diveLog_fetchConditions_confirmBodySelected": {"description": "Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{{count} dive has no site location or GPS fix and will be skipped.} other{{count} dives have no site location or GPS fix and will be skipped.}}",

@@ -17,13 +17,15 @@ class BulkConditionsProgress {
 /// What a bulk conditions run did.
 ///
 /// Every candidate dive lands in exactly one bucket, so
-/// `filled + unavailable + unchanged` is the number of dives processed. A
-/// cancelled run processes fewer dives than it had candidates.
+/// `filled + unavailable + unchanged + changedMeanwhile` is the number of
+/// dives processed. A cancelled run processes fewer dives than it had
+/// candidates.
 class BulkConditionsResult {
   const BulkConditionsResult({
     required this.filled,
     required this.unavailable,
     required this.unchanged,
+    this.changedMeanwhile = 0,
     required this.total,
     required this.cancelled,
   });
@@ -31,18 +33,25 @@ class BulkConditionsResult {
   /// Dives that received at least one value.
   final int filled;
 
-  /// Dives whose place and date the archive had nothing for.
+  /// Dives whose place and date the archive had nothing for, or never
+  /// answered about.
   final int unavailable;
 
   /// Dives the archive answered for, but with nothing that fit a gap.
   final int unchanged;
+
+  /// Dives left as they were because their place, time or weather changed
+  /// after the diver was asked about them. [BulkConditionsService.run] does
+  /// not tell them from [unchanged]: their gaps stay, and the next run fills
+  /// them.
+  final int changedMeanwhile;
 
   /// Candidates found at the start of the run.
   final int total;
 
   final bool cancelled;
 
-  int get processed => filled + unavailable + unchanged;
+  int get processed => filled + unavailable + unchanged + changedMeanwhile;
 }
 
 /// Key for the one-response-per-place-per-day cache.
@@ -64,6 +73,7 @@ class BulkConditionsService {
     required WeatherService weatherService,
     this.requestDelay = const Duration(milliseconds: 150),
     this.countSettleDelay = const Duration(milliseconds: 300),
+    this.requestTimeout = const Duration(seconds: 30),
   }) : _diveRepository = diveRepository,
        _weatherService = weatherService;
 
@@ -74,6 +84,11 @@ class BulkConditionsService {
   /// rate limit. Only applied when a request actually goes out; dives served
   /// from the cache are not delayed.
   final Duration requestDelay;
+
+  /// How long [run] waits for one request before its dives count as
+  /// unavailable. Its dialog stays until the run has stopped, so a connection
+  /// that went dead must not hold it.
+  final Duration requestTimeout;
 
   /// How many dives a run would attempt, among [diveIds] when given. Does not
   /// contact the network, and counts in the database rather than
@@ -128,6 +143,10 @@ class BulkConditionsService {
   /// [onProgress] fires once per dive processed. [isCancelled] is polled
   /// before each dive; a cancelled run keeps everything it has already
   /// written and reports `cancelled: true`.
+  ///
+  /// A dive whose place or entry time changed while its weather was fetched
+  /// is left alone, also when its site only got other coordinates: the
+  /// weather is not that of its new place.
   Future<BulkConditionsResult> run({
     String? diverId,
     Set<String>? diveIds,
@@ -146,12 +165,21 @@ class BulkConditionsService {
     final cancelled = await fetchEach(
       candidates,
       isCancelled: isCancelled,
+      requestTimeout: requestTimeout,
       onEach: (candidate, weather) async {
         if (weather == null) {
           unavailable++;
         } else {
           final wrote = await _diveRepository.fillDiveConditions(
             candidate.id,
+            fetchedFor: (
+              siteId: candidate.siteId,
+              entryTime: candidate.dateTime,
+            ),
+            place: (
+              latitude: candidate.latitude,
+              longitude: candidate.longitude,
+            ),
             windSpeed: weather.windSpeed,
             windDirection: weather.windDirection,
             cloudCover: weather.cloudCover,
@@ -179,6 +207,8 @@ class BulkConditionsService {
       },
     );
 
+    // Dives of a stalled request are not handed on.
+    if (!cancelled) unavailable = candidates.length - filled - unchanged;
     return BulkConditionsResult(
       filled: filled,
       unavailable: unavailable,

@@ -51,6 +51,7 @@ class _Service extends Fake implements SiteWeatherService {
   Object? failWith;
   final asked = <(String, String?)>[];
   final replaced = <List<String>>[];
+  final positions = <GeoPoint>[];
 
   @override
   Future<List<SiteWeatherDive>> divesAt(
@@ -67,10 +68,12 @@ class _Service extends Fake implements SiteWeatherService {
   Future<BulkConditionsResult> replace(
     String siteId,
     List<SiteWeatherDive> dives, {
+    required GeoPoint position,
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
   }) async {
     replaced.add([for (final dive in dives) dive.id]);
+    positions.add(position);
     return _done(dives.length);
   }
 }
@@ -233,6 +236,7 @@ void main() {
     expect(service.replaced, [
       ['a', 'b'],
     ]);
+    expect(service.positions, [moved.location]);
     expect(
       find.text(l.diveLog_fetchConditions_summaryFilled(2)),
       findsOneWidget,

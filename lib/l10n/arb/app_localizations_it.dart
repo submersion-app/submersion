@@ -10398,6 +10398,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count immersioni sono cambiate nel frattempo e sono rimaste com\'erano',
+      one: '1 immersione è cambiata nel frattempo ed è rimasta com\'era',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

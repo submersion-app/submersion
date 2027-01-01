@@ -89,7 +89,8 @@ class SiteMoveWeatherFollowUp {
     DiveSite site,
     List<SiteWeatherDive> fetched,
   ) async {
-    if (fetched.isEmpty || !_navigator.mounted) return;
+    final position = site.location;
+    if (position == null || fetched.isEmpty || !_navigator.mounted) return;
     if (!await _askToReplace(site, fetched.length)) return;
     if (!_navigator.mounted) return;
     await showConditionsRun(
@@ -98,6 +99,7 @@ class SiteMoveWeatherFollowUp {
       run: ({required onProgress, required isCancelled}) => _service.replace(
         site.id,
         fetched,
+        position: position,
         onProgress: onProgress,
         isCancelled: isCancelled,
       ),

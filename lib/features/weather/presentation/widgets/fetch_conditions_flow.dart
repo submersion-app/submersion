@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
@@ -140,7 +142,8 @@ typedef ConditionsRun =
     });
 
 /// Shows [run]'s progress over [total] dives, with Cancel, then its summary.
-/// An error is said in a snackbar.
+/// An error is said in a snackbar. The system's Back is Cancel: the run is
+/// still writing, so the dialog stays until it has stopped.
 Future<BulkActionOutcome> showConditionsRun({
   required BuildContext context,
   required int total,
@@ -148,11 +151,16 @@ Future<BulkActionOutcome> showConditionsRun({
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final controller = FetchConditionsProgressController(total: total);
-  final progressDialog = showDialog<void>(
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // A route of our own, so that it is the one closed below, whatever lies
+  // over or under it by then.
+  final progressRoute = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
+    themes: InheritedTheme.capture(from: context, to: navigator.context),
     builder: (ctx) => _ProgressDialog(controller: controller),
   );
+  unawaited(navigator.push(progressRoute));
 
   BulkConditionsResult? result;
   Object? failure;
@@ -167,9 +175,11 @@ Future<BulkActionOutcome> showConditionsRun({
 
   // Close the progress dialog before anything else can be shown over it, and
   // only retire the controller once nothing is listening to it any more.
-  if (context.mounted) {
-    Navigator.of(context, rootNavigator: true).pop();
-    await progressDialog;
+  if (progressRoute.isCurrent) {
+    navigator.pop();
+    await progressRoute.popped;
+  } else if (progressRoute.isActive) {
+    navigator.removeRoute(progressRoute);
   }
   controller.dispose();
 
@@ -230,37 +240,43 @@ class _ProgressDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.diveLog_fetchConditions_progressTitle),
-      content: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Determinate on purpose: an indeterminate indicator animates
-            // forever, which never lets a widget test settle.
-            LinearProgressIndicator(
-              value: controller.total == 0
-                  ? 0
-                  : controller.completed / controller.total,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.diveLog_fetchConditions_progressCount(
-                controller.completed,
-                controller.total,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) controller.cancel();
+      },
+      child: AlertDialog(
+        title: Text(l10n.diveLog_fetchConditions_progressTitle),
+        content: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Determinate on purpose: an indeterminate indicator animates
+              // forever, which never lets a widget test settle.
+              LinearProgressIndicator(
+                value: controller.total == 0
+                    ? 0
+                    : controller.completed / controller.total,
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                l10n.diveLog_fetchConditions_progressCount(
+                  controller.completed,
+                  controller.total,
+                ),
+              ),
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: controller.cancel,
+            child: Text(l10n.common_action_cancel),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: controller.cancel,
-          child: Text(l10n.common_action_cancel),
-        ),
-      ],
     );
   }
 }
@@ -280,6 +296,10 @@ class _SummaryDialog extends StatelessWidget {
         l10n.diveLog_fetchConditions_summaryUnavailable(result.unavailable),
       if (result.unchanged > 0)
         l10n.diveLog_fetchConditions_summaryUnchanged(result.unchanged),
+      if (result.changedMeanwhile > 0)
+        l10n.diveLog_fetchConditions_summaryChangedMeanwhile(
+          result.changedMeanwhile,
+        ),
       if (result.cancelled)
         l10n.diveLog_fetchConditions_summaryCancelled(result.processed),
     ];

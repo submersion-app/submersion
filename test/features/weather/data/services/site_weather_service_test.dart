@@ -7,6 +7,8 @@ import 'package:http/testing.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
+    show GeoPoint;
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/site_weather_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
@@ -36,6 +38,7 @@ String _payload({bool empty = false}) {
 
 /// Issue #6273: the dives whose weather follows their site, and replacing it.
 void main() {
+  const here = GeoPoint(46.5, 7.5);
   late AppDatabase db;
   late DiveRepository repository;
 
@@ -166,7 +169,11 @@ void main() {
     await insertDive('d1', extra: fetched);
     final sut = service(answering(_payload()));
 
-    final result = await sut.replace('s1', await sut.divesAt('s1'));
+    final result = await sut.replace(
+      's1',
+      await sut.divesAt('s1'),
+      position: here,
+    );
 
     expect((result.filled, result.total), (1, 1));
     final dive = await stored('d1');
@@ -178,7 +185,11 @@ void main() {
     await insertDive('d1', extra: fetched);
     final sut = service(answering(_payload(empty: true)));
 
-    final result = await sut.replace('s1', await sut.divesAt('s1'));
+    final result = await sut.replace(
+      's1',
+      await sut.divesAt('s1'),
+      position: here,
+    );
 
     expect((result.filled, result.unavailable), (0, 1));
     expect((await stored('d1')).windSpeed, 1);
@@ -195,11 +206,51 @@ void main() {
       }),
     );
 
-    final result = await sut.replace('s1', await sut.divesAt('s1'));
+    final result = await sut.replace(
+      's1',
+      await sut.divesAt('s1'),
+      position: here,
+    );
 
-    expect((result.filled, result.unchanged), (0, 1));
+    expect((result.filled, result.changedMeanwhile), (0, 1));
     expect((await stored('d1')).windSpeed, 1);
   });
+
+  for (final (what, change) in [
+    (
+      'without coordinates',
+      const DiveSitesCompanion(latitude: Value(null), longitude: Value(null)),
+    ),
+    ('at another position', const DiveSitesCompanion(latitude: Value(10))),
+  ]) {
+    test('asks for nothing when the site is $what by then, also for a dive '
+        'with its own fix', () async {
+      await insertDive(
+        'd1',
+        extra: fetched.copyWith(
+          entryLatitude: const Value(1),
+          entryLongitude: const Value(2),
+        ),
+      );
+      var requests = 0;
+      final sut = service(
+        MockClient((_) async {
+          requests++;
+          return http.Response(_payload(), 200);
+        }),
+      );
+      final dives = await sut.divesAt('s1');
+      await (db.update(
+        db.diveSites,
+      )..where((t) => t.id.equals('s1'))).write(change);
+
+      final result = await sut.replace('s1', dives, position: here);
+
+      expect(requests, 0);
+      expect((result.filled, result.changedMeanwhile, result.total), (0, 1, 1));
+      expect((await stored('d1')).windSpeed, 1);
+    });
+  }
 
   test('a weather edit made meanwhile wins', () async {
     await insertDive('d1', extra: fetched);
@@ -212,9 +263,13 @@ void main() {
       }),
     );
 
-    final result = await sut.replace('s1', await sut.divesAt('s1'));
+    final result = await sut.replace(
+      's1',
+      await sut.divesAt('s1'),
+      position: here,
+    );
 
-    expect((result.filled, result.unchanged), (0, 1));
+    expect((result.filled, result.changedMeanwhile), (0, 1));
     expect((await stored('d1')).windSpeed, 3);
   });
 
@@ -227,6 +282,7 @@ void main() {
     final result = await sut.replace(
       's1',
       await sut.divesAt('s1'),
+      position: here,
       onProgress: (p) => done = p.completed,
       isCancelled: () => done == 1,
     );

@@ -10423,6 +10423,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plongées ont changé entre-temps et sont restées telles quelles',
+      one: '$count plongée a changé entre-temps et est restée telle quelle',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

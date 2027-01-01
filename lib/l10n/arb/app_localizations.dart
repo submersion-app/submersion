@@ -16220,6 +16220,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dive had nothing to fill} other{{count} dives had nothing to fill}}'**
   String diveLog_fetchConditions_summaryUnchanged(int count);
 
+  /// No description provided for @diveLog_fetchConditions_summaryChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}'**
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count);
+
   /// Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled
   ///
   /// In en, this message translates to:

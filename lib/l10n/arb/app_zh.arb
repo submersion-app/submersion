@@ -3661,6 +3661,7 @@
   "diveLog_fetchConditions_summaryFilled": "{count, plural, other{已更新 {count} 次潜水}}",
   "diveLog_fetchConditions_summaryUnavailable": "{count, plural, other{{count} 次潜水没有可用数据}}",
   "diveLog_fetchConditions_summaryUnchanged": "{count, plural, other{{count} 次潜水没有可填充的内容}}",
+  "diveLog_fetchConditions_summaryChangedMeanwhile": "{count, plural, other{{count} 次潜水在此期间已更改，保持原样}}",
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, other{所选 {total} 次潜水中有 {count} 次缺少环境条件。}}仅填充空白字段，您已填写的内容不会改变。",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, other{{count} 次潜水既没有潜水点坐标也没有 GPS 定位，将被跳过。}}",
   "diveLog_fetchConditions_noneNeededSelected": "所选潜水均不缺少环境条件。",

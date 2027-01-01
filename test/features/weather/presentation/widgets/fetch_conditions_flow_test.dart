@@ -374,6 +374,45 @@ void main() {
     expect(find.textContaining('Stopped early'), findsOneWidget);
   });
 
+  testWidgets('Back cancels the run and leaves the page under it open', (
+    tester,
+  ) async {
+    await insertSite('s1', 12.5, -68.25);
+    await insertDive('d1', 's1', DateTime.utc(2024, 6, 15, 9));
+    await insertDive('d2', 's1', DateTime.utc(2024, 6, 16, 9));
+    final gate = Completer<void>();
+    var requests = 0;
+    final service = BulkConditionsService(
+      diveRepository: repository,
+      weatherService: WeatherService(
+        client: MockClient((_) async {
+          requests++;
+          await gate.future;
+          return http.Response(_payload(), 200);
+        }),
+      ),
+      requestDelay: Duration.zero,
+    );
+    await tester.pumpWidget(hostFor(service));
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fetch'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Fetching conditions'), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(requests, 1);
+    expect(find.text('Fetching conditions'), findsNothing);
+    expect(find.textContaining('Stopped early'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('go'), findsOneWidget);
+  });
+
   testWidgets('summary reports dives the archive had no data for', (
     tester,
   ) async {

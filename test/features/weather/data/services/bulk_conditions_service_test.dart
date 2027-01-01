@@ -481,6 +481,69 @@ void main() {
       expect(result.processed, 2);
     });
 
+    test('a connection that went dead does not hold the run', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        requestTimeout: const Duration(milliseconds: 20),
+        weatherService: WeatherService(
+          client: MockClient((_) => Completer<http.Response>().future),
+        ),
+      ).run();
+
+      expect((result.unavailable, result.processed), (1, 1));
+      expect(result.cancelled, isFalse);
+    }, timeout: const Timeout(Duration(seconds: 10)));
+
+    test('leaves a dive alone that moved while its weather was '
+        'fetched', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertSite('s2', 46.5, 7.5);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((request) async {
+            await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+              const DivesCompanion(siteId: Value('s2')),
+            );
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      ).run();
+
+      expect(result.filled, 0);
+      final dive = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals('d1'))).getSingle();
+      expect(dive.windSpeed, isNull);
+    });
+
+    test('leaves a dive alone whose site got other coordinates while its '
+        'weather was fetched', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((request) async {
+            await (db.update(db.diveSites)..where((t) => t.id.equals('s1')))
+                .write(const DiveSitesCompanion(latitude: Value(21.5)));
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      ).run();
+
+      expect((result.filled, result.unchanged), (0, 1));
+    });
+
     test('reuses one response for dives sharing a site and a day', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));
