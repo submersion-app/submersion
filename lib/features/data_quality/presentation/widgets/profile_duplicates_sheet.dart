@@ -62,6 +62,20 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
   late Set<ProfileDuplicatePair> _chosen = widget.pairs.toSet();
   double? _progress;
 
+  /// Read once: the run rewrites the dives, and a lookup meanwhile finds them
+  /// reloading or gone.
+  late final Map<String, DiveIdentityLabel?> _identities;
+
+  @override
+  void initState() {
+    super.initState();
+    _identities = {
+      for (final pair in widget.pairs)
+        for (final id in [pair.keepDiveId, pair.mergeDiveId])
+          id: widget.identityOf(id),
+    };
+  }
+
   bool get _running => _progress != null;
 
   Future<void> _start() async {
@@ -82,7 +96,7 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
 
   String _details(AppLocalizations l10n, ProfileDuplicatePair pair) {
     final other =
-        widget.identityOf(pair.mergeDiveId)?.headline ??
+        _identities[pair.mergeDiveId]?.headline ??
         l10n.dataQuality_dive_unknown;
     final computer = pair.mergeComputer;
     return [
@@ -176,7 +190,7 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
                             ? null
                             : (value) => _toggle(pair, value ?? false),
                         title: Text(
-                          widget.identityOf(pair.keepDiveId)?.headline ??
+                          _identities[pair.keepDiveId]?.headline ??
                               l10n.dataQuality_dive_unknown,
                         ),
                         subtitle: Text(_details(l10n, pair)),

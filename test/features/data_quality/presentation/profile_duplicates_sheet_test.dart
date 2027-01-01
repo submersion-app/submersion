@@ -22,10 +22,12 @@ void main() {
   late List<ProfileDuplicatePair>? ran;
   late Completer<ProfileDuplicateMergeResult> gate;
   late bool closed;
+  late bool divesReloading;
 
   setUp(() {
     ran = null;
     closed = false;
+    divesReloading = false;
   });
 
   Future<void> open(WidgetTester tester, int pairs) async {
@@ -40,7 +42,9 @@ void main() {
               await showProfileDuplicatesSheet(
                 context,
                 pairs: [for (var i = 1; i <= pairs; i++) _pair(i)],
-                identityOf: (id) => DiveIdentityLabel(headline: 'Dive $id'),
+                identityOf: (id) => divesReloading
+                    ? null
+                    : DiveIdentityLabel(headline: 'Dive $id'),
                 formatDepth: (m) => '$m m',
                 run: (chosen, _) {
                   ran = chosen;
@@ -88,6 +92,21 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(closed, isTrue);
+  });
+
+  testWidgets('keeps naming the dives while the run rewrites them', (
+    tester,
+  ) async {
+    await open(tester, 2);
+    divesReloading = true;
+    await tester.tap(find.text('Merge 2 dives'));
+    await tester.pump();
+    expect(find.text('Dive keep1'), findsOneWidget);
+    expect(find.textContaining('Dive merge1'), findsOneWidget);
+    gate.complete(
+      const ProfileDuplicateMergeResult(merged: [], failed: 0, snapshots: []),
+    );
+    await tester.pumpAndSettle();
   });
 
   testWidgets('with nothing ticked there is nothing to confirm', (
