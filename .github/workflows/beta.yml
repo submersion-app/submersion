@@ -111,19 +111,23 @@ jobs:
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Same inert-path filter as ci.yaml's changes job: skip when every
-          # file changed since the last beta is docs/CI/image-only.
+          # Skip when every file changed since the last beta is
+          # docs/CI/image-only. This is a copy of the first `case` in the
+          # changes job of ci.yaml, and of its --no-renames, which lists both
+          # sides of a move so that a file moved out of lib/ into docs/ still
+          # counts. Change the two together.
           code=false
           while IFS= read -r f; do
             [ -n "$f" ] || continue
             case "$f" in
               .github/flutter-version.txt) code=true ;;
+              .github/actions/setup-flutter/*) code=true ;;
               .github/*) ;;
               *.md|docs/*|LICENSE*|.gitignore|.gitattributes|.editorconfig|hooks/*) ;;
               *.png|*.jpg|*.jpeg|*.gif|*.svg|*.webp|*.ico) ;;
               *) code=true ;;
             esac
-          done <<< "$(git diff --name-only "${PREV_SHA}..HEAD")"
+          done <<< "$(git diff --no-renames --name-only "${PREV_SHA}..HEAD")"
           echo "proceed=$code" >> "$GITHUB_OUTPUT"
 
       # Generated once, here, because this is the only job with full history

@@ -133,15 +133,21 @@ fi
 
 echo "Updated $PUBSPEC"
 
+# What follows depends on who ran this. After a promotion, promote.yml's
+# bump-pr job runs it and then commits, pushes and opens the pull request
+# itself, so these lines are for a maintainer bumping by hand.
 if [ "$AUTO_COMMIT" = true ]; then
   git add "$PUBSPEC"
   git commit -m "chore: bump version to $NEW_FULL"
-  echo ""
-  echo "Next step:"
-  echo "  ./scripts/release/create_release.sh    # pushes commits, tags, triggers CI"
 else
   echo ""
-  echo "Next steps:"
+  echo "Not committed. To commit:"
   echo "  git add pubspec.yaml && git commit -m 'chore: bump version to $NEW_FULL'"
-  echo "  ./scripts/release/create_release.sh    # pushes commits, tags, triggers CI"
 fi
+echo ""
+echo "Next:"
+echo "  Land the commit on main through a pull request. The next beta is then"
+echo "  built as $NEW_SEMVER; its build number is the commit count on main, not"
+echo "  the +$NEW_BUILD written here."
+echo "  Legacy tag path (hotfix) only: ./scripts/release/create_release.sh"
+echo "  pushes the commits and the tag, which starts release.yml."

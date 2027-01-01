@@ -144,6 +144,9 @@ jobs:
           echo "Changed files:"
           printf '%s\n' "$files"
           # code=true unless EVERY changed file matches an inert pattern below.
+          # beta.yml's "Skip if nothing shippable changed" step holds a copy
+          # of this first `case` and of --no-renames, to decide whether a
+          # merge needs a beta. Change the two together.
           # NB: these are `case` globs, not filesystem globs - in `case`, `*`
           # matches `/` too, so `docs/*` and `.github/*` DO match nested paths
           # (docs/img/x.png, .github/workflows/ci.yaml). No globstar/`**` needed.
@@ -1668,8 +1671,10 @@ jobs:
   # bundle that will not install on CI's Ruby, or a Fastfile the locked
   # fastlane cannot load, used to surface as a failed upload (#3495). This
   # installs each platform's bundle frozen and loads its Fastfile, on the
-  # runner the upload lanes use (macos-15 in beta, release and promote; the
-  # macos-26 build-all and screenshots jobs are not covered). Gated on the `fastlane` output: Gemfile, Gemfile.lock
+  # runner the upload lanes use (macos-15 in beta, release and promote, which
+  # is also where build-all builds macOS; build-all's iOS build on xcode-27
+  # and the macos-26 screenshots job are not covered). Gated on the
+  # `fastlane` output: Gemfile, Gemfile.lock
   # and fastlane/ changes only, on pull requests only (the merged commit was
   # checked on its PR, and two legs take macOS runners). The Ruby must match
   # the lanes'; the check_ruby_versions.py step in script-tests enforces that.
