@@ -36721,6 +36721,378 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'Più foto';
 
   @override
+  String get insights_map_group_places => 'Luoghi';
+
+  @override
+  String get insights_map_layer_incidents => 'Quasi incidenti';
+
+  @override
+  String get insights_map_layer_findings => 'Rilievi di sicurezza';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Centri immersione';
+
+  @override
+  String get insights_map_layer_chambers => 'Camere per emergenze';
+
+  @override
+  String get insights_map_layer_wishList => 'Lista dei desideri';
+
+  @override
+  String get insights_map_layer_undived => 'Siti mai immersi';
+
+  @override
+  String get insights_map_layer_landmarks => 'Punti di riferimento';
+
+  @override
+  String get insights_map_legend_notFiltered => 'Non influenzato dal filtro';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Includi livello informativo';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'La revisione di sicurezza è disattivata';
+
+  @override
+  String get insights_map_centreSize_dives => 'Immersioni';
+
+  @override
+  String get insights_map_centreSize_fills => 'Ricariche di gas';
+
+  @override
+  String get insights_map_centreSize_same => 'Stessa dimensione';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'I simboli più grandi indicano più immersioni';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'I simboli più grandi indicano più ricariche di gas';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Le ricariche nello storico di una bombola non hanno un luogo e non vengono contate';
+
+  @override
+  String get insights_map_card_openCentre => 'Apri centro';
+
+  @override
+  String get insights_map_option_rings => 'Anelli di distanza';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Non confermata per emergenze subacquee';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Distanza in linea d\'aria, non tempo di viaggio.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Questo elenco non è completo. Anche un luogo senza anello può avere una camera.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Nessun sito da cui misurare, per ora';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Elenco delle camere';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Non ancora immerso';
+
+  @override
+  String get insights_map_card_onWishList => 'In una lista dei desideri';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return 'dal $from al $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count aria';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count ossigeno';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count senza miscela registrata';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Anelli a $near, $mid e $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'Il più vicino dei tuoi siti: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Verificata il $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Profondità: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Rotta: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quasi incidenti',
+      one: '$count quasi incidente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quasi incidenti non possono essere collocati sulla mappa',
+      one: '$count quasi incidente non può essere collocato sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni in questa vista non sono state esaminate',
+      one: '$count immersione in questa vista non è stata esaminata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I rilievi di $count immersioni senza sito non sono sulla mappa',
+      one: 'I rilievi di $count immersione senza sito non sono sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rilievi',
+      one: '$count rilievo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings in $count immersioni',
+      one: '$findings in $count immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersione',
+      one: '$count centro immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersione non hanno una posizione',
+      one: '$count centro immersione non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche di gas non indicano un centro immersione',
+      one: '$count ricarica di gas non indica un centro immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche di gas',
+      one: '$count ricarica di gas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count camere',
+      one: '$count camera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count camere non hanno una posizione',
+      one: '$count camera non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dei tuoi siti sono a più di $distance da una camera in elenco',
+      one: '$count dei tuoi siti è a più di $distance da una camera in elenco',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti desiderati',
+      one: '$count sito desiderato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti desiderati non hanno una posizione',
+      one: '$count sito desiderato non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti mai immersi',
+      one: '$count sito mai immerso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti mai immersi non hanno una posizione',
+      one: '$count sito mai immerso non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ingrandisci per vedere $count punti di riferimento',
+      one: 'Ingrandisci per vedere $count punto di riferimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count punti di riferimento non possono essere collocati sulla mappa',
+      one: '$count punto di riferimento non può essere collocato sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Avvistamenti di specie';
 
   @override

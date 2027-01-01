@@ -36121,6 +36121,377 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'More photos';
 
   @override
+  String get insights_map_group_places => 'Places';
+
+  @override
+  String get insights_map_layer_incidents => 'Near-misses';
+
+  @override
+  String get insights_map_layer_findings => 'Safety findings';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Dive centers';
+
+  @override
+  String get insights_map_layer_chambers => 'Emergency chambers';
+
+  @override
+  String get insights_map_layer_wishList => 'Wish list';
+
+  @override
+  String get insights_map_layer_undived => 'Sites not dived';
+
+  @override
+  String get insights_map_layer_landmarks => 'Landmarks';
+
+  @override
+  String get insights_map_legend_notFiltered => 'Not affected by the filter';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Include info-level';
+
+  @override
+  String get insights_map_legend_findingsOff => 'Safety review is switched off';
+
+  @override
+  String get insights_map_centreSize_dives => 'Dives';
+
+  @override
+  String get insights_map_centreSize_fills => 'Gas fills';
+
+  @override
+  String get insights_map_centreSize_same => 'Same size';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'Larger marks have more dives';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'Larger marks have more gas fills';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Fills in a cylinder\'s own history have no place and aren\'t counted';
+
+  @override
+  String get insights_map_card_openCentre => 'Open center';
+
+  @override
+  String get insights_map_option_rings => 'Distance rings';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Not confirmed for diving emergencies';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Straight-line distance, not travel time.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'This list is not complete. A place with no ring may still have a chamber.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'No sites to measure from yet';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Chamber directory';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Not dived yet';
+
+  @override
+  String get insights_map_card_onWishList => 'On a wish list';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count air';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count oxygen';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count mix not recorded';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Rings at $near, $mid and $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'Nearest of your sites: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Checked $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Depth: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Bearing: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count near-misses',
+      one: '$count near-miss',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count near-misses can\'t be placed on the map',
+      one: '$count near-miss can\'t be placed on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives in this view haven\'t been reviewed',
+      one: '$count dive in this view hasn\'t been reviewed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Findings on $count dives with no site aren\'t on the map',
+      one: 'Findings on $count dive with no site aren\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count findings',
+      one: '$count finding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings on $count dives',
+      one: '$findings on $count dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers have no position',
+      one: '$count dive center has no position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gas fills name no dive center',
+      one: '$count gas fill names no dive center',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gas fills',
+      one: '$count gas fill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chambers',
+      one: '$count chamber',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chambers have no position',
+      one: '$count chamber has no position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count of your sites are more than $distance from a chamber listed here',
+      one:
+          '$count of your sites is more than $distance from a chamber listed here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wished sites',
+      one: '$count wished site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wished sites have no position',
+      one: '$count wished site has no position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites not dived',
+      one: '$count site not dived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites not dived have no position',
+      one: '$count site not dived has no position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zoom in to see $count landmarks',
+      one: 'Zoom in to see $count landmark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count landmarks can\'t be placed on the map',
+      one: '$count landmark can\'t be placed on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
 
   @override

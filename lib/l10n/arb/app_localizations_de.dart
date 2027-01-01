@@ -36626,6 +36626,382 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'Mehr Fotos';
 
   @override
+  String get insights_map_group_places => 'Orte';
+
+  @override
+  String get insights_map_layer_incidents => 'Beinahe-Unfälle';
+
+  @override
+  String get insights_map_layer_findings => 'Sicherheitsbefunde';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Tauchbasen';
+
+  @override
+  String get insights_map_layer_chambers => 'Druckkammern für Notfälle';
+
+  @override
+  String get insights_map_layer_wishList => 'Wunschliste';
+
+  @override
+  String get insights_map_layer_undived => 'Nicht getauchte Tauchplätze';
+
+  @override
+  String get insights_map_layer_landmarks => 'Orientierungspunkte';
+
+  @override
+  String get insights_map_legend_notFiltered => 'Vom Filter nicht betroffen';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Info-Stufe einbeziehen';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'Die Sicherheitsüberprüfung ist ausgeschaltet';
+
+  @override
+  String get insights_map_centreSize_dives => 'Tauchgänge';
+
+  @override
+  String get insights_map_centreSize_fills => 'Gasfüllungen';
+
+  @override
+  String get insights_map_centreSize_same => 'Gleiche Größe';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'Größere Markierungen bedeuten mehr Tauchgänge';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'Größere Markierungen bedeuten mehr Gasfüllungen';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Füllungen aus der eigenen Historie einer Flasche haben keinen Ort und werden nicht gezählt';
+
+  @override
+  String get insights_map_card_openCentre => 'Tauchbasis öffnen';
+
+  @override
+  String get insights_map_option_rings => 'Entfernungsringe';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Nicht für Tauchnotfälle bestätigt';
+
+  @override
+  String get insights_map_legend_straightLine => 'Luftlinie, keine Reisezeit.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Diese Liste ist nicht vollständig. Auch an einem Ort ohne Ring kann es eine Druckkammer geben.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Noch keine Tauchplätze, von denen aus gemessen werden kann';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Druckkammerverzeichnis';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Noch nicht getaucht';
+
+  @override
+  String get insights_map_card_onWishList => 'Auf einer Wunschliste';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count Luft';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count Nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count Sauerstoff';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count Trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count Heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count ohne Gemischangabe';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Ringe bei $near, $mid und $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'Dein nächstgelegener Tauchplatz: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Geprüft am $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Tiefe: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Peilung: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Beinahe-Unfälle',
+      one: '$count Beinahe-Unfall',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Beinahe-Unfälle lassen sich nicht auf der Karte platzieren',
+      one: '$count Beinahe-Unfall lässt sich nicht auf der Karte platzieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge in dieser Ansicht wurden nicht überprüft',
+      one: '$count Tauchgang in dieser Ansicht wurde nicht überprüft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Befunde zu $count Tauchgängen ohne Tauchplatz sind nicht auf der Karte',
+      one:
+          'Befunde zu $count Tauchgang ohne Tauchplatz sind nicht auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Befunde',
+      one: '$count Befund',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings bei $count Tauchgängen',
+      one: '$findings bei $count Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchbasen',
+      one: '$count Tauchbasis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchbasen haben keine Position',
+      one: '$count Tauchbasis hat keine Position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gasfüllungen nennen keine Tauchbasis',
+      one: '$count Gasfüllung nennt keine Tauchbasis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gasfüllungen',
+      one: '$count Gasfüllung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Druckkammern',
+      one: '$count Druckkammer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Druckkammern haben keine Position',
+      one: '$count Druckkammer hat keine Position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count deiner Tauchplätze liegen mehr als $distance von einer hier aufgeführten Druckkammer entfernt',
+      one:
+          '$count deiner Tauchplätze liegt mehr als $distance von einer hier aufgeführten Druckkammer entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wunsch-Tauchplätze',
+      one: '$count Wunsch-Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wunsch-Tauchplätze haben keine Position',
+      one: '$count Wunsch-Tauchplatz hat keine Position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nicht getauchte Tauchplätze',
+      one: '$count nicht getauchter Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nicht getauchte Tauchplätze haben keine Position',
+      one: '$count nicht getauchter Tauchplatz hat keine Position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zoome hinein, um $count Orientierungspunkte zu sehen',
+      one: 'Zoome hinein, um $count Orientierungspunkt zu sehen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Orientierungspunkte lassen sich nicht auf der Karte platzieren',
+      one:
+          '$count Orientierungspunkt lässt sich nicht auf der Karte platzieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Artensichtungen';
 
   @override

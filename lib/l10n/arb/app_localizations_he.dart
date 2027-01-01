@@ -35820,6 +35820,375 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'יותר תמונות';
 
   @override
+  String get insights_map_group_places => 'מקומות';
+
+  @override
+  String get insights_map_layer_incidents => 'כמעט-תאונות';
+
+  @override
+  String get insights_map_layer_findings => 'ממצאי בטיחות';
+
+  @override
+  String get insights_map_layer_diveCentres => 'מרכזי צלילה';
+
+  @override
+  String get insights_map_layer_chambers => 'תאי לחץ לחירום';
+
+  @override
+  String get insights_map_layer_wishList => 'רשימת משאלות';
+
+  @override
+  String get insights_map_layer_undived => 'אתרים שלא נצללו';
+
+  @override
+  String get insights_map_layer_landmarks => 'נקודות ציון';
+
+  @override
+  String get insights_map_legend_notFiltered => 'לא מושפע מהסינון';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'כולל רמת מידע';
+
+  @override
+  String get insights_map_legend_findingsOff => 'סקירת הבטיחות כבויה';
+
+  @override
+  String get insights_map_centreSize_dives => 'צלילות';
+
+  @override
+  String get insights_map_centreSize_fills => 'מילויי גז';
+
+  @override
+  String get insights_map_centreSize_same => 'אותו גודל';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'סימנים גדולים יותר מציינים יותר צלילות';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'סימנים גדולים יותר מציינים יותר מילויי גז';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'מילויים מההיסטוריה של המכל עצמו חסרי מיקום ואינם נספרים';
+
+  @override
+  String get insights_map_card_openCentre => 'פתיחת המרכז';
+
+  @override
+  String get insights_map_option_rings => 'טבעות מרחק';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'לא אומת למקרי חירום בצלילה';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'מרחק בקו אווירי, לא זמן נסיעה.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'הרשימה אינה מלאה. ייתכן שיש תא לחץ גם במקום ללא טבעת.';
+
+  @override
+  String get insights_map_legend_chambersNoSites => 'אין עדיין אתרים למדוד מהם';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'מדריך תאי הלחץ';
+
+  @override
+  String get insights_map_card_notDivedYet => 'עדיין לא נצלל';
+
+  @override
+  String get insights_map_card_onWishList => 'ברשימת משאלות';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count אוויר';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count ניטרוקס';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count חמצן';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count טריימיקס';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count הליוקס';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count ללא תערובת רשומה';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'טבעות ב-$near, $mid ו-$far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'הקרוב מבין האתרים שלך: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'נבדק ב-$date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'עומק: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'כיוון: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count כמעט-תאונות',
+      one: 'כמעט-תאונה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count כמעט-תאונות לא ניתנות למיקום על המפה',
+      one: 'כמעט-תאונה אחת לא ניתנת למיקום על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות בתצוגה הזו לא נסקרו',
+      one: 'צלילה אחת בתצוגה הזו לא נסקרה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ממצאים מ-$count צלילות ללא אתר אינם על המפה',
+      one: 'ממצאים מצלילה אחת ללא אתר אינם על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ממצאים',
+      one: 'ממצא אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings ב-$count צלילות',
+      one: '$findings בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מרכזי צלילה',
+      one: 'מרכז צלילה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count מרכזי צלילה אין מיקום',
+      one: 'למרכז צלילה אחד אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויי גז ללא מרכז צלילה',
+      one: 'מילוי גז אחד ללא מרכז צלילה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויי גז',
+      one: 'מילוי גז אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תאי לחץ',
+      one: 'תא לחץ אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count תאי לחץ אין מיקום',
+      one: 'לתא לחץ אחד אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count מהאתרים שלך נמצאים במרחק של יותר מ-$distance מתא לחץ שמופיע כאן',
+      one: 'אתר אחד שלך נמצא במרחק של יותר מ-$distance מתא לחץ שמופיע כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים מבוקשים',
+      one: 'אתר מבוקש אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count אתרים מבוקשים אין מיקום',
+      one: 'לאתר מבוקש אחד אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים שלא נצללו',
+      one: 'אתר אחד שלא נצלל',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count אתרים שלא נצללו אין מיקום',
+      one: 'לאתר אחד שלא נצלל אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'יש להתקרב כדי לראות $count נקודות ציון',
+      one: 'יש להתקרב כדי לראות נקודת ציון אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count נקודות ציון לא ניתנות למיקום על המפה',
+      one: 'נקודת ציון אחת לא ניתנת למיקום על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override
