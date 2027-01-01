@@ -132,6 +132,17 @@ jobs:
             exit 0
           fi
           echo "prev-sha=${PREV_SHA}" >> "$GITHUB_OUTPUT"
+          # A CI/CD run for an older commit can finish last: one that failed
+          # and was re-run after a later merge had already shipped. Its commit
+          # is on main and differs from the newest beta's, so without this it
+          # would be built with a lower build number and published over the
+          # newer beta.
+          if [ "$PREV_SHA" != "$(git rev-parse HEAD)" ] &&
+             git merge-base --is-ancestor HEAD "$PREV_SHA"; then
+            echo "HEAD is behind the newest beta, built from ${PREV_SHA}; skipping."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$PREV_SHA" = "$(git rev-parse HEAD)" ]; then
             echo "HEAD already published as a beta; skipping."
             echo "proceed=false" >> "$GITHUB_OUTPUT"
