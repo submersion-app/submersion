@@ -37446,6 +37446,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع لم يُغطس فيها بلا إحداثيات',
+      many: '$count موقعًا لم يُغطس فيها بلا إحداثيات',
+      few: '$count مواقع لم يُغطس فيها بلا إحداثيات',
+      two: 'موقعان لم يُغطس فيهما بلا إحداثيات',
+      one: 'موقع واحد لم يُغطس فيه بلا إحداثيات',
+      zero: 'لا مواقع لم يُغطس فيها بلا إحداثيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -37456,6 +37471,21 @@ class AppLocalizationsAr extends AppLocalizations {
       two: 'قرّب العرض لرؤية معلمين',
       one: 'قرّب العرض لرؤية معلم واحد',
       zero: 'لا معالم لعرضها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معلم يتعذر وضعها على الخريطة',
+      many: '$count معلمًا يتعذر وضعها على الخريطة',
+      few: '$count معالم يتعذر وضعها على الخريطة',
+      two: 'معلمان يتعذر وضعهما على الخريطة',
+      one: 'معلم واحد يتعذر وضعه على الخريطة',
+      zero: 'لا معالم يتعذر وضعها على الخريطة',
     );
     return '$_temp0';
   }

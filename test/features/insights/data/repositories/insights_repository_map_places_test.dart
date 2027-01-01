@@ -526,22 +526,47 @@ void main() {
       await seed.dive(siteId: excluded, diverId: me, excluded: true);
       await seed.dive(siteId: dived, diverId: me);
 
-      final sites = await repository.getMapUndivedSites(diverId: me);
-      expect(sites.map((s) => s.siteId), [never, planned, draft, excluded]);
+      final undived = await repository.getMapUndivedSites(diverId: me);
+      expect(undived.sites.map((s) => s.siteId), [
+        never,
+        planned,
+        draft,
+        excluded,
+      ]);
+      expect(undived.noPosition, 0);
     });
 
-    test('another diver\'s dive does not count, and a hidden site or one '
-        'with no position is not read', () async {
+    test('another diver\'s dive does not count, and a hidden site is not '
+        'read', () async {
       final me = await seed.diver();
       final other = await seed.diver(name: 'Other');
       final theirs = await seed.site(name: 'Theirs', diverId: me);
       final hidden = await seed.site(name: 'Hidden', diverId: me);
-      await seed.site(name: 'Nowhere', diverId: me, lat: null, lon: null);
       await seed.dive(siteId: theirs, diverId: other);
       await seed.siteHide(hidden, me);
 
-      final sites = await repository.getMapUndivedSites(diverId: me);
-      expect(sites.map((s) => s.siteId), [theirs]);
+      final undived = await repository.getMapUndivedSites(diverId: me);
+      expect(undived.sites.map((s) => s.siteId), [theirs]);
+      expect(undived.noPosition, 0);
+    });
+
+    test('a site not dived that the map cannot draw is counted, not drawn: '
+        'one with no position, half of one, or one off the globe', () async {
+      final me = await seed.diver();
+      final placed = await seed.site(name: 'Placed', diverId: me);
+      await seed.site(name: 'Nowhere', diverId: me, lat: null, lon: null);
+      await seed.site(name: 'Half', diverId: me, lon: null);
+      await seed.site(name: 'Off the globe', diverId: me, lat: 95);
+      // Not counted: dived, or hidden, so the Sites page does not count
+      // them as not dived either.
+      final dived = await seed.site(diverId: me, lat: null, lon: null);
+      await seed.dive(siteId: dived, diverId: me);
+      final hidden = await seed.site(diverId: me, lat: null, lon: null);
+      await seed.siteHide(hidden, me);
+
+      final undived = await repository.getMapUndivedSites(diverId: me);
+      expect(undived.sites.map((s) => s.siteId), [placed]);
+      expect(undived.noPosition, 3);
     });
 
     test('a site carries where it is and whether a wish stands', () async {
@@ -560,25 +585,28 @@ void main() {
       await seed.site(name: 'C', diverId: me);
       await seed.wish(await seed.trip(diverId: me), national);
 
-      final sites = await repository.getMapUndivedSites(diverId: me);
+      final sites = (await repository.getMapUndivedSites(diverId: me)).sites;
       expect(sites.map((s) => s.place), ['Red Sea', 'Malta', null]);
       expect(sites.map((s) => s.wished), [false, true, false]);
       expect(sites.first.siteId, regional);
     });
 
-    test('the count matches the Sites page', () async {
+    test('the sites drawn and the ones with no position together match '
+        'the Sites page', () async {
       final me = await seed.diver();
       for (var i = 0; i < 4; i++) {
         final site = await seed.site(diverId: me);
         if (i.isEven) await seed.dive(siteId: site, diverId: me);
         if (i == 1) await seed.dive(siteId: site, diverId: me, planned: true);
       }
+      await seed.site(diverId: me, lat: null, lon: null);
       final page = (await SiteRepository().getSitesWithDiveCounts(
         diverId: me,
       )).where((s) => s.diveCount == 0).length;
-      final map = (await repository.getMapUndivedSites(diverId: me)).length;
-      expect(map, page);
-      expect(map, 2);
+      final map = await repository.getMapUndivedSites(diverId: me);
+      expect(map.sites.length + map.noPosition, page);
+      expect(map.sites, hasLength(2));
+      expect(map.noPosition, 1);
     });
   });
 
@@ -601,7 +629,9 @@ void main() {
       );
       await seed.feature(hidden);
 
-      final landmark = (await repository.getMapLandmarks(diverId: me)).single;
+      final landmark = (await repository.getMapLandmarks(
+        diverId: me,
+      )).landmarks.single;
       expect(landmark.id, wreck);
       expect(landmark.siteId, site);
       expect(landmark.siteName, 'Hilma Hooker');
@@ -625,12 +655,15 @@ void main() {
       await seed.feature(oldSite);
       await seed.feature(undived);
 
-      expect(await repository.getMapLandmarks(diverId: me), hasLength(3));
+      expect(
+        (await repository.getMapLandmarks(diverId: me)).landmarks,
+        hasLength(3),
+      );
       final filtered = await repository.getMapLandmarks(
         diverId: me,
         filter: recent,
       );
-      expect(filtered.map((f) => f.id), [kept]);
+      expect(filtered.landmarks.map((f) => f.id), [kept]);
     });
 
     test(
@@ -657,22 +690,27 @@ void main() {
           diverId: me,
           filter: recent,
         );
-        expect(plain.map((f) => f.siteId), [hidden, theirs, mine]);
-        expect(filtered.map((f) => f.siteId), [hidden, theirs, mine]);
+        expect(plain.landmarks.map((f) => f.siteId), [hidden, theirs, mine]);
+        expect(filtered.landmarks.map((f) => f.siteId), [hidden, theirs, mine]);
       },
     );
 
-    test('a feature with a bad position is left out, and an unknown type '
-        'name is read as it is', () async {
+    test('a feature with a bad position is counted, not drawn, and an '
+        'unknown type name is read as it is', () async {
       final me = await seed.diver();
       final site = await seed.site(diverId: me);
       await seed.feature(site, lat: 95, lon: 10);
       await seed.feature(site, lat: 12, lon: 200);
       final odd = await seed.feature(site, type: 'typeFromANewerBuild');
+      // Out of scope, so not counted: a hidden site's.
+      final hidden = await seed.site(diverId: me);
+      await seed.feature(hidden, lat: 95, lon: 10);
+      await seed.siteHide(hidden, me);
 
-      final landmark = (await repository.getMapLandmarks(diverId: me)).single;
-      expect(landmark.id, odd);
-      expect(landmark.typeName, 'typeFromANewerBuild');
+      final read = await repository.getMapLandmarks(diverId: me);
+      expect(read.landmarks.single.id, odd);
+      expect(read.landmarks.single.typeName, 'typeFromANewerBuild');
+      expect(read.noPosition, 2);
     });
   });
 }

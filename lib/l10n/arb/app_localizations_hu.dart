@@ -36718,12 +36718,34 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count még nem merült helynek nincs pozíciója',
+      one: '$count még nem merült helynek nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Nagyíts rá $count tájékozódási pont megtekintéséhez',
       one: 'Nagyíts rá $count tájékozódási pont megtekintéséhez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tájékozódási pont nem helyezhető el a térképen',
+      one: '$count tájékozódási pont nem helyezhető el a térképen',
     );
     return '$_temp0';
   }

@@ -34,8 +34,10 @@ void main() {
     position: daedalus,
   );
 
-  List<Object> data(List<MapUndivedSite> sites) => [
-    mapUndivedSitesProvider.overrideWith((ref) async => sites),
+  List<Object> data(List<MapUndivedSite> sites, {int noPosition = 0}) => [
+    mapUndivedSitesProvider.overrideWith(
+      (ref) async => MapUndived(sites, noPosition),
+    ),
   ];
 
   Finder onMap(Finder matching) =>
@@ -113,6 +115,28 @@ void main() {
   ) async {
     await pumpMapLayer(tester, layer, overrides: data(const []));
     expect(find.text('None in this view'), findsOneWidget);
+  });
+
+  testWidgets('the legend counts the sites not dived that have no position', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([wished, plain], noPosition: 3),
+      center: elphinstone,
+      zoom: 8,
+    );
+    expect(find.text('2 sites not dived'), findsOneWidget);
+    expect(find.text('3 sites not dived have no position'), findsOneWidget);
+  });
+
+  testWidgets('with only sites that have no position the legend counts '
+      'them, and does not say None', (tester) async {
+    await pumpMapLayer(tester, layer, overrides: data(const [], noPosition: 1));
+    expect(find.text('None in this view'), findsNothing);
+    expect(find.text('1 site not dived has no position'), findsOneWidget);
+    expect(find.textContaining('0 sites'), findsNothing);
   });
 
   testWidgets('ten thousand sites build without a timeout', (tester) async {

@@ -72,7 +72,7 @@ class LandmarksLayer extends InsightsMapLayer {
   @override
   List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
     ref.watch(mapLandmarksProvider),
-    (landmarks) => landmarks.map((f) => f.position),
+    (held) => held.landmarks.map((f) => f.position),
   );
 }
 
@@ -91,7 +91,7 @@ class _LandmarksOptions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(mapLandmarksZoomedInProvider)) return const SizedBox.shrink();
-    final count = ref.watch(mapLandmarksProvider).value?.length ?? 0;
+    final count = ref.watch(mapLandmarksProvider).value?.landmarks.length ?? 0;
     if (count == 0) return const SizedBox.shrink();
     return mapOptionNotes(
       context,
@@ -177,7 +177,7 @@ class _LandmarksMapLayerState extends ConsumerState<_LandmarksMapLayer> {
 
   @override
   Widget build(BuildContext context) {
-    final landmarks = ref.watch(mapLandmarksProvider).value;
+    final landmarks = ref.watch(mapLandmarksProvider).value?.landmarks;
     final camera = MapCamera.of(context);
     final zoomedIn = camera.zoom >= kLandmarkMinZoom;
     _report(zoomedIn);
@@ -281,7 +281,9 @@ class _LandmarkCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(mapLandmarksProvider);
-    final landmark = async.value?.where((f) => f.id == landmarkId).firstOrNull;
+    final landmark = async.value?.landmarks
+        .where((f) => f.id == landmarkId)
+        .firstOrNull;
     if (landmark == null) {
       return async.hasValue && !async.isLoading
           ? const ClearMapSelection()
@@ -328,16 +330,26 @@ class _LandmarksLegend extends ConsumerWidget {
     final l10n = context.l10n;
     final title = l10n.insights_map_layer_landmarks;
     final zoomedIn = ref.watch(mapLandmarksZoomedInProvider);
-    return MapLegendBlock.async<List<MapLandmark>>(
+    return MapLegendBlock.async<MapLandmarks>(
       title: title,
       value: ref.watch(mapLandmarksProvider),
-      isEmpty: (landmarks) => landmarks.isEmpty,
+      isEmpty: (held) => held.landmarks.isEmpty && held.noPosition == 0,
       onRetry: () => ref.invalidate(mapLandmarksProvider),
-      data: (landmarks) {
+      data: (held) {
+        final landmarks = held.landmarks;
+        // Said at any zoom: zooming in never brings these into view.
+        final unplaced = [
+          if (held.noPosition > 0)
+            l10n.insights_map_legend_landmarksUnplaced(held.noPosition),
+        ];
         if (!zoomedIn) {
           return MapLegendBlock(
             title: title,
-            notes: [l10n.insights_map_legend_landmarksZoom(landmarks.length)],
+            notes: [
+              if (landmarks.isNotEmpty)
+                l10n.insights_map_legend_landmarksZoom(landmarks.length),
+              ...unplaced,
+            ],
           );
         }
         // In the order the types first appear, so the legend does not
@@ -363,6 +375,7 @@ class _LandmarksLegend extends ConsumerWidget {
                 ),
               ),
           ],
+          notes: unplaced,
         );
       },
     );

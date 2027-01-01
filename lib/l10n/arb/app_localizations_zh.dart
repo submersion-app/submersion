@@ -34699,11 +34699,31 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个未潜过的潜水点没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '放大可查看 $count 个地标',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个地标无法放到地图上',
     );
     return '$_temp0';
   }

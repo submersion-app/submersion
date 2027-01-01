@@ -251,8 +251,11 @@ void main() {
     expect(wishes.sites.single.trips.single.name, 'Red Sea');
 
     final undived = await container.read(mapUndivedSitesProvider.future);
-    expect(undived.map((s) => s.siteId), unorderedEquals([wished, never]));
-    expect(undived.firstWhere((s) => s.siteId == wished).wished, isTrue);
+    expect(
+      undived.sites.map((s) => s.siteId),
+      unorderedEquals([wished, never]),
+    );
+    expect(undived.sites.firstWhere((s) => s.siteId == wished).wished, isTrue);
   });
 
   test("a shared library's sites leave the map when the diver leaves the "
@@ -265,7 +268,7 @@ void main() {
     final sub = container.listen(mapUndivedSitesProvider, (_, _) {});
     addTearDown(sub.close);
     final before = await container.read(mapUndivedSitesProvider.future);
-    expect(before.map((s) => s.name), ['Theirs']);
+    expect(before.sites.map((s) => s.name), ['Theirs']);
 
     // Leaving writes only the membership row: no site changes.
     await (seed.db.delete(
@@ -273,7 +276,8 @@ void main() {
     )..where((t) => t.id.equals(membership))).go();
 
     final count = await settle(
-      () async => (await container.read(mapUndivedSitesProvider.future)).length,
+      () async =>
+          (await container.read(mapUndivedSitesProvider.future)).sites.length,
       0,
     );
     expect(count, 0);
@@ -292,13 +296,13 @@ void main() {
     addTearDown(sub.close);
 
     final all = await container.read(mapLandmarksProvider.future);
-    expect(all, hasLength(2));
+    expect(all.landmarks, hasLength(2));
 
     container.read(insightsFilterProvider.notifier).state = deepOnly;
 
     final narrowed = await container.read(mapLandmarksProvider.future);
-    expect(narrowed.single.id, onWall);
-    expect(narrowed.single.siteName, 'Wall');
+    expect(narrowed.landmarks.single.id, onWall);
+    expect(narrowed.landmarks.single.siteName, 'Wall');
   });
 
   test('the layer choices start as the map first shows them', () async {

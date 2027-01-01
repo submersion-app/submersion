@@ -36826,12 +36826,36 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nicht getauchte Tauchplätze haben keine Position',
+      one: '$count nicht getauchter Tauchplatz hat keine Position',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Zoome hinein, um $count Orientierungspunkte zu sehen',
       one: 'Zoome hinein, um $count Orientierungspunkt zu sehen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Orientierungspunkte lassen sich nicht auf der Karte platzieren',
+      one:
+          '$count Orientierungspunkt lässt sich nicht auf der Karte platzieren',
     );
     return '$_temp0';
   }

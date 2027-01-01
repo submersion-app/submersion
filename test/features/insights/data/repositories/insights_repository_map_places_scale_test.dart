@@ -76,7 +76,8 @@ void main() {
 
     await quick(
       'sites not dived',
-      () async => (await repository.getMapUndivedSites(diverId: me)).length,
+      () async =>
+          (await repository.getMapUndivedSites(diverId: me)).sites.length,
     );
     await quick(
       'the sites chambers are measured from',
@@ -88,12 +89,15 @@ void main() {
     );
     await quick(
       'landmarks',
-      () async => (await repository.getMapLandmarks(diverId: me)).length,
+      () async =>
+          (await repository.getMapLandmarks(diverId: me)).landmarks.length,
     );
     await quick(
       'landmarks under a filter',
-      () async =>
-          (await repository.getMapLandmarks(diverId: me, filter: deep)).length,
+      () async => (await repository.getMapLandmarks(
+        diverId: me,
+        filter: deep,
+      )).landmarks.length,
     );
     await quick(
       'dive centers under a filter',

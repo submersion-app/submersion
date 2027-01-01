@@ -36678,12 +36678,34 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count niet gedoken duikstekken hebben geen positie',
+      one: '$count niet gedoken duikstek heeft geen positie',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Zoom in om $count oriëntatiepunten te zien',
       one: 'Zoom in om $count oriëntatiepunt te zien',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count oriëntatiepunten kunnen niet op de kaart worden geplaatst',
+      one: '$count oriëntatiepunt kan niet op de kaart worden geplaatst',
     );
     return '$_temp0';
   }

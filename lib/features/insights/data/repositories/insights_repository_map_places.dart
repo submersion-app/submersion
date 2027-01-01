@@ -406,12 +406,12 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
     }
   }
 
-  /// The visible sites the map can draw that [diverId] has not dived, by
-  /// the Sites page's own count: no dive there that passes
-  /// `DiveStatsScope`, so a site whose only dives are planned, drafts or
-  /// left out of statistics is not dived, there and here. "Not dived" means
-  /// never, so the Insights filter does not apply.
-  Future<List<MapUndivedSite>> getMapUndivedSites({String? diverId}) async {
+  /// The visible sites [diverId] has not dived, by the Sites page's own
+  /// count: no dive there that passes `DiveStatsScope`, so a site whose
+  /// only dives are planned, drafts or left out of statistics is not dived,
+  /// there and here. "Not dived" means never, so the Insights filter does
+  /// not apply. One the map cannot draw is counted, as that page counts it.
+  Future<MapUndived> getMapUndivedSites({String? diverId}) async {
     try {
       final visible = _visibleSite('s', diverId);
       final wish = _standingWishSites(diverId);
@@ -426,7 +426,7 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
             AS place,
           s.id IN (${wish.sql}) AS wished
         FROM dive_sites s
-        WHERE ${_siteOnMapSql('s')}${visible.whereClause}
+        WHERE 1 = 1${visible.whereClause}
           AND s.id NOT IN (SELECT d.site_id FROM dives d
             WHERE d.site_id IS NOT NULL
             ${DiveStatsScope.and(alias: 'd')}
@@ -440,16 +440,19 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
             ],
           )
           .get();
-      return [
+      final sites = [
         for (final r in rows)
-          MapUndivedSite(
-            siteId: r.read<String>('id'),
-            name: r.read<String>('name'),
-            position: LatLng(r.read<double>('lat'), r.read<double>('lon')),
-            place: r.read<String?>('place'),
-            wished: r.read<int>('wished') == 1,
-          ),
+          if (_placeOnMap(r.read<double?>('lat'), r.read<double?>('lon'))
+              case final position?)
+            MapUndivedSite(
+              siteId: r.read<String>('id'),
+              name: r.read<String>('name'),
+              position: position,
+              place: r.read<String?>('place'),
+              wished: r.read<int>('wished') == 1,
+            ),
       ];
+      return MapUndived(sites, rows.length - sites.length);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get map undived sites',
@@ -467,8 +470,8 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
   /// and of any site with a dive of theirs that statistics count: a site
   /// shows its features wherever it has a bubble, so a filter narrows what
   /// is drawn and never adds to it. A feature whose own position the map
-  /// cannot draw is left out.
-  Future<List<MapLandmark>> getMapLandmarks({
+  /// cannot draw is counted, not drawn.
+  Future<MapLandmarks> getMapLandmarks({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) async {
@@ -507,7 +510,7 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
         WHERE 1 = 1$scope
         ORDER BY f.site_id, f.id
         ''', variables: variables).get();
-      return [
+      final landmarks = [
         for (final r in rows)
           if (_placeOnMap(r.read<double?>('lat'), r.read<double?>('lon'))
               case final position?)
@@ -523,6 +526,7 @@ extension InsightsRepositoryMapPlaces on InsightsRepository {
               notes: r.read<String>('notes'),
             ),
       ];
+      return MapLandmarks(landmarks, rows.length - landmarks.length);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get map landmarks',

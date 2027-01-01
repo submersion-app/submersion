@@ -79,9 +79,7 @@ final mapWishesProvider = FutureProvider<MapWishes>((ref) async {
 
 /// The library sites the diver has not dived. "Not dived" means never, so
 /// the Insights filter does not apply.
-final mapUndivedSitesProvider = FutureProvider<List<MapUndivedSite>>((
-  ref,
-) async {
+final mapUndivedSitesProvider = FutureProvider<MapUndived>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges());
@@ -92,7 +90,7 @@ final mapUndivedSitesProvider = FutureProvider<List<MapUndivedSite>>((
 
 /// The features marked on the sites in scope: with a filter, the sites
 /// with a dive in it; with none, every site the diver can see.
-final mapLandmarksProvider = FutureProvider<List<MapLandmark>>((ref) async {
+final mapLandmarksProvider = FutureProvider<MapLandmarks>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
   final filter = ref.watch(insightsFilterProvider);

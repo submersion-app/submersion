@@ -60,7 +60,7 @@ class UndivedLayer extends InsightsMapLayer {
   @override
   List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
     ref.watch(mapUndivedSitesProvider),
-    (sites) => sites.map((s) => s.position),
+    (undived) => undived.sites.map((s) => s.position),
   );
 }
 
@@ -69,7 +69,7 @@ class _UndivedMapLayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sites = ref.watch(mapUndivedSitesProvider).value;
+    final sites = ref.watch(mapUndivedSitesProvider).value?.sites;
     if (sites == null || sites.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final extent = Size.square(MapMark.extentFor(_ringSize));
@@ -132,7 +132,9 @@ class _UndivedCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(mapUndivedSitesProvider);
-    final site = async.value?.where((s) => s.siteId == siteId).firstOrNull;
+    final site = async.value?.sites
+        .where((s) => s.siteId == siteId)
+        .firstOrNull;
     if (site == null) {
       return async.hasValue && !async.isLoading
           ? const ClearMapSelection()
@@ -166,27 +168,34 @@ class _UndivedLegend extends ConsumerWidget {
     final filtered = ref.watch(
       insightsFilterProvider.select((f) => f.hasActiveFilters),
     );
-    return MapLegendBlock.async<List<MapUndivedSite>>(
+    return MapLegendBlock.async<MapUndived>(
       title: title,
       value: ref.watch(mapUndivedSitesProvider),
-      isEmpty: (sites) => sites.isEmpty,
+      // A site with no position is still one the Sites page counts as not
+      // dived, so the layer never says None while there is one.
+      isEmpty: (undived) => undived.sites.isEmpty && undived.noPosition == 0,
       onRetry: () => ref.invalidate(mapUndivedSitesProvider),
-      data: (sites) => MapLegendBlock(
+      data: (undived) => MapLegendBlock(
         title: title,
         rows: [
-          (
-            const ExcludeSemantics(
-              child: MapMark(
-                shape: MapMarkShape.dotRing,
-                color: MapDataColors.undived,
-                size: _ringSize,
-                semanticsLabel: '',
+          if (undived.sites.isNotEmpty)
+            (
+              const ExcludeSemantics(
+                child: MapMark(
+                  shape: MapMarkShape.dotRing,
+                  color: MapDataColors.undived,
+                  size: _ringSize,
+                  semanticsLabel: '',
+                ),
               ),
+              l10n.insights_map_legend_undived(undived.sites.length),
             ),
-            l10n.insights_map_legend_undived(sites.length),
-          ),
         ],
-        notes: [if (filtered) l10n.insights_map_legend_notFiltered],
+        notes: [
+          if (undived.noPosition > 0)
+            l10n.insights_map_legend_undivedNoPosition(undived.noPosition),
+          if (filtered) l10n.insights_map_legend_notFiltered,
+        ],
       ),
     );
   }

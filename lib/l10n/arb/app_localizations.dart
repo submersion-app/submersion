@@ -57845,11 +57845,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} site not dived} other{{count} sites not dived}}'**
   String insights_map_legend_undived(int count);
 
+  /// No description provided for @insights_map_legend_undivedNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site not dived has no position} other{{count} sites not dived have no position}}'**
+  String insights_map_legend_undivedNoPosition(int count);
+
   /// No description provided for @insights_map_legend_landmarksZoom.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Zoom in to see {count} landmark} other{Zoom in to see {count} landmarks}}'**
   String insights_map_legend_landmarksZoom(int count);
+
+  /// No description provided for @insights_map_legend_landmarksUnplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} landmark can\'t be placed on the map} other{{count} landmarks can\'t be placed on the map}}'**
+  String insights_map_legend_landmarksUnplaced(int count);
 
   /// No description provided for @insights_category_marineLife_subtitle.
   ///

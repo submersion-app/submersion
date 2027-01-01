@@ -209,6 +209,18 @@ class MapUndivedSite {
   final bool wished;
 }
 
+/// The sites not dived that the map can draw, and how many it cannot
+/// place: the Sites page counts those as not dived too.
+@immutable
+class MapUndived {
+  const MapUndived(this.sites, this.noPosition);
+
+  static const empty = MapUndived([], 0);
+
+  final List<MapUndivedSite> sites;
+  final int noPosition;
+}
+
 /// A feature the diver marked on a site: a wreck, a mooring, a hazard.
 @immutable
 class MapLandmark {
@@ -235,6 +247,17 @@ class MapLandmark {
   final double? bearingDeg;
   final double? depthMeters;
   final String notes;
+}
+
+/// The landmarks the map can draw, and how many it cannot place.
+@immutable
+class MapLandmarks {
+  const MapLandmarks(this.landmarks, this.noPosition);
+
+  static const empty = MapLandmarks([], 0);
+
+  final List<MapLandmark> landmarks;
+  final int noPosition;
 }
 
 /// The zoom from which landmarks are drawn. Below it the features of one

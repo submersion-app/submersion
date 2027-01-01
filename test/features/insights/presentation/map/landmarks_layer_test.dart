@@ -58,8 +58,10 @@ void main() {
     position: LatLng(12.1038, -68.2872),
   );
 
-  List<Object> data(List<MapLandmark> landmarks) => [
-    mapLandmarksProvider.overrideWith((ref) async => landmarks),
+  List<Object> data(List<MapLandmark> landmarks, {int noPosition = 0}) => [
+    mapLandmarksProvider.overrideWith(
+      (ref) async => MapLandmarks(landmarks, noPosition),
+    ),
   ];
 
   Finder markOf(String id) => find.byKey(ValueKey('landmark_mark_$id'));
@@ -399,6 +401,37 @@ void main() {
   ) async {
     await pumpMapLayer(tester, layer, overrides: data(const []), zoom: 16);
     expect(find.text('None in this view'), findsOneWidget);
+    expect(find.byType(MarkerLayer), findsNothing);
+  });
+
+  testWidgets('the legend counts the landmarks the map cannot place, zoomed '
+      'in and zoomed out', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([bow, mooring], noPosition: 2),
+      center: hooker,
+      zoom: 16,
+    );
+    expect(find.text('Wreck: 1'), findsOneWidget);
+    expect(inLegend("2 landmarks can't be placed on the map"), findsOneWidget);
+
+    await moveMap(tester, zoom: 12);
+    expect(inLegend('Zoom in to see 2 landmarks'), findsOneWidget);
+    expect(inLegend("2 landmarks can't be placed on the map"), findsOneWidget);
+  });
+
+  testWidgets('with only landmarks the map cannot place the legend counts '
+      'them, and says neither None nor to zoom in', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(const [], noPosition: 1),
+      zoom: 12,
+    );
+    expect(find.text('None in this view'), findsNothing);
+    expect(find.textContaining('Zoom in'), findsNothing);
+    expect(inLegend("1 landmark can't be placed on the map"), findsOneWidget);
     expect(find.byType(MarkerLayer), findsNothing);
   });
 

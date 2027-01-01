@@ -36993,12 +36993,34 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites non plongés n\'ont pas de position',
+      one: '$count site non plongé n\'a pas de position',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Zoomez pour voir $count repères',
       one: 'Zoomez pour voir $count repère',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repères ne peuvent pas être placés sur la carte',
+      one: '$count repère ne peut pas être placé sur la carte',
     );
     return '$_temp0';
   }

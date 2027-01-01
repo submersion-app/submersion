@@ -192,6 +192,60 @@ void main() {
     expect(shown.hasError, isTrue);
   });
 
+  test('a diver lookup that fails after a switch shows no reports, though '
+      'the lookup still holds the previous diver', () async {
+    final who = StateProvider<String>((ref) => 'a');
+    final container = ProviderContainer(
+      overrides: [
+        ...await getBaseOverrides(),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async {
+          final diver = ref.watch(who);
+          if (diver == 'b') throw StateError('lookup failed');
+          return diver;
+        }),
+        // Never re-read: what the map holds stays diver A's.
+        mapIncidentsProvider.overrideWith(
+          (ref) async => const MapIncidents(
+            [
+              MapIncidentSite(
+                siteId: 's',
+                name: 'A site',
+                position: LatLng(12, -68),
+                incidents: [],
+              ),
+            ],
+            0,
+            diverId: 'a',
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(mapIncidentsShownProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect(
+      await settle(
+        () async => container.read(mapIncidentsShownProvider).value != null,
+        true,
+      ),
+      isTrue,
+    );
+
+    container.read(who.notifier).state = 'b';
+    expect(
+      await settle(
+        () async => container.read(validatedCurrentDiverIdProvider).hasError,
+        true,
+      ),
+      isTrue,
+    );
+    // The failed lookup still answers with diver A, and is not loading.
+    final lookup = container.read(validatedCurrentDiverIdProvider);
+    expect(lookup.value, 'a');
+    expect(lookup.isLoading, isFalse);
+    expect(container.read(mapIncidentsShownProvider).value, isNull);
+  });
+
   test('open findings are read under the filter, without the rules the '
       'diver switched off', () async {
     final me = await seed.diver();

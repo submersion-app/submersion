@@ -337,7 +337,8 @@ the date range.
   single site; merged marks show how many sites they hold.
 - **Card.** Title: the site's name. Facts: country or region; "Not dived
   yet"; "On a wish list" when so. Action: Open site.
-- **Legend.** A swatch with the number of sites.
+- **Legend.** A swatch with the number of sites. Note: "N sites not
+  dived have no position" (see Settled in review).
 - **Scale.** A library imported from a catalogue can hold 10,000 sites.
   The layer must stay responsive at that size (see Testing).
 
@@ -361,7 +362,8 @@ the date range.
 - **Card.** Title: the feature's name, or its type when it has none.
   Facts: type; depth in the diver's unit; bearing; the site's name; the
   first two lines of its notes. Action: Open site.
-- **Legend.** A row per type present, with its glyph.
+- **Legend.** A row per type present, with its glyph. Note: "N landmarks
+  can't be placed on the map", at any zoom (see Settled in review).
 
 ## Marks
 
@@ -603,7 +605,17 @@ right.
   read, so after a diver switch it held the previous diver's reports. The
   result is stamped with its diver (the validated id, as the near-miss log
   reads), and the marks, legend, card and framing read it through a guard
-  that shows nothing on a mismatch.
+  that shows nothing on a mismatch. A diver lookup that fails after a
+  switch still answers with the previous diver's id, so the guard also
+  shows nothing while the lookup has an error.
 - **"Haven't been reviewed" counts any series with more than one sample,**
   primary or not: a dive imported from a file can have no primary series,
   and the review analyses its samples all the same.
+- **Sites not dived and Landmarks count what they cannot place,** as the
+  other layers do. A site with no position, or one off the globe, is one
+  the Sites page counts as "Not dived", so the legend says "N sites not
+  dived have no position" and never "None in this view" while there is
+  one; drawn and counted together match that page's figure. A site
+  feature always has a position, so a landmark is unplaced only when its
+  numbers are off the globe (from a sync or an import); the legend says so
+  at any zoom, since zooming in never brings it into view.

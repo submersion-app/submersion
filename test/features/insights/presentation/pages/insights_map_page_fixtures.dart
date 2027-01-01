@@ -272,16 +272,16 @@ Future<List<Object>> mapPageOverrides({
     ], 0),
   ),
   mapUndivedSitesProvider.overrideWith(
-    (ref) async => const [
+    (ref) async => const MapUndived([
       MapUndivedSite(
         siteId: 'u1',
         name: 'Site u1',
         position: LatLng(12.7, -68.4),
       ),
-    ],
+    ], 0),
   ),
   mapLandmarksProvider.overrideWith(
-    (ref) async => const [
+    (ref) async => const MapLandmarks([
       MapLandmark(
         id: 'f1',
         siteId: 'a',
@@ -289,7 +289,7 @@ Future<List<Object>> mapPageOverrides({
         typeName: 'wreck',
         position: LatLng(12.0805, -68.2805),
       ),
-    ],
+    ], 0),
   ),
   mediaStoreAttachedProvider.overrideWith((ref) async => true),
   mediaQueueFactsProvider.overrideWith((ref, id) => Stream.value(null)),

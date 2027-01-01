@@ -36320,12 +36320,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites not dived have no position',
+      one: '$count site not dived has no position',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Zoom in to see $count landmarks',
       one: 'Zoom in to see $count landmark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count landmarks can\'t be placed on the map',
+      one: '$count landmark can\'t be placed on the map',
     );
     return '$_temp0';
   }

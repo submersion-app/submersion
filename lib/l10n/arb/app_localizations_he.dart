@@ -36017,12 +36017,34 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count אתרים שלא נצללו אין מיקום',
+      one: 'לאתר אחד שלא נצלל אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_legend_landmarksZoom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'יש להתקרב כדי לראות $count נקודות ציון',
       one: 'יש להתקרב כדי לראות נקודת ציון אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count נקודות ציון לא ניתנות למיקום על המפה',
+      one: 'נקודת ציון אחת לא ניתנת למיקום על המפה',
     );
     return '$_temp0';
   }

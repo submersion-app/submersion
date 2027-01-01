@@ -45,10 +45,14 @@ final mapIncidentsShownProvider = Provider<AsyncValue<MapIncidents>>((ref) {
   final incidents = ref.watch(mapIncidentsProvider);
   final diver = ref.watch(validatedCurrentDiverIdProvider);
   final held = incidents.value;
+  // A lookup that failed after a switch still answers with the previous
+  // diver's id, and is no longer loading: only one with no error names
+  // the diver now active.
   final theirs =
       held != null &&
       diver.hasValue &&
       !diver.isLoading &&
+      !diver.hasError &&
       held.diverId == diver.value;
   if (theirs) return incidents;
   return incidents.hasError
