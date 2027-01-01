@@ -14,6 +14,7 @@ ProfileDuplicatePair _pair(int n) => ProfileDuplicatePair(
   mergeComputer: 'Nerd 2',
   clockDifference: Duration(minutes: n == 1 ? 68 : 0),
   meanDepthDifference: 0.3,
+  placementSeconds: 0,
 );
 
 /// The overview before a bulk merge (issue #6392).

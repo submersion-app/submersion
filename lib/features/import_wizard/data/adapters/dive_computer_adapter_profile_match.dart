@@ -61,6 +61,7 @@ extension _DiveComputerAdapterProfileMatch on DiveComputerAdapter {
           match.diveId,
         ),
         profileClockOffset: Duration(seconds: match.clockOffsetSeconds),
+        profilePlacementSeconds: match.fit.offsetSeconds,
       );
     }
     return results;

@@ -72,9 +72,7 @@ class _Fit {
 class ProfileAligner {
   const ProfileAligner();
 
-  /// Long enough for a computer switched on at the shore against one that
-  /// starts recording in the water.
-  static const int maxWindowSeconds = 20 * 60;
+  static const int maxWindowSeconds = 15 * 60;
   static const int gridSeconds = 5;
   static const int coarseStepSeconds = 10;
   static const double surfaceDepthMeters = 0.5;

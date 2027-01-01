@@ -1050,6 +1050,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             null) {
       return;
     }
+    if (action == DuplicateAction.replaceSource &&
+        state.bundle?.groups[type]?.matchResults?[index]?.canReplaceSource ==
+            false) {
+      return;
+    }
 
     final actionsForType =
         state.duplicateActions[type] ?? const <int, DuplicateAction>{};
@@ -1124,8 +1129,10 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// For [DuplicateAction.consolidate], only indices whose
   /// `DiveMatchResult.score >= 0.7` AND whose
   /// `DiveMatchResult.matchedExistingSource` is false are consolidated;
-  /// weaker matches and exact-source-hit re-downloads remain pending. For
-  /// other actions, every pending index is affected.
+  /// weaker matches and exact-source-hit re-downloads remain pending.
+  /// [DuplicateAction.replaceSource] leaves out matches with no source to
+  /// replace ([DiveMatchResult.canReplaceSource]). For other actions, every
+  /// pending index is affected.
   ///
   /// No-op if the type has no pending indices or (for consolidate) no
   /// eligible matches.
@@ -1156,6 +1163,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             !match.matchedExistingSource &&
             match.inBatchIndex == null;
       }).toSet();
+    } else if (action == DuplicateAction.replaceSource) {
+      final matchResults = state.bundle?.groups[type]?.matchResults;
+      affected = {
+        for (final i in pending)
+          if (matchResults?[i]?.canReplaceSource ?? true) i,
+      };
     } else {
       affected = pending;
     }

@@ -412,6 +412,18 @@ void main() {
         when(
           mockAdapter.duplicateActionsFor(any),
         ).thenReturn(DuplicateAction.values.toSet());
+        // The other computer's dive holds nothing of this one to replace.
+        notifier.applyBulkAction(
+          ImportEntityType.dives,
+          DuplicateAction.replaceSource,
+        );
+        notifier.setDuplicateAction(
+          ImportEntityType.dives,
+          0,
+          DuplicateAction.replaceSource,
+        );
+        expect(notifier.state.pendingFor(ImportEntityType.dives), {0});
+
         notifier.applyBulkAction(
           ImportEntityType.dives,
           DuplicateAction.consolidate,

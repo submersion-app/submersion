@@ -7,7 +7,6 @@ import 'package:submersion/features/data_quality/domain/entities/quality_finding
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/dive_profile_match_finder.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
 
 /// Two logged dives that are one dive on two computers, and which of them
 /// stays.
@@ -17,6 +16,7 @@ class ProfileDuplicatePair {
     required this.mergeDiveId,
     required this.clockDifference,
     required this.meanDepthDifference,
+    required this.placementSeconds,
     this.mergeComputer,
   });
 
@@ -29,6 +29,10 @@ class ProfileDuplicatePair {
 
   /// Metres.
   final double meanDepthDifference;
+
+  /// Seconds to add to the merged recording's timestamps to land on the kept
+  /// dive's timeline.
+  final int placementSeconds;
 
   /// The model that recorded [mergeDiveId], when known.
   final String? mergeComputer;
@@ -104,6 +108,10 @@ class ProfileDuplicateMergeService {
           mergeComputer: merge.read<String?>('model'),
           clockDifference: Duration(seconds: match.clockOffsetSeconds.abs()),
           meanDepthDifference: match.fit.meanDepthDifference,
+          // The fit places the searched dive on the one it found.
+          placementSeconds: merge.read<String>('id') == f.diveId
+              ? match.fit.offsetSeconds
+              : -match.fit.offsetSeconds,
         ),
       ));
     }
@@ -136,7 +144,7 @@ class ProfileDuplicateMergeService {
         final outcome = await _consolidation.apply(
           targetDiveId: pair.keepDiveId,
           secondaryDiveIds: [pair.mergeDiveId],
-          alignment: ConsolidationAlignment.bestFit,
+          placements: {pair.mergeDiveId: pair.placementSeconds},
         );
         merged.add(pair);
         snapshots.add(outcome.snapshot);

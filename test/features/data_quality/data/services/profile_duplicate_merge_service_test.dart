@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/data_quality/data/services/profile_duplicate_merge_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_context_builder.dart';
+import 'package:submersion/features/data_quality/domain/detectors/clock_offset_detector.dart';
 import 'package:submersion/features/data_quality/domain/detectors/duplicate_detector.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -99,6 +100,50 @@ void main() {
       expect(await ids(), before);
     },
   );
+
+  test(
+    'a merge lands where the profiles fit, not where the clocks say',
+    () async {
+      await dives.createDive(
+        recordedDive('first', day, recordDive(reefDive), model: 'Petrel 3'),
+      );
+      await dives.createDive(
+        // Four minutes late: near enough for a merge to trust the clock.
+        recordedDive(
+          'second',
+          day.add(const Duration(minutes: 4)),
+          recordDive(reefDive, ripple: 0.2),
+          model: 'Nerd 2',
+        ),
+      );
+      await (db.update(db.dives)..where((d) => d.id.equals('first'))).write(
+        const DivesCompanion(createdAt: Value(1000)),
+      );
+      final result = await service.mergeAll(
+        await service.previewAll(await scan()),
+      );
+      expect(result.merged, hasLength(1));
+      final placed = (await db.select(db.diveDataSources).get())
+          .where((s) => s.diveId == 'first' && !s.isPrimary)
+          .single;
+      expect(placed.timeOffsetSeconds, closeTo(0, 10));
+    },
+  );
+
+  test('pairs an hour apart raise no clock finding once merged', () async {
+    await logPair(1);
+    await (db.update(db.dives)..where((d) => d.id.equals('a-second1'))).write(
+      DivesCompanion(
+        entryTime: Value(
+          day.add(const Duration(days: 1, hours: 1)).millisecondsSinceEpoch,
+        ),
+      ),
+    );
+    await service.mergeAll(await service.previewAll(await scan()));
+    final ctx = (await QualityContextBuilder().buildAll(['first1'])).single;
+    expect(ctx.sources, hasLength(2));
+    expect(const ClockOffsetDetector().detect(ctx), isEmpty);
+  });
 
   test('a pair that no longer exists is not offered', () async {
     await logPair(1);

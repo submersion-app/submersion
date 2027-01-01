@@ -13,7 +13,7 @@ class ClockOffsetDetector extends QualityDetector {
   @override
   String get id => 'clock_offset';
   @override
-  int get version => 2;
+  int get version => 3;
   @override
   QualityCategory get category => QualityCategory.time;
 
@@ -53,7 +53,16 @@ class ClockOffsetDetector extends QualityDetector {
       for (final s in ctx.sources) {
         final sEntry = s.entryTime;
         if (s.id == primary.id || sEntry == null) continue;
-        final diffMin = sEntry.difference(primaryEntry).inMinutes;
+        final difference = sEntry.difference(primaryEntry);
+        // Merged by its profile and not by its clock: that the clock is off
+        // was known then, and shifting the dive to it would be wrong.
+        final placement = ctx.sourcePlacements[s.id];
+        if (placement != null &&
+            (difference.inSeconds - placement).abs() >
+                QualityThresholds.sourceProfileFitTolerance.inSeconds) {
+          continue;
+        }
+        final diffMin = difference.inMinutes;
         final hours = (diffMin / 60).round();
         final remainder = (diffMin - hours * 60).abs();
         if (hours.abs() >= QualityThresholds.hourOffsetMin &&

@@ -60,12 +60,12 @@ use it:
 
 A dive of the same computer is never a candidate. Any shared computer or
 serial counts as the same, and so does an equal model where a serial is
-missing.
+missing. Profiles that agree within 3 cm are one recording stored twice.
 
 ### What the diver sees
 
 - The import review shows "Same depth profile as a logged dive. Clock is 1h 8m
-  behind." Nothing is preselected. **Consolidate** for all rows covers many.
+  behind." Nothing is preselected. **Consolidate matched** covers many.
 - The **Likely duplicate** check names the clock difference.
 - The **Duplicates** chip of the inbox has a button that lists all such pairs
   with a checkbox each, merges the ticked ones and offers one Undo. Each pair
@@ -82,7 +82,9 @@ missing.
 | Two dives by the same model, serial unknown | Same computer | Merging a re-import as a second computer is worse than missing a pair the diver can still merge by hand |
 | Which dive stays in a bulk merge? | The one logged first | It holds the diver's entries, and its time is the one the diver has lived with |
 | One change log entry for the whole bulk merge? | One per pair | Each can then be reverted alone; the Undo in the message covers all |
-| Window for placing a merged recording | 20 minutes instead of 15 | With 15, a pair found at 16 minutes could not be merged where it was found |
+| Where does a merged recording go on the timeline? | Where the matcher found it | Searching again with `ProfileAligner` trusts a clock up to 5 minutes off and looks no further than 15 minutes |
+| Offer Replace source for a profile match? | No | The logged dive holds no source of this computer, so there is nothing to replace |
+| Report a merged source's clock as an hour off? | Not when the profile placed it | The repair for that finding shifts the dive to the wrong clock |
 
 ## Checks
 

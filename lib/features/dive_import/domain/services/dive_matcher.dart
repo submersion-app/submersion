@@ -181,6 +181,10 @@ class DiveMatchResult {
   /// a suggestion the diver confirms, whatever its [score].
   final Duration? profileClockOffset;
 
+  /// With [profileClockOffset], the seconds to add to the download's
+  /// timestamps to land on the matched dive's timeline.
+  final int? profilePlacementSeconds;
+
   const DiveMatchResult({
     required this.diveId,
     required this.score,
@@ -194,11 +198,16 @@ class DiveMatchResult {
     this.fillTarget,
     this.fillCandidates = const [],
     this.profileClockOffset,
+    this.profilePlacementSeconds,
   });
 
   /// True when this row fills a plan or draft rather than matching a logged
   /// dive.
   bool get isFill => fillTarget != null;
+
+  /// Whether [diveId] can hold a source of the downloading computer to
+  /// replace. A profile match is always another computer's dive.
+  bool get canReplaceSource => !isProfileMatch;
 
   /// True when the depth profile alone found the matched dive.
   bool get isProfileMatch => profileClockOffset != null;

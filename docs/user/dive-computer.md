@@ -109,7 +109,7 @@ When a download contains dives that look like ones you already have, the import 
 
 Re-downloading a dive from a computer that is already one of the dive's sources is recognised by fingerprint and defaults to **Skip**.
 
-**When the other computer's clock is wrong.** If a downloaded dive matches nothing by time, Submersion compares its depth profile with the dives logged up to 2 hours before and after it. When one of them clearly has the same profile and comes from another computer, the review suggests it and says how far the clock is off, for example "Same depth profile as a logged dive. Clock is 1h 8m behind." Nothing is selected for you. Choose **Consolidate** to add the recording to the logged dive, which keeps its own date and time. For many such dives, use **Consolidate** for all at the top of the list.
+**When the other computer's clock is wrong.** If a downloaded dive matches nothing by time, Submersion compares its depth profile with the dives logged up to 2 hours before and after it. When one of them clearly has the same profile and comes from another computer, the review suggests it and says how far the clock is off, for example "Same depth profile as a logged dive. Clock is 1h 8m behind." Nothing is selected for you. Choose **Consolidate** to add the recording to the logged dive, which keeps its own date and time. For many such dives, tap **Consolidate matched** at the top of the list.
 
 Submersion suggests nothing when several dives fit equally well, when a dive has no profile, or when it spent less than 10 minutes under water. Dives you already downloaded are found by the [data quality assistant](data-quality-assistant.md#merging-dives-recorded-by-two-computers).
 

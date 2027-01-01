@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
-
 /// One depth reading: seconds from the recording's own start, and metres.
 typedef DepthReading = ({int seconds, double depth});
 
@@ -122,10 +120,10 @@ class DiveProfileMatcher {
   static const int gridSeconds = 10;
 
   /// How far apart the two recordings may have been started: a computer
-  /// switched on at the shore against one that starts in the water. The
-  /// window a merged recording is placed within, or a match could not be
-  /// merged where it was found.
-  static const int maxShiftSeconds = ProfileAligner.maxWindowSeconds;
+  /// switched on at the shore against one that starts in the water. Wider
+  /// than `ProfileAligner` searches, so a merge takes the shift found here
+  /// instead of searching again.
+  static const int maxShiftSeconds = 20 * 60;
 
   static const double submergedMeters = 1.5;
 

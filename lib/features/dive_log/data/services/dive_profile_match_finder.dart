@@ -184,12 +184,9 @@ class DiveProfileMatchFinder {
       if (relation == RecorderRelation.same) continue;
       final fit = _matcher.fit(other.trace, recording.trace);
       if (fit == null) continue;
-      // Nothing says which computers these are, and they agree sample for
-      // sample: one recording stored twice, not two computers.
-      if (relation == RecorderRelation.unknown &&
-          fit.depthError < DiveProfileMatcher.sameRecordingMeters) {
-        continue;
-      }
+      // They agree sample for sample: one recording stored twice, whatever
+      // the two copies call their computer.
+      if (fit.depthError < DiveProfileMatcher.sameRecordingMeters) continue;
       fits[other] = fit;
     }
     final best = _matcher.pick(fits);

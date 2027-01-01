@@ -136,14 +136,13 @@ void main() {
     expect(await download(at), isNull);
   });
 
-  test('one recording stored twice by unknown computers is no pair', () async {
+  test('one recording stored twice is no pair, whatever its model', () async {
     await log('a', start, recordDive(reefDive), model: null);
-    await log(
-      'b',
-      start.add(const Duration(hours: 1)),
-      recordDive(reefDive),
-      model: null,
-    );
+    final later = start.add(const Duration(hours: 1));
+    await log('b', later, recordDive(reefDive), model: null);
+    expect(await DiveProfileMatchFinder().findForDive('a'), isNull);
+    await dives.bulkDeleteDives(['b']);
+    await log('c', later, recordDive(reefDive), model: 'Nerd 2');
     expect(await DiveProfileMatchFinder().findForDive('a'), isNull);
   });
 

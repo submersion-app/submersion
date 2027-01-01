@@ -55,6 +55,7 @@ DiveQualityContext makeContext({
   Map<String, TericSourceSerials> tericSerialCorrections = const {},
   StarterCylinder? starterCylinder,
   QualityProfileMatch? profileMatch,
+  Map<String, int> sourcePlacements = const {},
 }) => DiveQualityContext(
   dive: dive,
   now: now ?? DateTime.utc(2026, 7, 17, 12),
@@ -75,6 +76,7 @@ DiveQualityContext makeContext({
   tericSerialCorrections: tericSerialCorrections,
   starterCylinder: starterCylinder,
   profileMatch: profileMatch,
+  sourcePlacements: sourcePlacements,
 );
 
 /// Descend to [depth] at t=0..60, hold, surface in the last minute.

@@ -330,7 +330,23 @@ class QualityContextBuilder {
       ),
       starterCylinder: await _starter(dive.diverId),
       profileMatch: await _profileMatch(dive.id, samples),
+      sourcePlacements: multiSource
+          ? await _sourcePlacements(dive.id)
+          : const {},
     );
+  }
+
+  Future<Map<String, int>> _sourcePlacements(String diveId) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT id, time_offset_seconds AS placement FROM dive_data_sources '
+          'WHERE dive_id = ?1 AND time_offset_seconds IS NOT NULL',
+          variables: [Variable.withString(diveId)],
+        )
+        .get();
+    return {
+      for (final r in rows) r.read<String>('id'): r.read<int>('placement'),
+    };
   }
 
   Future<QualityProfileMatch?> _profileMatch(

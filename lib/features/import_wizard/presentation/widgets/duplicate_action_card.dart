@@ -180,11 +180,12 @@ class _DuplicateActionCardState extends State<DuplicateActionCard> {
       // A copy of another row in this import has no stored dive to fold
       // into, and neither has a download waiting for its draft to be chosen
       // (issue #637), so Consolidate is never offered for either.
-      availableActions:
-          widget.matchResult.inBatchIndex == null &&
-              widget.matchResult.fillCandidates.isEmpty
-          ? widget.availableActions
-          : widget.availableActions.difference({DuplicateAction.consolidate}),
+      availableActions: widget.availableActions.difference({
+        if (widget.matchResult.inBatchIndex != null ||
+            widget.matchResult.fillCandidates.isNotEmpty)
+          DuplicateAction.consolidate,
+        if (!widget.matchResult.canReplaceSource) DuplicateAction.replaceSource,
+      }),
       isPending: widget.isPending,
       showFillPlanned: widget.matchResult.isFill,
       fillsDraft: widget.matchResult.fillTarget?.kind == FillTargetKind.draft,

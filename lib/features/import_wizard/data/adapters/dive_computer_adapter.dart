@@ -30,7 +30,6 @@ import 'package:submersion/features/dive_log/data/services/dive_consolidation_se
 import 'package:submersion/features/dive_log/data/services/dive_profile_match_finder.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_profile_matcher.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
 import 'package:submersion/features/dive_log/domain/services/recorder_identity.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_source_details.dart';
@@ -1085,9 +1084,7 @@ class DiveComputerAdapter
             dive,
             matchResult.diveId,
             comp,
-            alignment: matchResult.isProfileMatch
-                ? ConsolidationAlignment.bestFit
-                : null,
+            placementSeconds: matchResult.profilePlacementSeconds,
             // A dive the fold refuses is kept standalone, so it must carry
             // the same number an import-as-new would have given it.
             retainSourceDiveNumber: retainSourceDiveNumbers,

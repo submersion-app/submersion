@@ -127,10 +127,10 @@ void main() {
   });
 
   test('the search stays inside the window', () {
-    // 25 minutes of surface before the descent: the true shift (-1500 s) is
-    // outside the 20 minute window, so the result must not exceed it.
-    final r = aligner.align(reef, trace(_reefKnots, lead: 1500));
-    expect(r.offsetSeconds.abs(), lessThanOrEqualTo(1200));
+    // 20 minutes of surface before the descent: the true shift (-1200 s) is
+    // outside the 15 minute window, so the result must not exceed it.
+    final r = aligner.align(reef, trace(_reefKnots, lead: 1200));
+    expect(r.offsetSeconds.abs(), lessThanOrEqualTo(900));
   });
 
   test('a short dive narrows the window to half its span', () {
