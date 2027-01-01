@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_log/domain/services/exposure_protection
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
 
 /// What a cell menu item does (#2984); the menu words it.
@@ -54,6 +55,8 @@ class CellFilterOption {
 /// [surfaceIntervals] is null while the computed intervals are loading, and
 /// [knownComputerIds] lists the computer rows that exist (null while
 /// loading); a cell that depends on either offers nothing until it is known.
+/// [l10n] is what the table's adapter is given, so an item names a value as
+/// its cell does (issue #6380).
 List<CellFilterOption> diveCellFilterOptions({
   required DiveField field,
   required Dive dive,
@@ -62,6 +65,7 @@ List<CellFilterOption> diveCellFilterOptions({
   String Function(String id)? diveTypeLabel,
   Map<String, Duration?>? surfaceIntervals = const {},
   Set<String>? knownComputerIds,
+  AppLocalizations? l10n,
 }) {
   final spec = kDiveColumnFilters[field];
   if (spec == null || spec.kind == DiveColumnFilterKind.headerOnly) {
@@ -93,6 +97,7 @@ List<CellFilterOption> diveCellFilterOptions({
           dive,
           gasModel: units.settings.gasModel,
           diveTypeLabel: diveTypeLabel,
+          l10n: l10n,
         );
   final displayed = field.formatValue(shownValue, units);
   final raw = _queriedValue(field, dive, surfaceIntervals, diveTypeLabel);
