@@ -647,6 +647,12 @@ jobs:
   # Beta runs whose macOS build timed out raised nothing while it was left out.
   # The ref check keeps a workflow_dispatch trial from a branch from paging
   # anyone.
+  #
+  # This job calls always(), so it is the one job here that can run after a
+  # run precheck refused. It does not, because every job it needs is then
+  # skipped and the condition is false. check_workflow_run_guard.py exempts it
+  # for exactly this condition and fails CI when the condition changes: judge
+  # the new one the same way, then update EXEMPT_JOBS there.
   alert:
     name: Alert on failure
     needs: [precheck, build, publish-beta, upload-testflight-ios, upload-testflight-macos, upload-play, deploy-web]

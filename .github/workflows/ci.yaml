@@ -848,7 +848,9 @@ jobs:
         # can start without testing github.event.workflow_run.event, and the
         # head repository when it accepts more than pull request runs. Such a
         # workflow runs with this repository's secrets whatever started the
-        # run it follows (#6360).
+        # run it follows (#6360). A workflow or a job the check cannot read
+        # (a YAML alias, a merge key, a job that is not a plain `id:`) fails
+        # too, so that nothing passes unread.
         run: python3 scripts/checks/check_workflow_run_guard.py
 
       - name: Check every script is indexed and every workflow path exists
