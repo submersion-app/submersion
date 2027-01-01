@@ -912,6 +912,7 @@ void main() {
       expect(uri.path, '/reverse');
       expect(uri.queryParameters['layer'], 'natural');
       expect(uri.queryParameters['extratags'], '1');
+      expect(uri.queryParameters['polygon_geojson'], '1');
       expect(uri.queryParameters['zoom'], '14');
       expect(uri.queryParameters['accept-language'], 'de');
       expect(uri.queryParameters['format'], 'json');
@@ -924,7 +925,18 @@ void main() {
           'class': 'water',
           'type': 'lake',
           'name': 'Lake Lucerne',
-          'boundingbox': ['46.88', '47.08', '8.27', '8.62'],
+          'geojson': {
+            'type': 'Polygon',
+            'coordinates': [
+              [
+                [8.27, 46.88],
+                [8.62, 46.88],
+                [8.62, 47.08],
+                [8.27, 47.08],
+                [8.27, 46.88],
+              ],
+            ],
+          },
           'extratags': {'salt': 'no'},
         }),
       );
@@ -946,6 +958,38 @@ void main() {
       expect(waterOnly.water, fresh);
       expect(waterOnly.bodyOfWater, 'Lake Lucerne');
       expect(server.requestedUris, hasLength(3), reason: 'no address request');
+    });
+
+    test('a sea is confirmed by one request (#6387)', () async {
+      SeaAreaService.setIndexForTesting(
+        SeaAreaIndex([_seaArea('Red Sea', 32.0, 12.0, 20.0)]),
+      );
+      final server = FakeNominatim(body: '{"error": "Unable to geocode"}');
+      final result = await server.run(
+        () => service.lookUpWater(24, 36, languageCode: 'en'),
+      );
+      expect(result.bodyOfWater, 'Red Sea');
+      expect(result.water!.type, WaterType.salt);
+      expect(result.water!.isCertain, isTrue);
+      expect(server.requestedUris, hasLength(1));
+    });
+
+    test('a broken answer is unknown, not unreachable (#6387)', () async {
+      SeaAreaService.setIndexForTesting(
+        SeaAreaIndex([_seaArea('Red Sea', 32.0, 12.0, 20.0)]),
+      );
+      for (final (latitude, longitude) in [(47.027631, 8.400640), (24, 36)]) {
+        final result = await FakeNominatim(body: 'not json').run(
+          () => service.lookUpWater(
+            latitude.toDouble(),
+            longitude.toDouble(),
+            languageCode: 'en',
+          ),
+        );
+        expect(result.networkFailed, isFalse);
+        expect(result.bodyOfWaterUnknown, isTrue);
+        expect(result.water?.isCertain ?? false, isFalse);
+      }
     });
 
     test('water that cannot be asked is unavailable (#6387)', () async {

@@ -13,7 +13,7 @@ its own water type already reads it from there.
 | Source | Answers | Request |
 |---|---|---|
 | Bundled IHO sea table | the sea a position lies in, or within 4 km of | none |
-| OpenStreetMap `salt` tag | salt or fresh, for the lake or river found | the natural-layer request the location lookup already makes, with `extratags=1` |
+| OpenStreetMap `salt` tag | salt or fresh, for the lake or river found | the natural-layer request the location lookup already makes, with `extratags=1` and the outline |
 | Site types | lake, quarry, river | none |
 
 `WaterEvidence` holds what the position says. `suggestWaterType` combines it
@@ -29,7 +29,9 @@ with the site types and says whether the result is certain.
    of Azov; nothing for the Kattegat, the Sea of Marmara and the Rio de la
    Plata; salt for the rest.
 
-The result is certain only when the water holds the position.
+A tagged feature is certain when its outline holds the position. A sea is
+certain when the table's outline holds the position and OpenStreetMap has no
+lake or river there. A feature that is only near a quarry is not its water.
 
 ## Where it is used
 
@@ -44,15 +46,17 @@ The result is certain only when the water holds the position.
   lake, has none.
 - **The sea table is asked before OpenStreetMap**, as the body of water
   already is. The other order would add a request per marine site.
-- **The bulk fill skips uncertain results.** No one sees them one by one. Of
-  the 312 fresh-water sites with a position in the built-in catalogue, the
-  sea table places 15 in a sea, 10 when site types are considered.
+- **The sea table alone is never certain.** Its outlines take in Lake Ladoga,
+  the St. Lawrence, the IJsselmeer and more: 10 of the 312 fresh-water sites
+  with a position in the built-in catalogue lie inside one. The known cases
+  are listed and suggest nothing. The bulk fill, which no one checks site by
+  site, also confirms each sea with one request. The editor does not.
 - **OpenStreetMap answers with the nearest feature when none holds the
-  point**, so a result counts as certain only when the feature's bounding box
-  holds it.
+  point**, so the feature's outline is checked. Its bounding box is not
+  enough: a long lake's box covers much land and other water.
 - **A site that misses only its water type is asked about its water alone.**
-  Every marine site is then answered offline; otherwise the first run after
-  the update would send an address request for each of them.
+  The first run after the update would otherwise send an address request for
+  every site that is already complete.
 - **Existing water types are never replaced**, by a refresh either.
 
 ## Not included

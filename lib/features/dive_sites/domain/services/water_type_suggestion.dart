@@ -18,9 +18,10 @@ const Set<String> _unknownByType = {'cenote', 'spring', 'pool'};
 ///
 /// A tagged feature on OpenStreetMap speaks first, then an inland site
 /// type, then the sea: the sea table reaches a few kilometres inland, so a
-/// quarry by the coast is in reach of it. Certain only when the water holds
-/// the position, and never from the site type alone, as some lakes are
-/// salt.
+/// quarry by the coast is in reach of it. A feature only near a quarry is
+/// other water than the quarry's own. Certain only as the evidence is
+/// ([WaterEvidence.isCertain]), and never from the site type alone, as some
+/// lakes are salt.
 WaterTypeSuggestion? suggestWaterType(
   WaterEvidence? evidence,
   Iterable<String> typeIds,
@@ -28,14 +29,19 @@ WaterTypeSuggestion? suggestWaterType(
   final types = typeIds.toSet();
   if (types.any(_unknownByType.contains)) return null;
   final found = evidence?.type;
-  if (evidence != null && !evidence.isSea && found != null) {
-    return (type: found, certain: evidence.contained);
+  if (evidence != null &&
+      !evidence.isSea &&
+      found != null &&
+      (evidence.contained || !types.contains('quarry'))) {
+    return (type: found, certain: evidence.isCertain);
   }
   if (types.any(_freshByType.contains)) {
     // A river by the sea may be its estuary.
-    if (evidence != null && types.contains('river')) return null;
+    if (evidence != null && evidence.isSea && types.contains('river')) {
+      return null;
+    }
     return (type: WaterType.fresh, certain: false);
   }
   if (evidence == null || found == null) return null;
-  return (type: found, certain: evidence.contained);
+  return (type: found, certain: evidence.isCertain);
 }

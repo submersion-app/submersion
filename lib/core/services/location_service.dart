@@ -143,7 +143,8 @@ class LocationService {
   /// named feature rather than the whole region. Nominatim has no ocean or
   /// sea polygons, so open-sea points come back "Unable to geocode"; the
   /// bundled table in [SeaAreaService] covers those instead. `extratags`
-  /// brings the feature's `salt` tag (issue #6387).
+  /// brings the feature's `salt` tag, and its outline, simplified to about a
+  /// hundred metres, says whether it holds the point (issue #6387).
   static Uri buildNaturalFeatureUri(
     double latitude,
     double longitude, {
@@ -151,6 +152,7 @@ class LocationService {
   }) => Uri.parse(
     'https://nominatim.openstreetmap.org/reverse?format=json'
     '&lat=$latitude&lon=$longitude&zoom=14&layer=natural&extratags=1'
+    '&polygon_geojson=1&polygon_threshold=0.001'
     '&accept-language=${Uri.encodeQueryComponent(languageCode)}',
   );
 
@@ -487,18 +489,81 @@ class LocationService {
 
   /// The body of water at a coordinate and what it says about the kind of
   /// water, without the address: for a site that misses nothing else (issue
-  /// #6387). At sea the bundled table answers and no request is made. Never
-  /// throws: when the water could not be asked it is
-  /// [PlaceLookup.unavailable].
+  /// #6387). A sea that holds the position is confirmed as [confirmWater]
+  /// does. Never throws: it is [PlaceLookup.unavailable] when OpenStreetMap
+  /// cannot be reached, and has [PlaceLookup.bodyOfWaterUnknown] set when
+  /// its answer could not be read.
   Future<PlaceLookup> lookUpWater(
     double latitude,
     double longitude, {
     required String languageCode,
   }) async {
     final water = await _lookupBodyOfWater(latitude, longitude, languageCode);
-    if (water.failed) return const PlaceLookup.unavailable();
-    return PlaceLookup(bodyOfWater: water.name, water: water.evidence);
+    if (water.unreachable) return const PlaceLookup.unavailable();
+    final confirmed = await _confirmed(
+      PlaceLookup(
+        bodyOfWater: water.name,
+        water: water.evidence,
+        bodyOfWaterUnknown: water.failed,
+      ),
+      latitude,
+      longitude,
+      languageCode,
+    );
+    return confirmed.unreachable
+        ? const PlaceLookup.unavailable()
+        : confirmed.lookup;
   }
+
+  /// [lookup] with the sea it found checked against OpenStreetMap, so its
+  /// water is certain enough to be written unseen (issue #6387). One more
+  /// request, and only for a sea of a known kind that holds the position;
+  /// otherwise [lookup] comes back as it is. When it cannot be checked the
+  /// sea stays unconfirmed, with [PlaceLookup.bodyOfWaterUnknown] set.
+  Future<PlaceLookup> confirmWater(
+    PlaceLookup lookup,
+    double latitude,
+    double longitude, {
+    required String languageCode,
+  }) async =>
+      (await _confirmed(lookup, latitude, longitude, languageCode)).lookup;
+
+  Future<({PlaceLookup lookup, bool unreachable})> _confirmed(
+    PlaceLookup lookup,
+    double latitude,
+    double longitude,
+    String languageCode,
+  ) async {
+    final sea = lookup.water;
+    if (sea == null || !sea.canBeConfirmed) {
+      return (lookup: lookup, unreachable: false);
+    }
+    try {
+      final json = await _fetchNominatimJson(
+        buildNaturalFeatureUri(latitude, longitude, languageCode: languageCode),
+        languageCode,
+      );
+      return (
+        lookup: lookup.copyWith(
+          water: confirmSea(sea, json, latitude, longitude),
+        ),
+        unreachable: false,
+      );
+    } catch (e) {
+      _log.warning('Sea could not be confirmed: $e');
+      return (
+        lookup: lookup.copyWith(bodyOfWaterUnknown: true),
+        unreachable: _isUnreachable(e),
+      );
+    }
+  }
+
+  /// Whether [error] is the service itself, unreachable, refusing or
+  /// switched off, rather than one answer that went wrong.
+  static bool _isUnreachable(Object error) =>
+      error is SocketException ||
+      error is _NominatimStatusException ||
+      error is NominatimSwitchedOff;
 
   /// Best-effort: any failure here leaves the address result untouched, and
   /// is reported as `failed` so a caller can tell "no water here" from "the
@@ -515,7 +580,9 @@ class LocationService {
   /// Inland and coastal fresh water is the other way round: lakes, quarries
   /// and fjord interiors are not in the IHO table, and the natural layer
   /// names them well, so a miss there falls through to the network.
-  Future<({String? name, WaterEvidence? evidence, bool failed})>
+  Future<
+    ({String? name, WaterEvidence? evidence, bool failed, bool unreachable})
+  >
   _lookupBodyOfWater(
     double latitude,
     double longitude,
@@ -526,7 +593,12 @@ class LocationService {
     if (sea != null) {
       final name = sea.area.nameIn(languageCode);
       _log.info('Sea area table: $name');
-      return (name: name, evidence: waterEvidenceOfSea(sea), failed: false);
+      return (
+        name: name,
+        evidence: waterEvidenceOfSea(sea, latitude, longitude),
+        failed: false,
+        unreachable: false,
+      );
     }
 
     try {
@@ -540,10 +612,16 @@ class LocationService {
         name: water,
         evidence: waterEvidenceOfFeature(json, latitude, longitude),
         failed: false,
+        unreachable: false,
       );
     } catch (e) {
       _log.warning('Body of water lookup failed: $e');
-      return (name: null, evidence: null, failed: true);
+      return (
+        name: null,
+        evidence: null,
+        failed: true,
+        unreachable: _isUnreachable(e),
+      );
     }
   }
 

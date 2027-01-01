@@ -245,6 +245,7 @@ void main() {
         type: WaterType.salt,
         isSea: true,
         contained: contained,
+        confirmed: contained,
       ),
     );
 

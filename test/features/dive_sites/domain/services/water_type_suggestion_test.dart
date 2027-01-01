@@ -8,11 +8,38 @@ void main() {
   WaterEvidence sea({
     WaterType? type = WaterType.salt,
     bool contained = true,
-  }) => WaterEvidence(type: type, isSea: true, contained: contained);
+    bool confirmed = true,
+  }) => WaterEvidence(
+    type: type,
+    isSea: true,
+    contained: contained,
+    confirmed: confirmed,
+  );
   WaterEvidence tagged(WaterType type, {bool contained = true}) =>
       WaterEvidence(type: type, isSea: false, contained: contained);
 
-  test('a site in a sea takes its water, for certain', () {
+  test('a sea that was not confirmed is not certain', () {
+    expect(suggestWaterType(sea(confirmed: false), const []), (
+      type: WaterType.salt,
+      certain: false,
+    ));
+  });
+
+  test('a salt lagoon beside a quarry is not its water', () {
+    expect(
+      suggestWaterType(tagged(WaterType.salt, contained: false), ['quarry']),
+      (type: WaterType.fresh, certain: false),
+    );
+  });
+
+  test('a river only near a tagged feature takes its water', () {
+    expect(
+      suggestWaterType(tagged(WaterType.fresh, contained: false), ['river']),
+      (type: WaterType.fresh, certain: false),
+    );
+  });
+
+  test('a site in a confirmed sea takes its water, for certain', () {
     expect(suggestWaterType(sea(), const ['reef']), (
       type: WaterType.salt,
       certain: true,

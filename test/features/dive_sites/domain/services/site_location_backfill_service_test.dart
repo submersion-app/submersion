@@ -24,6 +24,27 @@ class _MapLocationService implements LocationService {
   final String? throwOn;
   final List<String> asked = [];
 
+  @override
+  Future<PlaceLookup> confirmWater(
+    PlaceLookup lookup,
+    double latitude,
+    double longitude, {
+    required String languageCode,
+  }) async {
+    confirmed.add('$latitude,$longitude');
+    return lookup.copyWith(
+      water: const WaterEvidence(
+        type: WaterType.salt,
+        isSea: true,
+        contained: true,
+        confirmed: true,
+      ),
+    );
+  }
+
+  /// The points whose sea was confirmed.
+  final List<String> confirmed = [];
+
   /// The points asked about for their water alone.
   final List<String> waterAsked = [];
 
@@ -740,7 +761,12 @@ void main() {
   group('water type (issue #6387)', () {
     const salt = PlaceLookup(
       bodyOfWater: 'Red Sea',
-      water: WaterEvidence(type: WaterType.salt, isSea: true, contained: true),
+      water: WaterEvidence(
+        type: WaterType.salt,
+        isSea: true,
+        contained: true,
+        confirmed: true,
+      ),
     );
     const nearSalt = PlaceLookup(
       bodyOfWater: 'Red Sea',
@@ -793,6 +819,82 @@ void main() {
       final next = await run.candidates();
       expect(next.sites, isEmpty);
       expect(next.alreadyLookedUp, 1);
+    });
+
+    test('a sea found with the address is confirmed first', () async {
+      await sites.createSite(
+        const DiveSite(id: 'new', name: 'new', location: GeoPoint(27, 34)),
+      );
+      await sites.createSite(
+        const DiveSite(
+          id: 'set',
+          name: 'set',
+          waterType: WaterType.brackish,
+          location: GeoPoint(28, 34),
+        ),
+      );
+      const found = PlaceLookup(
+        bodyOfWater: 'Red Sea',
+        water: WaterEvidence(
+          type: WaterType.salt,
+          isSea: true,
+          contained: true,
+        ),
+      );
+      final location = _MapLocationService({
+        '27.0,34.0': found,
+        '28.0,34.0': found,
+      });
+
+      await service(
+        location,
+      ).run(onProgress: (_, _) {}, isCancelled: () => false);
+
+      expect(location.confirmed, ['27.0,34.0'], reason: 'set keeps its own');
+      expect((await sites.getSiteById('new'))!.waterType, WaterType.salt);
+      expect((await sites.getSiteById('set'))!.waterType, WaterType.brackish);
+    });
+
+    test('a broken answer is a failure and the run goes on', () async {
+      await named('w1', const GeoPoint(27, 34));
+      await named('w2', const GeoPoint(28, 34));
+      final memory = _FakeMemory();
+
+      final summary = await service(
+        _MapLocationService({
+          '27.0,34.0': const PlaceLookup(bodyOfWaterUnknown: true),
+          '28.0,34.0': salt,
+        }),
+        memory: memory,
+      ).run(onProgress: (_, _) {}, isCancelled: () => false);
+
+      expect(summary.offline, isFalse);
+      expect(summary.failed, 1);
+      expect(summary.updated, 1);
+      expect(memory.notes, isEmpty);
+    });
+
+    test('the sea table answering first does not hide being offline', () async {
+      await named('w1', const GeoPoint(27, 34));
+      await named('w2', const GeoPoint(28, 34));
+      await named('w3', const GeoPoint(29, 34));
+      const offline = PlaceLookup.unavailable();
+      final location = _MapLocationService({
+        '27.0,34.0': nearSalt,
+        '28.0,34.0': offline,
+        '29.0,34.0': offline,
+      });
+
+      final summary = await service(location).run(
+        targets: [
+          for (final id in ['w1', 'w2', 'w3']) (await sites.getSiteById(id))!,
+        ],
+        onProgress: (_, _) {},
+        isCancelled: () => false,
+      );
+
+      expect(summary.offline, isTrue);
+      expect(location.waterAsked, hasLength(2));
     });
 
     test('water that could not be asked is offered again', () async {

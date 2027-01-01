@@ -110,7 +110,9 @@ class _SiteWaterTypeSuggestionState
       setState(
         () => _sea = (
           point: point,
-          evidence: hit == null ? null : waterEvidenceOfSea(hit),
+          evidence: hit == null
+              ? null
+              : waterEvidenceOfSea(hit, point.latitude, point.longitude),
         ),
       );
     });

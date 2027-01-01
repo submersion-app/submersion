@@ -12,6 +12,7 @@ class WaterEvidence {
     required this.type,
     required this.isSea,
     required this.contained,
+    this.confirmed = false,
   });
 
   /// The kind of water, or null for a sea whose water has no one kind
@@ -27,19 +28,32 @@ class WaterEvidence {
   /// point.
   final bool contained;
 
+  /// For a sea: whether OpenStreetMap was asked too and has no lake or
+  /// river there. The table's outlines are coarse and take in some inland
+  /// water, so a sea alone is never certain.
+  final bool confirmed;
+
+  /// Whether this may be written without the diver seeing it first.
+  bool get isCertain => contained && (!isSea || confirmed);
+
+  /// Whether asking OpenStreetMap could make this sea certain.
+  bool get canBeConfirmed => isSea && contained && !confirmed && type != null;
+
   @override
   bool operator ==(Object other) =>
       other is WaterEvidence &&
       other.type == type &&
       other.isSea == isSea &&
-      other.contained == contained;
+      other.contained == contained &&
+      other.confirmed == confirmed;
 
   @override
-  int get hashCode => Object.hash(type, isSea, contained);
+  int get hashCode => Object.hash(type, isSea, contained, confirmed);
 
   @override
   String toString() =>
-      'WaterEvidence(type: $type, isSea: $isSea, contained: $contained)';
+      'WaterEvidence(type: $type, isSea: $isSea, contained: $contained, '
+      'confirmed: $confirmed)';
 }
 
 /// The seas of the bundled table with brackish surface water, by the
@@ -70,11 +84,51 @@ const Set<String> _mixedSeas = {
 /// Every sea named above, for the test that holds them to the table.
 Set<String> get classifiedSeaNames => {..._brackishSeas, ..._mixedSeas};
 
-/// What the sea at a position says about its water.
-WaterEvidence waterEvidenceOfSea(SeaAreaHit hit) {
+/// Inland and mixed waters that lie inside a sea of the bundled table, as
+/// `[south, west, north, east]`. Found by asking the table about the
+/// fresh-water sites of the built-in catalogue and about large lakes near a
+/// coast. A little sea inside a box only loses its suggestion.
+const List<(double, double, double, double)> _notTheSea = [
+  // Lake Ladoga, the Neva and Lake Onega, in the Gulf of Finland.
+  (60.35, 29.5, 63, 36.5),
+  (59.5, 30.35, 60.35, 36.5),
+  // The St. Lawrence River as far as Quebec.
+  (45, -74.5, 47.2, -70.5),
+  // Lake Maracaibo and the Panama Canal's Gatun Lake, in the Caribbean.
+  (8.9, -72.3, 10.7, -70.9),
+  (9, -80.1, 9.27, -79.6),
+  // The IJsselmeer and Markermeer, in the North Sea.
+  (52.2, 5.05, 53.05, 5.95),
+  // The lakes and bayous of Louisiana, in the Gulf of Mexico.
+  (29.8, -93.5, 30.5, -89.8),
+  // The Chesapeake Bay and the Hudson River.
+  (37, -76.6, 39.7, -75.9),
+  (40.9, -74.05, 42.8, -73.85),
+  // The Lagoa dos Patos and the mouth of the Amazon.
+  (-32, -51.9, -30, -50.8),
+  (-2.5, -52.5, 0, -50),
+];
+
+bool _isInlandWater(double latitude, double longitude) => _notTheSea.any((box) {
+  final (south, west, north, east) = box;
+  return latitude >= south &&
+      latitude <= north &&
+      longitude >= west &&
+      longitude <= east;
+});
+
+/// What the sea the table found at [latitude], [longitude] says about its
+/// water.
+WaterEvidence waterEvidenceOfSea(
+  SeaAreaHit hit,
+  double latitude,
+  double longitude,
+) {
   final name = hit.area.name;
+  final unknown =
+      _mixedSeas.contains(name) || _isInlandWater(latitude, longitude);
   return WaterEvidence(
-    type: _mixedSeas.contains(name)
+    type: unknown
         ? null
         : _brackishSeas.contains(name)
         ? WaterType.brackish
@@ -84,9 +138,9 @@ WaterEvidence waterEvidenceOfSea(SeaAreaHit hit) {
   );
 }
 
-/// What a natural-layer answer from Nominatim, asked with `extratags=1`,
-/// says about the water at [latitude], [longitude]; null when it is no
-/// water feature or carries no `salt=yes` or `salt=no`.
+/// What a natural-layer answer from Nominatim, asked with the feature's tags
+/// and outline, says about the water at [latitude], [longitude]; null when
+/// it is no water feature or carries no `salt=yes` or `salt=no`.
 ///
 /// A missing tag says nothing: salt lakes without one exist.
 WaterEvidence? waterEvidenceOfFeature(
@@ -111,20 +165,73 @@ WaterEvidence? waterEvidenceOfFeature(
   return WaterEvidence(
     type: water,
     isSea: false,
-    contained: _boxHolds(json['boundingbox'], latitude, longitude),
+    contained: _outlineHolds(json['geojson'], latitude, longitude),
   );
 }
 
-/// Whether Nominatim's `[south, north, west, east]` holds the point; false
-/// for anything that is not such a box.
-bool _boxHolds(Object? box, double latitude, double longitude) {
-  if (box is! List || box.length != 4) return false;
-  final edges = [for (final edge in box) double.tryParse('$edge')];
-  if (edges case [final south?, final north?, final west?, final east?]) {
-    return latitude >= south &&
-        latitude <= north &&
-        longitude >= west &&
-        longitude <= east;
+/// [sea] after OpenStreetMap answered [json] for the same position: a tagged
+/// feature that holds it speaks instead, an untagged lake or river leaves
+/// the kind of water open, and anything else confirms the sea.
+WaterEvidence confirmSea(
+  WaterEvidence sea,
+  Map<String, dynamic> json,
+  double latitude,
+  double longitude,
+) {
+  final tagged = waterEvidenceOfFeature(json, latitude, longitude);
+  if (tagged != null && tagged.contained) return tagged;
+  final inLake =
+      json['class'] == 'water' &&
+      _outlineHolds(json['geojson'], latitude, longitude);
+  return WaterEvidence(
+    type: inLake ? null : sea.type,
+    isSea: true,
+    contained: sea.contained,
+    confirmed: !inLake,
+  );
+}
+
+/// Whether a GeoJSON polygon holds the point, outside its holes (a lake's
+/// islands). False for a line, a point or anything unreadable.
+bool _outlineHolds(Object? geojson, double latitude, double longitude) {
+  if (geojson is! Map) return false;
+  final coordinates = geojson['coordinates'];
+  if (coordinates is! List) return false;
+  final polygons = switch (geojson['type']) {
+    'Polygon' => [coordinates],
+    'MultiPolygon' => coordinates,
+    _ => const <Object?>[],
+  };
+  for (final rings in polygons) {
+    if (rings is! List || rings.isEmpty) continue;
+    if (_ringHolds(rings.first, latitude, longitude) &&
+        !rings.skip(1).any((hole) => _ringHolds(hole, latitude, longitude))) {
+      return true;
+    }
   }
   return false;
+}
+
+/// Ray casting over one GeoJSON ring of `[longitude, latitude]` pairs.
+bool _ringHolds(Object? ring, double latitude, double longitude) {
+  if (ring is! List) return false;
+  final points = <(double, double)>[];
+  for (final pair in ring) {
+    if (pair case [final num x, final num y, ...]) {
+      points.add((x.toDouble(), y.toDouble()));
+    } else {
+      return false;
+    }
+  }
+  if (points.length < 4) return false;
+  var inside = false;
+  var (px, py) = points.last;
+  for (final (x, y) in points) {
+    if ((y > latitude) != (py > latitude) &&
+        longitude < (px - x) * (latitude - y) / (py - y) + x) {
+      inside = !inside;
+    }
+    (px, py) = (x, y);
+  }
+  return inside;
 }

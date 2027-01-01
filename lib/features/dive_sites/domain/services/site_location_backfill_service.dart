@@ -25,7 +25,7 @@ class BackfillSummary {
   final int failed;
   final bool cancelled;
 
-  /// The geocoder could not be reached on the first request, so the run
+  /// The geocoder could not be reached before it had answered once, so the run
   /// stopped before collecting one failure per site.
   final bool offline;
 }
@@ -240,26 +240,50 @@ class SiteLocationBackfillService {
         now.longitude == asked.longitude;
   }
 
-  /// Asks about [site]'s position. A fill that misses only the water type
-  /// asks for the water alone, which at sea needs no request at all (issue
-  /// #6387).
-  Future<PlaceLookup> _lookUp(DiveSite site, GeoPoint point) {
+  /// Whether a fill asks about [site]'s water alone, as it misses nothing
+  /// but the water type (issue #6387).
+  bool _waterOnly(DiveSite site) {
     final blank = blankLocationFields(site);
-    final waterOnly =
-        mode == SiteLocationLookupMode.fillMissing &&
+    return mode == SiteLocationLookupMode.fillMissing &&
         blank.length == 1 &&
         blank.contains(SiteLocationField.waterType);
-    return waterOnly
-        ? _location.lookUpWater(
-            point.latitude,
-            point.longitude,
-            languageCode: _languageCode,
-          )
-        : _location.reverseGeocode(
-            point.latitude,
-            point.longitude,
-            languageCode: _languageCode,
-          );
+  }
+
+  /// Asks about [site]'s position. A sea found for a site with no water type
+  /// is confirmed, since no one sees what this run writes.
+  Future<PlaceLookup> _lookUp(DiveSite site, GeoPoint point) async {
+    if (_waterOnly(site)) {
+      return _location.lookUpWater(
+        point.latitude,
+        point.longitude,
+        languageCode: _languageCode,
+      );
+    }
+    final lookup = await _location.reverseGeocode(
+      point.latitude,
+      point.longitude,
+      languageCode: _languageCode,
+    );
+    if (site.waterType != null || !(lookup.water?.canBeConfirmed ?? false)) {
+      return lookup;
+    }
+    return _location.confirmWater(
+      lookup,
+      point.latitude,
+      point.longitude,
+      languageCode: _languageCode,
+    );
+  }
+
+  /// Whether the bundled sea table alone answered [lookup], so it says
+  /// nothing about the network being there.
+  bool _answeredOffline(DiveSite site, PlaceLookup lookup) {
+    final water = lookup.water;
+    return _waterOnly(site) &&
+        water != null &&
+        water.isSea &&
+        !water.confirmed &&
+        !lookup.bodyOfWaterUnknown;
   }
 
   Future<BackfillSummary> _runInner({
@@ -274,6 +298,8 @@ class SiteLocationBackfillService {
     var unchanged = 0;
     var failed = 0;
     var done = 0;
+    // Whether the geocoder has answered in this run.
+    var reached = false;
     final stored = await _readNotes();
     var notes = stored;
     onProgress(done, total);
@@ -293,7 +319,7 @@ class SiteLocationBackfillService {
       try {
         final lookup = await _lookUp(site, point);
         if (lookup.networkFailed) {
-          if (done == 0) {
+          if (!reached) {
             return BackfillSummary(
               total: total,
               updated: updated,
@@ -304,6 +330,7 @@ class SiteLocationBackfillService {
           }
           failed++;
         } else {
+          if (!_answeredOffline(site, lookup)) reached = true;
           // The write itself checks the coordinates inside its transaction,
           // so an answer for where a site used to be is never written to
           // where it is now.
@@ -317,7 +344,9 @@ class SiteLocationBackfillService {
           final moved = after != null && !_stillAt(after, point);
           if (wrote) {
             updated++;
-          } else if (moved || lookup.addressUnknown) {
+          } else if (moved ||
+              lookup.addressUnknown ||
+              (lookup.bodyOfWaterUnknown && _waterOnly(site))) {
             // Neither is a site OpenStreetMap had nothing for, which is
             // what "unchanged" tells the diver: the lookup answered for a
             // place the site has left, or its address request failed.

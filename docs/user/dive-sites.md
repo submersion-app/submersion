@@ -307,7 +307,7 @@ A site you add arrives with everything the catalogue holds for it: name, descrip
 
 **A lake** opens its lake map. Its row says how many of your own sites lie in it, shows the size of its download, and has the button that downloads it for use without a connection. A lake on a border is listed under each of its countries.
 
-The overflow menu on the Sites list also offers **Fill in missing location details** (looks up the place names and water type of sites that have coordinates but miss any of them; a water type is only filled in when the site lies inside a known sea or a lake marked as salt or fresh) and **Refresh place names** (looks them up again, in your chosen place-name language).
+The overflow menu on the Sites list also offers **Fill in missing location details** (looks up the place names and water type of sites that have coordinates but miss any of them; a water type is only filled in when OpenStreetMap confirms that the site lies in the sea, or in a lake marked as salt or fresh) and **Refresh place names** (looks them up again, in your chosen place-name language).
 
 ## Picking a site for a dive
 
