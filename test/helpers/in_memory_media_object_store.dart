@@ -77,7 +77,11 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
     final emit = emitResumeState;
     if (emit != null) onResumeStateChanged?.call(emit);
     onProgress?.call(bytes.length, bytes.length);
+    await onPut?.call(key);
   }
+
+  /// Called after each object is stored, before putFile returns.
+  FutureOr<void> Function(String key)? onPut;
 
   @override
   Future<void> getFile(

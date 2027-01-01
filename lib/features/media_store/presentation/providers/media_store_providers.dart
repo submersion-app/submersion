@@ -55,6 +55,7 @@ import 'package:submersion/features/media_store/domain/media_transfer_summary.da
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_delete_guards.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -722,6 +723,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
               takesOver: takesOver,
               agreed: () async => await agreedAt(attachedId) != null,
               maySendThumbnail: gate.maySendThumbnail,
+              deleteGuard: () => removalDeleteGuard(ref, attachedId),
             );
       // Suspend all transfers when this device detached or when the store no
       // longer carries the marker this device attached to (wiped or

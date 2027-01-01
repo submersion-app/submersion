@@ -97,17 +97,53 @@ void main() {
     await policy.set(PhotoLibraryKind.apple, true);
     await until((left) => left?.count == 2 && left?.bytes == 1000);
 
-    await container.read(libraryCopyRemovalProvider).start();
+    final removal = container.read(libraryCopyRemovalProvider);
+    await removal.start(container.read(libraryFullCopiesProvider)!.terms);
     await until((left) => left?.removing == 2);
 
-    await LibraryFullCopiesRepository().clearFullCopyStamps(id);
+    await LibraryFullCopiesRepository().clearCopyStamp(
+      (await MediaRepository().getMediaById(id))!,
+      original: true,
+    );
     await until((left) => left?.count == 1);
 
-    await container.read(libraryCopyRemovalProvider).stop();
+    await removal.stop();
     await until((left) => left?.removing == 0);
 
     await policy.set(PhotoLibraryKind.apple, false);
     await until((left) => left?.count == 0);
+  });
+
+  // The rule reads the same before and after, so nothing but the setting
+  // itself says that the offer on the page is out of date.
+  test('the offer follows a switch set again elsewhere', () async {
+    await addCopy('one');
+    container.listen(libraryFullCopiesProvider, (_, _) {});
+    await container
+        .read(libraryThumbnailsPolicyProvider)
+        .set(PhotoLibraryKind.apple, true);
+    await until((left) => left?.count == 1);
+    final before = container.read(libraryFullCopiesProvider)!.terms!;
+    expect(before.storeId, 's1');
+
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          const SettingsCompanion(
+            key: Value(LibraryThumbnailsPolicy.appleKey),
+            value: Value('true'),
+            updatedAt: Value(1000),
+          ),
+        );
+    await until(
+      (left) => left?.terms != null && left!.terms != before && left.count == 1,
+    );
+    final removal = container.read(libraryCopyRemovalProvider);
+    expect(await removal.start(before), isNull);
+    expect(
+      await removal.start(container.read(libraryFullCopiesProvider)!.terms),
+      1,
+    );
   });
 
   // What a removal asks before it deletes. This device only ever reads the
@@ -119,7 +155,8 @@ void main() {
         .read(libraryThumbnailsPolicyProvider)
         .set(PhotoLibraryKind.apple, true);
     expect(await agreedAt('s1'), isNull);
-    expect(await container.read(libraryCopyRemovalProvider).start(), 1);
+    final removal = container.read(libraryCopyRemovalProvider);
+    expect(await removal.start((await removal.left()).terms), 1);
     expect(await agreedAt('s1'), isNotNull);
     expect(await agreedAt('s2'), isNull);
 

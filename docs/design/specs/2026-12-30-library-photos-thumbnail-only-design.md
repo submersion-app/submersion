@@ -131,8 +131,8 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
      uploaded: a gallery app may save an edit over the original, and the copy is
      then the only unedited one. Dates cannot tell, since an edit can fall
      between the upload reading the photo and its first record.
-  3. Only then does the full copy go. It stays if another item with the same
-     bytes still needs it.
+  3. Only then does the full copy go. It stays if another item still needs that
+     copy.
 - An item that fails a check keeps its full copy, and so does one linked by an
   old Android phone. When the run ends, the row says how many stay and why: "38
   full copies stay: not found in this device's library."
@@ -166,6 +166,19 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
 - An item can have several copies, each a delete of its own in the store. The
   switch, the agreement, the bytes on record and who else needs them are checked
   again before every one, and the first no leaves the rest.
+- "Remove copies" is a yes to what the dialog described: the store it was opened
+  for, and the switch as it was set then. If either changed while it was open,
+  nothing starts and the page says so.
+- No copy is deleted while a sync runs, nor after a sync, a restore or a change
+  of the attached store that began since the removal did: these are the guards
+  the storage cleanup has. The removal is put off for a minute and starts over.
+- What was deleted is taken off an item's record only while the record still
+  names the same bytes, store and upload. One that arrived by sync meanwhile is
+  about another copy.
+- The same photo linked as `.jpg` and `.jpeg` has a copy under each name. An item
+  that needs the bytes keeps the copy under its own name, and the other one may
+  go once that copy is seen in the store. Until the item has one on record, both
+  stay, and both stay on record, so the row still offers what is left.
 - Turning the switch off stops removals that have not run yet.
 
 ### Turning it off

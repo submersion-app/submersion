@@ -40,8 +40,8 @@ class _LibraryThumbnailsSettingsState
     final l10n = context.l10n;
     final on = _saving ?? rule.ownIsOn;
     final apple = library == PhotoLibraryKind.apple;
-    // Watched here, not in the row: the dialog names the account.
-    final account = ref.watch(photosCopiesProvider).value?.label;
+    // Kept loaded: the dialog names the account.
+    ref.watch(photosCopiesProvider);
     final left = rule.ownIsOn ? ref.watch(libraryFullCopiesProvider) : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -62,23 +62,19 @@ class _LibraryThumbnailsSettingsState
           value: on,
           onChanged: _saving != null
               ? null
-              : (value) => _save(library, account, value: value),
+              : (value) => _save(library, value: value),
         ),
         if (on && left != null && !left.isEmpty)
           _FullCopiesRow(
             left: left,
             apple: apple,
-            onTap: () => _offerRemoval(library, account, left),
+            onTap: () => _offerRemoval(library, left),
           ),
       ],
     );
   }
 
-  Future<void> _save(
-    PhotoLibraryKind library,
-    String? account, {
-    required bool value,
-  }) async {
+  Future<void> _save(PhotoLibraryKind library, {required bool value}) async {
     // Captured before the first await: the write, and the removals it
     // stops, must finish even when the page is left meanwhile.
     final container = ProviderScope.containerOf(context, listen: false);
@@ -128,17 +124,27 @@ class _LibraryThumbnailsSettingsState
     if (!mounted) return;
     setState(() => _saving = null);
     if (left != null && left.count > 0) {
-      await _offerRemoval(library, account, left);
+      await _offerRemoval(library, left);
     }
   }
 
   Future<void> _offerRemoval(
     PhotoLibraryKind library,
-    String? account,
     FullCopiesLeft left,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.l10n.settings_photos_fullCopies_startFailed;
+    void sayFailed() {
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(failed)));
+      }
+    }
+
+    // Named only when it is where these copies are: the two load apart.
+    final copies = ref.read(photosCopiesProvider).value;
+    final account = copies?.store?.id == left.terms?.storeId
+        ? copies?.label
+        : null;
     final removal = ref.read(libraryCopyRemovalProvider);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -160,14 +166,14 @@ class _LibraryThumbnailsSettingsState
       return;
     }
     try {
-      await removal.start();
+      // Refused when the store or the switch changed while the dialog was
+      // open. By the next tap the row offers what there is now.
+      if (await removal.start(left.terms) == null) sayFailed();
     } catch (e) {
       LoggerService.forClass(
         LibraryThumbnailsSettings,
       ).warning('Queueing the removals failed', error: e);
-      if (messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(failed)));
-      }
+      sayFailed();
     }
   }
 }

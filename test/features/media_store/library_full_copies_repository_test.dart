@@ -192,23 +192,87 @@ void main() {
     });
   });
 
-  test('clearing keeps the thumbnail and queues the change to sync', () async {
-    final id = await add(rendition: 1000, renditionSize: 70);
-    await db.delete(db.syncRecords).go();
+  group('clearing a stamp', () {
+    Future<MediaData> row(String id) =>
+        (db.select(db.media)..where((m) => m.id.equals(id))).getSingle();
+    Future<MediaItem> seen(String id) async => (await media.getMediaById(id))!;
 
-    await copies.clearFullCopyStamps(id);
+    test('keeps the rest and queues the change to sync', () async {
+      final id = await add(rendition: 1000, renditionSize: 70);
+      await db.delete(db.syncRecords).go();
 
-    final row = await (db.select(
-      db.media,
-    )..where((m) => m.id.equals(id))).getSingle();
-    expect(row.remoteUploadedAt, isNull);
-    expect(row.remoteCompressedUploadedAt, isNull);
-    expect(row.compressedLevel, isNull);
-    expect(row.compressedSizeBytes, isNull);
-    expect(row.remoteThumbUploadedAt, 1000);
-    expect(row.contentHash, 'hash');
-    expect(row.uploadFactsHlc, isNotNull);
-    final pending = await db.select(db.syncRecords).get();
-    expect([for (final r in pending) r.recordId], contains(id));
+      expect(
+        await copies.clearCopyStamp(await seen(id), original: true),
+        isTrue,
+      );
+      expect((await row(id)).remoteUploadedAt, isNull);
+      expect((await row(id)).remoteCompressedUploadedAt, 1000);
+
+      expect(
+        await copies.clearCopyStamp(await seen(id), original: false),
+        isTrue,
+      );
+      final cleared = await row(id);
+      expect(cleared.remoteCompressedUploadedAt, isNull);
+      expect(cleared.compressedLevel, isNull);
+      expect(cleared.compressedSizeBytes, isNull);
+      expect(cleared.remoteThumbUploadedAt, 1000);
+      expect(cleared.contentHash, 'hash');
+      expect(cleared.uploadFactsHlc, isNotNull);
+      final pending = await db.select(db.syncRecords).get();
+      expect([for (final r in pending) r.recordId], contains(id));
+    });
+
+    test('works for one that names no store', () async {
+      final id = await add(storeId: null);
+      expect(
+        await copies.clearCopyStamp(await seen(id), original: true),
+        isTrue,
+      );
+      expect((await row(id)).remoteUploadedAt, isNull);
+    });
+
+    for (final (what, change) in [
+      ('bytes', const MediaCompanion(contentHash: Value('newer'))),
+      ('store', const MediaCompanion(remoteStoreId: Value('s2'))),
+      (
+        'stamps',
+        const MediaCompanion(
+          remoteUploadedAt: Value(2000),
+          remoteCompressedUploadedAt: Value(2000),
+        ),
+      ),
+    ]) {
+      test('leaves a record with other $what alone', () async {
+        final id = await add(rendition: 1000, renditionSize: 70);
+        final before = await seen(id);
+        await (db.update(
+          db.media,
+        )..where((m) => m.id.equals(id))).write(change);
+        await db.delete(db.syncRecords).go();
+
+        for (final original in [true, false]) {
+          expect(
+            await copies.clearCopyStamp(before, original: original),
+            isFalse,
+          );
+        }
+        expect((await row(id)).remoteUploadedAt, isNotNull);
+        expect((await row(id)).remoteCompressedUploadedAt, isNotNull);
+        expect((await row(id)).compressedSizeBytes, 70);
+        expect(await db.select(db.syncRecords).get(), isEmpty);
+      });
+    }
+  });
+
+  test('a write for some bytes is not made for others', () async {
+    final id = await add();
+    var writes = 0;
+    Future<bool> write() async => ++writes > 0;
+
+    expect(await copies.ifBytesAre(id, 'hash', write), isTrue);
+    expect(await copies.ifBytesAre(id, 'newer', write), isFalse);
+    expect(await copies.ifBytesAre('gone', 'hash', write), isFalse);
+    expect(writes, 1);
   });
 }

@@ -178,8 +178,9 @@ space they take.
 Removal runs in the background and appears under Uploads. Nothing is ever
 deleted from your photo library, and each full copy goes only when:
 
-- the same photo is in this device's photo library at that moment, and
-- its thumbnail is in your account.
+- the same photo is in this device's photo library at that moment,
+- its thumbnail is in your account, and
+- no other item in your logbook still needs that copy.
 
 A copy that fails a check stays, and the row says why. An Android phone removes
 only copies of photos it attached itself, and keeps the copy of one that was
@@ -187,7 +188,8 @@ renamed, or whose file is no longer the one that was uploaded: some gallery apps
 save an edit over the original. That includes photos you wrote dive data into from Submersion. Any of
 your Apple devices can remove copies of Apple Photos items.
 
-If your devices sync, removal waits until this one has caught up with the others.
+If your devices sync, removal waits until this one has caught up with the others,
+and pauses while a sync or a restore runs.
 Turning the switch off on any device ends a removal that is still waiting, even if
 you turn it back on. Choose **Remove full copies** to start again.
 A missing thumbnail has to be uploaded first, and over cellular that follows your

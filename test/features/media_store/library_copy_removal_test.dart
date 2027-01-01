@@ -35,11 +35,14 @@ const RemovalTally _noRemovals = (outstanding: {}, kept: {});
 void main() {
   group('what is left', () {
     test('counts items, and shared bytes once', () {
-      final left = FullCopiesLeft.of([
-        _copy('a', hash: 'same', bytes: 100),
-        _copy('b', hash: 'same', bytes: 120),
-        _copy('c', bytes: 30),
-      ], _noRemovals);
+      final left = FullCopiesLeft.of((
+        terms: null,
+        copies: [
+          _copy('a', hash: 'same', bytes: 100),
+          _copy('b', hash: 'same', bytes: 120),
+          _copy('c', bytes: 30),
+        ],
+      ), _noRemovals);
       expect(left.count, 3);
       expect(left.bytes, 150);
       expect(left.isEmpty, isFalse);
@@ -47,7 +50,10 @@ void main() {
 
     test('tells what is under way from what stays, and why', () {
       final left = FullCopiesLeft.of(
-        [_copy('a'), _copy('b'), _copy('c'), _copy('d'), _copy('e')],
+        (
+          terms: null,
+          copies: [_copy('a'), _copy('b'), _copy('c'), _copy('d'), _copy('e')],
+        ),
         (
           outstanding: {'a'},
           kept: {
@@ -65,10 +71,10 @@ void main() {
     });
 
     test('forgets a kept copy that is gone from the store since', () {
-      final left = FullCopiesLeft.of(const [], (
-        outstanding: {},
-        kept: {'a': CopyKept.notFound},
-      ));
+      final left = FullCopiesLeft.of(
+        (terms: null, copies: const []),
+        (outstanding: {}, kept: {'a': CopyKept.notFound}),
+      );
       expect(left.notFound, 0);
       expect(left.isEmpty, isTrue);
     });
@@ -114,9 +120,12 @@ void main() {
       switchedAt: () async => switched == null ? switchedAt : switched(),
     );
 
+    final terms = (storeId: 's1', switchedAt: switchedAt);
+
     test('start queues every copy and wakes the worker', () async {
       final copies = _Copies([_copy('a'), _copy('b')]);
-      expect(await removal(copies).start(), 2);
+      final r = removal(copies);
+      expect(await r.start((await r.left()).terms), 2);
       final tally = await queue.watchRemovals().first;
       expect(tally.outstanding, {'a', 'b'});
       expect(copies.askedStore, 's1');
@@ -128,13 +137,13 @@ void main() {
         _Copies([_copy('a')]),
         drain: () async => throw StateError('store is closed'),
       );
-      expect(await r.start(), 1);
+      expect(await r.start(terms), 1);
       expect((await queue.watchRemovals().first).outstanding, {'a'});
     });
 
     test('stop drops the ones that have not begun', () async {
       final r = removal(_Copies([_copy('a'), _copy('b')]));
-      await r.start();
+      await r.start(terms);
       await r.stop();
       expect((await queue.watchRemovals().first).outstanding, isEmpty);
     });
@@ -144,42 +153,85 @@ void main() {
       Future<DateTime?> granted() =>
           consent.grantedAt('s1', switchedAt: switchedAt);
       expect(await granted(), isNull);
-      await r.start();
+      await r.start(terms);
       expect(await granted(), isNotNull);
       await r.decline();
       expect(await granted(), isNull);
-      await r.start();
+      await r.start(terms);
       await r.stop();
       expect(await granted(), isNull);
     });
 
-    test('starting again agrees under the switch as it is now', () async {
-      var at = switchedAt;
-      final r = removal(_Copies([_copy('a')]), switched: () => at);
-      await r.start();
-      at = DateTime(2026, 7, 2);
-      expect(await consent.grantedAt('s1', switchedAt: at), isNull);
-      await r.start();
-      expect(await consent.grantedAt('s1', switchedAt: at), isNotNull);
+    // The user reads the question for as long as they like.
+    group('an offer confirmed after', () {
+      late DateTime at;
+      late String attached;
+      late LibraryCopyRemoval r;
+
+      setUp(() {
+        at = switchedAt;
+        attached = 's1';
+        r = LibraryCopyRemoval(
+          copies: _Copies([_copy('a')]),
+          queue: queue,
+          rule: () async => const LibraryThumbnailRule(
+            apple: true,
+            deviceId: 'me',
+            library: PhotoLibraryKind.apple,
+          ),
+          storeId: () async => attached,
+          announcedStoreId: () async => null,
+          drain: () async => kicks++,
+          consent: consent,
+          switchedAt: () async => at,
+        );
+      });
+
+      Future<void> expectRefused(RemovalTerms? offered) async {
+        expect(await r.start(offered), isNull);
+        expect((await queue.watchRemovals().first).outstanding, isEmpty);
+        expect(await consent.grantedAt(attached, switchedAt: at), isNull);
+        expect(kicks, 0);
+      }
+
+      test('another store was attached is no yes for that one', () async {
+        final offered = (await r.left()).terms;
+        attached = 's2';
+        await expectRefused(offered);
+      });
+
+      test('the switch was changed is no yes under the new one', () async {
+        final offered = (await r.left()).terms;
+        at = DateTime(2026, 7, 2);
+        await expectRefused(offered);
+        // Asked again, it is.
+        expect(await r.start((await r.left()).terms), 1);
+        expect(await consent.grantedAt('s1', switchedAt: at), isNotNull);
+      });
+
+      test('no terms is a yes to nothing', () => expectRefused(null));
     });
 
     test('queues nothing that no agreement could cover', () async {
       final copies = _Copies([_copy('a')]);
-      expect(await removal(copies, switched: () => null).start(), 0);
-      expect(await removal(copies, storeId: null).start(), 0);
+      expect(await removal(copies, switched: () => null).start(terms), isNull);
+      expect(await removal(copies, storeId: null).start(terms), isNull);
       expect((await queue.watchRemovals().first).outstanding, isEmpty);
     });
 
     test('finds nothing with the switch off or no store', () async {
       final copies = _Copies([_copy('a')]);
-      expect(await removal(copies, on: false).find(), isEmpty);
-      expect(await removal(copies, storeId: null).find(), isEmpty);
+      expect((await removal(copies, on: false).find()).copies, isEmpty);
+      expect((await removal(copies, storeId: null).find()).copies, isEmpty);
     });
 
     test('finds nothing in a store the library has left', () async {
       final copies = _Copies([_copy('a')]);
-      expect(await removal(copies, announced: 's2').find(), isEmpty);
-      expect(await removal(copies, announced: null).find(), hasLength(1));
+      expect((await removal(copies, announced: 's2').find()).copies, isEmpty);
+      expect(
+        (await removal(copies, announced: null).find()).copies,
+        hasLength(1),
+      );
     });
   });
 }

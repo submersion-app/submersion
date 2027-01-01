@@ -135,29 +135,83 @@ class LibraryFullCopiesRepository {
     return null;
   }
 
-  /// Records that [mediaId]'s full copies are gone from the store. Its
-  /// thumbnail stamp stays, so it still counts as copied.
-  Future<void> clearFullCopyStamps(String mediaId) async {
+  /// Records that one full copy of [seen] is no longer its own: the
+  /// [original], or else the compressed one. Its thumbnail stamp stays, so it
+  /// still counts as copied.
+  ///
+  /// Only while the row still has on record what [seen] has: the same bytes,
+  /// store and stamp. The copy went in a call to the store, and a sync in the
+  /// meantime may have brought the record of another one, which is still
+  /// there. Returns whether it was recorded.
+  Future<bool> clearCopyStamp(MediaItem seen, {required bool original}) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     // One transaction, for the reason MediaRepository.clearRemoteUploaded
     // gives: a fact and the clock that orders it must not come apart.
-    await _db.transaction(() async {
-      await (_db.update(_db.media)..where((m) => m.id.equals(mediaId))).write(
-        MediaCompanion(
-          remoteUploadedAt: const Value(null),
-          remoteCompressedUploadedAt: const Value(null),
-          compressedLevel: const Value(null),
-          compressedSizeBytes: const Value(null),
-          updatedAt: Value(now),
-        ),
-      );
+    final cleared = await _db.transaction(() async {
+      final rows =
+          await (_db.update(
+            _db.media,
+          )..where((m) => _sameCopy(m, seen, original: original))).write(
+            original
+                ? MediaCompanion(
+                    remoteUploadedAt: const Value(null),
+                    updatedAt: Value(now),
+                  )
+                : MediaCompanion(
+                    remoteCompressedUploadedAt: const Value(null),
+                    compressedLevel: const Value(null),
+                    compressedSizeBytes: const Value(null),
+                    updatedAt: Value(now),
+                  ),
+          );
+      if (rows == 0) return false;
       await _syncRepository.markFactsPending(
         entityType: 'media',
-        recordId: mediaId,
+        recordId: seen.id,
         localUpdatedAt: now,
         group: SyncFactGroups.mediaUpload,
       );
+      return true;
     });
-    SyncEventBus.notifyLocalChange();
+    if (cleared) SyncEventBus.notifyLocalChange();
+    return cleared;
   }
+
+  /// Whether the row still has the copy on record that [seen] has. Never for
+  /// one [seen] does not have.
+  static Expression<bool> _sameCopy(
+    $MediaTable m,
+    MediaItem seen, {
+    required bool original,
+  }) {
+    final stamp = original
+        ? seen.remoteUploadedAt
+        : seen.remoteCompressedUploadedAt;
+    final hash = seen.contentHash;
+    if (stamp == null || hash == null) return const Constant(false);
+    return m.id.equals(seen.id) &
+        m.contentHash.equals(hash) &
+        m.remoteStoreId.equalsNullable(seen.remoteStoreId) &
+        (original ? m.remoteUploadedAt : m.remoteCompressedUploadedAt).equals(
+          stamp.millisecondsSinceEpoch,
+        );
+  }
+
+  /// Runs [write] if [mediaId] still has the bytes [contentHash] names, as
+  /// one step with the question. Returns false when it does not, or what
+  /// [write] answered.
+  Future<bool> ifBytesAre(
+    String mediaId,
+    String contentHash,
+    Future<bool> Function() write,
+  ) => SyncEventBus.holdNotices(
+    () => _db.transaction(() async {
+      final row =
+          await (_db.select(_db.media)..where(
+                (m) => m.id.equals(mediaId) & m.contentHash.equals(contentHash),
+              ))
+              .getSingleOrNull();
+      return row != null && await write();
+    }),
+  );
 }

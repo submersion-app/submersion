@@ -74,6 +74,7 @@ class _RecordingRemovalProcessor extends FullCopyRemovalProcessor {
     required super.takesOver,
     required super.agreed,
     required super.maySendThumbnail,
+    required super.deleteGuard,
   });
 
   final MediaTransferQueueRepository queueRef;
@@ -188,6 +189,8 @@ void main() {
       takesOver: () async => true,
       agreed: () async => true,
       maySendThumbnail: () async => true,
+      deleteGuard: () async =>
+          () => true,
     );
     await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
     await disposed(

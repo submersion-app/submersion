@@ -18,6 +18,8 @@ import 'package:submersion/core/services/media_store/media_store_attach_state.da
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
+import 'package:submersion/core/services/storage/gc/storage_gc_store.dart';
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/library_photo_check.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
@@ -56,9 +58,18 @@ class _Network implements NetworkStatusService {
 
 /// Finds every photo in the library.
 class _PhotoCheck implements LibraryPhotoCheck {
+  _PhotoCheck(this.whileChecking);
+
+  final Future<void> Function()? whileChecking;
+
   @override
-  Future<LibraryPresence> check(MediaItem item, LibraryThumbnailRule rule) =>
-      Future.value(LibraryPresence.present);
+  Future<LibraryPresence> check(
+    MediaItem item,
+    LibraryThumbnailRule rule,
+  ) async {
+    await whileChecking?.call();
+    return LibraryPresence.present;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -122,10 +133,11 @@ void main() {
   /// Queues the removal of one of this device's photos and runs it through
   /// the runtime of a device with the photo library [library]. Returns the
   /// photo's id. Without [agreed], the user's yes was for an earlier change
-  /// of the switch.
+  /// of the switch. Returns too when the removal was put off.
   Future<String> remove({
     required PhotoLibraryKind? library,
     bool agreed = true,
+    Future<void> Function()? whileChecking,
   }) async {
     final photo = await MediaRepository().createMedia(
       MediaItem(
@@ -168,7 +180,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         cloudStorageProviderProvider.overrideWithValue(null),
         photoLibraryKindProvider.overrideWithValue(library),
-        libraryPhotoCheckProvider.overrideWithValue(_PhotoCheck()),
+        libraryPhotoCheckProvider.overrideWithValue(_PhotoCheck(whileChecking)),
         networkStatusServiceProvider.overrideWithValue(network),
         // The real one is rebuilt, and the runtime with it, once the
         // connected accounts have loaded.
@@ -185,7 +197,9 @@ void main() {
     // runs the removal is awaited here and none outlives the test.
     final deadline = DateTime.now().add(const Duration(seconds: 10));
     while (network.asked == 0 ||
-        (await queue.allForTesting()).any((r) => r.state == 'pending')) {
+        (await queue.allForTesting()).any(
+          (r) => r.state == 'pending' && r.nextAttemptAt == null,
+        )) {
       if (DateTime.now().isAfter(deadline)) {
         fail('stuck at ${(await queue.allForTesting()).single}');
       }
@@ -222,6 +236,41 @@ void main() {
       isNotNull,
     );
   });
+
+  for (final (what, happens) in [
+    ('a sync', () => SyncCoordinator.run(() async {})),
+    (
+      'a restore',
+      () async => StorageGcStore.markRestored(
+        await SharedPreferences.getInstance(),
+        DateTime.now(),
+      ),
+    ),
+    (
+      'another store',
+      () => MediaStoreAttachState().setAttached(
+        'store-2',
+        providerType: CloudProviderType.s3,
+      ),
+    ),
+  ]) {
+    test('not after $what during the library check', () async {
+      addTearDown(SyncCoordinator.reset);
+      final id = await remove(
+        library: PhotoLibraryKind.apple,
+        whileChecking: happens,
+      );
+
+      final row = (await MediaTransferQueueRepository().allForTesting()).single;
+      expect(row.state, 'pending');
+      expect(row.attempts, 0);
+      expect(store.objects.keys, contains(original));
+      expect(
+        (await MediaRepository().getMediaById(id))!.remoteUploadedAt,
+        isNotNull,
+      );
+    });
+  }
 
   test('a device without one never does', () async {
     final id = await remove(library: null);

@@ -78,6 +78,8 @@ void main() {
   late bool takesOver;
   late bool agreed;
   late bool maySend;
+  late bool mayDelete;
+  var guardsTaken = 0;
   late FullCopyRemovalProcessor processor;
   late String me;
   final checked = <String>[];
@@ -104,6 +106,8 @@ void main() {
     takesOver = true;
     agreed = true;
     maySend = true;
+    mayDelete = true;
+    guardsTaken = 0;
     checked.clear();
     whileChecking = null;
     processor = FullCopyRemovalProcessor(
@@ -127,6 +131,10 @@ void main() {
       takesOver: () async => takesOver,
       agreed: () async => agreed,
       maySendThumbnail: () async => maySend,
+      deleteGuard: () async {
+        guardsTaken++;
+        return () => mayDelete;
+      },
     );
     store.objects[original] = [1, 2, 3];
     store.objects[rendition] = [4, 5];
@@ -192,8 +200,14 @@ void main() {
 
   /// A removal that no longer applies leaves the queue: finished, it would
   /// read as a copy removed.
-  Future<void> expectDropped(String id) async {
-    await queue.enqueueRemovals([(mediaId: id, contentHash: hash)]);
+  Future<void> expectDropped(
+    String id, {
+    List<String> strays = const [],
+  }) async {
+    await queue.enqueueRemovals(
+      [(mediaId: id, contentHash: hash)],
+      strayKeys: {id: strays},
+    );
     await processor.process((await queue.allForTesting()).single);
     expect(await queue.allForTesting(), isEmpty);
   }
@@ -464,7 +478,147 @@ void main() {
     final id = await add();
     await add(source: MediaSourceType.localFile, uploaded: null);
 
-    await run(id);
+    await expectDropped(id);
+    // On record as well, or nothing would offer to remove it later.
+    expectAllKept(await read(id));
+  });
+
+  // One photo linked as .jpg and .jpeg has an original under each name, and
+  // whoever needs the bytes needs only its own.
+  group('another item needs the same bytes under another name', () {
+    final theirs = StoreKeys.objectKey(hash, extension: 'jpeg');
+
+    Future<String> addFile({int? uploaded = 1000, int? compressed}) => add(
+      source: MediaSourceType.localFile,
+      filename: 'reef.jpeg',
+      uploaded: uploaded,
+      compressed: compressed,
+    );
+
+    test('a copy of its own goes, and theirs stays', () async {
+      store.objects[theirs] = [1, 2, 3];
+      final id = await add();
+      final file = await addFile();
+
+      expect((await run(id)).state, 'done');
+      expect(store.objects.keys, unorderedEquals([theirs, rendition, thumb]));
+      expect((await read(id)).remoteUploadedAt, isNull);
+      expect((await read(file)).remoteUploadedAt, isNotNull);
+    });
+
+    test('not when theirs is gone from the store', () async {
+      final id = await add();
+      await addFile();
+
+      await expectDropped(id);
+      expectAllKept(await read(id));
+    });
+
+    test('not while theirs is still to be sent', () async {
+      store.objects[theirs] = [1, 2, 3];
+      final id = await add();
+      await addFile(uploaded: null);
+
+      await expectDropped(id);
+      expectAllKept(await read(id));
+    });
+
+    test('the one they share stays, and is theirs', () async {
+      store.objects[theirs] = [1, 2, 3];
+      final id = await add(compressed: 1000);
+      final file = await addFile(uploaded: null, compressed: 1000);
+
+      expect((await run(id)).state, 'done');
+      expect(store.objects.keys, unorderedEquals([theirs, rendition, thumb]));
+      final item = await read(id);
+      expect(item.remoteUploadedAt, isNull);
+      expect(item.remoteCompressedUploadedAt, isNull);
+      expect((await read(file)).remoteCompressedUploadedAt, isNotNull);
+    });
+  });
+
+  test('nothing is looked at while a sync runs, and all wait', () async {
+    final id = await add(compressed: 1000);
+    final other = await add();
+    await queue.enqueueRemovals([(mediaId: other, contentHash: hash)]);
+    mayDelete = false;
+
+    final entry = await run(id);
+    expect(entry.state, 'pending');
+    expect(entry.attempts, 0);
+    expect(checked, isEmpty);
+    expect(
+      (await queue.allForTesting()).map((r) => r.nextAttemptAt),
+      everyElement(isNotNull),
+    );
+    expectAllKept(await read(id));
+  });
+
+  test('the guard is taken before the item is read', () async {
+    await run(await add());
+    expect(guardsTaken, 1);
+  });
+
+  test('a sync that starts during the library check deletes nothing', () async {
+    final id = await add(compressed: 1000);
+    whileChecking = () => mayDelete = false;
+
+    expect((await run(id)).state, 'pending');
+    expect(checked, [id]);
+    expectAllKept(await read(id));
+  });
+
+  // The stamps are cleared after a call to the store, by which time a sync
+  // may have put other ones in their place.
+  group('a record that arrives while the original is deleted', () {
+    Future<MediaItem> removeWhile(MediaCompanion change) async {
+      final id = await add();
+      store.onDelete = (key) async {
+        if (key != original) return;
+        await (db.update(
+          db.media,
+        )..where((m) => m.id.equals(id))).write(change);
+      };
+      await queue.enqueueRemovals([(mediaId: id, contentHash: hash)]);
+      await processor.process((await queue.allForTesting()).single);
+      expect(store.objects.keys, isNot(contains(original)));
+      return read(id);
+    }
+
+    test('of other bytes stands', () async {
+      final item = await removeWhile(
+        const MediaCompanion(
+          contentHash: Value('ffee'),
+          remoteUploadedAt: Value(2000),
+        ),
+      );
+      expect(item.contentHash, 'ffee');
+      expect(item.remoteUploadedAt, isNotNull);
+    });
+
+    test('of a copy in another store stands', () async {
+      final item = await removeWhile(
+        const MediaCompanion(remoteStoreId: Value('s2')),
+      );
+      expect(item.remoteUploadedAt, isNotNull);
+    });
+
+    test('of a later upload stands', () async {
+      final item = await removeWhile(
+        const MediaCompanion(remoteUploadedAt: Value(2000)),
+      );
+      expect(item.remoteUploadedAt, isNotNull);
+    });
+  });
+
+  test('a thumbnail sent is not put on record for other bytes', () async {
+    final id = await add(thumbStamp: null);
+    store.objects.remove(thumb);
+    store.onPut = (key) => (db.update(db.media)..where((m) => m.id.equals(id)))
+        .write(const MediaCompanion(contentHash: Value('ffee')));
+
+    await expectDropped(id);
+    expect((await read(id)).remoteThumbUploadedAt, isNull);
     expect(store.objects.keys, containsAll([original, rendition]));
   });
 
@@ -475,7 +629,8 @@ void main() {
     store.objects[other] = [1, 2, 3];
 
     await run(first);
-    expect(store.objects.keys, containsAll([original, other]));
+    // Each has a copy under its own name; the second still counts on its.
+    expect(store.objects.keys, unorderedEquals([other, rendition, thumb]));
     await run(second);
     expect(store.objects.keys, [thumb]);
   });
@@ -539,6 +694,22 @@ void main() {
       await expectRestKept();
     });
 
+    test('a sync or a restore that starts puts the rest off', () async {
+      whileOriginalGoes(() async => mayDelete = false);
+      final entry = await run(id);
+      expect(entry.state, 'pending');
+      expect(entry.attempts, 0);
+      expect(entry.nextAttemptAt, isNotNull);
+      await expectRestKept();
+
+      // The next try has a guard of its own, and finishes.
+      mayDelete = true;
+      store.onDelete = null;
+      await processor.process(entry);
+      expect(store.objects.keys, [thumb]);
+      expect((await read(id)).remoteCompressedUploadedAt, isNull);
+    });
+
     test('a file linked with the same bytes keeps what is left', () async {
       final stray = StoreKeys.objectKey(hash, extension: 'jpeg');
       store.objects[stray] = [1, 2, 3];
@@ -546,10 +717,11 @@ void main() {
         () => add(source: MediaSourceType.localFile, uploaded: null),
       );
 
-      expect((await run(id, strays: [stray])).state, 'done');
+      await expectDropped(id, strays: [stray]);
       expect(store.objects.keys, unorderedEquals([rendition, stray, thumb]));
-      // They are the file's from here on.
-      expect((await read(id)).remoteCompressedUploadedAt, isNull);
+      // Nothing says yet which copies the file will use, so the one that is
+      // left stays on record.
+      expect((await read(id)).remoteCompressedUploadedAt, isNotNull);
     });
   });
 

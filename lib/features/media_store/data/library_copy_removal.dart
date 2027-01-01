@@ -6,6 +6,17 @@ import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
+/// What an offer to remove full copies was made for: the store they are in,
+/// and the change of the switch it was made under. A yes to the offer is a
+/// yes to these, whatever is attached or set by the time it is given.
+typedef RemovalTerms = ({String storeId, DateTime switchedAt});
+
+/// The [copies] a removal would be queued for, and the [terms] the user would
+/// agree to; no terms, no copies.
+typedef RemovalOffer = ({RemovalTerms? terms, List<LibraryFullCopy> copies});
+
+const RemovalOffer _nothingToOffer = (terms: null, copies: []);
+
 /// The full copies in the media store that this device may try to remove
 /// (issue #5815), and how their removal is going.
 class FullCopiesLeft extends Equatable {
@@ -16,9 +27,11 @@ class FullCopiesLeft extends Equatable {
     this.notFound = 0,
     this.noAccess = 0,
     this.changed = 0,
+    this.terms,
   });
 
-  factory FullCopiesLeft.of(List<LibraryFullCopy> copies, RemovalTally tally) {
+  factory FullCopiesLeft.of(RemovalOffer offer, RemovalTally tally) {
+    final copies = offer.copies;
     // Items with the same bytes share one object, so its size counts once;
     // the largest, since a row need not know every size.
     final sizes = <String, int>{};
@@ -46,6 +59,7 @@ class FullCopiesLeft extends Equatable {
       notFound: notFound,
       noAccess: noAccess,
       changed: changed,
+      terms: offer.terms,
     );
   }
 
@@ -67,6 +81,9 @@ class FullCopiesLeft extends Equatable {
   /// Copies a removal left: the photo changed after it was uploaded.
   final int changed;
 
+  /// What a yes to removing these is a yes to.
+  final RemovalTerms? terms;
+
   bool get isEmpty => count == 0 && removing == 0;
 
   @override
@@ -77,6 +94,7 @@ class FullCopiesLeft extends Equatable {
     notFound,
     noAccess,
     changed,
+    terms,
   ];
 }
 
@@ -116,28 +134,41 @@ class LibraryCopyRemoval {
   /// The copies a removal would be queued for: none with the switch off,
   /// with no store, or in a store the library has left, where a removal
   /// would do nothing (issue #3569).
-  Future<List<LibraryFullCopy>> find() async {
+  Future<RemovalOffer> find() async {
+    // The terms first: should either change while the copies are read, the
+    // offer names what is no longer so, and a yes to it starts nothing.
     final storeId = await _storeId();
+    final switchedAt = await _switchedAt();
     if (storeId == null ||
+        switchedAt == null ||
         !takesOverStores(storeId, await _announcedStoreId())) {
-      return const [];
+      return _nothingToOffer;
     }
-    return _copies.find(storeId: storeId, rule: await _rule());
+    return (
+      terms: (storeId: storeId, switchedAt: switchedAt),
+      copies: await _copies.find(storeId: storeId, rule: await _rule()),
+    );
   }
 
   Future<FullCopiesLeft> left() async =>
       FullCopiesLeft.of(await find(), await _queue.watchRemovals().first);
 
-  /// Queues every removal the user agreed to and wakes the worker; returns
-  /// how many. None when the agreement cannot be recorded: each removal
-  /// asks for it before it deletes.
-  Future<int> start() async {
-    final storeId = await _storeId();
-    final switchedAt = await _switchedAt();
-    if (storeId == null || switchedAt == null) return 0;
-    await _consent.grant(storeId, DateTime.now(), switchedAt: switchedAt);
+  /// Queues the removals the user agreed to on [terms] and wakes the worker;
+  /// returns how many. Null, with nothing agreed or queued, when the store
+  /// or the switch is no longer the one the offer was made for: the user has
+  /// not been asked about these copies.
+  Future<int?> start(RemovalTerms? terms) async {
+    final offer = await find();
+    if (terms == null || offer.terms != terms) return null;
+    // For what was asked, not for what is attached and set by now: should
+    // either change from here on, each removal finds no yes for it.
+    await _consent.grant(
+      terms.storeId,
+      DateTime.now(),
+      switchedAt: terms.switchedAt,
+    );
     final queued = await _queue.enqueueRemovals([
-      for (final copy in await find())
+      for (final copy in offer.copies)
         (mediaId: copy.mediaId, contentHash: copy.contentHash),
     ]);
     try {

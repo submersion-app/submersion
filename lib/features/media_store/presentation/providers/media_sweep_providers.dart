@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/core/services/storage/gc/cloud_usage_measure.dart';
-import 'package:submersion/core/services/storage/gc/storage_gc_store.dart';
-import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media_store/data/media_store_preflight.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/media_verify_service.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_delete_guards.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
@@ -74,19 +72,8 @@ Future<bool Function()> mediaSweepDeleteGuard(Ref ref) async {
   final transferring = await ref
       .read(mediaTransferQueueRepositoryProvider)
       .hasTransferringUploads();
-  final prefs = ref.read(sharedPreferencesProvider);
-  final quiet = SyncCoordinator.quietGuard();
-  final notRestored = StorageGcStore.restoreGuard(prefs);
-  int generation() => prefs.getInt(MediaStoreAttachState.generationKey) ?? 0;
-  String? storeId() => prefs.getString(MediaStoreAttachState.storeIdKey);
-  final attachedGeneration = generation();
-  final attachedStoreId = storeId();
-  return () =>
-      !transferring &&
-      quiet() &&
-      notRestored() &&
-      generation() == attachedGeneration &&
-      storeId() == attachedStoreId;
+  final undisturbed = mediaDeleteGuard(ref.read(sharedPreferencesProvider));
+  return () => !transferring && undisturbed();
 }
 
 /// Runs a Verify Library sweep against the attached store, stamps the

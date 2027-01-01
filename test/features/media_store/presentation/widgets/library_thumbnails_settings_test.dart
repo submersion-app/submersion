@@ -48,7 +48,9 @@ class _Removal implements LibraryCopyRemoval {
   final FullCopiesLeft answer;
   Object? failure;
   Object? countFailure;
-  int starts = 0;
+  bool outdated = false;
+  final started = <RemovalTerms?>[];
+  int get starts => started.length;
   int stops = 0;
   int declines = 0;
 
@@ -59,10 +61,10 @@ class _Removal implements LibraryCopyRemoval {
   }
 
   @override
-  Future<int> start() async {
-    starts++;
+  Future<int?> start(RemovalTerms? terms) async {
+    started.add(terms);
     if (failure case final f?) throw f;
-    return answer.count;
+    return outdated ? null : answer.count;
   }
 
   @override
@@ -95,6 +97,7 @@ void main() {
     bool on = false,
     FullCopiesLeft left = const FullCopiesLeft(),
     String? account = 'Dropbox',
+    String accountStore = 's1',
     bool canWrite = true,
     double width = 400,
     double textScale = 1,
@@ -116,8 +119,18 @@ void main() {
           libraryCopyRemovalProvider.overrideWithValue(removal),
           libraryFullCopiesProvider.overrideWithValue(left),
           photosCopiesProvider.overrideWith(
-            (ref) async =>
-                (attached: true, store: null, group: null, label: account),
+            (ref) async => (
+              attached: true,
+              store: (
+                id: accountStore,
+                providerType: 'dropbox',
+                displayHint: '',
+                lastSweepAt: null,
+                accountId: null,
+              ),
+              group: null,
+              label: account,
+            ),
           ),
         ],
         child: MaterialApp(
@@ -142,7 +155,8 @@ void main() {
   bool shown(WidgetTester tester) =>
       tester.widget<SwitchListTile>(find.byKey(_switch)).value;
 
-  const some = FullCopiesLeft(count: 2168, bytes: 14 * _gb);
+  final terms = (storeId: 's1', switchedAt: DateTime(2026, 7));
+  final some = FullCopiesLeft(count: 2168, bytes: 14 * _gb, terms: terms);
 
   testWidgets('speaks of Apple Photos on an Apple device', (tester) async {
     await pump(tester);
@@ -223,8 +237,31 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove copies'));
     await tester.pumpAndSettle();
-    expect(removal.starts, 1);
+    expect(removal.started, [terms], reason: 'a yes to what was asked');
     expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('an answer to an offer that no longer stands says so', (
+    tester,
+  ) async {
+    await pump(tester, on: true, left: some);
+    removal.outdated = true;
+    await tester.tap(find.byKey(_row));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove copies'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text("Couldn't start removing the copies. Try again."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('never names the account of another store', (tester) async {
+    await pump(tester, on: true, left: some, accountStore: 's2');
+    await tester.tap(find.byKey(_row));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove full copies?'), findsOneWidget);
   });
 
   testWidgets('a removal that cannot start says so', (tester) async {
