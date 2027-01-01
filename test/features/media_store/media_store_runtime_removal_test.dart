@@ -26,9 +26,11 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/pdf_thumb_refresh_sweep.dart';
+import 'package:submersion/features/media_store/data/removal_consent.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
@@ -119,8 +121,12 @@ void main() {
 
   /// Queues the removal of one of this device's photos and runs it through
   /// the runtime of a device with the photo library [library]. Returns the
-  /// photo's id.
-  Future<String> remove({required PhotoLibraryKind? library}) async {
+  /// photo's id. Without [agreed], the user's yes was for an earlier change
+  /// of the switch.
+  Future<String> remove({
+    required PhotoLibraryKind? library,
+    bool agreed = true,
+  }) async {
     final photo = await MediaRepository().createMedia(
       MediaItem(
         id: '',
@@ -146,6 +152,14 @@ void main() {
     store.objects[original] = [1, 2, 3];
     store.objects[StoreKeys.thumbKey('aabb')] = [1];
     await LibraryThumbnailsPolicy().set(PhotoLibraryKind.apple, true);
+    final switchedAt = await AppSettingsRepository().getSettingChangedAt(
+      LibraryThumbnailsPolicy.appleKey,
+    );
+    await RemovalConsent().grant(
+      'store-1',
+      DateTime.now(),
+      switchedAt: agreed ? switchedAt! : DateTime(2026),
+    );
     final queue = MediaTransferQueueRepository();
     await queue.enqueueRemovals([(mediaId: photo.id, contentHash: 'aabb')]);
 
@@ -171,7 +185,7 @@ void main() {
     // runs the removal is awaited here and none outlives the test.
     final deadline = DateTime.now().add(const Duration(seconds: 10));
     while (network.asked == 0 ||
-        (await queue.allForTesting()).single.state == 'pending') {
+        (await queue.allForTesting()).any((r) => r.state == 'pending')) {
       if (DateTime.now().isAfter(deadline)) {
         fail('stuck at ${(await queue.allForTesting()).single}');
       }
@@ -196,6 +210,17 @@ void main() {
     final photo = await MediaRepository().getMediaById(id);
     expect(photo!.remoteUploadedAt, isNull);
     expect(photo.remoteThumbUploadedAt, isNotNull);
+  });
+
+  test('not once the switch was changed since the user agreed', () async {
+    final id = await remove(library: PhotoLibraryKind.apple, agreed: false);
+
+    expect(await MediaTransferQueueRepository().allForTesting(), isEmpty);
+    expect(store.objects.keys, contains(original));
+    expect(
+      (await MediaRepository().getMediaById(id))!.remoteUploadedAt,
+      isNotNull,
+    );
   });
 
   test('a device without one never does', () async {
