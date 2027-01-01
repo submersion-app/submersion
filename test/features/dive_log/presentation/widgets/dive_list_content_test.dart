@@ -6,17 +6,21 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/data/services/dive_move_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_move_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_table_view.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
@@ -29,6 +33,7 @@ import '../../../../helpers/selection_contract.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../../helpers/test_database.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -210,6 +215,32 @@ class _MockDiveListNotifier extends StateNotifier<AsyncValue<List<Dive>>>
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _RecordingMoveService extends DiveMoveService {
+  _RecordingMoveService(AppDatabase db) : super(database: db);
+
+  List<String>? movedIds;
+
+  @override
+  Future<DiveMoveAssessment> assess({
+    required List<String> diveIds,
+    required String toDiverId,
+  }) async => DiveMoveAssessment(
+    diveIds: diveIds,
+    fromDiverId: 'from',
+    toDiverId: toDiverId,
+    conflicts: const [],
+  );
+
+  @override
+  Future<DiveMoveResult> move({
+    required DiveMoveAssessment assessment,
+    required Map<String, DiveMoveResolution> resolutions,
+  }) async {
+    movedIds = assessment.diveIds;
+    return DiveMoveResult(movedDiveCount: assessment.diveIds.length);
+  }
 }
 
 Future<List<Override>> _buildPhoneOverrides({
@@ -1595,6 +1626,111 @@ void main() {
         find.byKey(const ValueKey('selection_menu_move_to_diver')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('bulk Move to diver succeeds and exits selection', (
+      tester,
+    ) async {
+      final db = await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      final move = _RecordingMoveService(db);
+      final base = await _buildPhoneOverrides(
+        dives: fourDives(),
+        viewMode: ListViewMode.detailed,
+        highlightedDiveId: null,
+      );
+      final overrides = [
+        ...base,
+        diveMoveServiceProvider.overrideWithValue(move),
+        allDiversProvider.overrideWith(
+          (ref) async => [
+            Diver(
+              id: 'to',
+              name: 'Target diver',
+              createdAt: DateTime(2020),
+              updatedAt: DateTime(2020),
+            ),
+          ],
+        ),
+        for (final id in ['d1', 'd2'])
+          diveProvider(id).overrideWith(
+            (ref) async =>
+                Dive(id: id, diverId: 'from', dateTime: DateTime(2024, 6, 1)),
+          ),
+      ];
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: const DiveListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await enterSelectionViaMenu(tester);
+      await tester.tap(tileFinder('d1'));
+      await tester.tap(tileFinder('d2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('selection_menu_move_to_diver')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Target diver'));
+      await tester.pumpAndSettle();
+
+      expect(move.movedIds, unorderedEquals(['d1', 'd2']));
+      expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
+    });
+
+    testWidgets('bulk Move to diver rejects mixed-owner selection', (
+      tester,
+    ) async {
+      final db = await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      final move = _RecordingMoveService(db);
+      final base = await _buildPhoneOverrides(
+        dives: fourDives(),
+        viewMode: ListViewMode.detailed,
+        highlightedDiveId: null,
+      );
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...base,
+            diveMoveServiceProvider.overrideWithValue(move),
+            diveProvider('d1').overrideWith(
+              (ref) async => Dive(
+                id: 'd1',
+                diverId: 'from',
+                dateTime: DateTime(2024, 6, 1),
+              ),
+            ),
+            diveProvider('d2').overrideWith(
+              (ref) async => Dive(
+                id: 'd2',
+                diverId: 'other',
+                dateTime: DateTime(2024, 6, 2),
+              ),
+            ),
+          ],
+          child: const DiveListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await enterSelectionViaMenu(tester);
+      await tester.tap(tileFinder('d1'));
+      await tester.tap(tileFinder('d2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('selection_menu_move_to_diver')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Select dives from one diver profile.'), findsOneWidget);
+      expect(move.movedIds, isNull);
+      expect(find.byKey(const ValueKey('selection_exit')), findsOneWidget);
     });
 
     testWidgets('satisfies the shared selection contract', (tester) async {

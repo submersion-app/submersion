@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/services/dive_move_service.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_move_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -121,6 +123,116 @@ void main() {
       );
     },
   );
+
+  test('empty and unowned assessments cannot move', () async {
+    expect(DiveMoveService(), isNotNull);
+    final empty = await service.assess(diveIds: const [], toDiverId: 'to');
+    expect(empty.canMove, isFalse);
+    expect(empty.diveIds, isEmpty);
+
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'unowned',
+            diveDateTime: now,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final unowned = await service.assess(
+      diveIds: const ['dive', 'unowned'],
+      toDiverId: 'to',
+    );
+    expect(unowned.fromDiverId, isNull);
+    expect(unowned.canMove, isFalse);
+    expect(
+      (await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('dive'))).getSingle()).diverId,
+      'from',
+    );
+  });
+
+  test('the provider constructs the service from the active database', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(diveMoveServiceProvider), isA<DiveMoveService>());
+  });
+
+  test('owner change during the move aborts the transaction', () async {
+    final assessment = await service.assess(
+      diveIds: const ['dive'],
+      toDiverId: 'to',
+    );
+    await (db.update(db.dives)..where((d) => d.id.equals('dive'))).write(
+      const DivesCompanion(diverId: Value('to')),
+    );
+
+    await expectLater(
+      service.move(
+        assessment: assessment,
+        resolutions: {
+          for (final conflict in assessment.conflicts)
+            conflict.key: DiveMoveResolution.remove,
+        },
+      ),
+      throwsStateError,
+    );
+    expect(
+      (await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('dive'))).getSingle()).diverId,
+      'to',
+    );
+  });
+
+  test('owned link disappearing during keep resolution rolls back', () async {
+    await db
+        .into(db.tags)
+        .insert(
+          TagsCompanion.insert(
+            id: 'tag-disappears',
+            diverId: const Value('from'),
+            name: 'Disappearing tag',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await db
+        .into(db.diveTags)
+        .insert(
+          DiveTagsCompanion.insert(
+            id: 'tag-disappears-link',
+            diveId: 'dive',
+            tagId: 'tag-disappears',
+            createdAt: now,
+          ),
+        );
+    final assessment = await service.assess(
+      diveIds: const ['dive'],
+      toDiverId: 'to',
+    );
+    await (db.update(db.tags)..where((t) => t.id.equals('tag-disappears')))
+        .write(const TagsCompanion(diverId: Value('to')));
+
+    await expectLater(
+      service.move(
+        assessment: assessment,
+        resolutions: {
+          for (final conflict in assessment.conflicts)
+            conflict.key: DiveMoveResolution.keep,
+        },
+      ),
+      throwsStateError,
+    );
+    expect(
+      (await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('dive'))).getSingle()).diverId,
+      'from',
+    );
+  });
 
   test(
     'keeps every private link and shares equipment with the destination',

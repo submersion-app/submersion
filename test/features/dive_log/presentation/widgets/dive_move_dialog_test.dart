@@ -76,14 +76,17 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
-  Future<void> pumpHarness(WidgetTester tester) async {
+  Future<void> pumpHarness(
+    WidgetTester tester, {
+    DiveMoveService? moveService,
+  }) async {
     await tester.pumpWidget(
       testApp(
         locale: const Locale('en'),
         overrides: [
           allDiversProvider.overrideWith((ref) async => [target]),
           diveMoveServiceProvider.overrideWithValue(
-            DiveMoveService(database: db),
+            moveService ?? DiveMoveService(database: db),
           ),
         ],
         child: const _Harness(),
@@ -119,6 +122,9 @@ void main() {
     await tester.tap(find.text('Target diver'));
     await tester.pumpAndSettle();
     expect(find.text('Private tag'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.byType(Checkbox));
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
 
@@ -161,6 +167,49 @@ void main() {
       hasLength(1),
     );
   });
+
+  testWidgets('move failure shows an error and reports an unsuccessful move', (
+    tester,
+  ) async {
+    await pumpHarness(tester, moveService: _FailingMoveService(db));
+    await tester.tap(find.text('Target diver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transfer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('completed: false'), findsOneWidget);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+  });
+}
+
+class _FailingMoveService extends DiveMoveService {
+  _FailingMoveService(AppDatabase db) : super(database: db);
+
+  @override
+  Future<DiveMoveAssessment> assess({
+    required List<String> diveIds,
+    required String toDiverId,
+  }) async => DiveMoveAssessment(
+    diveIds: diveIds,
+    fromDiverId: 'from',
+    toDiverId: toDiverId,
+    conflicts: const [
+      DiveMoveConflict(
+        kind: DiveMoveConflictKind.tag,
+        id: 'tag',
+        name: 'Private tag',
+      ),
+    ],
+  );
+
+  @override
+  Future<DiveMoveResult> move({
+    required DiveMoveAssessment assessment,
+    required Map<String, DiveMoveResolution> resolutions,
+  }) async => throw StateError('simulated move failure');
 }
 
 class _Harness extends ConsumerStatefulWidget {
