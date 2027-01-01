@@ -14,7 +14,7 @@ void main() {
       maxDepth: 30,
       durationSeconds: 2400,
     );
-    final detector = const DuplicateDetector();
+    const detector = DuplicateDetector();
     final scuba = makeContext(
       dive: makeTestDive(
         id: 'scuba',
