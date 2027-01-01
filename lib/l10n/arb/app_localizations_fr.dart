@@ -74298,6 +74298,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La pression du bloc tampon doit être supérieure à celle du bloc à remplir.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'Le même bloc est choisi des deux côtés. Choisissez deux blocs différents.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

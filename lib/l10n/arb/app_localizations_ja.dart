@@ -71059,6 +71059,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '貯蔵タンクの圧力は、充填するタンクの圧力より高くしてください。';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      '両方に同じタンクが選ばれています。別々のタンクを選んでください。';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

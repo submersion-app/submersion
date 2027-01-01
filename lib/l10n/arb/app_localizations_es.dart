@@ -74189,6 +74189,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La presión de la botella de almacenamiento debe ser mayor que la de la botella receptora.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'Se ha elegido la misma botella en ambos lados. Elige dos botellas distintas.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

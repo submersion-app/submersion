@@ -74123,6 +74123,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A pressão do cilindro de armazenamento tem de ser superior à do cilindro a encher.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'O mesmo cilindro está escolhido nos dois lados. Escolha dois cilindros diferentes.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

@@ -73713,6 +73713,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De druk van de opslagfles moet hoger zijn dan die van de te vullen fles.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'Aan beide kanten is dezelfde fles gekozen. Kies twee verschillende flessen.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

@@ -115255,6 +115255,12 @@ abstract class AppLocalizations {
   /// **'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.'**
   String get gasBlender_error_storageNotHigher;
 
+  /// No description provided for @gasBlender_error_sameCylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'The same cylinder is chosen on both sides. Choose two different cylinders.'**
+  String get gasBlender_error_sameCylinder;
+
   /// No description provided for @gasBlender_notice_overPressure.
   ///
   /// In en, this message translates to:

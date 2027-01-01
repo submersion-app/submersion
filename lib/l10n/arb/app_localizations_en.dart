@@ -73042,6 +73042,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'The same cylinder is chosen on both sides. Choose two different cylinders.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

@@ -74166,6 +74166,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La pressione della bombola di stoccaggio deve essere maggiore di quella della bombola da riempire.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'La stessa bombola è scelta su entrambi i lati. Scegli due bombole diverse.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

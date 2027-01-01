@@ -94,7 +94,11 @@ void main() {
       for (final tempC in [0.0, 20.0, 50.0]) {
         for (final start in gases) {
           for (final gas in gases) {
-            for (final (from, to) in [(0.0, 50.0), (199.0, 200.0), (534.0, 535.0)]) {
+            for (final (from, to) in [
+              (0.0, 50.0),
+              (199.0, 200.0),
+              (534.0, 535.0),
+            ]) {
               final mix = topUp(
                 from: from,
                 start: start,

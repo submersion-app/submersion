@@ -72645,6 +72645,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לחץ בלון האחסון חייב להיות גבוה מלחץ הבלון המתמלא.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'אותו בלון נבחר בשני הצדדים. יש לבחור שני בלונים שונים.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

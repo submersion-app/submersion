@@ -75388,6 +75388,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يجب أن يكون ضغط أسطوانة التخزين أعلى من ضغط الأسطوانة المراد تعبئتها.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'تم اختيار الأسطوانة نفسها في الجانبين. اختر أسطوانتين مختلفتين.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

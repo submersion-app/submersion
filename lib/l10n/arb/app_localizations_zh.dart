@@ -69516,6 +69516,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasBlender_error_storageNotHigher => '储气瓶的压力必须高于待充气瓶的压力。';
 
   @override
+  String get gasBlender_error_sameCylinder => '两侧选择了同一个气瓶。请选择两个不同的气瓶。';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

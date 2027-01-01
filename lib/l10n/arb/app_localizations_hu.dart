@@ -73720,6 +73720,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A tárolópalack nyomásának magasabbnak kell lennie, mint a töltendő palacké.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'Mindkét oldalon ugyanaz a palack van kiválasztva. Válassz két különböző palackot.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,

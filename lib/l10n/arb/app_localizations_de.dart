@@ -74002,6 +74002,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Druck der Speicherflasche muss höher sein als der Druck der Füllflasche.';
 
   @override
+  String get gasBlender_error_sameCylinder =>
+      'Auf beiden Seiten ist dieselbe Flasche gewählt. Wähle zwei verschiedene Flaschen.';
+
+  @override
   String gasBlender_notice_overPressure(
     String pressure,
     String name,
