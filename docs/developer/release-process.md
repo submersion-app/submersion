@@ -55,6 +55,12 @@ Merging a PR is releasing to beta. `beta.yml` starts when a CI/CD run on
 `main` succeeds, builds the exact CI-validated commit, and publishes
 everywhere. There is nothing to remember per merge.
 
+Only a push to this repository's `main` starts one. A CI/CD run for a pull
+request, or from a fork, is refused even when its branch is named `main`:
+the run shows as skipped and raises nothing. `precheck` then confirms the
+commit is one `main` contains before anything builds, and fails the run if
+it is not.
+
 Two things shape what a beta contains:
 
 - **Merges that land close together ship as one beta.** CI/CD on `main` never
@@ -82,14 +88,18 @@ A failed run raises the rolling Beta failure issue. A skipped one raises
 nothing and shows as skipped in the Actions list.
 
 "Inert" means every changed file is one of: anything under `.github/` except
-`.github/flutter-version.txt`, any `*.md`, anything under `docs/` or `hooks/`,
-`LICENSE*`, `.gitignore`, `.gitattributes`, `.editorconfig`, or an image
-(`png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `ico`) wherever it sits. Two
-consequences are easy to miss:
+`.github/flutter-version.txt` and the `.github/actions/setup-flutter/` action,
+any `*.md`, anything under `docs/` or `hooks/`, `LICENSE*`, `.gitignore`,
+`.gitattributes`, `.editorconfig`, or an image (`png`, `jpg`, `jpeg`, `gif`,
+`svg`, `webp`, `ico`) wherever it sits. The `changes` job in `ci.yaml` holds
+the same list, and the two are edited together. Three consequences are easy
+to miss:
 
 - A change to image files alone, bundled assets and platform icons included,
   makes no beta. It ships with the next change to anything else.
 - A change to `scripts/`, `test/` or `tool/` alone does make one.
+- A moved file counts under its old path as well as its new one, so moving
+  code into `docs/` still makes a beta.
 
 ### Running Beta by hand
 
