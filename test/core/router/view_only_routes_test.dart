@@ -108,6 +108,11 @@ void main() {
       '/dives?selected=abc',
       '/dives/compare-3d',
       '/sites/catalogue/x1',
+      // The catalogue browser only shows the catalogue, and the old Import
+      // page's address now leads to it.
+      '/sites/catalogue',
+      '/sites/catalogue?section=wrecks&country=US',
+      '/sites/import?q=blue+hole',
       '/equipment/xyz/passport',
       '/transfer',
       '/transfer?selected=export',

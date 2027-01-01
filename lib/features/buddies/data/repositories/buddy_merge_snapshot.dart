@@ -5,6 +5,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
 import 'package:submersion/features/media/data/repositories/media_people_buddy_merge.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 /// Snapshot of a DiveBuddies junction row for undo.
 class DiveBuddySnapshot {
@@ -71,7 +72,7 @@ class BuddyMergeSnapshot {
     this.documentOriginalBuddyIds = const {},
     this.mediaPeople = const MediaPeopleMergeSnapshot(),
     this.placeOriginalBuddyIds = const {},
-    this.sellerOriginals = const {},
+    this.gearContactOriginals = const {},
     this.affiliations = const BuddyAffiliationMergeSnapshot(),
     this.courseInstructors = const CourseInstructorMergeSnapshot(),
   });
@@ -86,9 +87,10 @@ class BuddyMergeSnapshot {
   /// Gear place id -> the buddy it stood for before the merge (issue #3790).
   final Map<String, String> placeOriginalBuddyIds;
 
-  /// Gear item id -> the buddy that sold it and its seller name before the
-  /// merge (issue #5140).
-  final Map<String, SellerLinkSnapshot> sellerOriginals;
+  /// For sellers (issue #5140) and buyers (issue #6254): gear item id -> the
+  /// buddy it named and the name stored with it before the merge.
+  final Map<GearContactRole, Map<String, SellerLinkSnapshot>>
+  gearContactOriginals;
 
   /// The duplicates' group memberships and tag links moved to the survivor
   /// (issue #5814).

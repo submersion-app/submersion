@@ -13,6 +13,11 @@ String gitErrorText(
   final text = switch (e.code) {
     GitErrorCode.invalidConfig => l10n.settings_gitConfig_error_invalidConfig,
     GitErrorCode.unauthorized => l10n.settings_gitConfig_error_unauthorized,
+    // GitLab's API, which a browser uses, takes another scope than its Git
+    // access does.
+    GitErrorCode.forbidden
+        when e.serverReason?.contains('insufficient_scope') ?? false =>
+      l10n.settings_gitConfig_host_gitlab_browser,
     GitErrorCode.forbidden => l10n.settings_gitConfig_error_forbidden,
     GitErrorCode.notFound => l10n.settings_gitConfig_error_notFound,
     GitErrorCode.notGit => l10n.settings_gitConfig_error_notGit,
@@ -37,6 +42,14 @@ String gitErrorText(
       l10n.settings_gitConfig_error_publicRepoUnencrypted,
     GitErrorCode.indexUnreadable =>
       l10n.settings_gitConfig_error_indexUnreadable(branch),
+    GitErrorCode.hostNotInBrowser =>
+      l10n.settings_gitConfig_error_hostNotInBrowser,
+    GitErrorCode.needsEmptyRepository =>
+      l10n.settings_gitConfig_error_needsEmptyRepository,
+    GitErrorCode.needsFirstCommit =>
+      l10n.settings_gitConfig_error_needsFirstCommit,
+    GitErrorCode.committerExposed =>
+      l10n.settings_gitConfig_error_committerExposed,
     GitErrorCode.server => l10n.settings_gitConfig_error_server,
     GitErrorCode.unexpected => l10n.settings_gitConfig_error_unexpected,
   };

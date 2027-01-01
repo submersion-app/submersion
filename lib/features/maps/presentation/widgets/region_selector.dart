@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_selection.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -34,6 +35,9 @@ class RegionSelector extends StatefulWidget {
   final VoidCallback? onCancel;
   final bool selecting;
 
+  /// Space kept under the action buttons, less on a map that is low.
+  final double actionsBottom;
+
   const RegionSelector({
     super.key,
     required this.mapController,
@@ -41,6 +45,7 @@ class RegionSelector extends StatefulWidget {
     this.onRegionSelected,
     this.onCancel,
     this.selecting = true,
+    this.actionsBottom = Spacing.s24,
   });
 
   @override
@@ -238,7 +243,7 @@ class _RegionSelectorState extends State<RegionSelector> {
 
         // Action buttons
         Positioned(
-          bottom: 24,
+          bottom: widget.actionsBottom,
           left: 16,
           right: 16,
           child: ListenableBuilder(

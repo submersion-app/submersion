@@ -116,13 +116,16 @@ void main() {
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 
-  /// Keeps water [id] on the device, as an earlier session would have.
-  Future<void> keep(String id) async {
+  /// Keeps water [id] on the device, as an earlier session would have that
+  /// the host last answered [ago]: by default long enough to ask again.
+  Future<void> keep(String id, {Duration ago = const Duration(days: 2)}) async {
     final release = await LakePackClient(
       client: MockClient(_publishing(id)),
       url: _manifestUrl,
     ).fetchRelease();
-    await LakePackCoverageStore(temp).save(release!);
+    final store = LakePackCoverageStore(temp);
+    await store.save(release!);
+    await store.confirm(DateTime.now().subtract(ago));
   }
 
   ProviderContainer container(
@@ -250,6 +253,93 @@ void main() {
     await notifier.refresh();
     await notifier.refresh();
     expect(manifests, 1);
+  });
+
+  group('after a restart', () {
+    test('a release that answered within a day is not asked for', () async {
+      await keep('ch-kept', ago: const Duration(hours: 2));
+      var requests = 0;
+      final publishing = _publishing('ch-kept');
+      final c = container((req) {
+        requests++;
+        return publishing(req);
+      });
+      // At once, while the kept copy is still being read, as a map opened
+      // right after the start does.
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(requests, 0);
+      expect(knownWater(c), 'ch-kept');
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isFalse);
+    });
+
+    test('an unchanged release costs its manifest, not the outlines', () async {
+      await keep('ch-kept');
+      final asked = <Uri>[];
+      final publishing = _publishing('ch-kept');
+      Future<http.Response> host(http.Request req) {
+        asked.add(req.url);
+        return publishing(req);
+      }
+
+      final c = container(host);
+      final known = await c.read(lakeLocatorProvider.future);
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(asked, [_manifestUrl]);
+      expect(
+        c.read(lakeLocatorProvider).value,
+        same(known),
+        reason: 'nothing changed, so no map or terrain is built again',
+      );
+
+      // The answer is kept: the next start does not ask at all.
+      final next = container(host);
+      await next.read(lakeLocatorProvider.future);
+      await next.read(lakeLocatorProvider.notifier).refresh();
+      expect(asked, [_manifestUrl]);
+    });
+
+    test(
+      'a corrected lake arrives without the outlines, and is kept',
+      () async {
+        await keep('ch-kept');
+        final outlines = _outlines('ch-kept');
+        final corrected = _manifest(
+          'ch-kept',
+          outlines,
+        ).replaceFirst('400.0', '401.5');
+        final asked = <Uri>[];
+        final c = container((req) async {
+          asked.add(req.url);
+          return http.Response.bytes(
+            req.url == _outlinesUrl ? outlines : utf8.encode(corrected),
+            200,
+          );
+        });
+        await c.read(lakeLocatorProvider.future);
+        await c.read(lakeLocatorProvider.notifier).refresh();
+        expect(asked, [_manifestUrl]);
+        final now = c.read(lakeLocatorProvider).value!;
+        expect(now.manifest.waters.single.waterLevelM, 401.5);
+        expect(now.outlineOf('ch-kept'), isNotNull);
+        final kept = await LakePackCoverageStore(temp).load();
+        expect(kept?.manifest.waters.single.waterLevelM, 401.5);
+        expect(kept?.outlines, hasLength(1));
+      },
+    );
+
+    test('an answer dated in the future does not stop the checks', () async {
+      // The device's clock was set back since.
+      await keep('ch-kept', ago: const Duration(days: -30));
+      var requests = 0;
+      final publishing = _publishing('ch-kept');
+      final c = container((req) {
+        requests++;
+        return publishing(req);
+      });
+      await c.read(lakeLocatorProvider.future);
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(requests, 1);
+    });
   });
 
   test('an app left open asks again once the answer is old', () async {

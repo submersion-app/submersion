@@ -17,9 +17,11 @@ import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/pages/dive_activity_map_page.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
+import '../../../../helpers/map_credits_clearance.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// Serves a fixed page of dives to the list pane, which the desktop layout
@@ -58,23 +60,28 @@ const _farReef = DiveSite(
 Dive _diveAt(DiveSite site) =>
     createTestDiveWithBottomTime(id: 'dive-${site.id}').copyWith(site: site);
 
-/// Pumps the page on a [width] by 900 surface: below 1100 the map fills it,
-/// from 1100 up the list pane sits beside the map.
+/// Pumps the page on a [width] by [height] surface: below 1100 wide the map
+/// fills it, from 1100 up the list pane sits beside the map.
 Future<void> _pumpPage(
   WidgetTester tester, {
   required List<DiveSite> sites,
   double width = 600,
+  double height = 900,
   bool sitesPending = false,
+  Locale? locale,
+  AppSettings? settings,
 }) async {
   tester.view.devicePixelRatio = 1.0;
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, height);
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
 
   final dives = [for (final site in sites) _diveAt(site)];
-  final base = await getBaseOverrides();
+  final base = await getBaseOverrides(
+    settingsNotifier: settings == null ? null : MockSettingsNotifier(settings),
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -96,10 +103,11 @@ Future<void> _pumpPage(
           const AsyncValue<List<HeatMapPoint>>.data(<HeatMapPoint>[]),
         ),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: DiveActivityMapPage(),
+        home: const DiveActivityMapPage(),
       ),
     ),
   );
@@ -383,5 +391,25 @@ void main() {
       expect(find.byType(FlutterMap), findsNothing);
       expect(find.byType(MyLocationButton), findsNothing);
     });
+  });
+
+  group('the map credits open clear of the Log Dive button', () {
+    for (final MapEntry(key: name, value: size)
+        in kMapCreditsViewports.entries) {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        testWidgets('$name, ${locale.languageCode}', (tester) async {
+          await _pumpPage(
+            tester,
+            sites: const [_reefA, _farReef],
+            width: size.width,
+            height: size.height,
+            locale: locale,
+            // Every credit line the map can show.
+            settings: const AppSettings(mapNoaaCharts: true, mapSeamarks: true),
+          );
+          await expectMapCreditsClearOfFab(tester);
+        });
+      }
+    }
   });
 }

@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_passports/domain/services/passport_payload_codec.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
+import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_entry_row.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_qr_view.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_tag_card.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -45,47 +46,29 @@ class PassportEntryCard extends ConsumerWidget {
         onTap: () => openItemPassport(context, equipment),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              if (payload != null)
-                PassportQrView(
-                  data: PassportPayloadCodec.httpsUrl(payload),
-                  semanticLabel: l10n.passport_tag_qrSemantics,
-                  size: 72,
-                )
-              else
-                const Icon(Icons.qr_code_2, size: 48),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.passport_title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      newest == null
-                          ? l10n.passport_entry_noFill
-                          : newest.pressureBar == null
-                          ? l10n.passport_entry_lastFillNoPressure(
-                              newest.gasMix.localizedName(l10n),
-                              units.formatDate(newest.filledAt),
-                            )
-                          : l10n.passport_entry_lastFill(
-                              newest.gasMix.localizedName(l10n),
-                              units.formatPressure(newest.pressureBar),
-                              units.formatDate(newest.filledAt),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-              TextButton(
-                onPressed: () => openItemPassport(context, equipment),
-                child: Text(l10n.passport_open),
-              ),
-            ],
+          child: PassportEntryRow(
+            leading: payload != null
+                ? PassportQrView(
+                    data: PassportPayloadCodec.httpsUrl(payload),
+                    semanticLabel: l10n.passport_tag_qrSemantics,
+                    size: 72,
+                  )
+                : const Icon(Icons.qr_code_2, size: 48),
+            title: l10n.passport_title,
+            subtitle: newest == null
+                ? l10n.passport_entry_noFill
+                : newest.pressureBar == null
+                ? l10n.passport_entry_lastFillNoPressure(
+                    newest.gasMix.localizedName(l10n),
+                    units.formatDate(newest.filledAt),
+                  )
+                : l10n.passport_entry_lastFill(
+                    newest.gasMix.localizedName(l10n),
+                    units.formatPressure(newest.pressureBar),
+                    units.formatDate(newest.filledAt),
+                  ),
+            openLabel: l10n.passport_open,
+            onOpen: () => openItemPassport(context, equipment),
           ),
         ),
       ),

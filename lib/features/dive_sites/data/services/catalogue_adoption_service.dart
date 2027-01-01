@@ -28,7 +28,7 @@ class CatalogueAdoption {
 /// Makes one of the diver's sites from a built-in catalogue record.
 ///
 /// The one path every screen that offers built-in sites goes through: the
-/// site picker, GPS matching, the import page and the map. So a site
+/// site picker, GPS matching, a record's own page and the map. So a site
 /// adopted anywhere carries the same details and the same link.
 class CatalogueAdoptionService {
   CatalogueAdoptionService({

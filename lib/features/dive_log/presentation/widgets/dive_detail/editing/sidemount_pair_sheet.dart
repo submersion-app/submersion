@@ -77,7 +77,7 @@ class _SidemountPairSheetState extends State<_SidemountPairSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.fromSTEB(
           Spacing.s16,
           0,

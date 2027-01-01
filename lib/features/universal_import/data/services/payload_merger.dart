@@ -4,6 +4,7 @@ import 'package:submersion/features/universal_import/data/models/import_payload.
 import 'package:submersion/features/universal_import/data/models/import_tag_scopes.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/merged_currency_rows.dart';
 import 'package:submersion/features/universal_import/data/services/payload_ref_keys.dart';
@@ -661,12 +662,16 @@ class PayloadMerger {
     Map<String, dynamic> survivor,
     Map<String, dynamic> item,
   ) {
+    // Read before filling: an amount taken from [item] brings its currency.
+    final before = {...survivor};
+    currenciesReplacedBy(before, item).forEach(survivor.remove);
     for (final entry in item.entries) {
       if (entry.key == 'uddfId' ||
           entry.key == '_sourceFile' ||
           entry.key == '_sourceFileId') {
         continue;
       }
+      if (splitsPriceFromCurrency(before, item, entry.key)) continue;
       final existing = survivor[entry.key];
       if (existing == null || (existing is String && existing.isEmpty)) {
         if (entry.value != null) survivor[entry.key] = entry.value;

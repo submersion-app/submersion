@@ -69,7 +69,7 @@ class DivePlans extends Table {
   IntColumn get gfLow => integer().nullable()();
   IntColumn get gfHigh => integer().nullable()();
 
-  /// Gradient factors of this plan's open-circuit bailout (v730, issue
+  /// Gradient factors of this plan's open-circuit bailout (v820, issue
   /// #5924), loop modes only. Null = use the diver's Settings default.
   IntColumn get bailoutGfLow => integer().nullable()();
   IntColumn get bailoutGfHigh => integer().nullable()();

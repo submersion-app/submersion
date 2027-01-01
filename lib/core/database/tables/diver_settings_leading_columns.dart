@@ -180,7 +180,7 @@ mixin DiverSettingsLeadingColumns on Table {
   IntColumn get gfHigh => integer().withDefault(const Constant(85))();
 
   /// Whether a loop plan's open-circuit bailout has gradient factors of its
-  /// own (v730, issue #5924). Off, it uses the plan's.
+  /// own (v820, issue #5924). Off, it uses the plan's.
   BoolColumn get plannerBailoutGfEnabled =>
       boolean().withDefault(const Constant(false))();
 

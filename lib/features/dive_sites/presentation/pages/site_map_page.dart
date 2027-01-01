@@ -19,16 +19,15 @@ import 'package:submersion/features/dive_sites/presentation/widgets/built_in_lay
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_map_selection.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_layer.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
@@ -189,7 +188,10 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           : (selectedSite != null
                 ? _buildMapInfoCard(context, selectedSite)
                 : null),
-      floatingActionButton: !offersLogbookChanges
+      // For the same reason: it would hide the grip that folds the terrain's
+      // switches and the credit of its data.
+      floatingActionButton:
+          !offersLogbookChanges || _scapeMode == SiteScapeMode.terrain3d
           ? null
           : FloatingActionButton.extended(
               onPressed: () => openNewSite(context),
@@ -199,7 +201,6 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),
-        const LakeMapButton(),
         IconButton(
           icon: const Icon(Icons.list),
           tooltip: context.l10n.diveSites_map_tooltip_listView,
@@ -305,7 +306,7 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
             children: [
               const SubmersionMapLayers(overlays: MapOverlayScope.all),
               // The lakes of the 3D lake map, below the site markers.
-              if (lakeMapOffered) const LakeOutlineLayer(),
+              if (ref.watch(lakeMapUsableProvider)) const LakeOutlineLayer(),
               // Depth overlay for the selected site: same layer the
               // master-detail map and site detail render, so the app-bar
               // toggle actually shows something on this page too.
@@ -383,7 +384,7 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
                 ),
               // The device, once Show my location has found it (#4808).
               const MyLocationLayer(),
-              const MapAttribution(),
+              const SitesMapAttribution(),
             ],
           ),
         ),

@@ -87,6 +87,25 @@ class Equipment extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+
+  /// Who bought the item from the diver (v780, issue #6254), linked as
+  /// [sellerBuddyId] is, with the name in the `buyer` attribute. Like the
+  /// sale price, stored only while the status is `sold`.
+  TextColumn get buyerBuddyId =>
+      text().nullable().references(Buddies, #id, onDelete: KeyAction.setNull)();
+
+  /// The saved dive centre that bought the item; see [buyerBuddyId].
+  TextColumn get buyerDiveCenterId => text().nullable().references(
+    DiveCenters,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+
+  /// What the item sold for (v780, issue #6254); zero is given away.
+  RealColumn get salePrice => real().nullable()();
+
+  /// The ISO 4217 currency of [salePrice]; null when there is no price.
+  TextColumn get saleCurrency => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

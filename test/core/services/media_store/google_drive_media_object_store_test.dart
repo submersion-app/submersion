@@ -136,6 +136,108 @@ void main() {
     expect(server.filesById.values.single.bytes, bytes);
   });
 
+  group('a session probe that fails for now', () {
+    const chunk = 256 * 1024;
+    const key = 'smv1/objects/aa/probe.mp4';
+    final bytes = List<int>.generate(700 * 1024, (i) => (i * 7) % 251);
+
+    /// The fake server, except that every session probe gets [status] with an
+    /// empty body.
+    GoogleDriveMediaObjectStore withFailingProbe(int status) =>
+        GoogleDriveMediaObjectStore.withClient(
+          MockClient((request) async {
+            final range = request.headers['Content-Range'] ?? '';
+            if (range.startsWith('bytes */')) return http.Response('', status);
+            return http.Response.fromStream(
+              await server.client.send(
+                http.Request(request.method, request.url)
+                  ..headers.addAll(request.headers)
+                  ..bodyBytes = request.bodyBytes,
+              ),
+            );
+          }),
+          chunkSizeBytes: chunk,
+          apiBase: 'https://fake.googleapis.test',
+        );
+
+    Future<void> expectProbeFailureChangesNothing(
+      int status,
+      File src,
+      String resumeJson,
+    ) async {
+      final requestsBefore = server.captured.length;
+      final reported = <String>[];
+      await expectLater(
+        withFailingProbe(status).putFile(
+          key,
+          src,
+          contentType: 'video/mp4',
+          resumeStateJson: resumeJson,
+          onResumeStateChanged: reported.add,
+        ),
+        throwsA(
+          isA<MediaStoreException>().having(
+            (e) => e.kind,
+            'kind',
+            MediaStoreErrorKind.transient,
+          ),
+        ),
+      );
+      expect(
+        server.captured.skip(requestsBefore).map((r) => r.method),
+        isEmpty,
+        reason: 'no lookup, delete or new session',
+      );
+      expect(reported, isEmpty, reason: 'the saved session is not replaced');
+    }
+
+    for (final status in [400, 429, 503]) {
+      test('keeps the session on HTTP $status, so the next attempt sends '
+          'only the tail', () async {
+        final src = File('${tmp.path}/probe.mp4')..writeAsBytesSync(bytes);
+        String? resumeJson;
+        server.failAfterChunkPuts = 2;
+        await expectLater(
+          build(chunkSizeBytes: chunk).putFile(
+            key,
+            src,
+            contentType: 'video/mp4',
+            onResumeStateChanged: (json) => resumeJson = json,
+          ),
+          throwsA(isA<MediaStoreException>()),
+        );
+
+        await expectProbeFailureChangesNothing(status, src, resumeJson!);
+
+        final putsBefore = server.chunkPutCount;
+        await build(chunkSizeBytes: chunk).putFile(
+          key,
+          src,
+          contentType: 'video/mp4',
+          resumeStateJson: resumeJson,
+        );
+        expect(server.chunkPutCount - putsBefore, 1);
+        expect(server.filesById.values.single.bytes, bytes);
+      });
+
+      test('keeps an upload that had finished on HTTP $status', () async {
+        final src = File('${tmp.path}/probe.mp4')..writeAsBytesSync(bytes);
+        String? resumeJson;
+        await build(chunkSizeBytes: chunk).putFile(
+          key,
+          src,
+          contentType: 'video/mp4',
+          onResumeStateChanged: (json) => resumeJson = json,
+        );
+        final uploadedId = server.filesById.keys.single;
+
+        await expectProbeFailureChangesNothing(status, src, resumeJson!);
+
+        expect(server.filesById.keys.single, uploadedId);
+      });
+    }
+  });
+
   test('getBytes hands a whole object back in memory, and a missing one is '
       'notFound', () async {
     final store = build(chunkSizeBytes: 256 * 1024);
@@ -371,6 +473,123 @@ void main() {
       );
     },
   );
+
+  group('an HTTP 400 carrying no Drive error', () {
+    // Google's front end answers a request it cannot parse with a bare 400,
+    // before Drive sees it (issue #6300).
+    test('is retried once, body included', () async {
+      final rejected = <String>{};
+      final puts = <List<int>>[];
+      final store = GoogleDriveMediaObjectStore.withClient(
+        MockClient((request) async {
+          if (request.method == 'PUT') puts.add(request.bodyBytes);
+          if (request.method != 'POST' &&
+              rejected.add('${request.method} ${request.url}')) {
+            return http.Response('<html>Bad Request</html>', 400);
+          }
+          return http.Response.fromStream(
+            await server.client.send(
+              http.Request(request.method, request.url)
+                ..headers.addAll(request.headers)
+                ..bodyBytes = request.bodyBytes,
+            ),
+          );
+        }),
+        apiBase: 'https://fake.googleapis.test',
+      );
+      final src = File('${tmp.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
+
+      await store.putFile(
+        'smv1/objects/ab/abc.jpg',
+        src,
+        contentType: 'image/jpeg',
+      );
+
+      expect(await store.getBytes('smv1/objects/ab/abc.jpg'), [1, 2, 3]);
+      expect(puts, [
+        [1, 2, 3],
+        [1, 2, 3],
+      ]);
+    });
+
+    test('is not retried for a POST, which may have gone through', () async {
+      final posts = <Uri>[];
+      final store = GoogleDriveMediaObjectStore.withClient(
+        MockClient((request) async {
+          if (request.method != 'POST') {
+            return http.Response('{"files":[]}', 200);
+          }
+          posts.add(request.url);
+          return http.Response('', 400);
+        }),
+        apiBase: 'https://fake.googleapis.test',
+      );
+
+      await expectLater(
+        store.head('smv1/objects/aa/x.bin'),
+        throwsA(
+          isA<MediaStoreException>().having(
+            (e) => e.kind,
+            'kind',
+            MediaStoreErrorKind.transient,
+          ),
+        ),
+      );
+      expect(posts, hasLength(1));
+    });
+
+    test('is transient when the retry gets one too', () async {
+      var requests = 0;
+      final store = GoogleDriveMediaObjectStore.withClient(
+        MockClient((_) async {
+          requests++;
+          return http.Response('', 400);
+        }),
+        apiBase: 'https://fake.googleapis.test',
+      );
+
+      await expectLater(
+        store.getBytes('smv1/store.json'),
+        throwsA(
+          isA<MediaStoreException>().having(
+            (e) => e.kind,
+            'kind',
+            MediaStoreErrorKind.transient,
+          ),
+        ),
+      );
+      expect(requests, 2);
+    });
+  });
+
+  test("Drive's own HTTP 400 is fatal and not retried", () async {
+    for (final body in [
+      '{"error":{"message":"Invalid Value"}}',
+      '{"error":{"code":400}}',
+      '{"error":"invalid_request"}',
+    ]) {
+      var requests = 0;
+      final store = GoogleDriveMediaObjectStore.withClient(
+        MockClient((_) async {
+          requests++;
+          return http.Response(body, 400);
+        }),
+        apiBase: 'https://fake.googleapis.test',
+      );
+
+      await expectLater(
+        store.getBytes('smv1/store.json'),
+        throwsA(
+          isA<MediaStoreException>().having(
+            (e) => e.kind,
+            'kind',
+            MediaStoreErrorKind.fatal,
+          ),
+        ),
+      );
+      expect(requests, 1, reason: body);
+    }
+  });
 
   test('a missing source file is a fatal MediaStoreException', () async {
     final store = build();

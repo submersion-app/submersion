@@ -20,7 +20,6 @@ const viewOnlySealedRoutes = <String>{
   '/dives/:diveId/edit-profile',
   // Sites
   '/sites/new',
-  '/sites/import',
   '/sites/catalogue-review',
   '/sites/bulk-edit',
   '/sites/merge',
@@ -155,6 +154,7 @@ const viewOnlyOpenRoutes = <String>{
   '/planning/gas-calculators',
   '/planning/gas-calculators/mod',
   '/planning/gas-calculators/best-mix',
+  '/planning/gas-calculators/rmv',
   '/planning/gas-calculators/consumption',
   '/planning/gas-calculators/rock-bottom',
   '/planning/gas-calculators/mnd',
@@ -180,7 +180,9 @@ const viewOnlyOpenRoutes = <String>{
   '/dives/:diveId',
   '/sites',
   '/sites/map',
+  '/sites/catalogue',
   '/sites/catalogue/:catalogueId',
+  '/sites/import',
   '/sites/lakes',
   '/sites/lakes/:waterId',
   '/sites/:siteId',
@@ -287,6 +289,11 @@ const viewOnlyOpenRoutes = <String>{
   '/settings/cloud-sync/s3-config',
   '/settings/cloud-sync/webdav-config',
   '/settings/debug-logs',
+  // A report is kept on this device and sent to the relay (issue #5979); it
+  // never reaches the logbook.
+  '/report-problem',
+  '/report-problem/preview',
+  '/my-reports',
   '/settings/trimix-mixer',
   '/settings/diver-profile',
   '/settings/diver-profile/insurance',

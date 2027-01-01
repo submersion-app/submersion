@@ -8,16 +8,20 @@ import 'package:submersion/features/bathymetry/data/terrain_imagery_service.dart
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/terrain_imagery_frame.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/bathymetry_terrain_builder.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/site_seascape_geometry_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/spatial_projection.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/site_active_path_overlay_builder.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/viewport_drag.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -28,6 +32,17 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// production code with a natural single owner.
 typedef Override = riverpod.Override;
 
+/// No site lies in a lake of the lake pack, so the views show the seascape.
+/// Every native build offers the lake map, and without an answer to this the
+/// pane waits for one instead of showing its terrain.
+final Override noLake = siteLakeProvider.overrideWith((ref, id) => null);
+
+/// The drag directions the views start with. The real ones are read from the
+/// shared preferences, which these tests do not set up.
+final Override defaultDrag = terrainDragProvider.overrideWithValue(
+  const ViewportDrag(),
+);
+
 class TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   TestSettingsNotifier([super.initial = const AppSettings()]);
@@ -37,6 +52,17 @@ class TestSettingsNotifier extends StateNotifier<AppSettings>
   /// A widget test needs this to drive a settings change and so trigger a
   /// dependency-driven reload in every provider that watches settings.
   void publish(AppSettings next) => state = next;
+
+  @override
+  Future<void> setSeascapeAppearance(SeascapeAppearance appearance) async =>
+      state = state.copyWith(seascapeAppearance: appearance);
+
+  @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => state = state.copyWith(
+    seascapeAppearance: change(state.seascapeAppearance),
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -145,12 +171,17 @@ Widget page(
   List<Widget> leadingActions = const [],
   Locale locale = const Locale('en'),
   LakePackCheck lakePack = LakePackCheck.idle,
+  // Set when [extraOverrides] says which lake the site lies in.
+  bool ownLake = false,
+  bool insideScrollingPage = false,
 }) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith((ref) => TestSettingsNotifier(settings)),
     siteSeascapeProvider.overrideWith((ref, id) async => state),
     lakePackPendingProvider.overrideWithValue(lakePack),
     siteFeaturesProvider('site-1').overrideWith((ref) async => features),
+    if (!ownLake) noLake,
+    defaultDrag,
     ...extraOverrides,
   ],
   child: MaterialApp(
@@ -162,6 +193,7 @@ Widget page(
         siteId: 'site-1',
         playbackContext: playbackContext,
         leadingActions: leadingActions,
+        insideScrollingPage: insideScrollingPage,
       ),
     ),
   ),

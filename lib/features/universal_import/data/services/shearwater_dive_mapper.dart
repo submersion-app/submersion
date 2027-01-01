@@ -5,6 +5,7 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/universal_import/data/services/shearwater_fi
 import 'package:submersion/features/universal_import/data/services/shearwater_gf99_aligner.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_supply_gases.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_unlisted_tanks.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_value_mapper.dart';
 
 /// Converts [ShearwaterRawDive] objects into `Map<String, dynamic>` entity maps
@@ -78,6 +80,9 @@ class ShearwaterDiveMapper {
     final model = ShearwaterFilenameParser.parse(fileName).model;
     return model == null ? null : ShearwaterFilenameParser.vendorProduct(model);
   }
+
+  /// The manufacturer, as libdivecomputer names it.
+  static const _vendor = 'Shearwater';
 
   static const _unknownComputer = ImportWarning(
     severity: ImportWarningSeverity.warning,
@@ -249,7 +254,10 @@ class ShearwaterDiveMapper {
 
   /// Parse [TankProfileData] JSON into tank entity maps.
   ///
-  /// Only active tanks (where `DiveTransmitter.IsOn == true`) are included.
+  /// A tank is included when its transmitter is on, or when it records a
+  /// pressure whatever the transmitter says (issue #6188). The rest are the
+  /// computer's unused slots. The list is in slot order, and a tank whose
+  /// transmitter is not on carries [transmitterOffKey].
   /// Pressures are converted from PSI to bar (rounded to int).
   static List<Map<String, dynamic>> mapTanks(ShearwaterRawDive rawDive) {
     final tankData =
@@ -262,7 +270,11 @@ class ShearwaterDiveMapper {
       final tank = raw as Map<String, dynamic>;
       final transmitter = tank['DiveTransmitter'] as Map<String, dynamic>?;
 
-      if (transmitter == null || transmitter['IsOn'] != true) continue;
+      final start = _parsePsiPressure(tank['StartPressurePSI']);
+      final end = _parsePsiPressure(tank['EndPressurePSI']);
+      final hasPressure = (start ?? 0) > 0 || (end ?? 0) > 0;
+      final isOn = transmitter?['IsOn'] == true;
+      if (!isOn && !hasPressure) continue;
 
       final gasProfile = tank['GasProfile'] as Map<String, dynamic>?;
       final o2 = _toDouble(gasProfile?['O2Percent']) ?? 21.0;
@@ -270,9 +282,10 @@ class ShearwaterDiveMapper {
 
       results.add({
         'gasMix': GasMix(o2: o2, he: he),
-        'startPressure': _parsePsiPressure(tank['StartPressurePSI']),
-        'endPressure': _parsePsiPressure(tank['EndPressurePSI']),
-        'name': transmitter['Name'] as String? ?? '',
+        'startPressure': start,
+        'endPressure': end,
+        'name': transmitter?['Name'] as String? ?? '',
+        if (!isOn) ...{transmitterOffKey: true, droppedByOlderImportsKey: true},
       });
     }
 
@@ -590,11 +603,18 @@ class ShearwaterDiveMapper {
     // profile the export stores on every row (#5933).
     if (metaTanks != null && metaTanks.isNotEmpty) {
       merged['tanks'] = withSupplyGases(
-        withTransmitterSerials(metaTanks, parsed.tanks),
+        pairedWithLoggedTanks(metaTanks, parsed.tanks),
         parsed: parsed,
         onTheLoop: _onTheLoop(merged['diveMode'] as DiveMode?),
       );
     }
+
+    // A cylinder the raw log read and the export left out (#6188).
+    merged['tanks'] = withUnlistedTanks(
+      merged['tanks'] as List<Map<String, dynamic>>? ?? const [],
+      parsed,
+      vendor: _vendor,
+    );
 
     // Build profile samples with all available sensor data, then add the
     // GF99 the export logs alongside (libdivecomputer does not report it).

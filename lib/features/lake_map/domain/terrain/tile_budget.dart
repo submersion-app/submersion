@@ -78,6 +78,23 @@ class TileBudget {
   /// What the last decision was.
   TileBudgetReason reason = TileBudgetReason.start;
 
+  /// Whether a second of frames was judged yet. Until then [value] is only
+  /// the level the budget started at, and a view that stops drawing keeps it.
+  bool get judged => _judged;
+  bool _judged = false;
+
+  /// The level that proved too high for a camera standing still: growing to
+  /// it made frames slow or memory short. Growth stays below it until the
+  /// camera moves, since the same view costs the same again. Without it a
+  /// display that shows a late frame one refresh later (16.7 ms or 33.3 ms,
+  /// nothing between) grew and shrank for ever, and the view never came to
+  /// rest.
+  int? _tooHigh;
+
+  /// Whether the last change was growth: a shrink after it is about the
+  /// level grown to, not about a view that was still loading.
+  bool _grew = false;
+
   /// Windows ignored after start: the first load makes frames slow, and
   /// judging them shrank a desktop budget before anything was on screen.
   int _warmup = 2;
@@ -106,6 +123,7 @@ class TileBudget {
   bool memoryWarning() {
     final before = value;
     value = _cap = math.max(min, (value * 0.7).round());
+    _grew = false;
     reason = TileBudgetReason.memory;
     return value != before;
   }
@@ -116,13 +134,16 @@ class TileBudget {
   /// tiles pending" never opened while moving.) [availableBytes]: memory the
   /// system still lets the app use before it ends it, where the platform
   /// tells (iOS, which has no [memoryCeilingBytes] and keeps frames fast
-  /// until it ends the app); null where unknown.
+  /// until it ends the app); null where unknown. [moved]: the camera moved
+  /// since the frame before, so a level that was too high may fit now.
   bool frame(
     double ms, {
     required int rssBytes,
     required bool limiting,
+    required bool moved,
     int? availableBytes,
   }) {
+    if (moved) _tooHigh = null;
     if (ms >= pauseMs) return false;
     _frames++;
     _sumMs += ms;
@@ -150,6 +171,7 @@ class TileBudget {
     bool limiting,
     int? available,
   ) {
+    _judged = true;
     final before = value;
     final ceiling = memoryCeilingBytes;
     // Over the ceiling, or little left before iOS ends the app.
@@ -162,7 +184,11 @@ class TileBudget {
     final settling =
         _memorySettle > 0 && rss <= _rssAtShrink * (1 + memoryGrowthMargin);
     if (_memorySettle > 0) _memorySettle--;
+    // Grow by a tenth (at least [step]): from 500 to the cap in about half
+    // the time of fixed 50-tile steps.
+    final int next = math.min(_cap, value + math.max(step, value ~/ 10));
     if (short && !settling) {
+      _shrinkFrom(before);
       value = math.max(min, (value * 0.85).round());
       reason = TileBudgetReason.memory;
       _memorySettle = memorySettleWindows;
@@ -170,20 +196,27 @@ class TileBudget {
     } else if (avg > math.max(vsyncMs * 1.6, 20)) {
       // Slow means under 50 fps (or 1.6 periods on a 60 Hz display): a map
       // needs no 144 fps, and a 144 Hz desktop shrank at 78 fps.
+      _shrinkFrom(before);
       value = math.max(min, (value * 0.85).round());
       reason = TileBudgetReason.slow;
     } else if (avg < vsyncMs * 1.15 &&
         worst < vsyncMs * 3 &&
         limiting &&
+        next < (_tooHigh ?? next + 1) &&
         (ceiling == null || rss < ceiling * 0.85) &&
         (available == null || available > lowAvailableBytes * 2)) {
-      // Grow by a tenth (at least [step]): from 500 to the cap in about
-      // half the time of fixed 50-tile steps.
-      value = math.min(_cap, value + math.max(step, value ~/ 10));
+      value = next;
+      _grew = value != before;
       reason = TileBudgetReason.headroom;
     } else {
       reason = TileBudgetReason.hold;
     }
     return value != before;
+  }
+
+  /// Remembers [level] as too high when growing to it brought the shrink.
+  void _shrinkFrom(int level) {
+    if (_grew) _tooHigh = level;
+    _grew = false;
   }
 }

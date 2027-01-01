@@ -21,11 +21,13 @@ class CourseRequirementsSection extends ConsumerWidget {
   const CourseRequirementsSection({
     super.key,
     required this.courseId,
+    required this.diverId,
     this.editing,
     this.shown,
   });
 
   final String courseId;
+  final String diverId;
 
   /// The sitting its changes are held in: it is the Requirements card's
   /// editor, drawn inside the open card.
@@ -120,6 +122,7 @@ class CourseRequirementsSection extends ConsumerWidget {
             progress: requirementProgress,
             suggestions: suggestions,
             actions: actions,
+            diverId: diverId,
           ),
       ] else ...[
         const SizedBox(height: 8),

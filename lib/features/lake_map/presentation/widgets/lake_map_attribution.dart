@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart' show TranslucentPointer;
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_spot_input.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -83,6 +84,6 @@ class LakeMapAttribution extends StatelessWidget {
     // the terrain below gets them as well, and only a tap stays here.
     return sources.isEmpty
         ? IgnorePointer(child: credit)
-        : TranslucentPointer(child: credit);
+        : TranslucentPointer(child: LakeTapKeeper(child: credit));
   }
 }

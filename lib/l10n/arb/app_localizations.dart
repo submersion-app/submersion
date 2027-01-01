@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'{title} map view'**
   String accessibility_label_mapViewTitle(Object title);
 
+  /// Screen reader action on the divider between the list and detail panes that puts the list back to its default width
+  ///
+  /// In en, this message translates to:
+  /// **'Reset list width'**
+  String get accessibility_label_resetMasterPaneWidth;
+
   /// Semantics label for the draggable divider between the master and detail panes in master-detail scaffold
   ///
   /// In en, this message translates to:
@@ -5800,6 +5806,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View All ({count})'**
   String buddies_action_viewAll(Object count);
+
+  /// No description provided for @buddies_taggedPhotos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String buddies_taggedPhotos_title(String name);
+
+  /// No description provided for @buddies_taggedPhotos_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is not available on this device. Try another one.'**
+  String get buddies_taggedPhotos_unavailable;
 
   /// No description provided for @buddies_detail_error.
   ///
@@ -21817,101 +21835,11 @@ abstract class AppLocalizations {
   /// **'Filter Sites'**
   String get diveSites_filter_title;
 
-  /// No description provided for @diveSites_import_appBar_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Import Dive Site'**
-  String get diveSites_import_appBar_title;
-
-  /// No description provided for @diveSites_import_badge_imported.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported'**
-  String get diveSites_import_badge_imported;
-
-  /// No description provided for @diveSites_import_badge_saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get diveSites_import_badge_saved;
-
-  /// No description provided for @diveSites_import_button_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_import_button_import;
-
   /// No description provided for @diveSites_import_detail_source.
   ///
   /// In en, this message translates to:
   /// **'Source: {source}'**
   String diveSites_import_detail_source(Object source);
-
-  /// No description provided for @diveSites_import_empty_description.
-  ///
-  /// In en, this message translates to:
-  /// **'Search for dive sites from our database of popular dive destinations around the world.'**
-  String get diveSites_import_empty_description;
-
-  /// No description provided for @diveSites_import_empty_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Try searching by site name, country, or region.'**
-  String get diveSites_import_empty_hint;
-
-  /// No description provided for @diveSites_import_empty_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Dive Sites'**
-  String get diveSites_import_empty_title;
-
-  /// No description provided for @diveSites_import_error_retry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get diveSites_import_error_retry;
-
-  /// No description provided for @diveSites_import_error_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Error'**
-  String get diveSites_import_error_title;
-
-  /// No description provided for @diveSites_import_error_unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown error'**
-  String get diveSites_import_error_unknown;
-
-  /// No description provided for @diveSites_import_label_gps.
-  ///
-  /// In en, this message translates to:
-  /// **'GPS'**
-  String get diveSites_import_label_gps;
-
-  /// No description provided for @diveSites_import_localSite_locationNotSet.
-  ///
-  /// In en, this message translates to:
-  /// **'Location not set'**
-  String get diveSites_import_localSite_locationNotSet;
-
-  /// No description provided for @diveSites_import_noResults_description.
-  ///
-  /// In en, this message translates to:
-  /// **'No dive sites found for \"{query}\". Try a different search term.'**
-  String diveSites_import_noResults_description(Object query);
-
-  /// No description provided for @diveSites_import_noResults_title.
-  ///
-  /// In en, this message translates to:
-  /// **'No Results'**
-  String get diveSites_import_noResults_title;
-
-  /// No description provided for @diveSites_import_quickSearch_caribbean.
-  ///
-  /// In en, this message translates to:
-  /// **'Caribbean'**
-  String get diveSites_import_quickSearch_caribbean;
 
   /// No description provided for @diveSites_import_quickSearch_indonesia.
   ///
@@ -21919,95 +21847,11 @@ abstract class AppLocalizations {
   /// **'Indonesia'**
   String get diveSites_import_quickSearch_indonesia;
 
-  /// No description provided for @diveSites_import_quickSearch_maldives.
-  ///
-  /// In en, this message translates to:
-  /// **'Maldives'**
-  String get diveSites_import_quickSearch_maldives;
-
-  /// No description provided for @diveSites_import_quickSearch_mediterranean.
-  ///
-  /// In en, this message translates to:
-  /// **'Mediterranean'**
-  String get diveSites_import_quickSearch_mediterranean;
-
-  /// No description provided for @diveSites_import_quickSearch_philippines.
-  ///
-  /// In en, this message translates to:
-  /// **'Philippines'**
-  String get diveSites_import_quickSearch_philippines;
-
-  /// No description provided for @diveSites_import_quickSearch_redSea.
-  ///
-  /// In en, this message translates to:
-  /// **'Red Sea'**
-  String get diveSites_import_quickSearch_redSea;
-
   /// No description provided for @diveSites_import_quickSearch_thailand.
   ///
   /// In en, this message translates to:
   /// **'Thailand'**
   String get diveSites_import_quickSearch_thailand;
-
-  /// No description provided for @diveSites_import_search_clearTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear search'**
-  String get diveSites_import_search_clearTooltip;
-
-  /// No description provided for @diveSites_import_search_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search dive sites (e.g., \"Blue Hole\", \"Thailand\")'**
-  String get diveSites_import_search_hint;
-
-  /// No description provided for @diveSites_import_section_importFromDatabase.
-  ///
-  /// In en, this message translates to:
-  /// **'Import from Database ({count})'**
-  String diveSites_import_section_importFromDatabase(Object count);
-
-  /// No description provided for @diveSites_import_section_mySites.
-  ///
-  /// In en, this message translates to:
-  /// **'My Sites ({count})'**
-  String diveSites_import_section_mySites(Object count);
-
-  /// No description provided for @diveSites_import_section_truncated.
-  ///
-  /// In en, this message translates to:
-  /// **'Showing the first {count} sites. Search for something more specific to see the rest.'**
-  String diveSites_import_section_truncated(Object count);
-
-  /// No description provided for @diveSites_import_semantics_viewDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'View details for {name}'**
-  String diveSites_import_semantics_viewDetails(Object name);
-
-  /// No description provided for @diveSites_import_semantics_viewSavedSite.
-  ///
-  /// In en, this message translates to:
-  /// **'View saved site {name}'**
-  String diveSites_import_semantics_viewSavedSite(Object name);
-
-  /// No description provided for @diveSites_import_snackbar_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to import site'**
-  String get diveSites_import_snackbar_failed;
-
-  /// No description provided for @diveSites_import_snackbar_imported.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported \"{name}\"'**
-  String diveSites_import_snackbar_imported(Object name);
-
-  /// No description provided for @diveSites_import_snackbar_viewAction.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get diveSites_import_snackbar_viewAction;
 
   /// No description provided for @diveSites_list_activeFilter_clear.
   ///
@@ -22183,12 +22027,6 @@ abstract class AppLocalizations {
   /// **'Add Your First Site'**
   String get diveSites_list_empty_addFirstSite;
 
-  /// No description provided for @diveSites_list_empty_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_list_empty_import;
-
   /// No description provided for @diveSites_list_empty_subtitle.
   ///
   /// In en, this message translates to:
@@ -22212,12 +22050,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get diveSites_list_error_retry;
-
-  /// No description provided for @diveSites_list_menu_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_list_menu_import;
 
   /// No description provided for @diveSites_list_menu_fillLocationDetails.
   ///
@@ -23152,12 +22984,6 @@ abstract class AppLocalizations {
   /// **'This built-in site is no longer available'**
   String get diveSites_builtInPage_notFound;
 
-  /// Row under the Sites search field that searches the built-in catalogue for the typed text
-  ///
-  /// In en, this message translates to:
-  /// **'Search built-in sites for \"{text}\"'**
-  String diveSites_search_builtIn(String text);
-
   /// No description provided for @diveSites_map_empty_description.
   ///
   /// In en, this message translates to:
@@ -23217,12 +23043,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Site'**
   String get diveSites_summary_action_addSite;
-
-  /// No description provided for @diveSites_summary_action_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_summary_action_import;
 
   /// No description provided for @diveSites_summary_action_viewMap.
   ///
@@ -27262,6 +27082,12 @@ abstract class AppLocalizations {
   /// **'Buddy'**
   String get pdf_signerBuddy;
 
+  /// Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get pdf_signerDiver;
+
   /// No description provided for @pdf_signerInstructor.
   ///
   /// In en, this message translates to:
@@ -28197,6 +28023,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details'**
   String get equipment_detail_detailsTitle;
+
+  /// No description provided for @equipment_detail_groupAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get equipment_detail_groupAbout;
+
+  /// No description provided for @equipment_detail_groupPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get equipment_detail_groupPurchase;
+
+  /// No description provided for @equipment_detail_groupSpecification.
+  ///
+  /// In en, this message translates to:
+  /// **'Specification'**
+  String get equipment_detail_groupSpecification;
 
   /// No description provided for @equipment_detail_diveTimeLabel.
   ///
@@ -33450,6 +33294,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Isobaric counterdiffusion risk between two gases'**
   String get gasCalculators_desc_icd;
+
+  /// No description provided for @gasCalculators_tab_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV'**
+  String get gasCalculators_tab_rmv;
+
+  /// No description provided for @gasCalculators_desc_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Your breathing rate, from a logged dive or your own figures'**
+  String get gasCalculators_desc_rmv;
+
+  /// No description provided for @gasCalculators_rmv_chooseDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dive'**
+  String get gasCalculators_rmv_chooseDive;
+
+  /// No description provided for @gasCalculators_rmv_clearDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the dive'**
+  String get gasCalculators_rmv_clearDive;
+
+  /// No description provided for @gasCalculators_rmv_diveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the figures from a logged dive, or enter them yourself.'**
+  String get gasCalculators_rmv_diveHint;
+
+  /// No description provided for @gasCalculators_rmv_timeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and depth from the logbook leave out time at the surface.'**
+  String get gasCalculators_rmv_timeNote;
+
+  /// No description provided for @gasCalculators_rmv_airNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered figures count as air. For another gas, choose a logged dive.'**
+  String get gasCalculators_rmv_airNote;
+
+  /// No description provided for @gasCalculators_rmv_notCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted: size or pressures are missing, or the pressure did not fall.'**
+  String get gasCalculators_rmv_notCounted;
+
+  /// No description provided for @gasCalculators_rmv_rebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.'**
+  String get gasCalculators_rmv_rebreather;
+
+  /// No description provided for @gasCalculators_rmv_hydrotank.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_hydrotank;
+
+  /// No description provided for @gasCalculators_rmv_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive was fed from the surface. The hose has no pressure that shows the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_surfaceSupply;
+
+  /// No description provided for @gasCalculators_rmv_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.'**
+  String get gasCalculators_rmv_incomplete;
+
+  /// No description provided for @gasCalculators_rmv_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {fields}'**
+  String gasCalculators_rmv_missing(String fields);
+
+  /// No description provided for @gasCalculators_rmv_pressureNotFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'The end pressure must be lower than the start pressure.'**
+  String get gasCalculators_rmv_pressureNotFalling;
+
+  /// No description provided for @gasCalculators_rmv_sac.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC: {rate}'**
+  String gasCalculators_rmv_sac(String rate);
+
+  /// No description provided for @gasCalculators_rmv_gasUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas used'**
+  String get gasCalculators_rmv_gasUsed;
+
+  /// No description provided for @gasCalculators_rmv_formula.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure)'**
+  String get gasCalculators_rmv_formula;
+
+  /// No description provided for @gasCalculators_rmv_formulaSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure + time at the surface × surface pressure)'**
+  String get gasCalculators_rmv_formulaSurface;
+
+  /// No description provided for @gasCalculators_rmv_useInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in plan'**
+  String get gasCalculators_rmv_useInPlan;
+
+  /// No description provided for @gasCalculators_rmv_useInConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan gas use with {rmv}'**
+  String gasCalculators_rmv_useInConsumption(String rmv);
+
+  /// No description provided for @gasCalculators_rmv_aboveConsumptionRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This RMV is above the range of the Consumption calculator.'**
+  String get gasCalculators_rmv_aboveConsumptionRange;
+
+  /// No description provided for @gasCalculators_rmv_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV'**
+  String get gasCalculators_rmv_open;
+
+  /// No description provided for @gasCalculators_rmv_openFromDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV from a dive'**
+  String get gasCalculators_rmv_openFromDive;
 
   /// No description provided for @gasCalculators_tab_density.
   ///
@@ -40021,6 +40003,36 @@ abstract class AppLocalizations {
   /// **'Export slate (PDF)'**
   String get plannerCanvas_slate_menu;
 
+  /// No description provided for @plannerCanvas_slate_formatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose slate format'**
+  String get plannerCanvas_slate_formatTitle;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable'**
+  String get plannerCanvas_slate_formatPrintable;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast compact layout for printing'**
+  String get plannerCanvas_slate_formatPrintableSubtitle;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic'**
+  String get plannerCanvas_slate_formatGraphic;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual layout styled like the planner'**
+  String get plannerCanvas_slate_formatGraphicSubtitle;
+
   /// No description provided for @plannerCanvas_slate_minGas.
   ///
   /// In en, this message translates to:
@@ -42262,7 +42274,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveDetailSection_signatures_description.
   ///
   /// In en, this message translates to:
-  /// **'Buddy/instructor signature display and capture'**
+  /// **'Diver, buddy and instructor signatures'**
   String get diveDetailSection_signatures_description;
 
   /// No description provided for @diveDetailSection_equipment_name.
@@ -42516,6 +42528,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment Detail Sections'**
   String get settings_equipmentDetailSections_title;
+
+  /// No description provided for @settings_equipmentDetailSections_wideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wide page the shorter sections sit in a side column. This order applies within each column.'**
+  String get settings_equipmentDetailSections_wideHint;
 
   /// No description provided for @settings_appearance_header_equipmentDetails.
   ///
@@ -45397,6 +45415,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any Git host'**
   String get settings_cloudSync_provider_git_subtitle;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.'**
+  String get settings_cloudSync_provider_git_removalPending;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending_gitlab.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow force push on this branch in GitLab\'s settings.'**
+  String get settings_cloudSync_provider_git_removalPending_gitlab;
+
+  /// No description provided for @settings_cloudSync_provider_git_subtitle_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub, GitLab, Gitea or Forgejo'**
+  String get settings_cloudSync_provider_git_subtitle_browser;
 
   /// No description provided for @settings_cloudSync_provider_git_lastReset.
   ///
@@ -54780,6 +54816,30 @@ abstract class AppLocalizations {
   /// **'This token cannot push to the repository. Give it write access to the repository\'s contents.'**
   String get settings_gitConfig_error_forbidden;
 
+  /// No description provided for @settings_gitConfig_error_committerExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.'**
+  String get settings_gitConfig_error_committerExposed;
+
+  /// No description provided for @settings_gitConfig_error_hostNotInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.'**
+  String get settings_gitConfig_error_hostNotInBrowser;
+
+  /// No description provided for @settings_gitConfig_error_needsEmptyRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an empty repository for Submersion, or connect this one from the installed app first.'**
+  String get settings_gitConfig_error_needsEmptyRepository;
+
+  /// No description provided for @settings_gitConfig_error_needsFirstCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.'**
+  String get settings_gitConfig_error_needsFirstCommit;
+
   /// No description provided for @settings_gitConfig_error_indexUnreadable.
   ///
   /// In en, this message translates to:
@@ -54942,11 +55002,23 @@ abstract class AppLocalizations {
   /// **'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.'**
   String get settings_gitConfig_host_gitlab;
 
+  /// No description provided for @settings_gitConfig_host_gitlab_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.'**
+  String get settings_gitConfig_host_gitlab_browser;
+
   /// No description provided for @settings_gitConfig_host_other.
   ///
   /// In en, this message translates to:
   /// **'Use an access token or password that can push to this repository.'**
   String get settings_gitConfig_host_other;
+
+  /// No description provided for @settings_gitConfig_host_other_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.'**
+  String get settings_gitConfig_host_other_browser;
 
   /// No description provided for @settings_gitConfig_host_tokenHelp.
   ///
@@ -56638,6 +56710,12 @@ abstract class AppLocalizations {
   /// **'Save Signature'**
   String get signatures_action_saveSignature;
 
+  /// Button with which the diver signs their own dive, on their row of the Signatures card
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signatures_action_sign;
+
   /// Accessibility label for a buddy signature card that has not been signed
   ///
   /// In en, this message translates to:
@@ -56722,6 +56800,12 @@ abstract class AppLocalizations {
   /// **'Buddy Signature'**
   String get signatures_buddySignature;
 
+  /// Title of the diver's own signature in its full view
+  ///
+  /// In en, this message translates to:
+  /// **'Diver Signature'**
+  String get signatures_diverSignature;
+
   /// Label for instructor signature section
   ///
   /// In en, this message translates to:
@@ -56733,6 +56817,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No signature image'**
   String get signatures_noSignatureImage;
+
+  /// Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get signatures_selfCard_you;
 
   /// Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked).
   ///
@@ -56752,10 +56842,10 @@ abstract class AppLocalizations {
   /// **'Signed'**
   String get signatures_signed;
 
-  /// Accessibility label for the signed count badge
+  /// Accessibility label for the signed count badge: how many of the diver and their buddies have signed
   ///
   /// In en, this message translates to:
-  /// **'{signed} of {total} buddies have signed'**
+  /// **'{signed} of {total} have signed'**
   String signatures_signedCountSemantics(Object signed, Object total);
 
   /// Timestamp showing when a signature was made
@@ -69238,6 +69328,12 @@ abstract class AppLocalizations {
   /// **'Heat map overlay is off'**
   String get maps_heatMap_overlayOff;
 
+  /// No description provided for @maps_credits_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Map credits'**
+  String get maps_credits_tooltip;
+
   /// No description provided for @maps_layers_tooltip.
   ///
   /// In en, this message translates to:
@@ -71924,6 +72020,24 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get universalImport_computerOwner_profileLabel;
 
+  /// Import review step: shown when the file has prices but no currency; the currency the import assumes
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not say which currency its prices are in. They will be imported as {currency}.'**
+  String universalImport_priceCurrency_notice(String currency);
+
+  /// Button beside the assumed currency that opens the currency picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get universalImport_priceCurrency_change;
+
+  /// Title of the picker for the currency of the prices in an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'Currency of the prices'**
+  String get universalImport_priceCurrency_pickerTitle;
+
   /// Label for the import options button
   ///
   /// In en, this message translates to:
@@ -73072,6 +73186,18 @@ abstract class AppLocalizations {
   /// **'Dive paths'**
   String get dive3d_seascape_overlay_paths;
 
+  /// No description provided for @dive3d_overlayBar_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the overlay buttons'**
+  String get dive3d_overlayBar_hide;
+
+  /// No description provided for @dive3d_overlayBar_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the overlay buttons'**
+  String get dive3d_overlayBar_show;
+
   /// No description provided for @dive3d_seascape_overlay_contours.
   ///
   /// In en, this message translates to:
@@ -73107,6 +73233,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terrain appearance'**
   String get dive3d_seascape_appearance;
+
+  /// No description provided for @dive3d_seascape_viewSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'3D view settings'**
+  String get dive3d_seascape_viewSettings;
+
+  /// No description provided for @dive3d_seascape_controls_help.
+  ///
+  /// In en, this message translates to:
+  /// **'One finger turns the view, a pinch zooms and two fingers drag it. With a mouse, the left button turns the view and the wheel zooms; on a trackpad, two fingers drag it.'**
+  String get dive3d_seascape_controls_help;
 
   /// No description provided for @dive3d_seascape_chartView.
   ///
@@ -74958,6 +75096,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear seller'**
   String get equipment_seller_clear;
+
+  /// Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get attrLabel_buyer;
+
+  /// Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get equipment_detail_groupSale;
+
+  /// Label of the price a gear item was sold for (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Price'**
+  String get equipment_edit_salePriceLabel;
+
+  /// Tooltip on the chip naming a linked buyer; pressing it removes the buyer
+  ///
+  /// In en, this message translates to:
+  /// **'Clear buyer'**
+  String get equipment_buyer_clear;
+
+  /// Heading on a buddy page above the gear sold to that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to {name}'**
+  String equipment_soldTo_title(String name);
+
+  /// Heading on a dive center page above the gear the diver sold to that center
+  ///
+  /// In en, this message translates to:
+  /// **'Sold here'**
+  String get equipment_soldHere_title;
+
+  /// When a gear item was sold, on its row in a buddy's or dive center's Sold to list
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String equipment_rowLabel_sold(String date);
+
+  /// Conflict dialog label for the buddy or dive center a gear item was sold to
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to'**
+  String get settings_conflict_ref_soldTo;
+
+  /// Conflict dialog label for the currency of a gear item's sale price
+  ///
+  /// In en, this message translates to:
+  /// **'Sale currency'**
+  String get settings_conflict_field_saleCurrency;
 
   /// Heading on a buddy page above the gear bought from that buddy
   ///
@@ -78137,13 +78329,13 @@ abstract class AppLocalizations {
   /// No description provided for @unitConverter_rates_rmvHeading.
   ///
   /// In en, this message translates to:
-  /// **'RMV (volume per minute)'**
+  /// **'RMV (volume per minute at the surface)'**
   String get unitConverter_rates_rmvHeading;
 
   /// No description provided for @unitConverter_rates_sacHeading.
   ///
   /// In en, this message translates to:
-  /// **'SAC (pressure per minute)'**
+  /// **'SAC (pressure per minute at the surface)'**
   String get unitConverter_rates_sacHeading;
 
   /// No description provided for @unitConverter_rates_measuredOn.
@@ -94135,6 +94327,18 @@ abstract class AppLocalizations {
   /// **'Draw each dive\'s gear on a diver in its equipment card'**
   String get settings_appearance_showDiveFigure_subtitle;
 
+  /// No description provided for @settings_appearance_showModeledBuoyancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show modeled buoyancy on dives'**
+  String get settings_appearance_showModeledBuoyancy;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the calculated buoyancy below the weights'**
+  String get settings_appearance_showModeledBuoyancy_subtitle;
+
   /// No description provided for @settings_appearance_tissueColorScheme.
   ///
   /// In en, this message translates to:
@@ -102581,6 +102785,12 @@ abstract class AppLocalizations {
   /// **'Choose from Contacts'**
   String get profilePhoto_source_contacts;
 
+  /// No description provided for @profilePhoto_source_tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Tagged Photos'**
+  String get profilePhoto_source_tagged;
+
   /// No description provided for @profilePhoto_action_remove.
   ///
   /// In en, this message translates to:
@@ -105862,6 +106072,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Runtime'**
   String get query_dives_runtime;
+
+  /// Measured dive runtime in seconds in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (s)'**
+  String get query_dives_runtimeSeconds;
 
   /// Field label in the query builder
   ///
@@ -110014,7 +110230,7 @@ abstract class AppLocalizations {
   /// Note under the accounts in setup step 1
   ///
   /// In en, this message translates to:
-  /// **'Your dives are stored only in the account you choose. Submersion has no server of its own.'**
+  /// **'Your dives are stored only in the account you choose. They are never sent to a Submersion server.'**
   String get settings_setUpDevice_account_note;
 
   /// Link in setup step 1 that restores from a backup file instead
@@ -110647,12 +110863,6 @@ abstract class AppLocalizations {
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.'**
-  String get web_unavailable_reason_git;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
   /// **'Continue without a sync store'**
   String get web_continueWithoutSync;
 
@@ -110685,12 +110895,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the Submersion app on an Apple device can reach iCloud.'**
   String get web_unavailable_offer_icloud;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page.'**
-  String get web_unavailable_offer_git;
 
   /// Web app (issue #4121)
   ///
@@ -110841,6 +111045,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.'**
   String get web_cors_explain_tlsOrUnreachable;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser cannot use this server yet'**
+  String get web_cors_title_blockedOrUntrusted;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.'**
+  String get web_cors_explain_blockedOrUntrusted;
 
   /// Web app (issue #4121)
   ///
@@ -114708,6 +114924,24 @@ abstract class AppLocalizations {
   /// **'Set the target depth and the mode. On CCR, choose whether the mix is a diluent or a bailout gas.'**
   String get info_calculators_bestMix_howToUse;
 
+  /// No description provided for @info_calculators_rmv_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RMV: the gas you breathe per minute, converted to surface pressure so that dives at different depths compare.'**
+  String get info_calculators_rmv_summary;
+
+  /// No description provided for @info_calculators_rmv_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logged dive or enter the cylinder, its pressures, the dive time and the average depth. A calm, typical dive gives the best planning figure.'**
+  String get info_calculators_rmv_howToUse;
+
+  /// No description provided for @info_unitConverter_rates_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Converts a rate you already know between units. All four are surface rates: a pressure drop read at depth must first be divided by the ambient pressure.'**
+  String get info_unitConverter_rates_summary;
+
   /// No description provided for @info_calculators_consumption_summary.
   ///
   /// In en, this message translates to:
@@ -118513,7 +118747,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_plannerOverhead_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.'**
   String get info_plannerOverhead_howToUse;
 
   /// No description provided for @plannerOverhead_enable.
@@ -118629,12 +118863,6 @@ abstract class AppLocalizations {
   /// **'Reserve'**
   String get plannerOverhead_buddy_reserve;
 
-  /// No description provided for @plannerOverhead_entrance.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage from the entrance'**
-  String get plannerOverhead_entrance;
-
   /// No description provided for @plannerOverhead_heading.
   ///
   /// In en, this message translates to:
@@ -118647,17 +118875,131 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plannerOverhead_current;
 
-  /// No description provided for @plannerOverhead_currentOut.
+  /// No description provided for @plannerOverhead_t_add.
   ///
   /// In en, this message translates to:
-  /// **'Flows out'**
-  String get plannerOverhead_currentOut;
+  /// **'T reached'**
+  String get plannerOverhead_t_add;
 
-  /// No description provided for @plannerOverhead_currentIn.
+  /// No description provided for @plannerOverhead_t_row.
   ///
   /// In en, this message translates to:
-  /// **'Flows in'**
-  String get plannerOverhead_currentIn;
+  /// **'{label} reached'**
+  String plannerOverhead_t_row(String label);
+
+  /// No description provided for @plannerOverhead_t_rowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at {label}'**
+  String plannerOverhead_t_rowBack(String label);
+
+  /// No description provided for @plannerOverhead_t_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit T'**
+  String get plannerOverhead_t_edit;
+
+  /// No description provided for @plannerOverhead_t_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove T'**
+  String get plannerOverhead_t_delete;
+
+  /// No description provided for @plannerOverhead_t_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments start at {label}'**
+  String plannerOverhead_t_deleteTitle(String label);
+
+  /// No description provided for @plannerOverhead_t_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One segment starts at {label}. Without this T it carries on from the last point.} other{{count} segments start at {label}. Without this T they carry on from the last point.}}'**
+  String plannerOverhead_t_deleteBody(String label, int count);
+
+  /// No description provided for @plannerOverhead_startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get plannerOverhead_startsAt;
+
+  /// No description provided for @plannerOverhead_startsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last point'**
+  String get plannerOverhead_startsLast;
+
+  /// No description provided for @plannerOverhead_headingAsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: {heading}, as before'**
+  String plannerOverhead_headingAsBefore(String heading);
+
+  /// No description provided for @plannerOverhead_current_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No current'**
+  String get plannerOverhead_current_none;
+
+  /// No description provided for @plannerOverhead_current_against.
+  ///
+  /// In en, this message translates to:
+  /// **'Against me'**
+  String get plannerOverhead_current_against;
+
+  /// No description provided for @plannerOverhead_current_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With me'**
+  String get plannerOverhead_current_with;
+
+  /// No description provided for @plannerOverhead_current_againstValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} against me'**
+  String plannerOverhead_current_againstValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_withValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} with me'**
+  String plannerOverhead_current_withValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_asBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'As before: {current}'**
+  String plannerOverhead_current_asBefore(String current);
+
+  /// No description provided for @plannerOverhead_current_check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the current'**
+  String get plannerOverhead_current_check;
+
+  /// No description provided for @plannerOverhead_current_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get plannerOverhead_current_ok;
+
+  /// No description provided for @plannerOverhead_start_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is not reached before this segment, so it carries on from the last point'**
+  String plannerOverhead_start_ignored(String label);
+
+  /// No description provided for @plannerOverhead_move_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moved: a segment starts at {label}, so {label} has to be reached first'**
+  String plannerOverhead_move_blocked(String label);
+
+  /// No description provided for @plannerOverhead_result_checkCurrents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 current after a T is only suggested: check it} other{{count} currents after a T are only suggested: check them}}'**
+  String plannerOverhead_result_checkCurrents(int count);
 
   /// No description provided for @plannerOverhead_pace.
   ///
@@ -118671,30 +119013,6 @@ abstract class AppLocalizations {
   /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
   String get plannerOverhead_paceHelp;
 
-  /// No description provided for @plannerOverhead_marker_add.
-  ///
-  /// In en, this message translates to:
-  /// **'Add junction or turn'**
-  String get plannerOverhead_marker_add;
-
-  /// No description provided for @plannerOverhead_marker_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Route marker'**
-  String get plannerOverhead_marker_title;
-
-  /// No description provided for @plannerOverhead_marker_junction.
-  ///
-  /// In en, this message translates to:
-  /// **'Junction'**
-  String get plannerOverhead_marker_junction;
-
-  /// No description provided for @plannerOverhead_marker_turnBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to'**
-  String get plannerOverhead_marker_turnBack;
-
   /// No description provided for @plannerOverhead_marker_label.
   ///
   /// In en, this message translates to:
@@ -118706,24 +119024,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
   String get plannerOverhead_marker_labelHelp;
-
-  /// No description provided for @plannerOverhead_marker_turnBackHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The planner swims the passages since that junction back the same way.'**
-  String get plannerOverhead_marker_turnBackHelp;
-
-  /// No description provided for @plannerOverhead_marker_nextPassage.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage after this marker'**
-  String get plannerOverhead_marker_nextPassage;
-
-  /// No description provided for @plannerOverhead_marker_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove marker'**
-  String get plannerOverhead_marker_delete;
 
   /// No description provided for @plannerOverhead_marker_junctionChip.
   ///
@@ -118743,47 +119043,11 @@ abstract class AppLocalizations {
   /// **'Bend'**
   String get plannerOverhead_marker_bend;
 
-  /// No description provided for @plannerOverhead_marker_bendHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
-  String get plannerOverhead_marker_bendHelp;
-
   /// No description provided for @plannerOverhead_marker_bendChip.
   ///
   /// In en, this message translates to:
   /// **'Bend, compass heading {heading}°'**
   String plannerOverhead_marker_bendChip(String heading);
-
-  /// No description provided for @plannerOverhead_marker_ignored.
-  ///
-  /// In en, this message translates to:
-  /// **'This junction is not reached before this point, so the marker is ignored'**
-  String get plannerOverhead_marker_ignored;
-
-  /// No description provided for @plannerOverhead_marker_dependentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Markers lead back to {label}'**
-  String plannerOverhead_marker_dependentsTitle(String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
-  String plannerOverhead_marker_dependentsBody(int count, String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove them too'**
-  String get plannerOverhead_marker_dependentsRemove;
-
-  /// No description provided for @plannerOverhead_marker_dependentsKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep them'**
-  String get plannerOverhead_marker_dependentsKeep;
 
   /// No description provided for @plannerOverhead_result_turnAt.
   ///
@@ -119045,7 +119309,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_sheet_f6.
   ///
   /// In en, this message translates to:
-  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  /// **'Exit: the way that needs the least gas, through passages dived on this dive.'**
   String get plannerOverhead_sheet_f6;
 
   /// No description provided for @plannerOverhead_sheet_f7.
@@ -119332,6 +119596,18 @@ abstract class AppLocalizations {
   /// **'The last scan failed'**
   String get settings_immich_scan_failed;
 
+  /// Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read'**
+  String settings_immich_scan_incomplete(int count);
+
+  /// As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: shared albums not read'**
+  String get settings_immich_scan_incompleteList;
+
   /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
   ///
   /// In en, this message translates to:
@@ -119349,6 +119625,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested from Immich'**
   String get media_immich_suggestions_title;
+
+  /// Title of the page listing photos an Immich scan found on their dives already, attached from the gallery or a file
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your log'**
+  String get media_immichRelink_title;
+
+  /// Explains the page: relinking changes only where the photo is read from
+  ///
+  /// In en, this message translates to:
+  /// **'These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.'**
+  String get media_immichRelink_intro;
+
+  /// Heading over photos whose file name and capture time match the server's copy
+  ///
+  /// In en, this message translates to:
+  /// **'Same name and time'**
+  String get media_immichRelink_certain;
+
+  /// Heading over photos whose match the diver should look at before relinking
+  ///
+  /// In en, this message translates to:
+  /// **'Check these'**
+  String get media_immichRelink_check;
+
+  /// What to check: the capture time the server has, when it is another one
+  ///
+  /// In en, this message translates to:
+  /// **'On Immich: {time}'**
+  String media_immichRelink_otherTime(String time);
+
+  /// What to check: the capture time matches, but the file name is missing or the picture size differs
+  ///
+  /// In en, this message translates to:
+  /// **'Name or size differs'**
+  String get media_immichRelink_timeOnly;
+
+  /// What to check: the photo or the server's copy matches more than one
+  ///
+  /// In en, this message translates to:
+  /// **'More than one match'**
+  String get media_immichRelink_several;
+
+  /// Button that relinks the ticked photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Relink {count}'**
+  String media_immichRelink_apply(int count);
+
+  /// Snackbar after relinking: how many photos and videos moved
+  ///
+  /// In en, this message translates to:
+  /// **'Relinked to Immich: {count}'**
+  String media_immichRelink_done(int count);
 
   /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
   ///
@@ -119692,85 +120022,73 @@ abstract class AppLocalizations {
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
 
-  /// 3D lake map page: title while the lake's name is not known yet
+  /// Lake map page: title while the lake's name is not known yet
   ///
   /// In en, this message translates to:
-  /// **'3D lake map'**
+  /// **'Lake map'**
   String get lakeMap_title;
 
-  /// Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map
-  ///
-  /// In en, this message translates to:
-  /// **'3D lake map'**
-  String get lakeMap_action_open;
-
-  /// Title of the list of lake pack lakes that open in the 3D lake map
-  ///
-  /// In en, this message translates to:
-  /// **'Lakes in 3D'**
-  String get lakeMap_lakes_title;
-
-  /// Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 lake} other{{count} lakes}}'**
-  String lakeMap_lakes_count(int count);
-
-  /// 3D lake map: tooltip of the button returning the camera to its start pose
+  /// Lake map: tooltip of the button returning the camera to its start pose
   ///
   /// In en, this message translates to:
   /// **'Back to the start view'**
   String get lakeMap_action_home;
 
-  /// 3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
+  /// Lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
   ///
   /// In en, this message translates to:
   /// **'Controls'**
   String get lakeMap_controls_title;
 
-  /// 3D lake map controls sheet: how touch, mouse and keyboard move the view
+  /// Lake map controls sheet: how touch, mouse and keyboard move the view
   ///
   /// In en, this message translates to:
   /// **'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.'**
   String get lakeMap_controls_help;
 
-  /// 3D lake map controls sheet: switch reversing the horizontal drag direction when looking around
+  /// Lake map controls sheet: switch reversing the horizontal drag direction when looking around
   ///
   /// In en, this message translates to:
   /// **'Reverse left and right when looking'**
   String get lakeMap_controls_invertX;
 
-  /// 3D lake map controls sheet: switch reversing the vertical drag direction when looking around
+  /// Lake map controls sheet: switch reversing the vertical drag direction when looking around
   ///
   /// In en, this message translates to:
   /// **'Reverse up and down when looking'**
   String get lakeMap_controls_invertY;
 
-  /// 3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
+  /// Lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
   ///
   /// In en, this message translates to:
   /// **'Reverse dragging the map'**
   String get lakeMap_controls_invertGrab;
 
-  /// 3D lake map legend: label of the deepest colour, the given depth and deeper
+  /// Lake map legend: label of the deepest colour, the given depth and deeper
   ///
   /// In en, this message translates to:
   /// **'{depth}+'**
   String lakeMap_legend_deeper(String depth);
 
-  /// 3D lake map: credit line naming the depth data's licence holders, a comma-separated list
+  /// Lake map: credit line naming the depth data's licence holders, a comma-separated list
   ///
   /// In en, this message translates to:
   /// **'Depth data: {sources}'**
   String lakeMap_attribution(String sources);
 
-  /// 3D lake map: the lake or the lake list could not be loaded
+  /// Lake map: the lake or the lake list could not be loaded
   ///
   /// In en, this message translates to:
   /// **'The lake could not be loaded. Check the connection and try again.'**
   String get lakeMap_error_load;
 
-  /// 3D lake map: no lake data is published or the lake is not in it
+  /// Site 3D view on depth data outside the lake pack (a place at sea): the terrain, or what is drawn on it, could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The terrain could not be loaded. Check the connection and try again.'**
+  String get lakeMap_error_loadTerrain;
+
+  /// Lake map: no lake data is published or the lake is not in it
   ///
   /// In en, this message translates to:
   /// **'No lake data is available.'**
@@ -119788,167 +120106,389 @@ abstract class AppLocalizations {
   /// **'The lake data could not be loaded. Check the connection and try again.'**
   String get lakeMap_pack_loadFailed;
 
-  /// 3D lake map: the device lacks the graphics support the 3D map needs
+  /// Lake map: the device lacks the graphics support the lake map needs
   ///
   /// In en, this message translates to:
-  /// **'This device cannot draw the 3D lake map.'**
+  /// **'This device cannot draw the lake map.'**
   String get lakeMap_error_unsupported;
 
-  /// Offline maps page: header of the 3D lake map section
+  /// Offline maps page: header of the lake map section
   ///
   /// In en, this message translates to:
-  /// **'3D lake map'**
+  /// **'Lake maps'**
   String get lakeMap_offline_section;
 
-  /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
+  /// Offline maps page, lake map section: title of the row for the lake tiles cached while viewing
   ///
   /// In en, this message translates to:
   /// **'Viewed lake tiles'**
   String get lakeMap_offline_cache_title;
 
-  /// Offline maps page, 3D lake map section: size of the cached lake tiles on this device
+  /// Offline maps page, lake map section: size of the cached lake tiles on this device
   ///
   /// In en, this message translates to:
   /// **'{size} on this device'**
   String lakeMap_offline_cache_subtitle(String size);
 
-  /// Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles
+  /// Offline maps page, lake map section: tooltip of the button deleting the cached lake tiles
   ///
   /// In en, this message translates to:
   /// **'Delete viewed lake tiles'**
   String get lakeMap_offline_cache_clear;
 
-  /// Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted
+  /// Offline maps page, lake map section: confirmation after the cached lake tiles were deleted
   ///
   /// In en, this message translates to:
   /// **'Viewed lake tiles deleted'**
   String get lakeMap_offline_cache_cleared;
 
-  /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
+  /// Offline maps page, lake map section: explanation above the list of lakes on this device; lakes are downloaded from the site catalogue browser, which the section's last row opens
   ///
   /// In en, this message translates to:
-  /// **'Download a lake to view it in 3D without a connection.'**
+  /// **'Download a lake to view it without a connection.'**
   String get lakeMap_offline_hint;
 
-  /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
+  /// Settings > Offline maps, lake maps section: the last row, which opens the site catalogue browser's list of lakes
+  ///
+  /// In en, this message translates to:
+  /// **'Find lakes to download'**
+  String get lakeMap_offline_find;
+
+  /// Site catalogue browser, lakes section: number of a country's lakes kept for offline use, below the country's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count} offline'**
+  String lakeMap_offline_savedCount(int count);
+
+  /// Site catalogue browser, lakes section: number of a country's lakes whose download is running or was stopped before its end, below the country's name, after the number kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unfinished'**
+  String lakeMap_offline_unfinishedCount(int count);
+
+  /// Offline maps page, lake map section: subtitle of a lake downloaded for offline use, with its size
   ///
   /// In en, this message translates to:
   /// **'Offline · {size}'**
   String lakeMap_offline_saved(String size);
 
-  /// Offline maps page, 3D lake map section: progress of a running lake download
+  /// Offline maps page, lake map section: progress of a running lake download
   ///
   /// In en, this message translates to:
   /// **'{received} of {total}'**
   String lakeMap_offline_progress(String received, String total);
 
-  /// Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use
+  /// Offline maps page, lake map section: tooltip of the button downloading a lake for offline use
   ///
   /// In en, this message translates to:
   /// **'Download for offline use'**
   String get lakeMap_offline_download;
 
-  /// Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download
+  /// Offline maps page, lake map section: tooltip of the button stopping a running lake download
   ///
   /// In en, this message translates to:
   /// **'Stop download'**
   String get lakeMap_offline_cancel;
 
-  /// Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy
+  /// Offline maps page, lake map section: tooltip and confirm button removing a lake's offline copy
   ///
   /// In en, this message translates to:
   /// **'Remove offline copy'**
   String get lakeMap_offline_remove;
 
-  /// Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy
+  /// Offline maps page, lake map section: title of the dialog confirming the removal of a lake's offline copy
   ///
   /// In en, this message translates to:
   /// **'Remove {lake}?'**
   String lakeMap_offline_removeTitle(String lake);
 
-  /// Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy
+  /// Offline maps page, lake map section: message of the dialog confirming the removal of a lake's offline copy
   ///
   /// In en, this message translates to:
   /// **'The offline copy is deleted. The lake loads over the network again.'**
   String get lakeMap_offline_removeMessage;
 
-  /// Offline maps page, 3D lake map section: a lake download failed
+  /// Offline maps page, lake map section: a lake download failed
   ///
   /// In en, this message translates to:
   /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
   String lakeMap_offline_failed(String lake);
 
-  /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
-  ///
-  /// In en, this message translates to:
-  /// **'Open in the 3D lake map'**
-  String get lakeMap_action_openFull;
-
-  /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
+  /// Offline maps page, lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
   ///
   /// In en, this message translates to:
   /// **'Older offline copy · update: {size}'**
   String lakeMap_offline_outdated(String size);
 
-  /// Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline
+  /// Offline maps page, lake map section: tooltip of the button downloading the newer release of a lake kept offline
   ///
   /// In en, this message translates to:
   /// **'Update offline copy'**
   String get lakeMap_offline_update;
 
-  /// Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use
+  /// Offline maps page, lake map section: some cached lake tiles could not be deleted because they are in use
   ///
   /// In en, this message translates to:
   /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
   String get lakeMap_offline_cache_clearFailed;
 
-  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  /// Offline maps page, lake map section: removing a lake's offline copy left files behind because one is in use
   ///
   /// In en, this message translates to:
   /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
   String lakeMap_offline_removeFailed(String lake);
 
-  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
+  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the lake map
   ///
   /// In en, this message translates to:
-  /// **'{lake} in 3D'**
+  /// **'Lake map of {lake}'**
   String lakeMap_overlay_open(String lake);
 
-  /// 3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there
+  /// Lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there
   ///
   /// In en, this message translates to:
   /// **'Go to a dive site'**
   String get lakeMap_action_sites;
 
-  /// 3D lake map: title of the sheet listing the sources of the depth data on screen
+  /// Height of a tapped spot on the shore above the lake's water level
+  ///
+  /// In en, this message translates to:
+  /// **'{height} above the water'**
+  String lakeMap_spot_aboveWater(String height);
+
+  /// No description provided for @lakeMap_spot_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the depth display'**
+  String get lakeMap_spot_close;
+
+  /// No description provided for @lakeMap_measure_fromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure from here'**
+  String get lakeMap_measure_fromHere;
+
+  /// No description provided for @lakeMap_measure_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the terrain to set the first point'**
+  String get lakeMap_measure_first;
+
+  /// No description provided for @lakeMap_measure_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the terrain to set the next point'**
+  String get lakeMap_measure_next;
+
+  /// No description provided for @lakeMap_measure_deepest.
+  ///
+  /// In en, this message translates to:
+  /// **'Greatest depth: {depth}'**
+  String lakeMap_measure_deepest(String depth);
+
+  /// No description provided for @lakeMap_measure_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the last point'**
+  String get lakeMap_measure_undo;
+
+  /// No description provided for @lakeMap_measure_removePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove point {number}'**
+  String lakeMap_measure_removePoint(int number);
+
+  /// No description provided for @lakeMap_measure_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all points'**
+  String get lakeMap_measure_clear;
+
+  /// No description provided for @lakeMap_measure_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth cross-section'**
+  String get lakeMap_measure_section;
+
+  /// No description provided for @lakeMap_measure_showSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the cross-section'**
+  String get lakeMap_measure_showSection;
+
+  /// No description provided for @lakeMap_measure_hideSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the cross-section'**
+  String get lakeMap_measure_hideSection;
+
+  /// No description provided for @lakeMap_measure_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal: {distance}'**
+  String lakeMap_measure_level(String distance);
+
+  /// No description provided for @lakeMap_measure_bed.
+  ///
+  /// In en, this message translates to:
+  /// **'Along the bottom: {distance}'**
+  String lakeMap_measure_bed(String distance);
+
+  /// No description provided for @lakeMap_measure_straight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight line: {distance}'**
+  String lakeMap_measure_straight(String distance);
+
+  /// No description provided for @lakeMap_measure_difference.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth difference: {depth}'**
+  String lakeMap_measure_difference(String depth);
+
+  /// No description provided for @lakeMap_measure_sectionBed.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} ({bed} along the bottom)'**
+  String lakeMap_measure_sectionBed(String distance, String bed);
+
+  /// Lake map: title of the sheet listing the sources of the depth data on screen
   ///
   /// In en, this message translates to:
   /// **'Data sources'**
   String get lakeMap_sources_title;
 
-  /// 3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet
+  /// Lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet
   ///
   /// In en, this message translates to:
   /// **'Shows the data sources'**
   String get lakeMap_sources_show;
 
-  /// 3D lake map data sources sheet: a source's licence as the lake pack names it
+  /// Lake map data sources sheet: a source's licence as the lake pack names it
   ///
   /// In en, this message translates to:
   /// **'Licence: {licence}'**
   String lakeMap_sources_licence(String licence);
 
-  /// 3D lake map data sources sheet: row that opens the dataset's web page
+  /// Lake map data sources sheet: row that opens the dataset's web page
   ///
   /// In en, this message translates to:
   /// **'Dataset'**
   String get lakeMap_sources_dataset;
 
-  /// 3D lake map data sources sheet: no app could open a licence or dataset link
+  /// Lake map data sources sheet: no app could open a licence or dataset link
   ///
   /// In en, this message translates to:
   /// **'The link could not be opened.'**
   String get lakeMap_sources_linkFailed;
+
+  /// Site catalogue browser: page title, and the label of every entry that opens it
+  ///
+  /// In en, this message translates to:
+  /// **'Site catalogue'**
+  String get siteCatalogue_title;
+
+  /// Site catalogue browser: hint in the search field at its top level, which searches dive sites, wrecks and reefs, and lakes
+  ///
+  /// In en, this message translates to:
+  /// **'Search the catalogue'**
+  String get siteCatalogue_searchHint;
+
+  /// Site catalogue browser: the section of places people dive
+  ///
+  /// In en, this message translates to:
+  /// **'Dive sites'**
+  String get siteCatalogue_section_sites;
+
+  /// Site catalogue browser: the section of records from wreck registers and reef deployment lists
+  ///
+  /// In en, this message translates to:
+  /// **'Wrecks and reefs'**
+  String get siteCatalogue_section_wrecks;
+
+  /// Site catalogue browser: the section of lakes that have a lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes'**
+  String get siteCatalogue_section_lakes;
+
+  /// Site catalogue browser: a section's name followed by how many records it holds, on its chip and under a country's title. count is already formatted for the locale
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {count}'**
+  String siteCatalogue_sectionCount(String label, String count);
+
+  /// Site catalogue browser: the group of records with no country, or of a country's records with no region, listed last
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get siteCatalogue_other;
+
+  /// Site catalogue browser: hint in the field that narrows the records of one country or region. place is that country's or region's name, or the word for the group with none
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {place}'**
+  String siteCatalogue_searchIn(String place);
+
+  /// Site catalogue browser: mark on a record that one of the diver's own sites was made from
+  ///
+  /// In en, this message translates to:
+  /// **'In my sites'**
+  String get siteCatalogue_inMySites;
+
+  /// Site catalogue browser: shown in place of a list when the typed words match no record. words is what the diver typed
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here matches \"{words}\".'**
+  String siteCatalogue_noMatch(String words);
+
+  /// Site catalogue browser: a record's maximum depth on its row. depth is a formatted depth with its unit, such as 30m
+  ///
+  /// In en, this message translates to:
+  /// **'Max {depth}'**
+  String siteCatalogue_row_maxDepth(String depth);
+
+  /// Site catalogue browser: second line of a record's row when it has both a place and a maximum depth. depth is the whole maximum depth text, such as Max 30m
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · {depth}'**
+  String siteCatalogue_row_placeDepth(String place, String depth);
+
+  /// Site catalogue browser: heading over one section's search results. count is how many are listed, already formatted for the locale
+  ///
+  /// In en, this message translates to:
+  /// **'{section} ({count})'**
+  String siteCatalogue_resultsHeading(String section, String count);
+
+  /// Site catalogue browser: under a section's search results when it has more matches than are listed
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count}. Search for something more specific to see the rest.'**
+  String siteCatalogue_resultsCut(int count);
+
+  /// Site catalogue browser, lakes section: how many of the diver's own dive sites lie in a lake, on that lake's row. Shown only for 1 or more
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of your sites} other{{count} of your sites}}'**
+  String siteCatalogue_lake_yourSites(int count);
+
+  /// Site catalogue browser on a wide window: shown beside the list while no record is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a site to see its details.'**
+  String get siteCatalogue_choosePrompt;
+
+  /// Site catalogue browser: shown in place of a section's list of countries when the built-in catalogue holds nothing (it could not be loaded on this device)
+  ///
+  /// In en, this message translates to:
+  /// **'No catalogue data available.'**
+  String get siteCatalogue_empty;
+
+  /// Dive sites list: the row under its search field that takes the typed words to the site catalogue browser. text is what the diver typed
+  ///
+  /// In en, this message translates to:
+  /// **'Search the site catalogue for \"{text}\"'**
+  String siteCatalogue_searchFor(String text);
 
   /// Buddies list grouping option: no grouping
   ///
@@ -121043,6 +121583,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ascent setpoint switches'**
   String get settings_conflict_field_ascentSetpointStages;
+
+  /// No description provided for @problemReport_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get problemReport_title;
+
+  /// No description provided for @problemReport_kindBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get problemReport_kindBug;
+
+  /// No description provided for @problemReport_kindChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change request'**
+  String get problemReport_kindChange;
+
+  /// No description provided for @problemReport_fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get problemReport_fieldTitle;
+
+  /// No description provided for @problemReport_hintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: The depth chart is empty after an import'**
+  String get problemReport_hintTitle;
+
+  /// No description provided for @problemReport_fieldWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get problemReport_fieldWhatHappened;
+
+  /// No description provided for @problemReport_fieldWhatWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like'**
+  String get problemReport_fieldWhatWanted;
+
+  /// No description provided for @problemReport_hintDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Write in your own language. Your text is published as you write it.'**
+  String get problemReport_hintDescription;
+
+  /// No description provided for @problemReport_stepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps to reproduce'**
+  String get problemReport_stepsTitle;
+
+  /// No description provided for @problemReport_stepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String problemReport_stepLabel(int number);
+
+  /// No description provided for @problemReport_stepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get problemReport_stepAdd;
+
+  /// No description provided for @problemReport_stepRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove step {number}'**
+  String problemReport_stepRemove(int number);
+
+  /// No description provided for @problemReport_fieldExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you expect'**
+  String get problemReport_fieldExpected;
+
+  /// No description provided for @problemReport_fieldGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub username (optional)'**
+  String get problemReport_fieldGithub;
+
+  /// No description provided for @problemReport_helpGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in the report, so GitHub tells you about replies.'**
+  String get problemReport_helpGithub;
+
+  /// No description provided for @problemReport_errorRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in this field'**
+  String get problemReport_errorRequired;
+
+  /// No description provided for @problemReport_errorTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long. The limit is {limit} characters.'**
+  String problemReport_errorTooLong(int limit);
+
+  /// No description provided for @problemReport_errorUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub usernames have only letters, digits and hyphens'**
+  String get problemReport_errorUsername;
+
+  /// No description provided for @problemReport_errorUsernameUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub has no user with this name. Go back to correct it or leave it empty.'**
+  String get problemReport_errorUsernameUnknown;
+
+  /// No description provided for @problemReport_draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this device'**
+  String get problemReport_draftSaved;
+
+  /// No description provided for @problemReport_draftExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get problemReport_draftExists;
+
+  /// No description provided for @problemReport_useGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub instead'**
+  String get problemReport_useGithub;
+
+  /// No description provided for @problemReport_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get problemReport_discard;
+
+  /// No description provided for @problemReport_discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this draft?'**
+  String get problemReport_discardTitle;
+
+  /// No description provided for @problemReport_discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have written will be deleted.'**
+  String get problemReport_discardBody;
+
+  /// No description provided for @problemReport_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get problemReport_preview;
+
+  /// No description provided for @problemReport_publicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public on GitHub'**
+  String get problemReport_publicTitle;
+
+  /// No description provided for @problemReport_publicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can read this. It becomes a new issue, or a comment if you choose an existing one.'**
+  String get problemReport_publicNote;
+
+  /// No description provided for @problemReport_privateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not public'**
+  String get problemReport_privateTitle;
+
+  /// No description provided for @problemReport_privateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A random ID for this installation and a scrambled form of your IP address, to limit abuse. The IP address is deleted within 24 hours.'**
+  String get problemReport_privateNote;
+
+  /// No description provided for @problemReport_privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get problemReport_privacyPolicy;
+
+  /// No description provided for @problemReport_ageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are under 16, you may need a parent\'s consent to send this. The age depends on your country.'**
+  String get problemReport_ageNote;
+
+  /// No description provided for @problemReport_consent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to publish this report'**
+  String get problemReport_consent;
+
+  /// No description provided for @problemReport_consentNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick this box before you send'**
+  String get problemReport_consentNeeded;
+
+  /// No description provided for @problemReport_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get problemReport_send;
+
+  /// No description provided for @problemReport_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending report'**
+  String get problemReport_sending;
+
+  /// No description provided for @problemReport_similarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already reported?'**
+  String get problemReport_similarTitle;
+
+  /// No description provided for @problemReport_similarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is published yet. If one of these is your problem, your report is added to it as a comment.'**
+  String get problemReport_similarNote;
+
+  /// No description provided for @problemReport_similarOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get problemReport_similarOpen;
+
+  /// No description provided for @problemReport_similarMine.
+  ///
+  /// In en, this message translates to:
+  /// **'This is my problem'**
+  String get problemReport_similarMine;
+
+  /// No description provided for @problemReport_sendAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as a new report'**
+  String get problemReport_sendAsNew;
+
+  /// No description provided for @problemReport_failInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not accepted. Go back and check your text.'**
+  String get problemReport_failInvalid;
+
+  /// No description provided for @problemReport_failRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many reports for today. Your draft is kept, so you can send it tomorrow.'**
+  String get problemReport_failRateLimited;
+
+  /// No description provided for @problemReport_failBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports from this installation are no longer accepted.'**
+  String get problemReport_failBlocked;
+
+  /// No description provided for @problemReport_failTextMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app can no longer send reports. Update the app and try again. Your draft is kept.'**
+  String get problemReport_failTextMismatch;
+
+  /// No description provided for @problemReport_failTargetClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'That issue has been closed in the meantime. Choose another one or send a new report.'**
+  String get problemReport_failTargetClosed;
+
+  /// No description provided for @problemReport_failGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.'**
+  String get problemReport_failGithub;
+
+  /// No description provided for @problemReport_failNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not sent because it could not be saved on this device. Free up some storage space, then retry.'**
+  String get problemReport_failNotSaved;
+
+  /// No description provided for @problemReport_failOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer arrived, so the report may or may not have been sent. Check your connection and retry. Your draft is kept.'**
+  String get problemReport_failOffline;
+
+  /// No description provided for @problemReport_failUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while sending. The report may or may not have been sent. Retry in a few minutes. Your draft is kept.'**
+  String get problemReport_failUnexpected;
+
+  /// No description provided for @problemReport_sentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get problemReport_sentTitle;
+
+  /// No description provided for @problemReport_sentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'It is public on GitHub as issue #{number}. You can find it again under My reports.'**
+  String problemReport_sentNew(int number);
+
+  /// No description provided for @problemReport_sentComment.
+  ///
+  /// In en, this message translates to:
+  /// **'It was added to issue #{number} on GitHub. You can find it again under My reports.'**
+  String problemReport_sentComment(int number);
+
+  /// No description provided for @problemReport_openOnGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get problemReport_openOnGithub;
+
+  /// No description provided for @problemReport_linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get problemReport_linkCopied;
+
+  /// No description provided for @problemReport_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get problemReport_done;
+
+  /// No description provided for @problemReport_myReports.
+  ///
+  /// In en, this message translates to:
+  /// **'My reports'**
+  String get problemReport_myReports;
+
+  /// No description provided for @problemReport_myReportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not sent a report from this device yet.'**
+  String get problemReport_myReportsEmpty;
+
+  /// No description provided for @problemReport_stateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get problemReport_stateOpen;
+
+  /// No description provided for @problemReport_stateClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get problemReport_stateClosed;
+
+  /// No description provided for @problemReport_stateUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed. No answer arrived, so it may or may not be public.'**
+  String get problemReport_stateUnconfirmed;
+
+  /// No description provided for @problemReport_statusStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The current status could not be loaded. This is the last known one.'**
+  String get problemReport_statusStale;
+
+  /// No description provided for @problemReport_removeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this report?'**
+  String get problemReport_removeTitle;
+
+  /// No description provided for @problemReport_removeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from your list and you can no longer check its status here. The public text stays on GitHub; to have it removed, write to {email}. To stop abuse, the link between the issue and this installation is kept for up to 30 more days.'**
+  String problemReport_removeBody(String email);
+
+  /// No description provided for @problemReport_removeUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer arrived for this report, so it may already be public. It disappears from your list and you can no longer follow it here. To have a public text removed, write to {email}.'**
+  String problemReport_removeUnconfirmedBody(String email);
+
+  /// No description provided for @problemReport_removeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be removed. Try again when you are online.'**
+  String get problemReport_removeFailed;
+
+  /// No description provided for @problemReport_deletionNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be deleted, because the change could not be saved on this device. Free up some storage space, then retry.'**
+  String get problemReport_deletionNotSaved;
+
+  /// No description provided for @problemReport_earlierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier version already public'**
+  String get problemReport_earlierTitle;
+
+  /// No description provided for @problemReport_earlierNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first send did arrive and is public on GitHub as issue #{number}. The changes you made since were not sent. They are kept as a new draft.'**
+  String problemReport_earlierNote(int number);
+
+  /// No description provided for @problemReport_discardUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.'**
+  String get problemReport_discardUnconfirmed;
 }
 
 class _AppLocalizationsDelegate

@@ -53,6 +53,16 @@ class EquipmentItem extends Equatable {
   final String? sellerBuddyId;
   final String? sellerDiveCenterId;
 
+  /// Who bought the item from the diver and for how much (issue #6254), as
+  /// stored. A save keeps them only while the status is Sold, but a sync can
+  /// leave one behind: read them only when [isSold]. The buyer is a buddy or
+  /// a saved dive centre, at most one, with the name in the `buyer`
+  /// attribute either way; the currency is null when there is no price.
+  final String? buyerBuddyId;
+  final String? buyerDiveCenterId;
+  final double? salePrice;
+  final String? saleCurrency;
+
   /// Row creation time (null for entities built before persistence); used as
   /// the last anchor fallback for service clocks.
   final DateTime? createdAt;
@@ -82,6 +92,10 @@ class EquipmentItem extends Equatable {
     this.catalogueAnswers = EquipmentCatalogueAnswers.empty,
     this.sellerBuddyId,
     this.sellerDiveCenterId,
+    this.buyerBuddyId,
+    this.buyerDiveCenterId,
+    this.salePrice,
+    this.saleCurrency,
     this.createdAt,
   });
 
@@ -314,6 +328,10 @@ class EquipmentItem extends Equatable {
     return from == null || from.isEmpty ? null : from;
   }
 
+  /// The name of who bought the item (issue #6254), as stored; see
+  /// [buyerBuddyId].
+  String? get buyer => attrText(EquipmentAttrKeys.buyer);
+
   /// The diver's own mark for this item ("P2", "Bill's spare"), shown in
   /// gear lists to tell identical items apart (issue #1549).
   String? get identifier => attrText(EquipmentAttrKeys.identifier);
@@ -358,6 +376,9 @@ class EquipmentItem extends Equatable {
   /// through [effectiveStatus], so a legacy row retired by is_active alone
   /// counts. Loaned gear is still owned; wanted gear never was.
   bool get hasEndedOwnership => endsOwnershipStatuses.contains(effectiveStatus);
+
+  /// Sold by the diver, the one status that has a sale (issue #6254).
+  bool get isSold => effectiveStatus == EquipmentStatus.sold;
 
   /// The statuses that end ownership (issue #5588).
   static const endsOwnershipStatuses = {
@@ -410,6 +431,12 @@ class EquipmentItem extends Equatable {
     String? sellerBuddyId,
     String? sellerDiveCenterId,
     bool clearSellerLinks = false,
+    String? buyerBuddyId,
+    String? buyerDiveCenterId,
+    bool clearBuyerLinks = false,
+    double? salePrice,
+    String? saleCurrency,
+    bool clearSale = false,
     DateTime? createdAt,
   }) {
     return EquipmentItem(
@@ -447,6 +474,14 @@ class EquipmentItem extends Equatable {
       sellerDiveCenterId:
           sellerDiveCenterId ??
           (clearSellerLinks ? null : this.sellerDiveCenterId),
+      buyerBuddyId:
+          buyerBuddyId ??
+          (clearBuyerLinks || clearSale ? null : this.buyerBuddyId),
+      buyerDiveCenterId:
+          buyerDiveCenterId ??
+          (clearBuyerLinks || clearSale ? null : this.buyerDiveCenterId),
+      salePrice: salePrice ?? (clearSale ? null : this.salePrice),
+      saleCurrency: saleCurrency ?? (clearSale ? null : this.saleCurrency),
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -477,6 +512,10 @@ class EquipmentItem extends Equatable {
     catalogueAnswers,
     sellerBuddyId,
     sellerDiveCenterId,
+    buyerBuddyId,
+    buyerDiveCenterId,
+    salePrice,
+    saleCurrency,
     createdAt,
   ];
 }

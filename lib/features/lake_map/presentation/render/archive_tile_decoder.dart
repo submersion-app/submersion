@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
@@ -13,12 +14,18 @@ typedef TileBytesReader = Future<Uint8List?> Function(int z, int x, int y);
 typedef TileBytesRejected = Future<void> Function(int z, int x, int y);
 
 /// Reads and decodes archive tiles, keeping the finest zoom's recent ones.
-class ArchiveTileDecoder {
+class ArchiveTileDecoder extends TerrainTileSource {
   ArchiveTileDecoder({
     required this.readTile,
     required this.rejectTile,
     required this.maxZoom,
+    required this.roots,
   });
+
+  /// The tiles over the archive's box at its coarsest zoom. They never
+  /// change: an archive is whole from the start.
+  @override
+  final List<TileId> roots;
 
   final TileBytesReader readTile;
   final TileBytesRejected rejectTile;
@@ -34,6 +41,7 @@ class ArchiveTileDecoder {
 
   /// The decoded tile, null only where the archive has none. Throws when it
   /// cannot be read or does not decode; the next call then reads it again.
+  @override
   Future<DecodedTile?> decode(TileId id) {
     final cached = _decoded.remove(id);
     if (cached != null) {
@@ -72,6 +80,7 @@ class ArchiveTileDecoder {
     return decoded;
   }
 
+  @override
   void clear() => _decoded.clear();
 }
 

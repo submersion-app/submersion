@@ -20,7 +20,9 @@ Welcome to the Submersion developer documentation. This section covers architect
 - [Release Process](release-process.md): Beta and production releases
 - [Release Secrets](release-secrets-setup.md): Store and signing credentials
 - [Play Production Access](play-production-access.md): Google Play access record and Data safety declaration
+- [App Store Privacy Answers](app-store-privacy.md): what to enter under App Privacy in App Store Connect
 - [Reference](reference/README.md): Entities, enums and file formats
+- [Datasets](datasets/README.md): The firmware, site and equipment catalogues and the bathymetry pack: where each is built, how a release reaches divers, and the maintainer runbooks
 - [Species Catalog](species-catalog.md): Maintaining the bundled species catalog
 - [Species Identification](species-identification.md): The on-device marine life model pack: building, serving and turning the feature on
 

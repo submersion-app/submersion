@@ -1,11 +1,11 @@
 part of '../app_database_migrations.dart';
 
-/// Gradient factors of a loop plan's open-circuit bailout (v730, issue
+/// Gradient factors of a loop plan's open-circuit bailout (v820, issue
 /// #5924).
 extension BailoutGradientFactorMigrations on AppDatabase {
   /// The diver's switch and pair on `diver_settings`, off by default so no
   /// existing bailout changes, and a plan's own pair on `dive_plans`, null
-  /// to follow the diver's. Safe from both the v730 rung and the beforeOpen
+  /// to follow the diver's. Safe from both the v820 rung and the beforeOpen
   /// backstop.
   Future<void> _assertBailoutGradientFactorColumns() async {
     await _addColumnIfMissing(

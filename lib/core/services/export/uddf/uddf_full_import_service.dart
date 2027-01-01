@@ -31,6 +31,7 @@ import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_species.dart';
 import 'package:submersion/core/services/export/uddf/uddf_source_attribution.dart';
+import 'package:submersion/core/services/export/uddf/uddf_reporting_tanks.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
@@ -2463,7 +2464,7 @@ class UddfFullImportService {
     }
 
     // Parse tank data
-    final tanks = <Map<String, dynamic>>[];
+    final tankEntries = <UddfTankEntry>[];
     for (final tankDataElement in diveElement.findElements('tankdata')) {
       final tankInfo = <String, dynamic>{};
 
@@ -2625,7 +2626,7 @@ class UddfFullImportService {
       final hasValidPressure =
           startPressure != null &&
           endPressure != null &&
-          startPressure > 10 && // Minimum reasonable start pressure (10 bar)
+          startPressure > kUddfMinTankPressureBar &&
           startPressure >= endPressure; // Start should be >= end
 
       // Only add tank if it has meaningful and valid data:
@@ -2647,13 +2648,32 @@ class UddfFullImportService {
           !hasUddfId &&
           startPressure != null &&
           endPressure != null &&
-          startPressure <= 10 &&
-          endPressure <= 10;
+          startPressure <= kUddfMinTankPressureBar &&
+          endPressure <= kUddfMinTankPressureBar;
 
-      if (hasMeaningfulData && !hasBadPressureData) {
-        tanks.add(tankInfo);
-      }
+      tankEntries.add((
+        tank: tankInfo,
+        usable: hasMeaningfulData && !hasBadPressureData,
+      ));
     }
+
+    // The slot refs the samples carry (Shearwater Cloud's T1 to T4), each
+    // with its first plausible reading: a placeholder whose transmitter
+    // reported is a cylinder after all (issue #6188), and every ref is tied
+    // to its cylinder by pressure below (issue #5500).
+    final samplesElement = diveElement.findElements('samples').firstOrNull;
+    final tankIds = {for (final e in tankEntries) e.tank['uddfTankId']};
+    final waypointElements =
+        samplesElement?.findElements('waypoint') ?? const <XmlElement>[];
+    final firstReadingByRef = uddfFirstPlausibleReadings(
+      waypointElements,
+      skip: tankIds.contains,
+    );
+    final tanks = uddfReportingTanks(
+      tankEntries,
+      firstReadingByRef: firstReadingByRef,
+      waypoints: waypointElements,
+    );
 
     // If no tanks with meaningful data found, create a default tank from first gas mix
     if (tanks.isEmpty) {
@@ -2687,7 +2707,6 @@ class UddfFullImportService {
     }
 
     // Parse samples (dive profile)
-    final samplesElement = diveElement.findElements('samples').firstOrNull;
     if (samplesElement != null) {
       final profile = <Map<String, dynamic>>[];
       // Gas switches emitted from waypoint-level <switchmix ref="..."/>.
@@ -2725,12 +2744,7 @@ class UddfFullImportService {
 
       // Every slot ref is tied by pressure before any falls back to order: a
       // transmitter's first sample can be its "no reading" value (#5500).
-      refRouter.routeAll(
-        uddfFirstPlausibleReadings(
-          samplesElement.findElements('waypoint'),
-          skip: tankRefToIndex.containsKey,
-        ),
-      );
+      refRouter.routeAll(firstReadingByRef);
 
       for (final (index, waypoint)
           in samplesElement.findElements('waypoint').indexed) {
@@ -3446,7 +3460,15 @@ class UddfFullImportService {
       if (price != null) {
         item['purchasePrice'] = double.tryParse(price);
       }
-      final currency = UddfImportParsers.getElementText(purchase, 'currency');
+      // UDDF names it on the price itself; some programs write an element.
+      final onPrice = purchase
+          .findElements('price')
+          .firstOrNull
+          ?.getAttribute('currency')
+          ?.trim();
+      final currency = onPrice != null && onPrice.isNotEmpty
+          ? onPrice
+          : UddfImportParsers.getElementText(purchase, 'currency');
       if (currency != null && currency.isNotEmpty) {
         item['purchaseCurrency'] = currency;
       }

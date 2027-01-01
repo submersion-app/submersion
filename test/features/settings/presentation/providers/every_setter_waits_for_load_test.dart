@@ -24,6 +24,7 @@ import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
@@ -228,6 +229,9 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setSeascapeAppearance(
       const SeascapeAppearance(rampBanded: true, wallAngleDeg: 30),
     ),
+    n.updateSeascapeAppearance(
+      (a) => a.withOverlay(SceneOverlay.markers, on: false),
+    ),
     n.updateListArrangements((a) => a.copyWith(diveSort: 'date:asc')),
     n.setShowMapBackgroundOnDiveCards(!d.showMapBackgroundOnDiveCards),
     n.setShowPhotoBackgroundOnDiveCards(!d.showPhotoBackgroundOnDiveCards),
@@ -286,6 +290,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setTripServiceLeadDays(21),
     n.setShowDataSourceBadges(!d.showDataSourceBadges),
     n.setShowDiveFigure(!d.showDiveFigure),
+    n.setShowModeledBuoyancy(!d.showModeledBuoyancy),
     n.setAutoColorCorrection(!d.autoColorCorrection),
     n.acceptPlanningDisclaimer(),
     n.setShowProfilePanelInTableView(!d.showProfilePanelInTableView),

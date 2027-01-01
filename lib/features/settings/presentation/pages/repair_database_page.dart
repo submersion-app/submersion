@@ -46,58 +46,64 @@ class RepairDatabasePage extends ConsumerWidget {
       canPop: !repair.running,
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.settings_repairDatabase_title)),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(Spacing.s16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.settings_repairDatabase_intro,
-                    style: textTheme.bodyLarge,
-                  ),
-                  gap,
-                  Text(
-                    ref.watch(deviceCapabilitiesProvider).isBrowser
-                        ? l10n.settings_repairDatabase_downloadFirst
-                        : l10n.settings_repairDatabase_backupFirst,
-                    style: textTheme.bodyLarge,
-                  ),
-                  if (ref.watch(isSyncEnabledProvider)) ...[
-                    gap,
-                    Text(l10n.settings_repairDatabase_otherDevices),
-                  ],
-                  const SizedBox(height: Spacing.s24),
-                  FilledButton(
-                    onPressed: repair.running || syncing || importing
-                        ? null
-                        : () => unawaited(
-                            ref
-                                .read(repairDatabaseProvider.notifier)
-                                .run(
-                                  backupNote:
-                                      l10n.settings_repairDatabase_backupNote,
-                                ),
-                          ),
-                    child: Text(l10n.settings_repairDatabase_action),
-                  ),
-                  if ((syncing || importing) && !repair.running) ...[
-                    const SizedBox(height: Spacing.s8),
+        // Opens over the shell, so nothing above it keeps the sides clear of a
+        // cutout or of the folded iPhone Duo's camera (issue #6253).
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Spacing.s16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _maxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Text(
-                      importing
-                          ? l10n.settings_repairDatabase_waitForImport
-                          : l10n.settings_repairDatabase_waitForSync,
-                      textAlign: TextAlign.center,
+                      l10n.settings_repairDatabase_intro,
+                      style: textTheme.bodyLarge,
                     ),
-                  ],
-                  if (report != null) ...[
+                    gap,
+                    Text(
+                      ref.watch(deviceCapabilitiesProvider).isBrowser
+                          ? l10n.settings_repairDatabase_downloadFirst
+                          : l10n.settings_repairDatabase_backupFirst,
+                      style: textTheme.bodyLarge,
+                    ),
+                    if (ref.watch(isSyncEnabledProvider)) ...[
+                      gap,
+                      Text(l10n.settings_repairDatabase_otherDevices),
+                    ],
                     const SizedBox(height: Spacing.s24),
-                    if (!repair.running) _Outcome(report),
-                    for (final step in report.steps.values) _StepRow(step),
+                    FilledButton(
+                      onPressed: repair.running || syncing || importing
+                          ? null
+                          : () => unawaited(
+                              ref
+                                  .read(repairDatabaseProvider.notifier)
+                                  .run(
+                                    backupNote:
+                                        l10n.settings_repairDatabase_backupNote,
+                                  ),
+                            ),
+                      child: Text(l10n.settings_repairDatabase_action),
+                    ),
+                    if ((syncing || importing) && !repair.running) ...[
+                      const SizedBox(height: Spacing.s8),
+                      Text(
+                        importing
+                            ? l10n.settings_repairDatabase_waitForImport
+                            : l10n.settings_repairDatabase_waitForSync,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                    if (report != null) ...[
+                      const SizedBox(height: Spacing.s24),
+                      if (!repair.running) _Outcome(report),
+                      for (final step in report.steps.values) _StepRow(step),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

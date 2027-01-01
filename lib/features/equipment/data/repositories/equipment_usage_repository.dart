@@ -22,7 +22,9 @@ class EquipmentUsageRepository {
 
   static const _tickDebounce = Duration(milliseconds: 300);
 
-  /// Fires when a dive, or any link between a dive and gear, changes.
+  /// Fires when a dive, or any link between a dive and gear, changes: a
+  /// configuration is one, since it decides which of two transmitters that
+  /// share a serial a dive counts for (issue #3367).
   Stream<void> watchChanges() => _db
       .tableUpdates(
         TableUpdateQuery.allOf([
@@ -30,6 +32,8 @@ class EquipmentUsageRepository {
           TableUpdateQuery.onTable(_db.diveEquipment),
           TableUpdateQuery.onTable(_db.diveTanks),
           TableUpdateQuery.onTable(_db.transmitters),
+          TableUpdateQuery.onTable(_db.cylinderConfigs),
+          TableUpdateQuery.onTable(_db.cylinderConfigItems),
         ]),
       )
       .debounce(_tickDebounce);
