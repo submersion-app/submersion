@@ -101,7 +101,10 @@ mixin PlanChartWaypointActions on ConsumerState<PlanProfileChart> {
     for (final (id, segment) in removal.updates) {
       notifier.updateSegment(id, segment);
     }
-    notifier.removeSegment(removal.removeId);
+    notifier.removeSegment(
+      removal.removeId,
+      intoNext: removal.updates.isNotEmpty,
+    );
     final selected = ref.read(selectedSegmentIdProvider.notifier);
     if (selected.state == removal.removeId) selected.state = null;
   }

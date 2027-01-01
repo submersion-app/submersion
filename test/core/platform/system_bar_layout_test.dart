@@ -51,17 +51,18 @@ void main() {
         await tester.pump();
       }
 
-      await emit({'edge': 'right', 'top': 136, 'width': 72});
+      await emit({'edge': 'right', 'top': 136, 'bottom': 66, 'width': 72});
       final layout = stream.read().requireValue!;
       expect(layout.edge, 'right');
       expect(layout.top, 136.0);
+      expect(layout.bottom, 66.0);
       expect(layout.width, 72.0);
       expect(layout.isVertical, isTrue);
 
       await emit(null);
       expect(stream.read().requireValue, isNull);
 
-      await emit({'edge': 'horizontal', 'top': 47.0, 'width': 44});
+      await emit({'edge': 'horizontal', 'top': 47.0, 'bottom': 0, 'width': 44});
       expect(stream.read().requireValue!.isVertical, isFalse);
 
       await messenger.handlePlatformMessage(

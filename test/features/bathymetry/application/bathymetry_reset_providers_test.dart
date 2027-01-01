@@ -253,6 +253,20 @@ void main() {
     },
   );
 
+  test('clearing cached bathymetry counts a new generation of the cache, '
+      'for whoever keeps grids of its own in memory', () async {
+    final repo = BathymetryRepository(
+      db: db,
+      resolver: BathymetryResolver(sources: [TaggedSource('gmrt')]),
+    );
+    final container = buildContainer(repo: repo);
+    expect(container.read(bathymetryCacheGenerationProvider), 0);
+    await container.read(swissBathyClearProvider)();
+    expect(container.read(bathymetryCacheGenerationProvider), 1);
+    await container.read(bathymetryOtherSourcesClearProvider)();
+    expect(container.read(bathymetryCacheGenerationProvider), 2);
+  });
+
   test(
     'swissBathyClearProvider removes only swissBATHY3D rows, not others',
     () async {

@@ -72,9 +72,9 @@ void main() {
   }) => service.apply(
     ids: [for (final item in items) item.id],
     type: type,
-    retyped: (item, retyping) => gearItemRetyped(item, type, [
+    retyped: (item, saved) => gearItemRetyped(item, type, [
       for (final host in active)
-        retyping.contains(host.id) ? host.copyWith(type: type) : host,
+        saved.contains(host.id) ? host.copyWith(type: type) : host,
     ]),
   );
 
@@ -172,6 +172,74 @@ void main() {
     expect((await stored(battery)).parentEquipmentId, isNull);
   });
 
+  test('keeps a cell on a host whose own change failed', () async {
+    final rebreather = await add('JJ', type: EquipmentType.rebreather);
+    final battery = await add(
+      'Cell pack',
+      type: EquipmentType.battery,
+      parentId: rebreather.id,
+    );
+    repo.failingId = rebreather.id;
+
+    // The fitted item first: the order of the selection must not matter.
+    final result = await change(
+      [battery, rebreather],
+      EquipmentType.o2Cell,
+      active: [rebreather],
+    );
+
+    expect(result.receipt.failed, 1);
+    expect((await stored(rebreather)).type, EquipmentType.rebreather);
+    final cell = await stored(battery);
+    expect(cell.type, EquipmentType.o2Cell);
+    expect(cell.parentEquipmentId, rebreather.id);
+  });
+
+  group('a selected battery whose host becomes a battery', () {
+    late EquipmentItem light;
+    late EquipmentItem battery;
+    late BulkEquipmentTypeChange result;
+
+    setUp(() async {
+      light = await add('Torch', type: EquipmentType.light);
+      battery = await add(
+        'Cell pack',
+        type: EquipmentType.battery,
+        parentId: light.id,
+      );
+      result = await change(
+        [battery, light],
+        EquipmentType.battery,
+        active: [light],
+      );
+    });
+
+    test('comes off it without counting as retyped', () async {
+      expect((await stored(battery)).parentEquipmentId, isNull);
+      expect(result.receipt.retyped.single.id, light.id);
+      expect(result.receipt.detached.single.id, battery.id);
+    });
+
+    test('goes back on it with Undo', () async {
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.restored, 2);
+      expect((await stored(light)).type, EquipmentType.light);
+      expect((await stored(battery)).parentEquipmentId, light.id);
+    });
+
+    test('stays off it when Undo leaves the host alone', () async {
+      await repo.updateEquipment(
+        (await stored(light)).copyWith(notes: 'edited since'),
+      );
+
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.skipped, 2);
+      expect((await stored(battery)).parentEquipmentId, isNull);
+    });
+  });
+
   group('service clocks', () {
     final inspected = DateTime(2024, 1, 15);
     final schedules = ServiceScheduleRepository();
@@ -205,6 +273,36 @@ void main() {
       final after = await vip(tank);
       expect(after.anchorDate, before.anchorDate);
       expect(after.anchorSetAt, before.anchorSetAt);
+    });
+
+    test('get the baseline back when only the interval changed since, and '
+        'keep the interval', () async {
+      final tank = await addTank();
+      final before = await vip(tank);
+      final result = await change([tank], EquipmentType.other);
+      await schedules.updateSchedule(
+        (await vip(tank)).copyWith(intervalDays: 200),
+      );
+
+      await OtherGearRetypeService(repo).undo(result.receipt);
+
+      final after = await vip(tank);
+      expect(after.anchorDate, inspected);
+      expect(after.anchorSetAt, before.anchorSetAt);
+      expect(after.intervalDays, 200);
+    });
+
+    test('keep a baseline set since the change', () async {
+      final tank = await addTank();
+      final result = await change([tank], EquipmentType.other);
+      final moved = DateTime(2026, 6, 1);
+      await schedules.updateSchedule(
+        (await vip(tank)).withBaseline(moved, now: moved, picked: true),
+      );
+
+      await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect((await vip(tank)).anchorDate, moved);
     });
 
     test('keep a baseline the diver had moved', () async {

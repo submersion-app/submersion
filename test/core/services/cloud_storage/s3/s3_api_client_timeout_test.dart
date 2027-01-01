@@ -97,7 +97,7 @@ void main() {
 
     final started = DateTime.now();
     await expectLater(
-      client.putObject('smv1/objects/abc', Uint8List.fromList([1, 2, 3])),
+      client.putObject('smv1/objects/abc', Uint8List(1024 * 1024)),
       throwsA(isA<CloudStorageException>()),
     );
     expect(

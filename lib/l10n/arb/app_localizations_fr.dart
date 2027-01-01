@@ -2893,6 +2893,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Réinitialiser la largeur de la liste';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Redimensionner le panneau principal';
 
@@ -3812,6 +3816,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String buddies_action_viewAll(Object count) {
     return 'Voir tout ($count)';
   }
+
+  @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Photos de $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Cette photo n\'est pas disponible sur cet appareil. Essayez-en une autre.';
 
   @override
   String buddies_detail_error(Object error) {
@@ -13879,121 +13892,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_filter_title => 'Filtrer les sites';
 
   @override
-  String get diveSites_import_appBar_title => 'Importer un site de plongée';
-
-  @override
-  String get diveSites_import_badge_imported => 'Importé';
-
-  @override
-  String get diveSites_import_badge_saved => 'Enregistré';
-
-  @override
-  String get diveSites_import_button_import => 'Importer';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Source : $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Recherche des sites de plongée dans notre base de données\nde destinations populaires à travers le monde.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Essaie de rechercher par nom de site, pays ou région.';
-
-  @override
-  String get diveSites_import_empty_title => 'Rechercher des sites de plongée';
-
-  @override
-  String get diveSites_import_error_retry => 'Réessayer';
-
-  @override
-  String get diveSites_import_error_title => 'Erreur de recherche';
-
-  @override
-  String get diveSites_import_error_unknown => 'Erreur inconnue';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet =>
-      'Position non définie';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'Aucun site de plongée trouvé pour \"$query\".\nEssaie un autre terme de recherche.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'Aucun résultat';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Caraïbes';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonésie';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Maldives';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Méditerranée';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Philippines';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Mer Rouge';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thaïlande';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Effacer la recherche';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Rechercher des sites de plongée (ex. \"Blue Hole\", \"Thaïlande\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Importer depuis la base de données ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'Mes sites ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'Les $count premiers sites sont affichés. Précise ta recherche pour voir les autres.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'Voir les détails de $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'Voir le site enregistré $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed =>
-      'Échec de l\'importation du site';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '\"$name\" importé';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'Voir';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Effacer';
@@ -14144,9 +14051,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Ajouter ton premier site';
 
   @override
-  String get diveSites_list_empty_import => 'Importer';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Ajoute des sites de plongée pour suivre tes lieux préférés';
 
@@ -14160,9 +14064,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Réessayer';
-
-  @override
-  String get diveSites_list_menu_import => 'Importer';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14885,11 +14786,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce site intégré n\'est plus disponible';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'Rechercher « $text » dans les sites intégrés';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Ajoute des coordonnées à tes sites de plongée pour les voir sur la carte';
 
@@ -14933,9 +14829,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Ajouter un site';
-
-  @override
-  String get diveSites_summary_action_import => 'Importer';
 
   @override
   String get diveSites_summary_action_viewMap => 'Voir la carte';
@@ -17308,6 +17201,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdf_signerBuddy => 'Binôme';
+
+  @override
+  String get pdf_signerDiver => 'Plongeur';
 
   @override
   String get pdf_signerInstructor => 'Moniteur';
@@ -21331,6 +21227,95 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get gasCalculators_desc_icd =>
       'Risque de contre-diffusion isobare entre deux gaz';
+
+  @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Votre rythme respiratoire, depuis une plongée ou vos valeurs';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Choisir une plongée';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Retirer la plongée';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Reprenez les valeurs d\'une plongée enregistrée ou saisissez-les vous-même.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'Le temps et la profondeur du carnet excluent le temps passé en surface.';
+
+  @override
+  String get gasCalculators_rmv_airNote =>
+      'Les valeurs saisies sont calculées pour de l\'air. Pour un autre gaz, choisissez une plongée enregistrée.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Non compté : taille ou pressions manquantes, ou pression qui n\'a pas baissé.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'C\'est une plongée en recycleur. Vous respirez dans la boucle, donc les pressions des blocs n\'indiquent pas votre RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Cette plongée a utilisé un Avelo Hydrotank. Sa pression n\'indique pas le gaz utilisé, il n\'y a donc pas de RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Cette plongée était alimentée depuis la surface. Le tuyau n\'a pas de pression qui indique le gaz utilisé, il n\'y a donc pas de RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Saisissez la taille du bloc, les deux pressions, le temps de plongée et la profondeur moyenne pour voir votre RMV.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Il manque encore : $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'La pression finale doit être inférieure à la pression initiale.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC : $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gaz utilisé';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gaz utilisé ÷ (temps de plongée × pression ambiante)';
+
+  @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = gaz utilisé ÷ (temps de plongée × pression ambiante + temps en surface × pression en surface)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Utiliser dans le plan';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Planifier la consommation avec $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Ce RMV dépasse la plage du calculateur de consommation.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calculer le RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive =>
+      'Calculer le RMV d\'une plongée';
 
   @override
   String get gasCalculators_tab_density => 'Densité du gaz';
@@ -25718,6 +25703,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Exporter la plaquette (PDF)';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'Choisir le format de la fiche';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Imprimable';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Mise en page compacte à contraste élevé pour l\'impression';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Graphique';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Mise en page visuelle inspirée du planificateur';
+
+  @override
   String get plannerCanvas_slate_minGas => 'Gaz minimum';
 
   @override
@@ -27139,7 +27141,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Affichage et capture de signatures binôme/instructeur';
+      'Signatures du plongeur, du binôme et de l\'instructeur';
 
   @override
   String get diveDetailSection_equipment_name => 'Équipement';
@@ -29150,6 +29152,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_cloudSync_provider_git_subtitle =>
       'N\'importe quel hébergeur Git';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Des données supprimées sont encore dans l\'historique de ce dépôt. Pour les retirer, synchronisez depuis une application Submersion installée.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Autorisez d\'abord le force push sur cette branche dans les réglages de GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea ou Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -34833,6 +34847,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce jeton ne peut pas pousser vers le dépôt. Donnez-lui l\'accès en écriture au contenu du dépôt.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Ce dépôt GitLab est public, et GitLab publierait votre adresse e-mail à chaque modification faite dans un navigateur. Rendez le dépôt privé, ou utilisez l\'application installée.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Cet hébergeur n\'est pas disponible dans un navigateur. GitHub, GitLab, Gitea et Forgejo le sont. Pour tout autre hébergeur, utilisez l\'application installée.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Créez un dépôt vide pour Submersion, ou connectez d\'abord celui-ci depuis l\'application installée.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub ne peut pas ajouter de branche à un dépôt vide depuis un navigateur. Ajoutez un README au dépôt sur GitHub, puis réessayez.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'L\'index des fichiers de la branche $branch est issu d\'une version plus récente de Submersion. La synchronisation s\'est arrêtée pour ne perdre aucun fichier ; mettez Submersion à jour ou choisissez une nouvelle branche.';
   }
@@ -34941,8 +34971,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'GitLab : créez un jeton d\'accès personnel ou de projet avec la portée write_repository. Les jetons GitLab expirent en moins d\'un an.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab : créez un jeton d\'accès personnel ou de projet avec la portée api. Les jetons GitLab expirent en moins d\'un an.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Utilisez un jeton d\'accès ou un mot de passe autorisé à pousser vers ce dépôt.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'Dans un navigateur, ce serveur doit utiliser GitLab, Gitea ou Forgejo. Créez un jeton d\'accès avec la portée api sur GitLab, ou write:repository sur Gitea et Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Comment créer un jeton';
@@ -35950,6 +35988,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signatures_action_saveSignature => 'Enregistrer la signature';
 
   @override
+  String get signatures_action_sign => 'Signer';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'Signature de $name, non signée';
   }
@@ -36004,10 +36045,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signatures_buddySignature => 'Signature du binôme';
 
   @override
+  String get signatures_diverSignature => 'Signature du plongeur';
+
+  @override
   String get signatures_instructorSignature => 'Signature de l\'instructeur';
 
   @override
   String get signatures_noSignatureImage => 'Aucune image de signature';
+
+  @override
+  String get signatures_selfCard_you => 'Toi';
 
   @override
   String get signatures_notSigned => 'Non signé';
@@ -36022,7 +36069,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed sur $total binômes ont signé';
+    return '$signed sur $total ont signé';
   }
 
   @override
@@ -46500,6 +46547,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Profil';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Ce fichier n\'indique pas la devise de ses prix. Ils seront importés en $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Modifier';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Devise des prix';
+
+  @override
   String get universalImport_label_options => 'Options';
 
   @override
@@ -47367,6 +47425,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Trajets de plongée';
 
   @override
+  String get dive3d_overlayBar_hide => 'Masquer les boutons des calques';
+
+  @override
+  String get dive3d_overlayBar_show => 'Afficher les boutons des calques';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Isobathes';
 
   @override
@@ -47384,6 +47448,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Apparence du terrain';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'Réglages de la vue 3D';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Un doigt fait tourner la vue, un pincement zoome et deux doigts la déplacent. À la souris, le bouton gauche fait tourner la vue et la molette zoome ; sur un pavé tactile, deux doigts la déplacent.';
 
   @override
   String get dive3d_seascape_chartView => 'Vue carte';
@@ -48441,6 +48512,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_seller_clear => 'Effacer le vendeur';
+
+  @override
+  String get attrLabel_buyer => 'Acheteur';
+
+  @override
+  String get equipment_detail_groupSale => 'Vente';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Prix de vente';
+
+  @override
+  String get equipment_buyer_clear => 'Effacer l\'acheteur';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Vendu à $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Vendu ici';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Vendu le $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Vendu à';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Devise de vente';
 
   @override
   String equipment_boughtFrom_title(String name) {
@@ -50254,10 +50356,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Personnalisé';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volume par minute)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volume par minute en surface)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (pression par minute)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (pression par minute en surface)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Mesuré sur';
@@ -60265,6 +60369,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Représenter l’équipement de chaque plongée sur un plongeur dans sa carte Équipement';
 
   @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Afficher la flottabilité calculée sur les plongées';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Ajoute la flottabilité calculée sous le lestage';
+
+  @override
   String get settings_appearance_tissueColorScheme =>
       'Couleurs de la charge tissulaire';
 
@@ -66014,6 +66126,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profilePhoto_source_contacts => 'Choisir dans les contacts';
 
   @override
+  String get profilePhoto_source_tagged =>
+      'Choisir parmi les photos identifiées';
+
+  @override
   String get profilePhoto_action_remove => 'Supprimer la photo';
 
   @override
@@ -68157,6 +68273,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_dives_runtime => 'Durée totale';
+
+  @override
+  String get query_dives_runtimeSeconds => 'Durée totale (s)';
 
   @override
   String get query_dives_sightings => 'Observations';
@@ -70887,7 +71006,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Vos plongées sont stockées uniquement dans le compte que vous choisissez. Submersion n\'a pas de serveur à lui.';
+      'Vos plongées sont stockées uniquement dans le compte que vous choisissez. Elles ne sont jamais envoyées à un serveur de Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -71348,10 +71467,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'iCloud n\'est disponible que dans l\'application Submersion sur les appareils Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Les hébergeurs Git n\'acceptent pas les requêtes venant d\'une page web. Utilisez l\'application Submersion sur un téléphone ou un ordinateur pour un dépôt de synchronisation Git.';
-
-  @override
   String get web_continueWithoutSync =>
       'Continuer sans espace de synchronisation';
 
@@ -71374,10 +71489,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Seule l\'application Submersion sur un appareil Apple peut accéder à iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Les hébergeurs Git n\'acceptent pas les requêtes d\'une page web.';
 
   @override
   String get web_googleClientId_title => 'Identifiant client Google';
@@ -71473,6 +71584,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Une adresse privée en HTTPS a échoué sans réponse. C\'est le navigateur, pas l\'application, qui décide des certificats de confiance : ouvrez l\'adresse du serveur dans un nouvel onglet et acceptez ou installez son certificat, ou assurez-vous que le serveur est joignable d\'ici.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'Le navigateur ne peut pas encore utiliser ce serveur';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'Le navigateur n\'a pu lire aucune réponse de cette adresse privée et n\'en donne pas la raison. S\'il ne fait pas confiance au certificat du serveur, ouvrez l\'adresse du serveur dans un nouvel onglet et acceptez-le ou installez-le. Si le serveur refuse les requêtes de ce site, ajoutez la règle ci-dessous.';
 
   @override
   String get web_cors_title_ok => 'La connexion fonctionne';
@@ -73931,6 +74050,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Réglez la profondeur cible et le mode. En CCR, choisissez si le mélange est un diluant ou un gaz de bailout.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Votre RMV : le gaz que vous respirez par minute, ramené à la pression de surface pour comparer des plongées à différentes profondeurs.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Choisissez une plongée enregistrée ou saisissez le bloc, ses pressions, le temps et la profondeur moyenne. Une plongée calme et typique donne la meilleure valeur de planification.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Convertit entre unités une consommation déjà connue. Les quatre valeurs sont en surface : une baisse de pression lue en profondeur doit d\'abord être divisée par la pression ambiante.';
 
   @override
   String get info_calculators_consumption_summary =>
@@ -76575,7 +76706,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'La règle de demi-tour, le facteur de stress et le temps de résolution du problème viennent des plans de secours et des réglages de gaz du plan. Ajoute tes équipiers sous Équipe. Marque des jonctions entre les segments pour planifier des galeries latérales et des boucles. Ajoute un cap ou un courant à une galerie quand tu les connais.';
+      'La règle de demi-tour, le facteur de stress et le temps de résolution du problème viennent des plans de secours et des réglages de gaz du plan. Ajoute tes équipiers sous Équipe. Saisis les segments dans l\'ordre où tu les plonges, avec leur cap et leur courant quand tu les connais, et ajoute une jonction là où tu en atteins une. Si un segment part d\'une jonction précédente, le planificateur calcule le retour.';
 
   @override
   String get plannerOverhead_enable =>
@@ -76647,19 +76778,111 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Réserve';
 
   @override
-  String get plannerOverhead_entrance => 'Galerie depuis l\'entrée';
-
-  @override
   String get plannerOverhead_heading => 'Cap compas';
 
   @override
   String get plannerOverhead_current => 'Courant';
 
   @override
-  String get plannerOverhead_currentOut => 'Sort';
+  String get plannerOverhead_t_add => 'Jonction atteinte';
 
   @override
-  String get plannerOverhead_currentIn => 'Entre';
+  String plannerOverhead_t_row(String label) {
+    return '$label atteinte';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'De retour à $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Modifier la jonction';
+
+  @override
+  String get plannerOverhead_t_delete => 'Supprimer la jonction';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Des segments partent de $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segments partent de $label. Sans cette jonction, ils continuent depuis le dernier point.',
+      one:
+          'Un segment part de $label. Sans cette jonction, il continue depuis le dernier point.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Départ de';
+
+  @override
+  String get plannerOverhead_startsLast => 'Dernier point';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Vide : $heading, comme avant';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Pas de courant';
+
+  @override
+  String get plannerOverhead_current_against => 'Contre moi';
+
+  @override
+  String get plannerOverhead_current_with => 'Avec moi';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed contre moi';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed avec moi';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Comme avant : $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Vérifie le courant';
+
+  @override
+  String get plannerOverhead_current_ok => 'Correct';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label n\'est pas atteinte avant ce segment, il continue donc depuis le dernier point';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Non déplacé : un segment part de $label, il faut donc atteindre $label avant';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count courants après une jonction sont seulement suggérés : vérifie-les',
+      one:
+          '$count courant après une jonction est seulement suggéré : vérifie-le',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Allure de l\'équipe';
@@ -76669,34 +76892,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La vitesse de nage du plongeur le plus lent. Utilisée seulement là où une galerie a un courant.';
 
   @override
-  String get plannerOverhead_marker_add =>
-      'Ajouter une jonction ou un demi-tour';
-
-  @override
-  String get plannerOverhead_marker_title => 'Repère de parcours';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Jonction';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Retour à';
-
-  @override
   String get plannerOverhead_marker_label => 'Nom de la jonction';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Un nouveau nom marque une nouvelle jonction. Un nom déjà utilisé signifie que tu reviens à cette jonction par une autre galerie.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'Le planificateur refait les galeries depuis cette jonction dans l\'autre sens, par le même chemin.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'Galerie après ce repère';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Retirer le repère';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76712,41 +76912,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Coude';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'La galerie change de direction ici, sans embranchement. Le cap et le courant ci-dessous s\'appliquent à partir d\'ici.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Coude, cap compas $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Cette jonction n\'est pas atteinte avant ce point, le repère est donc ignoré';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Des repères ramènent à $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count repères ramènent à $label. Sans cette jonction, ils ne trouvent plus de chemin et sont ignorés.',
-      one:
-          'Un repère ramène à $label. Sans cette jonction, il ne trouve plus de chemin et est ignoré.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Les supprimer aussi';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Les conserver';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76927,7 +77095,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Sortie : le chemin le plus court en temps par des galeries parcourues pendant cette plongée.';
+      'Sortie : le chemin qui demande le moins de gaz, par des galeries parcourues pendant cette plongée.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -77121,6 +77289,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_immich_scan_failed => 'La dernière analyse a échoué';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums non lus',
+      one: '$count album non lu',
+    );
+    return 'Analyse incomplète : $_temp0';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Analyse incomplète : albums partagés non lus';
+
+  @override
   String get media_immich_scanTooltip => 'Rechercher des photos dans Immich';
 
   @override
@@ -77128,6 +77311,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'Suggérées depuis Immich';
+
+  @override
+  String get media_immichRelink_title => 'Déjà dans votre carnet';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Ces photos sont aussi sur votre serveur Immich. Une photo reliée garde ses espèces, ses personnes et sa légende, et est désormais lue depuis Immich.';
+
+  @override
+  String get media_immichRelink_certain => 'Même nom et même heure';
+
+  @override
+  String get media_immichRelink_check => 'À vérifier';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'Dans Immich : $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'Le nom ou la taille diffère';
+
+  @override
+  String get media_immichRelink_several => 'Plusieurs correspondances';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'Relier $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Reliées à Immich : $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'Albums à parcourir';
@@ -77357,24 +77574,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce qui aiderait la prochaine fois';
 
   @override
-  String get lakeMap_title => 'Carte 3D du lac';
-
-  @override
-  String get lakeMap_action_open => 'Carte 3D du lac';
-
-  @override
-  String get lakeMap_lakes_title => 'Lacs en 3D';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lacs',
-      one: '$count lac',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Carte du lac';
 
   @override
   String get lakeMap_action_home => 'Revenir à la vue de départ';
@@ -77412,6 +77612,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le lac n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'Le terrain n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
+
+  @override
   String get lakeMap_error_noPack => 'Aucune donnée de lac disponible.';
 
   @override
@@ -77423,10 +77627,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'Cet appareil ne peut pas afficher la carte 3D du lac.';
+      'Cet appareil ne peut pas afficher la carte du lac.';
 
   @override
-  String get lakeMap_offline_section => 'Carte 3D des lacs';
+  String get lakeMap_offline_section => 'Cartes des lacs';
 
   @override
   String get lakeMap_offline_cache_title => 'Tuiles de lacs consultées';
@@ -77446,13 +77650,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Téléchargez un lac pour le voir en 3D sans connexion.';
+      'Téléchargez un lac pour le voir sans connexion.';
 
   @override
-  String get lakeMap_offline_searchHint => 'Rechercher un lac ou un pays';
-
-  @override
-  String get lakeMap_offline_noMatch => 'Aucun lac ne correspond';
+  String get lakeMap_offline_find => 'Trouver des lacs à télécharger';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -77499,9 +77700,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Copie hors ligne ancienne · mise à jour : $size';
   }
@@ -77520,11 +77718,80 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake en 3D';
+    return 'Carte du lac : $lake';
   }
 
   @override
   String get lakeMap_action_sites => 'Aller à un site de plongée';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height au-dessus de l’eau';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Fermer l’affichage de la profondeur';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Mesurer à partir d’ici';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Touchez le terrain pour placer le premier point';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Touchez le terrain pour placer le point suivant';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Profondeur maximale : $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Retirer le dernier point';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'Retirer le point $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Retirer tous les points';
+
+  @override
+  String get lakeMap_measure_section => 'Coupe des profondeurs';
+
+  @override
+  String get lakeMap_measure_showSection => 'Afficher la coupe';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Masquer la coupe';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Horizontale : $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Le long du fond : $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Ligne droite : $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Différence de profondeur : $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed le long du fond)';
+  }
 
   @override
   String get lakeMap_sources_title => 'Sources des données';
@@ -77542,6 +77809,85 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'Le lien n\'a pas pu être ouvert.';
+
+  @override
+  String get siteCatalogue_title => 'Catalogue des sites';
+
+  @override
+  String get siteCatalogue_searchHint => 'Rechercher dans le catalogue';
+
+  @override
+  String get siteCatalogue_section_sites => 'Sites de plongée';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Épaves et récifs';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Lacs';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Autres';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Rechercher dans $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'Dans mes sites';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Rien ici ne correspond à « $words ».';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'Les $count premiers sont affichés. Précisez votre recherche pour voir les autres.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de vos sites',
+      one: '$count de vos sites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt =>
+      'Choisissez un site pour voir ses détails.';
+
+  @override
+  String get siteCatalogue_empty => 'Aucune donnée de catalogue disponible.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'Rechercher « $text » dans le catalogue des sites';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Aucun';
@@ -78258,4 +78604,257 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'Bascules de setpoint à la remontée';
+
+  @override
+  String get problemReport_title => 'Signaler un problème';
+
+  @override
+  String get problemReport_kindBug => 'Bug constaté';
+
+  @override
+  String get problemReport_kindChange => 'Demande de changement';
+
+  @override
+  String get problemReport_fieldTitle => 'Titre';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Exemple : le graphique de profondeur est vide après un import';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Que s\'est-il passé';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Que souhaitez-vous';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Écrivez dans votre langue. Votre texte est publié tel quel.';
+
+  @override
+  String get problemReport_stepsTitle => 'Étapes pour reproduire';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Étape $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Ajouter une étape';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Retirer l\'étape $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'À quoi vous attendiez-vous';
+
+  @override
+  String get problemReport_fieldGithub =>
+      'Nom d\'utilisateur GitHub (facultatif)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Affiché dans le rapport, pour que GitHub vous signale les réponses.';
+
+  @override
+  String get problemReport_errorRequired => 'Remplissez ce champ';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Trop long. La limite est de $limit caractères.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'Un nom d\'utilisateur GitHub ne contient que des lettres, des chiffres et des traits d\'union';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'GitHub ne connaît pas ce nom d\'utilisateur. Revenez en arrière pour le corriger ou laissez-le vide.';
+
+  @override
+  String get problemReport_draftSaved =>
+      'Brouillon enregistré sur cet appareil';
+
+  @override
+  String get problemReport_draftExists => 'Brouillon enregistré';
+
+  @override
+  String get problemReport_useGithub => 'Ouvrir plutôt GitHub';
+
+  @override
+  String get problemReport_discard => 'Supprimer le brouillon';
+
+  @override
+  String get problemReport_discardTitle => 'Supprimer ce brouillon ?';
+
+  @override
+  String get problemReport_discardBody =>
+      'Ce que vous avez écrit sera supprimé.';
+
+  @override
+  String get problemReport_preview => 'Aperçu';
+
+  @override
+  String get problemReport_publicTitle => 'Public sur GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Tout le monde peut le lire. Ce sera un nouveau ticket, ou un commentaire si vous en choisissez un existant.';
+
+  @override
+  String get problemReport_privateTitle => 'Non public';
+
+  @override
+  String get problemReport_privateNote =>
+      'Un identifiant aléatoire de cette installation et une forme brouillée de votre adresse IP, pour limiter les abus. L\'adresse IP est supprimée sous 24 heures.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get problemReport_ageNote =>
+      'Si vous avez moins de 16 ans, l\'accord d\'un parent peut être nécessaire. L\'âge dépend de votre pays.';
+
+  @override
+  String get problemReport_consent => 'J\'accepte la publication de ce rapport';
+
+  @override
+  String get problemReport_consentNeeded => 'Cochez cette case avant l\'envoi';
+
+  @override
+  String get problemReport_send => 'Envoyer le rapport';
+
+  @override
+  String get problemReport_sending => 'Envoi du rapport';
+
+  @override
+  String get problemReport_similarTitle => 'Déjà signalé ?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Rien n\'est encore publié. Si l\'un de ces tickets décrit votre problème, votre rapport y est ajouté en commentaire.';
+
+  @override
+  String get problemReport_similarOpen => 'Ouvrir';
+
+  @override
+  String get problemReport_similarMine => 'C\'est mon problème';
+
+  @override
+  String get problemReport_sendAsNew => 'Envoyer comme nouveau rapport';
+
+  @override
+  String get problemReport_failInvalid =>
+      'Le rapport n\'a pas été accepté. Revenez en arrière et vérifiez votre texte.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Trop de rapports pour aujourd\'hui. Votre brouillon est conservé, vous pourrez l\'envoyer demain.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Les rapports de cette installation ne sont plus acceptés.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Cette version de l\'app ne peut plus envoyer de rapports. Mettez l\'app à jour et réessayez. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Ce ticket a été fermé entre-temps. Choisissez-en un autre ou envoyez un nouveau rapport.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub est injoignable pour le moment. Le rapport a peut-être été envoyé, peut-être pas. Réessayez dans quelques minutes. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'Le rapport n\'a pas été envoyé, car il n\'a pas pu être enregistré sur cet appareil. Libérez de l\'espace de stockage, puis réessayez.';
+
+  @override
+  String get problemReport_failOffline =>
+      'Aucune réponse n\'est arrivée. Le rapport a peut-être été envoyé, peut-être pas. Vérifiez votre connexion et réessayez. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Un problème est survenu pendant l\'envoi. Le rapport a peut-être été envoyé, peut-être pas. Réessayez dans quelques minutes. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_sentTitle => 'Rapport envoyé';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'Il est public sur GitHub sous le numéro $number. Vous le retrouverez dans Mes rapports.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'Il a été ajouté au ticket numéro $number sur GitHub. Vous le retrouverez dans Mes rapports.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Ouvrir sur GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Lien copié';
+
+  @override
+  String get problemReport_done => 'Terminé';
+
+  @override
+  String get problemReport_myReports => 'Mes rapports';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Vous n\'avez pas encore envoyé de rapport depuis cet appareil.';
+
+  @override
+  String get problemReport_stateOpen => 'Ouvert';
+
+  @override
+  String get problemReport_stateClosed => 'Fermé';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      'Non confirmé. Aucune réponse n\'est arrivée, il est donc peut-être public, peut-être pas.';
+
+  @override
+  String get problemReport_statusStale =>
+      'L\'état actuel n\'a pas pu être chargé. Voici le dernier connu.';
+
+  @override
+  String get problemReport_removeTitle => 'Retirer ce rapport ?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Il disparaît de votre liste et vous ne pourrez plus suivre son état ici. Le texte public reste sur GitHub ; pour le faire supprimer, écrivez à $email. Pour limiter les abus, le lien entre le ticket et cette installation est conservé jusqu\'à 30 jours de plus.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Ce rapport est resté sans réponse, il est donc peut-être déjà public. Il disparaît de votre liste et vous ne pourrez plus le suivre ici. Pour faire supprimer un texte public, écrivez à $email.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'Le rapport n\'a pas pu être retiré. Réessayez lorsque vous serez en ligne.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'La suppression a échoué, car la modification n\'a pas pu être enregistrée sur cet appareil. Libérez de l\'espace de stockage, puis réessayez.';
+
+  @override
+  String get problemReport_earlierTitle => 'Version précédente déjà publique';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Votre premier envoi est bien arrivé et il est public sur GitHub sous le numéro $number. Vos modifications depuis n\'ont pas été envoyées. Elles sont conservées dans un nouveau brouillon.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Votre dernier envoi est resté sans réponse, ce rapport est donc peut-être déjà public. Si vous le supprimez, vous ne pourrez plus le suivre ni le retirer ici.';
 }

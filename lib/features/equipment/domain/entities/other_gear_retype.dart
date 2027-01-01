@@ -63,16 +63,24 @@ class ClearedServiceClock extends Equatable {
 
 /// What applying a batch of [RetypeCandidate]s did.
 class RetypeReceipt extends Equatable {
-  const RetypeReceipt({this.retyped = const [], this.failed = 0});
+  const RetypeReceipt({
+    this.retyped = const [],
+    this.detached = const [],
+    this.failed = 0,
+  });
 
   final List<RetypedItem> retyped;
+
+  /// Items that had the type already and were only taken off their host,
+  /// which one of [retyped] is and which cannot hold them any more.
+  final List<RetypedItem> detached;
 
   /// Items whose write threw, and was rolled back. Items that changed since
   /// they were listed are skipped instead, and counted in neither.
   final int failed;
 
   @override
-  List<Object?> get props => [retyped, failed];
+  List<Object?> get props => [retyped, detached, failed];
 }
 
 /// What undoing a [RetypeReceipt] did.

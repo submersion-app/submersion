@@ -103,6 +103,13 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(seascapeAppearance: appearance);
 
   @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => state = state.copyWith(
+    seascapeAppearance: change(state.seascapeAppearance),
+  );
+
+  @override
   Future<void> setSeascapeVerticalExaggerationOverride(
     String siteId,
     double? factor,
@@ -899,6 +906,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowDiveFigure(bool value) async =>
       state = state.copyWith(showDiveFigure: value);
+  @override
+  Future<void> setShowModeledBuoyancy(bool value) async =>
+      state = state.copyWith(showModeledBuoyancy: value);
   @override
   Future<void> setAutoColorCorrection(bool value) async =>
       state = state.copyWith(autoColorCorrection: value);

@@ -53,4 +53,35 @@ void main() {
     expect(find.text('Bought from Alex'), findsNothing);
     expect(find.byType(GearBoughtFromSection).hitTestable(), findsNothing);
   });
+
+  testWidgets('gear sold to the buddy is listed after it (issue #6254)', (
+    tester,
+  ) async {
+    await pumpBuddyPage(
+      tester,
+      equipment: [
+        EquipmentItem(
+          id: 'reg',
+          name: 'Apeks XTX50',
+          type: EquipmentType.regulator,
+          sellerBuddyId: alex.id,
+        ),
+        EquipmentItem(
+          id: 'wing',
+          name: 'Halcyon Evolve',
+          type: EquipmentType.bcd,
+          status: EquipmentStatus.sold,
+          isActive: false,
+          buyerBuddyId: alex.id,
+        ),
+      ],
+    );
+
+    expect(find.text('Sold to Alex'), findsOneWidget);
+    expect(find.text('Halcyon Evolve'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Bought from Alex')).dy,
+      lessThan(tester.getTopLeft(find.text('Sold to Alex')).dy),
+    );
+  });
 }

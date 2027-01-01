@@ -65,6 +65,21 @@ void main() {
     expect(storage.read(key: 'k'), throwsA(isA<PlatformException>()));
   });
 
+  // A keychain locked at launch: the verdict is not known, so the next
+  // operation has to ask again rather than repeat the failure.
+  test('a failed probe is asked again', () async {
+    final keychain = _LockedKeychain()..values['k'] = 'v';
+    final storage = FallbackSecureStorage(keychain);
+    await expectLater(
+      storage.read(key: 'k'),
+      throwsA(isA<PlatformException>()),
+    );
+
+    keychain.locked = false;
+
+    expect(await storage.read(key: 'k'), 'v');
+  });
+
   test(
     'legacy keychain options re-emit the native-read data-protection key',
     () {
@@ -104,6 +119,31 @@ void main() {
       expect(keychain.dataProtectionWrites, 1, reason: 'probed once');
     });
   });
+}
+
+/// Refuses writes, and so the probe, while [locked].
+class _LockedKeychain extends InMemoryKeychain {
+  bool locked = true;
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (locked) {
+      throw PlatformException(
+        code: 'Unexpected security result code',
+        details: -25308,
+      );
+    }
+    values[key] = value!;
+  }
 }
 
 /// Counts data-protection writes so the memoisation is observable.

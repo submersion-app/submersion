@@ -150,6 +150,9 @@ class ConflictReferenceResolver {
     // Who sold a gear item (issue #5140).
     'sellerBuddyId': 'buddies',
     'sellerDiveCenterId': 'diveCenters',
+    // Who bought it (issue #6254).
+    'buyerBuddyId': 'buddies',
+    'buyerDiveCenterId': 'diveCenters',
     'cylinderAId': 'equipment',
     'cylinderBId': 'equipment',
     'componentEquipmentId': 'equipment',

@@ -11,12 +11,7 @@ import 'package:submersion/features/bathymetry/presentation/depth_contour_labels
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 export 'package:submersion/features/bathymetry/domain/depth_lattice.dart'
-    show kDepthMaxInFlight, kDepthMaxSquares, kDepthMinZoom;
-
-/// How long the camera must rest before the layer asks for the squares of
-/// the new view, so a pan or a fling does not fire a burst of requests at
-/// the free bathymetry sources.
-const Duration kDepthSettleDelay = Duration(milliseconds: 250);
+    show kDepthMaxInFlight, kDepthMaxSquares, kDepthMinZoom, kDepthSettleDelay;
 
 /// The map's depth contours, following the view (issue #5356): the depth
 /// ramp and contour lines of every bathymetry square under the camera from

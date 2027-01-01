@@ -143,6 +143,13 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(seascapeAppearance: appearance);
 
   @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => state = state.copyWith(
+    seascapeAppearance: change(state.seascapeAppearance),
+  );
+
+  @override
   Future<void> setSeascapeVerticalExaggerationOverride(
     String siteId,
     double? factor,
@@ -946,6 +953,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setShowDiveFigure(bool value) async =>
       state = state.copyWith(showDiveFigure: value);
   @override
+  Future<void> setShowModeledBuoyancy(bool value) async =>
+      state = state.copyWith(showModeledBuoyancy: value);
+  @override
   Future<void> setAutoColorCorrection(bool value) async =>
       state = state.copyWith(autoColorCorrection: value);
   @override
@@ -1610,7 +1620,7 @@ void main() {
       expect(find.text('Open Source Licenses'), findsOneWidget);
     });
 
-    testWidgets('links the user guide just above Report an Issue (#4145)', (
+    testWidgets('links the user guide just above Report a problem (#4145)', (
       tester,
     ) async {
       String? launchedUrl;
@@ -1631,7 +1641,7 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
 
       final guideTop = tester.getTopLeft(find.text('User Guide')).dy;
-      final reportTop = tester.getTopLeft(find.text('Report an Issue')).dy;
+      final reportTop = tester.getTopLeft(find.text('Report a problem')).dy;
       expect(guideTop, lessThan(reportTop));
 
       await tester.tap(find.text('User Guide'));

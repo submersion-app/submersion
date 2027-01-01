@@ -1,10 +1,11 @@
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 /// [next] as it may be saved over [stored] (null for a new item), for the
-/// seller links (issue #5140):
+/// seller links (issue #5140) and, by the same rules on their own, the
+/// buyer links (issue #6254):
 ///
 /// - Both links set is refused with an [ArgumentError].
 /// - A retailer changed with the links left as they were is a typed seller
@@ -19,38 +20,57 @@ Future<EquipmentItem> applySellerRules(
   required EquipmentItem? stored,
   required EquipmentItem next,
 }) async {
-  if (next.sellerBuddyId != null && next.sellerDiveCenterId != null) {
+  var item = next;
+  for (final role in GearContactRole.values) {
+    item = await _applyContactRules(db, role, stored: stored, next: item);
+  }
+  return item;
+}
+
+Future<EquipmentItem> _applyContactRules(
+  AppDatabase db,
+  GearContactRole role, {
+  required EquipmentItem? stored,
+  required EquipmentItem next,
+}) async {
+  final buddyId = role.buddyIdOf(next);
+  final centerId = role.diveCenterIdOf(next);
+  if (buddyId != null && centerId != null) {
     throw ArgumentError.value(
       next.id,
       'equipment',
-      'A gear item names one seller: a buddy or a dive centre, not both',
+      'A gear item names one ${role.name}: a buddy or a dive centre, not both',
     );
   }
   if (stored == null) return next;
   final linksKept =
-      next.sellerBuddyId == stored.sellerBuddyId &&
-      next.sellerDiveCenterId == stored.sellerDiveCenterId;
-  final linked = next.sellerBuddyId != null || next.sellerDiveCenterId != null;
+      buddyId == role.buddyIdOf(stored) &&
+      centerId == role.diveCenterIdOf(stored);
+  final linked = buddyId != null || centerId != null;
   if (!linksKept || !linked) return next;
-  final name = _trimmed(next.retailer);
-  final current = await _linkedName(db, next);
-  if (name == _trimmed(stored.retailer)) {
+  final name = _trimmed(next.attrText(role.attrKey));
+  final current = await _linkedName(db, buddyId: buddyId, centerId: centerId);
+  if (name == _trimmed(stored.attrText(role.attrKey))) {
     return current == null || current == name
         ? next
-        : withRetailer(next, current);
+        : withContactName(next, role, current);
   }
   if (name != null && name == current) return next;
-  return next.copyWith(clearSellerLinks: true);
+  return role.withoutLinks(next);
 }
 
-/// [item] with [name] as its retailer.
-EquipmentItem withRetailer(EquipmentItem item, String name) => item.copyWith(
+/// [item] with [name] as the stored name of its [role].
+EquipmentItem withContactName(
+  EquipmentItem item,
+  GearContactRole role,
+  String name,
+) => item.copyWith(
   attributes: [
     for (final a in item.attributes)
-      if (a.isCustom || a.key != EquipmentAttrKeys.retailer) a,
+      if (a.isCustom || a.key != role.attrKey) a,
     EquipmentAttribute.curated(
       equipmentId: item.id,
-      key: EquipmentAttrKeys.retailer,
+      key: role.attrKey,
       valueText: name,
     ),
   ],
@@ -61,15 +81,17 @@ String? _trimmed(String? value) {
   return (t == null || t.isEmpty) ? null : t;
 }
 
-Future<String?> _linkedName(AppDatabase db, EquipmentItem item) async {
-  final buddyId = item.sellerBuddyId;
+Future<String?> _linkedName(
+  AppDatabase db, {
+  required String? buddyId,
+  required String? centerId,
+}) async {
   if (buddyId != null) {
     final row = await (db.select(
       db.buddies,
     )..where((t) => t.id.equals(buddyId))).getSingleOrNull();
     return _trimmed(row?.name);
   }
-  final centerId = item.sellerDiveCenterId;
   if (centerId == null) return null;
   final row = await (db.select(
     db.diveCenters,

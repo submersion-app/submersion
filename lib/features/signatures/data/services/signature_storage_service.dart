@@ -11,10 +11,11 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 
-/// Service for capturing, storing, and retrieving instructor signatures
+/// Service for capturing, storing, and retrieving a dive's signatures
 class SignatureStorageService {
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
@@ -23,7 +24,20 @@ class SignatureStorageService {
   final _log = LoggerService.forClass(SignatureStorageService);
 
   static const String _signatureFileType = 'instructor_signature';
+
+  /// The file type of every signature that is not an instructor's, the
+  /// diver's own included (issue #6303). `parseMediaType` reads a file type
+  /// it does not know as a photo, so a type of its own would put
+  /// self-signatures among the dive photos on a synced device that runs an
+  /// older version.
   static const String _buddySignatureFileType = 'buddy_signature';
+
+  /// The `signature_type` values found by that column alone: an old
+  /// instructor row may have none, and is found by its file type.
+  static final List<String> _nonInstructorTypes = [
+    SignatureType.buddy.value,
+    SignatureType.self.value,
+  ];
 
   /// `media.file_path` is NOT NULL, but a signature has no file behind it:
   /// the strokes live in the row's `image_data` BLOB. The empty string is the
@@ -41,6 +55,18 @@ class SignatureStorageService {
   /// rather than the column's `platformGallery` default.
   static const String _signatureSourceType = 'signature';
 
+  /// How long writes must be quiet before [watchSignatureChanges] tells of
+  /// them: a sync applies its changes in many small transactions.
+  static const _changeDebounce = Duration(milliseconds: 300);
+
+  /// Emits when a table the reads here use changes, so that a signature a
+  /// sync brings or takes away reaches an open dive (issue #6303).
+  Stream<void> watchSignatureChanges() => _db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([_db.media, _db.mediaOwnerLinks]),
+      )
+      .debounce(_changeDebounce);
+
   /// Save a signature image and create media record
   ///
   /// [diveId] - The dive this signature belongs to
@@ -54,64 +80,14 @@ class SignatureStorageService {
     required String signerName,
     String? signerId,
     DateTime? signedAt,
-  }) async {
-    try {
-      _log.info('Saving signature for dive: $diveId');
-
-      final id = _uuid.v4();
-      final now = DateTime.now();
-
-      // Store signature bytes directly in database
-      await _db
-          .into(_db.media)
-          .insert(
-            MediaCompanion(
-              id: Value(id),
-              imageData: Value(imageBytes),
-              filePath: const Value(_signatureFilePath),
-              fileType: const Value(_signatureFileType),
-              sourceType: const Value(_signatureSourceType),
-              signatureType: const Value('instructor'),
-              takenAt: Value((signedAt ?? now).millisecondsSinceEpoch),
-              signerId: Value(signerId),
-              signerName: Value(signerName),
-              createdAt: Value(now.millisecondsSinceEpoch),
-              updatedAt: Value(now.millisecondsSinceEpoch),
-            ),
-          );
-
-      // A signature belongs to its one dive for good (issue #5272).
-      await _links.addAll(
-        id,
-        MediaOwners([MediaOwnerRef(MediaOwnerKind.dive, diveId)]),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'media',
-        recordId: id,
-        localUpdatedAt: now.millisecondsSinceEpoch,
-      );
-      SyncEventBus.notifyLocalChange();
-
-      _log.info('Saved signature with id: $id');
-
-      return Signature(
-        id: id,
-        diveId: diveId,
-        imageData: imageBytes,
-        signerId: signerId,
-        signerName: signerName,
-        signedAt: signedAt ?? now,
-        type: SignatureType.instructor,
-      );
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to save signature for dive: $diveId',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+  }) => _save(
+    type: SignatureType.instructor,
+    diveId: diveId,
+    imageBytes: imageBytes,
+    signerName: signerName,
+    signerId: signerId,
+    signedAt: signedAt,
+  );
 
   /// Get signature for a specific dive
   Future<Signature?> getSignatureForDive(String diveId) async {
@@ -221,77 +197,53 @@ class SignatureStorageService {
     required String buddyName,
     required String role,
     DateTime? signedAt,
-  }) async {
-    try {
-      _log.info('Saving buddy signature for dive: $diveId, buddy: $buddyId');
+  }) => _save(
+    type: SignatureType.buddy,
+    diveId: diveId,
+    imageBytes: imageBytes,
+    signerName: buddyName,
+    signerId: buddyId,
+    role: role,
+    signedAt: signedAt,
+  );
 
-      final id = _uuid.v4();
-      final now = DateTime.now();
-
-      // Store signature bytes directly in database
-      await _db
-          .into(_db.media)
-          .insert(
-            MediaCompanion(
-              id: Value(id),
-              imageData: Value(imageBytes),
-              filePath: const Value(_signatureFilePath),
-              fileType: const Value(_buddySignatureFileType),
-              sourceType: const Value(_signatureSourceType),
-              takenAt: Value((signedAt ?? now).millisecondsSinceEpoch),
-              signerId: Value(buddyId),
-              signerName: Value(buddyName),
-              signatureType: const Value('buddy'),
-              createdAt: Value(now.millisecondsSinceEpoch),
-              updatedAt: Value(now.millisecondsSinceEpoch),
-            ),
-          );
-
-      await _links.addAll(
-        id,
-        MediaOwners([MediaOwnerRef(MediaOwnerKind.dive, diveId)]),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'media',
-        recordId: id,
-        localUpdatedAt: now.millisecondsSinceEpoch,
-      );
-      SyncEventBus.notifyLocalChange();
-
-      _log.info('Saved buddy signature with id: $id');
-
-      return Signature(
-        id: id,
-        diveId: diveId,
-        imageData: imageBytes,
-        signerId: buddyId,
-        signerName: buddyName,
-        signedAt: signedAt ?? now,
-        type: SignatureType.buddy,
-        role: role,
-      );
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to save buddy signature for dive: $diveId',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+  /// Save the diver's signature on their own dive (issue #6303)
+  Future<Signature> saveSelfSignature({
+    required String diveId,
+    required Uint8List imageBytes,
+    required String signerName,
+    DateTime? signedAt,
+  }) => _save(
+    type: SignatureType.self,
+    diveId: diveId,
+    imageBytes: imageBytes,
+    signerName: signerName,
+    signedAt: signedAt,
+  );
 
   /// Get all buddy signatures for a dive
-  Future<List<Signature>> getBuddySignaturesForDive(String diveId) async {
+  Future<List<Signature>> getBuddySignaturesForDive(String diveId) =>
+      _signaturesOfType(diveId, SignatureType.buddy);
+
+  /// The diver's own signatures on a dive, newest first. One is the rule; a
+  /// merge or a sync can leave more.
+  Future<List<Signature>> getSelfSignaturesForDive(String diveId) =>
+      _signaturesOfType(diveId, SignatureType.self);
+
+  Future<List<Signature>> _signaturesOfType(
+    String diveId,
+    SignatureType type,
+  ) async {
     try {
       final query = _db.select(_db.media)
-        ..where((t) => _onDive(diveId) & t.signatureType.equals('buddy'))
+        ..where((t) => _onDive(diveId) & t.signatureType.equals(type.value))
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]);
 
       final rows = await query.get();
       return [for (final row in rows) _mapRowToSignature(row, diveId)];
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to get buddy signatures for dive: $diveId',
+        'Failed to get ${type.value} signatures for dive: $diveId',
         error: e,
         stackTrace: stackTrace,
       );
@@ -299,7 +251,7 @@ class SignatureStorageService {
     }
   }
 
-  /// Get all signatures (both instructor and buddy) for a dive
+  /// Get all signatures (instructor, buddy and the diver's own) for a dive
   Future<List<Signature>> getAllSignaturesForDive(String diveId) async {
     try {
       final query = _db.select(_db.media)
@@ -307,7 +259,7 @@ class SignatureStorageService {
           (t) =>
               _onDive(diveId) &
               (t.fileType.equals(_signatureFileType) |
-                  t.signatureType.equals('buddy')),
+                  t.signatureType.isIn(_nonInstructorTypes)),
         )
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]);
 
@@ -341,7 +293,7 @@ class SignatureStorageService {
                   ..where(
                     l.diveId.isIn(chunk) &
                         (m.fileType.equals(_signatureFileType) |
-                            m.signatureType.equals('buddy')),
+                            m.signatureType.isIn(_nonInstructorTypes)),
                   )
                   ..orderBy([OrderingTerm.desc(m.takenAt)]))
                 .get();
@@ -455,6 +407,79 @@ class SignatureStorageService {
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
     return byteData!.buffer.asUint8List();
+  }
+
+  /// Writes a signature of [type] and its link to [diveId].
+  Future<Signature> _save({
+    required SignatureType type,
+    required String diveId,
+    required Uint8List imageBytes,
+    required String signerName,
+    String? signerId,
+    String? role,
+    DateTime? signedAt,
+  }) async {
+    try {
+      _log.info('Saving ${type.value} signature for dive: $diveId');
+
+      final id = _uuid.v4();
+      final now = DateTime.now();
+
+      // Store signature bytes directly in database
+      await _db
+          .into(_db.media)
+          .insert(
+            MediaCompanion(
+              id: Value(id),
+              imageData: Value(imageBytes),
+              filePath: const Value(_signatureFilePath),
+              fileType: Value(
+                type == SignatureType.instructor
+                    ? _signatureFileType
+                    : _buddySignatureFileType,
+              ),
+              sourceType: const Value(_signatureSourceType),
+              signatureType: Value(type.value),
+              takenAt: Value((signedAt ?? now).millisecondsSinceEpoch),
+              signerId: Value(signerId),
+              signerName: Value(signerName),
+              createdAt: Value(now.millisecondsSinceEpoch),
+              updatedAt: Value(now.millisecondsSinceEpoch),
+            ),
+          );
+
+      // A signature belongs to its one dive for good (issue #5272).
+      await _links.addAll(
+        id,
+        MediaOwners([MediaOwnerRef(MediaOwnerKind.dive, diveId)]),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'media',
+        recordId: id,
+        localUpdatedAt: now.millisecondsSinceEpoch,
+      );
+      SyncEventBus.notifyLocalChange();
+
+      _log.info('Saved ${type.value} signature with id: $id');
+
+      return Signature(
+        id: id,
+        diveId: diveId,
+        imageData: imageBytes,
+        signerId: signerId,
+        signerName: signerName,
+        signedAt: signedAt ?? now,
+        type: type,
+        role: role,
+      );
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to save ${type.value} signature for dive: $diveId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
   }
 
   // Private mapping methods

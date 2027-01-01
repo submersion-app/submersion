@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/data/repositories/service_schedule
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/domain/entities/other_gear_retype.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_type_from_name.dart';
 
@@ -112,7 +113,8 @@ class OtherGearRetypeService {
   /// or by a sync, is skipped rather than overwritten: Undo reverses only
   /// its own change, and so with the service clocks a retype cleared. Each
   /// item is written in its own transaction, as in [apply]; History shows
-  /// them as one change.
+  /// them as one change. An item only taken off its host goes back on it
+  /// only when the host got its own type back.
   Future<RetypeUndoResult> undo(RetypeReceipt receipt) => ChangeLogScope.bulk(
     DatabaseService.instance.databaseOrNull,
     label: ChangeLogLabels.bulkEdit,
@@ -120,10 +122,15 @@ class OtherGearRetypeService {
   );
 
   Future<RetypeUndoResult> _undo(RetypeReceipt receipt) async {
-    var restored = 0;
+    final restored = <String>{};
     var skipped = 0;
     var failed = 0;
-    for (final change in receipt.retyped) {
+    for (final change in [...receipt.retyped, ...receipt.detached]) {
+      if (receipt.detached.contains(change) &&
+          !restored.contains(change.before.parentEquipmentId)) {
+        skipped++;
+        continue;
+      }
       try {
         final undone = await _repository.transaction(() async {
           final current = await _repository.getEquipmentById(change.id);
@@ -136,7 +143,7 @@ class OtherGearRetypeService {
           return true;
         });
         if (undone) {
-          restored++;
+          restored.add(change.id);
         } else {
           skipped++;
         }
@@ -150,24 +157,29 @@ class OtherGearRetypeService {
       }
     }
     return RetypeUndoResult(
-      restored: restored,
+      restored: restored.length,
       skipped: skipped,
       failed: failed,
     );
   }
 
-  /// [change]'s item as it was. The name of a linked seller stays as the
-  /// retype refreshed it: the old one would read as a seller typed by hand
-  /// and drop the link (issue #5140).
+  /// [change]'s item as it was. The name of a linked seller or buyer stays
+  /// as the retype refreshed it: the old one would read as typed by hand and
+  /// drop the link (issue #5140).
   static EquipmentItem _restorable(RetypedItem change) {
-    final RetypedItem(:before, :after) = change;
-    final linked =
-        before.sellerBuddyId != null || before.sellerDiveCenterId != null;
-    final seller = after.retailer;
-    return linked && seller != null ? withRetailer(before, seller) : before;
+    var item = change.before;
+    for (final role in GearContactRole.values) {
+      final linked =
+          role.buddyIdOf(item) != null || role.diveCenterIdOf(item) != null;
+      final name = change.after.attrText(role.attrKey);
+      if (linked && name != null) item = withContactName(item, role, name);
+    }
+    return item;
   }
 
-  /// Puts back each clock the retype cleared that nothing moved since.
+  /// Puts back the baseline of each clock the retype took it from, unless
+  /// the clock was given another since. The rest of the clock stays as it is
+  /// now, so an interval changed in the meantime is kept.
   Future<void> _restoreClocks(RetypedItem change) async {
     if (change.clearedClocks.isEmpty) return;
     final schedules = ServiceScheduleRepository();
@@ -176,8 +188,19 @@ class OtherGearRetypeService {
         clock.id: clock,
     };
     for (final cleared in change.clearedClocks) {
-      if (current[cleared.after.id] != cleared.after) continue;
-      await schedules.updateSchedule(cleared.before);
+      final ClearedServiceClock(:before, :after) = cleared;
+      final clock = current[after.id];
+      if (clock == null ||
+          clock.anchorDate != after.anchorDate ||
+          clock.anchorSetAt != after.anchorSetAt) {
+        continue;
+      }
+      await schedules.updateSchedule(
+        clock.copyWith(
+          anchorDate: before.anchorDate,
+          anchorSetAt: before.anchorSetAt,
+        ),
+      );
     }
   }
 

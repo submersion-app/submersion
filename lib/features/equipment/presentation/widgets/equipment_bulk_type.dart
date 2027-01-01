@@ -54,9 +54,9 @@ Future<BulkActionOutcome> changeEquipmentTypes(
         .apply(
           ids: [for (final item in items) item.id],
           type: type,
-          retyped: (item, retyping) => gearItemRetyped(item, type, [
+          retyped: (item, saved) => gearItemRetyped(item, type, [
             for (final host in hosts)
-              retyping.contains(host.id) ? host.copyWith(type: type) : host,
+              saved.contains(host.id) ? host.copyWith(type: type) : host,
           ]),
         );
   } catch (e, stackTrace) {

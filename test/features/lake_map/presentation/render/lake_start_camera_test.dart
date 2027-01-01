@@ -87,6 +87,29 @@ void main() {
       }
     }
 
+    test('a ceiling of its own holds, also after the view is turned', () {
+      // A terrain that follows the camera has no extent to see whole: the
+      // box is the camera's room, and would lift the ceiling with it.
+      final free = lakeStartCamera(frame, box, aspect: wide.aspectRatio);
+      expect(free.bounds!.maxY, greaterThanOrEqualTo(15000));
+      final camera = lakeStartCamera(
+        frame,
+        box,
+        aspect: wide.aspectRatio,
+        ceiling: 9000,
+      );
+      expect(camera.bounds!.maxY, 9000);
+      expect(camera.bounds!.minX, free.bounds!.minX);
+      refitLakeStart(
+        camera,
+        frame,
+        box,
+        aspect: upright.aspectRatio,
+        ceiling: 9000,
+      );
+      expect(camera.bounds!.maxY, 9000);
+    });
+
     test('moves a camera still on its start pose', () {
       final camera = opened(wide);
       turnTo(camera, upright);

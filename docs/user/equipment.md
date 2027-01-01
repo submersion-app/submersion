@@ -206,6 +206,20 @@ is gone but has no date shows no ownership time at all, rather than counting
 up to today. Setting the item back to a status such as Active clears the date.
 Gear imported from divelogs.de brings its discard date along.
 
+A **Sold** item can also record the sale, in the fields below its date:
+
+- **Sale Price** and its currency, which starts as the one you bought the item
+  in. Enter 0 for gear you gave away.
+- **Buyer:** a buddy, one of your dive centres, or a name you type.
+
+The item's page then shows a **Sale** group in its **Details** card. If the
+buyer is a buddy or a dive centre, tap the name to open their page, where the
+item is listed under **Sold to** their name, or **Sold here** for a dive centre.
+
+A sale belongs only to a sold item. If you change the status and save, its
+price and buyer are removed; until you save, setting it back to **Sold** brings
+them back.
+
 ### Gear you do not own
 
 Rented, borrowed and tried gear all has the status **Not owned**. The switch
@@ -271,10 +285,11 @@ show them in one column. To reorder or hide cards, open
 **Settings > Appearance > Equipment > Section Order & Visibility**; on a wide
 window that order applies within each column.
 
-- **Details:** what the item is, in up to three groups. **About** has its
-  status, brand, model and serial number, and when a retired, sold or lost item
-  left you. **Specification** has its measurements and any fields of your own.
-  **Purchase** has when you bought it, what it cost and who sold it.
+- **Details:** what the item is, in up to four groups. **About** has its
+  status, brand, model and serial number, and when a retired or lost item left
+  you. **Specification** has its measurements and any fields of your own.
+  **Purchase** has when you bought it, what it cost and who sold it. **Sale**
+  has when you sold it, for how much and to whom.
 - **Location:** where the item is now. **Move** sends it somewhere else.
 - **Cylinder passport:** for a cylinder. See [Cylinder Passports](cylinder-passports.md).
 - **Gear passport:** for any other item. See [Gear Tags](gear-tags.md).

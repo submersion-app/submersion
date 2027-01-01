@@ -24,11 +24,14 @@ class BulkEquipmentTypeService {
   final _log = LoggerService.forClass(BulkEquipmentTypeService);
 
   /// Retypes the items in [ids] to [type], each as [retyped] says an edit of
-  /// the item would leave it; it is given the ids of every item being
-  /// retyped, since one of them can be what another is fitted to.
+  /// the item would leave it; it is given the ids of the items retyped so
+  /// far, since one of them can be what another is fitted to. A host goes
+  /// before what is fitted to it, so a host that failed to save still counts
+  /// with the type it kept.
   ///
   /// The item of a dive computer or transmitter keeps its type, as on its
-  /// own page (issue #3676), and one that already has [type] is left alone.
+  /// own page (issue #3676), and one that already has [type] is left alone,
+  /// except that it comes off a host whose new type cannot hold it.
   /// Everything is written in one transaction, so the list reloads and sync
   /// hears of it once, and History shows one change. Each item has its own
   /// savepoint: one that fails is rolled back whole and does not stop the
@@ -36,7 +39,7 @@ class BulkEquipmentTypeService {
   Future<BulkEquipmentTypeChange> apply({
     required List<String> ids,
     required EquipmentType type,
-    required EquipmentItem Function(EquipmentItem item, Set<String> retyping)
+    required EquipmentItem Function(EquipmentItem item, Set<String> saved)
     retyped,
   }) => ChangeLogScope.bulk(
     DatabaseService.instance.databaseOrNull,
@@ -47,25 +50,36 @@ class BulkEquipmentTypeService {
           for (final id in ids)
             if (await _repository.hasDeviceRecord(id)) id,
         };
-        final retyping = {...ids}.difference(locked);
+        final saved = <String>{};
         final changed = <RetypedItem>[];
+        final detached = <RetypedItem>[];
         var lockedOut = 0;
         var failed = 0;
-        for (final id in ids) {
+        for (final id in await _hostsFirst(ids)) {
           try {
             // Read afresh, so an edit or sync since the list was built is
             // not overwritten.
             final before = await _repository.getEquipmentById(id);
-            if (before == null || before.type == type) continue;
+            if (before == null) continue;
+            if (before.type == type) {
+              if (!saved.contains(before.parentEquipmentId)) continue;
+              final next = retyped(before, saved);
+              if (next.parentEquipmentId == before.parentEquipmentId) continue;
+              detached.add(
+                await _repository.transaction(() => _retype(before, next)),
+              );
+              continue;
+            }
             if (locked.contains(id)) {
               lockedOut++;
               continue;
             }
             changed.add(
               await _repository.transaction(
-                () => _retype(before, retyped(before, retyping)),
+                () => _retype(before, retyped(before, saved)),
               ),
             );
+            saved.add(id);
           } catch (e, stackTrace) {
             _log.error(
               'Failed to change the type of equipment: $id',
@@ -76,12 +90,35 @@ class BulkEquipmentTypeService {
           }
         }
         return BulkEquipmentTypeChange(
-          receipt: RetypeReceipt(retyped: changed, failed: failed),
+          receipt: RetypeReceipt(
+            retyped: changed,
+            detached: detached,
+            failed: failed,
+          ),
           locked: lockedOut,
         );
       }),
     ),
   );
+
+  /// [ids] with each item after the one it is fitted to, otherwise in the
+  /// order given.
+  Future<Set<String>> _hostsFirst(List<String> ids) async {
+    final hostOf = {
+      for (final id in ids)
+        id: (await _repository.getEquipmentById(id))?.parentEquipmentId,
+    };
+    final ordered = <String>{};
+    for (final id in ids) {
+      final chain = <String>{};
+      String? next = id;
+      while (next != null && hostOf.containsKey(next) && chain.add(next)) {
+        next = hostOf[next];
+      }
+      ordered.addAll(chain.toList().reversed);
+    }
+    return ordered;
+  }
 
   Future<RetypedItem> _retype(EquipmentItem before, EquipmentItem next) async {
     final schedules = ServiceScheduleRepository();
