@@ -89,7 +89,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual([f["weight"] for f in built["selected"]], ["Critical", "Low"])
 
     def test_header_plural_and_model(self):
-        built = post.build(result([finding("Critical"), finding("Low")]))
+        built = post.build(result([finding("Critical"), finding("Low")]), with_model=True)
         self.assertEqual(
             built["header"],
             "Automated review · 3 changed files · 2 comments (1 Critical, 0 Medium, 1 Low)"
@@ -104,7 +104,8 @@ class BuildTest(unittest.TestCase):
                 model_user_selected=True,
                 depth_user_selected=True,
                 xhigh_files=["lib/a.dart", "lib/b.dart"],
-            )
+            ),
+            with_model=True,
         )
         self.assertEqual(
             built["header"],
@@ -117,9 +118,15 @@ class BuildTest(unittest.TestCase):
         built = post.build(result([finding()], xhigh_files=["lib/a.dart"]))
         self.assertTrue(built["header"].endswith("plus xhigh on 1 risk-flagged file"))
 
-    def test_header_without_model(self):
-        built = post.build(result([finding()]), with_model=False)
-        self.assertNotIn("model:", built["header"])
+    def test_header_leaves_the_model_out_by_default(self):
+        built = post.build(result([finding()]))
+        self.assertNotIn("model", built["header"])
+        self.assertIn(") · depth: high", built["header"])
+
+    def test_header_says_when_the_model_is_not_the_default(self):
+        built = post.build(result([finding()], model_user_selected=True))
+        self.assertIn(") · non-default model · depth: high", built["header"])
+        self.assertNotIn("opus", built["header"])
 
     def test_nothing_to_post(self):
         self.assertEqual(post.build(result([finding("Pre-existing")]))["selected"], [])
@@ -251,7 +258,7 @@ class MainTest(unittest.TestCase):
             path = self._write(folder, result([finding()], model=vendor + "-x"))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = post.main([path])
+                code = post.main([path, "--with-model"])
             self.assertEqual(code, 1)
 
     def test_incomplete_result_file_is_a_problem(self):
@@ -328,7 +335,7 @@ class MainTest(unittest.TestCase):
             path = self._write(folder, result([finding("Critical"), finding("Low")]))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = post.main([path, "--as-text", "--without-model"])
+                code = post.main([path, "--as-text"])
             self.assertEqual(code, 0)
             text = out.getvalue()
             self.assertEqual(text.count("\n---\n"), 2)

@@ -147,11 +147,10 @@ ends as incomplete.
    Show the output unchanged in a code block and say to paste it as a comment
    on the PR.
 
-The review header names the model the review ran with, so readers can tell
-what produced it. `--without-model` on both calls leaves it out; set
-`MODEL_IN_HEADER` below to `false` to make that the default.
-
-`MODEL_IN_HEADER: true`
+The review header leaves the model out. If the user picked another model with
+`--model`, it says "non-default model", so readers can tell that the review
+did not follow the shared settings. Only when the user asks for the model to
+be named, add `--with-model` to both calls.
 
 ## 7. Finish
 

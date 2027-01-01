@@ -14,11 +14,11 @@ turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
   because GitHub rejects inline comments there;
 * pre-existing findings and points other reviewers already raised are never
   posted;
-* a header line in the style of the Copilot review that names the depth
-  and, unless --without-model is given, the model. The model is named by
+* a header line in the style of the Copilot review that names the depth. The
+  model is left out; a review run with another model than the skill's own
+  choice says "non-default model". --with-model names the model instead, by
   family and version only (for example `opus-<version>`), without the vendor
-  prefix of its ID. The skill picks models by alias, so this is the newest
-  version at the time of the review.
+  prefix of its ID.
 
 Sending is left to the caller (`gh api ... --input <payload>`), so the
 skill can show what will be posted and stop on a problem. Every comment is
@@ -29,7 +29,7 @@ file is allowed. A bare @name outside code spans (usually a Dart annotation)
 is put into a code span instead, so it notifies nobody.
 
 Usage:
-  post_review.py RESULT.json [--only 1,3] [--without-model] [--as-text]
+  post_review.py RESULT.json [--only 1,3] [--with-model] [--as-text]
 
 Writes RESULT.payload.json next to the result file. --as-text prints one
 Markdown comment to paste by hand instead, for sessions without GitHub
@@ -113,7 +113,7 @@ def _plural(count, word):
     return "%s %s%s" % (count, word, "" if count == 1 else "s")
 
 
-def header(result, selected, with_model=True):
+def header(result, selected, with_model=False):
     counts = {w: sum(1 for f in selected if weight_of(f) == w) for w in WEIGHTS}
     text = "Automated review · %s · %s (%d Critical, %d Medium, %d Low)" % (
         _plural(result["files_changed"], "changed file"),
@@ -127,6 +127,8 @@ def header(result, selected, with_model=True):
             model_name(result["model"]),
             " (user-selected)" if result.get("model_user_selected") else "",
         )
+    elif result.get("model_user_selected"):
+        text += " · non-default model"
     text += " · depth: %s%s" % (
         result["depth"],
         " (user-selected)" if result.get("depth_user_selected") else "",
@@ -136,7 +138,7 @@ def header(result, selected, with_model=True):
     return text
 
 
-def build(result, only=None, with_model=True):
+def build(result, only=None, with_model=False):
     findings = result.get("findings")
     if not isinstance(findings, list):
         raise ValueError("result file has no list of findings")
@@ -206,7 +208,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("result")
     parser.add_argument("--only", help="comma-separated finding numbers")
-    parser.add_argument("--without-model", action="store_true")
+    parser.add_argument("--with-model", action="store_true", help="name the model in the header")
     parser.add_argument("--as-text", action="store_true")
     args = parser.parse_args(argv)
 
@@ -225,7 +227,7 @@ def main(argv=None):
             only = {int(x) for x in args.only.split(",")}
         except ValueError:
             parser.error("--only takes finding numbers separated by commas, such as 1,3")
-    built = build(result, only, with_model=not args.without_model)
+    built = build(result, only, with_model=args.with_model)
     if not built["selected"]:
         print("Nothing to post.")
         return 2

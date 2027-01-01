@@ -190,15 +190,16 @@ raise shows a short reason, locally and on GitHub
 Modelled on the Copilot review:
 
 ```text
-Automated review · 8 changed files · 5 comments (1 Critical, 3 Medium, 1 Low) · model: <model> · depth: high, plus xhigh on 2 risk-flagged files
+Automated review · 8 changed files · 5 comments (1 Critical, 3 Medium, 1 Low) · depth: high, plus xhigh on 2 risk-flagged files
 ```
 
-A model or depth chosen by the user is marked `(user-selected)`. The model is
-named so readers know what produced the review, by family and version only
-(for example `opus-<version>`): the vendor prefix of the model ID is dropped, and the pre-send
-check covers the header as well. This touches the attribution
-rule in `CLAUDE.md`; the switch `MODEL_IN_HEADER` in `SKILL.md` (on by default)
-removes it, and the maintainer decides which way it goes.
+A depth chosen by the user is marked `(user-selected)`. The model is left out,
+in line with the attribution rule in `CLAUDE.md`. A review run with another
+model than the table gives says `non-default model`, so readers can tell that
+it did not follow the shared settings. Who wants to name the model can ask for
+it (`--with-model`): by family and version only (for example
+`opus-<version>`), without the vendor prefix of the model ID. The pre-send
+check covers the header as well.
 
 ## Report
 

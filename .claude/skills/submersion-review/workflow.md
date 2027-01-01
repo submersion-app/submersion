@@ -83,7 +83,8 @@ Model of the review runs (the only place with this mapping):
 
 Models are given by alias only, never with a version, so every run uses the
 newest version of that model. `--depth` replaces the depth, `--model` the
-model of all review runs; record both as user-selected.
+model of all review runs; record both as user-selected. A `--model` that names
+the model the table gives anyway is not user-selected: nothing differs.
 
 ## 3. Risk checklist
 
