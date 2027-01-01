@@ -20680,6 +20680,30 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'Règle des cinquièmes ICD : $from → $to à $depth ; azote +$nitrogen %, hélium −$helium % (durée ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'Heuristique d\'augmentation de l\'azote ICD : $from → $to à $depth ; l\'azote augmente de $rise, au-dessus de la limite $limit (durée ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'L\'évaluation ICD est désactivée dans Paramètres > Décompression.';
 
@@ -30248,6 +30272,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_icdWarningsEnabled =>
       'Avertissements ICD activés';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'Limite d’augmentation de l’azote ICD';
 
   @override
   String get settings_conflict_field_endLongitude => 'Longitude finale';

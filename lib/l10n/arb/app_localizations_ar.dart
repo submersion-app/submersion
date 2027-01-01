@@ -21017,6 +21017,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'قاعدة الأخماس لـ ICD: $from ← $to عند $depth؛ ارتفاع النيتروجين +$nitrogen%، والهيليوم −$helium% (الزمن $runtimeث).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'إرشاد ارتفاع النيتروجين لـ ICD: $from ← $to عند $depth؛ يرتفع النيتروجين $rise، متجاوزًا حد $limit (الزمن $runtimeث).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'تقييم ICD معطل في الإعدادات > إزالة الضغط.';
 
@@ -30636,6 +30660,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_icdWarningsEnabled => 'تحذيرات ICD مفعلة';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'حد ارتفاع النيتروجين في ICD';
 
   @override
   String get settings_conflict_field_endLongitude => 'خط طول النهاية';

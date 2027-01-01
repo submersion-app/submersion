@@ -157,10 +157,23 @@ String planIssueText(
         issue.value?.toStringAsFixed(2) ?? '--',
       );
     case PlanIssueType.icdRuleOfFifths:
+      return l10n.planner_icd_ruleOfFifths(
+        issue.icdFromGas ?? '--',
+        issue.icdToGas ?? '--',
+        units.formatDepth(issue.atDepth ?? 0, decimals: 1),
+        issue.value?.toStringAsFixed(1) ?? '--',
+        issue.icdSecondaryValue?.toStringAsFixed(1) ?? '--',
+        issue.atRuntime?.toString() ?? '--',
+      );
     case PlanIssueType.icdNitrogenRise:
-      // The domain message contains the transition, actual pressure rise and
-      // threshold so it remains useful in the planner and slate exports.
-      return issue.message;
+      return l10n.planner_icd_nitrogenRise(
+        issue.icdFromGas ?? '--',
+        issue.icdToGas ?? '--',
+        units.formatDepth(issue.atDepth ?? 0, decimals: 1),
+        units.formatPressure(issue.value, decimals: 3),
+        units.formatPressure(issue.threshold, decimals: 3),
+        issue.atRuntime?.toString() ?? '--',
+      );
     case PlanIssueType.setpointStageUnreachable:
       final setpoint = issue.value ?? 0;
       final bound = issue.threshold ?? 0;

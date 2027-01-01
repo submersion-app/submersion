@@ -217,6 +217,11 @@ class PlanIssue extends Equatable {
   final double? value;
   final double? threshold;
 
+  /// Gas labels and the secondary helium value used by localized ICD issues.
+  final String? icdFromGas;
+  final String? icdToGas;
+  final double? icdSecondaryValue;
+
   /// The people the issue is about, where the message must name them to be
   /// acted on: the donor and partner of an overhead shortfall.
   final List<PlanIssuePerson> people;
@@ -232,6 +237,9 @@ class PlanIssue extends Equatable {
     this.gasMix,
     this.value,
     this.threshold,
+    this.icdFromGas,
+    this.icdToGas,
+    this.icdSecondaryValue,
     this.people = const [],
   });
 
@@ -247,6 +255,9 @@ class PlanIssue extends Equatable {
     gasMix,
     value,
     threshold,
+    icdFromGas,
+    icdToGas,
+    icdSecondaryValue,
     people,
   ];
 }

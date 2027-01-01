@@ -69,6 +69,7 @@ extension BeforeOpenBackstops on AppDatabase {
     // v276 backstop: diver_settings.icd_warnings_enabled.
     await _assertIcdWarningsColumn();
     await _assertIcdNitrogenRiseLimitColumn();
+    await _assertDivePlanIcdColumns();
     // v278 backstop: the dives visibility range columns.
     await _assertVisibilityRangeColumns();
     // v281 backstop: diver_settings.trend_gap_collapse_months.

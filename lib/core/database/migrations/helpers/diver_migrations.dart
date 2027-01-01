@@ -564,6 +564,26 @@ extension DiverMigrations on AppDatabase {
     }
   }
 
+  /// v793: per-plan ICD advisory settings, captured with the saved plan so
+  /// recomputing it later does not depend on changed diver settings.
+  Future<void> _assertDivePlanIcdColumns() async {
+    final cols = await customSelect("PRAGMA table_info('dive_plans')").get();
+    if (cols.isEmpty) return;
+    final names = cols.map((c) => c.read<String>('name')).toSet();
+    if (!names.contains('icd_warnings_enabled')) {
+      await customStatement(
+        'ALTER TABLE dive_plans ADD COLUMN icd_warnings_enabled '
+        'INTEGER NOT NULL DEFAULT 1 CHECK (icd_warnings_enabled IN (0, 1))',
+      );
+    }
+    if (!names.contains('icd_nitrogen_rise_limit_bar')) {
+      await customStatement(
+        'ALTER TABLE dive_plans ADD COLUMN icd_nitrogen_rise_limit_bar '
+        'REAL NOT NULL DEFAULT 0.5',
+      );
+    }
+  }
+
   /// v281: diver_settings.trend_gap_collapse_months (issue #3251). Column
   /// only, defaulting to a year; re-asserted in beforeOpen. No CHECK: a peer
   /// value outside 0, 6, 12, 24 reads as 12 rather than failing the upsert.

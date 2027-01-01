@@ -20568,6 +20568,30 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD ötödök szabálya: $from → $to, $depth méteren; nitrogén +$nitrogen%, hélium −$helium% (idő $runtime mp).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD nitrogénnövekedési heurisztika: $from → $to, $depth méteren; a nitrogén $rise értékkel nő, meghaladva a(z) $limit határt (idő $runtime mp).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'Az ICD-értékelés ki van kapcsolva a Beállítások > Dekompresszió menüben.';
 
@@ -30052,6 +30076,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_icdWarningsEnabled =>
       'ICD-figyelmeztetések engedélyezve';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD nitrogénemelkedési határérték';
 
   @override
   String get settings_conflict_field_endLongitude => 'Végpont hosszúsága';

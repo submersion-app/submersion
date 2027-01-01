@@ -212,6 +212,13 @@ class DivePlan extends Equatable {
   /// app-wide setting.
   final bool? o2Narcotic;
 
+  /// Whether ICD advisories are enabled for this saved plan. Captured rather
+  /// than resolved live so reloading a plan is reproducible.
+  final bool icdWarningsEnabled;
+
+  /// The saved plan's inspired-nitrogen rise heuristic, in bar.
+  final double icdNitrogenRiseLimitBar;
+
   // Repetitive context
   final Duration? surfaceInterval;
   final String? sourceDiveId;
@@ -358,6 +365,8 @@ class DivePlan extends Equatable {
     this.hypercapniaExplicitlyOff = false,
     this.bestMixEndMeters,
     this.o2Narcotic,
+    this.icdWarningsEnabled = true,
+    this.icdNitrogenRiseLimitBar = 0.5,
     this.surfaceInterval,
     this.sourceDiveId,
     this.linkedDiveId,
@@ -515,6 +524,8 @@ class DivePlan extends Equatable {
     bool clearBestMixEndMeters = false,
     bool? o2Narcotic,
     bool clearO2Narcotic = false,
+    bool? icdWarningsEnabled,
+    double? icdNitrogenRiseLimitBar,
     Duration? surfaceInterval,
     bool clearSurfaceInterval = false,
     String? sourceDiveId,
@@ -643,6 +654,9 @@ class DivePlan extends Equatable {
           ? null
           : (bestMixEndMeters ?? this.bestMixEndMeters),
       o2Narcotic: clearO2Narcotic ? null : (o2Narcotic ?? this.o2Narcotic),
+      icdWarningsEnabled: icdWarningsEnabled ?? this.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar:
+          icdNitrogenRiseLimitBar ?? this.icdNitrogenRiseLimitBar,
       surfaceInterval: clearSurfaceInterval
           ? null
           : (surfaceInterval ?? this.surfaceInterval),
@@ -751,6 +765,8 @@ class DivePlan extends Equatable {
     hypercapniaExplicitlyOff,
     bestMixEndMeters,
     o2Narcotic,
+    icdWarningsEnabled,
+    icdNitrogenRiseLimitBar,
     surfaceInterval,
     sourceDiveId,
     linkedDiveId,

@@ -19891,6 +19891,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICDの5分の1ルール：$depthで$from → $to、窒素 +$nitrogen%、ヘリウム −$helium%（経過時間 $runtime秒）。';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD窒素上昇ヒューリスティック：$depthで$from → $to、窒素上昇 $rise は上限 $limit を超えています（経過時間 $runtime秒）。';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice => 'ICDの評価は「設定」>「減圧」でオフになっています。';
 
   @override
@@ -28900,6 +28924,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_icdWarningsEnabled => 'ICD警告を有効化';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar => 'ICD窒素上昇限界';
 
   @override
   String get settings_conflict_field_endLongitude => '終了地点の経度';

@@ -12618,6 +12618,10 @@
   "gasCalculators_icd_ambientPressure": "Ambient pressure at the switch",
   "gasCalculators_icd_nitrogenRiseAssessment": "Inspired nitrogen rises {rise} bar at the selected pressure; heuristic limit: {limit} bar.",
   "gasCalculators_icd_nitrogenRiseWarning": "Nitrogen-rise heuristic exceeded: {rise} bar at the selected pressure; limit: {limit} bar. This is a planning heuristic, not a safety threshold.",
+  "planner_icd_ruleOfFifths": "ICD rule of fifths: {from} → {to} at {depth}; nitrogen +{nitrogen}%, helium −{helium}% (runtime {runtime}s).",
+  "planner_icd_nitrogenRise": "ICD nitrogen-rise heuristic: {from} → {to} at {depth}; nitrogen rises {rise}, above the {limit} limit (runtime {runtime}s).",
+  "@planner_icd_ruleOfFifths": {"placeholders": {"from": {}, "to": {}, "depth": {}, "nitrogen": {}, "helium": {}, "runtime": {}}},
+  "@planner_icd_nitrogenRise": {"placeholders": {"from": {}, "to": {}, "depth": {}, "rise": {}, "limit": {}, "runtime": {}}},
   "@gasCalculators_icd_nitrogenRiseAssessment": {
     "placeholders": {"rise": {"type": "String"}, "limit": {"type": "String"}}
   },
@@ -18633,6 +18637,7 @@
   "settings_conflict_field_endLatitude": "End latitude",
   "settings_conflict_field_endLimit": "Narcotic depth limit",
   "settings_conflict_field_icdWarningsEnabled": "ICD warnings enabled",
+  "settings_conflict_field_icdNitrogenRiseLimitBar": "ICD nitrogen-rise limit",
   "settings_conflict_field_endLongitude": "End longitude",
   "settings_conflict_field_endMode": "Route end",
   "settings_conflict_field_endTime": "End time",

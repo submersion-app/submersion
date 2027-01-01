@@ -20523,6 +20523,30 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD-vijfde-regel: $from → $to op $depth; stikstof +$nitrogen%, helium −$helium% (verstreken tijd ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD-heuristiek voor stikstofstijging: $from → $to op $depth; stikstof stijgt $rise, boven de limiet $limit (verstreken tijd ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'De ICD-beoordeling is uitgeschakeld in Instellingen > Decompressie.';
 
@@ -30008,6 +30032,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_icdWarningsEnabled =>
       'ICD-waarschuwingen ingeschakeld';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD-stikstofstijgingslimiet';
 
   @override
   String get settings_conflict_field_endLongitude =>

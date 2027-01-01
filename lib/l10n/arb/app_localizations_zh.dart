@@ -19624,6 +19624,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD五分之一规则：在$depth处从$from切换到$to；氮气 +$nitrogen%，氦气 −$helium%（运行时间 $runtime秒）。';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD氮气上升启发式：在$depth处从$from切换到$to；氮气上升 $rise，超过限值 $limit（运行时间 $runtime秒）。';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice => 'ICD评估已在设置 > 减压中关闭。';
 
   @override
@@ -28465,6 +28489,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_icdWarningsEnabled => '已启用ICD警告';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar => 'ICD氮气上升限制';
 
   @override
   String get settings_conflict_field_endLongitude => '终点经度';

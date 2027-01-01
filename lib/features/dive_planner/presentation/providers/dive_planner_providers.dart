@@ -157,7 +157,10 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
        _loadEquipment = loadEquipment,
        _getCurrentDiverId = getCurrentDiverId,
        super(
-         _createInitialState(plannerWaterType: getDefaultPlannerWaterType()),
+         _createInitialState(
+           plannerWaterType: getDefaultPlannerWaterType(),
+           config: getEngineConfig(),
+         ),
        );
 
   static ({WaterType? waterType, double? salinityPpt}) _waterFieldsFor(
@@ -173,9 +176,11 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
 
   /// A new plan leaves every Setup field unset, gradient factors and
   /// reserve pressure included, so each live-resolves against the diver's
-  /// Settings (issue #3552) instead of being snapshotted at creation.
+  /// Settings (issue #3552), including the ICD advisory values captured for
+  /// reproducible plan results.
   static DivePlanState _createInitialState({
     required PlannerWaterType plannerWaterType,
+    required PlanEngineConfig config,
   }) {
     final now = DateTime.now();
     final water = _waterFieldsFor(plannerWaterType);
@@ -188,6 +193,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       salinityPpt: water.salinityPpt,
       createdAt: now,
       updatedAt: now,
+      icdWarningsEnabled: config.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar: config.icdNitrogenRiseLimitBar,
     );
   }
 
@@ -201,6 +208,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     _loadCount++;
     state = _createInitialState(
       plannerWaterType: _getDefaultPlannerWaterType(),
+      config: _getEngineConfig(),
     );
   }
 

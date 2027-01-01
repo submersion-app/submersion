@@ -32413,6 +32413,32 @@ abstract class AppLocalizations {
   /// **'Nitrogen-rise heuristic exceeded: {rise} bar at the selected pressure; limit: {limit} bar. This is a planning heuristic, not a safety threshold.'**
   String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit);
 
+  /// No description provided for @planner_icd_ruleOfFifths.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD rule of fifths: {from} → {to} at {depth}; nitrogen +{nitrogen}%, helium −{helium}% (runtime {runtime}s).'**
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  );
+
+  /// No description provided for @planner_icd_nitrogenRise.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD nitrogen-rise heuristic: {from} → {to} at {depth}; nitrogen rises {rise}, above the {limit} limit (runtime {runtime}s).'**
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  );
+
   /// No description provided for @gasCalculators_icd_disabledNotice.
   ///
   /// In en, this message translates to:
@@ -47127,6 +47153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ICD warnings enabled'**
   String get settings_conflict_field_icdWarningsEnabled;
+
+  /// No description provided for @settings_conflict_field_icdNitrogenRiseLimitBar.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD nitrogen-rise limit'**
+  String get settings_conflict_field_icdNitrogenRiseLimitBar;
 
   /// No description provided for @settings_conflict_field_endLongitude.
   ///

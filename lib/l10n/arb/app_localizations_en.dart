@@ -20349,6 +20349,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD rule of fifths: $from → $to at $depth; nitrogen +$nitrogen%, helium −$helium% (runtime ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD nitrogen-rise heuristic: $from → $to at $depth; nitrogen rises $rise, above the $limit limit (runtime ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'The ICD assessment is turned off in Settings > Decompression.';
 
@@ -29727,6 +29751,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_icdWarningsEnabled =>
       'ICD warnings enabled';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD nitrogen-rise limit';
 
   @override
   String get settings_conflict_field_endLongitude => 'End longitude';

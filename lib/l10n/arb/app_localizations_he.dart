@@ -20204,6 +20204,30 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'כלל החמישיות של ICD: $from → $to בעומק $depth; חנקן +$nitrogen%, הליום −$helium% (זמן $runtime שניות).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'היוריסטיקת עליית החנקן של ICD: $from → $to בעומק $depth; החנקן עולה $rise, מעל הגבול $limit (זמן $runtime שניות).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'הערכת ה-ICD כבויה בהגדרות > דקומפרסיה.';
 
@@ -29491,6 +29515,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_icdWarningsEnabled => 'אזהרות ICD מופעלות';
+
+  @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'מגבלת עליית החנקן ב-ICD';
 
   @override
   String get settings_conflict_field_endLongitude => 'קו אורך בסיום';

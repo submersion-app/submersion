@@ -501,6 +501,8 @@ class PlanEngineConfig extends Equatable {
         hasCustomValue: plan.maxO2DepthMeters != null,
       ),
       o2Narcotic: plan.o2Narcotic,
+      icdWarningsEnabled: plan.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar: plan.icdNitrogenRiseLimitBar,
       bestMixEndMeters: plan.bestMixEndMeters,
       buddyFactor: plan.sacFactor,
       descentRate: plan.descentRate,

@@ -17,35 +17,28 @@ List<PlanIssue> icdPlanAdvisories(
   if (!warningsEnabled || rows.isEmpty) return const [];
 
   final findings = <PlanIssue>[];
-  PlanScheduleRow? previous;
-  for (final row in rows) {
-    if (row.durationSeconds <= 0) continue;
-    final before = previous;
-    if (before == null) {
-      previous = row;
-      continue;
+  GasMix? previousGas;
+  var previousDepth = 0.0;
+  var previousTime = 0;
+  var hasPosition = false;
+  void inspectTransition({
+    required GasMix from,
+    required GasMix to,
+    required double depth,
+    required int runtime,
+  }) {
+    if ((from.o2 - to.o2).abs() < 1e-6 && (from.he - to.he).abs() < 1e-6) {
+      return;
     }
-    final changed =
-        (row.gasFO2 - before.gasFO2).abs() > 1e-6 ||
-        (row.gasFHe - before.gasFHe).abs() > 1e-6;
-    if (!changed) {
-      previous = row;
-      continue;
-    }
-
-    final pressure = environment.pressureAtDepth(row.depthMeters);
-    final from = _actualGas(before, pressure, loopRows: loopRows);
-    final to = _actualGas(row, pressure, loopRows: loopRows);
+    final pressure = environment.pressureAtDepth(depth);
     final result = computeIcd(IcdInputs(gasA: from, gasB: to));
     final ppN2Rise = icdNitrogenRiseBar(
       IcdInputs(gasA: from, gasB: to),
       ambientPressureBar: pressure,
     );
-    final depth = row.depthMeters.toStringAsFixed(1);
-    final fromLabel = _gasLabel(from);
-    final toLabel = _gasLabel(to);
     final transition =
-        '$fromLabel → $toLabel at $depth m (runtime ${row.startRuntimeSeconds}s)';
+        '${_gasLabel(from)} → ${_gasLabel(to)} at ${depth.toStringAsFixed(1)} m '
+        '(runtime ${runtime}s)';
 
     if (result.severity != IcdSeverity.ok) {
       findings.add(
@@ -56,10 +49,13 @@ List<PlanIssue> icdPlanAdvisories(
               'ICD rule-of-fifths ${result.severity.name}: $transition; '
               'nitrogen +${result.n2IncreasePercent.toStringAsFixed(1)}%, '
               'helium −${result.heDecreasePercent.toStringAsFixed(1)}%',
-          atRuntime: row.startRuntimeSeconds,
-          atDepth: row.depthMeters,
+          atRuntime: runtime,
+          atDepth: depth,
           value: result.n2IncreasePercent,
           threshold: result.maxAllowedN2IncreasePercent,
+          icdFromGas: _gasLabel(from),
+          icdToGas: _gasLabel(to),
+          icdSecondaryValue: result.heDecreasePercent,
         ),
       );
     }
@@ -72,17 +68,74 @@ List<PlanIssue> icdPlanAdvisories(
               'ICD nitrogen-rise heuristic: $transition; '
               'ΔppN₂ ${ppN2Rise.toStringAsFixed(3)} bar exceeds '
               '${nitrogenRiseLimitBar.toStringAsFixed(3)} bar',
-          atRuntime: row.startRuntimeSeconds,
-          atDepth: row.depthMeters,
+          atRuntime: runtime,
+          atDepth: depth,
           value: ppN2Rise,
           threshold: nitrogenRiseLimitBar,
+          icdFromGas: _gasLabel(from),
+          icdToGas: _gasLabel(to),
         ),
       );
     }
-    previous = row;
+  }
+
+  for (final row in rows) {
+    for (final leg in row.foldedTravel) {
+      if (leg.seconds > 0) {
+        final legSource = _sourceRowForTank(leg.tankId, rows, loopRows, row);
+        final legGas = legSource == null
+            ? null
+            : _actualGas(
+                legSource,
+                environment.pressureAtDepth(leg.fromDepthMeters),
+                loopRows: loopRows,
+              );
+        if (previousGas != null && legGas != null) {
+          inspectTransition(
+            from: previousGas,
+            to: legGas,
+            depth: leg.fromDepthMeters,
+            runtime: previousTime,
+          );
+        }
+        if (legGas != null) previousGas = legGas;
+        previousTime += leg.seconds;
+      }
+      previousDepth = leg.toDepthMeters;
+      hasPosition = true;
+    }
+    if (row.durationSeconds > 0) {
+      final rowDepth = hasPosition ? previousDepth : row.depthMeters;
+      final to = _actualGas(
+        row,
+        environment.pressureAtDepth(rowDepth),
+        loopRows: loopRows,
+      );
+      if (previousGas != null) {
+        inspectTransition(
+          from: previousGas,
+          to: to,
+          depth: rowDepth,
+          runtime: row.startRuntimeSeconds,
+        );
+      }
+      previousGas = to;
+      previousTime = row.runtimeSeconds;
+      previousDepth = rowDepth;
+      hasPosition = true;
+    }
   }
   return findings;
 }
+
+PlanScheduleRow? _sourceRowForTank(
+  String? tankId,
+  List<PlanScheduleRow> rows,
+  List<PlanScheduleRow> loopRows,
+  PlanScheduleRow fallback,
+) =>
+    [...loopRows, ...rows].where((row) => row.tankId == tankId).firstOrNull ??
+    fallback;
 
 GasMix _actualGas(
   PlanScheduleRow row,
