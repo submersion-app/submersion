@@ -762,6 +762,7 @@ void main() {
       'a::',
       '‘a’a',
       'E[1..2] ',
+      'a://b:',
       '/a: open failed: ',
       'x@a.',
       'Unmatched device x (a',

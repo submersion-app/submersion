@@ -54,7 +54,12 @@ class _ReportLogPageState extends ConsumerState<ReportLogPage> {
                 ),
               ),
               Expanded(
-                child: _Lines(text: snapshot.text, search: _search),
+                child: _Lines(
+                  // The lines are split once, so another log starts anew.
+                  key: ObjectKey(snapshot),
+                  text: snapshot.text,
+                  search: _search,
+                ),
               ),
             ],
           ),
@@ -66,7 +71,7 @@ class _ReportLogPageState extends ConsumerState<ReportLogPage> {
 
 /// The lines that contain what [search] holds, regardless of case.
 class _Lines extends StatefulWidget {
-  const _Lines({required this.text, required this.search});
+  const _Lines({super.key, required this.text, required this.search});
 
   final String text;
   final TextEditingController search;

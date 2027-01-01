@@ -170,16 +170,6 @@ void main() {
     expect(report.isLogStored(DateTime.now()), isFalse);
   });
 
-  test('a new visit to the preview reads the log again', () async {
-    final container = await open();
-    relay.onSend = (_) => throw const RelayException(RelayError.rateLimited);
-    await notifier(container).send(const TargetUndecided());
-    notifier(container).startPreview();
-    await notifier(container).send(const TargetUndecided());
-
-    expect(await sentLogs(), ['log 1', 'log 2']);
-  });
-
   test('a refused log leaves the report to go without it', () async {
     final container = await open();
     relay.onSend = (_) => throw const RelayException(RelayError.logRefused);

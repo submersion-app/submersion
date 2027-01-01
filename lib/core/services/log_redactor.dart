@@ -123,15 +123,12 @@ final List<(RegExp, String Function(Match))> _rules = [
     RegExp(r'\b(Bearer[ \t]+)[\w\-.~+/]{8,}=*', caseSensitive: false),
     (m) => '${m[1]}$redactedPlaceholder',
   ),
-  // Credentials embedded in a URL: scheme://user:password@host. Without a
-  // limit on the scheme, a long run of dotted words would be read again from
-  // each of its words.
+  // Credentials embedded in a URL: scheme://user:password@host. Only the end
+  // of the scheme is looked at: read from its start, a long run of dotted
+  // words would be read again from each of its words.
   (
-    RegExp(
-      r'\b([a-z][a-z0-9+.-]{0,30}://)[^/\s:@]+:[^/\s@]+@',
-      caseSensitive: false,
-    ),
-    (m) => '${m[1]}$redactedPlaceholder@',
+    RegExp(r'(?<=[a-z0-9+.-]://)[^/\s:@]+:[^/\s@]+@', caseSensitive: false),
+    (_) => '$redactedPlaceholder@',
   ),
   // AWS access key ids (long-term AKIA, temporary ASIA).
   (RegExp(r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b'), (_) => redactedPlaceholder),

@@ -197,12 +197,10 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   }
 
   /// Starts a new visit to the preview. What an earlier one left behind, such
-  /// as an error to retry, must not send without the diver agreeing again. Nor
-  /// must an earlier copy of the debug log.
+  /// as an error to retry, must not send without the diver agreeing again.
   void startPreview() {
     final current = state.requireValue;
     if (current.phase == SendPhase.sending) return;
-    ref.invalidate(debugLogSnapshotProvider);
     state = AsyncData(
       ProblemReportState(data: current.data, saveFailed: current.saveFailed),
     );

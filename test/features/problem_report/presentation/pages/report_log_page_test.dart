@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/domain/debug_log_snapshot.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/report_log_page.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_log_switch.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -223,6 +225,54 @@ void main() {
         tester.widgetList<Checkbox>(find.byType(Checkbox)).map((b) => b.value),
         [false, false],
       );
+    });
+
+    Future<void> goTo(WidgetTester tester, String path) async {
+      GoRouter.of(tester.element(find.byType(Scaffold).last)).go(path);
+      await tester.pumpAndSettle();
+    }
+
+    for (final path in [ProblemReportPaths.preview, ProblemReportPaths.log]) {
+      testWidgets('reads the log again when $path is opened by its address', (
+        tester,
+      ) async {
+        await harness.pump(
+          tester,
+          path: ProblemReportPaths.preview,
+          byAddress: true,
+        );
+        expect(harness.logReads, 1);
+        await goTo(tester, '/');
+        harness.readLog = () async => fakeLog(['h', 'Later line', 'b', 'c']);
+        await goTo(tester, path);
+        if (path == ProblemReportPaths.log) {
+          expect(find.text('Later line'), findsOneWidget);
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        expect(find.textContaining('3 lines'), findsOneWidget);
+      });
+    }
+
+    testWidgets('keeps the log of a send that waits for a choice', (
+      tester,
+    ) async {
+      await harness.pump(
+        tester,
+        path: ProblemReportPaths.preview,
+        byAddress: true,
+      );
+      harness.relay.onSend = (_) async => SendNeedsChoice([fakeSimilar(12)]);
+      await tapText(tester, _publishConsent);
+      await tapText(tester, _logConsent);
+      await tapText(tester, 'Send report');
+      final reads = harness.logReads;
+      await goTo(tester, '/');
+      await goTo(tester, ProblemReportPaths.preview);
+
+      expect(harness.state(tester).phase, SendPhase.choosing);
+      expect(harness.logReads, reads);
     });
 
     testWidgets('never shows the last log when the next one fails', (

@@ -47,6 +47,9 @@ class _ProblemReportPreviewPageState
   bool _agreedToLog = false;
   bool _askToAgree = false;
 
+  /// Whether the debug log is the one of this visit.
+  bool _isLogCurrent = false;
+
   @override
   void initState() {
     super.initState();
@@ -56,8 +59,14 @@ class _ProblemReportPreviewPageState
   Future<void> _begin() async {
     if (!mounted) return;
     final state = await ref.read(problemReportNotifierProvider.future);
-    // A send that is running or has ended is shown as it stands.
-    if (!mounted || state.phase != SendPhase.idle) return;
+    if (!mounted) return;
+    // A send that is running or has ended is shown as it stands, with the log
+    // the diver agreed to. Any other visit reads the log anew, also one that
+    // did not come from the form.
+    final isIdle = state.phase == SendPhase.idle;
+    if (isIdle) ref.invalidate(debugLogSnapshotProvider);
+    setState(() => _isLogCurrent = true);
+    if (!isIdle) return;
     // Reached by a typed address, past the checks of the form.
     final draft = state.data.draft;
     if (draft == null || validateDraft(draft).isNotEmpty) {
@@ -98,7 +107,9 @@ class _ProblemReportPreviewPageState
     final draft = state?.data.draft;
     final log =
         draft != null && draft.wantsLog && ref.watch(isLogOfferedProvider)
-        ? ref.watch(debugLogSnapshotProvider)
+        ? _isLogCurrent
+              ? ref.watch(debugLogSnapshotProvider)
+              : const AsyncLoading<DebugLogSnapshot>()
         : null;
     final hasLog = !(log?.current?.isEmpty ?? true);
     final sending = state?.phase == SendPhase.sending;

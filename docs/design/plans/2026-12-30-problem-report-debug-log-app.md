@@ -90,7 +90,7 @@
 
 **Interfaces (produces):**
 - `ReportRelayClient.send(..., {Uint8List? sealedLog})`, two minutes instead of `timeout`; `RelayError.logRefused`.
-- `ProblemReportNotifier.sendWithoutLog()`; `startPreview()` also invalidates the snapshot; `ProblemReportState.logNotSent`.
+- `ProblemReportNotifier.sendWithoutLog()`; the preview page invalidates the snapshot for each visit, unless a send is open; `ProblemReportState.logNotSent`.
 
 - [ ] **Step 1: Failing tests:** the sealed text opens to the snapshot's text; a change request, an empty snapshot and a failed one send format 1 with no log; choosing among similar issues and a retry send the same snapshot; `log_refused` publishes nothing and `sendWithoutLog` then sends format 1 to the same target; a lost send without a log that did arrive ends the draft with the log switched on, with `logNotSent`; the sent report's `hasLog` follows the text hash.
 - [ ] **Step 2:** Run, expect failure. **Step 3:** Implement. **Step 4:** Pass. **Step 5:** Commit `feat(problem-report): send the log with the report`.

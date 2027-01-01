@@ -221,6 +221,18 @@ void main() {
       expect(out, contains('item_id=7'));
     });
 
+    test('redacts URL credentials whatever the length of the scheme', () {
+      final scheme = 'customscheme' * 4;
+      expect(
+        redactSecrets('open $scheme://diver:hunter2@example.com/a failed'),
+        'open $scheme://$redactedPlaceholder@example.com/a failed',
+      );
+      expect(
+        redactSecrets('x git+ssh://diver:hunter2@example.com'),
+        'x git+ssh://$redactedPlaceholder@example.com',
+      );
+    });
+
     test('redacts credentials embedded in a URL', () {
       final out = redactSecrets(
         'WebDAV PROPFIND https://diver:hunter2@dav.example.com/remote.php',
