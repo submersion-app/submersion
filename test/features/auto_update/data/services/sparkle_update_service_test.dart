@@ -30,6 +30,7 @@ class _FakeControls implements SparkleUpdaterControls {
   /// What the plugin answers a user check: false when it holds it.
   bool checkedNow = true;
   Object? failure;
+  Object? backgroundFailure;
 
   @override
   Future<void> configure(String feedUrl) async {
@@ -38,7 +39,10 @@ class _FakeControls implements SparkleUpdaterControls {
   }
 
   @override
-  Future<void> checkInBackground() async => backgroundChecks++;
+  Future<void> checkInBackground() async {
+    if (backgroundFailure != null) throw backgroundFailure!;
+    backgroundChecks++;
+  }
 
   @override
   Future<bool> checkForUser() async {
@@ -164,6 +168,28 @@ void main() {
       const UpToDate(),
     ]);
     await sub.cancel();
+  });
+
+  test('logs a background updater failure with its underlying error', () async {
+    controls.backgroundFailure = Exception('background check failed');
+
+    final status = await service.checkForUpdate();
+
+    expect(status, isA<UpdateError>());
+    await pumpEventQueue(times: 10);
+    expect(
+      logs,
+      contains(
+        isA<LogEntry>().having(
+          (entry) => entry.message,
+          'message',
+          allOf(
+            startsWith('Update check failed while using Sparkle/WinSparkle'),
+            contains('background check failed'),
+          ),
+        ),
+      ),
+    );
   });
 
   test('logs native updater errors but not normal no-update events', () async {
