@@ -51153,7 +51153,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Ugyanaz a mélységprofil, mint egy másik merülésé, az órák eltérése: $duration';
+    return 'Azonos mélységprofil, órák eltérése: $duration';
   }
 
   @override

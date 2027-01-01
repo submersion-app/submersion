@@ -51570,7 +51570,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Même profil de profondeur qu\'une autre plongée, horloges décalées de $duration';
+    return 'Même profil, horloges décalées de $duration';
   }
 
   @override

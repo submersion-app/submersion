@@ -49199,7 +49199,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return '別のダイブと同じ深度プロファイル、時計の差は$duration';
+    return '同じ深度プロファイル、時計の差は$duration';
   }
 
   @override

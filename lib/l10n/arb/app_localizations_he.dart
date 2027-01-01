@@ -50242,7 +50242,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'אותו פרופיל עומק כמו צלילה אחרת, הפרש בין השעונים: $duration';
+    return 'אותו פרופיל עומק, הפרש בין השעונים: $duration';
   }
 
   @override

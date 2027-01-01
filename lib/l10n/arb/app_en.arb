@@ -31334,7 +31334,7 @@
       }
     }
   },
-  "dataQuality_msg_duplicateProfile": "Same depth profile as another dive, clocks {duration} apart",
+  "dataQuality_msg_duplicateProfile": "Same depth profile, clocks {duration} apart",
   "@dataQuality_msg_duplicateProfile": {
     "description": "Finding: two logged dives are one dive on two computers, found by the depth profile; {duration} is how far the clocks differ, e.g. 1h 8m.",
     "placeholders": {

@@ -14976,7 +14976,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} נמצא בצלילה של {diverA} ב-{timeA} ובצלילה של {diverB} ב-{timeB}.",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{כולל חלק מותקן {count}.} other{כולל {count} חלקים מותקנים.}}",
   "dataQuality_msg_duplicate": "התאמה של {percent}% לצלילה במרחק {minutes} דק׳",
-  "dataQuality_msg_duplicateProfile": "אותו פרופיל עומק כמו צלילה אחרת, הפרש בין השעונים: {duration}",
+  "dataQuality_msg_duplicateProfile": "אותו פרופיל עומק, הפרש בין השעונים: {duration}",
   "dataQuality_msg_duplicateProfile_sameClock": "אותו פרופיל עומק כמו צלילה אחרת",
   "dataQuality_msg_split": "אותו מחשב חודש לאחר מרווח פני שטח של {minutes} דק׳",
   "dataQuality_msg_gap": "{count, plural, =1{פער אחד בדגימות} other{{count} פערים בדגימות}}, הארוך ביותר {longest}",

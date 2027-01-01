@@ -245,7 +245,7 @@ void main() {
       'profileMatch': true,
       'clockDiffSeconds': seconds,
     });
-    expect(of(4080), 'Same depth profile as another dive, clocks 1h 8m apart');
+    expect(of(4080), 'Same depth profile, clocks 1h 8m apart');
     expect(of(20), 'Same depth profile as another dive');
   });
 

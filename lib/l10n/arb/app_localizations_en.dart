@@ -50629,7 +50629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Same depth profile as another dive, clocks $duration apart';
+    return 'Same depth profile, clocks $duration apart';
   }
 
   @override

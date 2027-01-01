@@ -14976,7 +14976,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} szerepel {diverA} merülésén ({timeA}) és {diverB} merülésén ({timeB}) is.",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{{count} beépített résszel.} other{{count} beépített résszel.}}",
   "dataQuality_msg_duplicate": "{percent}%-os egyezés egy {minutes} perccel eltérő merüléssel",
-  "dataQuality_msg_duplicateProfile": "Ugyanaz a mélységprofil, mint egy másik merülésé, az órák eltérése: {duration}",
+  "dataQuality_msg_duplicateProfile": "Azonos mélységprofil, órák eltérése: {duration}",
   "dataQuality_msg_duplicateProfile_sameClock": "Ugyanaz a mélységprofil, mint egy másik merülésé",
   "dataQuality_msg_split": "Ugyanaz a számítógép {minutes} perces felszíni szünet után folytatódott",
   "dataQuality_msg_gap": "{count, plural, =1{1 hézag a mintákban} other{{count} hézag a mintákban}}, a leghosszabb {longest}",

@@ -14976,7 +14976,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} zit bij de duik van {diverA} om {timeA} en bij de duik van {diverB} om {timeB}.",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{Met {count} ingebouwd onderdeel.} other{Met {count} ingebouwde onderdelen.}}",
   "dataQuality_msg_duplicate": "{percent}% overeenkomst met een duik {minutes} min ervandaan",
-  "dataQuality_msg_duplicateProfile": "Zelfde diepteprofiel als een andere duik, klokken lopen {duration} uiteen",
+  "dataQuality_msg_duplicateProfile": "Zelfde diepteprofiel, klokken {duration} uiteen",
   "dataQuality_msg_duplicateProfile_sameClock": "Zelfde diepteprofiel als een andere duik",
   "dataQuality_msg_split": "Dezelfde computer hervatte na een oppervlakte-interval van {minutes} min",
   "dataQuality_msg_gap": "{count, plural, =1{1 hiaat in metingen} other{{count} hiaten in metingen}}, langste {longest}",

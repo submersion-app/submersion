@@ -51462,7 +51462,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Stesso profilo di profondità di un\'altra immersione, orologi sfasati di $duration';
+    return 'Stesso profilo, orologi sfasati di $duration';
   }
 
   @override

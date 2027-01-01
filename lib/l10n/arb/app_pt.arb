@@ -14976,7 +14976,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} está no mergulho de {diverA} às {timeA} e no mergulho de {diverB} às {timeB}.",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{Inclui {count} peça instalada.} other{Inclui {count} peças instaladas.}}",
   "dataQuality_msg_duplicate": "{percent}% de correspondência com um mergulho a {minutes} min de distância",
-  "dataQuality_msg_duplicateProfile": "Mesmo perfil de profundidade de outro mergulho, relógios com {duration} de diferença",
+  "dataQuality_msg_duplicateProfile": "Mesmo perfil, relógios com {duration} de diferença",
   "dataQuality_msg_duplicateProfile_sameClock": "Mesmo perfil de profundidade de outro mergulho",
   "dataQuality_msg_split": "O mesmo computador foi retomado após um intervalo de superfície de {minutes} min",
   "dataQuality_msg_gap": "{count, plural, =1{{count} lacuna nas amostras} other{{count} lacunas nas amostras}}, a maior {longest}",

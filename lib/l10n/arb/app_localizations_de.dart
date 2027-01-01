@@ -51342,7 +51342,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Gleiches Tiefenprofil wie ein anderer Tauchgang, Uhren $duration auseinander';
+    return 'Gleiches Tiefenprofil, Uhren $duration auseinander';
   }
 
   @override

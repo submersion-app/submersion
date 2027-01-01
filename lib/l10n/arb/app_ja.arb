@@ -15350,7 +15350,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item}は{timeA}の{diverA}さんのダイブと{timeB}の{diverB}さんのダイブの両方で使われています。",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{取り付けたパーツ{count}件を含みます。} other{取り付けたパーツ{count}件を含みます。}}",
   "dataQuality_msg_duplicate": "{minutes}分離れたダイブと{percent}%一致",
-  "dataQuality_msg_duplicateProfile": "別のダイブと同じ深度プロファイル、時計の差は{duration}",
+  "dataQuality_msg_duplicateProfile": "同じ深度プロファイル、時計の差は{duration}",
   "dataQuality_msg_duplicateProfile_sameClock": "別のダイブと同じ深度プロファイル",
   "dataQuality_msg_split": "同じコンピューターが{minutes}分の水面休息時間の後に再開しました",
   "dataQuality_msg_gap": "{count, plural, =1{サンプルの欠落1件} other{サンプルの欠落{count}件}}、最長{longest}",

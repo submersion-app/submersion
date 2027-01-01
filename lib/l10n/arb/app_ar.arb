@@ -14976,7 +14976,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} موجودة في غطسة {diverA} عند {timeA} وفي غطسة {diverB} عند {timeB}.",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{تشمل {count} قطعة مركّبة.} two{تشمل قطعتين مركّبتين.} few{تشمل {count} قطع مركّبة.} many{تشمل {count} قطعة مركّبة.} other{تشمل {count} قطعة مركّبة.}}",
   "dataQuality_msg_duplicate": "تطابق بنسبة {percent}% مع غوصة تفصلها {minutes} دقيقة",
-  "dataQuality_msg_duplicateProfile": "نفس ملف العمق لغوصة أخرى، والفرق بين الساعتين {duration}",
+  "dataQuality_msg_duplicateProfile": "نفس ملف العمق، الفرق بين الساعتين {duration}",
   "dataQuality_msg_duplicateProfile_sameClock": "نفس ملف العمق لغوصة أخرى",
   "dataQuality_msg_split": "استؤنف الكمبيوتر نفسه بعد فترة سطح مدتها {minutes} دقيقة",
   "dataQuality_msg_gap": "{count, plural, =1{فجوة واحدة في العينات} two{فجوتان في العينات} few{{count} فجوات في العينات} many{{count} فجوة في العينات} other{{count} فجوة في العينات}}، أطولها {longest}",

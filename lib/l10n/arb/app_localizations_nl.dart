@@ -51122,7 +51122,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Zelfde diepteprofiel als een andere duik, klokken lopen $duration uiteen';
+    return 'Zelfde diepteprofiel, klokken $duration uiteen';
   }
 
   @override

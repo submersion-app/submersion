@@ -15159,7 +15159,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} ist beim Tauchgang von {diverA} um {timeA} und beim Tauchgang von {diverB} um {timeB} dabei.",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, one{Mit {count} eingebautem Teil.} other{Mit {count} eingebauten Teilen.}}",
   "dataQuality_msg_duplicate": "{percent} % Übereinstimmung mit einem Tauchgang im Abstand von {minutes} Min.",
-  "dataQuality_msg_duplicateProfile": "Gleiches Tiefenprofil wie ein anderer Tauchgang, Uhren {duration} auseinander",
+  "dataQuality_msg_duplicateProfile": "Gleiches Tiefenprofil, Uhren {duration} auseinander",
   "dataQuality_msg_duplicateProfile_sameClock": "Gleiches Tiefenprofil wie ein anderer Tauchgang",
   "dataQuality_msg_split": "Derselbe Computer wurde nach einem Oberflächenintervall von {minutes} Min. fortgesetzt",
   "dataQuality_msg_gap": "{count, plural, =1{1 Lücke in den Messpunkten} other{{count} Lücken in den Messpunkten}}, längste {longest}",

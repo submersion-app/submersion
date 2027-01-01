@@ -79940,7 +79940,7 @@ abstract class AppLocalizations {
   /// Finding: two logged dives are one dive on two computers, found by the depth profile; {duration} is how far the clocks differ, e.g. 1h 8m.
   ///
   /// In en, this message translates to:
-  /// **'Same depth profile as another dive, clocks {duration} apart'**
+  /// **'Same depth profile, clocks {duration} apart'**
   String dataQuality_msg_duplicateProfile(String duration);
 
   /// As dataQuality_msg_duplicateProfile, when the clocks agree.

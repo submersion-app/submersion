@@ -52270,7 +52270,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'نفس ملف العمق لغوصة أخرى، والفرق بين الساعتين $duration';
+    return 'نفس ملف العمق، الفرق بين الساعتين $duration';
   }
 
   @override

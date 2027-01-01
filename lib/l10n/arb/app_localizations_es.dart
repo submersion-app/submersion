@@ -51478,7 +51478,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return 'Mismo perfil de profundidad que otra inmersión, relojes con $duration de diferencia';
+    return 'Mismo perfil, relojes con $duration de diferencia';
   }
 
   @override

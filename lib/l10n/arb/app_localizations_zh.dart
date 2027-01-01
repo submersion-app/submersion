@@ -48371,7 +48371,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dataQuality_msg_duplicateProfile(String duration) {
-    return '与另一次潜水深度曲线相同，时钟相差 $duration';
+    return '深度曲线相同，时钟相差 $duration';
   }
 
   @override

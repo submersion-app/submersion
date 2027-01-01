@@ -14976,7 +14976,7 @@
   "dataQuality_msg_shared_gear_overlap": "{item} 同时出现在 {diverA} 于 {timeA} 的潜水和 {diverB} 于 {timeB} 的潜水中。",
   "dataQuality_msg_shared_gear_overlap_parts": "{count, plural, other{包括 {count} 个已安装部件。}}",
   "dataQuality_msg_duplicate": "与相隔 {minutes} 分钟的一次潜水有 {percent}% 匹配",
-  "dataQuality_msg_duplicateProfile": "与另一次潜水深度曲线相同，时钟相差 {duration}",
+  "dataQuality_msg_duplicateProfile": "深度曲线相同，时钟相差 {duration}",
   "dataQuality_msg_duplicateProfile_sameClock": "与另一次潜水深度曲线相同",
   "dataQuality_msg_split": "同一台电脑在 {minutes} 分钟的水面间隔后恢复",
   "dataQuality_msg_gap": "{count, plural, =1{采样中有 1 处缺口} other{采样中有 {count} 处缺口}}，最长 {longest}",
