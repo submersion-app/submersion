@@ -1,6 +1,6 @@
 # How Releases Work
 
-Every change to Submersion reaches you the same way: it is merged, tested, published as a beta, and later a beta that has held up becomes the stable release. This page follows that path, says how long each part takes, and shows where you can watch it happen.
+Every change to the Submersion app reaches you the same way: it is merged, tested, published as a beta, and later a beta that has held up becomes the stable release. A change that alters nothing in the app, such as one to this documentation, ships nothing. This page follows that path, says how long each part takes, and shows where you can watch it happen.
 
 To join or leave the beta, see [Update Channels](update-channels.md).
 
@@ -21,7 +21,7 @@ A stable release is never built separately. It is a beta build, the identical fi
 1. **A change is merged.** Every change arrives as a pull request on GitHub and is merged into the main line of the code.
 2. **Automated checks run.** The full test suite, code analysis and a build for every platform. This takes 45 to 60 minutes.
 3. **A beta is built.** When the checks pass, that exact change is built for macOS, Windows, Linux, Android, iPhone and iPad, and the web. If the build fails on any one platform, nothing is published anywhere.
-4. **The beta is published.** It goes to every beta channel at once: the downloads on GitHub, TestFlight, Google Play testing and the beta web app.
+4. **The beta is published.** Publishing starts delivery to each beta channel: the downloads on GitHub, TestFlight, Google Play testing and the beta web app. They do not all arrive together, and a store can hold one back; [When a beta reaches you](#when-a-beta-reaches-you) says what to expect from each.
 5. **Testers use it.** Anyone on the beta channel can report a problem. A serious one is marked as a blocker.
 6. **A beta is promoted.** The maintainer picks a beta and promotes it. Its files become the stable release.
 7. **The stores review it.** Apple and Google each review the release before it appears in their store. Every other platform has it straight away.
@@ -52,7 +52,7 @@ On Linux, if you installed the `.deb` or `.rpm` package, the update banner gives
 | Where you got Submersion | What happens at promotion | How soon |
 |--------------------------|---------------------------|----------|
 | **GitHub** (macOS, Windows, Linux, Android APK) | The release is published, and the app finds it on its next check | Within four hours, or at once with **Check for Updates** |
-| **Google Play** | The build moves from testing to production for everyone at once | After Google's review |
+| **Google Play** | The build moves from testing to production. Normally that is for everyone at once; the maintainer can release it to a share of users first | After Google's review |
 | **App Store** (iPhone, iPad, Mac) | The build testers had in TestFlight is submitted to Apple, and goes live by itself when approved | After Apple's review, usually a day or two |
 | **Web app** at <https://web.submersion.app> | The site is updated | The next time you load it |
 
