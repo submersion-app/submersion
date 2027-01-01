@@ -348,17 +348,18 @@ class ConditionParsingTest(unittest.TestCase):
     def test_a_hash_inside_a_quoted_condition_is_not_a_comment(self):
         quoted = "\"needs.gate.outputs.x == 'a #b' || always()\""
         text = _HEAD + _GATE + _job("notify", "needs: gate", f"if: {quoted}  # note")
-        self.assertEqual(self._conditions(text)["notify"], quoted)
+        # The condition comes back as GitHub reads it, without the YAML quotes.
+        self.assertEqual(self._conditions(text)["notify"], quoted[1:-1])
         self.assertEqual(len(guard.find_violations(text, "x.yml", {})), 1)
 
     def test_quotes_escaped_inside_a_quoted_condition_do_not_end_it(self):
         single = "'github.event.workflow_run.event == ''pull_request'''"
         double = '"a == \\"b\\" || always()"'
         cases = {
-            f"if: {single}  # x": single,
-            f"if: {double}  # x": double,
-            # Never closed: everything is the condition.
-            'if: "always()': '"always()',
+            f"if: {single}  # x": "github.event.workflow_run.event == 'pull_request'",
+            f"if: {double}  # x": 'a == "b" || always()',
+            # Never closed: everything after the quote is the condition.
+            'if: "always()': "always()",
         }
         for key, expected in cases.items():
             with self.subTest(key=key):
@@ -585,7 +586,7 @@ class FindViolationsTest(unittest.TestCase):
         )
         violations = guard.find_violations(text, "x.yml", {})
         self.assertEqual(len(violations), 1)
-        self.assertIn("pull_request and push runs", violations[0])
+        self.assertIn("push runs", violations[0])
         self.assertIn("head_repository.full_name == github.repository", violations[0])
 
     def test_an_empty_needs_does_not_cover_a_job(self):

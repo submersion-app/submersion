@@ -26,13 +26,22 @@ whatever the condition says, so `!success()` runs a job after the job it
 needs was skipped. Such a job carries the guard itself, or is listed in
 EXEMPT_JOBS with the exact condition that makes it safe.
 
-This reads conditions as text, so it checks that a workflow states what it
-accepts, not that the expression as a whole is right. Pure stdlib, like the
-other guards: the job that runs it installs no YAML parser, and the few keys
-checked here are matched line by line, at whatever indentation the file uses.
+A test that only appears in a condition does not restrict the job: `|| true`
+beside it, or a `!` around it, lets every run through. The check does not
+evaluate expressions, so it accepts one shape and refuses the rest. A
+condition is a choice of paths joined by `||`, each a list of terms joined by
+`&&`, and on every path a workflow_run run can take, the event test and the
+repository test are terms of their own. A choice of events,
+`(event == 'a' || event == 'b')`, counts as one term. A path that tests
+`github.event_name` for another trigger is not one a workflow_run run takes.
+
+Pure stdlib, like the other guards: the job that runs it installs no YAML
+parser, and the few keys checked here are matched line by line, at whatever
+indentation the file uses.
 What those lines cannot show is a violation, never a pass: a job header that
-is not a plain job id, a workflow_run workflow in which no job was found, and
-an `on:`, `if:` or `needs:` that comes from a YAML alias or a merge key.
+is not a plain job id, a workflow_run workflow in which no job was found, an
+`on:`, `if:` or `needs:` that comes from a YAML alias or a merge key, and a
+condition whose strings or parentheses are not closed.
 
 Usage: check_workflow_run_guard.py [repo-root]
 """
@@ -92,6 +101,15 @@ _REPOSITORY_TEST = re.compile(
 )
 _STATUS_FUNCTION = re.compile(
     r"\b(always|failure|cancelled|success)\s*\(", re.IGNORECASE
+)
+
+# A test only a run started by another trigger passes, in either order.
+_EVENT_NAME = r"github\.event_name"
+_OTHER = r"'(?!workflow_run')\w+'"
+_OTHER_TRIGGER = re.compile(
+    rf"{_EVENT_NAME}\s*!=\s*'workflow_run'|'workflow_run'\s*!=\s*{_EVENT_NAME}"
+    rf"|{_EVENT_NAME}\s*==\s*{_OTHER}|{_OTHER}\s*==\s*{_EVENT_NAME}",
+    re.IGNORECASE,
 )
 
 EVENT_GUARD = "github.event.workflow_run.event == '<event>'"
@@ -169,19 +187,25 @@ def triggered_by_workflow_run(text):
 
 
 def _quoted(text):
-    """Return a quoted scalar without whatever follows its closing quote."""
-    quote, index = text[0], 1
+    """Return what a quoted scalar holds: the text inside its quotes, unescaped.
+
+    Whatever follows the closing quote, a comment, is left out.
+    """
+    quote, index, held = text[0], 1, []
     while index < len(text):
         char = text[index]
         if quote == '"' and char == "\\":
-            index += 2  # An escaped character, a quote included.
+            held.append(text[index + 1:index + 2])  # An escaped character.
+            index += 2
         elif char != quote:
+            held.append(char)
             index += 1
         elif quote == "'" and text[index + 1:index + 2] == "'":
-            index += 2  # '' is a quote inside a single-quoted scalar.
+            held.append("'")  # '' is a quote inside a single-quoted scalar.
+            index += 2
         else:
-            return text[:index + 1]
-    return text
+            return "".join(held)
+    return "".join(held)  # Never closed: everything after the quote.
 
 
 def _scalar(rest, below):
@@ -292,34 +316,126 @@ def jobs(text):
         yield job_id, has_needs, condition
 
 
+def _depths(text):
+    """Return each character's nesting depth, None inside a string.
+
+    Returns None for the whole text when a string or a parenthesis is not
+    closed. An operator at depth 0 is one of the expression's own.
+    """
+    depths, depth, index = [], 0, 0
+    while index < len(text):
+        char = text[index]
+        if char == "'":
+            close = index + 1
+            # The string ends at a quote that is not doubled: '' is a quote
+            # inside a string.
+            while close < len(text) and (
+                text[close] != "'" or text[close + 1:close + 2] == "'"
+            ):
+                close += 2 if text[close] == "'" else 1
+            if close >= len(text):
+                return None
+            depths.extend([None] * (close - index + 1))
+            index = close + 1
+            continue
+        if char in ")]":
+            depth -= 1
+        if depth < 0:
+            return None
+        depths.append(depth)
+        if char in "([":
+            depth += 1
+        index += 1
+    return depths if depth == 0 else None
+
+
+def _unwrap(text):
+    """Drop parentheses that enclose the whole of `text`."""
+    while len(text) >= 2 and text[0] == "(" and text[-1] == ")":
+        if any(depth == 0 for depth in _depths(text)[1:-1]):
+            break  # `(a) && (b)`: the first one closes before the end.
+        text = text[1:-1].strip()
+    return text
+
+
+def _split(text, operator):
+    """Split `text` at each `operator` of its own, outside parentheses and strings."""
+    parts, start = [], 0
+    for index, depth in enumerate(_depths(text)):
+        if depth == 0 and text.startswith(operator, index):
+            parts.append(text[start:index])
+            start = index + len(operator)
+    parts.append(text[start:])
+    return [_unwrap(part.strip()) for part in parts]
+
+
+def _expression(condition):
+    """Return a condition without the `${{ }}` that may wrap the whole of it."""
+    text = (condition or "").strip()
+    if text.startswith("${{") and text.endswith("}}"):
+        text = text[3:-2].strip()
+    return text
+
+
+def _events(terms):
+    """Return the events a path accepts: those its own terms test for."""
+    events = set()
+    for term in terms:
+        # `(event == 'a' || event == 'b')` is one term that accepts both.
+        tests = [_EVENT_TEST.fullmatch(choice) for choice in _split(term, "||")]
+        if all(tests):
+            events.update((test.group(1) or test.group(2)).lower() for test in tests)
+    return sorted(events)
+
+
 def _job_violation(job_id, has_needs, condition):
     """Return what is wrong with one job's condition, or None if it is fine."""
-    text = condition or ""
+    text = _expression(condition)
     status = _STATUS_FUNCTION.search(text)
     if has_needs and not status:
         return None  # Skipped whenever the guarded job it needs is skipped.
-    events = sorted({(a or b).lower() for a, b in _EVENT_TEST.findall(text)})
-    if not events:
-        if status:
-            why = (
-                f"calls {status.group(1).lower()}(), which replaces GitHub's "
-                "default gate, so it can run when the jobs it needs were "
-                "skipped, and its `if:` does not test"
+    if _depths(text) is None:
+        return (
+            f"job '{job_id}' has an `if:` the check cannot read as an "
+            "expression: a string or a parenthesis in it is not closed"
+        )
+    for path in _split(_unwrap(text), "||"):
+        terms = _split(path, "&&")
+        if any(_OTHER_TRIGGER.fullmatch(term) for term in terms):
+            continue  # Only a run started by another trigger takes this path.
+        events = _events(terms)
+        if not events:
+            return _unguarded(job_id, status, text, path)
+        pinned = any(_REPOSITORY_TEST.fullmatch(term) for term in terms)
+        if any(event != "pull_request" for event in events) and not pinned:
+            return (
+                f"job '{job_id}' accepts {' and '.join(events)} runs without "
+                f"testing {REPOSITORY_GUARD} as a plain `&&` term beside the "
+                "event test"
             )
-        else:
-            why = "can start on its own and its `if:` does not test"
-        return (
-            f"job '{job_id}' {why} {EVENT_GUARD}, so it accepts a run started "
-            "by any event"
-        )
-    if any(event != "pull_request" for event in events) and not _REPOSITORY_TEST.search(
-        text
-    ):
-        return (
-            f"job '{job_id}' accepts {' and '.join(events)} runs "
-            f"without testing {REPOSITORY_GUARD}"
-        )
     return None
+
+
+def _unguarded(job_id, status, text, path):
+    """Return the violation for a path a run can take without an event test."""
+    if _EVENT_TEST.search(text):
+        return (
+            f"job '{job_id}' can run when `{path}` is true, and that path "
+            f"does not have {EVENT_GUARD} as a plain `&&` term; a test under "
+            "`||`, `!` or a function does not restrict the job"
+        )
+    if status:
+        why = (
+            f"calls {status.group(1).lower()}(), which replaces GitHub's "
+            "default gate, so it can run when the jobs it needs were "
+            "skipped, and its `if:` does not test"
+        )
+    else:
+        why = "can start on its own and its `if:` does not test"
+    return (
+        f"job '{job_id}' {why} {EVENT_GUARD}, so it accepts a run started "
+        "by any event"
+    )
 
 
 def _squeeze(text):

@@ -916,6 +916,8 @@ jobs:
           python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_workflow_run_guard_test.py
           python3 -m coverage run --append --include="$guards" \
+            scripts/checks/check_workflow_run_guard_conditions_test.py
+          python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_scripts_index_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/ci/apt_mirror_test.py
