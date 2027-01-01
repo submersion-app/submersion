@@ -143,7 +143,7 @@ class Dives extends Table {
   BoolColumn get excludedFromGasStats =>
       boolean().withDefault(const Constant(false))();
 
-  /// v380: explicit recording validity for pressure-test and sensor-corrupt
+  /// v803: explicit recording validity for pressure-test and sensor-corrupt
   /// records. `valid` is the backwards-compatible default; `nonExposure` is
   /// the only value that may be omitted from exposure carry-forward.
   TextColumn get recordingValidity =>

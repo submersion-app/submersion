@@ -36,6 +36,7 @@ import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/conflict_field_catalogue.dart';
+import 'package:submersion/features/settings/presentation/conflicts/catalogue/dive_log_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/dive_lab_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
@@ -142,6 +143,7 @@ void main() {
       (tripTypeLabeler, TripType.values),
       (rentalVerdictLabeler, RentalVerdict.values),
       (tripCylinderEventKindLabeler, TripCylinderEventKind.values),
+      (recordingValidityLabeler, DiveRecordingValidity.values),
     ];
     for (final (labeler, values) in labelers) {
       for (final value in values) {

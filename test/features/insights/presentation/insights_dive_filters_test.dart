@@ -155,7 +155,8 @@ void main() {
     test('the conditions cover the whole statistics scope', () {
       expect(
         DiveStatsScope.predicate(alias: 'd'),
-        'd.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0',
+        'd.excluded_from_stats = 0 AND d.is_planned = 0 AND '
+        "d.is_draft = 0 AND d.recording_validity <> 'nonExposure'",
       );
     });
 

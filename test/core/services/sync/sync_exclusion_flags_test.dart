@@ -91,7 +91,10 @@ void main() {
 
       final restored = Dive.fromJson(row.toJson());
 
-    expect(restored.recordingValidity, DiveRecordingValidity.uncertainExposure.name);
+      expect(
+        restored.recordingValidity,
+        DiveRecordingValidity.uncertainExposure.name,
+      );
     },
   );
 }

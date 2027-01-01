@@ -30,6 +30,7 @@ void main() {
     String? diverId,
     bool excludedFromStats = false,
     bool excludedFromGasStats = false,
+    String recordingValidity = 'valid',
   }) async {
     await db
         .into(db.dives)
@@ -42,6 +43,7 @@ void main() {
             maxDepth: const Value(25.0),
             excludedFromStats: Value(excludedFromStats),
             excludedFromGasStats: Value(excludedFromGasStats),
+            recordingValidity: Value(recordingValidity),
             createdAt: const Value(now),
             updatedAt: const Value(now),
           ),
@@ -161,6 +163,23 @@ void main() {
 
       expect(stats.totalDives, 1);
       expect(stats.baseCounts, {TankBaseConfiguration.sidemount: 1});
+    },
+  );
+
+  test(
+    'excludes synthetic records but keeps valid and uncertain exposures',
+    () async {
+      await insertDive('valid');
+      await insertTank('valid', 0, 'backGas');
+      await insertDive('uncertain', recordingValidity: 'uncertainExposure');
+      await insertTank('uncertain', 0, 'backGas');
+      await insertDive('synthetic', recordingValidity: 'nonExposure');
+      await insertTank('synthetic', 0, 'backGas');
+
+      final stats = await repository.getTankConfigurationStats();
+
+      expect(stats.totalDives, 2);
+      expect(stats.baseCounts, {TankBaseConfiguration.singleBackmount: 2});
     },
   );
 
