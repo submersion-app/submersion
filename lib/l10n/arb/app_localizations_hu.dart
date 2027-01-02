@@ -25348,7 +25348,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String nitrogenIncrease,
     String heliumDecrease,
   ) {
-    return 'ICD ötödszabály ($severity): $from → $to $depth méteren (eltelt idő: $runtime mp); nitrogén $nitrogenIncrease, hélium $heliumDecrease';
+    return 'ICD ötödszabály ($severity): $from → $to $depth mélységben (eltelt idő: $runtime mp); nitrogén $nitrogenIncrease, hélium $heliumDecrease';
   }
 
   @override

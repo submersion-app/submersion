@@ -106,4 +106,28 @@ void main() {
       '(Laufzeit 60 s); Stickstoff +23.0%, Helium −54.0%',
     );
   });
+
+  testWidgets('ICD warning uses the generated Hungarian depth wording', (
+    tester,
+  ) async {
+    final message = await _message(
+      tester,
+      const PlanIssue(
+        type: PlanIssueType.icdRuleOfFifths,
+        severity: PlanIssueSeverity.warning,
+        message: 'fallback',
+        atRuntime: 60,
+        atDepth: 21,
+        gasMix: GasMix(o2: 50),
+        fromGasMix: GasMix(o2: 39, he: 54),
+        icdHeliumDecreasePercent: 54,
+        value: 23,
+        threshold: 10.8,
+      ),
+      locale: const Locale('hu'),
+    );
+
+    expect(message, contains('mélységben'));
+    expect(message, isNot(contains('méteren')));
+  });
 }
