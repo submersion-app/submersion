@@ -71120,7 +71120,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      '両タンクの内容積、圧力、混合ガスを入力します。均圧にするか、決まった量だけ圧力を上げます。次のタンクを充填するときは、貯蔵圧力を引き継ぎます。';
+      '両タンクのサイズ、圧力、混合ガスを入力します。均圧にするか、決まった量だけ圧力を上げます。次のタンクを充填するときは、貯蔵圧力を引き継ぎます。';
 
   @override
   String get gasCalculators_blender_analyseNote => '完成した混合ガスは、潜る前に必ず分析してください。';

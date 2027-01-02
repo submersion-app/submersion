@@ -73774,7 +73774,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Vul waterinhoud, druk en mengsel van beide flessen in. Laat ze gelijk worden of verhoog de druk met een vaste waarde. Neem voor de volgende fles de opslagdruk over.';
+      'Vul grootte, druk en mengsel van beide flessen in. Laat ze gelijk worden of verhoog de druk met een vaste waarde. Neem voor de volgende fles de opslagdruk over.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

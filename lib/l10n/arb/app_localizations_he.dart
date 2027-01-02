@@ -72706,7 +72706,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'הזינו את נפח המים, הלחץ והתערובת של שני הבלונים. אפשרו להם להשתוות, או העלו את הלחץ בערך קבוע. למילוי הבלון הבא, השתמשו בלחץ האחסון שנותר.';
+      'הזינו את הגודל, הלחץ והתערובת של שני הבלונים. אפשרו להם להשתוות, או העלו את הלחץ בערך קבוע. למילוי הבלון הבא, השתמשו בלחץ האחסון שנותר.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

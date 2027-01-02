@@ -21183,7 +21183,7 @@
   "gasBlender_info_topUp_howToUse": "输入瓶内气体、补充气和最终压力。请分析最终混合气。",
   "gasBlender_info_transfill_summary": "气体从储气瓶流出后，两个气瓶的压力以及被充气瓶内的混合气。",
   "gasBlender_info_transfill_background": "气体只会从高压流向低压，因此储气瓶的混合气不变。所示压力为两个气瓶温度稳定后的数值；刚充完时，被充气瓶温度较高，读数也更高。",
-  "gasBlender_info_transfill_howToUse": "输入两个气瓶的水容积、压力和混合气。让两者均压，或将压力升高一个固定值。充下一个气瓶时，沿用储气压力。",
+  "gasBlender_info_transfill_howToUse": "输入两个气瓶的大小、压力和混合气。让两者均压，或将压力升高一个固定值。充下一个气瓶时，沿用储气压力。",
   "gasCalculators_blender_analyseNote": "下水前务必分析配好的混合气。",
   "info_calculators_mod_background": "MOD 始终向下取整，从不向上。Rec 按每 {depth} 1 bar 计算，与潜水日志相同。OC Tec 和 CCR Tec 根据水体类型计算水下压力，因此同一混合气在那里显示的 MOD 可能略浅。",
   "diveLog_health_after15": "15 分钟后",

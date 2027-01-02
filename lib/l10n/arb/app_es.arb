@@ -21183,7 +21183,7 @@
   "gasBlender_info_topUp_howToUse": "Introduce lo que hay en la botella, el gas de recarga y la presión final. Analiza la mezcla terminada.",
   "gasBlender_info_transfill_summary": "Qué presión marcan ambas botellas y qué mezcla queda en la receptora tras pasar gas desde una botella de almacenamiento.",
   "gasBlender_info_transfill_background": "El gas solo fluye de la presión más alta a la más baja, así que la botella de almacenamiento conserva su mezcla. Las presiones son las de ambas botellas ya estabilizadas; justo después del llenado, la receptora está caliente y marca más.",
-  "gasBlender_info_transfill_howToUse": "Introduce el volumen de agua, la presión y la mezcla de ambas botellas. Iguálalas o aumenta la presión en un valor fijo. Para llenar la siguiente botella, usa la presión restante.",
+  "gasBlender_info_transfill_howToUse": "Introduce el tamaño, la presión y la mezcla de ambas botellas. Iguálalas o aumenta la presión en un valor fijo. Para llenar la siguiente botella, usa la presión restante.",
   "gasCalculators_blender_analyseNote": "Analiza siempre la mezcla final antes de bucearla.",
   "info_calculators_mod_background": "La MOD siempre se redondea hacia abajo, nunca hacia arriba. Rec usa 1 bar por cada {depth}, como el registro. OC Tec y CCR Tec calculan la presión en profundidad a partir del tipo de agua, así que la misma mezcla puede mostrar allí una MOD algo menor.",
   "diveLog_health_after15": "Después de 15 min",

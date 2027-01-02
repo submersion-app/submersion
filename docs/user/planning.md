@@ -540,6 +540,10 @@ In the last three, **Choose cylinder** takes the details from one of your own
 cylinders (by list or by scanning its label) or from a tank preset. A cylinder
 with a recorded fill also brings its last mix.
 
+In Transfill, a diver who uses liters enters a cylinder's water volume. In cubic
+feet, enter its rated capacity and the working pressure it is rated at, such as
+80 cuft at 3000 psi.
+
 The calculators point out a pressure above the cylinder's working pressure, a
 mix that is not breathable at the surface, and gas rich enough in oxygen that
 the cylinder must be oxygen clean. These notes never stop you from calculating.

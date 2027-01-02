@@ -5,6 +5,7 @@ import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart'
 import 'package:submersion/features/gas_calculators/domain/blending/transfill.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
+import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
 
 /// State of the nitrox, top-up and transfill calculators.
 ///
@@ -38,18 +39,34 @@ class FillCylinderInput {
   const FillCylinderInput({
     required this.pressureBar,
     this.mix = const GasMix(o2: 21),
+    this.mixEntered = false,
     this.volumeLiters = 12,
     this.volumeEntered = false,
+    this.workingPressureBar,
+    this.ratedCuft,
     this.cylinder,
   });
 
   final double pressureBar;
   final GasMix mix;
+
+  /// Whether the diver gave [mix], rather than it being the calculator's
+  /// default or a chosen cylinder's.
+  final bool mixEntered;
+
+  /// The water volume, whatever unit the diver sizes cylinders in.
   final double volumeLiters;
 
   /// Whether the diver gave [volumeLiters], rather than it being the
   /// calculator's default or a chosen cylinder's.
   final bool volumeEntered;
+
+  /// The pressure the cylinder is rated at, which a size in cubic feet needs.
+  final double? workingPressureBar;
+
+  /// The rated capacity the diver typed, kept so that it reads back as typed
+  /// and a corrected [workingPressureBar] can size the cylinder anew.
+  final double? ratedCuft;
   final FillCylinder? cylinder;
 
   FillCylinderInput copyWith({
@@ -59,34 +76,77 @@ class FillCylinderInput {
   }) => FillCylinderInput(
     pressureBar: pressureBar ?? this.pressureBar,
     mix: mix ?? this.mix,
+    mixEntered: mix != null || mixEntered,
     volumeLiters: volumeLiters ?? this.volumeLiters,
     volumeEntered: volumeLiters != null || volumeEntered,
+    workingPressureBar: workingPressureBar,
+    ratedCuft: volumeLiters == null ? ratedCuft : null,
     cylinder: cylinder,
   );
+
+  /// Sizes the cylinder by [cuft], its rated capacity at [ratingBar]. Without
+  /// a rating there is no volume, which the calculator asks for.
+  FillCylinderInput withCapacity(double cuft, double? ratingBar) =>
+      FillCylinderInput(
+        pressureBar: pressureBar,
+        mix: mix,
+        mixEntered: mixEntered,
+        volumeLiters: ratingBar == null ? 0 : waterLitersFor(cuft, ratingBar),
+        volumeEntered: true,
+        workingPressureBar: ratingBar,
+        ratedCuft: cuft,
+        cylinder: cylinder,
+      );
+
+  /// Corrects the rating. It resizes a cylinder sized by a typed capacity; a
+  /// water volume known otherwise stays.
+  FillCylinderInput withWorkingPressure(double? ratingBar) {
+    if (ratedCuft case final cuft?) return withCapacity(cuft, ratingBar);
+    return FillCylinderInput(
+      pressureBar: pressureBar,
+      mix: mix,
+      mixEntered: mixEntered,
+      volumeLiters: volumeLiters,
+      volumeEntered: volumeEntered,
+      workingPressureBar: ratingBar,
+      cylinder: cylinder,
+    );
+  }
 
   /// Takes over what [chosen] knows about itself. The pressure stays: the
   /// last fill says what the cylinder held then, not what is in it now.
   ///
-  /// What the previously chosen cylinder filled in goes with it: the mix falls
-  /// back to air. The volume falls to none, which the calculator asks for,
-  /// unless the diver entered it with no cylinder chosen: a default must not
-  /// pass for the volume of a cylinder that has none recorded.
-  FillCylinderInput withCylinder(FillCylinder chosen) => FillCylinderInput(
-    pressureBar: pressureBar,
-    mix: chosen.mix ?? (cylinder?.mix == null ? mix : const GasMix(o2: 21)),
-    volumeLiters:
-        chosen.volumeLiters ??
-        (volumeEntered && cylinder == null ? volumeLiters : 0),
-    volumeEntered:
-        chosen.volumeLiters == null && volumeEntered && cylinder == null,
-    cylinder: chosen,
-  );
+  /// What [chosen] does not know is kept only if the diver entered it with no
+  /// cylinder chosen; anything else described another cylinder. Otherwise the
+  /// mix falls back to air, and the volume to none, which the calculator asks
+  /// for: a default must not pass for the volume of a cylinder that has none
+  /// recorded.
+  FillCylinderInput withCylinder(FillCylinder chosen) {
+    final keepsMix = chosen.mix == null && mixEntered && cylinder == null;
+    final keepsVolume =
+        chosen.volumeLiters == null && volumeEntered && cylinder == null;
+    final rating = chosen.workingPressureBar;
+    return FillCylinderInput(
+      pressureBar: pressureBar,
+      mix: keepsMix ? mix : chosen.mix ?? const GasMix(o2: 21),
+      mixEntered: keepsMix,
+      volumeLiters: keepsVolume ? volumeLiters : chosen.volumeLiters ?? 0,
+      volumeEntered: keepsVolume,
+      workingPressureBar: rating ?? (keepsVolume ? workingPressureBar : null),
+      // A capacity typed for another rating would no longer fit the volume.
+      ratedCuft: keepsVolume && rating == null ? ratedCuft : null,
+      cylinder: chosen,
+    );
+  }
 
+  /// Leaves the figures on screen, but no longer as entered: they described
+  /// the cylinder that was removed, not the next one chosen.
   FillCylinderInput withoutCylinder() => FillCylinderInput(
     pressureBar: pressureBar,
     mix: mix,
     volumeLiters: volumeLiters,
-    volumeEntered: volumeEntered,
+    workingPressureBar: workingPressureBar,
+    ratedCuft: ratedCuft,
   );
 }
 

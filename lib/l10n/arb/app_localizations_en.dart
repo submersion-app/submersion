@@ -73103,7 +73103,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Enter the water capacity, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.';
+      'Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

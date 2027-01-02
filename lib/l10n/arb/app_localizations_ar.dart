@@ -75449,7 +75449,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'أدخل السعة المائية والضغط والخليط للأسطوانتين. دعهما تتعادلان أو ارفع الضغط بمقدار ثابت. لتعبئة الأسطوانة التالية، اعتمد ضغط التخزين المتبقي.';
+      'أدخل الحجم والضغط والخليط للأسطوانتين. دعهما تتعادلان أو ارفع الضغط بمقدار ثابت. لتعبئة الأسطوانة التالية، اعتمد ضغط التخزين المتبقي.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

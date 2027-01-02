@@ -21183,7 +21183,7 @@
   "gasBlender_info_topUp_howToUse": "Inserisci il contenuto della bombola, il gas di rabbocco e la pressione finale. Analizza la miscela finita.",
   "gasBlender_info_transfill_summary": "Quale pressione segnano le due bombole e quale miscela contiene quella riempita dopo il travaso da una bombola di stoccaggio.",
   "gasBlender_info_transfill_background": "Il gas scorre solo dalla pressione più alta alla più bassa, quindi la bombola di stoccaggio mantiene la sua miscela. Le pressioni sono quelle delle due bombole stabilizzate; subito dopo la ricarica la bombola riempita è calda e segna di più.",
-  "gasBlender_info_transfill_howToUse": "Inserisci volume d'acqua, pressione e miscela di entrambe le bombole. Lasciale equilibrare o aumenta la pressione di un valore fisso. Per la bombola successiva, riprendi la pressione residua.",
+  "gasBlender_info_transfill_howToUse": "Inserisci dimensione, pressione e miscela di entrambe le bombole. Lasciale equilibrare o aumenta la pressione di un valore fisso. Per la bombola successiva, riprendi la pressione residua.",
   "gasCalculators_blender_analyseNote": "Analizza sempre la miscela finale prima di immergerti.",
   "info_calculators_mod_background": "La MOD viene sempre arrotondata per difetto, mai per eccesso. Rec usa 1 bar ogni {depth}, come il logbook. OC Tec e CCR Tec ricavano la pressione in profondità dal tipo di acqua, quindi la stessa miscela può mostrare lì una MOD un po' minore.",
   "diveLog_health_after15": "Dopo 15 min",

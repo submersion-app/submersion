@@ -74184,7 +74184,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Introduza o volume de água, a pressão e a mistura dos dois cilindros. Deixe-os igualar ou aumente a pressão num valor fixo. Para encher o cilindro seguinte, use a pressão restante.';
+      'Introduza o tamanho, a pressão e a mistura dos dois cilindros. Deixe-os igualar ou aumente a pressão num valor fixo. Para encher o cilindro seguinte, use a pressão restante.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

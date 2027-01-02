@@ -48,6 +48,7 @@ class BlenderNumberField extends StatelessWidget {
           decoration: InputDecoration(
             labelText: label,
             errorText: errorText,
+            errorMaxLines: 4,
             isDense: true,
             border: const OutlineInputBorder(),
           ),

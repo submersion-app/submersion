@@ -69572,7 +69572,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      '输入两个气瓶的水容积、压力和混合气。让两者均压，或将压力升高一个固定值。充下一个气瓶时，沿用储气压力。';
+      '输入两个气瓶的大小、压力和混合气。让两者均压，或将压力升高一个固定值。充下一个气瓶时，沿用储气压力。';
 
   @override
   String get gasCalculators_blender_analyseNote => '下水前务必分析配好的混合气。';

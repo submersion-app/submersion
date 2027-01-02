@@ -73781,7 +73781,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Adja meg mindkét palack víztérfogatát, nyomását és keverékét. Hagyja őket kiegyenlítődni, vagy növelje a nyomást egy adott értékkel. A következő palackhoz vegye át a tárolónyomást.';
+      'Adja meg mindkét palack méretét, nyomását és keverékét. Hagyja őket kiegyenlítődni, vagy növelje a nyomást egy adott értékkel. A következő palackhoz vegye át a tárolónyomást.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

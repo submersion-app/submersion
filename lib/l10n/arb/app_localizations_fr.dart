@@ -74359,7 +74359,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Saisissez le volume d\'eau, la pression et le mélange des deux blocs. Laissez-les s\'équilibrer ou augmentez la pression d\'une valeur fixe. Pour remplir le bloc suivant, reprenez la pression du tampon.';
+      'Saisissez la taille, la pression et le mélange des deux blocs. Laissez-les s\'équilibrer ou augmentez la pression d\'une valeur fixe. Pour remplir le bloc suivant, reprenez la pression du tampon.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

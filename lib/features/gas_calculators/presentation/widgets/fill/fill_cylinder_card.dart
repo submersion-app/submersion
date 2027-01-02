@@ -11,11 +11,10 @@ import 'package:submersion/features/gas_calculators/presentation/providers/fill_
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_field_parsing.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_formatting.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_mix_row.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_number_field.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_responsive_header_row.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_section_title.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_volume_conversion.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_picker.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_size_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
@@ -58,7 +57,6 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
   late final TextEditingController _pressure;
   late final TextEditingController _o2;
   late final TextEditingController _he;
-  late final TextEditingController _volume;
 
   @override
   void initState() {
@@ -73,17 +71,11 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
     );
     _o2 = TextEditingController(text: formatDecimalForInput(value.mix.o2));
     _he = TextEditingController(text: formatDecimalForInput(value.mix.he));
-    _volume = TextEditingController(
-      text: formatRoundedForInput(
-        litersToDisplayVolume(value.volumeLiters, units.settings),
-        2,
-      ),
-    );
   }
 
   @override
   void dispose() {
-    for (final c in [_pressure, _o2, _he, _volume]) {
+    for (final c in [_pressure, _o2, _he]) {
       c.dispose();
     }
     super.dispose();
@@ -97,8 +89,7 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
   Future<void> _choose() async {
     final chosen = await pickFillCylinder(context, ref);
     if (chosen == null || !mounted) return;
-    // Helium the form does not show belongs to the cylinder it came with.
-    widget.onChanged(_withoutHiddenHelium(widget.value).withCylinder(chosen));
+    widget.onChanged(widget.value.withCylinder(chosen));
     ref.read(fillCalculatorsEpochProvider.notifier).state++;
   }
 
@@ -155,24 +146,7 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
               ),
             const SizedBox(height: Spacing.s8),
             if (widget.showVolume) ...[
-              BlenderNumberField(
-                controller: _volume,
-                label:
-                    '${l10n.gasCalculators_blender_cylinderVolume} '
-                    '(${units.settings.volumeUnit.symbol})',
-                onChanged: (text) {
-                  final shown = pressureOrKeep(text);
-                  if (shown == null) return; // the field shows why
-                  widget.onChanged(
-                    widget.value.copyWith(
-                      volumeLiters: displayVolumeToLiters(
-                        shown,
-                        units.settings,
-                      ),
-                    ),
-                  );
-                },
-              ),
+              FillCylinderSizeFields(value: value, onChanged: widget.onChanged),
               const SizedBox(height: Spacing.s12),
             ],
             BlenderMixRow(

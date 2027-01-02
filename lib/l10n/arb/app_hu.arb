@@ -21183,7 +21183,7 @@
   "gasBlender_info_topUp_howToUse": "Adja meg a palack tartalmát, a feltöltő gázt és a végnyomást. Elemezze a kész keveréket.",
   "gasBlender_info_transfill_summary": "Milyen nyomást mutat a két palack, és milyen keverék van a megtöltöttben, miután a gáz átáramlott a tárolópalackból.",
   "gasBlender_info_transfill_background": "A gáz csak a magasabb nyomás felől áramlik az alacsonyabb felé, ezért a tárolópalack keveréke nem változik. A nyomások a két palack lehűlése után érvényesek; közvetlenül töltés után a megtöltött palack meleg, és többet mutat.",
-  "gasBlender_info_transfill_howToUse": "Adja meg mindkét palack víztérfogatát, nyomását és keverékét. Hagyja őket kiegyenlítődni, vagy növelje a nyomást egy adott értékkel. A következő palackhoz vegye át a tárolónyomást.",
+  "gasBlender_info_transfill_howToUse": "Adja meg mindkét palack méretét, nyomását és keverékét. Hagyja őket kiegyenlítődni, vagy növelje a nyomást egy adott értékkel. A következő palackhoz vegye át a tárolónyomást.",
   "gasCalculators_blender_analyseNote": "A kész keveréket mindig elemezd, mielőtt lemerülnél vele.",
   "info_calculators_mod_background": "A MOD-ot mindig lefelé kerekítjük, soha nem felfelé. A Rec minden {depth} mélységre 1 bárt számol, mint a napló. Az OC Tec és a CCR Tec a víz típusából számolja a nyomást a mélységben, így ugyanaz a keverék ott kissé sekélyebb MOD-ot mutathat.",
   "diveLog_health_after15": "15 perc után",

@@ -74063,7 +74063,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Wasservolumen, Druck und Gemisch beider Flaschen eingeben. Die Flaschen ausgleichen lassen oder den Druck um einen festen Wert erhöhen. Für die nächste Flasche den Speicherdruck übernehmen.';
+      'Größe, Druck und Gemisch beider Flaschen eingeben. Die Flaschen ausgleichen lassen oder den Druck um einen festen Wert erhöhen. Für die nächste Flasche den Speicherdruck übernehmen.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

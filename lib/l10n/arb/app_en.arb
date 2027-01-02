@@ -43280,7 +43280,7 @@
   "gasBlender_info_topUp_howToUse": "Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.",
   "gasBlender_info_transfill_summary": "What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.",
   "gasBlender_info_transfill_background": "Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.",
-  "gasBlender_info_transfill_howToUse": "Enter the water capacity, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.",
+  "gasBlender_info_transfill_howToUse": "Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.",
   "gasCalculators_blender_analyseNote": "Always analyze the finished mix before diving it.",
   "@gasCalculators_blender_analyseNote": {"description": "Standing safety note under the gas blender's fill procedure."},
   "info_calculators_mod_background": "The MOD is always rounded down, never up. Rec uses 1 bar per {depth}, like the dive log. OC Tec and CCR Tec work out the pressure at depth from the water type, so the same mix can show a slightly shallower MOD there.",

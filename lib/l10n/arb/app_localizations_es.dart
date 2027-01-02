@@ -74250,7 +74250,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gasBlender_info_transfill_howToUse =>
-      'Introduce el volumen de agua, la presión y la mezcla de ambas botellas. Iguálalas o aumenta la presión en un valor fijo. Para llenar la siguiente botella, usa la presión restante.';
+      'Introduce el tamaño, la presión y la mezcla de ambas botellas. Iguálalas o aumenta la presión en un valor fijo. Para llenar la siguiente botella, usa la presión restante.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

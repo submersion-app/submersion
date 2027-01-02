@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/cylinder_passports/domain/entities/cylinder_fill.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
@@ -16,6 +20,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/fill/ni
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/top_up_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/transfill_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_calculators_list_content.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 
 import '../../helpers/mock_providers.dart';
@@ -25,7 +30,10 @@ void main() {
   late List<Object> base;
   setUp(
     () async => base = await getBaseOverrides(
-      tankPresets: [TankPresetEntity.fromBuiltIn(TankPresets.steel12)],
+      tankPresets: [
+        TankPresetEntity.fromBuiltIn(TankPresets.steel12),
+        TankPresetEntity.fromBuiltIn(TankPresets.al80),
+      ],
     ),
   );
 
@@ -367,14 +375,15 @@ void main() {
   test('a new cylinder does not inherit what the last one filled in', () {
     final typed = const FillCylinderInput(
       pressureBar: 60,
-      mix: GasMix(o2: 30),
-    ).copyWith(volumeLiters: 7);
+    ).copyWith(mix: const GasMix(o2: 30), volumeLiters: 7);
     const bare = FillCylinder(name: 'Bare');
     // Typed values describe the cylinder at hand, so they stay.
     expect(typed.withCylinder(bare).mix, const GasMix(o2: 30));
     expect(typed.withCylinder(bare).volumeLiters, 7);
     // But not for the cylinder after it.
-    expect(typed.withCylinder(bare).withCylinder(bare).volumeLiters, 0);
+    final next = typed.withCylinder(bare).withCylinder(bare);
+    expect(next.mix, const GasMix(o2: 21));
+    expect(next.volumeLiters, 0);
 
     final after = typed
         .withCylinder(
@@ -388,6 +397,158 @@ void main() {
     expect(after.mix, const GasMix(o2: 21));
     expect(after.volumeLiters, 0);
     expect(after.pressureBar, 60);
+  });
+
+  test('a mix typed for a chosen cylinder is not the next one\'s', () {
+    const bare = FillCylinder(name: 'Bare');
+    final typed = const FillCylinderInput(
+      pressureBar: 60,
+    ).withCylinder(bare).copyWith(mix: const GasMix(o2: 18, he: 45));
+    expect(typed.mix, const GasMix(o2: 18, he: 45));
+    expect(typed.withCylinder(bare).mix, const GasMix(o2: 21));
+  });
+
+  test('a removed cylinder leaves nothing to the next one', () {
+    const bare = FillCylinder(name: 'Bare');
+    const full = FillCylinder(
+      name: 'Full',
+      volumeLiters: 24,
+      mix: GasMix(o2: 18, he: 45),
+    );
+    const start = FillCylinderInput(pressureBar: 60);
+
+    final removed = start.withCylinder(full).withoutCylinder();
+    // What it filled in stays on screen until another one is chosen.
+    expect(removed.mix, const GasMix(o2: 18, he: 45));
+    expect(removed.volumeLiters, 24);
+    expect(removed.withCylinder(bare).mix, const GasMix(o2: 21));
+    expect(removed.withCylinder(bare).volumeLiters, 0);
+
+    // Nor does what the diver typed about the removed one.
+    final typed = start
+        .withCylinder(bare)
+        .copyWith(mix: const GasMix(o2: 32), volumeLiters: 7)
+        .withoutCylinder()
+        .withCylinder(bare);
+    expect(typed.mix, const GasMix(o2: 21));
+    expect(typed.volumeLiters, 0);
+
+    // Typed after the removal, it describes the cylinder at hand again.
+    final again = removed
+        .copyWith(mix: const GasMix(o2: 32))
+        .withCylinder(bare);
+    expect(again.mix, const GasMix(o2: 32));
+  });
+
+  group('transfill in cubic feet', () {
+    Future<ProviderContainer> pumpImperial(
+      WidgetTester tester, {
+      List<EquipmentItem> tanks = const [],
+    }) async {
+      final container = await pump(
+        tester,
+        const TransfillCalculator(),
+        tanks: tanks,
+      );
+      final settings = container.read(settingsProvider.notifier);
+      await settings.setVolumeUnit(VolumeUnit.cubicFeet);
+      await settings.setPressureUnit(PressureUnit.psi);
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    String text(WidgetTester tester, String label, [int index = 0]) =>
+        tester.widget<TextField>(field(label, index)).controller!.text;
+
+    testWidgets('sizes a cylinder by its rating', (tester) async {
+      final container = await pumpImperial(tester);
+      expect(field('Rated capacity (cuft)'), findsOneWidget);
+      expect(find.textContaining('water capacity'), findsNothing);
+
+      await tester.enterText(field('Rated capacity (cuft)'), '300');
+      await tester.enterText(field('Working pressure (psi)'), '2400');
+      await tester.enterText(field('Pressure (psi)'), '2400');
+      await choose(tester, 'AL80', 1);
+      expect(text(tester, 'Rated capacity (cuft)', 1), '77.4');
+      expect(text(tester, 'Working pressure (psi)', 1), '3000');
+      await tester.enterText(field('Pressure (psi)', 1), '500');
+      await tester.pump();
+
+      // 51.3 L of water, not the 8495 L that 300 cuft of water would be.
+      final fill = container.read(transfillProvider);
+      expect(fill.storage.volumeLiters, closeTo(51.3, 0.1));
+      expect(fill.receiver.volumeLiters, 11.1);
+      expect(find.text('2062 psi'), findsNWidgets(2));
+    });
+
+    testWidgets('keeps the typed size when the form is rebuilt', (
+      tester,
+    ) async {
+      final container = await pumpImperial(tester);
+      await tester.enterText(field('Rated capacity (cuft)'), '80');
+      await tester.enterText(field('Working pressure (psi)'), '3000');
+      await tester.pump();
+      // "An 80" is an AL80.
+      expect(container.read(transfillProvider).storage.volumeLiters, 11.1);
+      await choose(tester, 'AL80', 1);
+      expect(text(tester, 'Rated capacity (cuft)'), '80');
+      expect(text(tester, 'Working pressure (psi)'), '3000');
+    });
+
+    testWidgets('a corrected rating keeps a known water volume', (
+      tester,
+    ) async {
+      final own = EquipmentItem(
+        id: 'own',
+        name: 'Own tank',
+        type: EquipmentType.tank,
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'own',
+            key: EquipmentAttrKeys.volumeL,
+            valueNum: 11.1,
+          ),
+        ],
+      );
+      final container = await pumpImperial(tester, tanks: [own]);
+      await choose(tester, 'Own tank');
+      await tester.enterText(field('Working pressure (psi)'), '3000');
+      await tester.pump();
+      expect(container.read(transfillProvider).storage.volumeLiters, 11.1);
+      expect(text(tester, 'Rated capacity (cuft)'), '77.4');
+    });
+
+    testWidgets('asks for the rating a size needs', (tester) async {
+      const bare = EquipmentItem(
+        id: 'bare',
+        name: 'Bare tank',
+        type: EquipmentType.tank,
+      );
+      final container = await pumpImperial(tester, tanks: [bare]);
+      await choose(tester, 'Bare tank');
+      expect(text(tester, 'Rated capacity (cuft)'), '');
+      expect(text(tester, 'Working pressure (psi)'), '');
+      await tester.enterText(field('Rated capacity (cuft)'), '80');
+      await tester.pump();
+      expect(container.read(transfillProvider).storage.volumeLiters, 0);
+      expect(find.textContaining('Enter the working pressure'), findsOneWidget);
+      // In full, on a phone too.
+      tester.view.physicalSize = const Size(360, 2400);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .renderObject<RenderParagraph>(
+              find.textContaining('Enter the working pressure'),
+            )
+            .didExceedMaxLines,
+        isFalse,
+      );
+
+      await tester.enterText(field('Working pressure (psi)'), '3000');
+      await tester.pump();
+      expect(container.read(transfillProvider).storage.volumeLiters, 11.1);
+      expect(find.textContaining('Enter the working pressure'), findsNothing);
+    });
   });
 
   testWidgets('the hub lists and resets its calculators', (tester) async {

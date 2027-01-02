@@ -115340,7 +115340,7 @@ abstract class AppLocalizations {
   /// No description provided for @gasBlender_info_transfill_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'Enter the water capacity, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.'**
+  /// **'Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.'**
   String get gasBlender_info_transfill_howToUse;
 
   /// Standing safety note under the gas blender's fill procedure.

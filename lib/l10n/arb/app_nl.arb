@@ -21183,7 +21183,7 @@
   "gasBlender_info_topUp_howToUse": "Vul in wat er in de fles zit, het aanvulgas en de einddruk. Analyseer het eindmengsel.",
   "gasBlender_info_transfill_summary": "Welke druk beide flessen aangeven en welk mengsel in de gevulde fles zit nadat gas uit een opslagfles is overgeheveld.",
   "gasBlender_info_transfill_background": "Gas stroomt alleen van de hogere naar de lagere druk, dus de opslagfles houdt haar mengsel. De drukken gelden nadat beide flessen zijn gestabiliseerd; direct na het vullen is de gevulde fles warm en geeft ze meer aan.",
-  "gasBlender_info_transfill_howToUse": "Vul waterinhoud, druk en mengsel van beide flessen in. Laat ze gelijk worden of verhoog de druk met een vaste waarde. Neem voor de volgende fles de opslagdruk over.",
+  "gasBlender_info_transfill_howToUse": "Vul grootte, druk en mengsel van beide flessen in. Laat ze gelijk worden of verhoog de druk met een vaste waarde. Neem voor de volgende fles de opslagdruk over.",
   "gasCalculators_blender_analyseNote": "Analyseer het uiteindelijke mengsel altijd voordat je ermee duikt.",
   "info_calculators_mod_background": "De MOD wordt altijd naar beneden afgerond, nooit naar boven. Rec rekent met 1 bar per {depth}, zoals het logboek. OC Tec en CCR Tec berekenen de druk op diepte uit het watertype, dus hetzelfde mengsel kan daar een iets ondiepere MOD tonen.",
   "diveLog_health_after15": "Na 15 min",

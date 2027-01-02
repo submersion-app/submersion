@@ -21308,7 +21308,7 @@
   "gasBlender_info_topUp_howToUse": "Eingeben, was in der Flasche ist, das Topup-Gas und den Druck, bis zu dem gefüllt wird. Das fertige Gemisch analysieren.",
   "gasBlender_info_transfill_summary": "Welchen Druck beide Flaschen haben und welches Gemisch in der Füllflasche ist, nachdem Gas aus einer Speicherflasche übergeströmt ist.",
   "gasBlender_info_transfill_background": "Gas strömt nur vom höheren zum tieferen Druck, das Gemisch der Speicherflasche bleibt deshalb gleich. Die Drücke gelten, nachdem sich beide Flaschen abgekühlt haben; direkt nach dem Füllen ist die Füllflasche warm und zeigt mehr an.",
-  "gasBlender_info_transfill_howToUse": "Wasservolumen, Druck und Gemisch beider Flaschen eingeben. Die Flaschen ausgleichen lassen oder den Druck um einen festen Wert erhöhen. Für die nächste Flasche den Speicherdruck übernehmen.",
+  "gasBlender_info_transfill_howToUse": "Größe, Druck und Gemisch beider Flaschen eingeben. Die Flaschen ausgleichen lassen oder den Druck um einen festen Wert erhöhen. Für die nächste Flasche den Speicherdruck übernehmen.",
   "gasCalculators_blender_analyseNote": "Analysiere die fertige Mischung immer, bevor du sie tauchst.",
   "info_calculators_mod_background": "Die MOD wird immer abgerundet, nie aufgerundet. Rec rechnet mit 1 bar pro {depth} wie das Logbuch. OC Tec und CCR Tec berechnen den Druck in der Tiefe aus der Wasserart, daher kann dasselbe Gemisch dort eine etwas flachere MOD zeigen.",
   "diveLog_health_after15": "Nach 15 Min.",
