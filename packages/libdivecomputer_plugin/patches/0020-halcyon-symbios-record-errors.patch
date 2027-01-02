@@ -1,5 +1,5 @@
 diff --git a/src/halcyon_symbios_parser.c b/src/halcyon_symbios_parser.c
-index 0f3f99d..3b1c20f 100644
+index 0f3f99d..9d62b71 100644
 --- a/src/halcyon_symbios_parser.c
 +++ b/src/halcyon_symbios_parser.c
 @@ -71,7 +71,9 @@
@@ -28,7 +28,25 @@ index 0f3f99d..3b1c20f 100644
  } halcyon_symbios_gasmix_t;
  
  typedef struct halcyon_symbios_tank_t {
-@@ -163,6 +169,7 @@ halcyon_symbios_parser_create (dc_parser_t **out, dc_context_t *context, const u
+@@ -100,6 +106,8 @@ typedef struct halcyon_symbios_parser_t {
+ 	dc_parser_t base;
+ 	// Cached fields.
+ 	unsigned int cached;
++	dc_status_t status; // Whether the log was read to its end.
++	unsigned int have_depth;
+ 	unsigned int logversion;
+ 	unsigned int datetime;
+ 	int timezone;
+@@ -149,6 +157,8 @@ halcyon_symbios_parser_create (dc_parser_t **out, dc_context_t *context, const u
+ 
+ 	// Set the default values.
+ 	parser->cached = 0;
++	parser->status = DC_STATUS_SUCCESS;
++	parser->have_depth = 0;
+ 	parser->logversion = 0;
+ 	parser->datetime = UNDEFINED;
+ 	parser->timezone = 0;
+@@ -163,6 +173,7 @@ halcyon_symbios_parser_create (dc_parser_t **out, dc_context_t *context, const u
  	for (unsigned int i = 0; i < NGASMIXES; ++i) {
  		parser->gasmix[i].oxygen = 0;
  		parser->gasmix[i].helium = 0;
@@ -36,7 +54,22 @@ index 0f3f99d..3b1c20f 100644
  	}
  	for (unsigned int i = 0; i < NTANKS; ++i) {
  		parser->tank[i].id = 0;
-@@ -185,8 +192,9 @@ halcyon_symbios_parser_get_datetime (dc_parser_t *abstract, dc_datetime_t *datet
+@@ -177,6 +188,14 @@ halcyon_symbios_parser_create (dc_parser_t **out, dc_context_t *context, const u
+ 	return DC_STATUS_SUCCESS;
+ }
+ 
++// The status for a value the log doesn't hold. If the log couldn't be read to
++// its end, the value may be in the part that wasn't read.
++static dc_status_t
++halcyon_symbios_parser_missing (const halcyon_symbios_parser_t *parser)
++{
++	return parser->status != DC_STATUS_SUCCESS ? parser->status : DC_STATUS_UNSUPPORTED;
++}
++
+ static dc_status_t
+ halcyon_symbios_parser_get_datetime (dc_parser_t *abstract, dc_datetime_t *datetime)
+ {
+@@ -185,13 +204,14 @@ halcyon_symbios_parser_get_datetime (dc_parser_t *abstract, dc_datetime_t *datet
  
  	// Cache the profile data.
  	if (!parser->cached) {
@@ -47,7 +80,13 @@ index 0f3f99d..3b1c20f 100644
  			return status;
  	}
  
-@@ -224,8 +232,9 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
+ 	if (parser->datetime == UNDEFINED)
+-		return DC_STATUS_UNSUPPORTED;
++		return halcyon_symbios_parser_missing (parser);
+ 
+ 	dc_ticks_t ticks = (dc_ticks_t) parser->datetime + EPOCH;
+ 
+@@ -224,8 +244,9 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
  
  	// Cache the profile data.
  	if (!parser->cached) {
@@ -58,7 +97,49 @@ index 0f3f99d..3b1c20f 100644
  			return status;
  	}
  
-@@ -272,7 +281,7 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
+@@ -233,17 +254,25 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
+ 	dc_tank_t *tank = (dc_tank_t *) value;
+ 	dc_decomodel_t *decomodel = (dc_decomodel_t *) value;
+ 
++	// Without a single sample, a zero below would only mean that the log
++	// couldn't be read.
++	unsigned int unread = parser->status != DC_STATUS_SUCCESS && !parser->have_depth;
++
+ 	if (value) {
+ 		switch (type) {
+ 		case DC_FIELD_DIVETIME:
++			if (unread)
++				return parser->status;
+ 			*((unsigned int *) value) = parser->divetime;
+ 			break;
+ 		case DC_FIELD_MAXDEPTH:
++			if (unread)
++				return parser->status;
+ 			*((double *) value) = parser->maxdepth / 100.0;
+ 			break;
+ 		case DC_FIELD_ATMOSPHERIC:
+ 			if (parser->atmospheric == UNDEFINED)
+-				return DC_STATUS_UNSUPPORTED;
++				return halcyon_symbios_parser_missing (parser);
+ 			*((double *) value) = parser->atmospheric / 1000.0;
+ 			break;
+ 		case DC_FIELD_DIVEMODE:
+@@ -260,21 +289,25 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
+ 				*((dc_divemode_t *) value) = DC_DIVEMODE_GAUGE;
+ 				break;
+ 			case UNDEFINED:
+-				return DC_STATUS_UNSUPPORTED;
++				return halcyon_symbios_parser_missing (parser);
+ 			default:
+ 				return DC_STATUS_DATAFORMAT;
+ 			}
+ 			break;
+ 		case DC_FIELD_GASMIX_COUNT:
++			if (unread && parser->ngasmixes == 0)
++				return parser->status;
+ 			*((unsigned int *) value) = parser->ngasmixes;
+ 			break;
+ 		case DC_FIELD_GASMIX:
  			gasmix->helium = parser->gasmix[flags].helium / 100.0;
  			gasmix->oxygen = parser->gasmix[flags].oxygen / 100.0;
  			gasmix->nitrogen = 1.0 - gasmix->oxygen - gasmix->helium;
@@ -66,8 +147,21 @@ index 0f3f99d..3b1c20f 100644
 +			gasmix->usage = parser->gasmix[flags].usage;
  			break;
  		case DC_FIELD_TANK_COUNT:
++			if (unread && parser->ntanks == 0)
++				return parser->status;
  			*((unsigned int *) value) = parser->ntanks;
-@@ -320,38 +329,65 @@ halcyon_symbios_find_gasmix (const halcyon_symbios_gasmix_t gasmix[], unsigned i
+ 			break;
+ 		case DC_FIELD_TANK:
+@@ -293,7 +326,7 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
+ 			break;
+ 		case DC_FIELD_DECOMODEL:
+ 			if (parser->gf_lo == UNDEFINED || parser->gf_hi == UNDEFINED)
+-				return DC_STATUS_UNSUPPORTED;
++				return halcyon_symbios_parser_missing (parser);
+ 			decomodel->type = DC_DECOMODEL_BUHLMANN;
+ 			decomodel->conservatism = 0;
+ 			decomodel->params.gf.low = parser->gf_lo;
+@@ -320,38 +353,86 @@ halcyon_symbios_find_gasmix (const halcyon_symbios_gasmix_t gasmix[], unsigned i
  	return idx;
  }
  
@@ -111,7 +205,7 @@ index 0f3f99d..3b1c20f 100644
 +
 +	unsigned int type = data[offset + 0];
 +	unsigned int length = data[offset + 1];
-+	if (length < 2)
++	if (length < 2 || length > size - offset)
 +		return 0;
 +
 +	// The old size of the ID_GF_DATA record (see the workaround below).
@@ -120,6 +214,27 @@ index 0f3f99d..3b1c20f 100644
 +
 +	return length == sizes[type] ||
 +		(type < C_ARRAY_SIZE(lengths) && length == lengths[type]);
++}
++
++// Whether the next record with the type of the one at the offset has the same
++// length, following the records by their length.
++static unsigned int
++halcyon_symbios_is_repeated (const unsigned char data[], unsigned int size, unsigned int offset)
++{
++	unsigned int type = data[offset + 0];
++	unsigned int length = data[offset + 1];
++
++	unsigned int next = offset + length;
++	while (next < size && size - next >= 2) {
++		unsigned int n = data[next + 1];
++		if (n < 2 || n > size - next)
++			return 0;
++		if (data[next + 0] == type)
++			return n == length;
++		next += n;
++	}
++
++	return 0;
 +}
 +
  static dc_status_t
@@ -158,7 +273,7 @@ index 0f3f99d..3b1c20f 100644
  	unsigned int logversion = 0;
  	unsigned int time_start = UNDEFINED, time_end = UNDEFINED;
  	unsigned int surftime = 0;
-@@ -385,9 +421,18 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -385,9 +466,18 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  	unsigned int have_gasmix = 0;
  	unsigned int have_listed = 0;
  	unsigned int listall = 0;
@@ -177,7 +292,7 @@ index 0f3f99d..3b1c20f 100644
  	while (offset + 2 <= size) {
  		dc_sample_value_t sample = {0};
  
-@@ -396,9 +441,16 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -396,9 +486,16 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  
  		if (length < 2 || offset + length > size) {
  			ERROR (abstract->context, "Buffer overflow detected!");
@@ -195,7 +310,7 @@ index 0f3f99d..3b1c20f 100644
  		// Since log version 1.9, the ID_GF_INFO record has been deprecated and
  		// replaced with the larger ID_GF_DATA record. Unfortunately some
  		// earlier firmware versions produced records with the new type, but
-@@ -409,9 +461,44 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -409,9 +506,47 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  		}
  
  		if (type < C_ARRAY_SIZE(lengths)) {
@@ -219,14 +334,17 @@ index 0f3f99d..3b1c20f 100644
 +				}
 +
 +				// A good record where this one normally ends also means the
-+				// length is damaged, unless this one is shorter and is
-+				// followed by a good record as well. Only the first record of
-+				// a type is checked: a later one has the same size, and the
++				// length is damaged, unless this one is shorter, is followed
++				// by a good record as well, and the next one of its type is
++				// as short. Once in a log, the good record can be a value in
++				// this one that looks like it. Only the first record of a
++				// type is checked: a later one has the same size, and the
 +				// values in a longer record can look like a good record.
 +				unsigned int good = halcyon_symbios_is_record (data, size, offset + lengths[type], sizes) ||
 +					(type == ID_GF_DATA && halcyon_symbios_is_record (data, size, offset + lengths[ID_GF_INFO], sizes));
 +				if (first && good &&
-+					!(length < lengths[type] && halcyon_symbios_is_record (data, size, offset + length, sizes))) {
++					!(length < lengths[type] && halcyon_symbios_is_record (data, size, offset + length, sizes) &&
++						halcyon_symbios_is_repeated (data, size, offset))) {
 +					ERROR (abstract->context, "Damaged record size (type=%u, %u %u).", type, length, lengths[type]);
 +					status = DC_STATUS_DATAFORMAT;
 +					break;
@@ -242,7 +360,7 @@ index 0f3f99d..3b1c20f 100644
  			}
  		}
  
-@@ -434,7 +521,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -434,7 +569,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  			!have_listed && nskipped != 0) {
  			if (ngasmixes + nskipped > NGASMIXES) {
  				ERROR (abstract->context, "Maximum number of gas mixes reached.");
@@ -252,7 +370,7 @@ index 0f3f99d..3b1c20f 100644
  			}
  			for (unsigned int i = 0; i < nskipped; ++i) {
  				gasmix[ngasmixes + i] = skipped[i];
-@@ -494,7 +582,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -494,7 +630,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  			if (idx >= ngasmixes) {
  				if (ngasmixes >= NGASMIXES) {
  					ERROR (abstract->context, "Maximum number of gas mixes reached.");
@@ -262,7 +380,7 @@ index 0f3f99d..3b1c20f 100644
  				}
  				gasmix[ngasmixes].id = id;
  				gasmix[ngasmixes].oxygen = o2;
-@@ -522,6 +611,7 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -522,6 +659,7 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  			unsigned int pressure = array_uint16_le (data + offset + 6);
  			unsigned int transmitter = array_uint16_le (data + offset + 8);
  			dc_usage_t usage = DC_USAGE_NONE;
@@ -270,7 +388,7 @@ index 0f3f99d..3b1c20f 100644
  
  			if (have_gasmix && gasmix_id_previous != gas_id) {
  				unsigned int idx = 0;
-@@ -537,25 +627,26 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -537,25 +675,26 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					if (i < nskipped) {
  						if (ngasmixes >= NGASMIXES) {
  							ERROR (abstract->context, "Maximum number of gas mixes reached.");
@@ -310,7 +428,7 @@ index 0f3f99d..3b1c20f 100644
  					sample.gasmix = idx;
  					if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
  					gasmix_id_previous = gas_id;
-@@ -578,12 +669,13 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -578,12 +717,13 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  				if (idx >= ntanks) {
  					if (ntanks >= NTANKS) {
  						ERROR (abstract->context, "Maximum number of tanks reached.");
@@ -326,7 +444,7 @@ index 0f3f99d..3b1c20f 100644
  					tank[ntanks].usage = usage;
  					tank_gas_id[ntanks] = gas_id;
  					ntanks++;
-@@ -684,7 +776,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -684,7 +824,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  				if (idx >= ntanks) {
  					if (ntanks >= NTANKS) {
  						ERROR (abstract->context, "Maximum number of tanks reached.");
@@ -336,7 +454,7 @@ index 0f3f99d..3b1c20f 100644
  					}
  					tank[ntanks].id = serial;
  					tank[ntanks].beginpressure = pressure;
-@@ -750,7 +843,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -750,7 +891,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  				if (idx >= ngasmixes) {
  					if (ngasmixes >= NGASMIXES) {
  						ERROR (abstract->context, "Maximum number of gas mixes reached.");
@@ -346,7 +464,7 @@ index 0f3f99d..3b1c20f 100644
  					}
  					gasmix[ngasmixes].id = id;
  					gasmix[ngasmixes].oxygen = o2;
-@@ -766,17 +860,59 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -766,17 +908,59 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  						if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
  					}
  				} else {
@@ -415,7 +533,7 @@ index 0f3f99d..3b1c20f 100644
  				}
  			}
  		} else if (type == ID_TANK_TRANSMITTER) {
-@@ -800,7 +936,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -800,7 +984,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  				if (idx >= ntanks) {
  					if (ntanks >= NTANKS) {
  						ERROR (abstract->context, "Maximum number of tanks reached.");
@@ -425,7 +543,7 @@ index 0f3f99d..3b1c20f 100644
  					}
  					tank[ntanks].id = id;
  					tank[ntanks].beginpressure = pressure;
-@@ -849,7 +986,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -849,7 +1034,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  				continue;
  			if (ngasmixes >= NGASMIXES) {
  				ERROR (abstract->context, "Maximum number of gas mixes reached.");
@@ -435,7 +553,7 @@ index 0f3f99d..3b1c20f 100644
  			}
  			gasmix[ngasmixes] = skipped[k];
  			ngasmixes++;
-@@ -857,6 +995,18 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -857,7 +1043,21 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  		tank[i].gasmix = idx;
  	}
  
@@ -452,9 +570,12 @@ index 0f3f99d..3b1c20f 100644
 +	}
 +
  	parser->cached = 1;
++	parser->status = status;
++	parser->have_depth = have_depth;
  	parser->logversion = logversion;
  	parser->datetime = time_start;
-@@ -885,5 +1035,5 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 	parser->timezone = timezone;
+@@ -885,5 +1085,5 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  		parser->tank[i] = tank[i];
  	}
  

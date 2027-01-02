@@ -50,6 +50,7 @@
 #define ID_DEPTH 0x03
 #define ID_GAS_TRANSMITTER 0x06
 #define ID_GPS 0x08
+#define ID_TANK_TRANSMITTER 0x12
 #define ID_FOOTER 0x0C
 #define ID_LOG_VERSION 0x0F
 #define ID_TRIM 0x10
@@ -422,6 +423,35 @@ static void test_longer_record_may_hold_any_value(void) {
     printf("  PASS: a longer record may hold any value\n");
 }
 
+/* A record that is too short, with a good record both at its own end and at
+   its normal end. It is either a damaged length, with a value behind it that
+   looks like a depth record, or a type that became shorter. Only a type that
+   keeps the shorter size is passed over. */
+static void test_short_record_must_repeat(void) {
+    const unsigned char damaged[] = {ID_TANK_TRANSMITTER, 4, 1, 0, ID_DEPTH, 4, 0, 0};
+    put_start(&g_log);
+    put_samples(&g_log, 0, 10);
+    put(&g_log, damaged, sizeof(damaged));
+    put_samples(&g_log, 10, 20);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) != 0);
+    release(&dive);
+
+    put_start(&g_log);
+    for (unsigned int i = 0; i < 20; i++) {
+        put_depth(&g_log);
+        put_zeros(&g_log, ID_TANK_TRANSMITTER, 4);
+        put_transmitter(&g_log, 0, 2200 - i);
+    }
+    put_footer(&g_log);
+    assert(parse(&g_log, &dive) == 0);
+    assert(dive.sample_count == 20);
+    release(&dive);
+    printf("  PASS: a short record is passed over only if it repeats\n");
+}
+
 /* A log that stops making sense at 36 minutes. */
 static void put_unreadable(log_t *log, const unsigned char *bytes, size_t n) {
     put_start(log);
@@ -555,7 +585,10 @@ static void test_damaged_length_next_to_odd_records(void) {
         put_start(&whole);
         for (unsigned int i = 0; i < 20; i++) {
             put_depth(&whole);
-            if (i == 10) put_zeros(&whole, ID_GPS, 12); /* once in the log */
+            /* Each once in the log. The old ID_GF_DATA size is known from the
+               start, the other two only once they were seen. */
+            if (i == (k == 0 ? 0u : 5u)) put_zeros(&whole, ID_SGC, 4);
+            if (i == 10) put_zeros(&whole, ID_GPS, 12);
             put_zeros(&whole, odd[k][0], odd[k][1]);
             put_transmitter(&whole, 0, 2200 - i);
         }
@@ -579,6 +612,44 @@ static void test_damaged_length_next_to_odd_records(void) {
     dc_descriptor_free(descriptor);
     dc_context_free(context);
     printf("  PASS: a damaged length next to odd records is an error\n");
+}
+
+/* What was not read is an error, not a zero. */
+static void test_unreadable_log_has_no_made_up_summary(void) {
+    const unsigned char zero[] = {0x00, 0x00};
+    for (int header = 0; header < 2; header++) {
+        g_log.size = 0;
+        if (header) put_header(&g_log);
+        put(&g_log, zero, sizeof(zero));
+        put_samples(&g_log, 0, 10);
+
+        dc_context_t *context = NULL;
+        assert(dc_context_new(&context) == DC_STATUS_SUCCESS);
+        dc_context_set_loglevel(context, DC_LOGLEVEL_NONE);
+        dc_descriptor_t *descriptor = symbios_descriptor(context);
+        dc_parser_t *parser = NULL;
+        assert(dc_parser_new2(&parser, context, descriptor, g_log.data, g_log.size) ==
+               DC_STATUS_SUCCESS);
+
+        /* The header holds the clock and the mode. */
+        const dc_status_t known = header ? DC_STATUS_SUCCESS : DC_STATUS_DATAFORMAT;
+        dc_datetime_t dt = {0};
+        dc_divemode_t mode = DC_DIVEMODE_OC;
+        assert(dc_parser_get_datetime(parser, &dt) == known);
+        assert(dc_parser_get_field(parser, DC_FIELD_DIVEMODE, 0, &mode) == known);
+
+        unsigned int count = 0;
+        double maxdepth = 0;
+        assert(dc_parser_get_field(parser, DC_FIELD_DIVETIME, 0, &count) == DC_STATUS_DATAFORMAT);
+        assert(dc_parser_get_field(parser, DC_FIELD_MAXDEPTH, 0, &maxdepth) == DC_STATUS_DATAFORMAT);
+        assert(dc_parser_get_field(parser, DC_FIELD_GASMIX_COUNT, 0, &count) == DC_STATUS_DATAFORMAT);
+        assert(dc_parser_get_field(parser, DC_FIELD_TANK_COUNT, 0, &count) == DC_STATUS_DATAFORMAT);
+
+        dc_parser_destroy(parser);
+        dc_descriptor_free(descriptor);
+        dc_context_free(context);
+    }
+    printf("  PASS: an unreadable log has no made up summary\n");
 }
 
 static void test_unreadable_log_keeps_its_summary(void) {
@@ -621,8 +692,10 @@ int main(void) {
     test_record_of_another_size_is_passed_over();
     test_record_type_of_another_size_warns_once();
     test_longer_record_may_hold_any_value();
+    test_short_record_must_repeat();
     test_damaged_length_never_loses_samples_silently();
     test_damaged_length_next_to_odd_records();
     test_unreadable_log_keeps_its_summary();
+    test_unreadable_log_has_no_made_up_summary();
     return 0;
 }
