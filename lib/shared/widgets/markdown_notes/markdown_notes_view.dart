@@ -108,7 +108,9 @@ class _MarkdownNotesViewState extends State<MarkdownNotesView> {
         ? null
         : Map.of(widget.annotationTimes!);
     _builtHighlight = widget.highlightedAnnotationId;
-    return _blocks = builder.blocks(parseNotesMarkdown(widget.source));
+    return _blocks = builder.blocks(
+      parseNotesMarkdown(widget.source, keepBlankLines: true),
+    );
   }
 
   @override
@@ -154,14 +156,40 @@ class _NotesBuilder {
 
   List<Widget> blocks(List<md.Node> nodes, {TextStyle? style}) {
     final out = <Widget>[];
+    var blankLines = 0;
+    var afterParagraph = false;
     for (final node in nodes) {
+      final above = notesBlankLinesOf(node);
+      if (above != null) {
+        blankLines = above;
+        continue;
+      }
       final widget = _block(node, style ?? base);
       if (widget == null) continue;
-      if (out.isNotEmpty) out.add(const SizedBox(height: _blockGap));
+      final isParagraph = node is md.Element && node.tag == 'p';
+      if (out.isNotEmpty) {
+        // Between paragraphs every blank line shows as one line of text, as
+        // typed. Any other pair of blocks keeps its small gap for the first,
+        // which Markdown needs or ignores there, and shows the rest.
+        final asTyped = isParagraph && afterParagraph && blankLines > 0;
+        if (!asTyped) out.add(const SizedBox(height: _blockGap));
+        final shown = asTyped ? blankLines : blankLines - 1;
+        if (shown > 0) out.add(_blankLines(shown, style ?? base));
+      }
       out.add(widget);
+      blankLines = 0;
+      afterParagraph = isParagraph;
     }
     return out;
   }
+
+  /// [count] empty lines of [style], so they grow with the text size as the
+  /// lines around them do. Nothing to read out or to select.
+  Widget _blankLines(int count, TextStyle style) => ExcludeSemantics(
+    child: SelectionContainer.disabled(
+      child: Text('\n' * (count - 1), style: style),
+    ),
+  );
 
   Widget? _block(md.Node node, TextStyle style) {
     if (node is md.Text) {

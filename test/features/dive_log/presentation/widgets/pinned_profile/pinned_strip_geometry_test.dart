@@ -245,4 +245,22 @@ void main() {
       }
     });
   });
+
+  test('secondsAt undoes project, and holds at the plot\'s edges', () {
+    const mapping = PlotMapping(
+      rect: Rect.fromLTWH(30, 40, 340, 120),
+      minSeconds: 300,
+      maxSeconds: 1500,
+      minDepthMeters: 0,
+      maxDepthMeters: 33,
+    );
+    for (final seconds in [300, 640, 1500]) {
+      expect(
+        mapping.secondsAt(mapping.project(seconds, 0).dx),
+        closeTo(seconds, 1e-6),
+      );
+    }
+    expect(mapping.secondsAt(0), 300);
+    expect(mapping.secondsAt(400), 1500);
+  });
 }
