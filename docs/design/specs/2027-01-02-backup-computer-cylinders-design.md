@@ -34,8 +34,8 @@ A cylinder is *unmatched* when `DiveConsolidationBuilder` found no cylinder
 of the primary dive for it. Matching itself does not change, so a matched
 cylinder still contributes its pressure series.
 
-An unmatched cylinder is left out on its own only if its computer counts as a
-backup **and** it holds nothing beyond its mix, size and role:
+An unmatched cylinder is left out on its own only if every computer that lists
+it counts as a backup **and** it holds nothing beyond its mix, size and role:
 
 | It holds | Left out by the setting | Bulk removal |
 | --- | --- | --- |
@@ -43,12 +43,13 @@ backup **and** it holds nothing beyond its mix, size and role:
 | A pressure, a pressure series, a usage time, a gas switch or an event | no | only when ticked |
 | A value or name the diver set, linked gear, a tagged cylinder, a trip cylinder or a fill card | no | never |
 | Nothing but the gear link or name the transmitter registry gave its channel | yes | yes |
-| Nothing, but it is the gas its computer was set to | no | never |
+| Nothing, but it is the gas a computer that lists it was set to | no | never |
 
 `cylinderHolds` reads what a cylinder holds, and `soleGasOf` picks the gas a
 computer was set to, for both the merge and the bulk removal. Each cylinder is
-judged by its own computer, not by the dive's: a dive merged earlier can hold
-several. One the diver added by hand belongs to no computer. Before a merge it
+judged by the computers that list it, its own and those sharing it, not by the
+dive's: a dive merged earlier can hold several. The gas any of them was set to
+stays. One the diver added by hand belongs to no computer. Before a merge it
 is told apart by having no computer, source index, source or transmitter: a
 file import names the computer on the dive only, and the source on its
 cylinders. After a merge every cylinder carries the computer, so the bulk

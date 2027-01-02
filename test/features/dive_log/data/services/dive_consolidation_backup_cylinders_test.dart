@@ -437,6 +437,65 @@ void main() {
     });
   });
 
+  group('a cylinder another computer shares', () {
+    /// `s-t1` is the backup's row, which computer `third` listed too.
+    Future<void> shareWithThird() async {
+      await db.customStatement(
+        'INSERT INTO dive_computers (id, name, created_at, updated_at) '
+        "VALUES ('third', 'third', 1, 1)",
+      );
+      await db.customStatement(
+        "UPDATE dive_tanks SET shared_computer_ids = '[\"third\"]' "
+        "WHERE id = 's-t1'",
+      );
+    }
+
+    test('stays when that one is no backup', () async {
+      await seedPair();
+      await markBackup();
+      await shareWithThird();
+      await merge();
+      expect(await mixes(), [21, 50, 99]);
+    });
+
+    test('stays when only this import treats the owner as a backup', () async {
+      await seedPair();
+      await shareWithThird();
+      await merge(treatAsBackup: true);
+      expect(await mixes(), [21, 50, 99]);
+    });
+
+    test('is left out when every one is a backup', () async {
+      await seedDive('t', 'main', const [(21, TankRole.diluent)]);
+      await seedDive('s', 'backup', const [
+        (21, TankRole.diluent),
+        (99, TankRole.bailout),
+      ]);
+      await markBackup();
+      await shareWithThird();
+      await markBackup('third');
+      await db.customStatement(
+        "UPDATE dive_tanks SET shared_computer_ids = '[\"third\"]' "
+        "WHERE dive_id = 's'",
+      );
+      await merge();
+      expect(await mixes(), [21]);
+    });
+
+    test('stays when it is the gas the other backup was set to', () async {
+      await seedDive('t', 'main', const [(32, TankRole.backGas)]);
+      await seedDive('s', 'backup', const [
+        (36, TankRole.backGas),
+        (40, TankRole.backGas),
+      ]);
+      await markBackup();
+      await shareWithThird();
+      await markBackup('third');
+      await merge();
+      expect(await mixes(), [32, 36, 40]);
+    });
+  });
+
   group('a dive from a file', () {
     /// A file import names the computer on the dive only, and on its
     /// cylinders the source they came from.

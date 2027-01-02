@@ -137,12 +137,13 @@ class UnmatchedCylinder {
   /// Null when it is only a gas the computer listed.
   final CylinderHold? hold;
 
-  /// Whether its computer is marked as a backup.
+  /// Whether every computer that lists it is marked as a backup.
   final bool fromBackup;
 
-  /// Whether it is the gas its computer was set to ([soleGasOf]), which the
-  /// merged dive would not hold without it: the computer's other cylinders,
-  /// matched or not, do not say what its recording starts on.
+  /// Whether it is the gas a computer that lists it was set to
+  /// ([soleGasOf]), which the merged dive would not hold without it: that
+  /// computer's other cylinders, matched or not, do not say what its
+  /// recording starts on.
   final bool isSoleGas;
 
   /// Whether the merge leaves it out unless the diver says otherwise: only a
@@ -183,6 +184,14 @@ bool _isFromReading(DiveTank tank) =>
     tank.sourceId != null ||
     tank.transmitterSerial != null;
 
+/// The computers that list [tank] on [dive]: the one its row belongs to,
+/// else the dive's, and those an earlier merge recorded on it. The first is
+/// null when neither the row nor the dive names one.
+Set<String?> _computersListing(DiveTank tank, Dive dive) => {
+  tank.computerId ?? dive.computerId,
+  ...?tank.sharedComputerIds,
+};
+
 /// The cylinders [plan] would add to the primary dive, in its order.
 ///
 /// None when the primary lists no cylinder to breathe from, [removedTankIds]
@@ -206,19 +215,22 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
     bool isMatched(DiveTank t) => plan.tankMerges.containsKey(t.id);
     for (final tank in dive.tanks) {
       if (isMatched(tank) || removedTankIds.contains(tank.id)) continue;
-      final computer = tank.computerId ?? dive.computerId;
-      // What that computer listed: no placeholder, nor one added by hand.
-      final listed = dive.tanks.where(
-        (t) =>
-            _isFromReading(t) &&
-            !removedTankIds.contains(t.id) &&
-            ((t.computerId ?? dive.computerId) == computer ||
-                (t.sharedComputerIds?.contains(computer) ?? false)),
-      );
+      // What a computer listed: no placeholder, nor one added by hand.
+      bool isSetGasOf(String? computer) =>
+          soleGasOf(
+            dive.tanks.where(
+              (t) =>
+                  _isFromReading(t) &&
+                  !removedTankIds.contains(t.id) &&
+                  _computersListing(t, dive).contains(computer),
+            ),
+            (t) => t.role,
+          )?.id ==
+          tank.id;
       unmatched.add((
         tank: tank,
         dive: dive,
-        soleGas: soleGasOf(listed, (t) => t.role)?.id == tank.id,
+        soleGas: _computersListing(tank, dive).any(isSetGasOf),
       ));
     }
   }
@@ -230,16 +242,15 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
     )..where((c) => c.isBackup.equals(true))).get())
       c.id,
   };
-  // A cylinder the diver added by hand is no computer's.
-  bool isFromBackup(DiveTank tank, Dive dive) {
-    if (!_isFromReading(tank)) return false;
-    final computer = tank.computerId ?? dive.computerId;
-    if (computer == null) return false;
-    if (treatAsBackup != null && computer == dive.computerId) {
-      return treatAsBackup;
-    }
-    return backups.contains(computer);
-  }
+  // A cylinder the diver added by hand is no computer's, and one a main
+  // computer lists too is not only a backup's.
+  bool isFromBackup(DiveTank tank, Dive dive) =>
+      _isFromReading(tank) &&
+      _computersListing(tank, dive).every(
+        (computer) => treatAsBackup != null && computer == dive.computerId
+            ? computer != null && treatAsBackup
+            : backups.contains(computer),
+      );
 
   return [
     for (final (:tank, :dive, :soleGas) in unmatched)
