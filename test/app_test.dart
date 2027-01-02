@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'helpers/test_database.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -1389,6 +1391,58 @@ void main() {
       await settleShare(tester, until: wizard);
 
       expect(wizard, findsOneWidget);
+      expect(batchImport.loadedBatches.single.map(p.basename), ['dive.uddf']);
+    }, variant: _shareSheetPlatform);
+
+    testWidgets('a batched unreadable plan reports an error and keeps logs', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('share_intent_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final broken = File(p.join(dir.path, 'broken.subplan'))
+        ..writeAsBytesSync(const []);
+      Process.runSync('chmod', ['000', broken.path]);
+      addTearDown(() => Process.runSync('chmod', ['600', broken.path]));
+      final dive = File(p.join(dir.path, 'dive.uddf'))
+        ..writeAsBytesSync(uddfBytes);
+      final stream = StreamController<List<SharedMediaFile>>.broadcast();
+      addTearDown(stream.close);
+      final original = ReceiveSharingIntent.instance;
+      addTearDown(() => ReceiveSharingIntent.instance = original);
+      ReceiveSharingIntent.setMockValues(
+        initialMedia: [
+          SharedMediaFile(path: broken.path, type: SharedMediaType.file),
+          SharedMediaFile(path: dive.path, type: SharedMediaType.file),
+        ],
+        mediaStream: stream.stream,
+      );
+
+      final router = setupRouter();
+      late _InstantBatchImport batchImport;
+      final logs = <LogEntry>[];
+      final logSubscription = LoggerService.logStream.listen(logs.add);
+      addTearDown(logSubscription.cancel);
+      await pumpApp(
+        tester,
+        _DrivableSyncNotifier(const SyncState()),
+        router: router,
+        extraOverrides: [
+          diverCountProvider.overrideWith((ref) async => 1),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          universalImportNotifierProvider.overrideWith(
+            (ref) => batchImport = _InstantBatchImport(ref),
+          ),
+        ],
+      );
+      await settleShare(tester);
+      router.go('/');
+      await settleShare(tester, until: wizard);
+
+      expect(wizard, findsOneWidget);
+      expect(
+        logs.any((entry) => entry.message.contains('could not be imported')),
+        isTrue,
+      );
       expect(batchImport.loadedBatches.single.map(p.basename), ['dive.uddf']);
     }, variant: _shareSheetPlatform);
 
