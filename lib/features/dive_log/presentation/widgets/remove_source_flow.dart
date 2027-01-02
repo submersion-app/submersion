@@ -27,8 +27,9 @@ const Duration _undoWindow = Duration(seconds: 10);
 /// the removal or its Undo has landed. [undo] is replaceable for tests.
 ///
 /// Removing the primary source gives the dive the time of the next one, so
-/// weather fetched for another hour is asked about before the message, and the
-/// Undo takes its replacement back as well (issue #6272).
+/// weather fetched for another hour is asked about before the message. Its
+/// replacement is part of the removal, so the Undo, or a later revert from
+/// the change log, takes back both or neither (issue #6272).
 ///
 /// Every failure is reported here: callers drop the returned Future, or
 /// read it as whether the source was removed (false when the diver was told
@@ -106,14 +107,14 @@ Future<bool> removeSourceWithUndo(
   }
   await quietly(onRemoved, 'After removing source $sourceId');
   afterChange();
-  Future<void> Function()? undoWeather;
   if (context.mounted) {
-    undoWeather = await offerWeatherForMovedDives(
+    final replaced = await offerWeatherForMovedDives(
       context: context,
       service: conditions,
       before: before,
+      operationId: operationId,
     );
-    if (undoWeather != null) afterChange();
+    if (replaced != null) afterChange();
   }
 
   final undoable = offerUndo ? operationId : null;
@@ -128,7 +129,6 @@ Future<bool> removeSourceWithUndo(
               label: l10n.dataQuality_action_undo,
               onPressed: () => unawaited(() async {
                 final whole = await undo(undoable);
-                await quietly(undoWeather, 'Restoring the weather of $diveId');
                 await quietly(onUndone, 'After undoing source $sourceId');
                 afterChange();
                 if (!whole) {

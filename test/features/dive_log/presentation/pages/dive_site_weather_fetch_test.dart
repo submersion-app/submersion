@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
+import '../../../../helpers/derived_refresh_recorder.dart';
 import '../../../../helpers/test_database.dart';
 
 /// The fetch a saved sitting starts for a dive moved to a located site
@@ -143,6 +144,24 @@ void main() {
     expect(stored.weatherDescription, 'Flat calm');
     expect(stored.weatherSource, WeatherSource.manual.name);
     expect(stored.weatherFetchedAt, isNotNull);
+  });
+
+  test('what is worked out from the dive is built again when its weather was '
+      'written', () async {
+    // The write re-stamps the dive after the save's own refresh.
+    for (final replace in [false, true]) {
+      final refreshes = recordDerivedRefreshes();
+      await fetch(replace: replace);
+      expect(refreshes.summaries, [
+        {'d1'},
+      ]);
+      expect(refreshes.metrics, refreshes.summaries);
+    }
+
+    status = 500;
+    final refreshes = recordDerivedRefreshes();
+    await fetch(replace: true);
+    expect(refreshes.summaries, isEmpty);
   });
 
   test('an hour the archive has no values for replaces nothing', () async {

@@ -8,9 +8,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/bulk_primary_source_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/providers/bulk_primary_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_primary_source_action.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
@@ -47,18 +51,12 @@ http.Response _archive(http.Request request) {
   );
 }
 
-/// Cannot put replaced weather back.
-class _RestoreFailsService extends BulkConditionsService {
-  _RestoreFailsService({
-    required super.diveRepository,
-    required super.weatherService,
-  });
+/// Cannot put the switch back.
+class _UndoFailsService extends BulkPrimarySourceService {
+  _UndoFailsService(super.dives);
 
   @override
-  Future<void> restoreConditions({
-    required Map<String, StoredConditions> before,
-    required Map<String, StoredConditions> after,
-  }) async => throw StateError('database is locked');
+  Future<bool> undo(PrimarySourceSwitchResult result) async => false;
 }
 
 /// Cannot say which dives hold fetched weather once they are switched.
@@ -152,6 +150,7 @@ void main() {
   Future<List<BulkActionOutcome>> switchBoth(
     WidgetTester tester, {
     BulkConditionsService? conditions,
+    BulkPrimarySourceService? switches,
   }) async {
     final outcomes = <BulkActionOutcome>[];
     await tester.pumpWidget(
@@ -165,6 +164,8 @@ void main() {
                   weatherService: archive,
                 ),
           ),
+          if (switches != null)
+            bulkPrimarySourceServiceProvider.overrideWithValue(switches),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -230,14 +231,9 @@ void main() {
     expect(await stored('moved'), (entry, 4));
   });
 
-  testWidgets('says so when Undo cannot put the weather back', (tester) async {
-    await switchBoth(
-      tester,
-      conditions: _RestoreFailsService(
-        diveRepository: repository,
-        weatherService: archive,
-      ),
-    );
+  testWidgets('an Undo that fails leaves the weather of the hour the dive is '
+      'still at', (tester) async {
+    await switchBoth(tester, switches: _UndoFailsService(repository));
     await tester.tap(find.text('Replace'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
@@ -246,9 +242,30 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.text('go')));
-    expect(await stored('moved'), (entry, 10));
+    expect(await stored('moved'), (entry.add(const Duration(hours: 2)), 10));
     expect(find.text(l10n.changeLog_undoIncomplete), findsOneWidget);
     expect(find.text('Primary source put back'), findsNothing);
+  });
+
+  testWidgets('reverting the switch from the change log puts the weather back '
+      'too', (tester) async {
+    await switchBoth(tester);
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(await stored('moved'), (entry.add(const Duration(hours: 2)), 10));
+
+    final switched = await (db.select(
+      db.changeLogOperations,
+    )..where((o) => o.label.equals(ChangeLogLabels.setPrimarySource))).get();
+    final reverted = undoChangeLogOperation(
+      switched.single.id,
+      includeChangedSince: false,
+    );
+    await tester.pumpAndSettle();
+    expect(await reverted, isTrue);
+    expect(await stored('moved'), (entry, 4));
   });
 
   testWidgets('an error about the weather is shown before the message of the '

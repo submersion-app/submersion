@@ -19,7 +19,9 @@ import 'package:submersion/core/database/database.dart'
         EquipmentCompanion,
         TransmittersCompanion;
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_state_store.dart';
@@ -295,6 +297,21 @@ List<dynamic> _overrides(
       return computerNames ?? const {};
     }),
 ];
+
+/// Cannot put replaced weather back.
+class _RestoreFailsService extends BulkConditionsService {
+  _RestoreFailsService({
+    required super.diveRepository,
+    required super.weatherService,
+    super.requestDelay,
+  });
+
+  @override
+  Future<void> restoreConditions({
+    required Map<String, StoredConditions> before,
+    required Map<String, StoredConditions> after,
+  }) async => throw StateError('database is locked');
+}
 
 Widget _scope(
   SharedPreferences prefs, {
@@ -2193,6 +2210,7 @@ void main() {
     Future<List<String?>> shift(
       WidgetTester tester, {
       WeatherSource source = WeatherSource.openMeteo,
+      bool restoreFails = false,
     }) async {
       await DiveRepository().createDive(
         domain.Dive(
@@ -2228,11 +2246,14 @@ void main() {
               params: const {'offsetHours': 2},
             ),
           ],
-          conditions: BulkConditionsService(
-            diveRepository: DiveRepository(),
-            weatherService: WeatherService(client: client),
-            requestDelay: Duration.zero,
-          ),
+          conditions:
+              (restoreFails
+              ? _RestoreFailsService.new
+              : BulkConditionsService.new)(
+                diveRepository: DiveRepository(),
+                weatherService: WeatherService(client: client),
+                requestDelay: Duration.zero,
+              ),
         ),
       );
       await tester.pumpAndSettle();
@@ -2246,6 +2267,19 @@ void main() {
     Future<(DateTime?, double?)> stored() async {
       final dive = (await DiveRepository().getDiveById('d1'))!;
       return (dive.entryTime, dive.windSpeed);
+    }
+
+    /// Answers Replace, and closes the summary of the fetch.
+    Future<void> replaceWeather(WidgetTester tester) async {
+      await tester.tap(find.text('Replace'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextButton),
+        ),
+      );
+      await tester.pumpAndSettle();
     }
 
     testWidgets('is replaced on a yes, and Undo takes both back', (
@@ -2274,6 +2308,40 @@ void main() {
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle(const Duration(seconds: 6));
       expect(await stored(), (entry, 1.0));
+    });
+
+    testWidgets('an Undo that cannot put it back says so', (tester) async {
+      await shift(tester, restoreFails: true);
+      await replaceWeather(tester);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(await stored(), (entry, 5.0));
+      expect(
+        find.textContaining('Undo could not put everything back'),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+    });
+
+    testWidgets('goes back with the shift when that is reverted from the '
+        'change log', (tester) async {
+      await shift(tester);
+      await replaceWeather(tester);
+      expect(await stored(), (entry.add(const Duration(hours: 2)), 5.0));
+
+      final db = DatabaseService.instance.database;
+      final shifted = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.label.equals(ChangeLogLabels.qualityRepair))).get();
+      final reverted = undoChangeLogOperation(
+        shifted.single.id,
+        includeChangedSince: false,
+      );
+      await tester.pumpAndSettle();
+      expect(await reverted, isTrue);
+      expect(await stored(), (entry, 1.0));
+      await tester.pumpAndSettle(const Duration(seconds: 6));
     });
 
     testWidgets('stays on a no, and Undo takes the time back', (tester) async {
@@ -2372,19 +2440,6 @@ void main() {
       await tester.tap(find.byType(FilledButton).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Make primary'));
-      await tester.pumpAndSettle();
-    }
-
-    /// Answers Replace, and closes the summary of the fetch.
-    Future<void> replaceWeather(WidgetTester tester) async {
-      await tester.tap(find.text('Replace'));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(TextButton),
-        ),
-      );
       await tester.pumpAndSettle();
     }
 

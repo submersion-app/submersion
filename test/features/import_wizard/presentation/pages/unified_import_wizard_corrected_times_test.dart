@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 
 import '../../../../helpers/fake_moved_weather.dart';
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
 
 final _canAdvance = Provider<bool>((_) => true);
 
@@ -145,6 +147,23 @@ void main() {
     expect(weather.refetched, [
       {'d1', 'd2'},
     ]);
+  });
+
+  testWidgets('the replacement is part of the import that corrected the '
+      'dives, so that reverting it takes the weather back', (tester) async {
+    final db = await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final weather = FakeMovedWeather({
+      'd1',
+    }, entry: DateTime.utc(2026, 4, 2, 10));
+    await import(tester, corrected: {'d1'}, weather: weather);
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+
+    final imports = await (db.select(
+      db.changeLogOperations,
+    )..where((o) => o.source.equals(ChangeLogSource.import.name))).get();
+    expect(weather.filedUnder, [imports.single.id]);
   });
 
   testWidgets('does not ask when no corrected dive holds fetched weather', (

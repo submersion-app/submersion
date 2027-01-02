@@ -365,6 +365,7 @@ class _UnifiedImportWizardBodyState
       context: context,
       service: ref.read(bulkConditionsServiceProvider),
       diveIds: corrected,
+      operationId: notifier.importOperationId,
     );
   }
 

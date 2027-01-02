@@ -145,13 +145,20 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
 /// (issue #6272). Asks nothing when none of them holds fetched weather:
 /// weather the diver entered does not follow the clock.
 ///
-/// Returns what takes the replaced weather back, for a caller whose own undo
-/// restores the old times; null when nothing was replaced. Never throws: the
-/// times are already moved, and a failure here must not read as theirs.
+/// [operationId] is the change-log operation that moved the dives. The
+/// replacement is filed under it, so that undoing or reverting that operation
+/// takes the weather back with the times.
+///
+/// Returns what takes the replaced weather back, for a caller whose undo is
+/// not that of an operation; null when nothing was replaced. When what the
+/// replacement left cannot be read, it is one that fails, so that the undo
+/// does not pass for a whole one. Never throws itself: the times are already
+/// moved, and a failure here must not read as theirs.
 Future<Future<void> Function()?> offerWeatherForNewTimes({
   required BuildContext context,
   required BulkConditionsService service,
   required Set<String> diveIds,
+  String? operationId,
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -189,6 +196,7 @@ Future<Future<void> Function()?> offerWeatherForNewTimes({
         diveIds: ids,
         onProgress: onProgress,
         isCancelled: isCancelled,
+        operationId: operationId,
       );
   await showConditionsRun(
     context: context,
@@ -200,9 +208,9 @@ Future<Future<void> Function()?> offerWeatherForNewTimes({
     final after = await service.storedConditions(diveIds);
     if (mapEquals(before, after)) return null;
     return () => service.restoreConditions(before: before, after: after);
-  } catch (e) {
+  } catch (e, stackTrace) {
     if (context.mounted) messenger.showSnackBar(SnackBar(content: Text('$e')));
-    return null;
+    return () => Future.error(e, stackTrace);
   }
 }
 
@@ -234,6 +242,7 @@ Future<Future<void> Function()?> offerWeatherForMovedDives({
   required BuildContext context,
   required BulkConditionsService service,
   required Map<String, DateTime> before,
+  String? operationId,
 }) async {
   if (before.isEmpty) return null;
   final now = await readWeatherTimes(service, before.keys.toSet());
@@ -246,6 +255,7 @@ Future<Future<void> Function()?> offerWeatherForMovedDives({
     context: context,
     service: service,
     diveIds: moved,
+    operationId: operationId,
   );
 }
 

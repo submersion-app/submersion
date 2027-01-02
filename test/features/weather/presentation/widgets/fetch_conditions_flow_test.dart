@@ -61,6 +61,17 @@ class _TimesFailService extends BulkConditionsService {
       throw StateError('database is locked');
 }
 
+/// Cannot read back what a fetch left.
+class _ReadBackFails extends FakeMovedWeather {
+  _ReadBackFails(super.diveIds, {required super.entry});
+
+  @override
+  Future<Map<String, StoredConditions>> storedConditions(Set<String> ids) =>
+      refetched.isEmpty
+      ? super.storedConditions(ids)
+      : throw StateError('database is locked');
+}
+
 /// Counts fine, then fails the run itself.
 class _RunFailsService extends BulkConditionsService {
   _RunFailsService({
@@ -964,6 +975,55 @@ void main() {
     expect(weather.refetched, [
       {'moved'},
     ]);
+  });
+
+  /// Asks about the weather of 'd1' and answers Replace, up to the closed
+  /// summary. Gives what the question answered with.
+  Future<Future<void> Function()?> replaceOn(
+    WidgetTester tester,
+    FakeMovedWeather weather, {
+    String? operationId,
+  }) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: Scaffold(body: Text('page')),
+      ),
+    );
+    final answer = offerWeatherForNewTimes(
+      context: tester.element(find.text('page')),
+      service: weather,
+      diveIds: {'d1'},
+      operationId: operationId,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    return answer;
+  }
+
+  testWidgets('the replacement is made part of the operation that moved the '
+      'dive (#6272)', (tester) async {
+    final weather = FakeMovedWeather({'d1'}, entry: DateTime.utc(2026, 7));
+    final restore = await replaceOn(tester, weather, operationId: 'op-1');
+    expect(weather.filedUnder, ['op-1']);
+    await restore!();
+    expect(weather.restored, [
+      {'d1'},
+    ]);
+  });
+
+  testWidgets('a replacement that cannot be read back has a restore that '
+      'fails, so an Undo can say it is incomplete (#6272)', (tester) async {
+    final weather = _ReadBackFails({'d1'}, entry: DateTime.utc(2026, 7));
+    final restore = await replaceOn(tester, weather);
+    expect(find.textContaining('database is locked'), findsOneWidget);
+    expect(restore, isNotNull);
+    await expectLater(restore!(), throwsStateError);
   });
 
   testWidgets('without a way to run them again, unreached dives get no '

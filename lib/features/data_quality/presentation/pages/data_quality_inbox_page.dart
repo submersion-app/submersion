@@ -212,7 +212,9 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
                 ? null
                 : SnackBarAction(
                     label: l10n.dataQuality_action_undo,
-                    onPressed: () => unawaited(undo()),
+                    onPressed: () => unawaited(
+                      runRepairUndo(undo, messenger: messenger, l10n: l10n),
+                    ),
                   ),
           ),
         );
@@ -251,12 +253,13 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             return result;
           }
           // Asked before the message with Undo shows, which a dialog over it
-          // would outlast. Undo puts the old weather back with the old times
-          // (issue #6272).
+          // would outlast. Undo puts the old weather back with the old times,
+          // as does reverting the shift from the change log (issue #6272).
           final undoWeather = await offerWeatherForNewTimes(
             context: context,
             service: conditions,
             diveIds: diveIds.toSet(),
+            operationId: result.operationId,
           );
           if (undoWeather == null) return result;
           return RepairResult.applied(() async {

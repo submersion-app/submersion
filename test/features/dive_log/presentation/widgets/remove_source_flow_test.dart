@@ -186,6 +186,48 @@ void main() {
     expect(results, [true]);
   });
 
+  /// Removes a source, which moves the dive by two hours, and has its weather
+  /// replaced.
+  Future<void> removeAndReplace(
+    WidgetTester tester, {
+    Future<bool> Function(String operationId)? undo,
+    bool offerUndo = true,
+  }) async {
+    removal = _FakeRemoval(
+      onRemove: () => weather.entry = DateTime.utc(2026, 7, 1, 12),
+    );
+    await pump(tester, undo: undo, offerUndo: offerUndo);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('replaced weather is part of the removal, also on a page with '
+      'no Undo of its own (#6272)', (tester) async {
+    await removeAndReplace(tester, offerUndo: false);
+    expect(weather.refetched, [
+      {'d1'},
+    ]);
+    expect(weather.filedUnder, ['op-1']);
+    expect(changes, 2);
+  });
+
+  testWidgets('Undo leaves the weather to the one revert, so a failed one '
+      'puts no old weather back (#6272)', (tester) async {
+    await removeAndReplace(tester, undo: (_) async => false);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(weather.restored, isEmpty);
+    expect(
+      find.textContaining('Undo could not put everything back'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a removal on a page that offers editing has no Undo', (
     tester,
   ) async {

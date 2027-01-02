@@ -369,6 +369,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   final DownloadConditionsFetcher? _conditionsFetcher;
   String? _diverId;
 
+  /// The change log operation of the last import, for what the wizard adds to
+  /// it once it is done. Null before one has written.
+  String? get importOperationId => _importOperationId;
+  String? _importOperationId;
+
   /// The app-wide job an import runs as (see [importJobProvider]): it owns
   /// the cancellation token and outlives this notifier. Null in tests that
   /// do not need one; the import then runs on a token of its own.
@@ -1296,7 +1301,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       );
 
       String? tagWarning;
-      String? operationId;
+      _importOperationId = null;
       final result = await ChangeLogScope.run(
         DatabaseService.instance.databaseOrNull,
         source: ChangeLogSource.import,
@@ -1306,7 +1311,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         body: () => RepairDebt.guard(
           DatabaseService.instance.databaseOrNull,
           () async {
-            operationId = ChangeLogScope.currentOperationId;
+            _importOperationId = ChangeLogScope.currentOperationId;
             final result = await _adapter.performImport(
               bundle,
               state.selections,
@@ -1408,7 +1413,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       if (fetchesConditions) {
         unawaited(
           fetcher
-              .fetch(result, activeDiverId: _diverId, operationId: operationId)
+              .fetch(
+                result,
+                activeDiverId: _diverId,
+                operationId: _importOperationId,
+              )
               .whenComplete(() {
                 if (mounted) state = state.copyWith(fetchingConditions: false);
               }),

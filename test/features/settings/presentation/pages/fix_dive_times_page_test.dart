@@ -9,7 +9,9 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/settings/presentation/pages/fix_dive_times_page.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
@@ -163,6 +165,31 @@ void main() {
 
       expect(asked, ['2024-06-16']);
       expect(await wind(), 5.0);
+    });
+
+    testWidgets('replaced weather goes back with the times when the fix is '
+        'reverted from the change log', (tester) async {
+      await insertDive(WeatherSource.openMeteo);
+      await moveADay(tester);
+      await tester.tap(find.text('Replace'));
+      await tester.pumpAndSettle();
+      expect(await wind(), 5.0);
+
+      final db = DatabaseService.instance.database;
+      final fix = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.label.equals(ChangeLogLabels.bulkEdit))).get();
+      final reverted = undoChangeLogOperation(
+        fix.single.id,
+        includeChangedSince: false,
+      );
+      await tester.pumpAndSettle();
+      expect(await reverted, isTrue);
+      final dive = await db.select(db.dives).getSingle();
+      expect(
+        (dive.diveDateTime, dive.windSpeed),
+        (DateTime.utc(2024, 6, 15, 10).millisecondsSinceEpoch, 1),
+      );
     });
 
     testWidgets('fetched weather stays when the diver keeps it', (

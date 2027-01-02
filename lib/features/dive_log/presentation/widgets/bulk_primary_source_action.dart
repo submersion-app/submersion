@@ -44,8 +44,9 @@ BulkAction setPrimarySourceBulkAction(
 /// them. Selection mode ends once something was switched.
 ///
 /// A switched dive takes the entry time of its new primary source, so weather
-/// fetched for another hour is asked about before the message, and the Undo
-/// takes its replacement back as well (issue #6272).
+/// fetched for another hour is asked about before the message. Its replacement
+/// is part of the switch, so the Undo, or a later revert from the change log,
+/// takes back both or neither (issue #6272).
 Future<BulkActionOutcome> showSetPrimarySourceFlow(
   BuildContext context, {
   required BulkPrimarySourceService service,
@@ -117,14 +118,14 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
 
   // Before the question, which reports its own errors in a snackbar.
   messenger.clearSnackBars();
-  Future<void> Function()? undoWeather;
   if (context.mounted) {
-    undoWeather = await offerWeatherForMovedDives(
+    final replaced = await offerWeatherForMovedDives(
       context: context,
       service: conditions,
       before: weatherTimes,
+      operationId: result.operationId,
     );
-    if (undoWeather != null) _refreshDives(container);
+    if (replaced != null) _refreshDives(container);
   }
   messenger.showSnackBar(
     SnackBar(
@@ -144,17 +145,7 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
           : SnackBarAction(
               label: l10n.diveLog_bulkDelete_undo,
               onPressed: () => unawaited(() async {
-                var whole = await service.undo(result);
-                try {
-                  await undoWeather?.call();
-                } catch (error, stackTrace) {
-                  whole = false;
-                  _log.warning(
-                    'Could not put back the weather of the switched dives',
-                    error: error,
-                    stackTrace: stackTrace,
-                  );
-                }
+                final whole = await service.undo(result);
                 _refreshDives(container);
                 say(
                   whole

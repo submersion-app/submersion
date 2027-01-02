@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/data/services/weather_mapper.dart';
+import 'package:submersion/features/weather/data/services/weather_write_refresh.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -219,7 +220,7 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
     );
     final repository = ref.read(diveRepositoryProvider);
     if (!replace) {
-      await repository.fillDiveConditions(
+      final filled = await repository.fillDiveConditions(
         dive.id,
         fetchedFor: fetchedFor,
         windSpeed: data.windSpeed,
@@ -233,6 +234,8 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
         source: WeatherSource.openMeteo,
         fetchedAt: DateTime.now(),
       );
+      // After the save's own refresh, which the write has put out of date.
+      if (filled) refreshAfterWeatherWrite({dive.id});
       return true;
     }
     // An hour the archive's models hold no values for (outside their
@@ -240,7 +243,7 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
     // hours are not such a case: the default model blend reaches the
     // present day (#5968).
     if (!data.hasReplacingValues) return false;
-    await repository.replaceDiveConditions(
+    final replaced = await repository.replaceDiveConditions(
       dive.id,
       fetchedFor: fetchedFor,
       // The weather the save left: one edited since wins over this fetch.
@@ -257,6 +260,7 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
       source: WeatherSource.openMeteo,
       fetchedAt: DateTime.now(),
     );
+    if (replaced) refreshAfterWeatherWrite({dive.id});
     return true;
   },
 );

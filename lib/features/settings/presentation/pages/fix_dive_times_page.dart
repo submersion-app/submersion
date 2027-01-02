@@ -186,8 +186,9 @@ class _FixDiveTimesPageState extends ConsumerState<FixDiveTimesPage> {
 
     final movedIds = _selectedIds.toSet();
     setState(() => _isApplying = true);
+    final String? operationId;
     try {
-      await _migrationService.applyOffset(
+      operationId = await _migrationService.applyOffset(
         diveIds: movedIds.toList(),
         hours: _offsetHours,
       );
@@ -227,6 +228,7 @@ class _FixDiveTimesPageState extends ConsumerState<FixDiveTimesPage> {
       context: context,
       service: ref.read(bulkConditionsServiceProvider),
       diveIds: movedIds,
+      operationId: operationId,
     );
   }
 

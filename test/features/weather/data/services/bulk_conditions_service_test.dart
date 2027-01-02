@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 
+import '../../../../helpers/derived_refresh_recorder.dart';
 import '../../../../helpers/test_database.dart';
 
 /// A canned Open-Meteo archive payload. Every hour of the day carries the same
@@ -1166,6 +1167,39 @@ void main() {
       expect((restored.windSpeed, restored.weatherFetchedAt), (1, stamp));
     });
 
+    test('filed under the change that moved the dive, it goes back with it '
+        'when that is reverted', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('fetched');
+      final entry = (await readRow('fetched')).diveDateTime;
+      final operationId = await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.manual,
+        body: () async {
+          await (db.update(db.dives)..where((t) => t.id.equals('fetched')))
+              .write(DivesCompanion(diveDateTime: Value(entry + 7200000)));
+          return ChangeLogScope.currentOperationId!;
+        },
+      );
+
+      await buildService().service.refetch(
+        diveIds: {'fetched'},
+        operationId: operationId,
+      );
+      expect((await readRow('fetched')).windSpeed, 5.0);
+
+      // Nothing counts as changed since: both writes are the operation's.
+      final whole = await undoChangeLogOperation(
+        operationId,
+        includeChangedSince: false,
+      );
+      expect(whole, isTrue);
+      final reverted = await readRow('fetched');
+      expect(reverted.diveDateTime, entry);
+      expect((reverted.windSpeed, reverted.humidity), (1, 10));
+      expect(reverted.surfacePressure, isNull);
+    });
+
     test('keeps the weather when the archive gives none', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertWithWeather('fetched');
@@ -1266,6 +1300,72 @@ void main() {
 
       expect((result.filled, result.changedMeanwhile), (0, 1));
       expect((await readRow('fetched')).windSpeed, 7);
+    });
+
+    test('a run, a refetch and a restore have what is worked out from the '
+        'dives they wrote built again', () async {
+      // Each write re-stamps its dive, and a summary with another stamp is
+      // not read.
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('fetched');
+      await insertWithWeather('own', source: WeatherSource.manual);
+      await insertDive('bare', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+      final (:service, requests: _) = buildService();
+
+      final afterRun = recordDerivedRefreshes();
+      await service.run(diveIds: {'bare'});
+      expect(afterRun.summaries, [
+        {'bare'},
+      ]);
+      expect(afterRun.metrics, afterRun.summaries);
+
+      const ids = {'fetched', 'own'};
+      final before = await service.storedConditions(ids);
+      final afterRefetch = recordDerivedRefreshes();
+      await service.refetch(diveIds: ids);
+      expect(afterRefetch.summaries, [
+        {'fetched'},
+      ]);
+      expect(afterRefetch.metrics, afterRefetch.summaries);
+
+      final after = await service.storedConditions(ids);
+      final afterRestore = recordDerivedRefreshes();
+      await service.restoreConditions(before: before, after: after);
+      expect(afterRestore.summaries.single, contains('fetched'));
+      expect(afterRestore.metrics, afterRestore.summaries);
+    });
+
+    test('a run that wrote nothing asks for nothing', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('bare', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+      final refreshes = recordDerivedRefreshes();
+
+      await buildService(
+        respond: (_) => http.Response('{}', 400),
+      ).service.run(diveIds: {'bare'});
+
+      expect(refreshes.summaries, isEmpty);
+      expect(refreshes.metrics, isEmpty);
+    });
+
+    test('a run that fails part way still asks for the dives it '
+        'wrote', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('a', siteId: 's1', at: DateTime.utc(2024, 6, 15, 12));
+      await insertDive('b', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+      final refreshes = recordDerivedRefreshes();
+
+      await expectLater(
+        buildService().service.run(
+          diveIds: {'a', 'b'},
+          onProgress: (p) => throw StateError('stopped'),
+        ),
+        throwsStateError,
+      );
+
+      expect(refreshes.summaries, [
+        {'a'},
+      ]);
     });
   });
 }

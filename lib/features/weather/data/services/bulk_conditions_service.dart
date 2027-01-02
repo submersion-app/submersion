@@ -7,6 +7,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
+import 'package:submersion/features/weather/data/services/weather_write_refresh.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// How far along a bulk conditions run is.
@@ -193,12 +194,12 @@ class BulkConditionsService {
       diveIds: diveIds,
     );
 
-    var filled = 0;
+    final written = <String>{};
     var unavailable = 0;
     var unchanged = 0;
     void report() => onProgress?.call(
       BulkConditionsProgress(
-        completed: filled + unavailable + unchanged,
+        completed: written.length + unavailable + unchanged,
         total: candidates.length,
       ),
     );
@@ -248,11 +249,8 @@ class BulkConditionsService {
             source: WeatherSource.openMeteo,
             fetchedAt: DateTime.now(),
           );
-          final wrote = operationId == null
-              ? await write()
-              : await _fileUnder(operationId, write);
-          if (wrote) {
-            filled++;
+          if (await _fileUnder(operationId, write)) {
+            written.add(candidate.id);
           } else {
             unchanged++;
           }
@@ -260,10 +258,10 @@ class BulkConditionsService {
 
         report();
       },
-    );
+    ).whenComplete(() => refreshAfterWeatherWrite(written));
 
     return BulkConditionsResult(
-      filled: filled,
+      filled: written.length,
       unavailable: unavailable,
       unchanged: unchanged,
       total: candidates.length,
@@ -293,7 +291,10 @@ class BulkConditionsService {
   Future<void> restoreConditions({
     required Map<String, StoredConditions> before,
     required Map<String, StoredConditions> after,
-  }) => _diveRepository.restoreConditions(before: before, after: after);
+  }) async {
+    await _diveRepository.restoreConditions(before: before, after: after);
+    refreshAfterWeatherWrite(before.keys.toSet());
+  }
 
   /// Fetches the weather again for the dives of [diveIds] whose weather came
   /// from a fetch, and replaces it: for dives whose time was corrected, which
@@ -305,21 +306,26 @@ class BulkConditionsService {
   /// well, as [DiveRepository.replaceDiveConditions] says. The result names
   /// the dives worth another run, those whose request failed and after a
   /// cancel those not come to: [refetch] can be called again with them.
+  ///
+  /// With [operationId], the change-log operation that moved the dives, each
+  /// write is filed under it as in [run], so that reverting the move takes
+  /// its weather back too.
   Future<BulkConditionsResult> refetch({
     required Set<String> diveIds,
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
+    String? operationId,
   }) async {
     final fetched = await _diveRepository.getFetchedConditions(diveIds);
     final weatherOf = {for (final f in fetched) f.candidate.id: f.weather};
-    var replaced = 0;
+    final written = <String>{};
     var unavailable = 0;
     var unreached = 0;
     var changedMeanwhile = 0;
     final retryIds = weatherOf.keys.toSet();
     void report() => onProgress?.call(
       BulkConditionsProgress(
-        completed: replaced + unavailable + unreached + changedMeanwhile,
+        completed: written.length + unavailable + unreached + changedMeanwhile,
         total: fetched.length,
       ),
     );
@@ -336,7 +342,7 @@ class BulkConditionsService {
         if (weather == null || !weather.hasReplacingValues) {
           unavailable++;
         } else {
-          final wrote = await _diveRepository.replaceDiveConditions(
+          Future<bool> write() => _diveRepository.replaceDiveConditions(
             candidate.id,
             fetchedFor: (
               siteId: candidate.siteId,
@@ -359,13 +365,17 @@ class BulkConditionsService {
             source: WeatherSource.openMeteo,
             fetchedAt: DateTime.now(),
           );
-          wrote ? replaced++ : changedMeanwhile++;
+          if (await _fileUnder(operationId, write)) {
+            written.add(candidate.id);
+          } else {
+            changedMeanwhile++;
+          }
         }
         report();
       },
-    );
+    ).whenComplete(() => refreshAfterWeatherWrite(written));
     return BulkConditionsResult(
-      filled: replaced,
+      filled: written.length,
       unavailable: unavailable,
       unreached: unreached,
       unchanged: 0,
@@ -376,13 +386,15 @@ class BulkConditionsService {
     );
   }
 
-  /// Runs [write] as part of [operationId]. In one transaction, since the
-  /// triggers' context is the whole database's: a save of the diver's that
-  /// slipped in would be filed, and undone, with the import.
+  /// Runs [write] as part of [operationId], or as the diver's own without
+  /// one. In one transaction, since the triggers' context is the whole
+  /// database's: a save of the diver's that slipped in would be filed, and
+  /// undone, with that operation.
   static Future<bool> _fileUnder(
-    String operationId,
+    String? operationId,
     Future<bool> Function() write,
   ) {
+    if (operationId == null) return write();
     final db = DatabaseService.instance.database;
     return SyncEventBus.holdNotices(
       () => db.transaction(
