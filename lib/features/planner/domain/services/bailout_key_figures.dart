@@ -22,8 +22,8 @@ class BailoutKeyFigures {
   // A 20 ft stop is a little deeper than 6 m and is that same stop.
   static const double _shallowTolerance = 0.15;
 
-  /// The first decompression stop, or null when the ascent owes none. A stop
-  /// held only for a gas switch is not one.
+  /// The first stop the table lists, one held only to switch gas included, or
+  /// null when the ascent goes straight to the surface.
   final double? firstStopMeters;
 
   /// Until the diver reaches [shallowMeters], or null when the loop fails no
@@ -36,10 +36,7 @@ class BailoutKeyFigures {
     final minutes = bailoutScheduleMinutes(outcome);
     final reached = _secondsAtShallow(outcome);
     return BailoutKeyFigures(
-      firstStopMeters: outcome.ocStops
-          .where((stop) => !stop.isGasSwitchOnly)
-          .firstOrNull
-          ?.depthMeters,
+      firstStopMeters: outcome.ocStops.firstOrNull?.depthMeters,
       minutesToShallow: reached == null
           ? null
           : (_printedMinutesAt(reached, outcome.worstCaseRows) -

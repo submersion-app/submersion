@@ -41,14 +41,19 @@ PlanScheduleRow _row(
   gasFHe: 0,
 );
 
-PlanStop _stop(double depth, {required int seconds, required int arrival}) =>
-    PlanStop(
-      depthMeters: depth,
-      durationSeconds: seconds,
-      gasFO2: 0.21,
-      gasFHe: 0,
-      arrivalRuntimeSeconds: arrival,
-    );
+PlanStop _stop(
+  double depth, {
+  required int seconds,
+  required int arrival,
+  bool gasSwitchOnly = false,
+}) => PlanStop(
+  depthMeters: depth,
+  durationSeconds: seconds,
+  gasFO2: 0.21,
+  gasFHe: 0,
+  arrivalRuntimeSeconds: arrival,
+  isGasSwitchOnly: gasSwitchOnly,
+);
 
 /// A loop lost at 30 min at [depth], surfacing where the last of [rows] ends.
 BailoutOutcome _outcome(
@@ -131,10 +136,7 @@ void main() {
       final minutes = bailoutScheduleMinutes(outcome);
       final atSix = outcome.ocStops.firstWhere((s) => s.depthMeters <= 6);
 
-      expect(
-        figures.firstStopMeters,
-        outcome.ocStops.firstWhere((s) => !s.isGasSwitchOnly).depthMeters,
-      );
+      expect(figures.firstStopMeters, outcome.ocStops.first.depthMeters);
       expect(figures.minutesToSurface, minutes.tts);
       expect(
         figures.minutesToShallow! * 60,
@@ -144,6 +146,29 @@ void main() {
         ),
       );
       expect(figures.minutesToShallow, lessThan(figures.minutesToSurface));
+    });
+
+    test('the first stop is the one the table lists first, also when it is '
+        'held only to switch gas', () {
+      final outcome = _outcome(
+        45,
+        rows: [
+          _row(PlanScheduleRowKind.level, 45, seconds: 1800, endsAt: 1800),
+          _row(PlanScheduleRowKind.ascent, 21, seconds: 160, endsAt: 1960),
+          _row(PlanScheduleRowKind.stop, 21, seconds: 60, endsAt: 2020),
+          _row(PlanScheduleRowKind.stop, 12, seconds: 240, endsAt: 2260),
+          _row(PlanScheduleRowKind.ascent, 0, seconds: 120, endsAt: 2380),
+        ],
+        stops: [
+          _stop(21, seconds: 60, arrival: 1960, gasSwitchOnly: true),
+          _stop(12, seconds: 180, arrival: 2080),
+        ],
+      );
+      final listed = outcome.worstCaseRows.firstWhere(
+        (row) => row.kind == PlanScheduleRowKind.stop,
+      );
+      expect(listed.depthMeters, 21);
+      expect(BailoutKeyFigures.of(outcome).firstStopMeters, 21);
     });
 
     test('the time to 6 m is the minute its row prints', () {
@@ -204,7 +229,7 @@ void main() {
         ),
       );
       final figures = BailoutKeyFigures.of(outcome);
-      expect(outcome.ocStops.where((s) => !s.isGasSwitchOnly), isEmpty);
+      expect(outcome.ocStops, isEmpty);
       expect(figures.firstStopMeters, isNull);
       expect(
         figures.minutesToShallow,
