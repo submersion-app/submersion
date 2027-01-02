@@ -1052,6 +1052,54 @@ void main() {
       expect(find.textContaining('has changed since'), findsNothing);
     });
 
+    testWidgets('no hint while the source step has not synced its reading', (
+      tester,
+    ) async {
+      // Both rows are here, but the air step is as the run started.
+      final steps = pair(
+        airValue: null,
+        o2Value: 48.0,
+        o2State: PreDiveItemState.done,
+        frozenAir: 10.1,
+      );
+      await pumpRunner(
+        tester,
+        s: session(strict: false),
+        items: [
+          steps.first.copyWith(state: PreDiveItemState.pending),
+          steps.last,
+        ],
+      );
+
+      expect(find.textContaining('Air 10.1 mV'), findsOneWidget);
+      expect(find.textContaining('has changed since'), findsNothing);
+    });
+
+    testWidgets('a source cleared and then undone keeps the hint', (
+      tester,
+    ) async {
+      final steps = pair(
+        airValue: null,
+        o2Value: 48.0,
+        o2State: PreDiveItemState.done,
+        frozenAir: 10.1,
+      );
+      final air = steps.first;
+      await pumpRunner(
+        tester,
+        s: session(strict: false),
+        items: [
+          air.copyWith(
+            state: PreDiveItemState.pending,
+            updatedAt: air.createdAt.add(const Duration(minutes: 5)),
+          ),
+          steps.last,
+        ],
+      );
+
+      expect(find.textContaining('has changed since'), findsOneWidget);
+    });
+
     testWidgets('no hint when the result never had an air reading', (
       tester,
     ) async {

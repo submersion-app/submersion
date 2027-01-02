@@ -481,7 +481,8 @@ class _PreDiveSessionRunnerPageState
 
   /// Whether the source item no longer holds the reading frozen onto [item]:
   /// it was taken again, or cleared, which an optional value allows (#6271).
-  /// A source that is not there says nothing: it may not have synced yet.
+  /// A source that is not there, or is as the run started, says nothing: its
+  /// reading may not have synced yet.
   ///
   /// Only a resolved item can be stale: a pending one has frozen nothing
   /// yet, so there is no discrepancy to report.
@@ -494,9 +495,18 @@ class _PreDiveSessionRunnerPageState
     if (frozen == null) return false;
     return items.any(
       (source) =>
-          source.id == item.sourceItemId && source.valueNumber != frozen,
+          source.id == item.sourceItemId &&
+          source.valueNumber != frozen &&
+          !_isUntouched(source),
     );
   }
+
+  /// Whether no answer has reached [item] since the run started. A step that
+  /// was cleared and then undone is pending and empty too, but was written.
+  static bool _isUntouched(PreDiveSessionItem item) =>
+      !item.isResolved &&
+      item.valueNumber == null &&
+      !item.updatedAt.isAfter(item.createdAt);
 
   Future<void> _addNote(PreDiveSessionItem item) async {
     final note = await _whileDialogOpen(

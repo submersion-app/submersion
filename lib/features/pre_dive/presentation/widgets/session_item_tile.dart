@@ -208,6 +208,14 @@ class SessionItemTile extends ConsumerWidget {
           )
         : null;
 
+    // With no air reading there is no percentage, so nothing was held against
+    // the limits. The row must not read like a cell that passed (#6271).
+    final missingAir =
+        item.isCellLinearity &&
+        item.isResolved &&
+        item.valueNumber != null &&
+        air == null;
+
     // The advisory warning has to mark the number that actually breached its
     // threshold. On a value item that is the recorded number itself, but on a
     // linearity item the threshold is a percentage, so the amber belongs on
@@ -246,6 +254,15 @@ class SessionItemTile extends ConsumerWidget {
                 ? Colors.amber.shade700
                 : theme.colorScheme.onSurfaceVariant,
             fontWeight: item.valueOutOfRange ? FontWeight.bold : null,
+          ),
+        ),
+      if (missingAir)
+        Text(
+          '${l10n.preDive_runner_cellInAir}: '
+          '${l10n.preDive_runner_noValueRecorded}',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.error,
+            fontWeight: FontWeight.bold,
           ),
         ),
       if (isSourceStale)
