@@ -48,7 +48,10 @@ it counts as a backup **and** it holds nothing beyond its mix, size and role:
 `cylinderHolds` reads what a cylinder holds, and `soleGasOf` picks the gas a
 computer was set to, for both the merge and the bulk removal. Each cylinder is
 judged by the computers that list it, its own and those sharing it, not by the
-dive's: a dive merged earlier can hold several. The gas any of them was set to
+dive's: a dive merged earlier can hold several. A merge stamps its dive's
+computer on every cylinder it copies but leaves each with its source, so the
+computer that source names decides whose a cylinder is, and the row's own
+computer only where the source names none. The gas any of them was set to
 stays. One the diver added by hand belongs to no computer. Before a merge it
 is told apart by having no computer, source index, source or transmitter: a
 file import names the computer on the dive only, and the source on its
@@ -57,7 +60,17 @@ removal takes only those with a source index, which leaves file imports alone.
 
 An edit is read from the hand-set marks and, for edits older than the marks and
 for the working pressure, material and preset, which have none, from the change
-log. An edit that is in neither cannot be recognized.
+log. `cylindersEditedInLog` takes these changes for the diver's:
+
+- a save on the dive page, a bulk edit, the dive table and a connected agent;
+- a change no operation claims, and a working pressure, material or preset that
+  arrived by sync, unless the cylinder holds just what its transmitter's
+  registry entry says, which **Apply to existing dives** writes unclaimed;
+- any of these made before a merge, on the cylinder the merge copied from.
+
+An edit that is in neither cannot be recognized, nor can one to the last three
+values whose dive was then merged on another device: the log here does not say
+which cylinder became which.
 
 A dive never loses its last cylinder to breathe from. If the primary dive has
 none (a suit inflation bottle and an untouched starter cylinder do not count),
@@ -69,7 +82,9 @@ nothing is left out.
   is the only or the primary source of a dive, its cylinders are treated like
   any other computer's, in the merge and in the bulk removal. Alternative:
   drop them in favor of the other computer's. Rejected, because the diver
-  chose that recording as the primary one.
+  chose that recording as the primary one. Cylinders entered by hand count as
+  the primary's in the same way: a backup merged into a dive logged by hand
+  with a cylinder adds no extras, even if it was the only computer worn.
 - **"Combine dives" does not preselect a backup as primary.** The dialog
   defaults to the earliest dive. A backup that starts a few seconds before the
   main computer would then keep all its cylinders, so the earliest dive of
@@ -104,7 +119,12 @@ nothing is left out.
 - **The import switch is offered only where one dive computer is the source.**
   A file can mix several computers, so those imports follow the setting of
   each computer.
-- **Merging two records of one computer keeps the mark** if either has it.
+- **Merging two records of one computer keeps the mark** if either has it. The
+  lists that name computers by id, the ones sharing a cylinder and the ones
+  whose cylinders were removed, move to the kept record with the cylinders.
+- **The import switch belongs to the computer it was set for.** When the next
+  download in the same wizard comes from another one, that computer's setting
+  applies again.
 - **The minimum sync version is unchanged.** An older version that does not
   know the column merges as it does today.
 

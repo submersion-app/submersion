@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_computer/data/services/backup_cylinder_sweep.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
@@ -12,6 +13,8 @@ import 'package:submersion/features/dive_log/data/services/starter_cylinder_stor
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -496,6 +499,27 @@ void main() {
     });
   });
 
+  test('a cylinder an earlier merge brought from a main computer is not the '
+      'backup\'s', () async {
+    await seedPair();
+    await markBackup();
+    await db.customStatement(
+      "INSERT INTO dive_computers (id, name, created_at, updated_at) "
+      "VALUES ('third', 'third', 1, 1)",
+    );
+    await db.customStatement(
+      "INSERT INTO dive_data_sources (id, dive_id, computer_id, is_primary, "
+      "imported_at, created_at) VALUES ('src-third', 's', 'third', 0, 1, 1)",
+    );
+    // A merge stamps the dive's computer on every cylinder it copies, and
+    // the source tells where each came from.
+    await db.customStatement(
+      "UPDATE dive_tanks SET source_id = 'src-third' WHERE id = 's-t1'",
+    );
+    await merge();
+    expect(await mixes(), [21, 50, 99]);
+  });
+
   group('a dive from a file', () {
     /// A file import names the computer on the dive only, and on its
     /// cylinders the source they came from.
@@ -568,6 +592,53 @@ void main() {
       expect(await mergedWith('tank_name', 'Left stage'), [21, 50]);
     });
 
+    test('is no gear link of the diver where the serial tells the '
+        'transmitter', () async {
+      await seedPair();
+      await markBackup();
+      await db.customStatement('PRAGMA foreign_keys = OFF');
+      await db.customStatement(
+        "INSERT INTO transmitters (id, transmitter_serial, label, tank_role, "
+        "equipment_id, created_at, updated_at) "
+        "VALUES ('x', '076287', 'T2', 'stage', 'gear', 1, 1)",
+      );
+      await db.customStatement(
+        "UPDATE dive_tanks SET source_tank_index = 1, equipment_id = 'gear', "
+        "transmitter_serial = '76287' WHERE id = 's-t1'",
+      );
+      await merge();
+      expect(await mixes(), [21, 50]);
+    });
+
+    test('is no edit once its setup is applied to existing dives', () async {
+      await seedPair();
+      await markBackup();
+      await db.customStatement('PRAGMA foreign_keys = OFF');
+      final transmitter = Transmitter(
+        id: 'x',
+        diveComputerId: 'backup',
+        channelIndex: 1,
+        label: 'T2',
+        role: TankRole.stage,
+        volumeL: 11.1,
+        workingPressureBar: 207,
+        material: TankMaterial.aluminum,
+        presetName: 'al80',
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
+      await TransmitterRepository().create(transmitter);
+      await db.customStatement(
+        "UPDATE dive_tanks SET source_tank_index = 1 WHERE id = 's-t1'",
+      );
+      final applied = await TransmitterRepository().applyToExistingDives(
+        transmitter,
+      );
+      expect(applied.tanksUpdated, 1);
+      await merge();
+      expect(await mixes(), [21, 50]);
+    });
+
     test('differs from a link the diver made', () async {
       expect(await mergedWith('equipment_id', 'other'), [21, 50, 99]);
     });
@@ -580,6 +651,20 @@ void main() {
   for (final (what, source, label, kept) in const [
     ('the diver made', 'manual', null, true),
     ('the diver made to several dives', 'manual', 'bulk_edit', true),
+    (
+      'the diver made on the dive page',
+      'manual',
+      'record_edit:dives:s:cylinders',
+      true,
+    ),
+    (
+      'saving a transmitter made',
+      'manual',
+      'record_edit:transmitters:x:setup',
+      false,
+    ),
+    ('a connected agent made', 'agent', 'Fix the rated pressure', true),
+    ('a sync brought', 'sync', null, true),
     ('a re-parse made', 'manual', 'reparse', false),
     ('a download made', 'download', null, false),
   ]) {
@@ -605,6 +690,22 @@ void main() {
       expect(await mixes(), kept ? [21, 50, 99] : [21, 50]);
     });
   }
+
+  test('a past-dive removal still sees an edit made before the '
+      'merge', () async {
+    await seedPair();
+    await db.customStatement(
+      'UPDATE dive_tanks SET source_tank_index = tank_order',
+    );
+    await db.customStatement(
+      "UPDATE dive_tanks SET working_pressure = 232 WHERE id = 's-t1'",
+    );
+    await merge();
+    await markBackup();
+
+    final plan = await BackupCylinderSweep(db: db).plan('backup');
+    expect(plan.isEmpty, isTrue);
+  });
 
   test('unmatchedCylinders says what each holds and where it comes '
       'from', () async {

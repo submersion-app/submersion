@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +15,7 @@ import 'package:submersion/features/dive_log/data/services/unmatched_cylinders.d
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -125,6 +128,22 @@ const _sameDiveHint =
 const _notOverlapping =
     "These dives don't overlap in time, so they can't be merged as the same "
     'dive.';
+
+/// Answers each load of the unmatched cylinders only when the test does.
+class _SlowConsolidationService extends FakeDiveConsolidationService {
+  _SlowConsolidationService() : super(mergedDiveId: 'a');
+
+  final loads = <Completer<List<UnmatchedCylinder>>>[];
+
+  @override
+  Future<List<UnmatchedCylinder>> unmatchedCylinders(
+    DiveConsolidationPlan plan,
+  ) {
+    final load = Completer<List<UnmatchedCylinder>>();
+    loads.add(load);
+    return load.future;
+  }
+}
 
 /// Fake [DiveRepository] whose `getDivesByIds` returns canned dives.
 class _FakeDiveRepository implements DiveRepository {
@@ -828,12 +847,10 @@ void main() {
         fromBackup: leftOut,
       );
 
-      Future<FakeDiveConsolidationService> open(
+      Future<void> openWith(
         WidgetTester tester,
-        List<UnmatchedCylinder> unmatched,
+        FakeDiveConsolidationService service,
       ) async {
-        final service = FakeDiveConsolidationService(mergedDiveId: 'a')
-          ..unmatched = unmatched;
         final pair = _skewedPair();
         await pumpCombineDialog(
           tester,
@@ -856,7 +873,22 @@ void main() {
           ],
           consolidationService: service,
         );
+      }
+
+      Future<FakeDiveConsolidationService> open(
+        WidgetTester tester,
+        List<UnmatchedCylinder> unmatched,
+      ) async {
+        final service = FakeDiveConsolidationService(mergedDiveId: 'a')
+          ..unmatched = unmatched;
+        await openWith(tester, service);
         return service;
+      }
+
+      Future<void> tap(WidgetTester tester, Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
       }
 
       Future<void> confirm(WidgetTester tester) async {
@@ -912,6 +944,40 @@ void main() {
 
         expect(service.capturedAlignment, ConsolidationAlignment.starts);
         expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
+      testWidgets('the choice survives a look at Join', (tester) async {
+        final service = await open(tester, [
+          cylinder('b1', leftOut: true),
+          cylinder('b2'),
+        ]);
+        await tap(tester, find.byKey(const ValueKey('unmatched_b1')));
+        await tap(tester, find.byKey(const ValueKey('unmatched_b2')));
+        await tap(tester, find.text('Join into one dive'));
+        await tap(tester, find.text('Merge as another computer'));
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
+      testWidgets('a load that ends late leaves the choice alone', (
+        tester,
+      ) async {
+        final service = _SlowConsolidationService();
+        await openWith(tester, service);
+        // To the other dive as primary and back, before anything has loaded.
+        await tap(tester, find.byType(RadioListTile<String>).at(1));
+        await tap(tester, find.byType(RadioListTile<String>).at(0));
+        expect(service.loads, hasLength(3));
+
+        final cylinders = [cylinder('b1', leftOut: true), cylinder('b2')];
+        service.loads.last.complete(cylinders);
+        await tester.pumpAndSettle();
+        await tap(tester, find.byKey(const ValueKey('unmatched_b2')));
+        service.loads.first.complete(cylinders);
+        await tester.pumpAndSettle();
+
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b1', 'b2'});
       });
 
       testWidgets('untouched, the preset choice is passed on', (tester) async {

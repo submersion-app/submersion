@@ -149,6 +149,7 @@ class BackupCylinderSweep {
     )..where((t) => t.diveId.isIn(diveIds))).get()) {
       (byDive[tank.diveId] ??= []).add(tank);
     }
+    final bySource = await computersBySource(db, diveIds);
     final unnamedSources = <String, Set<String>>{};
     for (final source in await (db.select(
       db.diveDataSources,
@@ -164,19 +165,25 @@ class BackupCylinderSweep {
     ]);
     return {
       for (final MapEntry(key: diveId, value: tanks) in byDive.entries)
-        diveId: _extrasAmong(computerId, [
-          for (final t in tanks)
-            if (!placeholders.contains(t.id)) t,
-        ], unnamedSources: unnamedSources[diveId] ?? const {}),
+        diveId: _extrasAmong(
+          computerId,
+          [
+            for (final t in tanks)
+              if (!placeholders.contains(t.id)) t,
+          ],
+          bySource: bySource,
+          unnamedSources: unnamedSources[diveId] ?? {},
+        ),
     };
   }
 
   /// The cylinders of one dive, out of [tanks], that only [computerId] lists
-  /// and the dive can lose. [unnamedSources] are its recordings that name no
-  /// computer.
+  /// and the dive can lose. [bySource] are the computers the recordings name
+  /// ([computersBySource]), and [unnamedSources] the dive's that name none.
   List<String> _extrasAmong(
     String computerId,
     List<DiveTank> tanks, {
+    required Map<String, String> bySource,
     required Set<String> unnamedSources,
   }) {
     List<String> sharedBy(DiveTank t) =>
@@ -197,9 +204,13 @@ class BackupCylinderSweep {
         !unnamedOrders.any((order) => order < t.tankOrder);
 
     // The computer id alone does not say the computer recorded it: a merge
-    // stamps it on every cylinder of the dive, one added by hand too.
+    // stamps it on every cylinder of the dive, one added by hand and one of
+    // a third computer too.
+    bool isOwn(DiveTank t) =>
+        (bySource[t.sourceId] ?? t.computerId) == computerId;
     bool isExtra(DiveTank t) =>
         t.computerId == computerId &&
+        isOwn(t) &&
         (t.sourceTankIndex ?? kNoSourceTankIndex) != kNoSourceTankIndex &&
         sharedBy(t).isEmpty &&
         !mayBeShared(t);
@@ -209,7 +220,8 @@ class BackupCylinderSweep {
     final extras = tanks.where(isExtra).toList()
       ..sort((a, b) => a.tankOrder.compareTo(b.tankOrder));
     final setGas = soleGasOf(extras, _roleOf);
-    final kept = setGas != null && _isSetGas(setGas, computerId, tanks, isExtra)
+    final kept =
+        setGas != null && _isSetGas(setGas, computerId, tanks, isOwn, isExtra)
         ? setGas.id
         : null;
     return [
@@ -227,19 +239,20 @@ class BackupCylinderSweep {
     DiveTank candidate,
     String computerId,
     List<DiveTank> tanks,
+    bool Function(DiveTank) isOwn,
     bool Function(DiveTank) isExtra,
   ) {
     final rank = startingGasRank(_roleOf(candidate))!;
     final index = candidate.sourceTankIndex!;
     return !tanks.any((t) {
-      final isOwn = t.computerId == computerId;
+      final own = isOwn(t);
       final shares =
           decodeSharedComputerIds(t.sharedComputerIds) ?? const <String>[];
-      final isListed = isOwn ? !isExtra(t) : shares.contains(computerId);
+      final isListed = own ? !isExtra(t) : shares.contains(computerId);
       final otherRank = startingGasRank(_roleOf(t));
       if (!isListed || otherRank == null || otherRank > rank) return false;
       if (otherRank < rank) return true;
-      final otherIndex = isOwn ? t.sourceTankIndex : null;
+      final otherIndex = own ? t.sourceTankIndex : null;
       return otherIndex == null ? index > 0 : otherIndex <= index;
     });
   }

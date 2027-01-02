@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/dive_computer/data/services/backup_cylinder_sweep.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_merge_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
@@ -212,6 +214,25 @@ void main() {
     expect((await RemovedCylinders.read(db, 'a')).removed, isEmpty);
   });
 
+  test('the undo is whole where the dive had a safety review', () async {
+    await dive('a');
+    await tank('a', 'dil', 'main', o2: 21, shared: '["backup"]');
+    await tank('a', 'extra', 'backup', order: 1);
+    Future<void> review() => db.customStatement(
+      "INSERT INTO dive_safety_reviews (dive_id, engine_version, reviewed_at) "
+      "VALUES ('a', 1, 1)",
+    );
+    await review();
+
+    final result = await removeAll(await sweep.plan('backup'));
+    expect(await tankIds(), {'a-dil'});
+    // The refresh after the run grades the dive again.
+    await review();
+
+    expect(await undoChangeLogOperation(result.operationId), isTrue);
+    expect(await tankIds(), {'a-dil', 'a-extra'});
+  });
+
   test('the last cylinder that says which gas the backup was set to '
       'stays', () async {
     await dive('a');
@@ -235,6 +256,74 @@ void main() {
     expect((await sweep.plan('backup')).unused, {
       'file': ['file-x'],
     });
+  });
+
+  test('a cylinder a merge brought from a third computer stays, and does not '
+      'hide the gas the backup was set to', () async {
+    await dive('a');
+    await db.customStatement(
+      "INSERT INTO dive_computers (id, name, created_at, updated_at) "
+      "VALUES ('third', 'third', 1, 1)",
+    );
+    await db.customStatement(
+      "INSERT INTO dive_data_sources (id, dive_id, computer_id, is_primary, "
+      "imported_at, created_at) VALUES ('a-third', 'a', 'third', 0, 1, 1)",
+    );
+    await tank('a', 'm', 'main', o2: 32, role: 'backGas');
+    // Merged into the backup's dive first, so it carries its computer.
+    await tank('a', 'dil', 'backup', o2: 10, role: 'diluent', order: 1);
+    await db.customStatement(
+      "UPDATE dive_tanks SET source_id = 'a-third' WHERE id = 'a-dil'",
+    );
+    await tank('a', 'set', 'backup', o2: 36, role: 'backGas', order: 2);
+    await tank('a', 'extra', 'backup', order: 3);
+
+    expect((await sweep.plan('backup')).unused, {
+      'a': ['a-extra'],
+    });
+  });
+
+  test('a second record of the backup, merged into it since, counts as '
+      'the backup', () async {
+    await db.customStatement(
+      "INSERT INTO dive_computers (id, name, created_at, updated_at) "
+      "VALUES ('twin', 'backup', 1, 1)",
+    );
+    for (final id in const ['a', 'b']) {
+      await dive(id);
+      await tank(
+        id,
+        'dil',
+        'main',
+        o2: 21,
+        role: 'diluent',
+        shared: '["twin"]',
+      );
+      await tank(id, 'extra', 'twin', order: 1);
+    }
+    // As a merge that left out a cylinder of the second record writes it.
+    await const RemovedCylinders(
+      removed: [
+        RemovedCylinder(tankOrder: 2, sourceTankIndex: 2, computerId: 'twin'),
+      ],
+    ).write(
+      db,
+      SyncRepository(database: db),
+      diveId: 'a',
+      now: nowMs,
+    );
+
+    await DiveComputerMergeRepository().mergeComputers(
+      survivorId: 'backup',
+      duplicateIds: ['twin'],
+    );
+
+    expect((await sweep.plan('backup')).unused, {
+      'a': ['a-extra'],
+      'b': ['b-extra'],
+    });
+    final removed = (await RemovedCylinders.read(db, 'a')).removed.single;
+    expect(removed.isParsedTank(computerId: 'backup', index: 2), isTrue);
   });
 
   test('a cylinder the computer did not record stays', () async {

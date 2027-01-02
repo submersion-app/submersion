@@ -176,7 +176,7 @@ Turn on **Backup computer** on the computer's page to leave them out. From then 
 - If your main computer recorded no cylinder to breathe from, the backup's are all added.
 - The gas the backup was set to (the diluent, or the first back gas) stays when your main computer does not list it, even if other cylinders match, so the backup's own recording is still calculated with the right gas.
 
-On a dive where the backup is the only or the primary computer, its cylinders count as usual.
+On a dive where the backup is the primary computer, or the only source, its cylinders count as usual. A cylinder you entered by hand counts as the primary's: when you merge the backup into a dive you logged yourself with a cylinder, its extra cylinders are left out, even if it was the only computer you wore.
 
 You can decide differently for one import: on the review step of a dive computer download, open **Options** and change **Leave out extra cylinders**. In **Combine dives**, every cylinder only the other computer lists has a tick of its own, and your main computer is selected as the primary one even if the backup started first.
 

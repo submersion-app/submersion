@@ -13,6 +13,7 @@ import 'package:submersion/features/equipment/data/services/equipment_item_fold.
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_computer_lists.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
     as domain;
@@ -386,6 +387,7 @@ class DiveComputerMergeRepository {
       _db.tankPressureSeries.diveId,
       _db.tankPressureSeries.computerId,
     );
+    ids.addAll(await divesListingComputers(_db, computerIds));
     return ids;
   }
 
@@ -417,6 +419,13 @@ class DiveComputerMergeRepository {
       _db.diveTanks,
     )..where((t) => t.computerId.isIn(fromIds))).write(
       db.DiveTanksCompanion(computerId: Value(toId), hlc: Value(repointedAt)),
+    );
+    await repointListedComputers(
+      _db,
+      fromIds,
+      toId,
+      rowClock: repointedAt,
+      now: now,
     );
     // A fresh clock on the moved events: re-pointed onto the survivor, they
     // join any scope tombstone it already has on their dive (#1926), and

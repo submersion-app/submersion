@@ -2,8 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' hide Dive, DiveTank;
-import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_edit_log.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_recorded_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
@@ -21,35 +21,6 @@ enum CylinderHold {
   readings,
 }
 
-/// Whether the diver changed the size, mix or role of cylinder `t`, read off
-/// the change log: a cylinder edited before hand-set marks existed has none,
-/// and its working pressure, material and preset never get one. A change no
-/// operation claims is the diver's, as the log itself reads it. Bound to the
-/// labels of the diver's own bulk edits; any other label is a job that
-/// rewrites cylinders by itself.
-const _editedByDiver =
-    'EXISTS (SELECT 1 FROM change_log_events e '
-    'JOIN change_log_fields f ON f.event_id = e.id '
-    'LEFT JOIN change_log_operations o ON o.id = e.operation_id '
-    "WHERE e.table_name = 'dive_tanks' AND e.record_id = t.id "
-    "AND e.action = 'U' AND f.column_name IN ('o2_percent', 'he_percent', "
-    "'volume', 'working_pressure', 'tank_material', 'preset_name', "
-    "'tank_role') "
-    "AND (o.id IS NULL OR (o.source IN ('manual', 'agent') "
-    "AND (o.label IS NULL OR o.label IN ('${ChangeLogLabels.bulkEdit}', "
-    "'${ChangeLogLabels.tableEditor}')))))";
-
-/// The diver's registry entry for the channel cylinder `t` came in on. A
-/// download links its gear and names the cylinder from it, whether or not
-/// the transmitter reported anything (`applyTransmitterRegistry`).
-const _registryEntry =
-    'FROM transmitters x '
-    'JOIN dives d ON d.id = t.dive_id '
-    'LEFT JOIN cylinder_config_items i '
-    'ON i.transmitter_equipment_id = x.transmitter_equipment_id '
-    'WHERE x.dive_computer_id = COALESCE(t.computer_id, d.computer_id) '
-    'AND x.channel_index = t.source_tank_index';
-
 /// What each of [tankIds] holds of its own. One with nothing but its mix,
 /// size and role is not in the answer: a gas a computer had programmed
 /// leaves exactly that behind, with the gear link and the name of the
@@ -59,6 +30,7 @@ Future<Map<String, CylinderHold>> cylinderHolds(
   Iterable<String> tankIds,
 ) async {
   final holds = <String, CylinderHold>{};
+  final edited = await cylindersEditedInLog(db, tankIds);
   for (final chunk in seriesIdChunks(tankIds.toList())) {
     final marks = List.filled(chunk.length, '?').join(',');
     final rows = await db
@@ -70,14 +42,13 @@ Future<Map<String, CylinderHold>> cylinderHolds(
           'OR t.regulator_equipment_id IS NOT NULL '
           "OR COALESCE(t.extra_regulator_ids, '[]') NOT IN ('', '[]') "
           'OR t.trip_cylinder_id IS NOT NULL OR t.fill_card_id IS NOT NULL '
-          'OR t.surface_breathing_duration IS NOT NULL '
-          'OR $_editedByDiver) AS by_diver, '
+          'OR t.surface_breathing_duration IS NOT NULL) AS by_diver, '
           "(COALESCE(t.tank_name, '') <> '' "
           'OR t.equipment_id IS NOT NULL) AS is_identified, '
           "((COALESCE(t.tank_name, '') = '' OR EXISTS (SELECT 1 "
-          '$_registryEntry AND TRIM(i.label) = t.tank_name)) '
+          '$cylinderRegistryEntrySql AND TRIM(i.label) = t.tank_name)) '
           'AND (t.equipment_id IS NULL OR EXISTS (SELECT 1 '
-          '$_registryEntry AND x.equipment_id = t.equipment_id))) '
+          '$cylinderRegistryEntrySql AND x.equipment_id = t.equipment_id))) '
           'AS by_registry, '
           '(t.start_pressure IS NOT NULL OR t.end_pressure IS NOT NULL '
           'OR COALESCE(t.usage_duration, 0) > 0 '
@@ -93,6 +64,7 @@ Future<Map<String, CylinderHold>> cylinderHolds(
           readsFrom: {
             db.diveTanks,
             db.dives,
+            db.diveDataSources,
             db.transmitters,
             db.cylinderConfigItems,
             db.tankPressureSeries,
@@ -109,7 +81,7 @@ Future<Map<String, CylinderHold>> cylinderHolds(
       final isIdentified =
           row.read<bool>('is_identified') &&
           (hasReadings || !row.read<bool>('by_registry'));
-      if (row.read<bool>('by_diver') || isIdentified) {
+      if (row.read<bool>('by_diver') || edited.contains(id) || isIdentified) {
         holds[id] = CylinderHold.diver;
       } else if (hasReadings) {
         holds[id] = CylinderHold.readings;
@@ -184,12 +156,19 @@ bool _isFromReading(DiveTank tank) =>
     tank.sourceId != null ||
     tank.transmitterSerial != null;
 
-/// The computers that list [tank] on [dive]: the one its row belongs to,
-/// else the dive's, and those an earlier merge recorded on it. The first is
-/// null when neither the row nor the dive names one.
-Set<String?> _computersListing(DiveTank tank, Dive dive) => {
-  tank.computerId ?? dive.computerId,
-  ...?tank.sharedComputerIds,
+/// Source id to the computer it names, for the sources of [diveIds] that
+/// name one. A merge stamps its dive's computer on every cylinder it copies,
+/// one a third computer recorded too, but leaves each with its source: that
+/// source tells whose a cylinder is, and its row only where the source does
+/// not.
+Future<Map<String, String>> computersBySource(
+  AppDatabase db,
+  Iterable<String> diveIds,
+) async => {
+  for (final source in await (db.select(
+    db.diveDataSources,
+  )..where((s) => s.diveId.isIn(diveIds))).get())
+    source.id: ?source.computerId,
 };
 
 /// The cylinders [plan] would add to the primary dive, in its order.
@@ -209,6 +188,15 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
     (t) => t.role.isBreathingGas && !removedTankIds.contains(t.id),
   );
   if (!keepsOne) return const [];
+  final bySource = await computersBySource(db, [
+    for (final dive in plan.secondaries) dive.id,
+  ]);
+  // The computer that recorded the cylinder, else the dive's, and those an
+  // earlier merge recorded on it. The first is null when nothing names one.
+  Set<String?> computersListing(DiveTank tank, Dive dive) => {
+    bySource[tank.sourceId] ?? tank.computerId ?? dive.computerId,
+    ...?tank.sharedComputerIds,
+  };
   final unmatched = <({DiveTank tank, Dive dive, bool soleGas})>[];
   for (final dive in plan.secondaries) {
     if (plan.duplicateIds.contains(dive.id)) continue;
@@ -222,7 +210,7 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
               (t) =>
                   _isFromReading(t) &&
                   !removedTankIds.contains(t.id) &&
-                  _computersListing(t, dive).contains(computer),
+                  computersListing(t, dive).contains(computer),
             ),
             (t) => t.role,
           )?.id ==
@@ -230,7 +218,7 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
       unmatched.add((
         tank: tank,
         dive: dive,
-        soleGas: _computersListing(tank, dive).any(isSetGasOf),
+        soleGas: computersListing(tank, dive).any(isSetGasOf),
       ));
     }
   }
@@ -246,7 +234,7 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
   // computer lists too is not only a backup's.
   bool isFromBackup(DiveTank tank, Dive dive) =>
       _isFromReading(tank) &&
-      _computersListing(tank, dive).every(
+      computersListing(tank, dive).every(
         (computer) => treatAsBackup != null && computer == dive.computerId
             ? computer != null && treatAsBackup
             : backups.contains(computer),

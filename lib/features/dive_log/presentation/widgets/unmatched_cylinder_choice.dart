@@ -18,12 +18,22 @@ class UnmatchedCylinderChoice extends StatefulWidget {
     super.key,
     required this.plan,
     required this.load,
+    required this.ticks,
+    required this.onTicked,
     required this.onChanged,
   });
 
   final DiveConsolidationPlan plan;
   final Future<List<UnmatchedCylinder>> Function(DiveConsolidationPlan plan)
   load;
+
+  /// The cylinders the diver ticked or unticked, by id. The parent keeps
+  /// them, so they outlive this list and whatever it loads; every other
+  /// cylinder shows its default.
+  final Map<String, bool> ticks;
+
+  /// Told [ticks] with the diver's latest one.
+  final ValueChanged<Map<String, bool>> onTicked;
 
   /// Told the cylinders to leave out, or null while they are not known, when
   /// the merge follows each computer's own setting.
@@ -36,7 +46,14 @@ class UnmatchedCylinderChoice extends StatefulWidget {
 
 class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
   List<UnmatchedCylinder> _cylinders = const [];
-  Set<String> _leftOut = const {};
+
+  static bool _isAdded(UnmatchedCylinder c, Map<String, bool> ticks) =>
+      ticks[c.tankId] ?? !c.leftOutByDefault;
+
+  Set<String> _leftOut(Map<String, bool> ticks) => {
+    for (final c in _cylinders)
+      if (!_isAdded(c, ticks)) c.tankId,
+  };
 
   @override
   void initState() {
@@ -50,9 +67,9 @@ class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
     if (!_matchesSame(old.plan, widget.plan)) _load();
   }
 
-  /// Whether [a] and [b] match the same cylinders, so the diver's ticks still
-  /// stand. Another primary does not; another alignment only moves the
-  /// recordings in time.
+  /// Whether [a] and [b] match the same cylinders, so the list still stands.
+  /// Another primary does not; another alignment only moves the recordings in
+  /// time.
   static bool _matchesSame(DiveConsolidationPlan a, DiveConsolidationPlan b) =>
       identical(a, b) ||
       (a.primary.id == b.primary.id &&
@@ -69,7 +86,6 @@ class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
   Future<void> _load() async {
     final plan = widget.plan;
     _cylinders = const [];
-    _leftOut = const {};
     widget.onChanged(null);
     final List<UnmatchedCylinder> cylinders;
     try {
@@ -79,25 +95,14 @@ class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
       return;
     }
     if (!mounted || !_matchesSame(plan, widget.plan)) return;
-    setState(() {
-      _cylinders = cylinders;
-      _leftOut = {
-        for (final c in cylinders)
-          if (c.leftOutByDefault) c.tankId,
-      };
-    });
-    widget.onChanged(_leftOut);
+    setState(() => _cylinders = cylinders);
+    widget.onChanged(_leftOut(widget.ticks));
   }
 
   void _set(String tankId, bool add) {
-    setState(() {
-      _leftOut = {
-        for (final id in _leftOut)
-          if (id != tankId) id,
-        if (!add) tankId,
-      };
-    });
-    widget.onChanged(_leftOut);
+    final ticks = {...widget.ticks, tankId: add};
+    widget.onTicked(ticks);
+    widget.onChanged(_leftOut(ticks));
   }
 
   @override
@@ -145,7 +150,7 @@ class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
                   l10n.diveLog_consolidate_unmatchedEdited,
                 ),
               },
-              value: !_leftOut.contains(c.tankId),
+              value: _isAdded(c, widget.ticks),
               onChanged: (add) => _set(c.tankId, add ?? false),
             ),
       ],

@@ -81,6 +81,10 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
   /// while the choice is each computer's own setting.
   Set<String>? _leaveOut;
 
+  /// The cylinders the diver ticked or unticked, by id. Kept here, since the
+  /// list goes away while the diver looks at Join.
+  Map<String, bool> _cylinderTicks = const {};
+
   /// The consolidation classification and plan, kept between frames.
   late final _preview = ConsolidationPreviewCache(_dives!);
 
@@ -710,6 +714,8 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
                     load: ref
                         .read(diveConsolidationServiceProvider)
                         .unmatchedCylinders,
+                    ticks: _cylinderTicks,
+                    onTicked: (ticks) => setState(() => _cylinderTicks = ticks),
                     onChanged: (ids) => _leaveOut = ids,
                   ),
                 ],

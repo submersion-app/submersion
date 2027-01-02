@@ -297,15 +297,24 @@ class DiveComputerAdapter
   /// The computer used for import (set during discovery or provided at construction).
   DiveComputer? get computer => _computer ?? _knownComputer;
 
-  /// The diver's choice for this import; null follows the computer's setting.
-  bool? _treatAsBackup;
+  /// The diver's choice for this import, and the computer it was made for.
+  ({String? computerId, bool value})? _backupChoice;
+
+  /// The choice for [computer], or null to follow its setting. A download
+  /// can turn out to come from another computer than the last one did, and
+  /// the choice is not about that one's cylinders.
+  bool? get _treatAsBackup => switch (_backupChoice) {
+    final choice? when choice.computerId == computer?.id => choice.value,
+    _ => null,
+  };
 
   @override
   bool get treatsComputerAsBackup =>
       _treatAsBackup ?? computer?.isBackup ?? false;
 
   @override
-  set treatsComputerAsBackup(bool value) => _treatAsBackup = value;
+  set treatsComputerAsBackup(bool value) =>
+      _backupChoice = (computerId: computer?.id, value: value);
 
   /// Load the list of downloaded dives into this adapter.
   ///
@@ -570,7 +579,7 @@ class DiveComputerAdapter
   @override
   void resetState() {
     _sinceCutoff = null;
-    _treatAsBackup = null;
+    _backupChoice = null;
     _chosenDiverId = null;
     _ownerDiverId = null;
     _downloadInterrupted = false;
