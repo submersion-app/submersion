@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_hypercapnia_control.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_ppo2_bands_control.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_stressed_rmv_from_defaults.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
 import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
@@ -53,7 +54,6 @@ class PlanGasOptionsSection extends ConsumerWidget {
         ? settingsBand
         : SettingsNotifier.ppO2DecoBandFloorOnGrid(planFlatPpO2);
     final stressedFactor = ref.watch(plannerSacStressedFactorProvider);
-    final settingsNotifier = ref.read(settingsProvider.notifier);
     // The stressed rate the bailout falls back to, resolved the same way as
     // PlanEngineConfig.sacStressedFor.
     final double stressedRmv = state.sacStressed ?? bottomRmv * stressedFactor;
@@ -125,22 +125,10 @@ class PlanGasOptionsSection extends ConsumerWidget {
             },
           )
         else
-          PlanNumberField(
-            key: const ValueKey(_StressedRmvMode.factor),
-            label: context.l10n.divePlanner_gasOptions_sacStressedFactor,
-            value: stressedFactor,
-            hintValue: stressedFactor,
-            suffixText: '×',
-            decimals: 1,
-            positiveOnly: true,
-            allowEmpty: false,
-            helperText:
-                context.l10n.divePlanner_gasOptions_sacStressedFactorHelp,
-            onChanged: (value) {
-              if (value != null && value != stressedFactor) {
-                settingsNotifier.setPlannerSacStressedFactor(value);
-              }
-            },
+          PlanStressedRmvFromDefaults(
+            bottomRmv: bottomRmv,
+            factor: stressedFactor,
+            units: units,
           ),
         // Sharing gas with a buddy only counts on an open-circuit plan
         // (PlanEngineConfig.problemSolvingLiters and the minimum gas), so a

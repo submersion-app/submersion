@@ -12740,7 +12740,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      'Noodademhalingsfrequentie die het plan gebruikt. Laat leeg om bodem-RMV × stress-RMV-factor te gebruiken.';
+      'Ademfrequentie in noodgevallen voor dit plan. Kies ‘Gestreste RMV-factor’ om in plaats daarvan de standaardwaarden van de planner te volgen.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Gestreste RMV-factor';
@@ -12748,6 +12748,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'Gebruikt als geen stress-RMV is ingevoerd: bodem-RMV × deze factor = stress-RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Wijzigen in ‘Standaardwaarden planner’';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuten op diepte om een probleem op te lossen voordat de opstijging begint. Het gas dat je in die tijd ademt, komt bij het noodgas.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Aparte deco-ppO2-limieten voor gassen met een laag, gemiddeld en hoog zuurstofgehalte. Als ze aan staan, vervangen ze de enkele deco-ppO2-limiet.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Een hogere ademfrequentie aan het begin van een bailout op open circuit, door ophoping van koolstofdioxide. Na de ingestelde duur gebruikt het plan de RMV onder stress.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

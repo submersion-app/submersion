@@ -12848,7 +12848,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      'Débit respiratoire d\'urgence utilisé par le plan. Laissez vide pour utiliser RMV de fond × facteur RMV sous stress.';
+      'Rythme respiratoire d’urgence pour ce plan. Choisissez « Facteur RMV sous stress » pour suivre plutôt les valeurs par défaut du planificateur.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
@@ -12857,6 +12857,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'Utilisé si aucun RMV majoré n\'est saisi : RMV de fond × ce facteur = RMV majoré.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Modifier dans « Valeurs par défaut du planificateur »';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutes passées en profondeur à gérer un problème avant le début de la remontée. Le gaz respiré pendant ce temps s’ajoute au gaz d’urgence.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Limites de ppO2 de décompression distinctes pour les gaz à teneur en oxygène faible, moyenne et élevée. Une fois activées, elles remplacent la limite unique de ppO2 de décompression.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Un rythme respiratoire plus élevé au début d’un bailout en circuit ouvert, dû à l’accumulation de dioxyde de carbone. Une fois sa durée écoulée, le plan utilise le RMV sous stress.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

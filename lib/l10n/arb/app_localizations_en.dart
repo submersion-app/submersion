@@ -12623,7 +12623,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      'Emergency breathing rate used by the plan. Leave blank to use Bottom RMV × the Stressed RMV factor.';
+      'Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Stressed RMV factor';
@@ -12631,6 +12631,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Change in Planner Defaults';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

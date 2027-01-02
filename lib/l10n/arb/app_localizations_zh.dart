@@ -12175,7 +12175,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      '计划使用的应急呼吸速率。留空则使用底部 RMV × 压力 RMV 系数。';
+      '此计划使用的应急呼吸速率。选择“压力 RMV 系数”可改为采用计划器默认值。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => '压力 RMV 系数';
@@ -12183,6 +12183,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       '未输入应激 RMV 时使用：底部 RMV × 此系数 = 应激 RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '在“计划器默认值”中更改';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '开始上升前在深处处理问题所用的分钟数。这段时间消耗的气体会计入应急气体。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '按气体含氧量低、中、高分别设置的减压 ppO2 上限。启用后，将取代单一的减压 ppO2 上限。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      '开放循环应急上升开始时，因二氧化碳积聚而升高的呼吸速率。设定时长结束后，计划改用压力 RMV。';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '问题处理时间';

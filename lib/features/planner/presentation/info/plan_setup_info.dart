@@ -1,4 +1,5 @@
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/planner/presentation/info/gas_setup_fields.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
@@ -22,13 +23,15 @@ const planSetupSectionKeys = [
 /// [planSetupSectionKeys]), titled [title] as the accordion shows it.
 ///
 /// Without [showsTurnRule], the contingencies are described as a loop plan
-/// shows them, with no turn rule (issue #6258).
+/// shows them, with no turn rule (issue #6258). [gasFields] are the gas
+/// settings on screen, which the gas section's help explains.
 InfoContent planSetupSectionInfo(
   AppLocalizations l10n,
   UnitFormatter units,
   String key, {
   required String title,
   bool showsTurnRule = true,
+  List<GasSetupField> gasFields = GasSetupField.values,
 }) {
   final (summary, howToUse, terms) = switch (key) {
     'deco' => (
@@ -97,92 +100,12 @@ InfoContent planSetupSectionInfo(
     ),
     _ => throw ArgumentError.value(key, 'key', 'no info for this section'),
   };
-  final gasEntries = key == 'gas'
-      ? _gasSetupEntries(l10n, units)
-      : diveTermEntries(l10n, units, terms);
   return InfoContent(
     title: title,
     summary: summary,
-    terms: gasEntries,
+    terms: key == 'gas'
+        ? [for (final field in gasFields) gasSetupEntry(l10n, units, field)]
+        : diveTermEntries(l10n, units, terms),
     howToUse: howToUse,
   );
-}
-
-List<InfoEntry> _gasSetupEntries(AppLocalizations l10n, UnitFormatter units) {
-  String body(DiveTerm term) => diveTermEntry(l10n, units, term).body;
-
-  return [
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_sacBottom,
-      body: body(DiveTerm.rmv),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_label_reserve,
-      body: body(DiveTerm.reserveGas),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_sacDeco,
-      body: body(DiveTerm.rmv),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_sacStressed,
-      body: l10n.divePlanner_gasOptions_sacStressedHelp,
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_sacStressedFactor,
-      body: l10n.divePlanner_gasOptions_sacStressedFactorHelp,
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_sacFactor,
-      body: l10n.divePlanner_gasOptions_sacFactorHelp,
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_problemSolvingMinutes,
-      body: body(DiveTerm.rockBottom),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_gasSwitchStopSeconds,
-      body: l10n.divePlanner_gasOptions_gasSwitchStopHelp,
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_ppO2Bottom,
-      body: body(DiveTerm.ppO2),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_ppO2Deco,
-      body: body(DiveTerm.ppO2),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_ppO2DecoBand1,
-      body: body(DiveTerm.ppO2),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_ppO2DecoBand2,
-      body: body(DiveTerm.ppO2),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_ppO2DecoBand3,
-      body: body(DiveTerm.ppO2),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_maxO2DepthMeters,
-      body: body(DiveTerm.mod),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_hypercapniaAmv,
-      body: body(DiveTerm.hypercapnia),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_hypercapniaMinutes,
-      body: body(DiveTerm.hypercapnia),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_bestMixEnd,
-      body: body(DiveTerm.end),
-    ),
-    InfoEntry(
-      term: l10n.divePlanner_gasOptions_o2Narcotic,
-      body: body(DiveTerm.o2Narcotic),
-    ),
-  ];
 }

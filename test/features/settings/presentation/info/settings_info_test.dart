@@ -54,6 +54,26 @@ void main() {
     }
   });
 
+  test('the planner gas sheet explains its own rows, in their order', () {
+    final content = settingsSectionInfo(
+      l10n,
+      units,
+      SettingsInfoSection.plannerGas,
+    );
+    expect(labels(content), [
+      'Bottom RMV',
+      'Deco RMV',
+      'Stressed RMV factor',
+      'RMV factor',
+      'Problem solving time',
+      'Gas switch stop',
+      'Best mix END',
+      'Reserve',
+      'Per-O2-band deco limits',
+      'Hypercapnia bailout phase',
+    ]);
+  });
+
   test('the gradient factors section explains GF and cites its source', () {
     final content = settingsSectionInfo(
       l10n,

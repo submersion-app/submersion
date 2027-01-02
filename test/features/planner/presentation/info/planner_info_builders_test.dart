@@ -51,17 +51,38 @@ void main() {
       'RMV factor',
       'Problem solving time',
       'Gas switch stop',
+      'Per-O2-band deco limits',
       'Bottom ppO₂',
       'Deco ppO₂',
-      'Deco ppO₂ <=28% O2',
-      'Deco ppO₂ 28-45% O2',
-      'Deco ppO₂ 45-99% O2',
-      'Max depth 100% O2',
-      'Hypercapnia RMV',
-      'Duration',
+      'Maximum depth for 100% O2',
+      'Hypercapnia bailout phase',
       'Best mix END',
       'Treat O₂ as narcotic for this plan',
     ]);
+  });
+
+  test('gas inputs are explained as what they are, not by a related term', () {
+    final gas = planSetupSectionInfo(l10n, units, 'gas', title: 'Gas');
+    String body(String term) =>
+        gas.terms.singleWhere((entry) => entry.term == term).body;
+
+    final problemSolving = body('Problem solving time');
+    expect(problemSolving, contains('Minutes'));
+    expect(problemSolving, isNot(contains('pressure')));
+    final hypercapnia = body('Hypercapnia bailout phase');
+    expect(hypercapnia, contains('breathing rate'));
+    expect(hypercapnia, contains('duration'));
+  });
+
+  test('the stressed RMV help names the choice that clears it', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      expect(
+        l10n.divePlanner_gasOptions_sacStressedHelp,
+        contains(l10n.divePlanner_gasOptions_sacStressedFactor),
+        reason: '$locale',
+      );
+    }
   });
 
   test('on a loop plan the contingencies leave out the turn rule, which '

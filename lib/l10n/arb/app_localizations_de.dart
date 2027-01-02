@@ -12798,7 +12798,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      'Notfall-Atemminutenvolumen des Plans. Leer lassen, um Grund-AMV × Stress-AMV-Faktor zu verwenden.';
+      'Atemminutenvolumen im Notfall für diesen Plan. „Gestresster AMV-Faktor“ wählen, um stattdessen den Planer-Standardwerten zu folgen.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
@@ -12807,6 +12807,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'Wird verwendet, wenn kein Stress-AMV eingegeben ist: Grund-AMV × dieser Faktor = Stress-AMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'In „Planer-Standardwerte“ ändern';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuten auf Tiefe, um ein Problem zu lösen, bevor der Aufstieg beginnt. Das in dieser Zeit veratmete Gas kommt zum Notfallgas hinzu.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Getrennte Deko-ppO2-Grenzen für Gase mit niedrigem, mittlerem und hohem Sauerstoffanteil. Wenn aktiv, ersetzen sie die einzelne Deko-ppO2-Grenze.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Ein erhöhtes Atemminutenvolumen zu Beginn eines Bailouts mit offenem Kreislauf, verursacht durch angereichertes Kohlendioxid. Nach Ablauf der Dauer rechnet der Plan mit dem AMV unter Stress.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

@@ -12336,7 +12336,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      '計画で使用する緊急時の呼吸率。空欄にすると、ボトムRMV × ストレス時RMV係数を使用します。';
+      'このプランで使う緊急時の呼吸量です。プランナーのデフォルトに従うには「ストレス時RMV係数」を選びます。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'ストレス時RMV係数';
@@ -12344,6 +12344,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '「プランナーのデフォルト」で変更';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '浮上を始める前に、水深にとどまって問題に対処する時間（分）です。その間に消費するガスは緊急用のガス量に加算されます。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '酸素濃度が低い、中程度、高いガスごとに分けた減圧時のppO2上限です。オンにすると、単一の減圧時ppO2上限に代わって使われます。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'オープンサーキットへのベイルアウト開始時に、二酸化炭素の蓄積で高くなる呼吸量です。設定した継続時間が過ぎると、プランはストレス時RMVを使います。';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';

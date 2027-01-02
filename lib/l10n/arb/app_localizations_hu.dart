@@ -12784,7 +12784,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      'A terv vészhelyzeti légzési sebessége. Hagyja üresen az alap-RMV × stresszelt RMV-szorzó használatához.';
+      'Vészhelyzeti légzési ütem ehhez a tervhez. Válassza a(z) „Stresszelt RMV-szorzó” lehetőséget, ha inkább a tervező alapértékeit követné.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
@@ -12793,6 +12793,22 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'Ha nincs megadva stresszelt RMV: alap-RMV × ez a szorzó = stresszelt RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Módosítás itt: Tervező alapértékei';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'A mélyben egy probléma megoldásával töltött percek az emelkedés megkezdése előtt. Az ez alatt belélegzett gáz hozzáadódik a vészhelyzeti gázhoz.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Külön dekompressziós ppO2-határok az alacsony, közepes és magas oxigéntartalmú gázokhoz. Bekapcsolva az egyetlen dekompressziós ppO2-határt váltják fel.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Magasabb légzési ütem a nyílt körös bailout elején, amelyet a szén-dioxid felhalmozódása okoz. Az időtartam letelte után a terv a stresszelt RMV-vel számol.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

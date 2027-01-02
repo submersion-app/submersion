@@ -13018,7 +13018,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacStressedHelp =>
-      'معدل التنفس في حالات الطوارئ الذي تستخدمه الخطة. اتركه فارغًا لاستخدام RMV الأساسي × معامل RMV تحت الضغط.';
+      'معدل التنفس في حالات الطوارئ لهذه الخطة. اختر «معامل RMV تحت الضغط» لاتباع الإعدادات الافتراضية للمخطط بدلًا من ذلك.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'معامل RMV تحت الضغط';
@@ -13026,6 +13026,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get divePlanner_gasOptions_sacStressedFactorHelp =>
       'المعامل المستخدم عند عدم إدخال RMV تحت الضغط: RMV الأساسي × هذا المعامل = RMV تحت الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'التغيير في «الإعدادات الافتراضية للمخطط»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'الدقائق التي تُقضى في العمق لمعالجة مشكلة قبل بدء الصعود. يُضاف الغاز المستهلك خلال هذه المدة إلى غاز الطوارئ.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'حدود ppO2 منفصلة لإزالة الضغط للغازات ذات نسبة الأكسجين المنخفضة والمتوسطة والعالية. عند تفعيلها تحل محل الحد الواحد لـ ppO2 أثناء إزالة الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'معدل تنفس أعلى في بداية الخروج الطارئ OC، بسبب تراكم ثاني أكسيد الكربون. بعد انتهاء مدته تستخدم الخطة RMV تحت الضغط.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'زمن حل المشكلة';

@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/presentation/providers/planner_layou
 import 'package:submersion/features/planner/presentation/widgets/ccr_settings_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_sheet.dart';
 
 import '../../../helpers/info_sheets.dart';
 import '../../../helpers/test_app.dart';
@@ -152,6 +153,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('turn rule'), findsWidgets);
   });
+
+  for (final (name, mode, customBands) in [
+    ('open circuit', domain.PlanMode.oc, false),
+    ('a loop', domain.PlanMode.ccr, false),
+    ('custom ppO2 bands', domain.PlanMode.oc, true),
+  ]) {
+    testWidgets('the gas info sheet explains what the form shows: $name', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanSetupAccordion)),
+      );
+      final editor = container.read(divePlanNotifierProvider.notifier);
+      editor.updateMode(mode);
+      if (customBands) editor.updateGasOptions(ppO2DecoBand1: 1.4);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gas'));
+      await tester.pumpAndSettle();
+
+      const optional = {'RMV factor', 'Deco ppO₂', 'Hypercapnia bailout phase'};
+      final shown = {
+        for (final label in optional)
+          if (find.text(label).evaluate().isNotEmpty) label,
+      };
+      expect(shown, switch (name) {
+        'open circuit' => {'RMV factor', 'Deco ppO₂'},
+        'a loop' => {'Deco ppO₂', 'Hypercapnia bailout phase'},
+        _ => {'RMV factor'},
+      });
+
+      final info = find.descendant(
+        of: find.byKey(const ValueKey('planSetup_gas')),
+        matching: find.byType(HeaderInfoButton),
+      );
+      await tester.ensureVisible(info);
+      await tester.tap(info);
+      await tester.pumpAndSettle();
+      final terms = tester
+          .widget<InfoSheetBody>(find.byType(InfoSheetBody))
+          .content
+          .terms
+          .map((entry) => entry.term)
+          .toSet();
+      expect(terms.intersection(optional), shown);
+      // Every term is a name the form itself carries.
+      for (final term in terms) {
+        expect(
+          find.descendant(
+            of: find.byType(PlanSetupAccordion),
+            matching: find.text(term),
+          ),
+          findsWidgets,
+          reason: term,
+        );
+      }
+    });
+  }
 
   testWidgets('setup focus expands the requested section and clears', (
     tester,
