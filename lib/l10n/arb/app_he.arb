@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "לא להוסיף בלונים מיותרים",
   "universalImport_label_leaveOutCylindersSubtitle": "למחשב גיבוי: בעת מיזוג צלילה, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.",
   "changeLog_label_removeBackupCylinders": "הוסרו בלונים מיותרים של מחשב גיבוי",
-  "diveComputer_backup_count": "בלונים: {cylinders}, צלילות: {dives}"
+  "diveComputer_backup_count": "בלונים: {cylinders}, צלילות: {dives}",
+  "diveLog_edit_recordingValidity": "מהימנות החשיפה המתועדת",
+  "diveLog_edit_recordingValidity_valid": "תיעוד רגיל",
+  "diveLog_edit_recordingValidity_nonExposure": "סינתטי / ללא חשיפה",
+  "diveLog_edit_recordingValidity_uncertainExposure": "חשיפה אמיתית / לא ודאית"
 }

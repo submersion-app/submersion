@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "不添加多余气瓶",
   "universalImport_label_leaveOutCylindersSubtitle": "适用于备用电脑：合并潜水时，不添加仅此电脑列出的气瓶。有压力数据或换气记录的气瓶会保留。",
   "changeLog_label_removeBackupCylinders": "已移除备用电脑的多余气瓶",
-  "diveComputer_backup_count": "{dives, plural, other{{dives} 次潜水}}中的{cylinders, plural, other{{cylinders} 个气瓶}}"
+  "diveComputer_backup_count": "{dives, plural, other{{dives} 次潜水}}中的{cylinders, plural, other{{cylinders} 个气瓶}}",
+  "diveLog_edit_recordingValidity": "记录暴露的可信度",
+  "diveLog_edit_recordingValidity_valid": "正常记录",
+  "diveLog_edit_recordingValidity_nonExposure": "合成／无暴露",
+  "diveLog_edit_recordingValidity_uncertainExposure": "实际暴露／不确定"
 }

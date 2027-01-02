@@ -66,6 +66,18 @@ void main() {
     expect(sightings.single.notes, 'cleaning station');
   });
 
+  test('a recording-validity marker reaches the imported dive', () async {
+    final diveId = await importDive({
+      'dateTime': DateTime.utc(2024, 6, 1, 9, 30),
+      'recordingValidity': 'uncertainExposure',
+    });
+
+    expect(
+      (await DiveRepository().getDiveById(diveId))!.recordingValidity.name,
+      'uncertainExposure',
+    );
+  });
+
   test('a sighting keeps how many the file recorded (issue #4337)', () async {
     final diveId = await importDive({
       'dateTime': DateTime.utc(2024, 6, 1, 9, 30),

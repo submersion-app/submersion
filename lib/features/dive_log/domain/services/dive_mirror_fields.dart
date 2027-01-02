@@ -76,6 +76,7 @@ const Set<String> kUnmirroredDiveFields = {
   'isFavorite',
   'excludedFromStats',
   'excludedFromGasStats',
+  'recordingValidity',
   'gasSwitchesEdited',
   // The diver's own corrections to this dive's values (issue #4909).
   'handSetFields',

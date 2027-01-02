@@ -1814,6 +1814,18 @@ class UddfFullImportService {
       if (excludedFromGasStats?.toLowerCase() == 'true') {
         diveData['excludedFromGasStats'] = true;
       }
+      final recordingValidity = UddfImportParsers.getElementText(
+        afterElement,
+        'recordingvalidity',
+      );
+      if (recordingValidity != null &&
+          {
+            'valid',
+            'nonExposure',
+            'uncertainExposure',
+          }.contains(recordingValidity)) {
+        diveData['recordingValidity'] = recordingValidity;
+      }
       final gasSwitchesEdited = UddfImportParsers.getElementText(
         afterElement,
         'gasswitchesedited',

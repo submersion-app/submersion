@@ -66132,6 +66132,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_group_statistics => 'Statistieken';
 
   @override
+  String get diveLog_edit_recordingValidity =>
+      'Betrouwbaarheid van de geregistreerde blootstelling';
+
+  @override
+  String get diveLog_edit_recordingValidity_valid => 'Normale registratie';
+
+  @override
+  String get diveLog_edit_recordingValidity_nonExposure =>
+      'Synthetisch / geen blootstelling';
+
+  @override
+  String get diveLog_edit_recordingValidity_uncertainExposure =>
+      'Werkelijke blootstelling / onzeker';
+
+  @override
   String get diveLog_edit_summary_gasExcluded => 'Gas uitgesloten';
 
   @override

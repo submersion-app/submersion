@@ -67714,6 +67714,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_group_statistics => 'الإحصائيات';
 
   @override
+  String get diveLog_edit_recordingValidity => 'موثوقية التعرض المسجل';
+
+  @override
+  String get diveLog_edit_recordingValidity_valid => 'تسجيل عادي';
+
+  @override
+  String get diveLog_edit_recordingValidity_nonExposure => 'اصطناعي / دون تعرض';
+
+  @override
+  String get diveLog_edit_recordingValidity_uncertainExposure =>
+      'تعرض حقيقي / غير مؤكد';
+
+  @override
   String get diveLog_edit_summary_gasExcluded => 'الغاز مستبعد';
 
   @override

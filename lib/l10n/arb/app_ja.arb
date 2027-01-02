@@ -22665,5 +22665,9 @@
   "universalImport_label_leaveOutCylinders": "余分なシリンダーを追加しない",
   "universalImport_label_leaveOutCylindersSubtitle": "バックアップ用コンピュータ向け：ダイブを統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。",
   "changeLog_label_removeBackupCylinders": "バックアップ用コンピュータの余分なシリンダーを削除",
-  "diveComputer_backup_count": "{dives, plural, other{{dives}本のダイブ}}の{cylinders, plural, other{シリンダー{cylinders}本}}"
+  "diveComputer_backup_count": "{dives, plural, other{{dives}本のダイブ}}の{cylinders, plural, other{シリンダー{cylinders}本}}",
+  "diveLog_edit_recordingValidity": "記録された曝露の確度",
+  "diveLog_edit_recordingValidity_valid": "通常の記録",
+  "diveLog_edit_recordingValidity_nonExposure": "合成／非曝露",
+  "diveLog_edit_recordingValidity_uncertainExposure": "実際の曝露／不確実"
 }

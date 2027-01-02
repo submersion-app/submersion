@@ -22791,5 +22791,9 @@
   "universalImport_label_leaveOutCylinders": "Zusätzliche Flaschen weglassen",
   "universalImport_label_leaveOutCylindersSubtitle": "Für einen Backup-Computer: Beim Zusammenführen werden Flaschen, die nur dieser Computer aufführt, nicht hinzugefügt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.",
   "changeLog_label_removeBackupCylinders": "Zusätzliche Flaschen eines Backup-Computers entfernt",
-  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} Flasche} other{{cylinders} Flaschen}} bei {dives, plural, =1{{dives} Tauchgang} other{{dives} Tauchgängen}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} Flasche} other{{cylinders} Flaschen}} bei {dives, plural, =1{{dives} Tauchgang} other{{dives} Tauchgängen}}",
+  "diveLog_edit_recordingValidity": "Zuverlässigkeit der aufgezeichneten Exposition",
+  "diveLog_edit_recordingValidity_valid": "Normale Aufzeichnung",
+  "diveLog_edit_recordingValidity_nonExposure": "Synthetisch / keine Exposition",
+  "diveLog_edit_recordingValidity_uncertainExposure": "Reale Exposition / unsicher"
 }

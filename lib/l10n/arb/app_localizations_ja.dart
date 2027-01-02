@@ -63693,6 +63693,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_group_statistics => '統計';
 
   @override
+  String get diveLog_edit_recordingValidity => '記録された曝露の確度';
+
+  @override
+  String get diveLog_edit_recordingValidity_valid => '通常の記録';
+
+  @override
+  String get diveLog_edit_recordingValidity_nonExposure => '合成／非曝露';
+
+  @override
+  String get diveLog_edit_recordingValidity_uncertainExposure => '実際の曝露／不確実';
+
+  @override
   String get diveLog_edit_summary_gasExcluded => 'ガス除外';
 
   @override

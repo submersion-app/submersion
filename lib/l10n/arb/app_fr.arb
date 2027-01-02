@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "Omettre les blocs en trop",
   "universalImport_label_leaveOutCylindersSubtitle": "Pour un ordinateur de secours : lors d'une fusion, les blocs que seul cet ordinateur répertorie ne sont pas ajoutés. Les blocs avec des pressions ou un changement de gaz sont conservés.",
   "changeLog_label_removeBackupCylinders": "Blocs en trop d'un ordinateur de secours retirés",
-  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} bloc} other{{cylinders} blocs}} sur {dives, plural, =1{{dives} plongée} other{{dives} plongées}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} bloc} other{{cylinders} blocs}} sur {dives, plural, =1{{dives} plongée} other{{dives} plongées}}",
+  "diveLog_edit_recordingValidity": "Fiabilité de l’exposition enregistrée",
+  "diveLog_edit_recordingValidity_valid": "Enregistrement normal",
+  "diveLog_edit_recordingValidity_nonExposure": "Synthétique / sans exposition",
+  "diveLog_edit_recordingValidity_uncertainExposure": "Exposition réelle / incertaine"
 }

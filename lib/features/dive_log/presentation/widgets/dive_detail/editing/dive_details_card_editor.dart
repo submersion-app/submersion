@@ -147,6 +147,7 @@ class _DiveDetailsCardEditorState extends State<DiveDetailsCardEditor> {
               child: DetailRowGroup(child: DiveDetailsDerivedRows(dive: dive)),
             ),
             FormOverline(label: l10n.diveLog_edit_group_statistics),
+            _recordingValidityRow(l10n),
             ..._statisticsRows(l10n),
           ],
         );
@@ -199,5 +200,29 @@ class _DiveDetailsCardEditorState extends State<DiveDetailsCardEditor> {
         helpText: l10n.diveLog_edit_excludeFromGasStatsHelp,
       ),
     ];
+  }
+
+  Widget _recordingValidityRow(AppLocalizations l10n) {
+    return EnumPickerRow<DiveRecordingValidity>(
+      key: const Key('dive-edit-recording-validity'),
+      label: l10n.diveLog_edit_recordingValidity,
+      value: widget.session.valueOf(diveRecordingValidityField),
+      values: DiveRecordingValidity.values,
+      allowClear: false,
+      displayName: (value) => switch (value) {
+        DiveRecordingValidity.valid =>
+          l10n.diveLog_edit_recordingValidity_valid,
+        DiveRecordingValidity.nonExposure =>
+          l10n.diveLog_edit_recordingValidity_nonExposure,
+        DiveRecordingValidity.uncertainExposure =>
+          l10n.diveLog_edit_recordingValidity_uncertainExposure,
+      },
+      onChanged: (value) {
+        if (value != null) {
+          widget.session.set(diveRecordingValidityField, value);
+        }
+      },
+      hint: l10n.diveLog_edit_recordingValidity_valid,
+    );
   }
 }

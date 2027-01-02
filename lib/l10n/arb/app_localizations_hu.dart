@@ -66153,6 +66153,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_group_statistics => 'Statisztikák';
 
   @override
+  String get diveLog_edit_recordingValidity =>
+      'A rögzített expozíció megbízhatósága';
+
+  @override
+  String get diveLog_edit_recordingValidity_valid => 'Normál felvétel';
+
+  @override
+  String get diveLog_edit_recordingValidity_nonExposure =>
+      'Szintetikus / nincs expozíció';
+
+  @override
+  String get diveLog_edit_recordingValidity_uncertainExposure =>
+      'Valós expozíció / bizonytalan';
+
+  @override
   String get diveLog_edit_summary_gasExcluded => 'Gáz kizárva';
 
   @override

@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "Omitir botellas adicionales",
   "universalImport_label_leaveOutCylindersSubtitle": "Para un ordenador de respaldo: al combinar una inmersión, no se añaden las botellas que solo figuran en este ordenador. Se conservan las botellas con presiones o un cambio de gas.",
   "changeLog_label_removeBackupCylinders": "Botellas adicionales de un ordenador de respaldo quitadas",
-  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} botella} other{{cylinders} botellas}} en {dives, plural, =1{{dives} inmersión} other{{dives} inmersiones}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} botella} other{{cylinders} botellas}} en {dives, plural, =1{{dives} inmersión} other{{dives} inmersiones}}",
+  "diveLog_edit_recordingValidity": "Confianza en la exposición registrada",
+  "diveLog_edit_recordingValidity_valid": "Registro normal",
+  "diveLog_edit_recordingValidity_nonExposure": "Sintético / sin exposición",
+  "diveLog_edit_recordingValidity_uncertainExposure": "Exposición real / incierta"
 }

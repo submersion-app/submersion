@@ -170,6 +170,9 @@ const Map<String, String> consolidationUnfilledColumns = {
       'where it was appended, not where the dive falls. A plan has none, so '
       'one that takes in a logged dive adopts its number',
   'is_favorite': 'a secondary does not make the dive a favorite',
+  'recording_validity':
+      "the target diver's exposure-confidence assessment is not inferred "
+      'from another recording',
   'is_planned': 'stands unless a plan takes in a logged dive, which logs it',
   'is_draft':
       'stands unless a draft takes in a logged dive, which logs it, or a '

@@ -39449,6 +39449,13 @@
   "@diveLog_edit_group_statistics": {
     "description": "Collapsible dive-form group holding the statistics-exclusion toggles"
   },
+  "diveLog_edit_recordingValidity": "Recording exposure confidence",
+  "@diveLog_edit_recordingValidity": {
+    "description": "Label for the confidence category of a dive computer recording"
+  },
+  "diveLog_edit_recordingValidity_valid": "Normal recording",
+  "diveLog_edit_recordingValidity_nonExposure": "Synthetic / non-exposure",
+  "diveLog_edit_recordingValidity_uncertainExposure": "Real exposure / uncertain",
   "diveLog_edit_summary_gasExcluded": "Gas excluded",
   "@diveLog_edit_summary_gasExcluded": {
     "description": "Collapsed Statistics group summary when only gas statistics are excluded"

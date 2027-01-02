@@ -66387,6 +66387,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_group_statistics => 'Statistiken';
 
   @override
+  String get diveLog_edit_recordingValidity =>
+      'Zuverlässigkeit der aufgezeichneten Exposition';
+
+  @override
+  String get diveLog_edit_recordingValidity_valid => 'Normale Aufzeichnung';
+
+  @override
+  String get diveLog_edit_recordingValidity_nonExposure =>
+      'Synthetisch / keine Exposition';
+
+  @override
+  String get diveLog_edit_recordingValidity_uncertainExposure =>
+      'Reale Exposition / unsicher';
+
+  @override
   String get diveLog_edit_summary_gasExcluded => 'Gas ausgeschlossen';
 
   @override

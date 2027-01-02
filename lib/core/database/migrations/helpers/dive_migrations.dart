@@ -2,6 +2,14 @@ part of '../app_database_migrations.dart';
 
 /// Dives, dive tanks and the values derived from a dive.
 extension DiveMigrations on AppDatabase {
+  /// v847: explicit validity for pressure-test and sensor-corrupt recordings.
+  /// Additive and defaulted, so old readers retain their prior meaning.
+  Future<void> _assertDiveRecordingValidityColumn() => _addColumnIfMissing(
+    'dives',
+    'recording_validity',
+    "TEXT NOT NULL DEFAULT 'valid'",
+  );
+
   /// v260: dive_tanks.shared_computer_ids (issue #2560), the other computers
   /// on a consolidated dive that logged the same cylinder, then the inference
   /// for every consolidated dive nothing has recorded yet. Idempotent, and a

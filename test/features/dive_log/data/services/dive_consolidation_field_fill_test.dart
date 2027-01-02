@@ -13,6 +13,7 @@ Dive row(String id) => Dive(
   isFavorite: false,
   excludedFromStats: false,
   excludedFromGasStats: false,
+  recordingValidity: 'valid',
   gasSwitchesEdited: false,
   mediaTimeOffsetSeconds: 0,
   diveMode: 'oc',

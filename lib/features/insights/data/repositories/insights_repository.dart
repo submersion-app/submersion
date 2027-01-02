@@ -3024,6 +3024,7 @@ class InsightsRepository with InsightsChartDives {
           SELECT
             sig.dive_id AS dive_id,
             CASE
+              WHEN d.recording_validity = 'nonExposure' THEN 'non_exposure'
               WHEN sig.deco_stop = 1 OR ev.dive_id IS NOT NULL THEN 'deco'
               WHEN sig.has_deco_type = 1 THEN 'no_deco'
               WHEN sig.positive_ceiling = 1 THEN 'deco'
@@ -3032,6 +3033,7 @@ class InsightsRepository with InsightsChartDives {
             END AS classification
           FROM signals sig
           LEFT JOIN stop_events ev ON ev.dive_id = sig.dive_id
+          JOIN dives d ON d.id = sig.dive_id
         )
         SELECT
           c.dive_id AS dive_id,
@@ -3064,6 +3066,11 @@ class InsightsRepository with InsightsChartDives {
             // edits invalidating the computed classification cache, so fail
             // loudly instead.
             needsCompute[id] = row.read<int>('revision');
+          case 'non_exposure':
+            // Keep the id in the scanned set so an old cached verdict is
+            // removed, without ever classifying a synthetic recording as
+            // either deco or no-deco.
+            noProfile.add(id);
           default:
             noProfile.add(id);
         }

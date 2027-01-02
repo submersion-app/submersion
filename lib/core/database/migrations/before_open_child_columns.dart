@@ -7,6 +7,10 @@ extension BeforeOpenChildColumns on AppDatabase {
   /// one a renumbered rung skipped, may lack. Each is column only, with no
   /// backfill, so none can touch diver data.
   Future<void> _assertChildRowColumns() async {
+    // v847: dives.recording_validity (issue #2020). A restored or sync-adopted
+    // database may skip onUpgrade, so keep the additive column readable.
+    await _assertDiveRecordingValidityColumn();
+
     // v194: dive_tanks.transmitter_serial. Every tank read selects the whole
     // row, so a database without the rung would throw on the first read.
     await _assertTankTransmitterSerialColumn();

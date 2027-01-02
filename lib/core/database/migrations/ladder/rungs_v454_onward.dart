@@ -268,5 +268,10 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+    // v847: dives.recording_validity, explicit synthetic/non-exposure versus
+    // uncertain real exposure semantics (issue #2020). Additive/defaulted;
+    // the compatibility floor remains 780.
+    if (from < 847) await _assertDiveRecordingValidityColumn();
+    if (from < 847) await reportProgress();
   }
 }

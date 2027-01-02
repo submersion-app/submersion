@@ -3001,6 +3001,7 @@ class DiveRepository {
                 isFavorite: Value(dive.isFavorite),
                 excludedFromStats: Value(dive.excludedFromStats),
                 excludedFromGasStats: Value(dive.excludedFromGasStats),
+                recordingValidity: Value(dive.recordingValidity.name),
                 // A restored backup brings the diver-owned switch list
                 // flag with it (issue #32); an edit never rewrites it.
                 gasSwitchesEdited: Value(dive.gasSwitchesEdited),
@@ -3387,6 +3388,7 @@ class DiveRepository {
             isFavorite: Value(dive.isFavorite),
             excludedFromStats: Value(dive.excludedFromStats),
             excludedFromGasStats: Value(dive.excludedFromGasStats),
+            recordingValidity: Value(dive.recordingValidity.name),
             // CCR/SCR rebreather fields (v1.5)
             diveMode: Value(dive.diveMode.code),
             setpointLow: Value(dive.setpointLow),
@@ -5979,6 +5981,10 @@ class DiveRepository {
       isFavorite: row.isFavorite,
       excludedFromStats: row.excludedFromStats,
       excludedFromGasStats: row.excludedFromGasStats,
+      recordingValidity: DiveRecordingValidity.values.firstWhere(
+        (v) => v.name == row.recordingValidity,
+        orElse: () => DiveRecordingValidity.valid,
+      ),
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
@@ -6457,6 +6463,10 @@ class DiveRepository {
       isFavorite: row.isFavorite,
       excludedFromStats: row.excludedFromStats,
       excludedFromGasStats: row.excludedFromGasStats,
+      recordingValidity: DiveRecordingValidity.values.firstWhere(
+        (v) => v.name == row.recordingValidity,
+        orElse: () => DiveRecordingValidity.valid,
+      ),
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,

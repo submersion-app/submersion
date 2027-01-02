@@ -3447,6 +3447,12 @@ class UddfEntityImporter {
       final excludedFromStats = diveData['excludedFromStats'] as bool? ?? false;
       final excludedFromGasStats =
           diveData['excludedFromGasStats'] as bool? ?? false;
+      final recordingValidity =
+          _parseEnum(
+            diveData['recordingValidity'],
+            DiveRecordingValidity.values,
+          ) ??
+          DiveRecordingValidity.valid;
       final gasSwitchesEdited = diveData['gasSwitchesEdited'] as bool? ?? false;
       // Read and written again, so damaged text marks nothing (issue #4909).
       final handSetFields = HandSetMarks.encode(
@@ -3603,6 +3609,7 @@ class UddfEntityImporter {
         isFavorite: isFavorite,
         excludedFromStats: excludedFromStats,
         excludedFromGasStats: excludedFromGasStats,
+        recordingValidity: recordingValidity,
         gasSwitchesEdited: gasSwitchesEdited,
         handSetFields: handSetFields,
         mediaTimeOffsetSeconds: mediaTimeOffsetSeconds,

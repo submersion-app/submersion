@@ -6,14 +6,16 @@ void main() {
     test('defaults to alias d and the two descriptive rules', () {
       expect(
         DiveStatsScope.predicate(),
-        'd.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0',
+        'd.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0 '
+        "AND d.recording_validity <> 'nonExposure'",
       );
     });
 
     test('honours a custom alias on every term', () {
       expect(
         DiveStatsScope.predicate(alias: 'd2'),
-        'd2.excluded_from_stats = 0 AND d2.is_planned = 0 AND d2.is_draft = 0',
+        'd2.excluded_from_stats = 0 AND d2.is_planned = 0 AND d2.is_draft = 0 '
+        "AND d2.recording_validity <> 'nonExposure'",
       );
     });
 
@@ -21,6 +23,7 @@ void main() {
       expect(
         DiveStatsScope.predicate(gas: true),
         'd.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0 '
+        "AND d.recording_validity <> 'nonExposure' "
         "AND d.excluded_from_gas_stats = 0 AND d.dive_mode <> 'gauge'",
       );
     });
@@ -63,7 +66,8 @@ void main() {
     test('prefixes the predicate for appending into an existing WHERE', () {
       expect(
         DiveStatsScope.and(),
-        ' AND d.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0',
+        ' AND d.excluded_from_stats = 0 AND d.is_planned = 0 AND d.is_draft = 0 '
+        "AND d.recording_validity <> 'nonExposure'",
       );
     });
 

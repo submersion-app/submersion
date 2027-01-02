@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "ترك الأسطوانات الزائدة",
   "universalImport_label_leaveOutCylindersSubtitle": "لكمبيوتر احتياطي: عند دمج غطسة، لا تُضاف الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.",
   "changeLog_label_removeBackupCylinders": "أُزيلت الأسطوانات الزائدة لكمبيوتر احتياطي",
-  "diveComputer_backup_count": "الأسطوانات: {cylinders}، الغطسات: {dives}"
+  "diveComputer_backup_count": "الأسطوانات: {cylinders}، الغطسات: {dives}",
+  "diveLog_edit_recordingValidity": "موثوقية التعرض المسجل",
+  "diveLog_edit_recordingValidity_valid": "تسجيل عادي",
+  "diveLog_edit_recordingValidity_nonExposure": "اصطناعي / دون تعرض",
+  "diveLog_edit_recordingValidity_uncertainExposure": "تعرض حقيقي / غير مؤكد"
 }

@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_text_suggestio
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -574,6 +575,37 @@ void main() {
 
       expect(working(controller).excludedFromGasStats, isTrue);
       expect(working(controller).excludedFromStats, isFalse);
+    });
+
+    testWidgets('recording validity picker offers and stores each meaning', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, bare);
+
+      await tester.tap(find.byKey(const Key('dive-edit-recording-validity')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l.diveLog_edit_recordingValidity_valid),
+        findsAtLeastNWidgets(1),
+      );
+      expect(
+        find.text(l.diveLog_edit_recordingValidity_nonExposure),
+        findsAtLeastNWidgets(1),
+      );
+      expect(
+        find.text(l.diveLog_edit_recordingValidity_uncertainExposure),
+        findsAtLeastNWidgets(1),
+      );
+
+      await tester.tap(
+        find.text(l.diveLog_edit_recordingValidity_uncertainExposure).last,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        working(controller).recordingValidity,
+        DiveRecordingValidity.uncertainExposure,
+      );
     });
   });
 }

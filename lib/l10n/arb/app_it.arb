@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "Ometti le bombole in più",
   "universalImport_label_leaveOutCylindersSubtitle": "Per un computer di riserva: quando unisci un'immersione, le bombole elencate solo da questo computer non vengono aggiunte. Le bombole con pressioni o un cambio gas restano.",
   "changeLog_label_removeBackupCylinders": "Rimosse le bombole in più di un computer di riserva",
-  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} bombola} other{{cylinders} bombole}} in {dives, plural, =1{{dives} immersione} other{{dives} immersioni}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} bombola} other{{cylinders} bombole}} in {dives, plural, =1{{dives} immersione} other{{dives} immersioni}}",
+  "diveLog_edit_recordingValidity": "Affidabilità dell'esposizione registrata",
+  "diveLog_edit_recordingValidity_valid": "Registrazione normale",
+  "diveLog_edit_recordingValidity_nonExposure": "Sintetica / nessuna esposizione",
+  "diveLog_edit_recordingValidity_uncertainExposure": "Esposizione reale / incerta"
 }

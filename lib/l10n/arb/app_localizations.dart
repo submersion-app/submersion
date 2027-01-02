@@ -103091,6 +103091,30 @@ abstract class AppLocalizations {
   /// **'Statistics'**
   String get diveLog_edit_group_statistics;
 
+  /// Label for the confidence category of a dive computer recording
+  ///
+  /// In en, this message translates to:
+  /// **'Recording exposure confidence'**
+  String get diveLog_edit_recordingValidity;
+
+  /// No description provided for @diveLog_edit_recordingValidity_valid.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal recording'**
+  String get diveLog_edit_recordingValidity_valid;
+
+  /// No description provided for @diveLog_edit_recordingValidity_nonExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic / non-exposure'**
+  String get diveLog_edit_recordingValidity_nonExposure;
+
+  /// No description provided for @diveLog_edit_recordingValidity_uncertainExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Real exposure / uncertain'**
+  String get diveLog_edit_recordingValidity_uncertainExposure;
+
   /// Collapsed Statistics group summary when only gas statistics are excluded
   ///
   /// In en, this message translates to:

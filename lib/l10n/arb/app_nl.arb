@@ -22666,5 +22666,9 @@
   "universalImport_label_leaveOutCylinders": "Extra flessen weglaten",
   "universalImport_label_leaveOutCylindersSubtitle": "Voor een reservecomputer: bij het samenvoegen worden flessen die alleen deze computer vermeldt niet toegevoegd. Flessen met drukwaarden of een gaswissel blijven behouden.",
   "changeLog_label_removeBackupCylinders": "Extra flessen van een reservecomputer verwijderd",
-  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} fles} other{{cylinders} flessen}} bij {dives, plural, =1{{dives} duik} other{{dives} duiken}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} fles} other{{cylinders} flessen}} bij {dives, plural, =1{{dives} duik} other{{dives} duiken}}",
+  "diveLog_edit_recordingValidity": "Betrouwbaarheid van de geregistreerde blootstelling",
+  "diveLog_edit_recordingValidity_valid": "Normale registratie",
+  "diveLog_edit_recordingValidity_nonExposure": "Synthetisch / geen blootstelling",
+  "diveLog_edit_recordingValidity_uncertainExposure": "Werkelijke blootstelling / onzeker"
 }

@@ -87,6 +87,31 @@ void main() {
       expect(scan.recordedNoDeco, {'safety'});
     });
 
+    test(
+      'a demonstrably synthetic recording is not classified as no-deco',
+      () async {
+        await db
+            .into(db.dives)
+            .insert(
+              DivesCompanion(
+                id: const Value('synthetic'),
+                diveDateTime: Value(now),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                recordingValidity: const Value('nonExposure'),
+              ),
+            );
+        await profile('synthetic', [(0, 10.0, 0, null), (300, 45.0, 2, 9.0)]);
+
+        final scan = await repo.scanRecordedDecoSignals(statsScoped: false);
+
+        expect(scan.recordedDeco, isEmpty);
+        expect(scan.recordedNoDeco, isEmpty);
+        expect(scan.needsCompute, isEmpty);
+        expect(scan.noProfile, {'synthetic'});
+      },
+    );
+
     test('a deco stop sample is a decompression obligation', () async {
       await dive('deco');
       await profile('deco', [(0, 10.0, 0, null), (300, 45.0, 2, 9.0)]);

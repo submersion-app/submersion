@@ -1,6 +1,18 @@
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
+
+final ConflictEnumLabeler recordingValidityLabeler = enumLabeler(
+  DiveRecordingValidity.values,
+  (l, v) => switch (v) {
+    DiveRecordingValidity.valid => l.diveLog_edit_recordingValidity_valid,
+    DiveRecordingValidity.nonExposure =>
+      l.diveLog_edit_recordingValidity_nonExposure,
+    DiveRecordingValidity.uncertainExposure =>
+      l.diveLog_edit_recordingValidity_uncertainExposure,
+  },
+);
 
 /// Conflict labels and value kinds for the dive log's synced columns (#694). Generated from a
 /// reviewed column list; the coverage guard in
@@ -531,6 +543,11 @@ final Map<String, ConflictField> diveLogFields = {
   'rating': ConflictField(
     (l) => DiveField.ratingStars.localizedDisplayName(l),
     FieldKind.number,
+  ),
+  'recordingValidity': ConflictField(
+    (l) => l.diveLog_edit_recordingValidity,
+    FieldKind.enumValue,
+    enumLabel: recordingValidityLabeler,
   ),
   'rawData': ConflictField(
     (l) => l.settings_conflict_field_rawData,

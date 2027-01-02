@@ -62350,6 +62350,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_group_statistics => '统计';
 
   @override
+  String get diveLog_edit_recordingValidity => '记录暴露的可信度';
+
+  @override
+  String get diveLog_edit_recordingValidity_valid => '正常记录';
+
+  @override
+  String get diveLog_edit_recordingValidity_nonExposure => '合成／无暴露';
+
+  @override
+  String get diveLog_edit_recordingValidity_uncertainExposure => '实际暴露／不确定';
+
+  @override
   String get diveLog_edit_summary_gasExcluded => '已排除气体';
 
   @override
