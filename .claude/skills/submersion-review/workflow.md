@@ -21,7 +21,12 @@ You run in the background; nobody can answer questions.
 | target, arguments, your description | as given |
 
 Assume no other paths or remote names. A value is missing: status `failed`
-with the problem "value <name> missing", and answer at once (step 10).
+with the problem "value <name> missing", and answer at once (step 10). Both
+`<REPO>` and the number of a PR go into shell commands. Before the first one,
+check that `<REPO>` as a whole matches
+`[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9._-]+` and that the number has only
+digits. Otherwise run nothing and answer with status `failed` and the problem
+"invalid repository or PR number".
 
 ## Fixed rules
 
@@ -67,7 +72,7 @@ Before anything else, for the final check:
 ## 1. Determine the target
 
 `<n>` below is the target of a PR, a plain number. If you were given a link
-all the same, take `<n>` and `<REPO>` from it first.
+all the same, take `<n>` and `<REPO>` from it first, and check both as above.
 
 - PR: `gh api repos/<REPO>/pulls/<n> --jq "{login: .user.login, head: .head.sha, base: .base.ref, draft: .draft, url: .html_url, title: .title, files: .changed_files}"`
 - Own PR when `login` equals `gh api user --jq .login`. If that call fails
