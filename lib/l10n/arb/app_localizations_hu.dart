@@ -52397,6 +52397,37 @@ class AppLocalizationsHu extends AppLocalizations {
       'Felesleges fájlforrások eltávolítása';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Log-jegyzetek tisztítása ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés jegyzeteinek tisztítása?',
+      one: '1 merülés jegyzeteinek tisztítása?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Eltávolítja a Diving Log-importálás semmitmondó sorait: a puszta gáznevet, a legalacsonyabb magassági tartományt és a ruhát, ha nedves- vagy szárazruha van a merüléshez rendelve. Minden más szöveg megmarad. A visszavonás visszaállítja a sorokat.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés jegyzetei megtisztítva',
+      one: '1 merülés jegyzetei megtisztítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72282,6 +72313,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Látótávolság újraértékelve az út skáláján';
+
+  @override
+  String get changeLog_label_cleanImportNotes =>
+      'Importált jegyzetek megtisztítva';
 
   @override
   String get changeLog_label_autoSiteLink =>

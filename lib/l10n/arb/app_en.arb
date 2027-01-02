@@ -32406,6 +32406,13 @@
   "@dataQuality_redundantSources_button": {
     "description": "Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording."
   },
+  "dataQuality_importNotes_menu": "Clean up Diving Log notes ({count})",
+  "@dataQuality_importNotes_menu": {"description": "Inbox overflow menu: removes needless lines a Diving Log import wrote into dive notes. The number of dives affected.", "placeholders": {"count": {"type": "int"}}},
+  "dataQuality_importNotes_title": "{count, plural, =1{Clean up the notes of 1 dive?} other{Clean up the notes of {count} dives?}}",
+  "@dataQuality_importNotes_title": {"description": "Confirms the clean-up of imported notes.", "placeholders": {"count": {"type": "int"}}},
+  "dataQuality_importNotes_body": "Removes lines the Diving Log import wrote that add nothing: a plain gas name, the lowest altitude range, and the suit when a wetsuit or drysuit is on the dive. All other text stays. Undo puts the lines back.",
+  "dataQuality_importNotes_done": "{count, plural, =1{Cleaned up the notes of 1 dive} other{Cleaned up the notes of {count} dives}}",
+  "@dataQuality_importNotes_done": {"description": "Result of the clean-up of imported notes.", "placeholders": {"count": {"type": "int"}}},
   "dataQuality_redundantSources_title": "{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}",
   "@dataQuality_redundantSources_title": {
     "description": "Title of the dialog confirming the removal of redundant file sources.",
@@ -42826,6 +42833,7 @@
   "@changeLog_label_visibilityReRate": {
     "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
   },
+  "changeLog_label_cleanImportNotes": "Cleaned up imported notes",
   "changeLog_label_autoSiteLink": "Linked downloaded dives to the nearest site",
   "changeLog_label_undoAutoSiteLink": "Undid the automatic site links",
   "changeLog_label_updatePlannedDives": "Updated planned dives",

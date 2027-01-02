@@ -50382,6 +50382,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_redundantSources_button => '重複したファイルソースを削除';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Logのメモを整理 ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブのメモを整理しますか？',
+      one: '1件のダイブのメモを整理しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Diving Logのインポートが書き込んだ不要な行を削除します。対象は、ガス名だけの行、最も低い標高範囲、およびウェットスーツまたはドライスーツがダイブに登録されている場合のスーツの行です。その他のテキストは残ります。元に戻すと行が復元されます。';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブのメモを整理しました',
+      one: '1件のダイブのメモを整理しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -69625,6 +69656,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'インポートしたメモを整理';
 
   @override
   String get changeLog_label_autoSiteLink => 'ダウンロードしたダイブを最寄りのサイトに関連付け';
