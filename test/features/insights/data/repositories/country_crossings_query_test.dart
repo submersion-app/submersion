@@ -124,6 +124,18 @@ void main() {
     });
   });
 
+  test('a dive without a number ties with number 0, as in the list', () async {
+    final day = DateTime.utc(2025, 5, 6);
+    await seed(countries, [
+      dive('a', day, 'de', number: 0),
+      dive('b', day, 'it'),
+    ]);
+
+    expect(await codes(), {
+      2025: ['DE', 'IT'],
+    });
+  });
+
   test('the entry time orders dives, as in the dive list', () async {
     await seed(countries, [
       dive(

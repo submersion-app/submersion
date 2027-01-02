@@ -27,7 +27,8 @@ class CrossedCountry extends Equatable {
   /// it, so an accent, a hyphen or casing is no border.
   bool isSameCountryAs(CrossedCountry other) => code != null
       ? code == other.code
-      : other.code == null && _textKey(name!) == _textKey(other.name!);
+      : other.code == null &&
+            countryLookupKey(name!) == countryLookupKey(other.name!);
 
   @override
   List<Object?> get props => [code, name];
@@ -87,17 +88,19 @@ CrossedCountry? _crossedCountry(CountryCrossingRow row) {
     country: text,
     code: _textOrNull(row.code)?.toUpperCase(),
   );
-  return text == null && code == null
+  // "N/A" in the country field says there is none, as an empty field does.
+  return code == null && (text == null || _isPlaceholder(text))
       ? null
       : CrossedCountry(code: code, name: text);
 }
 
-/// [text] folded for comparison; its own lower case when folding leaves
-/// nothing of it ("...").
-String _textKey(String text) {
-  final key = countryLookupKey(text);
-  return key.isEmpty ? text.toLowerCase() : key;
-}
+/// Whether [text] fills the country field without naming anything, as
+/// imports and spreadsheets do.
+bool _isPlaceholder(String text) =>
+    !_letter.hasMatch(text) ||
+    const {'na', 'n/a', 'none', 'unknown'}.contains(countryLookupKey(text));
+
+final RegExp _letter = RegExp(r'\p{L}', unicode: true);
 
 String? _textOrNull(String? value) {
   final text = value?.trim() ?? '';

@@ -50,14 +50,17 @@ class CountryCrossingsCard extends ConsumerWidget {
   }
 }
 
-/// What [country] is called: as the site stores it, else its name in the
-/// app's language.
-String _nameOf(BuildContext context, CrossedCountry country) =>
-    country.name ??
-    lakeCountryName(
-      country.code!,
-      Localizations.localeOf(context).languageCode,
-    );
+/// What [country] is called: its name in the app's language, so one country
+/// reads the same however its sites spell it, else as the site stores it.
+String _nameOf(BuildContext context, CrossedCountry country) {
+  final code = country.code;
+  if (code == null) return country.name ?? '';
+  final name = lakeCountryName(
+    code,
+    Localizations.localeOf(context).languageCode,
+  );
+  return name == code ? country.name ?? code : name;
+}
 
 class _CrossingYears extends StatelessWidget {
   const _CrossingYears({required this.years});

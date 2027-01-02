@@ -29,7 +29,7 @@ extension InsightsRepositoryCountryCrossings on InsightsRepository {
         JOIN dive_sites ds ON ds.id = d.site_id
         WHERE (ds.country IS NOT NULL OR ds.country_code IS NOT NULL)
           $diverFilter ${df.clause}
-        ORDER BY COALESCE(d.entry_time, d.dive_date_time), d.dive_number, d.id
+        ORDER BY COALESCE(d.entry_time, d.dive_date_time), COALESCE(d.dive_number, 0), d.id
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       return countryCrossingsByYear([

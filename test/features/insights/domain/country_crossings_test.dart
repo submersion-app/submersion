@@ -50,6 +50,22 @@ void main() {
     );
   });
 
+  test('a filler in the country field is no country', () {
+    for (final filler in ['NA', 'N/A', 'n.a.', 'Unknown', 'none', '-', '?']) {
+      expect(
+        names([row(2025, 'Germany'), row(2025, filler), row(2025, 'Germany')]),
+        {
+          2025: ['Germany'],
+        },
+        reason: filler,
+      );
+    }
+    // A stored code decides, whatever the text says.
+    expect(names([row(2025, 'NA', 'NA')]), {
+      2025: ['NA'],
+    });
+  });
+
   test('spellings of one country are one country', () {
     final years = countryCrossingsByYear([
       row(2025, 'Mexico', 'MX'),
@@ -98,9 +114,6 @@ void main() {
         2025: ['Saint-Exemple'],
       },
     );
-    expect(names([row(2025, '...'), row(2025, '. .')]), {
-      2025: ['...', '. .'],
-    });
   });
 
   test('years come oldest first even when the rows do not', () {

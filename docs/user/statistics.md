@@ -286,7 +286,7 @@ a dive is in a different country than the dive before it, so a country you
 return to appears again. Hover over a flag, or press and hold it, to see the
 country's name.
 
-Dives at a site without a country are skipped. A country the app has no flag
+Dives at a site without a country, or with a filler such as N/A, are skipped. A country the app has no flag
 for shows a question mark. The **Country flags** switches under Appearance do
 not hide these flags.
 
