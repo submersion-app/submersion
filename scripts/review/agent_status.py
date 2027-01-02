@@ -47,7 +47,8 @@ ACTIVE_SECONDS = 120
 # <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
 GIT_COMMAND = re.compile(
     r"\bgit(?:\.exe)?[\"']?(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|-c\s+[^\s-]\S*|-P|"
-    r"--(?:git-dir|work-tree|namespace)\s+(?!-)(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|--[\w-]+(?:=\S+)?))*"
+    r"--(?:git-dir|work-tree|namespace)\s+"
+    r"(?:\"[^\"]*\"|'[^']*'|[^\s\"'-])(?:\"[^\"]*\"|'[^']*'|[^\s\"'])*|--[\w-]+(?:=\S+)?))*"
     r"\s+(diff-tree|diff-index|diff|show|log|format-patch)(?![\w-])([^|\n]*)"
 )
 GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")

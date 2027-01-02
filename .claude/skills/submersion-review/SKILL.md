@@ -81,7 +81,9 @@ starts.
      `<PY> -I -c "import time, uuid; print(time.strftime('%H%M%S') + '-' + uuid.uuid4().hex[:6])"`.
      It is part of every name this review uses, so two reviews of the same
      target, even started at the same moment, never share a log or a file.
-   - `<target>`: the PR number, or the branch name with every character
+   - `<target>`: the PR number, never the link: from
+     `https://github.com/<owner>/<name>/pull/<n>` take `<n>` here and
+     `<owner>/<name>` as `<REPO>`. For a branch, its name with every character
      other than letters, digits, `.`, `_` and `-` replaced by `-`. Git allows
      names such as `fix$(id)`, which a shell would run: never put the raw name
      of a branch into a shell command.

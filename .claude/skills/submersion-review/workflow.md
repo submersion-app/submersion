@@ -66,6 +66,9 @@ Before anything else, for the final check:
 
 ## 1. Determine the target
 
+`<n>` below is the target of a PR, a plain number. If you were given a link
+all the same, take `<n>` and `<REPO>` from it first.
+
 - PR: `gh api repos/<REPO>/pulls/<n> --jq "{login: .user.login, head: .head.sha, base: .base.ref, draft: .draft, url: .html_url, title: .title, files: .changed_files}"`
 - Own PR when `login` equals `gh api user --jq .login`. If that call fails
   (for example in a cloud session): "own PR: unknown", treat it like someone
