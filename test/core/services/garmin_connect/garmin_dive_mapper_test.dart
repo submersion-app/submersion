@@ -455,7 +455,7 @@ void main() {
       expect(profile[1].tts, 5);
     });
 
-    test('keeps the N2 loading the watch recorded through to the stored '
+    test('keeps the N2 loading the watch recorded through to the parsed '
         'profile points (issue #5447)', () {
       final result = GarminDiveMapper.map(
         _dive(
