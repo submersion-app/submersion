@@ -30,7 +30,7 @@ The sections below list what each card holds.
 **Water type** gets a suggestion when it is empty and the site has coordinates, such as **Suggested: Fresh Water** under the choices. Tap it to take it, or pick another. Nothing changes until you do, and a water type you have set is never replaced. The suggestion comes from:
 
 - the sea the site lies in, which also works offline. The Baltic Sea, the Black Sea and the Sea of Azov count as brackish; where brackish and ocean water meet, as in the Kattegat, nothing is suggested;
-- the lake or river on OpenStreetMap, if it is marked there as salt or fresh. This needs **Look up from coordinates** or a newly set position;
+- the lake or river on OpenStreetMap, if it is marked there as salt or fresh. This needs **Look up from coordinates** or a newly set position, and can replace the sea's suggestion a moment after the place names appear, for a lake by the coast;
 - the site type: a lake, quarry or river is suggested as fresh water.
 
 A cenote, spring or pool gets no suggestion, since its water can be anything.
