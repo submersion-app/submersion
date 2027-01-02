@@ -260,11 +260,16 @@ class ParseLogTest(unittest.TestCase):
 
     def test_a_saved_diff_shown_only_as_a_preview(self):
         large = "<persisted-output>\nOutput too large (60KB). Full output saved to: /t/abc.txt\n\nPreview:\n" + PATCH
-        steps = [("gh pr diff 12 > x.diff", ""), ("cat x.diff", large), ("cat /t/abc.txt", PATCH)]
-        for count, read in ((2, False), (3, True)):
-            with self.subTest(count=count):
+        notes = large.replace(PATCH, "only notes")
+        saved, last = ("gh pr diff 12 > x.diff", ""), ("cat /t/abc.txt", PATCH)
+        for steps, read in (
+            ([saved, ("cat x.diff", large)], False),
+            ([saved, ("cat x.diff", large), last], True),
+            ([saved, ("cat notes.txt x.diff", notes), last], True),
+        ):
+            with self.subTest(steps=steps):
                 entries = []
-                for number, (command, output) in enumerate(steps[:count]):
+                for number, (command, output) in enumerate(steps):
                     call = assistant([("Bash", {"command": command})])
                     call["message"]["content"][0]["id"] = "t%d" % number
                     answer = {"type": "tool_result", "tool_use_id": "t%d" % number, "content": output}
@@ -274,6 +279,19 @@ class ParseLogTest(unittest.TestCase):
                 # The same when another agent had saved the diff.
                 parent = [{"calls": ["ONLY IN A FILE (x.diff): Bash gh pr diff 12 > x.diff"]}]
                 self.assertEqual(status.diff_was_read([{"calls": calls[1:]}], parent), read)
+        # Every step in another agent.
+        agents = [{"calls": ["ONLY IN A FILE (abc.txt): Bash cat x.diff"]}, {"calls": ["READ A PATCH: Read /t/abc.txt"]}]
+        self.assertTrue(status.diff_was_read(agents, parent))
+        self.assertFalse(status.diff_was_read(agents[1:], parent))
+
+    def test_a_mentioned_file_is_not_read(self):
+        calls = [
+            "ONLY IN A FILE (full.diff): Bash gh pr diff 12 > full.diff",
+            "ONLY IN A FILE (part.diff): Bash git diff a...b -- README.md > part.diff; wc -l full.diff",
+        ]
+        status.mark_opened(calls, "Read part.diff")
+        self.assertTrue(calls[0].startswith("ONLY IN A FILE (full.diff)"))
+        self.assertTrue(calls[1].startswith("READ FROM A FILE (part.diff)"))
 
     def test_a_search_is_recorded_with_its_path(self):
         path = self._log([assistant([("Grep", {"pattern": "^@@", "path": "/t/x.diff"})])])

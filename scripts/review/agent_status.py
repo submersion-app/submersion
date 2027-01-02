@@ -223,7 +223,8 @@ def mark_opened(calls, opener):
     for index, call in enumerate(calls):
         if SAVED.match(calls[index]) and opens(opener, call):
             calls[index] = READ_FILE % SAVED.match(call).group(1) + SAVED.sub("", call)
-            mark_opened(calls, calls[index])
+            if not diff_commands(call):  # a diff command may only mention another file
+                mark_opened(calls, calls[index])
 
 
 def mark_of(text, is_error, call):
@@ -232,7 +233,7 @@ def mark_of(text, is_error, call):
     shows_patch = bool(PATCH.search(text))
     # Of a large output the log shows only the start; the rest is in a file.
     shortened = bool(SHORTENED.search(text))
-    names = saved_files(text, call) if wanted or (shortened and shows_patch) else []
+    names = saved_files(text, call) if wanted or shortened else []
     if wanted and shows_patch and not shortened:
         return READ_FILE % ", ".join(names) if names else ""
     if names:
@@ -439,12 +440,21 @@ def diff_was_read(agents, saved_by=()):
 
     calls = [call for a in agents for call in a["calls"]]
     own, others = held(agents), held(saved_by)
+
+    def opens_diff(call):
+        return any(opens(call, s) for s in own) or any(opens(call, s, unclear=False) for s in others)
+
+    # Too large to show, a saved diff is saved again: `cat x.diff` to abc.txt,
+    # which another agent may have read.
+    copies = [call for call in calls if HELD.match(call) and not diff_commands(call)]
+    while True:
+        more = [call for call in copies if call not in own and opens_diff(call)]
+        if not more:
+            break
+        own = own + more
     return any(
         fetched_diff(call)
-        or (
-            (call.startswith(READ_PATCH) or (HELD.match(call) and not SAVED.match(call)))
-            and (any(opens(call, s) for s in own) or any(opens(call, s, unclear=False) for s in others))
-        )
+        or ((call.startswith(READ_PATCH) or (HELD.match(call) and not SAVED.match(call))) and opens_diff(call))
         for call in calls
     )
 

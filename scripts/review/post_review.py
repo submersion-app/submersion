@@ -75,7 +75,7 @@ FORBIDDEN_NAMES = re.compile(
 # (`<feature>/data/models`, `**/data/models`) a path is a relative one; only a
 # home folder counts even there.
 FORBIDDEN_PERSONAL = re.compile(
-    r"((?<![\w])[A-Za-z]:(?:/|\\(?![dwsbDWSB](?![\w\\/-])))[^\s`]*|"
+    r"((?<![\w])[A-Za-z]:(?:/|\\(?![dwsbDWSB](?![\w-])(?![\\/][\w.-]{2})))[^\s`]*|"
     r"(?<![\w.~-])(?:/mnt|/cygdrive)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b(?!git@)[\w.+-]+`?@(?!\d(?:\.\d)?x\.)[\w-]+`?\.[A-Za-z]{2,}\b)"

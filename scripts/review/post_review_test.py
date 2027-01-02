@@ -380,6 +380,7 @@ class ProblemsTest(unittest.TestCase):
             "writes to /home/<user>/.config and /Users/${USER}/Documents",
             "the remote git@github.com:owner/repo.git",
             "the pattern `x:\\d+` or `[a-z]:\\s*`",
+            "the pattern `^\\d?\\d:\\d\\d$` or `\\w:\\s\\w+`",
             "icon@2x.png and icon@3x.png and icon@1.5x.png are missing",
             "the `.claude` folder and ~/.claude/settings.json",
         ):
