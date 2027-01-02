@@ -6,6 +6,11 @@
 ///
 /// The returned map groups samples by a composite dive key:
 /// "diveNumber|date|time"
+///
+/// A blank temperature holds the reading before it, and samples before the
+/// first reading take that one: Subsurface writes a temperature only where it
+/// changed, and its XML and UDDF imports read a blank the same way (issues
+/// #3055 and #5585).
 class ProfileExtractor {
   const ProfileExtractor();
 
@@ -43,12 +48,28 @@ class ProfileExtractor {
       result[key]!.add(samplePoint);
     }
 
-    return result;
+    return {
+      for (final MapEntry(:key, value: samples) in result.entries)
+        key: _holdTemperatures(samples),
+    };
   }
 
   // ---------------------------------------------------------------------------
   // Private helpers
   // ---------------------------------------------------------------------------
+
+  List<Map<String, dynamic>> _holdTemperatures(
+    List<Map<String, dynamic>> samples,
+  ) {
+    var held = samples
+        .map((sample) => sample['temperature'])
+        .firstWhere((temperature) => temperature != null, orElse: () => null);
+    if (held == null) return samples;
+    return [
+      for (final sample in samples)
+        {...sample, 'temperature': held = sample['temperature'] ?? held},
+    ];
+  }
 
   String _diveKey(Map<String, dynamic> row) {
     final number = row['diveNumber']?.toString() ?? '';

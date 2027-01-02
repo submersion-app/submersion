@@ -38,6 +38,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// and more for each row a card layer adds (issue #4562).
 const double _tooltipRoom = 240;
 
+/// The least room the tooltip gets: its own five rows at their full size.
+const double _minTooltipRoom = 100;
+
 /// Room a tooltip row takes.
 const double _tooltipRowRoom = 24;
 
@@ -135,19 +138,53 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
   /// the strip never has to show or hide it in the middle of a build.
   final OverlayPortalController _portal = OverlayPortalController()..show();
 
+  /// Where the mouse hovers the strip, on the screen; null while it does not.
+  Offset? _hoverAt;
+
+  /// The strip's painter as last built, whose mapping a pointer reads through.
+  PinnedStripPainter? _painter;
+
   String get _diveId => widget.dive.id;
+
+  @override
+  void didUpdateWidget(PinnedProfileStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Condensing moves the curve under a resting mouse, which sends no event
+    // for it: read the sample that is under it now.
+    if (_hoverAt != null &&
+        (oldWidget.condense != widget.condense ||
+            oldWidget.morphFrom != widget.morphFrom)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrubToHover());
+    }
+  }
+
+  void _scrubToHover() {
+    final at = _hoverAt;
+    if (!mounted || at == null) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    _scrubTo(box.globalToLocal(at).dx, box.size.width);
+  }
+
+  void _hover(PointerEvent event, double width) {
+    _hoverAt = event.position;
+    _scrubTo(event.localPosition.dx, width);
+  }
 
   void _write(int? index) {
     final notifier = ref.read(profileTrackingIndexProvider(_diveId).notifier);
     if (notifier.state != index) notifier.state = index;
   }
 
-  void _scrubTo(double dx, double width, List<DiveProfilePoint> profile) {
-    if (profile.length < 2 || width <= 0) return;
-    final first = profile.first.timestamp;
-    final span = profile.last.timestamp - first;
-    final seconds = first + (dx / width).clamp(0.0, 1.0) * span;
-    setProfileCursorSeconds(ref, _diveId, profile, seconds.round());
+  /// Moves the cursor to the sample drawn at [dx] across the strip, which
+  /// while it condenses is not yet spread over the strip's whole [width].
+  void _scrubTo(double dx, double width) {
+    final painter = _painter;
+    if (painter == null || painter.profile.length < 2 || width <= 0) return;
+    final seconds = painter
+        .mappingFor(Size(width, painter.curveHeight))
+        .secondsAt(dx);
+    setProfileCursorSeconds(ref, _diveId, painter.profile, seconds.round());
   }
 
   @override
@@ -247,7 +284,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
     // growing with the condense, so it never switches on or off in a single
     // frame either way.
     final lift = background >= 1 ? condense : 0.0;
-    final showTooltip = rows.isNotEmpty && condense >= 1;
+    final showTooltip = rows.isNotEmpty && stripTakesOver(background);
     final showDecoZone = ref.watch(
       profileLegendProvider.select((legend) => legend.showDecoZone),
     );
@@ -270,6 +307,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       curveHeight: stripHeight,
       extraMaxDepthMeters: _ghostDepth(profile, layers),
     );
+    _painter = stripPainter;
     return Semantics(
       container: true,
       label: context.l10n.diveLog_pinnedStrip_semantics,
@@ -290,6 +328,10 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
                     room: _tooltipRoomFor(
                       rows.length,
                       MediaQuery.sizeOf(context).height,
+                      // Condensing, it is still as tall as the chart's plot.
+                      extraStripHeight: condense >= 1
+                          ? 0
+                          : math.max(0, constraints.maxHeight - stripHeight),
                     ),
                     // Where the cursor line is drawn, through the strip's own
                     // mapping.
@@ -353,17 +395,23 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
                       child: SizedBox(
                         height: condense >= 1 ? stripHeight : null,
                         child: MouseRegion(
-                          onHover: (e) =>
-                              _scrubTo(e.localPosition.dx, width, profile),
+                          onHover: (e) => _hover(e, width),
+                          // A strip that comes to lie under a resting mouse,
+                          // as it does taking over from the chart, gets an
+                          // enter and no hover.
+                          onEnter: (e) {
+                            if (!isDragCrossing(e)) _hover(e, width);
+                          },
                           // A scrub that strays off the strip goes on until
                           // its drag ends, which clears the cursor (#4611).
                           onExit: (e) {
+                            _hoverAt = null;
                             if (!isDragCrossing(e)) _write(null);
                           },
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTapDown: (d) =>
-                                _scrubTo(d.localPosition.dx, width, profile),
+                                _scrubTo(d.localPosition.dx, width),
                             // A mouse still hovers where it clicked, so the
                             // cursor stays until it moves or leaves; a lifted
                             // finger clears.
@@ -374,9 +422,9 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
                             },
                             onTapCancel: () => _write(null),
                             onHorizontalDragStart: (d) =>
-                                _scrubTo(d.localPosition.dx, width, profile),
+                                _scrubTo(d.localPosition.dx, width),
                             onHorizontalDragUpdate: (d) =>
-                                _scrubTo(d.localPosition.dx, width, profile),
+                                _scrubTo(d.localPosition.dx, width),
                             onHorizontalDragEnd: (_) => _write(null),
                             onHorizontalDragCancel: () => _write(null),
                             // Cross-fades with the surface: drawn on the
@@ -413,14 +461,22 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
 
 /// Room below the strip for a tooltip of [rows] rows: more for each row a
 /// card layer adds, but never over half of a screen [screenHeight] tall, a
-/// short window included, or its last rows would fall off it. Past that its
+/// short window included, or its last rows would fall off it, and less by
+/// what a strip still condensing is taller than it settles at. Past that its
 /// box scales down to fit.
-double _tooltipRoomFor(int rows, double screenHeight) {
+double _tooltipRoomFor(
+  int rows,
+  double screenHeight, {
+  double extraStripHeight = 0,
+}) {
   final wanted = math.max(
     _tooltipRoom,
     _tooltipRoom + (rows - _ownTooltipRows) * _tooltipRowRoom,
   );
-  return math.min(wanted, screenHeight / 2);
+  return math.min(
+    wanted,
+    math.max(_minTooltipRoom, screenHeight / 2 - extraStripHeight),
+  );
 }
 
 /// The deepest point of the ghost depth lines showing, faded in with them,

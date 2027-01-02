@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:submersion/core/deco/bailout_gradient_factors.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
@@ -986,6 +987,27 @@ class AppSettings implements UnitFormatterSettings {
   /// configurable duration at the start of an OC bailout, layered over
   /// [plannerSacStressedFactor] rather than replacing it. Gated together,
   /// matching [ppO2DecoBandsEnabled]'s shape.
+  /// Whether a loop plan's open-circuit bailout is computed at gradient
+  /// factors of its own (issue #5924), and the pair (0-100). Off, it uses
+  /// the plan's.
+  final bool plannerBailoutGfEnabled;
+  final int plannerBailoutGfLow;
+  final int plannerBailoutGfHigh;
+
+  /// The pair above as the diver set it, or null while the bailout follows
+  /// the normal GF. What a plan starts from: it holds the pair to its own GF
+  /// low, which can be lower than the one here (issue #5924).
+  ({int low, int high})? get plannerOwnBailoutGf => plannerBailoutGfEnabled
+      ? (low: plannerBailoutGfLow, high: plannerBailoutGfHigh)
+      : null;
+
+  /// [plannerOwnBailoutGf] as the bailout of a plan at these settings uses
+  /// it, never below the normal GF low (issue #5924).
+  ({int low, int high})? get plannerBailoutGf => switch (plannerOwnBailoutGf) {
+    final own? => heldBailoutGf(low: own.low, high: own.high, normalLow: gfLow),
+    null => null,
+  };
+
   final bool plannerHypercapniaEnabled;
   final double plannerHypercapniaFactor;
   final int plannerHypercapniaMinutes;
@@ -1335,6 +1357,9 @@ class AppSettings implements UnitFormatterSettings {
     this.plannerSacDeco = 15.0,
     this.plannerSacStressedFactor = 2.5,
     this.plannerBuddyFactor = 2.0,
+    this.plannerBailoutGfEnabled = false,
+    this.plannerBailoutGfLow = 100,
+    this.plannerBailoutGfHigh = 100,
     this.plannerHypercapniaEnabled = false,
     this.plannerHypercapniaFactor = 4.0,
     this.plannerHypercapniaMinutes = 5,
@@ -1614,6 +1639,9 @@ class AppSettings implements UnitFormatterSettings {
     double? plannerSacDeco,
     double? plannerSacStressedFactor,
     double? plannerBuddyFactor,
+    bool? plannerBailoutGfEnabled,
+    int? plannerBailoutGfLow,
+    int? plannerBailoutGfHigh,
     bool? plannerHypercapniaEnabled,
     double? plannerHypercapniaFactor,
     int? plannerHypercapniaMinutes,
@@ -1936,6 +1964,10 @@ class AppSettings implements UnitFormatterSettings {
       plannerSacStressedFactor:
           plannerSacStressedFactor ?? this.plannerSacStressedFactor,
       plannerBuddyFactor: plannerBuddyFactor ?? this.plannerBuddyFactor,
+      plannerBailoutGfEnabled:
+          plannerBailoutGfEnabled ?? this.plannerBailoutGfEnabled,
+      plannerBailoutGfLow: plannerBailoutGfLow ?? this.plannerBailoutGfLow,
+      plannerBailoutGfHigh: plannerBailoutGfHigh ?? this.plannerBailoutGfHigh,
       plannerHypercapniaEnabled:
           plannerHypercapniaEnabled ?? this.plannerHypercapniaEnabled,
       plannerHypercapniaFactor:
@@ -3146,6 +3178,26 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final clampedLow = low.clamp(0, 100);
     final clampedHigh = high.clamp(clampedLow, 100);
     await _update((s) => s.copyWith(gfLow: clampedLow, gfHigh: clampedHigh));
+  }
+
+  /// Set the bailout's gradient factors (issue #5924) in one write: whether
+  /// it has its own, and the pair, kept while off so switching back on
+  /// restores it.
+  Future<void> setPlannerBailoutGradientFactors({
+    required bool enabled,
+    required int low,
+    required int high,
+  }) {
+    // The floor at the normal GF low is applied on reading
+    // ([AppSettings.plannerBailoutGf]), so the diver's own pair survives it.
+    final clampedLow = low.clamp(1, 100);
+    return _update(
+      (s) => s.copyWith(
+        plannerBailoutGfEnabled: enabled,
+        plannerBailoutGfLow: clampedLow,
+        plannerBailoutGfHigh: high.clamp(clampedLow, 100),
+      ),
+    );
   }
 
   /// Selectable range for the working ppO2, matching the settings picker.
@@ -4579,6 +4631,12 @@ final plannerSacStressedFactorProvider = Provider<double>((ref) {
 
 final plannerBuddyFactorProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.plannerBuddyFactor));
+});
+
+/// The bailout's own gradient factors, or null while it uses the plan's
+/// (issue #5924).
+final plannerBailoutGfProvider = Provider<({int low, int high})?>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.plannerBailoutGf));
 });
 
 final plannerHypercapniaEnabledProvider = Provider<bool>((ref) {

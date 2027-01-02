@@ -1,0 +1,160 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHealthShareUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستورد Submersion بيانات الغوص من Apple Watch، بما فيها العمق ودرجة الحرارة ومعدل ضربات القلب والطاقة النشطة، لإنشاء سجلات غوص مفصلة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion importiert die Tauchdaten deiner Apple Watch, darunter Tiefe, Temperatur, Herzfrequenz und Aktivitätsenergie, um detaillierte Tauchlogbucheinträge zu erstellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion imports your Apple Watch dive data including depth, temperature, heart rate, and active energy to create detailed dive logs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion importa los datos de buceo del Apple Watch, como la profundidad, la temperatura, la frecuencia cardiaca y la energía activa, para crear registros de buceo detallados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion importe les données de plongée de votre Apple Watch, dont la profondeur, la température, la fréquence cardiaque et l'énergie active, pour créer des carnets de plongée détaillés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion מייבא את נתוני הצלילה מה-Apple Watch שלך, כולל עומק, טמפרטורה, דופק ואנרגיה פעילה, כדי ליצור יומני צלילה מפורטים."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Submersion importálja az Apple Watch merülési adatait, köztük a mélységet, a hőmérsékletet, a pulzusszámot és az aktív energiát, hogy részletes merülésnaplókat készítsen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion importa i dati di immersione del tuo Apple Watch, tra cui profondità, temperatura, frequenza cardiaca ed energia attiva, per creare registri di immersione dettagliati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersionは、深度、水温、心拍数、アクティブエネルギーなどのApple Watchのダイブデータをインポートして、詳細なダイブログを作成します。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion importeert de duikgegevens van je Apple Watch, waaronder diepte, temperatuur, hartslag en actieve energie, om gedetailleerde duiklogs te maken."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Submersion importa os dados de mergulho do seu Apple Watch, incluindo profundidade, temperatura, frequência cardíaca e energia ativa, para criar registros de mergulho detalhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion 会导入您的 Apple Watch 潜水数据，包括深度、温度、心率和活动能量，用于创建详细的潜水日志。"
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحفظ Submersion الغطسات التي تختارها في Apple Health كتمارين غوص تحت الماء، مع العمق ودرجة حرارة الماء ومعدل ضربات القلب والطاقة النشطة التي قد تكون تقديرية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion sichert die von dir ausgewählten Tauchgänge in Apple Health als Unterwasser-Tauchtrainings, mit Tiefe, Wassertemperatur, Herzfrequenz und Aktivitätsenergie, die geschätzt sein kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion saves the dives you choose to Apple Health as Underwater Diving workouts, with depth, water temperature, heart rate and active energy, which may be estimated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion guarda en Apple Health las inmersiones que elijas como entrenamientos de buceo subacuático, con la profundidad, la temperatura del agua, la frecuencia cardiaca y la energía activa, que puede ser estimada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion enregistre dans Apple Health les plongées que vous choisissez comme entraînements de plongée sous-marine, avec la profondeur, la température de l'eau, la fréquence cardiaque et l'énergie active, qui peut être estimée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion שומר ב-Apple Health את הצלילות שבחרת כאימוני צלילה תת-ימית, עם עומק, טמפרטורת מים, דופק ואנרגיה פעילה, שעשויה להיות משוערת."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Submersion a kiválasztott merüléseket vízalatti merülési edzésként menti az Apple Health alkalmazásba a mélységgel, a vízhőmérséklettel, a pulzusszámmal és az aktív energiával együtt, amely becsült érték is lehet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion salva in Apple Health le immersioni che scegli come allenamenti di immersione subacquea, con profondità, temperatura dell'acqua, frequenza cardiaca ed energia attiva, che può essere stimata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersionは、選択したダイブを水中ダイビングのワークアウトとしてAppleヘルスケアに保存します。深度、水温、心拍数、アクティブエネルギー（推定値の場合があります）が含まれます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion bewaart de duiken die je kiest in Apple Health als onderwaterduiktrainingen, met diepte, watertemperatuur, hartslag en actieve energie, die geschat kan zijn."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Submersion salva no Apple Health os mergulhos que você escolher como treinos de mergulho subaquático, com profundidade, temperatura da água, frequência cardíaca e energia ativa, que pode ser estimada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion 会将您选择的潜水作为水下潜水体能训练保存到 Apple Health，其中包含深度、水温、心率和活动能量，活动能量可能为估算值。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

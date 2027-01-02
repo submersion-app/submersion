@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -12,7 +14,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// connected on this device, since otherwise there is nothing to re-upload
 /// to, and, with [item], only for one whose original the store can take.
 /// A thumbnail-only row (a connector video, a photo of an account outside
-/// [lightroomAccountIds], an Immich one) keeps only its thumbnail there
+/// [lightroomAccountIds], an Immich one, a photo library item whose full
+/// copy the diver keeps out of the store) keeps only its thumbnail there
 /// whatever level is picked.
 bool mediaReuploadAvailable(
   WidgetRef ref, {
@@ -21,7 +24,13 @@ bool mediaReuploadAvailable(
 }) =>
     ref.watch(mediaStoreResolverProvider) != null &&
     (item == null ||
-        !isThumbOnlyMedia(item, lightroomAccountIds: lightroomAccountIds));
+        !isThumbOnlyMedia(
+          item,
+          lightroomAccountIds: lightroomAccountIds,
+          library:
+              ref.watch(libraryThumbnailRuleProvider).value ??
+              LibraryThumbnailRule.off,
+        ));
 
 String _qualityLabel(
   AppLocalizations l10n,

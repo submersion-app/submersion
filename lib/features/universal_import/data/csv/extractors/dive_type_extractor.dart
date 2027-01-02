@@ -11,7 +11,7 @@ import 'package:submersion/features/universal_import/data/csv/extractors/entity_
 ///
 /// A type is named as the row's 'diveTypeNames' map (id to name) gives it,
 /// which is the name the diver gave it (#1834). An id the row does not name
-/// falls back to the display form of the id.
+/// falls back to the display form of the id, and says so in 'nameFromId'.
 class DiveTypeExtractor implements EntityExtractor<Map<String, dynamic>> {
   const DiveTypeExtractor();
 
@@ -31,6 +31,7 @@ class DiveTypeExtractor implements EntityExtractor<Map<String, dynamic>> {
           'id': id,
           'uddfId': id,
           'name': name is String ? name : Dive.diveTypeDisplayName(id),
+          if (name is! String) 'nameFromId': true,
         });
       }
     }

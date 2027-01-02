@@ -393,4 +393,91 @@ void main() {
       expect(names([perdix.copyWith(isPrimary: true), petrel]), isEmpty);
     });
   });
+
+  group('distinctSourceNames', () {
+    DiveDataSource of(
+      String computerId, {
+      String model = 'Perdix 2',
+      String? serial,
+      String? format,
+      String? file,
+    }) => _source(
+      id: 'src-$computerId',
+      computerId: computerId,
+      computerModel: model,
+      computerSerial: serial,
+      sourceFormat: format,
+      sourceFileName: file,
+    );
+
+    List<String> names(List<DiveDataSource> sources) =>
+        distinctSourceNames(sources, labels, downloaded: 'Downloaded');
+
+    test('a name nobody shares stands alone', () {
+      expect(
+        names([of('a', serial: '1'), of('b', model: 'Petrel 3', serial: '2')]),
+        ['Perdix 2', 'Petrel 3'],
+      );
+    });
+
+    test('a shared name takes the serial', () {
+      expect(names([of('a', serial: '1'), of('b', serial: '2')]), [
+        'Perdix 2 (1)',
+        'Perdix 2 (2)',
+      ]);
+    });
+
+    test('a file import and a download of one device say which they are', () {
+      expect(
+        names([
+          of('a', serial: '1', format: 'dive_computer'),
+          of('b', serial: '1', format: 'uddf', file: 'log.uddf'),
+        ]),
+        ['Perdix 2 (Downloaded)', 'Perdix 2 (Imported File)'],
+      );
+    });
+
+    test('only those the serial leaves alike say more than it', () {
+      expect(
+        names([
+          of('a', serial: '1', format: 'dive_computer'),
+          of('b', serial: '1', file: 'log.uddf'),
+          of('c', serial: '2', format: 'dive_computer'),
+        ]),
+        [
+          'Perdix 2 (1, Downloaded)',
+          'Perdix 2 (1, Imported File)',
+          'Perdix 2 (2)',
+        ],
+      );
+    });
+
+    test('two imports of one device take their file', () {
+      expect(
+        names([
+          of('a', serial: '1', file: 'a.uddf'),
+          of('b', serial: '1', file: 'b.uddf'),
+        ]),
+        ['Perdix 2 (a.uddf)', 'Perdix 2 (b.uddf)'],
+      );
+    });
+
+    test('with nothing to tell them apart by they are numbered', () {
+      expect(
+        names([
+          of('a', serial: '1', format: 'dive_computer'),
+          of('b', serial: '1', format: 'dive_computer'),
+        ]),
+        ['Perdix 2 (#1)', 'Perdix 2 (#2)'],
+      );
+    });
+
+    test('one that lacks what the others are told apart by still reads '
+        'differently', () {
+      expect(names([of('a', serial: '1'), of('b')]), [
+        'Perdix 2 (1)',
+        'Perdix 2',
+      ]);
+    });
+  });
 }

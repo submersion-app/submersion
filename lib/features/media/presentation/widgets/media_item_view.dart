@@ -111,6 +111,11 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// placeholder (a dive card falls back to another photo, then the map).
   final VoidCallback? onImageFailed;
 
+  /// Called after each lookup with what the photo library said of an item
+  /// whose picture is the media store's thumbnail for want of anything
+  /// fuller there (issue #5815), else with null.
+  final ValueChanged<UnavailableKind?>? onLibraryThumbnail;
+
   /// Whether finding the original missing, or back again, is written to the
   /// row ([MediaItem.isOrphaned]), which syncs. False for a photo the app
   /// picked itself: looking at one must not queue a sync (issue #6062).
@@ -153,6 +158,7 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageSize,
     this.onImageReady,
     this.onImageFailed,
+    this.onLibraryThumbnail,
     this.recordsMissing = true,
     this.waitsForSlowFetch = false,
     this.fades = true,
@@ -354,6 +360,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     if (!mounted || lookup != _lookup) return resolution;
     _answered = true;
     _resolvedFor = widget.item.id;
+    widget.onLibraryThumbnail?.call(
+      resolution.libraryThumbnail ? resolution.nativeFailure : null,
+    );
     final data = resolution.data;
     if (data is UnavailableData) {
       data.kind == UnavailableKind.stillFetching
@@ -494,6 +503,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           videoPosterMissing: false,
           documentRenderable: true,
           storeFallbackUsed: false,
+          libraryThumbnail: false,
           nativeFailure: null,
         );
       }
@@ -536,6 +546,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
       videoPosterMissing: tile.videoPosterMissing,
       documentRenderable: tile.documentRenderable,
       storeFallbackUsed: tile.storeFallbackUsed,
+      libraryThumbnail: tile.libraryThumbnail,
       nativeFailure: tile.nativeFailure,
     );
   }

@@ -13,7 +13,6 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_c
 import 'package:submersion/features/equipment/presentation/utils/condition_finding_text.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_trigger_text.dart';
-import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/helpers/reading_range_text.dart';
@@ -35,14 +34,13 @@ class SessionItemTile extends ConsumerWidget {
   final VoidCallback onAddNote;
   final VoidCallback onReset;
 
-  /// The source item's current value, when this is a cell linearity item
-  /// whose frozen air reading no longer matches it. Null means there is no
-  /// discrepancy to report.
+  /// Whether this is a cell linearity item whose frozen air reading is no
+  /// longer the one its source item holds: taken again since, or cleared.
   ///
   /// Supplied by the page, because a tile cannot see its siblings. The
-  /// frozen figure is never recomputed from this; a resolved item is an
+  /// frozen figure is never recomputed; a resolved item is an
   /// audit record and only the diver may redo it.
-  final double? staleSourceValue;
+  final bool isSourceStale;
 
   const SessionItemTile({
     super.key,
@@ -55,7 +53,7 @@ class SessionItemTile extends ConsumerWidget {
     required this.onEditValue,
     required this.onAddNote,
     required this.onReset,
-    this.staleSourceValue,
+    this.isSourceStale = false,
   });
 
   /// The item's linked equipment's service entries to display -- every
@@ -171,15 +169,19 @@ class SessionItemTile extends ConsumerWidget {
 
     // A cell linearity item records a number just as a value item does, so
     // it renders the same primary line and takes the same tap route.
-    final isValueLike =
-        item.itemType == PreDiveItemType.value || item.isCellLinearity;
+    final isValueLike = item.recordsValue;
 
     final valueLine = isValueLike
         ? [
             if (item.valueLabel != null) item.valueLabel!,
             if (item.valueNumber != null)
               '${formatDecimalForDisplay(item.valueNumber!)}'
-                  '${item.valueUnit == null ? '' : ' ${item.valueUnit}'}',
+                  '${item.valueUnit == null ? '' : ' ${item.valueUnit}'}'
+            // Done without a reading must not look like one was taken. A
+            // reading written as text through agent access is one.
+            else if (item.state == PreDiveItemState.done &&
+                (item.valueText ?? '').trim().isEmpty)
+              l10n.preDive_runner_noValueRecorded,
           ].join(': ')
         : null;
 
@@ -205,6 +207,14 @@ class SessionItemTile extends ConsumerWidget {
             percent.round().toString(),
           )
         : null;
+
+    // With no air reading there is no percentage, so nothing was held against
+    // the limits. The row must not read like a cell that passed (#6271).
+    final missingAir =
+        item.isCellLinearity &&
+        item.isResolved &&
+        item.valueNumber != null &&
+        air == null;
 
     // The advisory warning has to mark the number that actually breached its
     // threshold. On a value item that is the recorded number itself, but on a
@@ -246,7 +256,16 @@ class SessionItemTile extends ConsumerWidget {
             fontWeight: item.valueOutOfRange ? FontWeight.bold : null,
           ),
         ),
-      if (staleSourceValue != null)
+      if (missingAir)
+        Text(
+          '${l10n.preDive_runner_cellInAir}: '
+          '${l10n.preDive_runner_noValueRecorded}',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.error,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      if (isSourceStale)
         Text(
           l10n.preDive_runner_sourceChanged,
           style: theme.textTheme.bodySmall?.copyWith(

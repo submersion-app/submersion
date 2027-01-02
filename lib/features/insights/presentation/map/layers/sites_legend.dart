@@ -238,9 +238,13 @@ class SitesLegend extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: Spacing.s8),
-                Text(
-                  formatSiteMapSize(paint.sizeBy, value, format),
-                  style: textTheme.bodySmall,
+                // Wraps: at a large text size the value is wider than the
+                // legend has left beside the bubble.
+                Flexible(
+                  child: Text(
+                    formatSiteMapSize(paint.sizeBy, value, format),
+                    style: textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),

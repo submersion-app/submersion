@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/localized_bearing.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -36,7 +37,7 @@ class ForecastText {
     final figure = units.formatWindSpeed(speed);
     return direction == null
         ? l10n.siteWeather_wind(figure)
-        : l10n.siteWeather_windFrom(figure, _compass(direction));
+        : l10n.siteWeather_windFrom(figure, compassPoint(l10n, direction));
   }
 
   String? gusts(double? speed) => speed == null
@@ -59,16 +60,4 @@ class ForecastText {
   String? rain(double? percent) => percent == null
       ? null
       : l10n.siteWeather_rainChance('${percent.round()}');
-
-  /// The nearest of the eight points to [degrees].
-  String _compass(double degrees) => switch ((degrees / 45).round() % 8) {
-    0 => l10n.siteWeather_dir_n,
-    1 => l10n.siteWeather_dir_ne,
-    2 => l10n.siteWeather_dir_e,
-    3 => l10n.siteWeather_dir_se,
-    4 => l10n.siteWeather_dir_s,
-    5 => l10n.siteWeather_dir_sw,
-    6 => l10n.siteWeather_dir_w,
-    _ => l10n.siteWeather_dir_nw,
-  };
 }

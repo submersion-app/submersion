@@ -543,7 +543,7 @@ class TooltipCard extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          _TooltipBullet(
+                          TooltipBullet(
                             color: row.bulletColor,
                             diamond: row.diamondBullet,
                             size: _rowBulletSize,
@@ -602,13 +602,14 @@ class TooltipCard extends StatelessWidget {
 /// (a square rotated 45 degrees -- [BoxDecoration] has no diamond shape of
 /// its own) for a marker row, so it stands out among several stacked rows
 /// the same way it did in the native fl_chart bubble this widget replaced.
-class _TooltipBullet extends StatelessWidget {
+class TooltipBullet extends StatelessWidget {
   final Color color;
   final bool diamond;
   final double size;
   final double margin;
 
-  const _TooltipBullet({
+  const TooltipBullet({
+    super.key,
     required this.color,
     required this.diamond,
     required this.size,

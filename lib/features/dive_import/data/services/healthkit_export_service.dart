@@ -21,53 +21,56 @@ class HealthKitExportService implements HealthExportService {
   final bool _isPlatformSupported;
 
   @override
-  Future<bool> isAvailable() async {
-    if (!_isPlatformSupported) return false;
-    try {
-      return await _channel.invokeMethod<bool>('isAvailable') ?? false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
+  Future<bool> isAvailable() => _ask('isAvailable');
 
   @override
-  Future<bool> requestAuthorization() async {
-    if (!_isPlatformSupported) return false;
-    try {
-      return await _channel.invokeMethod<bool>('requestAuthorization') ?? false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
+  Future<bool> requestAuthorization() => _ask('requestAuthorization');
 
   @override
-  Future<bool> canSave() async {
-    if (!_isPlatformSupported) return false;
-    try {
-      return await _channel.invokeMethod<bool>('canSave') ?? false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
+  Future<bool> canSave() => _ask('canSave');
 
   @override
-  Future<String> saveWorkout(WorkoutPayload payload) async {
-    final uuid = await _call<String>('saveDive', payload.toChannelArguments());
-    if (uuid == null) {
+  Future<bool> canSaveEnergy() => _ask('canSaveEnergy');
+
+  @override
+  Future<SavedWorkout> saveWorkout(WorkoutPayload payload) async {
+    final saved = await _call<Map<Object?, Object?>>(
+      'saveDive',
+      payload.toChannelArguments(),
+    );
+    final uuid = saved?['uuid'];
+    if (saved == null || uuid is! String) {
       throw const HealthExportException('saveFailed', 'No workout returned');
     }
-    return uuid;
+    return SavedWorkout(
+      uuid,
+      holdsEnergy: saved['holdsEnergy'] == true,
+      activeKilocalories: (saved['activeKilocalories'] as num?)?.toDouble(),
+    );
   }
 
   @override
-  Future<bool> deleteWorkout(String diveId) async =>
-      await _call<bool>('deleteDive', {'diveId': diveId}) ?? false;
+  Future<bool> deleteWorkout(
+    String diveId, {
+    bool mayHoldEnergy = true,
+  }) async =>
+      await _call<bool>('deleteDive', {
+        'diveId': diveId,
+        'mayHoldEnergy': mayHoldEnergy,
+      }) ??
+      false;
+
+  /// A yes-or-no question. No answer from the channel is a no.
+  Future<bool> _ask(String method) async {
+    if (!_isPlatformSupported) return false;
+    try {
+      return await _channel.invokeMethod<bool>(method) ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   Future<T?> _call<T>(String method, Map<String, Object> arguments) async {
     if (!_isPlatformSupported) {
@@ -76,7 +79,8 @@ class HealthKitExportService implements HealthExportService {
     try {
       return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (e) {
-      throw HealthExportException(e.code, e.message);
+      final held = e.details;
+      throw HealthExportException(e.code, e.message, held is int ? held : null);
     } on MissingPluginException catch (e) {
       throw HealthExportException('unavailable', e.message);
     }

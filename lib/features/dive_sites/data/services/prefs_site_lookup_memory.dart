@@ -52,20 +52,26 @@ class PrefsSiteLookupMemory implements SiteLookupMemory {
             'lat': entry.value.latitude,
             'lon': entry.value.longitude,
             'blank': [for (final field in entry.value.blank) field.name],
+            'types': ?entry.value.typeIds?.toList(),
           },
       }),
     );
   }
 
   /// One stored note, or null for an entry this version cannot read. An
-  /// unknown field name drops the whole note rather than narrowing it, so a
-  /// partial note never hides a field from the next run.
+  /// unknown field name, or site types that are not text, drop the whole
+  /// note rather than narrowing it, so a partial note never hides a field
+  /// from the next run.
   static SiteLookupNote? _noteFrom(Object? value) {
     if (value is! Map<String, dynamic>) return null;
     final lat = value['lat'];
     final lon = value['lon'];
     final blank = value['blank'];
+    final types = value['types'];
     if (lat is! num || lon is! num || blank is! List) return null;
+    if (types != null && (types is! List || types.any((t) => t is! String))) {
+      return null;
+    }
     final byName = SiteLocationField.values.asNameMap();
     final fields = [for (final name in blank) byName[name]];
     if (fields.isEmpty || fields.contains(null)) return null;
@@ -73,6 +79,7 @@ class PrefsSiteLookupMemory implements SiteLookupMemory {
       latitude: lat.toDouble(),
       longitude: lon.toDouble(),
       blank: fields.whereType<SiteLocationField>().toSet(),
+      typeIds: types is List ? types.whereType<String>().toSet() : null,
     );
   }
 }

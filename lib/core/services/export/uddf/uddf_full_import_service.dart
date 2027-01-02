@@ -24,6 +24,7 @@ import 'package:submersion/core/services/export/uddf/uddf_gradient_factor.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_fold.dart';
 import 'package:submersion/core/services/export/uddf/uddf_normalizer.dart';
 import 'package:submersion/core/services/export/uddf/uddf_operator_centers.dart';
@@ -1054,11 +1055,14 @@ class UddfFullImportService {
       for (final id in ids.whereType<String>()) {
         if (kBuiltInDiveTypeIds.contains(id) || !declared.add(id)) continue;
         final name = nameOf(id);
+        // A dives-only export writes the id alone, and one made from a name
+        // in another script spells that name (#6232).
+        final named =
+            name != null && name.isNotEmpty && diveTypeNameOfKey(name) == null;
         customDiveTypes.add({
           'id': id,
-          'name': name != null && name.isNotEmpty
-              ? name
-              : Dive.diveTypeDisplayName(id),
+          'name': named ? name : Dive.diveTypeDisplayName(id),
+          if (!named) 'nameFromId': true,
           'isBuiltIn': false,
         });
       }

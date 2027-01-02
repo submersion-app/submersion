@@ -7,7 +7,7 @@ extension BeforeOpenChildColumns on AppDatabase {
   /// one a renumbered rung skipped, may lack. Each is column only, with no
   /// backfill, so none can touch diver data.
   Future<void> _assertChildRowColumns() async {
-    // v803: dives.recording_validity (issue #2020). A restored or sync-adopted
+    // v837: dives.recording_validity (issue #2020). A restored or sync-adopted
     // database may skip onUpgrade, so keep the additive column readable.
     await _assertDiveRecordingValidityColumn();
 
@@ -239,5 +239,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v533: transmitters.on_rental_cylinders (issue #5838). Every registry
     // read selects the whole row.
     await _assertTransmitterRentalCylindersColumn();
+
+    // v830: value_optional on the pre-dive template and run steps (issue
+    // #6271). Every step read selects the whole row.
+    await _assertPreDiveValueOptionalColumns();
   }
 }

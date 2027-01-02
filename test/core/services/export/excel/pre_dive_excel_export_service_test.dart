@@ -44,6 +44,7 @@ void main() {
     String? valueUnit,
     String note = '',
     bool required = false,
+    bool valueOptional = false,
     DateTime? completedAt,
     double? valueMin,
     String? sourceItemId,
@@ -59,6 +60,7 @@ void main() {
     valueUnit: valueUnit,
     note: note,
     isRequired: required,
+    valueOptional: valueOptional,
     completedAt: completedAt,
     valueMin: valueMin,
     sourceItemId: sourceItemId,
@@ -255,6 +257,28 @@ void main() {
     expect(cell(2, 'Reconfirmed At'), isEmpty);
     expect(cell(2, 'Recheck Failed At'), isEmpty);
     expect(cell(2, 'Required'), 'No');
+  });
+
+  test('items sheet says when a required value was optional (#6271)', () {
+    final bytes = service.generateBytes(
+      sessions: [session()],
+      itemsBySession: {
+        's1': [
+          item(id: 'i1', type: PreDiveItemType.value, required: true),
+          item(
+            id: 'i2',
+            type: PreDiveItemType.value,
+            required: true,
+            valueOptional: true,
+          ),
+        ],
+      },
+      sectionsBySession: const {},
+      dateFormat: DateFormatPreference.yyyymmdd,
+    );
+    final rows = rowsOf(decode(bytes), PreDiveExcelExportService.itemsSheet);
+    final column = rows.first.indexOf('Value Optional');
+    expect([rows[1][column], rows[2][column]], ['No', 'Yes']);
   });
 
   test('a session with no items still appears on the runs sheet', () {

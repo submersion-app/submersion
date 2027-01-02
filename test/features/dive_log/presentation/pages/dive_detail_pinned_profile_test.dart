@@ -1,3 +1,5 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +24,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_c
 import 'package:submersion/features/dive_log/presentation/widgets/dive_safety_summary_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_profile_strip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_geometry.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_tooltip.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/visible_cursor_tooltip.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -164,6 +168,69 @@ void main() {
           .onPlotFrame,
       isNotNull,
     );
+  });
+
+  // The strip covers the chart's plot before it has settled, and the chart's
+  // own readout with it (issue #6322).
+  testWidgets('one readout shows all through the hand-over, under a resting '
+      'mouse', (tester) async {
+    await pumpPage(tester);
+    final scrollable = find.byType(Scrollable).first;
+    final position = tester.state<ScrollableState>(scrollable).position;
+    final viewportTop = tester.getTopLeft(scrollable).dy;
+    final cardTop =
+        tester.getTopLeft(find.byType(DiveDetailProfileSection)).dy -
+        viewportTop;
+    Future<void> scrollTo(double pixels) async {
+      position.jumpTo(pixels);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+    }
+
+    final plot = find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is DiveDetailProfileSection && w.fillHeight,
+      ),
+      matching: find.byType(LineChart),
+    );
+    final strip = find.byType(PinnedProfileStrip);
+    var scrolled = 0.0;
+    while (strip.evaluate().isEmpty) {
+      scrolled += 5;
+      await scrollTo(cardTop + scrolled);
+    }
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    final at =
+        tester.getRect(strip).topCenter +
+        Offset(0, tester.getSize(strip).height / 4);
+    await mouse.moveTo(at);
+    await tester.pump();
+    await tester.pump();
+
+    var byChart = 0;
+    var byStrip = 0;
+    while (strip.evaluate().isNotEmpty &&
+        tester.widget<PinnedProfileStrip>(strip).condense < 1 &&
+        tester.getRect(strip).contains(at)) {
+      final chart = find.byType(VisibleCursorTooltip).evaluate().length;
+      final own = find.byType(PinnedStripTooltip).evaluate().length;
+      final opacity = tester
+          .widget<PinnedProfileStrip>(strip)
+          .backgroundOpacity;
+      expect(chart + own, 1, reason: 'scrolled $scrolled, opacity $opacity');
+      if (opacity >= 1) expect(own, 1, reason: 'scrolled $scrolled');
+      byChart += chart;
+      byStrip += own;
+      scrolled += 5;
+      await scrollTo(cardTop + scrolled);
+    }
+    expect(plot, findsOneWidget);
+    expect(byChart, greaterThan(0));
+    expect(byStrip, greaterThan(3));
   });
 
   testWidgets('no strip while the profile card is on screen', (tester) async {

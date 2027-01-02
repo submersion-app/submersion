@@ -12,6 +12,13 @@ HealthExportRecord _record(String diveId, int version) => HealthExportRecord(
   exportedAt: DateTime.utc(2024, 7, 1),
 );
 
+class _RejectedWrite implements SharedPreferences {
+  @override
+  Future<bool> setInt(String key, int value) async => false;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   Future<HealthExportRecordStore> store([
     Map<String, Object> initial = const {},
@@ -19,6 +26,35 @@ void main() {
     SharedPreferences.setMockInitialValues(initial);
     return HealthExportRecordStore(await SharedPreferences.getInstance());
   }
+
+  test(
+    'a conflict reservation survives a restart before the batch flushes',
+    () async {
+      final records = await store();
+      await records.deferWrites(() async {
+        await records.save(_record('a', 1));
+        await records.reserveVersion('a', 3);
+        final reopened = HealthExportRecordStore(
+          await SharedPreferences.getInstance(),
+        );
+        expect(reopened.recordFor('a'), isNull);
+        expect(reopened.versionFloor('a'), 3);
+        expect(reopened.versionFloor('b'), 0);
+      });
+      await records.remove('a');
+      expect(records.versionFloor('a'), 0);
+    },
+  );
+
+  test(
+    'a failed reservation prevents reuse of a conflicting version',
+    () async {
+      await expectLater(
+        HealthExportRecordStore(_RejectedWrite()).reserveVersion('a', 3),
+        throwsStateError,
+      );
+    },
+  );
 
   test('reads back what it saved', () async {
     final records = await store();

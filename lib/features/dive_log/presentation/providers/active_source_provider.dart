@@ -61,9 +61,8 @@ final activeSourceProfileProvider = Provider.autoDispose
       final dataSources =
           ref.watch(diveDataSourcesProvider(diveId)).value ??
           const <DiveDataSource>[];
-      final sourceProfiles =
-          ref.watch(sourceProfilesProvider(diveId)).value ??
-          const <String, SourceProfile>{};
+      final profiles = ref.watch(sourceProfilesProvider(diveId));
+      final sourceProfiles = profiles.value ?? const <String, SourceProfile>{};
       // usesPerSourceRendering, not a source count: it is the rule every
       // profile surface shares, and it excludes the sequential halves of a
       // Combine (#1451). Profiles that have not loaded yet carry no spans, so
@@ -86,6 +85,8 @@ final activeSourceProfileProvider = Provider.autoDispose
             computerId: active.computerId,
             isEdited: false,
             points: const [],
+            // A read that failed is over: it has no samples to wait for.
+            isLoading: !profiles.hasValue && !profiles.hasError,
           );
     });
 

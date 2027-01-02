@@ -148,5 +148,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
     await _assertShowModeledBuoyancyColumn();
+
+    // v820 backstop: the bailout gradient factors on diver_settings and
+    // dive_plans (issue #5924).
+    await _assertBailoutGradientFactorColumns();
   }
 }

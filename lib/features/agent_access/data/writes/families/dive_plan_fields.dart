@@ -66,6 +66,9 @@ final Map<String, FieldCodec> planSettingFields = {
   'water_type': FieldCodec.enumName(WaterType.values, nullable: true),
   'gf_low': const FieldCodec.integer(min: 1, max: 100, nullable: true),
   'gf_high': const FieldCodec.integer(min: 1, max: 100, nullable: true),
+  // A loop plan's open-circuit bailout (issue #5924).
+  'bailout_gf_low': const FieldCodec.integer(min: 1, max: 100, nullable: true),
+  'bailout_gf_high': const FieldCodec.integer(min: 1, max: 100, nullable: true),
   ...planNumberFields,
   'gas_switch_stop_s': const FieldCodec.integer(
     min: 0,
@@ -278,6 +281,10 @@ DivePlan _applyPlanValues(
     clearGfLow: clears('gf_low'),
     gfHigh: values['gf_high'] as int?,
     clearGfHigh: clears('gf_high'),
+    bailoutGfLow: values['bailout_gf_low'] as int?,
+    clearBailoutGfLow: clears('bailout_gf_low'),
+    bailoutGfHigh: values['bailout_gf_high'] as int?,
+    clearBailoutGfHigh: clears('bailout_gf_high'),
     altitude: number('altitude_m'),
     clearAltitude: clears('altitude_m'),
     salinityPpt: number('salinity_ppt'),

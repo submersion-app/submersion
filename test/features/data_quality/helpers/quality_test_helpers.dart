@@ -54,6 +54,7 @@ DiveQualityContext makeContext({
   List<SharedGearOverlap> sharedGearOverlaps = const [],
   Map<String, TericSourceSerials> tericSerialCorrections = const {},
   StarterCylinder? starterCylinder,
+  QualityProfileMatch? profileMatch,
 }) => DiveQualityContext(
   dive: dive,
   now: now ?? DateTime.utc(2026, 7, 17, 12),
@@ -73,6 +74,7 @@ DiveQualityContext makeContext({
   sharedGearOverlaps: sharedGearOverlaps,
   tericSerialCorrections: tericSerialCorrections,
   starterCylinder: starterCylinder,
+  profileMatch: profileMatch,
 );
 
 /// Descend to [depth] at t=0..60, hold, surface in the last minute.

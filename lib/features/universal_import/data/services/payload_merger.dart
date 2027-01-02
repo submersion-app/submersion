@@ -306,6 +306,9 @@ class PayloadMerger {
       metadata: {
         'batchFileCount': inputs.length,
         'sourceFiles': [for (final i in inputs) i.fileName],
+        ImportPayload.fileSourcesKey: {
+          for (final i in inputs) i.fileId: ?i.payload.metadata['source'],
+        },
         if (customDiveRoles.isNotEmpty)
           ImportPayload.customDiveRolesKey: customDiveRoles.values.toList(),
         if (customSiteTypes.isNotEmpty)
