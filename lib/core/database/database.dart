@@ -2398,11 +2398,16 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 830: main holds 820, and open
     // PRs claim up to 810.
     830,
+    // v840: dive_computers.is_backup, whether a computer is only carried as a
+    // backup, so a merge leaves out the cylinders only it lists (issue
+    // #6410). Defaulted off, no backfill; the floor does not move. Numbered
+    // 840: main holds 830, and open PRs claim up to 837 and 850.
+    840,
     // v850: dive_sites.shore_bearing_deg, a site's bearing to shore
     // (issue #5686). A nullable column an older peer omits, so the
     // floor does not move. Renumbered from 470, 480, 760 and then 800 as
     // main passed them: a database past a rung never runs it. Numbered
-    // 850: main holds 830.
+    // 850: main holds 840.
     850,
   ];
 

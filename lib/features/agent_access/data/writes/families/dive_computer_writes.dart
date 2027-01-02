@@ -39,6 +39,7 @@ class DiveComputerWrites extends WritableEntry {
     'sidemount_stand_in': const FieldCodec.flag(),
     'stand_in_real_slot': const FieldCodec.integer(min: 0, max: 1),
     'stand_in_left_slot': const FieldCodec.integer(min: 0, max: 1),
+    'is_backup': const FieldCodec.flag(),
     'name': const FieldCodec.text(maxLength: 100),
     'notes': const FieldCodec.text(allowBlank: true),
   };
@@ -115,6 +116,9 @@ class DiveComputerWrites extends WritableEntry {
     }
     if (v['auto_download_disabled'] case final bool off) {
       await _r.computers.setAutoDownloadDisabled(id, off);
+    }
+    if (v['is_backup'] case final bool backup) {
+      await _r.computers.setBackup(id, backup);
     }
     // The sidemount stand-in setting (issue #5484) is written as one: a
     // value not given keeps the stored one.

@@ -10097,6 +10097,11 @@
     }
   },
   "equipment_bulkTags_action": "Edit tags",
+  "equipment_bulkType_action": "Change type",
+  "equipment_bulkType_locked": "{count, plural, =1{1 connected dive computer or transmitter kept its type} other{{count} connected dive computers or transmitters kept their type}}",
+  "@equipment_bulkType_locked": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_bulkType_unchanged": "Already of type {type}",
+  "@equipment_bulkType_unchanged": {"placeholders": {"type": {"type": "String"}}},
   "equipment_bulkTags_adding": "adding to all {total}",
   "@equipment_bulkTags_adding": {
     "placeholders": {
@@ -22121,6 +22126,16 @@
   "insights_geographic_countries_subtitle": "Dives by country",
   "insights_geographic_countries_summary": "{count} countries. Top: {topName} with {topCount} dives",
   "insights_geographic_countries_title": "Countries Visited",
+  "insights_geographic_crossings_empty": "No dives at a site with a country",
+  "insights_geographic_crossings_error": "Failed to load country borders",
+  "insights_geographic_crossings_subtitle": "The first country of each year, then a flag for every change of country",
+  "insights_geographic_crossings_title": "Country Borders Crossed",
+  "insights_geographic_crossings_year": "{year}: {countries}",
+  "@insights_geographic_crossings_empty": {"description": "Shown on the country borders card when no counted dive has a country."},
+  "@insights_geographic_crossings_error": {"description": "Shown on the country borders card when its data cannot be read."},
+  "@insights_geographic_crossings_subtitle": {"description": "Subtitle of the country borders card: a row of flags per year."},
+  "@insights_geographic_crossings_title": {"description": "Title of the card listing, per year, each change of country between dives."},
+  "@insights_geographic_crossings_year": {"description": "Screen reader label for one year of flags; countries is the list of country names in dive order.", "placeholders": {"year": {"type": "String"}, "countries": {"type": "String"}}},
   "insights_geographic_regions_empty": "No regions explored",
   "insights_geographic_regions_error": "Failed to load region data",
   "insights_geographic_regions_subtitle": "Dives by region",
@@ -27423,7 +27438,7 @@
   "settings_siteMatch_levelWithDistance": "{level} ({distance})",
   "@settings_siteMatch_levelWithDistance": {"description": "Auto site matching level with the distance the automatic site link reaches, e.g. \"Strict (100 m)\" (issue #5967)", "placeholders": {"level": {"type": "String"}, "distance": {"type": "String"}}},
   "settings_siteMatch_autoAssign_title": "Assign dive site automatically",
-  "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance",
+  "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position",
   "settings_siteMatch_usePhone_title": "Use phone location",
   "settings_siteMatch_usePhone_subtitle": "For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position",
   "siteMatchReview_sourcePhone": "from phone location",
@@ -44608,6 +44623,14 @@
   "@settings_storageUsage_category_lakeTiles": {"description": "Storage usage category: lake depth tiles fetched for the lake map and the lake seascapes, kept as a cache"},
   "settings_storageUsage_category_offlineLakes": "Offline lakes",
   "@settings_storageUsage_category_offlineLakes": {"description": "Storage usage category: whole lakes downloaded to use their depth data with no connection"},
+  "diveLog_fetchConditions_newTimesTitle": "Weather for the new times?",
+  "@diveLog_fetchConditions_newTimesTitle": {"description": "Fix dive times: title of the question asked after the fix when moved dives hold weather fetched for their old times"},
+  "diveLog_fetchConditions_newTimesBody": "{count, plural, =1{The weather of 1 dive was fetched for its old time.} other{The weather of {count} dives was fetched for their old times.}} Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.",
+  "@diveLog_fetchConditions_newTimesBody": {"description": "Fix dive times: body of the question whether to replace fetched weather; count is the number of dives", "placeholders": {"count": {"type": "int"}}},
+  "diveLog_edit_timeWeatherReplace_title": "Weather for the new time?",
+  "@diveLog_edit_timeWeatherReplace_title": {"description": "Dive page: title of the question asked on save when a dive with fetched weather got another time"},
+  "diveLog_edit_timeWeatherReplace_body": "The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.",
+  "@diveLog_edit_timeWeatherReplace_body": {"description": "Dive page: body of the question asked on save whether to replace weather fetched for the old time"},
   "diveLog_edit_siteWeatherReplace_title": "Weather for the new site?",
   "@diveLog_edit_siteWeatherReplace_title": {"description": "Dive editor: title of the question asked on save when a dive with weather data moved to another located site"},
   "diveLog_edit_siteWeatherReplace_body": "This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.",
@@ -45764,5 +45787,52 @@
   "problemReport_earlierTitle": "Earlier version already public",
   "problemReport_earlierNote": "Your first send did arrive and is public on GitHub as issue #{number}. The changes you made since were not sent. They are kept as a new draft.",
   "@problemReport_earlierNote": {"placeholders": {"number": {"type": "int"}}},
-  "problemReport_discardUnconfirmed": "Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here."
+  "problemReport_discardUnconfirmed": "Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.",
+  "diveComputer_backup_title": "Backup computer",
+  "diveComputer_backup_subtitle": "When its dives are merged into another computer's, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.",
+  "diveComputer_backup_removePast": "Remove extra cylinders from past dives",
+  "diveComputer_backup_removeTitle": "Remove extra cylinders?",
+  "diveComputer_backup_removeBody": "Only this computer lists these cylinders, on dives another computer is primary for.",
+  "diveComputer_backup_unused": "No pressures or gas switches",
+  "diveComputer_backup_withReadings": "Also remove cylinders with pressures or a gas switch",
+  "diveComputer_backup_withReadingsNote": "{count}. Their readings are removed too.",
+  "@diveComputer_backup_withReadingsNote": {
+    "description": "Below the option to also remove cylinders with readings; count is diveComputer_backup_count",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "diveComputer_backup_remove": "Remove",
+  "diveComputer_backup_noneFound": "No extra cylinders found",
+  "diveComputer_backup_removed": "Removed {count}",
+  "@diveComputer_backup_removed": {
+    "description": "After removing; count is diveComputer_backup_count",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "diveComputer_backup_undoPartial": "Not everything could be restored",
+  "diveLog_consolidate_unmatchedTitle": "Cylinders only on the other computer",
+  "diveLog_consolidate_unmatchedHint": "Ticked cylinders are added to the dive.",
+  "diveLog_consolidate_unmatchedReadings": "Has pressures or a gas switch",
+  "diveLog_consolidate_unmatchedEdited": "Edited by you",
+  "universalImport_label_leaveOutCylinders": "Leave out extra cylinders",
+  "universalImport_label_leaveOutCylindersSubtitle": "For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.",
+  "changeLog_label_removeBackupCylinders": "Removed a backup computer's extra cylinders",
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{{dives} dive} other{{dives} dives}}",
+  "@diveComputer_backup_count": {
+    "description": "How many cylinders on how many dives, used inside other texts",
+    "placeholders": {
+      "cylinders": {
+        "type": "int"
+      },
+      "dives": {
+        "type": "int"
+      }
+    }
+  }
 }

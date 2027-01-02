@@ -16608,6 +16608,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_bulkTags_action => 'Tags bearbeiten';
 
   @override
+  String get equipment_bulkType_action => 'Typ ändern';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verbundene Tauchcomputer oder Sender behalten ihren Typ',
+      one: '1 verbundener Tauchcomputer oder Sender behält seinen Typ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Bereits vom Typ $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'wird zu allen $total hinzugefügt';
   }
@@ -38357,6 +38376,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_geographic_countries_title => 'Besuchte Länder';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Keine Tauchgänge an einem Platz mit Land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Ländergrenzen konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Das erste Land jedes Jahres, dann eine Flagge für jeden Länderwechsel';
+
+  @override
+  String get insights_geographic_crossings_title => 'Ländergrenzen überquert';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'Keine erkundeten Regionen';
 
   @override
@@ -45613,7 +45652,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen';
+      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen und das Wetter für Tauchgänge mit bekannter Position abrufen';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77396,6 +77435,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline-Seen';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Wetter für die neuen Zeiten?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Das Wetter von $count Tauchgängen wurde für die alten Zeiten abgerufen.',
+      one: 'Das Wetter von 1 Tauchgang wurde für die alte Zeit abgerufen.',
+    );
+    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Wetter für die neue Zeit?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Wetter für den neuen Tauchplatz?';
 
@@ -79773,4 +79836,95 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen.';
+
+  @override
+  String get diveComputer_backup_title => 'Backup-Computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Werden seine Tauchgänge mit denen eines anderen Computers zusammengeführt, bleiben Flaschen weg, die nur dieser Computer aufführt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Zusätzliche Flaschen aus früheren Tauchgängen entfernen';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Zusätzliche Flaschen entfernen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Diese Flaschen führt nur dieser Computer auf, bei Tauchgängen mit einem anderen primären Computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Ohne Druckwerte oder Gaswechsel';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Auch Flaschen mit Druckwerten oder Gaswechsel entfernen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Deren Messwerte werden ebenfalls entfernt.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Entfernen';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'Keine zusätzlichen Flaschen gefunden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Entfernt: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Es konnte nicht alles wiederhergestellt werden';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flaschen nur auf dem anderen Computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Angekreuzte Flaschen werden zum Tauchgang hinzugefügt.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Hat Druckwerte oder einen Gaswechsel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Von dir bearbeitet';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Zusätzliche Flaschen weglassen';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Für einen Backup-Computer: Beim Zusammenführen werden Flaschen, die nur dieser Computer aufführt, nicht hinzugefügt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Zusätzliche Flaschen eines Backup-Computers entfernt';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders Flaschen',
+      one: '$cylinders Flasche',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives Tauchgängen',
+      one: '$dives Tauchgang',
+    );
+    return '$_temp0 bei $_temp1';
+  }
 }

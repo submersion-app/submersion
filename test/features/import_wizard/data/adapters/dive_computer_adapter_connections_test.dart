@@ -190,6 +190,30 @@ void main() {
       expect(connections.recorded.map((r) => r.computerId), ['second']);
     });
 
+    // Issue #6410: the choice is about one computer's extra cylinders.
+    test('the backup choice made for one computer is not used for the second '
+        'on the same USB port', () async {
+      connections.computerIdByAddress['PORT-1'] = 'perdix';
+      when(
+        computers.getComputerById('perdix'),
+      ).thenAnswer((_) async => _computer());
+      when(computers.createComputer(any)).thenAnswer(
+        (_) async => _computer(id: 'second', serialNumber: 'B0B0B0B0'),
+      );
+      final a = adapter();
+      final device = _device(type: DeviceConnectionType.usb, address: 'PORT-1');
+
+      await a.resolveKnownComputer(device);
+      await a.ensureComputer(device: device, serialNumber: 'A1B2C3D4');
+      a.treatsComputerAsBackup = true;
+      await a.ensureComputer(device: device, serialNumber: 'A1B2C3D4');
+      expect(a.treatsComputerAsBackup, isTrue, reason: 'the same computer');
+
+      await a.ensureComputer(device: device, serialNumber: 'B0B0B0B0');
+      expect(a.computer?.id, 'second');
+      expect(a.treatsComputerAsBackup, isFalse);
+    });
+
     test('falls back to the legacy Bluetooth address lookup', () async {
       when(
         computers.findByBluetoothAddress('AA:BB', diverId: 'diver-1'),

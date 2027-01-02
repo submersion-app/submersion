@@ -12,11 +12,13 @@ import 'package:submersion/features/dive_log/domain/services/dive_consolidation_
 import 'package:submersion/features/dive_log/domain/services/dive_merge_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
 import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_combine.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/consolidation_alignment_controls.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/source_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/consolidation_preview_cache.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/run_dive_consolidation.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unmatched_cylinder_choice.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -60,8 +62,8 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
   bool _loadFailed = false;
 
   /// Selected primary dive id for the multi-computer consolidation panel.
-  /// Null until the user picks one, in which case
-  /// [DiveConsolidationBuilder.classify]/`build` default to the earliest
+  /// Null until the user picks one or [_primaryBesidesBackup] does, in which
+  /// case [DiveConsolidationBuilder.classify]/`build` default to the earliest
   /// logged dive.
   String? _selectedPrimaryId;
 
@@ -74,6 +76,14 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
 
   /// How a secondary that does not overlap the primary is lined up.
   ConsolidationAlignment _alignment = ConsolidationAlignment.bestFit;
+
+  /// The cylinders the diver leaves out of the merge (issue #6410), or null
+  /// while the choice is each computer's own setting.
+  Set<String>? _leaveOut;
+
+  /// The cylinders the diver ticked or unticked, by id. Kept here, since the
+  /// list goes away while the diver looks at Join.
+  Map<String, bool> _cylinderTicks = const {};
 
   /// The consolidation classification and plan, kept between frames.
   late final _preview = ConsolidationPreviewCache(_dives!);
@@ -107,11 +117,13 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       final dives = await ref
           .read(diveRepositoryProvider)
           .getDivesByIds(widget.diveIds);
+      final backups = await _backupComputerIds();
       if (!mounted) return;
       final classification = const DiveMergeBuilder().classify(dives);
       setState(() {
         _dives = dives;
         _classification = classification;
+        _selectedPrimaryId = _primaryBesidesBackup(backups);
         if (classification is MergeSequential) _initMergeChoice();
       });
     } catch (_) {
@@ -119,6 +131,39 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       // loading spinner; surface the generic combine error panel instead.
       if (mounted) setState(() => _loadFailed = true);
     }
+  }
+
+  Future<Set<String>> _backupComputerIds() async {
+    try {
+      final computers = await ref.read(allDiveComputersProvider.future);
+      return {
+        for (final c in computers)
+          if (c.isBackup) c.id,
+      };
+    } catch (_) {
+      // Only the preselection is lost; the diver can still pick.
+      return const {};
+    }
+  }
+
+  /// The dive to preselect as primary where the earliest one, the default,
+  /// is a backup computer's (issue #6410): the earliest of another computer
+  /// that can be primary. Null where the default stands.
+  String? _primaryBesidesBackup(Set<String> backups) {
+    if (backups.isEmpty) return null;
+    final ready = _consolidationClassification();
+    if (ready is! ConsolidationReady ||
+        !backups.contains(ready.primary.computerId)) {
+      return null;
+    }
+    final others = [
+      for (final d in _dives!)
+        if (!d.isPlanned &&
+            d.computerId != null &&
+            !backups.contains(d.computerId))
+          d,
+    ]..sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
+    return others.where((d) => _canBePrimary(d.id)).firstOrNull?.id;
   }
 
   /// Whether this non-overlapping selection can be merged as additional
@@ -664,6 +709,15 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
                       ],
                     ),
                   ),
+                  UnmatchedCylinderChoice(
+                    plan: plan,
+                    load: ref
+                        .read(diveConsolidationServiceProvider)
+                        .unmatchedCylinders,
+                    ticks: _cylinderTicks,
+                    onTicked: (ticks) => setState(() => _cylinderTicks = ticks),
+                    onChanged: (ids) => _leaveOut = ids,
+                  ),
                 ],
               ),
             ),
@@ -711,6 +765,7 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
     // A fully overlapping selection keeps the strict check at apply time, so
     // a dive moved by a sync after this preview is still rejected.
     final alignment = ready.realignedIds.isEmpty ? null : _alignment;
+    final leaveOut = _leaveOut;
 
     Navigator.of(context).pop(null);
 
@@ -720,6 +775,7 @@ class _CombineDivesDialogState extends ConsumerState<CombineDivesDialog> {
       targetDiveId: targetId,
       secondaryDiveIds: secondaryIds,
       alignment: alignment,
+      leaveOutTankIds: leaveOut,
       onlyCopies: _onlyCopies(ready),
       onConsolidated: () {
         // Captured via the container (rather than `ref`) so this still works

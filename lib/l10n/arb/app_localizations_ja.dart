@@ -16017,6 +16017,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_bulkTags_action => 'タグを編集';
 
   @override
+  String get equipment_bulkType_action => '種類を変更';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '接続済みのダイブコンピューターまたはトランスミッター$count件の種類は変更されません',
+      one: '接続済みのダイブコンピューターまたはトランスミッター1件の種類は変更されません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'すでに$typeです';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return '全$total件に追加';
   }
@@ -36677,6 +36696,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_geographic_countries_title => '訪れた国';
 
   @override
+  String get insights_geographic_crossings_empty => '国が設定されたサイトでのダイブはありません';
+
+  @override
+  String get insights_geographic_crossings_error => '国境データの読み込みに失敗しました';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      '各年の最初の国と、国が変わるたびに国旗を1つ表示';
+
+  @override
+  String get insights_geographic_crossings_title => '越えた国境';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => '探索した地域はありません';
 
   @override
@@ -43662,7 +43699,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付け、位置がわかるダイブの天気を取得します';
 
   @override
   String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';
@@ -74249,6 +74286,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'オフラインの湖';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => '新しい時刻の天気にしますか？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブの天気は以前の時刻で取得されています。',
+      one: '1本のダイブの天気は以前の時刻で取得されています。',
+    );
+    return '$_temp0修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => '新しい時刻の天気にしますか？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'このダイブの天気は以前の時刻で取得されています。修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
 
   @override
@@ -76511,4 +76569,84 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
+
+  @override
+  String get diveComputer_backup_title => 'バックアップ用コンピュータ';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'このコンピュータのダイブを別のコンピュータのダイブに統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。';
+
+  @override
+  String get diveComputer_backup_removePast => '過去のダイブから余分なシリンダーを削除';
+
+  @override
+  String get diveComputer_backup_removeTitle => '余分なシリンダーを削除しますか？';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      '別のコンピュータがプライマリのダイブで、このコンピュータにしかないシリンダーです。';
+
+  @override
+  String get diveComputer_backup_unused => '圧力もガス切替もなし';
+
+  @override
+  String get diveComputer_backup_withReadings => '圧力またはガス切替のあるシリンダーも削除';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count。記録された値も削除されます。';
+  }
+
+  @override
+  String get diveComputer_backup_remove => '削除';
+
+  @override
+  String get diveComputer_backup_noneFound => '余分なシリンダーはありません';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return '$countを削除しました';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => '一部を元に戻せませんでした';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle => 'もう一方のコンピュータにしかないシリンダー';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint => 'チェックしたシリンダーがダイブに追加されます。';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => '圧力またはガス切替あり';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => '編集済み';
+
+  @override
+  String get universalImport_label_leaveOutCylinders => '余分なシリンダーを追加しない';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'バックアップ用コンピュータ向け：ダイブを統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'バックアップ用コンピュータの余分なシリンダーを削除';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives本のダイブ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: 'シリンダー$cylinders本',
+    );
+    return '$_temp0の$_temp1';
+  }
 }

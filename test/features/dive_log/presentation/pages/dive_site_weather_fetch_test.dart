@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
+import '../../../../helpers/derived_refresh_recorder.dart';
 import '../../../../helpers/test_database.dart';
 
 /// The fetch a saved sitting starts for a dive moved to a located site
@@ -126,6 +127,42 @@ void main() {
       expect(stored.weatherSource, WeatherSource.openMeteo.name);
     },
   );
+
+  test('a replace keeps the words of a diver who described the '
+      'weather', () async {
+    // The read card shows them only while the source is manual.
+    await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+      DivesCompanion(
+        weatherDescription: const Value('Flat calm'),
+        weatherSource: Value(WeatherSource.manual.name),
+      ),
+    );
+
+    expect(await fetch(replace: true), isTrue);
+    final stored = await row();
+    expect(stored.windSpeed, 5.0);
+    expect(stored.weatherDescription, 'Flat calm');
+    expect(stored.weatherSource, WeatherSource.manual.name);
+    expect(stored.weatherFetchedAt, isNotNull);
+  });
+
+  test('what is worked out from the dive is built again when its weather was '
+      'written', () async {
+    // The write re-stamps the dive after the save's own refresh.
+    for (final replace in [false, true]) {
+      final refreshes = recordDerivedRefreshes();
+      await fetch(replace: replace);
+      expect(refreshes.summaries, [
+        {'d1'},
+      ]);
+      expect(refreshes.metrics, refreshes.summaries);
+    }
+
+    status = 500;
+    final refreshes = recordDerivedRefreshes();
+    await fetch(replace: true);
+    expect(refreshes.summaries, isEmpty);
+  });
 
   test('an hour the archive has no values for replaces nothing', () async {
     // The archive answers for the last days with empty hours: a replace

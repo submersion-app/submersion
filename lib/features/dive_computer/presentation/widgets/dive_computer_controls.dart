@@ -7,7 +7,11 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_backup_sitting.dart';
 import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_settings_sitting.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/backup_cylinder_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/backup_cylinder_removal.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_backup_card.dart';
 import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_stand_in_sitting.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_stand_in_card.dart';
@@ -160,6 +164,24 @@ class _Controls extends ConsumerWidget {
             'apply the sidemount stand-in setting to past dives',
           ),
         ),
+        const SizedBox(height: Spacing.s16),
+        DiveComputerBackupCard(
+          shown:
+              (session == null ? null : heldBackupMark(session)) ??
+              computer.isBackup,
+          stored: computer.isBackup,
+          onChanged: _backupChange(ref, controller),
+          removePastBlocked: operations?.reason,
+          onRemovePast: () => runDiveComputerOperation(
+            operations,
+            () => removeBackupCylinders(
+              context,
+              sweep: ref.read(backupCylinderSweepProvider),
+              computerId: computer.id,
+            ),
+            'remove the extra cylinders of a backup computer',
+          ),
+        ),
         // Only where the passive scan could find it, judged as the download
         // page sees the computer here (its connections name BLE or Classic,
         // which the legacy type does not): on a USB, Classic or
@@ -174,6 +196,25 @@ class _Controls extends ConsumerWidget {
 }
 
 extension on _Controls {
+  /// How the backup card takes a change, as [_standInChange] does.
+  ValueChanged<bool>? _backupChange(
+    WidgetRef ref,
+    RecordEditController<EquipmentItem>? controller,
+  ) {
+    if (controller == null) {
+      return (next) => logFailure(
+        ref
+            .read(diveComputerNotifierProvider.notifier)
+            .setBackup(computer.id, next),
+        DiveComputerControls,
+        'save the backup computer setting',
+      );
+    }
+    final editing = this.editing;
+    if (editing == null) return null;
+    return (next) => holdBackupMark(editing, computer: computer, next: next);
+  }
+
   /// How the stand-in card takes a change: held in the gear item's sitting
   /// while its card is open, nothing while the page is locked, and written
   /// at once where the page edits nothing in place, where turning it on

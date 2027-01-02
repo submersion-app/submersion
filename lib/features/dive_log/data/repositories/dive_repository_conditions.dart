@@ -3,6 +3,29 @@ part of 'dive_repository_impl.dart';
 /// The coordinates a dive's weather is fetched for.
 typedef ConditionsPlace = ({double latitude, double longitude});
 
+/// A dive with fetched weather, and that weather as the dive holds it, for
+/// [DiveRepository.replaceDiveConditions].
+typedef FetchedConditions = ({
+  ConditionsCandidate candidate,
+  ReplacedWeather weather,
+});
+
+/// Every weather column a fetch writes, as a dive stores them, for putting back
+/// what a refetch replaced.
+typedef StoredConditions = ({
+  double? windSpeed,
+  String? windDirection,
+  String? cloudCover,
+  String? precipitation,
+  double? humidity,
+  int? weatherCode,
+  String? weatherConditions,
+  double? airTemp,
+  double? surfacePressure,
+  String? weatherSource,
+  int? weatherFetchedAt,
+});
+
 /// The weather columns a conditions fetch is allowed to fill: a dive with
 /// any of them empty is missing conditions. The one list both the queries
 /// here and an agent's fetch (`hasConditionsGap`) test, so the app and an
@@ -78,19 +101,24 @@ extension DiveConditionsQueries on DiveRepository {
               row.weatherCode == null ||
               row.airTemp == null ||
               row.surfacePressure == null,
-          isFetched:
-              (row.weatherSource == WeatherSource.openMeteo.name ||
-                  row.weatherFetchedAt != null) &&
-              (row.windSpeed != null ||
-                  row.windDirection != null ||
-                  row.cloudCover != null ||
-                  row.precipitation != null ||
-                  row.humidity != null ||
-                  row.weatherCode != null),
+          isFetched: _holdsFetchedWeather(row),
           weather: _storedReplacedWeather(row),
         ),
     ];
   }
+
+  /// Whether [row] holds weather of which at least a part was fetched, as
+  /// [SiteWeatherDive]'s `isFetched` says. The one rule for a moved site and
+  /// for a corrected time.
+  static bool _holdsFetchedWeather(Dive row) =>
+      (row.weatherSource == WeatherSource.openMeteo.name ||
+          row.weatherFetchedAt != null) &&
+      (row.windSpeed != null ||
+          row.windDirection != null ||
+          row.cloudCover != null ||
+          row.precipitation != null ||
+          row.humidity != null ||
+          row.weatherCode != null);
 
   /// Whether any of [conditionsGapColumns] is empty.
   static Expression<bool> _hasConditionsGap($DivesTable t) =>
@@ -150,6 +178,99 @@ extension DiveConditionsQueries on DiveRepository {
           ..where(dives.id.equals(diveId));
     final row = await query.getSingleOrNull();
     return row == null ? null : _conditionsLocation(row, sites);
+  }
+
+  /// The logged dives among [diveIds] that have a location and hold weather a
+  /// fetch gave them, which went with the time they had then (issue #6272).
+  /// Fetched weather the diver described counts, as it does when a site moves;
+  /// weather they entered entirely themselves is left out.
+  Future<List<FetchedConditions>> getFetchedConditions(
+    Set<String> diveIds,
+  ) async {
+    final candidates = await getConditionsCandidates(
+      diveIds: diveIds,
+      missingOnly: false,
+    );
+    final weatherOf = <String, ReplacedWeather>{
+      for (final chunk in seriesIdChunks([for (final c in candidates) c.id]))
+        for (final row in await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.isIn(chunk))).get())
+          if (_holdsFetchedWeather(row)) row.id: _storedReplacedWeather(row),
+    };
+    return [
+      for (final candidate in candidates)
+        if (weatherOf[candidate.id] case final weather?)
+          (candidate: candidate, weather: weather),
+    ];
+  }
+
+  /// The weather columns of each of [diveIds] as stored now; feed two of these
+  /// to [restoreConditions] to take a refetch back.
+  Future<Map<String, StoredConditions>> getStoredConditions(
+    Set<String> diveIds,
+  ) async => {
+    for (final chunk in seriesIdChunks(diveIds.toList()))
+      for (final row in await (_db.select(
+        _db.dives,
+      )..where((t) => t.id.isIn(chunk))).get())
+        row.id: _conditionsOf(row),
+  };
+
+  StoredConditions _conditionsOf(Dive row) => (
+    windSpeed: row.windSpeed,
+    windDirection: row.windDirection,
+    cloudCover: row.cloudCover,
+    precipitation: row.precipitation,
+    humidity: row.humidity,
+    weatherCode: row.weatherCode,
+    weatherConditions: row.weatherConditions,
+    airTemp: row.airTemp,
+    surfacePressure: row.surfacePressure,
+    weatherSource: row.weatherSource,
+    weatherFetchedAt: row.weatherFetchedAt,
+  );
+
+  /// Puts the weather in [before] back on each dive that still holds what
+  /// [after] says, both read by [getStoredConditions]. A dive whose weather
+  /// was edited since, or did not change between the two, is left alone.
+  Future<void> restoreConditions({
+    required Map<String, StoredConditions> before,
+    required Map<String, StoredConditions> after,
+  }) async {
+    var wrote = false;
+    await _db.transaction(() async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final stored = await getStoredConditions(before.keys.toSet());
+      for (final MapEntry(key: diveId, value: old) in before.entries) {
+        final current = stored[diveId];
+        if (current == null || current == old) continue;
+        if (current != after[diveId]) continue;
+        await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
+          DivesCompanion(
+            windSpeed: Value(old.windSpeed),
+            windDirection: Value(old.windDirection),
+            cloudCover: Value(old.cloudCover),
+            precipitation: Value(old.precipitation),
+            humidity: Value(old.humidity),
+            weatherCode: Value(old.weatherCode),
+            weatherConditions: Value(old.weatherConditions),
+            airTemp: Value(old.airTemp),
+            surfacePressure: Value(old.surfacePressure),
+            weatherSource: Value(old.weatherSource),
+            weatherFetchedAt: Value(old.weatherFetchedAt),
+            updatedAt: Value(now),
+          ),
+        );
+        await _syncRepository.markRecordPending(
+          entityType: 'dives',
+          recordId: diveId,
+          localUpdatedAt: now,
+        );
+        wrote = true;
+      }
+    });
+    if (wrote) SyncEventBus.notifyLocalChange();
   }
 
   /// Logged dives, narrowed to [diverId] and to [diveIds] when given, and

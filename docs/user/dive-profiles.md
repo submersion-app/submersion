@@ -339,7 +339,11 @@ The dive's **Data Sources** section compares the computers side by side in a
 grid: **Max Depth**, **Avg Depth**, **Duration**, **Water Temp**, **CNS**,
 **OTU**, **Deco Algorithm** and **GF**. Each source's menu offers:
 
-- **Set as primary** to make that computer's profile the main one.
+- **Set as primary** to make that computer's profile the main one. The dive
+  takes that computer's entry time as well. When it falls in another hour of the
+  weather data, Submersion asks whether to
+  [replace weather it fetched](dive-logging.md#weather-when-you-assign-a-site-later)
+  for the old time.
 - **Split into separate dive** to move a profile that belongs to a different
   dive out into its own dive.
 - **Separate combined dives** to undo a [combine](dive-computer.md).

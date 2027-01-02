@@ -16620,6 +16620,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_bulkTags_action => 'Editar etiquetas';
 
   @override
+  String get equipment_bulkType_action => 'Alterar tipo';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count computadores de mergulho ou transmissores conectados mantêm seu tipo',
+      one:
+          '$count computador de mergulho ou transmissor conectado mantém seu tipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Já é do tipo $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'adicionando a todos os $total';
   }
@@ -38412,6 +38433,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_geographic_countries_title => 'Países Visitados';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Nenhum mergulho em um local com país';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Falha ao carregar as fronteiras';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'O primeiro país de cada ano e depois uma bandeira a cada mudança de país';
+
+  @override
+  String get insights_geographic_crossings_title => 'Fronteiras Cruzadas';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'Nenhuma região explorada';
 
   @override
@@ -45683,7 +45724,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência';
+      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência e obter o tempo dos mergulhos com posição conhecida';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77518,6 +77559,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Lagos offline';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Dados meteorológicos das novas horas?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Os dados meteorológicos de $count mergulhos foram obtidos para as horas antigas.',
+      one:
+          'Os dados meteorológicos de $count mergulho foram obtidos para a hora antiga.',
+    );
+    return '$_temp0 Substituí-los pelos da hora corrigida? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Dados meteorológicos da nova hora?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Os dados meteorológicos deste mergulho foram obtidos para a hora antiga. Substituí-los pelos da hora corrigida? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';
 
   @override
@@ -79890,4 +79956,94 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Seu último envio ficou sem resposta, então este relatório pode já estar público. Se você o descartar, não poderá mais acompanhá-lo nem removê-lo aqui.';
+
+  @override
+  String get diveComputer_backup_title => 'Computador de reserva';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Quando os seus mergulhos são unidos aos de outro computador, as garrafas que só este lista são omitidas. As garrafas com pressões ou uma troca de gás são mantidas.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Remover garrafas a mais de mergulhos anteriores';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Remover garrafas a mais?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Só este computador lista estas garrafas, em mergulhos cujo computador principal é outro.';
+
+  @override
+  String get diveComputer_backup_unused => 'Sem pressões nem trocas de gás';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Remover também garrafas com pressões ou uma troca de gás';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. As suas leituras também são removidas.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Remover';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'Nenhuma garrafa a mais encontrada';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Removido: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Não foi possível restaurar tudo';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Garrafas apenas no outro computador';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'As garrafas marcadas são adicionadas ao mergulho.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Tem pressões ou uma troca de gás';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Editada por você';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Omitir garrafas a mais';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Para um computador de reserva: ao unir um mergulho, as garrafas que só este computador lista não são adicionadas. As garrafas com pressões ou uma troca de gás são mantidas.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Garrafas a mais de um computador de reserva removidas';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders garrafas',
+      one: '$cylinders garrafa',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives mergulhos',
+      one: '$dives mergulho',
+    );
+    return '$_temp0 em $_temp1';
+  }
 }

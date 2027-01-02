@@ -7,6 +7,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/remove_source_dialog.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 const _log = LoggerService('RemoveSourceFlow');
@@ -23,6 +25,11 @@ const Duration _undoWindow = Duration(seconds: 10);
 /// bookkeeping (the inbox resolves and reopens its finding); a failure in
 /// either is logged and never reported as a failed removal, since by then
 /// the removal or its Undo has landed. [undo] is replaceable for tests.
+///
+/// Removing the primary source gives the dive the time of the next one, so
+/// weather fetched for another hour is asked about before the message. Its
+/// replacement is part of the removal, so the Undo, or a later revert from
+/// the change log, takes back both or neither (issue #6272).
 ///
 /// Every failure is reported here: callers drop the returned Future, or
 /// read it as whether the source was removed (false when the diver was told
@@ -45,6 +52,7 @@ Future<bool> removeSourceWithUndo(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final removal = ref.read(diveSourceRemovalServiceProvider);
+  final conditions = ref.read(bulkConditionsServiceProvider);
 
   Future<void> quietly(Future<void> Function()? hook, String what) async {
     if (hook == null) return;
@@ -79,6 +87,7 @@ Future<bool> removeSourceWithUndo(
   if (!context.mounted) return false;
   if (!await confirmRemoveSource(context, source: sourceName)) return false;
 
+  final before = await readWeatherTimes(conditions, {diveId});
   final String? operationId;
   try {
     operationId = (await removal.remove(
@@ -98,6 +107,15 @@ Future<bool> removeSourceWithUndo(
   }
   await quietly(onRemoved, 'After removing source $sourceId');
   afterChange();
+  if (context.mounted) {
+    final replaced = await offerWeatherForMovedDives(
+      context: context,
+      service: conditions,
+      before: before,
+      operationId: operationId,
+    );
+    if (replaced != null) afterChange();
+  }
 
   final undoable = offerUndo ? operationId : null;
   messenger.showSnackBar(

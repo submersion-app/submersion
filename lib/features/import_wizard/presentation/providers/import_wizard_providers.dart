@@ -11,12 +11,14 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_computer/data/services/download_conditions_fetcher.dart';
 import 'package:submersion/features/dive_computer/data/services/download_site_linker.dart';
 import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_match_service.dart';
 import 'package:submersion/features/gps_log/data/services/import_track_stamp.dart';
 import 'package:submersion/features/import_wizard/data/services/import_positioned_equipment.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/backup_computer_import_option.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
@@ -89,6 +91,7 @@ class ImportWizardState {
     this.ruleSkippedActions = const [],
     this.autoSites = AutoSiteAssignment.empty,
     this.autoSitesUndone = false,
+    this.fetchingConditions = false,
     this.autoSitesUndoFailed = false,
   });
 
@@ -196,6 +199,10 @@ class ImportWizardState {
   /// The summary's Undo unlinked [autoSites].
   final bool autoSitesUndone;
 
+  /// The weather of the downloaded dives is being fetched in the background
+  /// (issue #6272), so the summary does not offer the same fetch yet.
+  final bool fetchingConditions;
+
   /// The summary's Undo failed; the links stand.
   final bool autoSitesUndoFailed;
 
@@ -231,6 +238,7 @@ class ImportWizardState {
     List<String>? ruleSkippedActions,
     AutoSiteAssignment? autoSites,
     bool? autoSitesUndone,
+    bool? fetchingConditions,
     bool? autoSitesUndoFailed,
   }) {
     return ImportWizardState(
@@ -266,6 +274,7 @@ class ImportWizardState {
       ruleSkippedActions: ruleSkippedActions ?? this.ruleSkippedActions,
       autoSites: autoSites ?? this.autoSites,
       autoSitesUndone: autoSitesUndone ?? this.autoSitesUndone,
+      fetchingConditions: fetchingConditions ?? this.fetchingConditions,
       autoSitesUndoFailed: autoSitesUndoFailed ?? this.autoSitesUndoFailed,
     );
   }
@@ -314,6 +323,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     ImportJobNotifier? job,
     bool continuesWithoutWizard = false,
     DownloadSiteLinker? siteLinker,
+    DownloadConditionsFetcher? conditionsFetcher,
   }) : _tagRepository = tagRepository,
        _diverId = diverId,
        _ruleEngine = ruleEngine,
@@ -323,6 +333,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
        _job = job,
        _continuesWithoutWizard = continuesWithoutWizard,
        _siteLinker = siteLinker,
+       _conditionsFetcher = conditionsFetcher,
        super(const ImportWizardState());
 
   static final _log = LoggerService.forClass(ImportWizardNotifier);
@@ -353,7 +364,16 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// read by cable, to the nearest own site (issue #5967). Null for a source
   /// that never reads a device, and in tests that do not need it.
   final DownloadSiteLinker? _siteLinker;
+
+  /// Fetches the weather of those dives afterwards (issue #6272). Null as
+  /// [_siteLinker] is.
+  final DownloadConditionsFetcher? _conditionsFetcher;
   String? _diverId;
+
+  /// The change log operation of the last import, for what the wizard adds to
+  /// it once it is done. Null before one has written.
+  String? get importOperationId => _importOperationId;
+  String? _importOperationId;
 
   /// The app-wide job an import runs as (see [importJobProvider]): it owns
   /// the cancellation token and outlives this notifier. Null in tests that
@@ -891,6 +911,22 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// [ImportWizardState.autoTagThisImport].
   bool get isAutoTagForThisImportEnabled => state.autoTagThisImport;
 
+  /// Whether this import treats its dive computer as a backup (issue #6410),
+  /// or null where no one computer's dives are imported.
+  bool? get treatsComputerAsBackup => switch (_adapter) {
+    final BackupComputerImportOption option => option.treatsComputerAsBackup,
+    _ => null,
+  };
+
+  /// Treats the import's computer as a backup or not, for this import only.
+  void setTreatComputerAsBackup(bool value) {
+    final adapter = _adapter;
+    if (adapter is! BackupComputerImportOption) return;
+    (adapter as BackupComputerImportOption).treatsComputerAsBackup = value;
+    // The choice is the adapter's; a new state redraws the switch.
+    state = state.copyWith();
+  }
+
   /// Adds or removes this bundle's default tag, for the Import Options
   /// sheet's live switch (issue #998 follow-up).
   ///
@@ -1282,6 +1318,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       );
 
       String? tagWarning;
+      _importOperationId = null;
       final result = await ChangeLogScope.run(
         DatabaseService.instance.databaseOrNull,
         source: ChangeLogSource.import,
@@ -1291,6 +1328,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         body: () => RepairDebt.guard(
           DatabaseService.instance.databaseOrNull,
           () async {
+            _importOperationId = ChangeLogScope.currentOperationId;
             final result = await _adapter.performImport(
               bundle,
               state.selections,
@@ -1383,6 +1421,26 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       // not hold the summary, and they never throw.
       if (!token.isCancelled) unawaited(refreshDiveHealth(_healthMetrics));
 
+      // The weather where the new dives were, now that they have their sites
+      // (issue #6272). In the background too: the summary does not wait for
+      // the network, and the fetch goes on once the wizard is gone.
+      final fetcher = _conditionsFetcher;
+      final fetchesConditions =
+          !token.isCancelled && fetcher != null && result.fromDeviceDownload;
+      if (fetchesConditions) {
+        unawaited(
+          fetcher
+              .fetch(
+                result,
+                activeDiverId: _diverId,
+                operationId: _importOperationId,
+              )
+              .whenComplete(() {
+                if (mounted) state = state.copyWith(fetchingConditions: false);
+              }),
+        );
+      }
+
       // Once the wizard is gone the job reports the outcome instead.
       if (!mounted) return;
       state = state.copyWith(
@@ -1395,6 +1453,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         ruleSkippedRules: rules.skippedRules,
         ruleSkippedActions: rules.skippedActions,
         autoSites: autoSites,
+        fetchingConditions: fetchesConditions,
       );
     } catch (e, stackTrace) {
       // The summary shows only the message; the trace is what finds the

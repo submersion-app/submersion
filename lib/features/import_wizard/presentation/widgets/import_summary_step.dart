@@ -93,6 +93,7 @@ class ImportSummaryStep extends ConsumerWidget {
       attachedPhotoCount: result.attachedPhotoCount,
       unmatchedPhotoCount: result.unmatchedPhotoCount,
       importedDiveIds: result.importedDiveIds,
+      undatedDiveIds: result.undatedDiveIds,
       fileOutcomes: result.fileOutcomes,
       notices: result.notices,
       diverOutcomes: result.diverOutcomes,
@@ -118,6 +119,7 @@ class _SuccessView extends StatelessWidget {
   final int attachedPhotoCount;
   final int unmatchedPhotoCount;
   final List<String> importedDiveIds;
+  final Set<String> undatedDiveIds;
   final List<ImportFileOutcome> fileOutcomes;
   final List<ImportNotice> notices;
   final List<DiverImportOutcome> diverOutcomes;
@@ -136,6 +138,7 @@ class _SuccessView extends StatelessWidget {
     this.attachedPhotoCount = 0,
     this.unmatchedPhotoCount = 0,
     this.importedDiveIds = const [],
+    this.undatedDiveIds = const {},
     this.fileOutcomes = const [],
     this.notices = const [],
     this.diverOutcomes = const [],
@@ -330,11 +333,23 @@ class _SuccessView extends StatelessWidget {
                   );
                 },
               ),
-            // Saved dives a conditions fetch could fill (#5336).
-            ImportConditionsTile.forImport(
-              importedDiveIds: importedDiveIds,
-              diverOutcomes: diverOutcomes,
-              filledDiveIds: [for (final f in fillOutcomes) f.diveId],
+            // Saved dives a conditions fetch could fill (#5336), once a
+            // download's own fetch is done (#6272).
+            Consumer(
+              builder: (context, ref, child) =>
+                  ref.watch(
+                    importWizardNotifierProvider.select(
+                      (s) => s.fetchingConditions,
+                    ),
+                  )
+                  ? const SizedBox.shrink()
+                  : child!,
+              child: ImportConditionsTile.forImport(
+                importedDiveIds: importedDiveIds,
+                diverOutcomes: diverOutcomes,
+                filledDiveIds: [for (final f in fillOutcomes) f.diveId],
+                undatedDiveIds: undatedDiveIds,
+              ),
             ),
             // A download's cylinders not yet in the diver's gear (#4494).
             // A file's tanks come with the diver's own log, so only a

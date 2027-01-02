@@ -60,6 +60,7 @@ class DiveParser {
           aveloGasRemaining: sample.aveloGasRemaining,
           computerRmv: sample.computerRmv,
           trim: sample.trim,
+          n2Load: sample.n2Load,
         ),
       );
     }

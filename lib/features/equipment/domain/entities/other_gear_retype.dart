@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 
 /// An item stored as [EquipmentType.other] whose name says what it is
 /// (issue #1886), and what retyping it would write.
@@ -30,12 +31,31 @@ class RetypeCandidate extends Equatable {
 /// retype left it. Undo puts [before] back only while the item still equals
 /// [after], so it never reverses an edit or a synced change made since.
 class RetypedItem extends Equatable {
-  const RetypedItem({required this.before, required this.after});
+  const RetypedItem({
+    required this.before,
+    required this.after,
+    this.clearedClocks = const [],
+  });
 
   final EquipmentItem before;
   final EquipmentItem after;
 
+  /// The item's service clocks the retype took the baseline from, since the
+  /// new type has no inspection date for them to count from.
+  final List<ClearedServiceClock> clearedClocks;
+
   String get id => after.id;
+
+  @override
+  List<Object?> get props => [before, after, clearedClocks];
+}
+
+/// A service clock as stored before a retype and as the retype left it.
+class ClearedServiceClock extends Equatable {
+  const ClearedServiceClock({required this.before, required this.after});
+
+  final ServiceSchedule before;
+  final ServiceSchedule after;
 
   @override
   List<Object?> get props => [before, after];
@@ -43,16 +63,24 @@ class RetypedItem extends Equatable {
 
 /// What applying a batch of [RetypeCandidate]s did.
 class RetypeReceipt extends Equatable {
-  const RetypeReceipt({this.retyped = const [], this.failed = 0});
+  const RetypeReceipt({
+    this.retyped = const [],
+    this.detached = const [],
+    this.failed = 0,
+  });
 
   final List<RetypedItem> retyped;
+
+  /// Items that had the type already and were only taken off their host,
+  /// which one of [retyped] is and which cannot hold them any more.
+  final List<RetypedItem> detached;
 
   /// Items whose write threw, and was rolled back. Items that changed since
   /// they were listed are skipped instead, and counted in neither.
   final int failed;
 
   @override
-  List<Object?> get props => [retyped, failed];
+  List<Object?> get props => [retyped, detached, failed];
 }
 
 /// What undoing a [RetypeReceipt] did.

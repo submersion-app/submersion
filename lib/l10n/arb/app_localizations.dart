@@ -26254,6 +26254,24 @@ abstract class AppLocalizations {
   /// **'Edit tags'**
   String get equipment_bulkTags_action;
 
+  /// No description provided for @equipment_bulkType_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Change type'**
+  String get equipment_bulkType_action;
+
+  /// No description provided for @equipment_bulkType_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connected dive computer or transmitter kept its type} other{{count} connected dive computers or transmitters kept their type}}'**
+  String equipment_bulkType_locked(int count);
+
+  /// No description provided for @equipment_bulkType_unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Already of type {type}'**
+  String equipment_bulkType_unchanged(String type);
+
   /// No description provided for @equipment_bulkTags_adding.
   ///
   /// In en, this message translates to:
@@ -60110,6 +60128,36 @@ abstract class AppLocalizations {
   /// **'Countries Visited'**
   String get insights_geographic_countries_title;
 
+  /// Shown on the country borders card when no counted dive has a country.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a country'**
+  String get insights_geographic_crossings_empty;
+
+  /// Shown on the country borders card when its data cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load country borders'**
+  String get insights_geographic_crossings_error;
+
+  /// Subtitle of the country borders card: a row of flags per year.
+  ///
+  /// In en, this message translates to:
+  /// **'The first country of each year, then a flag for every change of country'**
+  String get insights_geographic_crossings_subtitle;
+
+  /// Title of the card listing, per year, each change of country between dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Country Borders Crossed'**
+  String get insights_geographic_crossings_title;
+
+  /// Screen reader label for one year of flags; countries is the list of country names in dive order.
+  ///
+  /// In en, this message translates to:
+  /// **'{year}: {countries}'**
+  String insights_geographic_crossings_year(String year, String countries);
+
   /// No description provided for @insights_geographic_regions_empty.
   ///
   /// In en, this message translates to:
@@ -70652,7 +70700,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_siteMatch_autoAssign_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance'**
+  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position'**
   String get settings_siteMatch_autoAssign_subtitle;
 
   /// No description provided for @settings_siteMatch_usePhone_title.
@@ -119711,6 +119759,30 @@ abstract class AppLocalizations {
   /// **'Offline lakes'**
   String get settings_storageUsage_category_offlineLakes;
 
+  /// Fix dive times: title of the question asked after the fix when moved dives hold weather fetched for their old times
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new times?'**
+  String get diveLog_fetchConditions_newTimesTitle;
+
+  /// Fix dive times: body of the question whether to replace fetched weather; count is the number of dives
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The weather of 1 dive was fetched for its old time.} other{The weather of {count} dives was fetched for their old times.}} Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveLog_fetchConditions_newTimesBody(int count);
+
+  /// Dive page: title of the question asked on save when a dive with fetched weather got another time
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new time?'**
+  String get diveLog_edit_timeWeatherReplace_title;
+
+  /// Dive page: body of the question asked on save whether to replace weather fetched for the old time
+  ///
+  /// In en, this message translates to:
+  /// **'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String get diveLog_edit_timeWeatherReplace_body;
+
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///
   /// In en, this message translates to:
@@ -123318,6 +123390,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.'**
   String get problemReport_discardUnconfirmed;
+
+  /// No description provided for @diveComputer_backup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup computer'**
+  String get diveComputer_backup_title;
+
+  /// No description provided for @diveComputer_backup_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When its dives are merged into another computer\'s, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.'**
+  String get diveComputer_backup_subtitle;
+
+  /// No description provided for @diveComputer_backup_removePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove extra cylinders from past dives'**
+  String get diveComputer_backup_removePast;
+
+  /// No description provided for @diveComputer_backup_removeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove extra cylinders?'**
+  String get diveComputer_backup_removeTitle;
+
+  /// No description provided for @diveComputer_backup_removeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this computer lists these cylinders, on dives another computer is primary for.'**
+  String get diveComputer_backup_removeBody;
+
+  /// No description provided for @diveComputer_backup_unused.
+  ///
+  /// In en, this message translates to:
+  /// **'No pressures or gas switches'**
+  String get diveComputer_backup_unused;
+
+  /// No description provided for @diveComputer_backup_withReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remove cylinders with pressures or a gas switch'**
+  String get diveComputer_backup_withReadings;
+
+  /// Below the option to also remove cylinders with readings; count is diveComputer_backup_count
+  ///
+  /// In en, this message translates to:
+  /// **'{count}. Their readings are removed too.'**
+  String diveComputer_backup_withReadingsNote(String count);
+
+  /// No description provided for @diveComputer_backup_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get diveComputer_backup_remove;
+
+  /// No description provided for @diveComputer_backup_noneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra cylinders found'**
+  String get diveComputer_backup_noneFound;
+
+  /// After removing; count is diveComputer_backup_count
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count}'**
+  String diveComputer_backup_removed(String count);
+
+  /// No description provided for @diveComputer_backup_undoPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be restored'**
+  String get diveComputer_backup_undoPartial;
+
+  /// No description provided for @diveLog_consolidate_unmatchedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinders only on the other computer'**
+  String get diveLog_consolidate_unmatchedTitle;
+
+  /// No description provided for @diveLog_consolidate_unmatchedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked cylinders are added to the dive.'**
+  String get diveLog_consolidate_unmatchedHint;
+
+  /// No description provided for @diveLog_consolidate_unmatchedReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Has pressures or a gas switch'**
+  String get diveLog_consolidate_unmatchedReadings;
+
+  /// No description provided for @diveLog_consolidate_unmatchedEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by you'**
+  String get diveLog_consolidate_unmatchedEdited;
+
+  /// No description provided for @universalImport_label_leaveOutCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out extra cylinders'**
+  String get universalImport_label_leaveOutCylinders;
+
+  /// No description provided for @universalImport_label_leaveOutCylindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.'**
+  String get universalImport_label_leaveOutCylindersSubtitle;
+
+  /// No description provided for @changeLog_label_removeBackupCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a backup computer\'s extra cylinders'**
+  String get changeLog_label_removeBackupCylinders;
+
+  /// How many cylinders on how many dives, used inside other texts
+  ///
+  /// In en, this message translates to:
+  /// **'{cylinders, plural, =1{{cylinders} cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{{dives} dive} other{{dives} dives}}'**
+  String diveComputer_backup_count(int cylinders, int dives);
 }
 
 class _AppLocalizationsDelegate

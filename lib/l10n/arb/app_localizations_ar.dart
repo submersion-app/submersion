@@ -16916,6 +16916,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_bulkTags_action => 'تعديل الوسوم';
 
   @override
+  String get equipment_bulkType_action => 'تغيير النوع';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      many: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      few: 'تحتفظ $count حواسيب غوص أو أجهزة إرسال متصلة بنوعها',
+      two: 'يحتفظ حاسوبا غوص أو جهازا إرسال متصلان بنوعهما',
+      one: 'يحتفظ حاسوب غوص أو جهاز إرسال متصل واحد بنوعه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'من النوع $type بالفعل';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'إضافة إلى كل الـ $total';
   }
@@ -39029,6 +39051,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_geographic_countries_title => 'الدول التي تمت زيارتها';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'لا توجد غطسات في موقع له دولة';
+
+  @override
+  String get insights_geographic_crossings_error => 'فشل تحميل حدود الدول';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'أول دولة في كل سنة، ثم علم عند كل انتقال إلى دولة أخرى';
+
+  @override
+  String get insights_geographic_crossings_title => 'حدود الدول التي تم عبورها';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'لم يتم استكشاف أي مناطق';
 
   @override
@@ -46513,7 +46554,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة، ويُجلب الطقس للغوصات المعروفة الموقع';
 
   @override
   String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
@@ -78969,6 +79010,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => 'الطقس للأوقات الجديدة؟';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      many: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      few: 'تم جلب طقس $count غطسات لأوقاتها القديمة.',
+      two: 'تم جلب طقس غطستين لوقتيهما القديمين.',
+      one: 'تم جلب طقس غطسة واحدة لوقتها القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'الطقس للوقت الجديد؟';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'تم جلب طقس هذه الغطسة لوقتها القديم. هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 
@@ -81343,4 +81408,80 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'لم يصل رد على آخر إرسال، لذا قد يكون هذا البلاغ علنيًا بالفعل. إذا تجاهلته فلن تتمكن من متابعته أو إزالته هنا.';
+
+  @override
+  String get diveComputer_backup_title => 'كمبيوتر احتياطي';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'عند دمج غطساته مع غطسات كمبيوتر آخر، تُترك الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'إزالة الأسطوانات الزائدة من الغطسات السابقة';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'إزالة الأسطوانات الزائدة؟';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'هذا الكمبيوتر وحده يدرج هذه الأسطوانات، في غطسات كمبيوترها الأساسي مختلف.';
+
+  @override
+  String get diveComputer_backup_unused => 'بلا ضغوط أو تبديل غاز';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'إزالة الأسطوانات التي لها ضغوط أو تبديل غاز أيضًا';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. تُزال قراءاتها أيضًا.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'إزالة';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'لم يتم العثور على أسطوانات زائدة';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'تمت إزالة: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'تعذرت استعادة كل شيء';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'أسطوانات على الكمبيوتر الآخر فقط';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'تُضاف الأسطوانات المحددة إلى الغطسة.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'لها ضغوط أو تبديل غاز';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'عدّلتها أنت';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'ترك الأسطوانات الزائدة';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'لكمبيوتر احتياطي: عند دمج غطسة، لا تُضاف الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'أُزيلت الأسطوانات الزائدة لكمبيوتر احتياطي';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'الأسطوانات: $cylinders، الغطسات: $dives';
+  }
 }

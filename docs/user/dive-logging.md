@@ -391,6 +391,20 @@ another, saving first asks **Weather for the new site?**:
   and you are told so.
 - **Keep** leaves the weather as it is and only fills fields that are empty.
 
+When you correct the time of a dive whose weather was fetched, saving asks
+**Weather for the new time?** in the same way: **Replace** fetches the weather
+at the corrected time, **Keep** leaves it. Weather values you entered yourself
+beside the fetched ones are replaced too; your own weather description is kept.
+Submersion does not ask when the new time falls in the same hour of the weather
+data, or for weather you entered entirely yourself.
+
+The same question comes up when a dive's time changes in another way: when
+another computer's recording becomes the primary one (by **Set as primary**, by
+[**Set primary source**](#selecting-and-bulk-editing) for several dives, by
+editing its profile, or by removing the primary recording), and when an Apple
+Health import corrects dives an older version saved at the wrong hour. A change
+to several dives asks once for all of them.
+
 If you changed weather fields in the same edit, Submersion does not ask and only
 fills the empty fields. Planned dives are never fetched for. To fill the weather
 of many dives at once, use **Fetch Conditions for All Dives** in the dive list

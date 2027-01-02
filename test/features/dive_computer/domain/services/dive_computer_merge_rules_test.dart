@@ -162,6 +162,14 @@ void main() {
   });
 
   group('mergedDiveComputer', () {
+    test('a backup mark on either record is kept (issue #6410)', () {
+      final plain = _computer(id: 'a');
+      final backup = _computer(id: 'b').copyWith(isBackup: true);
+      expect(mergedDiveComputer(plain, [backup]).isBackup, isTrue);
+      expect(mergedDiveComputer(backup, [plain]).isBackup, isTrue);
+      expect(mergedDiveComputer(plain, [plain]).isBackup, isFalse);
+    });
+
     test(
       'keeps an opt-out from auto-connect from any record (issue #3361)',
       () {

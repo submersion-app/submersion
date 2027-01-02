@@ -16578,6 +16578,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_bulkTags_action => 'Címkék szerkesztése';
 
   @override
+  String get equipment_bulkType_action => 'Típus módosítása';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+      one: '1 csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Már $type típusú';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'hozzáadás mind a $total felszereléshez';
   }
@@ -38234,6 +38254,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_geographic_countries_title => 'Látogatott országok';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Nincs merülés országgal megadott helyszínen';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Nem sikerült az országhatárok betöltése';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Minden év első országa, majd egy zászló minden országváltáshoz';
+
+  @override
+  String get insights_geographic_crossings_title => 'Átlépett országhatárok';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty =>
       'Nincsenek felfedezett régiók';
 
@@ -45459,7 +45499,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül';
+      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül, és lekéri az időjárást az ismert helyű merülésekhez';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77058,6 +77098,29 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline tavak';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Időjárás az új időpontokhoz?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időjárása a régi időpontra lett lekérve.',
+      one: '1 merülés időjárása a régi időpontra lett lekérve.',
+    );
+    return '$_temp0 Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Időjárás az új időponthoz?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Időjárás az új merülőhelyhez?';
 
@@ -79419,4 +79482,94 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el.';
+
+  @override
+  String get diveComputer_backup_title => 'Tartalék komputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Amikor a merüléseit egy másik komputerével egyesíted, a csak ezen szereplő palackok kimaradnak. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Felesleges palackok eltávolítása a korábbi merülésekből';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Eltávolítod a felesleges palackokat?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Ezek a palackok csak ezen a komputeren szerepelnek, olyan merüléseknél, ahol másik komputer az elsődleges.';
+
+  @override
+  String get diveComputer_backup_unused => 'Nyomásadat és gázváltás nélkül';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'A nyomásadattal vagy gázváltással rendelkező palackok eltávolítása is';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. A mért adataik is törlődnek.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Eltávolítás';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Nincs felesleges palack';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Eltávolítva: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Nem sikerült mindent visszaállítani';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Csak a másik komputeren szereplő palackok';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'A bejelölt palackok bekerülnek a merülésbe.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Van nyomásadata vagy gázváltása';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Te szerkesztetted';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Felesleges palackok kihagyása';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Tartalék komputerhez: egyesítéskor a csak ezen a komputeren szereplő palackok nem kerülnek be. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Tartalék komputer felesleges palackjai eltávolítva';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders palack',
+      one: '$cylinders palack',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives merülésnél',
+      one: '$dives merülésnél',
+    );
+    return '$_temp0, $_temp1';
+  }
 }

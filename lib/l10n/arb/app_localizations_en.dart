@@ -16384,6 +16384,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_bulkTags_action => 'Edit tags';
 
   @override
+  String get equipment_bulkType_action => 'Change type';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connected dive computers or transmitters kept their type',
+      one: '1 connected dive computer or transmitter kept its type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Already of type $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'adding to all $total';
   }
@@ -37827,6 +37846,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_geographic_countries_title => 'Countries Visited';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'No dives at a site with a country';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Failed to load country borders';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'The first country of each year, then a flag for every change of country';
+
+  @override
+  String get insights_geographic_crossings_title => 'Country Borders Crossed';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'No regions explored';
 
   @override
@@ -44980,7 +45019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'After a dive computer download, link each new dive to your nearest own site within the matching distance';
+      'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position';
 
   @override
   String get settings_siteMatch_usePhone_title => 'Use phone location';
@@ -76399,6 +76438,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weather for the new times?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The weather of $count dives was fetched for their old times.',
+      one: 'The weather of 1 dive was fetched for its old time.',
+    );
+    return '$_temp0 Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weather for the new time?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weather for the new site?';
 
@@ -78743,4 +78805,93 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.';
+
+  @override
+  String get diveComputer_backup_title => 'Backup computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'When its dives are merged into another computer\'s, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Remove extra cylinders from past dives';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Remove extra cylinders?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Only this computer lists these cylinders, on dives another computer is primary for.';
+
+  @override
+  String get diveComputer_backup_unused => 'No pressures or gas switches';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Also remove cylinders with pressures or a gas switch';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Their readings are removed too.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Remove';
+
+  @override
+  String get diveComputer_backup_noneFound => 'No extra cylinders found';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Removed $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Not everything could be restored';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Cylinders only on the other computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Ticked cylinders are added to the dive.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Has pressures or a gas switch';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Edited by you';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Leave out extra cylinders';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Removed a backup computer\'s extra cylinders';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders cylinders',
+      one: '$cylinders cylinder',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives dives',
+      one: '$dives dive',
+    );
+    return '$_temp0 on $_temp1';
+  }
 }

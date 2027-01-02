@@ -16525,6 +16525,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_bulkTags_action => 'Tags bewerken';
 
   @override
+  String get equipment_bulkType_action => 'Type wijzigen';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verbonden duikcomputers of zenders behouden hun type',
+      one: '1 verbonden duikcomputer of zender behoudt zijn type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Al van het type $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'toevoegen aan alle $total';
   }
@@ -38194,6 +38213,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_geographic_countries_title => 'Bezochte landen';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Geen duiken op een stek met een land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Kan landsgrenzen niet laden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Het eerste land van elk jaar, daarna een vlag voor elke wisseling van land';
+
+  @override
+  String get insights_geographic_crossings_title => 'Landsgrenzen overgestoken';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'Geen regio\'s verkend';
 
   @override
@@ -45415,7 +45454,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand en haal het weer op voor duiken met een bekende positie';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77103,6 +77142,29 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline meren';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weer voor de nieuwe tijden?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Het weer van $count duiken is opgehaald voor de oude tijden.',
+      one: 'Het weer van 1 duik is opgehaald voor de oude tijd.',
+    );
+    return '$_temp0 Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weer voor de nieuwe tijd?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Het weer van deze duik is opgehaald voor de oude tijd. Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weer voor de nieuwe duikstek?';
 
@@ -79465,4 +79527,93 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen.';
+
+  @override
+  String get diveComputer_backup_title => 'Reservecomputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Als de duiken worden samengevoegd met die van een andere computer, worden flessen die alleen deze computer vermeldt weggelaten. Flessen met drukwaarden of een gaswissel blijven behouden.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Extra flessen uit eerdere duiken verwijderen';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Extra flessen verwijderen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Alleen deze computer vermeldt deze flessen, bij duiken met een andere primaire computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Zonder drukwaarden of gaswissels';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Ook flessen met drukwaarden of een gaswissel verwijderen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Hun meetwaarden worden ook verwijderd.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Verwijderen';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Geen extra flessen gevonden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Verwijderd: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Niet alles kon worden hersteld';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flessen alleen op de andere computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Aangevinkte flessen worden aan de duik toegevoegd.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Heeft drukwaarden of een gaswissel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Door jou bewerkt';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Extra flessen weglaten';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Voor een reservecomputer: bij het samenvoegen worden flessen die alleen deze computer vermeldt niet toegevoegd. Flessen met drukwaarden of een gaswissel blijven behouden.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Extra flessen van een reservecomputer verwijderd';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders flessen',
+      one: '$cylinders fles',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives duiken',
+      one: '$dives duik',
+    );
+    return '$_temp0 bij $_temp1';
+  }
 }
