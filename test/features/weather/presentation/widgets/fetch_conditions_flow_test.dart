@@ -377,6 +377,98 @@ void main() {
     expect(find.textContaining('Stopped early'), findsOneWidget);
   });
 
+  testWidgets('Back cancels the run and leaves the page under it open', (
+    tester,
+  ) async {
+    await insertSite('s1', 12.5, -68.25);
+    await insertDive('d1', 's1', DateTime.utc(2024, 6, 15, 9));
+    await insertDive('d2', 's1', DateTime.utc(2024, 6, 16, 9));
+    final gate = Completer<void>();
+    var requests = 0;
+    final service = BulkConditionsService(
+      diveRepository: repository,
+      weatherService: WeatherService(
+        client: MockClient((_) async {
+          requests++;
+          await gate.future;
+          return http.Response(_payload(), 200);
+        }),
+      ),
+      requestDelay: Duration.zero,
+    );
+    await tester.pumpWidget(hostFor(service));
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fetch'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Fetching conditions'), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(requests, 1);
+    expect(find.text('Fetching conditions'), findsNothing);
+    expect(find.textContaining('Stopped early'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('go'), findsOneWidget);
+  });
+
+  testWidgets('a dialog opened over the run stays when the run ends', (
+    tester,
+  ) async {
+    final done = Completer<BulkConditionsResult>();
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: Scaffold(body: Text('page')),
+      ),
+    );
+    final context = tester.element(find.text('page'));
+    unawaited(
+      showConditionsRun(
+        context: context,
+        total: 2,
+        run: ({required onProgress, required isCancelled}) => done.future,
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => const AlertDialog(title: Text('Another question')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    done.complete(
+      const BulkConditionsResult(
+        filled: 0,
+        unavailable: 0,
+        unchanged: 0,
+        changedMeanwhile: 2,
+        total: 2,
+        cancelled: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fetching conditions'), findsNothing);
+    expect(find.text('Another question'), findsOneWidget);
+    expect(
+      find.text('2 dives changed meanwhile and were left as they were'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Another question'), findsOneWidget);
+  });
+
   testWidgets('summary reports dives the archive had no data for', (
     tester,
   ) async {
@@ -820,5 +912,40 @@ void main() {
 
       expect(outcomes, [BulkActionOutcome.failed, BulkActionOutcome.failed]);
     });
+  });
+
+  testWidgets('without a way to run them again, unreached dives get no '
+      'Retry', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: Scaffold(body: Text('page')),
+      ),
+    );
+    unawaited(
+      showConditionsRun(
+        context: tester.element(find.text('page')),
+        total: 1,
+        run: ({required onProgress, required isCancelled}) async =>
+            const BulkConditionsResult(
+              filled: 0,
+              unavailable: 0,
+              unreached: 1,
+              unchanged: 0,
+              total: 1,
+              cancelled: false,
+              retryIds: {'d1'},
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('No answer from the weather service for 1 dive'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsNothing);
   });
 }

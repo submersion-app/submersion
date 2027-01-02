@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
@@ -35,6 +36,9 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
   // PADI brand color
   static const _padiBlue = PdfColor.fromInt(0xFF003087);
   static const _padiLightBlue = PdfColor.fromInt(0xFFE6EDF5);
+
+  /// The height of a field in the sign-off row, above its line.
+  static const double _signOffHeight = 20;
 
   @override
   PdfTemplate get templateType => PdfTemplate.padiStyle;
@@ -272,6 +276,9 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
     // The dive's gas is its first breathing cylinder's, never a suit
     // inflation bottle's (issue #4243).
     final tank = dive.breathingTanks.firstOrNull;
+    final selfSignature = signatures
+        ?.where((s) => s.isSelfSignature)
+        .firstOrNull;
     final isTrainingDive =
         dive.diveTypeIds.any((t) => t.toLowerCase().contains('training')) ||
         dive.courseId != null;
@@ -453,9 +460,20 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
                         l10n.pdf_verifiedBy,
                         dive.resolvedDiveMasterNames,
                         signatures
-                            ?.where((s) => !s.isBuddySignature)
+                            ?.where((s) => s.isInstructorSignature)
                             .firstOrNull,
                       ),
+                      // Only once the diver signed their own dive (issue
+                      // #6303); the row's other two are always there.
+                      if (selfSignature != null) ...[
+                        pw.SizedBox(width: 16),
+                        _buildSignOffField(
+                          l10n,
+                          l10n.pdf_signerDiver,
+                          selfSignature.signerName,
+                          selfSignature,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -508,7 +526,7 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
           ),
           pw.Expanded(
             child: pw.Container(
-              height: 20,
+              height: _signOffHeight,
               decoration: const pw.BoxDecoration(
                 border: pw.Border(
                   bottom: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
@@ -526,13 +544,42 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
                       ),
                     )
                   else if (name != null && name.isNotEmpty)
-                    pw.Text(name, style: const pw.TextStyle(fontSize: 8)),
+                    pw.Expanded(child: _buildSignOffName(name)),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// [name] kept inside its field, clear of the label beside it: on as many
+  /// lines as it needs, and smaller once they no longer fit the row. A
+  /// buddy list can be long, and the diver's own signature narrows the
+  /// field (issue #6303).
+  pw.Widget _buildSignOffName(String name) {
+    const fontSize = 8.0;
+    return pw.LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints!.maxWidth;
+        // About the space the text takes at full size, a character being
+        // half as wide as it is high. Shrunk, a long list is set that much
+        // wider first, so that it fills the field instead of its left half.
+        final textArea = name.length * fontSize * 0.5 * fontSize * 1.3;
+        final widen = math.max(
+          1.0,
+          math.sqrt(textArea / (width * _signOffHeight)),
+        );
+        return pw.FittedBox(
+          fit: pw.BoxFit.scaleDown,
+          alignment: pw.Alignment.centerLeft,
+          child: pw.SizedBox(
+            width: width * widen,
+            child: pw.Text(name, style: const pw.TextStyle(fontSize: fontSize)),
+          ),
+        );
+      },
     );
   }
 }

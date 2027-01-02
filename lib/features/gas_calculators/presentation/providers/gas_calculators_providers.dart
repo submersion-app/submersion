@@ -6,12 +6,12 @@ import 'package:submersion/features/gas_calculators/presentation/providers/densi
 import 'package:submersion/features/gas_calculators/presentation/providers/icd_calculator_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/mod_calculator_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/mnd_calculator_providers.dart';
+import 'package:submersion/features/gas_calculators/presentation/providers/rmv_calculator_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// The blender's and the Best Mix calculator's own state live in their own
 /// files; re-exported so every existing consumer and [resetGasCalculators]
 /// keep resolving.
-import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
 export 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/best_mix_calculator_providers.dart';
 export 'package:submersion/features/gas_calculators/presentation/providers/best_mix_calculator_providers.dart';
@@ -97,6 +97,8 @@ void resetGasCalculators(WidgetRef ref) {
   ref.read(modCalculatorNotifierProvider.notifier).reset();
   // Best Mix
   ref.read(bestMixCalculatorNotifierProvider.notifier).reset();
+  // RMV
+  ref.read(rmvCalculatorProvider.notifier).reset();
   // Consumption
   ref.read(consumptionDepthProvider.notifier).state = 20.0;
   ref.read(consumptionTimeProvider.notifier).state = 45;
@@ -116,6 +118,4 @@ void resetGasCalculators(WidgetRef ref) {
   resetIcdCalculator(ref);
   // Gas Density
   resetDensityCalculator(ref);
-  // Gas Blender
-  resetGasBlender(ref);
 }

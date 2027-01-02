@@ -610,6 +610,28 @@ if(WIN32)
     target_link_libraries(test_mares_iconhd_ack_wait PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #5294: the Mares Genius reports the gradient factors the dive ran on,
+# the pair at header offset 0xC0 (fork patch 0019). Uses the first
+# records of a reporter's dive; goes through the wrapper, as download and
+# re-parse do.
+add_executable(test_mares_genius_gf
+    test_mares_genius_gf.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mares_genius_gf PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mares_genius_gf PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mares_genius_gf PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mares_genius_gf PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # Issue #5879: the Mares set-time command has no reply payload, so the clock
 # sync after a download reads zero bytes into a NULL buffer. The bridge must
 # not hand that NULL to a platform callback (the Darwin ones force-unwrap it).
@@ -649,6 +671,25 @@ target_compile_definitions(test_bridge_zero_length_io PRIVATE HAVE_CONFIG_H)
 if(WIN32)
     target_compile_definitions(test_bridge_zero_length_io PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(test_bridge_zero_length_io PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5294: the one line per download that says where its time went. Also
+# #includes libdc_download.c, for the static bridge functions it measures.
+add_executable(test_transfer_stats
+    test_transfer_stats.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_transfer_stats PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_transfer_stats PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_transfer_stats PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_transfer_stats PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
 # PR #342: the Cressi Leonardo logs a deco obligation in bit 11 of each sample
@@ -762,4 +803,6 @@ add_test(NAME test_bluetooth_route_policy COMMAND test_bluetooth_route_policy)
 add_test(NAME test_ble_services_wait COMMAND test_ble_services_wait)
 add_test(NAME test_mares_iconhd_ack_wait COMMAND test_mares_iconhd_ack_wait)
 add_test(NAME test_mares_iconhd_clock_sync COMMAND test_mares_iconhd_clock_sync)
+add_test(NAME test_mares_genius_gf COMMAND test_mares_genius_gf)
 add_test(NAME test_bridge_zero_length_io COMMAND test_bridge_zero_length_io)
+add_test(NAME test_transfer_stats COMMAND test_transfer_stats)

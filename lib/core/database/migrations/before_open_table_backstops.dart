@@ -172,6 +172,9 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v354 backstop: the dive_health_records table (issue #637; idempotent).
     await _assertDiveHealthRecordsTable();
 
+    // v791 backstop: active-energy candidates and HealthKit export receipts.
+    await _assertDiveEnergyTables();
+
     // v345 backstop: twin set pairings and their two columns (issue #4242;
     // idempotent).
     await _assertTwinSetSchema();
@@ -182,6 +185,10 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
+
+    // v780 backstop: what a gear item sold for and to whom (issue #6254;
+    // idempotent).
+    await _assertEquipmentSaleColumns();
 
     // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).

@@ -39,9 +39,9 @@ class WeatherData extends Equatable {
     this.weatherCode,
   });
 
-  /// Whether any of the columns a replace writes has a value. Air temperature
-  /// and pressure are only ever filled, so a reading with nothing else would
-  /// clear a dive's weather and put nothing in its place.
+  /// Whether this holds any of the values a replace writes over a dive's
+  /// weather. Air temperature and pressure are only ever filled, so a reading
+  /// with nothing else would clear the weather and put nothing in its place.
   bool get hasReplacingValues =>
       windSpeed != null ||
       windDirection != null ||

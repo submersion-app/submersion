@@ -27,7 +27,10 @@ import 'package:submersion/features/dive_log/data/repositories/dive_computer_rep
     hide DiveMatchResult;
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
+import 'package:submersion/features/dive_log/data/services/dive_profile_match_finder.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_profile_matcher.dart';
+import 'package:submersion/features/dive_log/domain/services/recorder_identity.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_source_details.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_number_conflict_notice.dart';
@@ -54,6 +57,7 @@ import 'package:submersion/features/import_wizard/data/adapters/import_refresh.d
 
 part 'dive_computer_adapter_connections.dart';
 part 'dive_computer_adapter_import_steps.dart';
+part 'dive_computer_adapter_profile_match.dart';
 part 'dive_computer_adapter_target.dart';
 
 // ---------------------------------------------------------------------------
@@ -110,7 +114,9 @@ class DiveComputerAdapter
     TransmitterGearLinker? transmitterGearLinker,
     TransmitterRepository? transmitterRepository,
     FirmwareReport? reportFirmware,
+    DiveProfileMatchFinder Function()? profileMatchFinder,
   }) : _bindEquipmentId = bindEquipmentId,
+       _profileMatchFinder = profileMatchFinder,
        _reportFirmware = reportFirmware,
        _importService = importService,
        _transmitterRegistrar = transmitterRegistrar,
@@ -141,6 +147,10 @@ class DiveComputerAdapter
   final DiveComputerRepository _computerRepository;
   final DiveRepository _diveRepository;
   final DiveConsolidationService _consolidationService;
+
+  /// Makes the search by depth profile for one duplicate check (issue
+  /// #6392). Without it, only the time based checks run.
+  final DiveProfileMatchFinder Function()? _profileMatchFinder;
 
   /// Where this download's connection is recorded (issue #3106). Read from
   /// [_ref] when not given, and absent in a bare test, which then records
@@ -800,6 +810,18 @@ class DiveComputerAdapter
       }
     }
 
+    // A second computer with a wrong clock: nothing near its start time
+    // matched, but its depth profile can (issue #6392).
+    final byProfile = await _matchByProfile(matchResults);
+    // A dive the profile gave to one download is no longer the one another
+    // download was matched to by time.
+    final claimed = {for (final m in byProfile.values) m.diveId};
+    matchResults.removeWhere((_, m) => claimed.contains(m.diveId));
+    duplicateIndices
+      ..retainAll(matchResults.keys.toSet())
+      ..addAll(byProfile.keys);
+    matchResults.addAll(byProfile);
+
     // Fill pass: downloads that matched nothing may fill a draft whose taps
     // they overlap (issue #637), or a planned dive of the target profile from
     // the same local day or the day before (issues #2002 and #4003). Runs after the fingerprint, fuzzy and contained
@@ -1070,6 +1092,7 @@ class DiveComputerAdapter
             dive,
             matchResult.diveId,
             comp,
+            placementSeconds: matchResult.profilePlacementSeconds,
             // A dive the fold refuses is kept standalone, so it must carry
             // the same number an import-as-new would have given it.
             retainSourceDiveNumber: retainSourceDiveNumbers,

@@ -5,12 +5,12 @@ import 'package:submersion/features/gas_calculators/presentation/gas_calculator_
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculator_detail_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/best_mix_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/density_calculator.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/gas_blender_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_calculators_summary_widget.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_consumption_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/icd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mnd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mod_calculator.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/rmv_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/rock_bottom_calculator.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 
@@ -43,12 +43,12 @@ void main() {
   final widgetForId = <String, Type>{
     'mod': ModCalculator,
     'best-mix': BestMixCalculator,
+    'rmv': RmvCalculator,
     'consumption': GasConsumptionCalculator,
     'rock-bottom': RockBottomCalculator,
     'mnd': MndCalculator,
     'icd': IcdCalculator,
     'density': DensityCalculator,
-    'blender': GasBlenderCalculator,
   };
 
   test('the id list and the widget switch cover the same calculators', () {

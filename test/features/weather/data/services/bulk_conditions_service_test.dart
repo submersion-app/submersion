@@ -709,6 +709,23 @@ void main() {
       expect(result.processed, 2);
     });
 
+    test('a connection that went dead does not hold the run', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        requestTimeout: const Duration(milliseconds: 20),
+        weatherService: WeatherService(
+          client: MockClient((_) => Completer<http.Response>().future),
+        ),
+      ).run();
+
+      expect((result.unavailable, result.processed), (1, 1));
+      expect(result.cancelled, isFalse);
+    }, timeout: const Timeout(Duration(seconds: 10)));
+
     test('leaves a dive alone that moved while its weather was '
         'fetched', () async {
       await insertSite('s1', 20.5, -87.4);
@@ -733,6 +750,31 @@ void main() {
         db.dives,
       )..where((t) => t.id.equals('d1'))).getSingle();
       expect(dive.windSpeed, isNull);
+    });
+
+    test('leaves a dive alone whose entry time changed while its weather was '
+        'fetched', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((request) async {
+            await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+              DivesCompanion(
+                diveDateTime: Value(
+                  DateTime.utc(2024, 6, 15, 14).millisecondsSinceEpoch,
+                ),
+              ),
+            );
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      ).run();
+
+      expect((result.filled, result.unchanged), (0, 1));
     });
 
     test('leaves a dive alone whose site got other coordinates while its '
@@ -1094,22 +1136,34 @@ void main() {
     test('keeps the weather when the archive gives none', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertWithWeather('fetched');
-      for (final respond in <http.Response Function(http.Request)>[
-        (_) => throw http.ClientException('no connection'),
-        (_) => http.Response(
-          jsonEncode({
-            'hourly': {
-              'time': ['2024-06-15T10:00'],
-              'wind_speed_10m': [null],
-            },
-          }),
-          200,
-        ),
-      ]) {
+      for (final (respond, unavailable, retryIds)
+          in <(http.Response Function(http.Request), int, Set<String>)>[
+            // Not "the archive has nothing": worth asking again.
+            (
+              (_) => throw http.ClientException('no connection'),
+              0,
+              {'fetched'},
+            ),
+            (
+              (_) => http.Response(
+                jsonEncode({
+                  'hourly': {
+                    'time': ['2024-06-15T10:00'],
+                    'wind_speed_10m': [null],
+                  },
+                }),
+                200,
+              ),
+              1,
+              {},
+            ),
+          ]) {
         final (:service, requests: _) = buildService(respond: respond);
         final result = await service.refetch(diveIds: {'fetched'});
 
-        expect((result.filled, result.unavailable), (0, 1));
+        expect((result.filled, result.unavailable), (0, unavailable));
+        expect(result.unreached, 1 - unavailable);
+        expect(result.retryIds, retryIds);
         expect((await readRow('fetched')).windSpeed, 1);
       }
     });
@@ -1132,7 +1186,7 @@ void main() {
 
       final result = await service.refetch(diveIds: {'fetched'});
 
-      expect((result.filled, result.unchanged), (0, 1));
+      expect((result.filled, result.changedMeanwhile), (0, 1));
       expect((await readRow('fetched')).windSpeed, 1);
     });
 
@@ -1177,7 +1231,7 @@ void main() {
 
       final result = await service.refetch(diveIds: {'fetched'});
 
-      expect((result.filled, result.unchanged), (0, 1));
+      expect((result.filled, result.changedMeanwhile), (0, 1));
       expect((await readRow('fetched')).windSpeed, 7);
     });
   });

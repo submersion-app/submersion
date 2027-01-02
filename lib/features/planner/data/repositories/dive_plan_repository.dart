@@ -23,6 +23,7 @@ import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
     show isOverheadGeneratedSegment, overheadSegmentIdPrefix;
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_migration.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -406,9 +407,8 @@ class DivePlanRepository {
           r.id,
       },
     );
-    // An overhead marker names the segment it follows: it moves with it
-    // (issue #5534).
-    final overhead = plan.overhead;
+    // An overhead route names the segments it runs through: it moves with
+    // them (issue #5534).
     return plan.copyWith(
       tanks: [
         for (final t in plan.tanks)
@@ -418,14 +418,7 @@ class DivePlanRepository {
         for (final s in plan.segments)
           s.copyWith(id: segmentIdMap[s.id], tankId: tankIdMap[s.tankId]),
       ],
-      overhead: overhead == null || segmentIdMap.isEmpty
-          ? overhead
-          : overhead.copyWith(
-              markers: [
-                for (final m in overhead.markers)
-                  m.copyWith(afterSegmentId: segmentIdMap[m.afterSegmentId]),
-              ],
-            ),
+      overhead: plan.overhead?.withSegmentIds(segmentIdMap),
     );
   }
 
@@ -890,7 +883,6 @@ class DivePlanRepository {
             tankId: tankIdMap[s.tankId] ?? s.tankId,
           ),
     ];
-    final overhead = source.overhead;
 
     final carried = source.copyWith(
       id: copyId,
@@ -903,13 +895,7 @@ class DivePlanRepository {
       mission: source.mission == null
           ? null
           : _missions.remint(source.mission!, _uuid.v4),
-      overhead: overhead?.copyWith(
-        markers: [
-          for (final m in overhead.markers)
-            if (segmentIdMap.containsKey(m.afterSegmentId))
-              m.copyWith(afterSegmentId: segmentIdMap[m.afterSegmentId]),
-        ],
-      ),
+      overhead: source.overhead?.withSegmentIds(segmentIdMap, dropOthers: true),
       clearLinkedDiveId: true,
     );
     // A source stored without the cache its overhead needs, or with one it
@@ -1011,7 +997,7 @@ class DivePlanRepository {
             : null,
       ),
       annotationsJson: Value(encodePlanAnnotations(plan.annotations)),
-      overheadJson: Value(encodePlanOverhead(plan.overhead)),
+      overheadJson: Value(encodePlanOverhead(overheadForStorage(plan))),
       sacFactor: Value(plan.sacFactor),
       problemSolvingMinutes: Value(plan.problemSolvingMinutes),
       ppO2Bottom: Value(plan.ppO2Bottom),
@@ -1130,7 +1116,8 @@ class DivePlanRepository {
   }) {
     // The stored exit stays when the settings cannot rebuild it (issue
     // #5534).
-    return withStoredOverheadCacheKept(
+    // Settings from before issue #6156 are migrated.
+    final kept = withStoredOverheadCacheKept(
       _mapPlanRow(
         row,
         tankRows,
@@ -1140,6 +1127,7 @@ class DivePlanRepository {
       ),
       whole: storedOverheadIsWhole(row.overheadJson),
     );
+    return withRouteEntry(kept);
   }
 
   domain.DivePlan _mapPlanRow(

@@ -123,4 +123,9 @@ class PhotoManagerAssetReader implements GalleryAssetReader {
     return asset != null && await asset.isLocallyAvailable(isOrigin: true);
   }
 }
+
+/// The name the library has for [assetId], as an import records it, or null
+/// when there is no such asset or it has no name.
+Future<String?> galleryFileName(String assetId) async =>
+    (await AssetEntity.fromId(assetId))?.title;
 // coverage:ignore-end

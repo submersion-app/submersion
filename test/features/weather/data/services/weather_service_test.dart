@@ -8,32 +8,38 @@ import 'package:submersion/features/weather/data/services/weather_service.dart';
 
 void main() {
   group('WeatherService.fetchHourly', () {
-    Future<HourlyWeather> answer(
+    Future<({Map<String, dynamic>? hourly, bool failed})> answer(
       Future<http.Response> Function(http.Request) respond,
-    ) => WeatherService(client: MockClient(respond)).fetchHourly(
-      latitude: 28.5,
-      longitude: -80.6,
-      date: DateTime(2024, 6, 15),
-    );
+    ) async {
+      var failed = false;
+      final hourly = await WeatherService(client: MockClient(respond))
+          .fetchHourly(
+            latitude: 28.5,
+            longitude: -80.6,
+            date: DateTime(2024, 6, 15),
+            onFailed: () => failed = true,
+          );
+      return (hourly: hourly, failed: failed);
+    }
 
-    test('tells an archive it cannot reach from one with nothing', () async {
-      for (final (status, unreachable) in [
+    test('tells a request that failed from an archive with nothing', () async {
+      for (final (status, failed) in [
         (400, false),
         (404, false),
+        (408, true),
         (429, true),
         (500, true),
         (503, true),
       ]) {
         final result = await answer((_) async => http.Response('{}', status));
-        expect(result.hourly, isNull, reason: '$status');
-        expect(result.unreachable, unreachable, reason: '$status');
+        expect(result, (hourly: null, failed: failed), reason: '$status');
       }
       final offline = await answer(
         (_) async => throw http.ClientException('no connection'),
       );
-      expect(offline, (hourly: null, unreachable: true));
+      expect(offline, (hourly: null, failed: true));
       final empty = await answer((_) async => http.Response('{}', 200));
-      expect(empty, (hourly: null, unreachable: false));
+      expect(empty, (hourly: null, failed: false));
     });
   });
 

@@ -36,6 +36,10 @@ class MapTestSeed {
     String? entryMethod,
     String? waterType,
     double? altitude,
+    String? diverId,
+    String? country,
+    String? region,
+    String? sharedLibraryId,
   }) async {
     final id = _id('site');
     await db
@@ -49,6 +53,31 @@ class MapTestSeed {
             entryMethod: Value(entryMethod),
             waterType: Value(waterType),
             altitude: Value(altitude),
+            diverId: Value(diverId),
+            country: Value(country),
+            region: Value(region),
+            sharedLibraryId: Value(sharedLibraryId),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    return id;
+  }
+
+  /// [diverId] joins the shared site library [libraryId].
+  Future<String> libraryMembership(String diverId, String libraryId) async {
+    final id = _id('membership');
+    await db
+        .into(db.sharedLibraryMemberships)
+        .insert(
+          SharedLibraryMembershipsCompanion.insert(
+            id: id,
+            diverId: diverId,
+            libraryId: libraryId,
+            memberId: 'member-$id',
+            displayName: 'Member',
+            libraryName: 'Library',
+            backendKind: 'webdav',
             createdAt: 0,
             updatedAt: 0,
           ),
@@ -86,6 +115,7 @@ class MapTestSeed {
     String? outingId,
     double? altitude,
     DateTime? entryTime,
+    String? diveCenterId,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -114,6 +144,7 @@ class MapTestSeed {
             isPlanned: Value(planned),
             isDraft: Value(draft),
             tripId: Value(tripId),
+            diveCenterId: Value(diveCenterId),
             courseId: Value(courseId),
             diveNumber: Value(diveNumber),
             entryLatitude: Value(entryFix?.$1),
@@ -433,6 +464,308 @@ class MapTestSeed {
             name: Value(name),
             agency: const Value('padi'),
             startDate: const Value(0),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A near-miss report of [diverId] (unowned when null), on [diveId] when
+  /// given. The narrative is set so a test can tell it is never read.
+  Future<String> incident({
+    String? diverId,
+    String? diveId,
+    DateTime? at,
+    String category = 'buoyancy',
+    String severity = 'minor',
+    String narrative = 'private narrative',
+  }) async {
+    final id = _id('incident');
+    final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
+    await db
+        .into(db.incidents)
+        .insert(
+          IncidentsCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            diveId: Value(diveId),
+            occurredAt: Value(when.millisecondsSinceEpoch),
+            category: Value(category),
+            severity: Value(severity),
+            narrative: Value(narrative),
+            contributingFactors: const Value('private factors'),
+            lessonsLearned: const Value('private lessons'),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// The marker that says the safety review looked at [diveId].
+  Future<void> review(String diveId) async {
+    await db
+        .into(db.diveSafetyReviews)
+        .insert(
+          DiveSafetyReviewsCompanion(
+            diveId: Value(diveId),
+            engineVersion: const Value(1),
+            reviewedAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A safety finding on [diveId], dismissed when [dismissed].
+  Future<String> finding(
+    String diveId, {
+    String rule = 'rapidAscent',
+    String severity = 'caution',
+    bool dismissed = false,
+  }) async {
+    final id = _id('finding');
+    await db
+        .into(db.diveSafetyFindings)
+        .insert(
+          DiveSafetyFindingsCompanion(
+            id: Value(id),
+            diveId: Value(diveId),
+            ruleId: Value(rule),
+            severity: Value(severity),
+            engineVersion: const Value(1),
+            dismissedAt: Value(dismissed ? 1 : null),
+            createdAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A profile series of [samples] samples on [diveId], primary unless
+  /// told otherwise: what makes a dive reviewable, when it has more than
+  /// one sample.
+  Future<void> profile(
+    String diveId, {
+    int samples = 2,
+    bool primary = true,
+    String? sourceId,
+    String? computerId,
+    int start = 0,
+    int end = 60,
+  }) async {
+    await db
+        .into(db.diveProfileSeries)
+        .insert(
+          DiveProfileSeriesCompanion(
+            id: Value(_id('series')),
+            diveId: Value(diveId),
+            sourceId: Value(sourceId),
+            computerId: Value(computerId),
+            sampleCount: Value(samples),
+            isPrimary: Value(primary),
+            startTimestamp: Value(start),
+            endTimestamp: Value(end),
+            maxDepth: const Value(10),
+            firstDepth: const Value(0),
+            lastDepth: const Value(0),
+            codecVersion: const Value(1),
+            samples: Value(Uint8List(0)),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A dive computer, for a data source to name.
+  Future<String> computer() async {
+    final id = _id('computer');
+    await db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion(
+            id: Value(id),
+            name: Value(id),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A data source of [diveId]: a computer's recording, or with no
+  /// computer and no series of its own a source that is metadata only.
+  Future<String> source(
+    String diveId, {
+    String? computerId,
+    bool primary = false,
+  }) async {
+    final id = _id('source');
+    final at = DateTime.utc(2026, 1, 1, 0, _next);
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion(
+            id: Value(id),
+            diveId: Value(diveId),
+            computerId: Value(computerId),
+            isPrimary: Value(primary),
+            importedAt: Value(at),
+            createdAt: Value(at),
+          ),
+        );
+    return id;
+  }
+
+  /// A dive centre of [diverId], at [lat], [lon] when given.
+  Future<String> diveCentre({
+    String? name,
+    String? diverId,
+    double? lat = 12.15,
+    double? lon = -68.27,
+  }) async {
+    final id = _id('centre');
+    await db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion(
+            id: Value(id),
+            diverId: Value(diverId),
+            name: Value(name ?? 'Centre $id'),
+            latitude: Value(lat),
+            longitude: Value(lon),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A cylinder slot on [tripId]'s gas ledger.
+  Future<String> tripCylinder(String tripId) async {
+    final id = _id('slot');
+    await db
+        .into(db.tripCylinders)
+        .insert(
+          TripCylindersCompanion(
+            id: Value(id),
+            tripId: Value(tripId),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A ledger event on [slotId]: a fill at [centreId] unless [kind] says
+  /// otherwise, of the mix ordered ([o2], [he]) or analysed.
+  Future<String> fill(
+    String slotId, {
+    String? centreId,
+    double? o2,
+    double? he,
+    double? analyzedO2,
+    double? analyzedHe,
+    String kind = 'fill',
+  }) async {
+    final id = _id('fill');
+    await db
+        .into(db.tripCylinderEvents)
+        .insert(
+          TripCylinderEventsCompanion(
+            id: Value(id),
+            tripCylinderId: Value(slotId),
+            kind: Value(kind),
+            occurredAt: Value(_next),
+            o2Percent: Value(o2),
+            hePercent: Value(he),
+            analyzedO2: Value(analyzedO2),
+            analyzedHe: Value(analyzedHe),
+            diveCenterId: Value(centreId),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A fill in a cylinder's own history: a station name and no place.
+  Future<void> passportFill({String? diverId}) async {
+    await db
+        .into(db.cylinderFills)
+        .insert(
+          CylinderFillsCompanion(
+            id: Value(_id('pfill')),
+            diverId: Value(diverId),
+            passportId: const Value('passport'),
+            filledAt: const Value(0),
+            o2Percent: const Value(32),
+            stationName: const Value('Some compressor'),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+  }
+
+  /// [diverId] hides [siteId] from their own profile.
+  Future<void> siteHide(String siteId, String diverId) async {
+    await db
+        .into(db.siteHides)
+        .insert(
+          SiteHidesCompanion(
+            id: Value(_id('hide')),
+            siteId: Value(siteId),
+            diverId: Value(diverId),
+            createdAt: const Value(0),
+          ),
+        );
+  }
+
+  /// A wish for [siteId] on [tripId], ticked off by hand when [checkedOff].
+  Future<String> wish(
+    String tripId,
+    String siteId, {
+    bool checkedOff = false,
+  }) async {
+    final id = _id('wish');
+    await db
+        .into(db.tripSiteWishes)
+        .insert(
+          TripSiteWishesCompanion(
+            id: Value(id),
+            tripId: Value(tripId),
+            siteId: Value(siteId),
+            checkedOffAt: Value(checkedOff ? 1 : null),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A feature the diver marked on [siteId].
+  Future<String> feature(
+    String siteId, {
+    String type = 'wreck',
+    String name = '',
+    double lat = 12.0005,
+    double lon = -68.0005,
+    double? bearing,
+    double? depth,
+    String notes = '',
+  }) async {
+    final id = _id('feature');
+    await db
+        .into(db.siteFeatures)
+        .insert(
+          SiteFeaturesCompanion(
+            id: Value(id),
+            siteId: Value(siteId),
+            type: Value(type),
+            name: Value(name),
+            latitude: Value(lat),
+            longitude: Value(lon),
+            bearingDeg: Value(bearing),
+            depthMeters: Value(depth),
+            notes: Value(notes),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),

@@ -309,8 +309,9 @@ extension InsightsRepositoryMapRoutes on InsightsRepository {
         final trip = MapTrip(
           id: id,
           name: r.read<String>('name'),
-          start: startMs == null ? null : _utc(startMs),
-          end: endMs == null ? null : _utc(endMs),
+          // The device's own midnights, as the trip page reads them.
+          start: storedTripDay(startMs, endMs),
+          end: storedTripDay(endMs, startMs),
           type: TripType.fromName(r.read<String>('trip_type')),
           vesselName: r.read<String?>('vessel'),
           divesInScope: dives,

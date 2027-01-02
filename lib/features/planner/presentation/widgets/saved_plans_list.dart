@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -103,7 +104,7 @@ class SavedPlansList extends ConsumerWidget {
     if (plans.isEmpty) {
       return Card(
         child: ListTile(
-          leading: const Icon(Icons.route),
+          leading: const Icon(SubmersionIcons.divePlanner),
           title: Text(context.l10n.planning_summary_noPlans),
           subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
           // No saved plans yet: a fresh start, like the hub's Dive Planner
@@ -289,7 +290,7 @@ class SavedPlanTile extends StatelessWidget {
       isSelectionMode: isSelectionMode,
       isChecked: isChecked,
       onChanged: onCheckChanged,
-      child: const Icon(Icons.route),
+      child: const Icon(SubmersionIcons.divePlan),
     );
     if (badge == null || open == null || linkedDiveId == null) {
       return ListTile(

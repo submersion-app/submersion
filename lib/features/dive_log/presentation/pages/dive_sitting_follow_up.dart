@@ -429,6 +429,7 @@ class DiveSittingFollowUp {
       await _guarded('refresh its signatures', after, () {
         c.invalidate(signatureForDiveProvider(id));
         c.invalidate(buddySignaturesForDiveProvider(id));
+        c.invalidate(selfSignaturesForDiveProvider(id));
       });
     }
     if (did(DiveDetailSectionId.safetyReview)) {

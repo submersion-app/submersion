@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/domain/services/gear_bought_from.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -12,7 +13,8 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_row_l
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Rows shown before "Show all": a shop can have sold a whole kit.
+/// Rows shown before "Show all": a shop can have sold, or bought, a whole
+/// kit.
 const _collapsedRows = 5;
 
 /// Statuses that mean the item has left the kit, named on its row.
@@ -29,12 +31,14 @@ enum GearBoughtFromFrame { card, divided }
 /// The diver's gear that a buddy ([buddyId]) or a dive centre ([centerId])
 /// sold them (issue #5140), under [title]. Builds nothing when there is
 /// none, so most buddies and centres show no trace of it. Read-only: the
-/// seller is set on the gear item.
+/// seller is set on the gear item. With [role] buyer, the gear the diver sold
+/// to them instead (issue #6254).
 class GearBoughtFromSection extends ConsumerStatefulWidget {
   final String? buddyId;
   final String? centerId;
   final String title;
   final GearBoughtFromFrame frame;
+  final GearContactRole role;
 
   const GearBoughtFromSection({
     super.key,
@@ -42,6 +46,7 @@ class GearBoughtFromSection extends ConsumerStatefulWidget {
     this.centerId,
     required this.title,
     this.frame = GearBoughtFromFrame.card,
+    this.role = GearContactRole.seller,
   });
 
   @override
@@ -52,9 +57,12 @@ class GearBoughtFromSection extends ConsumerStatefulWidget {
 class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
   var _expanded = false;
 
+  bool get _sold => widget.role == GearContactRole.buyer;
+  String get _keyPrefix => _sold ? 'gear_sold' : 'gear_bought';
+
   @override
   Widget build(BuildContext context) {
-    final items = gearBoughtFrom(
+    final items = (_sold ? gearSoldTo : gearBoughtFrom)(
       ref.watch(allEquipmentProvider).value ?? const [],
       buddyId: widget.buddyId,
       centerId: widget.centerId,
@@ -79,7 +87,7 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
         for (final item in shown) _row(context, item, units, labels[item.id]),
         if (shown.length < items.length)
           TextButton(
-            key: const ValueKey('gear_bought_show_all'),
+            key: ValueKey('${_keyPrefix}_show_all'),
             onPressed: () => setState(() => _expanded = true),
             child: Text(l10n.equipment_boughtFrom_showAll(items.length)),
           ),
@@ -112,22 +120,26 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
     EquipmentRowLabel? label,
   ) {
     final l10n = context.l10n;
-    final date = item.purchaseDate;
+    final date = _sold ? item.ownershipEndDate : item.purchaseDate;
     final details = label?.subtitleParts ?? const <String>[];
-    final purchased = date == null
-        ? null
-        : l10n.equipment_rowLabel_purchased(units.formatDate(date));
+    final dated = switch (date) {
+      null => null,
+      final day when _sold => l10n.equipment_rowLabel_sold(
+        units.formatDate(day),
+      ),
+      final day => l10n.equipment_rowLabel_purchased(units.formatDate(day)),
+    };
     final subtitle = [
       ...details,
       // The label already has the date when only it tells two items apart.
-      if (purchased != null && !details.contains(purchased)) purchased,
+      if (dated != null && !details.contains(dated)) dated,
       // The status the diver reads: a legacy row retired by is_active alone
-      // still stores Active.
-      if (_leftKit.contains(item.effectiveStatus))
+      // still stores Active. Everything under "Sold to" is Sold.
+      if (!_sold && _leftKit.contains(item.effectiveStatus))
         item.effectiveStatus.localizedName(l10n),
     ].join(' · ');
     return ListTile(
-      key: ValueKey('gear_bought_${item.id}'),
+      key: ValueKey('${_keyPrefix}_${item.id}'),
       contentPadding: EdgeInsets.zero,
       title: Text(item.name),
       subtitle: subtitle.isEmpty ? null : Text(subtitle),

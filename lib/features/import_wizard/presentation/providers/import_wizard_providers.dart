@@ -69,6 +69,7 @@ class ImportWizardState {
     this.duplicateActions = const {},
     this.pendingDuplicateReview = const {},
     this.retainSourceDiveNumbers = false,
+    this.pickedPriceCurrency,
     this.duplicateCheckFailed = false,
     this.isRetargeting = false,
     this.diveSortField = DiveReviewSortField.date,
@@ -117,6 +118,11 @@ class ImportWizardState {
   /// When true, imported dives keep their original dive numbers from the
   /// source file instead of being auto-assigned sequential numbers.
   final bool retainSourceDiveNumbers;
+
+  /// The currency the diver picked for prices the file gives without one
+  /// (issue #6235), or null while the default stands. Kept beside the bundle
+  /// because going Back and Next builds a new one.
+  final String? pickedPriceCurrency;
 
   /// Which field the dive tab's non-duplicate rows are sorted by.
   final DiveReviewSortField diveSortField;
@@ -207,6 +213,7 @@ class ImportWizardState {
     Map<ImportEntityType, Map<int, DuplicateAction>>? duplicateActions,
     Map<ImportEntityType, Set<int>>? pendingDuplicateReview,
     bool? retainSourceDiveNumbers,
+    String? pickedPriceCurrency,
     bool? duplicateCheckFailed,
     bool? isRetargeting,
     DiveReviewSortField? diveSortField,
@@ -242,6 +249,7 @@ class ImportWizardState {
           pendingDuplicateReview ?? this.pendingDuplicateReview,
       retainSourceDiveNumbers:
           retainSourceDiveNumbers ?? this.retainSourceDiveNumbers,
+      pickedPriceCurrency: pickedPriceCurrency ?? this.pickedPriceCurrency,
       duplicateCheckFailed: duplicateCheckFailed ?? this.duplicateCheckFailed,
       isRetargeting: isRetargeting ?? this.isRetargeting,
       diveSortField: diveSortField ?? this.diveSortField,
@@ -533,7 +541,8 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// current download's computer is pre-selected with
   /// [DuplicateAction.consolidate] and removed from the pending-review set.
   /// A same-computer match (a plain re-download) is never auto-selected —
-  /// it stays pending like any other duplicate.
+  /// it stays pending like any other duplicate. So does a match found by
+  /// depth profile alone ([DiveMatchResult.isProfileMatch]).
   ///
   /// Exact-source-hit default: a dive duplicate whose
   /// [DiveMatchResult.matchedExistingSource] is true is ALWAYS pre-selected
@@ -543,6 +552,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// fingerprint or source UUID is already one of the matched dive's
   /// `dive_data_sources` keys) — auto-consolidating it would fold the same
   /// data in a second time.
+  ///
+  /// A currency the diver already picked for this import replaces the one
+  /// [bundle] offers, when it has prices to ask about (issue #6235).
   ///
   /// [duplicateCheckFailed] records that [bundle] is shown without duplicate
   /// detection, which the review step reports.
@@ -598,7 +610,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             // Auto-consolidate only for dive-computer downloads
             // (currentComputerId non-null): a file-based import cannot
             // prove the match is cross-computer, so it stays pending.
+            // A match by depth profile alone is only ever suggested (#6392).
             if (match.score >= kAutoConsolidateScore &&
+                !match.isProfileMatch &&
                 currentComputerId != null &&
                 matchedComputerId != null &&
                 matchedComputerId != currentComputerId) {
@@ -646,7 +660,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     }
 
     state = state.copyWith(
-      bundle: bundle,
+      bundle: bundle.priceCurrency == null
+          ? bundle
+          : bundle.copyWith(priceCurrency: state.pickedPriceCurrency),
       duplicateCheckFailed: duplicateCheckFailed,
       selections: selections,
       duplicateActions: duplicateActions,
@@ -796,6 +812,17 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// the source file.
   void setRetainSourceDiveNumbers(bool value) {
     state = state.copyWith(retainSourceDiveNumbers: value);
+  }
+
+  /// Reads the file's prices in [code] for this import (issue #6235). Does
+  /// nothing when the review step has no currency to ask about.
+  void setPriceCurrency(String code) {
+    final bundle = state.bundle;
+    if (bundle?.priceCurrency == null) return;
+    state = state.copyWith(
+      bundle: bundle!.copyWith(priceCurrency: code),
+      pickedPriceCurrency: code,
+    );
   }
 
   /// Change the dive review list's sort field.
@@ -1037,6 +1064,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             null) {
       return;
     }
+    if (action == DuplicateAction.replaceSource &&
+        state.bundle?.groups[type]?.matchResults?[index]?.canReplaceSource ==
+            false) {
+      return;
+    }
 
     final actionsForType =
         state.duplicateActions[type] ?? const <int, DuplicateAction>{};
@@ -1111,8 +1143,10 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// For [DuplicateAction.consolidate], only indices whose
   /// `DiveMatchResult.score >= 0.7` AND whose
   /// `DiveMatchResult.matchedExistingSource` is false are consolidated;
-  /// weaker matches and exact-source-hit re-downloads remain pending. For
-  /// other actions, every pending index is affected.
+  /// weaker matches and exact-source-hit re-downloads remain pending.
+  /// [DuplicateAction.replaceSource] leaves out matches with no source to
+  /// replace ([DiveMatchResult.canReplaceSource]). For other actions, every
+  /// pending index is affected.
   ///
   /// No-op if the type has no pending indices or (for consolidate) no
   /// eligible matches.
@@ -1143,6 +1177,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             !match.matchedExistingSource &&
             match.inBatchIndex == null;
       }).toSet();
+    } else if (action == DuplicateAction.replaceSource) {
+      final matchResults = state.bundle?.groups[type]?.matchResults;
+      affected = {
+        for (final i in pending)
+          if (matchResults?[i]?.canReplaceSource ?? true) i,
+      };
     } else {
       affected = pending;
     }

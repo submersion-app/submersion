@@ -502,6 +502,10 @@ class ChangeLogRevertService {
   /// schema has since dropped. A table with an `updated_at` gets [now] there:
   /// a peer holding the tombstone revives a row only for a copy edited after
   /// the delete. The clock comes from the pending mark, never from the log.
+  ///
+  /// A device-local row gives way to one written since with the same unique
+  /// key, such as a dive's new energy estimate, rather than failing the
+  /// whole revert over derived data.
   Future<void> _restoreRecord(ChangeLogEvent event, int now) async {
     final table = event.table;
     final deviceLocal = changeLogDeviceLocalTables.contains(table);
@@ -523,7 +527,8 @@ class ChangeLogRevertService {
     };
     await _db.customInsert(
       'INSERT INTO "$table" (${values.keys.map((c) => '"$c"').join(', ')}) '
-      'VALUES (${List.filled(values.length, '?').join(', ')})',
+      'VALUES (${List.filled(values.length, '?').join(', ')})'
+      '${deviceLocal ? ' ON CONFLICT DO NOTHING' : ''}',
       variables: [for (final value in values.values) Variable<Object>(value)],
       updates: deviceLocal ? const {} : {_infoOf(table)},
     );

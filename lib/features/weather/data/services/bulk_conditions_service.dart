@@ -20,32 +20,53 @@ class BulkConditionsProgress {
 /// What a bulk conditions run did.
 ///
 /// Every candidate dive lands in exactly one bucket, so
-/// `filled + unavailable + unchanged` is the number of dives processed. A
-/// cancelled run processes fewer dives than it had candidates.
+/// `filled + unavailable + unreached + unchanged + changedMeanwhile` is the
+/// number of dives processed. A cancelled run processes fewer dives than it had
+/// candidates.
 class BulkConditionsResult {
   const BulkConditionsResult({
     required this.filled,
     required this.unavailable,
+    this.unreached = 0,
     required this.unchanged,
+    this.changedMeanwhile = 0,
     required this.total,
     required this.cancelled,
+    this.retryIds = const {},
   });
 
   /// Dives that received at least one value.
   final int filled;
 
-  /// Dives whose place and date the archive had nothing for.
+  /// Dives whose place and date the archive had nothing for, or never
+  /// answered about when the run does not count those as [unreached].
   final int unavailable;
+
+  /// Dives whose request failed: no connection, no answer in time, or a
+  /// server that was busy. [BulkConditionsService.run] counts them as
+  /// [unavailable]: their gaps stay, and the next run asks again.
+  final int unreached;
 
   /// Dives the archive answered for, but with nothing that fit a gap.
   final int unchanged;
+
+  /// Dives left as they were because their place, time or weather changed
+  /// after the diver was asked about them. [BulkConditionsService.run] does
+  /// not tell them from [unchanged]: their gaps stay, and the next run fills
+  /// them.
+  final int changedMeanwhile;
 
   /// Candidates found at the start of the run.
   final int total;
 
   final bool cancelled;
 
-  int get processed => filled + unavailable + unchanged;
+  /// The dives worth another run: the [unreached] ones, and after a cancel
+  /// those it did not come to. Empty for a run that does not track them.
+  final Set<String> retryIds;
+
+  int get processed =>
+      filled + unavailable + unreached + unchanged + changedMeanwhile;
 }
 
 /// Key for the one-response-per-place-per-day cache.
@@ -67,6 +88,7 @@ class BulkConditionsService {
     required WeatherService weatherService,
     this.requestDelay = const Duration(milliseconds: 150),
     this.countSettleDelay = const Duration(milliseconds: 300),
+    this.requestTimeout = const Duration(seconds: 30),
   }) : _diveRepository = diveRepository,
        _weatherService = weatherService;
 
@@ -77,6 +99,11 @@ class BulkConditionsService {
   /// rate limit. Only applied when a request actually goes out; dives served
   /// from the cache are not delayed.
   final Duration requestDelay;
+
+  /// How long [run] and [refetch] wait for one request before going on
+  /// without its dives. Their dialog stays until the run has stopped, so a
+  /// connection that went dead must not hold it.
+  final Duration requestTimeout;
 
   /// How many dives a run would attempt, among [diveIds] when given. Does not
   /// contact the network, and counts in the database rather than
@@ -130,12 +157,14 @@ class BulkConditionsService {
   ///
   /// [onProgress] fires once per dive processed. [isCancelled] is polled
   /// before each dive; a cancelled run keeps everything it has already
-  /// written and reports `cancelled: true`. [requestTimeout] is that of
-  /// [fetchEach], and marks a run nobody watches: the dives of a request that
-  /// stalled or could not reach the archive are then in no bucket, and after
-  /// [_maxFailuresInARow] of them the run ends as a cancelled one, since the
-  /// connection answers nobody. Without it a failed request counts as
-  /// unavailable, and the run goes on until the diver cancels it.
+  /// written and reports `cancelled: true`. A request that stalled or failed
+  /// counts as unavailable.
+  ///
+  /// A [requestTimeout] marks a run nobody watches, and holds in place of
+  /// [BulkConditionsService.requestTimeout]: the dives of a request that
+  /// stalled or failed are then in no bucket, and after [_maxFailuresInARow]
+  /// of them the run ends as a cancelled one, since the connection answers
+  /// nobody.
   ///
   /// [isWanted] is asked before each dive's request, for a run that outlives
   /// the choice it was started by. A dive it turns down is passed over, as is
@@ -158,6 +187,7 @@ class BulkConditionsService {
     String? operationId,
     Future<bool> Function(String diveId)? isWanted,
   }) async {
+    final unwatched = requestTimeout != null;
     final candidates = await _diveRepository.getDivesNeedingConditions(
       diverId: diverId,
       diveIds: diveIds,
@@ -166,12 +196,18 @@ class BulkConditionsService {
     var filled = 0;
     var unavailable = 0;
     var unchanged = 0;
+    void report() => onProgress?.call(
+      BulkConditionsProgress(
+        completed: filled + unavailable + unchanged,
+        total: candidates.length,
+      ),
+    );
 
     final cancelled = await _fetchEach(
       candidates,
       isCancelled: isCancelled,
-      requestTimeout: requestTimeout,
-      maxFailuresInARow: requestTimeout == null ? null : _maxFailuresInARow,
+      requestTimeout: requestTimeout ?? this.requestTimeout,
+      maxFailuresInARow: unwatched ? _maxFailuresInARow : null,
       recheck: isWanted == null
           ? null
           : (candidate) async {
@@ -180,6 +216,12 @@ class BulkConditionsService {
                 diveIds: {candidate.id},
               );
               return now.firstOrNull;
+            },
+      onUnreached: unwatched
+          ? null
+          : (_) {
+              unavailable++;
+              report();
             },
       onEach: (candidate, weather) async {
         if (weather == null) {
@@ -216,12 +258,7 @@ class BulkConditionsService {
           }
         }
 
-        onProgress?.call(
-          BulkConditionsProgress(
-            completed: filled + unavailable + unchanged,
-            total: candidates.length,
-          ),
-        );
+        report();
       },
     );
 
@@ -257,7 +294,9 @@ class BulkConditionsService {
   ///
   /// A dive keeps its weather when the archive has nothing for the new time
   /// or cannot be reached. Air temperature and surface pressure are kept as
-  /// well, as [DiveRepository.replaceDiveConditions] says.
+  /// well, as [DiveRepository.replaceDiveConditions] says. The result names
+  /// the dives worth another run, those whose request failed and after a
+  /// cancel those not come to: [refetch] can be called again with them.
   Future<BulkConditionsResult> refetch({
     required Set<String> diveIds,
     void Function(BulkConditionsProgress)? onProgress,
@@ -267,11 +306,25 @@ class BulkConditionsService {
     final weatherOf = {for (final f in fetched) f.candidate.id: f.weather};
     var replaced = 0;
     var unavailable = 0;
-    var unchanged = 0;
+    var unreached = 0;
+    var changedMeanwhile = 0;
+    final retryIds = weatherOf.keys.toSet();
+    void report() => onProgress?.call(
+      BulkConditionsProgress(
+        completed: replaced + unavailable + unreached + changedMeanwhile,
+        total: fetched.length,
+      ),
+    );
     final cancelled = await _fetchEach(
       [for (final f in fetched) f.candidate],
       isCancelled: isCancelled,
+      requestTimeout: requestTimeout,
+      onUnreached: (_) {
+        unreached++;
+        report();
+      },
       onEach: (candidate, weather) async {
+        retryIds.remove(candidate.id);
         if (weather == null || !weather.hasReplacingValues) {
           unavailable++;
         } else {
@@ -297,22 +350,20 @@ class BulkConditionsService {
             source: WeatherSource.openMeteo,
             fetchedAt: DateTime.now(),
           );
-          wrote ? replaced++ : unchanged++;
+          wrote ? replaced++ : changedMeanwhile++;
         }
-        onProgress?.call(
-          BulkConditionsProgress(
-            completed: replaced + unavailable + unchanged,
-            total: fetched.length,
-          ),
-        );
+        report();
       },
     );
     return BulkConditionsResult(
       filled: replaced,
       unavailable: unavailable,
-      unchanged: unchanged,
+      unreached: unreached,
+      unchanged: 0,
+      changedMeanwhile: changedMeanwhile,
       total: fetched.length,
       cancelled: cancelled,
+      retryIds: retryIds,
     );
   }
 
@@ -363,9 +414,11 @@ class BulkConditionsService {
   /// archive request still unanswered after it is cancelled, so one stalled
   /// connection cannot hold the whole run or stay open behind it: the dives
   /// at that place and day are not handed on at all, which tells a stall
-  /// (worth asking again) from
-  /// a day the archive has nothing for. Returns whether the run was cancelled
-  /// before every dive was reached.
+  /// (worth asking again) from a day the archive has nothing for.
+  ///
+  /// With [onUnreached], the dives of a stalled request are handed to it, and
+  /// so are those of one that failed, which [onEach] otherwise gets as null.
+  /// Returns whether the run was cancelled before every dive was reached.
   Future<bool> fetchEach(
     List<ConditionsCandidate> candidates, {
     required Future<void> Function(
@@ -373,20 +426,22 @@ class BulkConditionsService {
       WeatherData? weather,
     )
     onEach,
+    void Function(ConditionsCandidate candidate)? onUnreached,
     bool Function()? isCancelled,
     Duration? requestTimeout,
   }) => _fetchEach(
     candidates,
     onEach: onEach,
+    onUnreached: onUnreached,
     isCancelled: isCancelled,
     requestTimeout: requestTimeout,
   );
 
   /// [fetchEach], also ending as cancelled after [maxFailuresInARow] requests
-  /// in a row have stalled or not reached the archive. Given it, the dives of
-  /// a request that did not reach the archive are not handed on either, as
-  /// those of a stalled one never are. [recheck] gives the dive as it is now,
-  /// right before its request, or null to pass over it.
+  /// in a row have stalled or failed. Given it, the dives of a failed request
+  /// are not handed to [onEach] either, as those of a stalled one never are.
+  /// [recheck] gives the dive as it is now, right before its request, or null
+  /// to pass over it.
   Future<bool> _fetchEach(
     List<ConditionsCandidate> candidates, {
     required Future<void> Function(
@@ -394,21 +449,24 @@ class BulkConditionsService {
       WeatherData? weather,
     )
     onEach,
+    void Function(ConditionsCandidate candidate)? onUnreached,
     bool Function()? isCancelled,
     Duration? requestTimeout,
     int? maxFailuresInARow,
     Future<ConditionsCandidate?> Function(ConditionsCandidate)? recheck,
   }) async {
+    final tellsFailures = onUnreached != null || maxFailuresInARow != null;
     var failuresInARow = 0;
     // One archive response can serve every dive made at the same place on the
     // same day, which on a two-tank morning or a liveaboard is most of them.
     // The raw hourly block is cached, not a mapped result, so each dive still
     // reads the sample for its own entry hour.
     final cache = <_FetchKey, Map<String, dynamic>?>{};
-    // Places and days whose request stalled or failed: not cached as
-    // "nothing", so a later call asks again, and not asked twice here, so each
-    // costs one timeout however many dives share it.
-    final failed = <_FetchKey>{};
+    // Places and days whose request stalled, or failed for a caller that
+    // wants to know: not cached as "nothing", so a later call asks again, and
+    // not asked twice here, so each costs one timeout however many dives
+    // share it.
+    final unanswered = <_FetchKey>{};
 
     for (final listed in candidates) {
       if (isCancelled?.call() ?? false) return true;
@@ -416,16 +474,24 @@ class BulkConditionsService {
       if (candidate == null) continue;
 
       final key = _keyFor(candidate);
-      if (failed.contains(key)) continue;
+      if (unanswered.contains(key)) {
+        onUnreached?.call(candidate);
+        continue;
+      }
       final Map<String, dynamic>? hourly;
       if (cache.containsKey(key)) {
         hourly = cache[key];
       } else {
         var timedOut = false;
+        var failed = false;
         // Completed on a timeout so the stalled request is cancelled, not
         // left holding a connection while the run moves on.
         final abort = requestTimeout == null ? null : Completer<void>();
-        final request = _fetch(candidate, abortTrigger: abort?.future);
+        final request = _fetch(
+          candidate,
+          abortTrigger: abort?.future,
+          onFailed: () => failed = true,
+        );
         final answer = await (requestTimeout == null
             ? request
             : request.timeout(
@@ -433,7 +499,7 @@ class BulkConditionsService {
                 onTimeout: () {
                   timedOut = true;
                   abort!.complete();
-                  return (hourly: null, unreachable: true);
+                  return null;
                 },
               ));
         // The pacing exists to space out the NEXT request. A run cancelled
@@ -442,14 +508,15 @@ class BulkConditionsService {
         if (requestDelay > Duration.zero && !(isCancelled?.call() ?? false)) {
           await Future<void>.delayed(requestDelay);
         }
-        if (timedOut || (maxFailuresInARow != null && answer.unreachable)) {
-          failed.add(key);
+        if (timedOut || (failed && tellsFailures)) {
+          unanswered.add(key);
+          onUnreached?.call(candidate);
           if (++failuresInARow == maxFailuresInARow) return true;
           continue;
         }
         failuresInARow = 0;
-        cache[key] = answer.hourly;
-        hourly = answer.hourly;
+        cache[key] = answer;
+        hourly = answer;
       }
 
       // Dive times are a wall clock flagged UTC. The request asked for the
@@ -472,14 +539,16 @@ class BulkConditionsService {
   );
 
   /// One place-and-day fetch. A failure here is per-day, not per-run:
-  /// [WeatherService] already turns every network and parse failure into an
-  /// answer without data and logs it, so the archive being unhelpful about one
-  /// place and date does not strand the rest of the logbook.
+  /// [WeatherService] already degrades every network and parse failure to
+  /// null and logs it, so the archive being unhelpful about one place and date
+  /// is reported as unavailable, or through [onFailed] as worth another try,
+  /// rather than stranding the rest of the logbook.
   /// No second catch here: it would be unreachable, and swallowing a genuinely
   /// unexpected error would only hide it.
-  Future<HourlyWeather> _fetch(
+  Future<Map<String, dynamic>?> _fetch(
     ConditionsCandidate candidate, {
     Future<void>? abortTrigger,
+    void Function()? onFailed,
   }) {
     final wallClock = candidate.dateTime;
     return _weatherService.fetchHourly(
@@ -487,6 +556,7 @@ class BulkConditionsService {
       longitude: candidate.longitude,
       date: DateTime(wallClock.year, wallClock.month, wallClock.day),
       abortTrigger: abortTrigger,
+      onFailed: onFailed,
     );
   }
 }

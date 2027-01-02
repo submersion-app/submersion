@@ -9,6 +9,7 @@ import 'package:submersion/features/safety/presentation/widgets/flight_window_ca
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// Stands in for the trip window the active-trip provider follows through
@@ -79,5 +80,14 @@ void main() {
     );
     expect(find.byType(FlightWindowCard), findsNothing);
     expect(find.byType(NoFlyStatusCard), findsOneWidget);
+  });
+
+  testWidgets('keeps clear of the camera beside the page', (tester) async {
+    useFoldedDuoLandscape(tester);
+    await pumpPage(tester, (ref) async => status);
+    await tester.pump();
+    await tester.pump();
+    expectClearOfColumn(tester, find.byType(NoFlyStatusCard));
+    expectClearOfColumn(tester, find.byType(FlightWindowCard));
   });
 }

@@ -351,6 +351,55 @@ void main() {
       expect(await r.verify(row), VerifyResult.fromOtherDevice);
     });
 
+    // Issue #5815: "Free up space" in Google Photos deletes the file a
+    // thumbnail in the store then stands for.
+    group('and keptAsThumbnail when its thumbnail was all it should keep', () {
+      PlatformGalleryResolver excusing(
+        bool excused, {
+        AssetResolutionService? service,
+      }) => PlatformGalleryResolver(
+        resolutionService: service ?? _unavailableService(),
+        localDeviceId: () async => 'this-device',
+        excusesMissing: (item) async => excused,
+      );
+      final mine = _gallery(assetId: 'A', originDeviceId: 'this-device');
+
+      test('for a full, a thumbnail and a verify request', () async {
+        final r = excusing(true);
+        final data = await r.resolve(mine);
+        expect((data as UnavailableData).kind, UnavailableKind.keptAsThumbnail);
+        final thumb = await r.resolveThumbnail(
+          mine,
+          target: const Size(200, 200),
+        );
+        expect(
+          (thumb as UnavailableData).kind,
+          UnavailableKind.keptAsThumbnail,
+        );
+        expect(await r.verify(mine), VerifyResult.keptAsThumbnail);
+      });
+
+      test('but not when it is not excused', () async {
+        expect(await excusing(false).verify(mine), VerifyResult.notFound);
+      });
+
+      test(
+        'nor for a row linked elsewhere, or when access is denied',
+        () async {
+          expect(
+            await excusing(
+              true,
+            ).verify(_gallery(assetId: 'A', originDeviceId: 'phone')),
+            VerifyResult.fromOtherDevice,
+          );
+          expect(
+            await excusing(true, service: _accessDeniedService()).verify(mine),
+            VerifyResult.accessDenied,
+          );
+        },
+      );
+    });
+
     test('names the linking device', () async {
       final data =
           await here(

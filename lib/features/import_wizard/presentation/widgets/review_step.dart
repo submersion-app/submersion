@@ -9,6 +9,7 @@ import 'package:submersion/features/import_wizard/presentation/providers/import_
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/computer_owner_notice.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/entity_review_list.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/import_currency_notice.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_source_card.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/planned_dive_picker_sheet.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -204,6 +205,12 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
   ScrollController _scrollControllerFor(ImportEntityType type) =>
       _scrollControllers.putIfAbsent(type, ScrollController.new);
 
+  /// One per tab, to find its list below a notice that scrolls with it.
+  final Map<ImportEntityType, GlobalKey> _listKeys = {};
+
+  GlobalKey _listKeyFor(ImportEntityType type) =>
+      _listKeys.putIfAbsent(type, GlobalKey.new);
+
   @override
   void dispose() {
     for (final controller in _scrollControllers.values) {
@@ -213,7 +220,7 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
   }
 
   /// Switches to the first tab with an undecided duplicate and scrolls it to
-  /// the top, where its bulk decision row and pending cards are listed.
+  /// the top of its list, where its bulk decision row and pending cards are listed.
   /// Switching tabs alone did nothing visible when that tab was already
   /// open, which on a single-tab download is always (issue #2607).
   void _revealPending(BuildContext tabContext) {
@@ -223,7 +230,7 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
     if (tabIdx < 0) return;
     final tabs = DefaultTabController.maybeOf(tabContext);
     if (tabs == null || tabs.index == tabIdx) {
-      _scrollToTop(loc.type);
+      _scrollToList(loc.type);
       return;
     }
     // Another tab's list attaches only as the tab animation brings it in,
@@ -232,19 +239,22 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
     void onTabSettled() {
       if (tabs.indexIsChanging) return;
       tabs.removeListener(onTabSettled);
-      if (tabs.index == tabIdx) _scrollToTop(loc.type);
+      if (tabs.index == tabIdx) _scrollToList(loc.type);
     }
 
     tabs.addListener(onTabSettled);
     tabs.animateTo(tabIdx);
   }
 
-  void _scrollToTop(ImportEntityType type) {
+  void _scrollToList(ImportEntityType type) {
     if (!mounted) return;
     final controller = _scrollControllers[type];
-    if (controller == null || !controller.hasClients) return;
-    controller.animateTo(
-      0,
+    final list = _listKeys[type]?.currentContext?.findRenderObject();
+    if (controller == null || !controller.hasClients || list == null) return;
+    // This tab's own position: Scrollable.ensureVisible would also move the
+    // tab and wizard pages around it.
+    controller.position.ensureVisible(
+      list,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
     );
@@ -276,122 +286,143 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final hasDives = widget.bundle.groups.containsKey(ImportEntityType.dives);
+    final currencyNotice = switch (widget.bundle.priceCurrency) {
+      final currency? => ImportCurrencyNotice(
+        currency: currency,
+        onChanged: widget.notifier.setPriceCurrency,
+      ),
+      null => null,
+    };
 
     return DefaultTabController(
       length: widget.types.length,
       child: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The card takes fixed height from the list below it, so a step
-            // too short to spare it (a landscape phone) goes without; the
-            // AppBar still names the source (issue #161).
-            if (constraints.maxHeight >=
-                MediaQuery.textScalerOf(context).scale(_minHeightForSourceCard))
-              ImportSourceCard(source: widget.bundle.source),
-            // Not behind the height guard: it says where the dives go.
-            if (widget.bundle.targetChoice case final choice?)
-              ComputerOwnerNotice(
-                choice: choice,
-                onChanged: widget.notifier.changeTargetDiver,
-                busy: widget.state.isRetargeting,
-              ),
-            Builder(
-              builder: (context) {
-                final tabController = DefaultTabController.of(context);
-                return ListenableBuilder(
-                  listenable: tabController,
-                  builder: (context, _) {
-                    final showOptionsButton =
-                        hasDives &&
-                        (widget.types.length == 1 ||
-                            tabController.index ==
-                                widget.types.indexOf(ImportEntityType.dives));
-                    return Row(
-                      children: [
-                        Expanded(
-                          // Scrollable: a file import can bring seven tabs,
-                          // and fixed tabs gave each a few points on a phone,
-                          // too narrow to read or to see which tab held the
-                          // duplicates keeping Import disabled (#3110).
-                          child: TabBar(
-                            isScrollable: true,
-                            tabAlignment: TabAlignment.start,
-                            labelPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                            ),
-                            indicatorWeight: 3,
-                            indicatorSize: TabBarIndicatorSize.label,
-                            indicatorColor: colorScheme.primary,
-                            labelColor: colorScheme.primary,
-                            unselectedLabelColor: colorScheme.onSurfaceVariant,
-                            labelStyle: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                            unselectedLabelStyle: theme.textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w500),
-                            tabs: [
-                              for (final type in widget.types)
-                                Tab(
-                                  height: 36,
-                                  child: _TabLabel(
-                                    label: _tabLabel(
-                                      type,
-                                      widget.bundle.groups[type]!.items.length,
+        builder: (context, constraints) {
+          bool hasHeight(double atNormalText) =>
+              constraints.maxHeight >=
+              MediaQuery.textScalerOf(context).scale(atNormalText);
+          final pinsNotice = hasHeight(_minHeightForPinnedNotice);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The card takes fixed height from the list below it, so a step
+              // too short to spare it (a landscape phone) goes without; the
+              // AppBar still names the source (issue #161).
+              if (hasHeight(_minHeightForSourceCard))
+                ImportSourceCard(source: widget.bundle.source),
+              // Not behind the height guard: it says where the dives go.
+              if (widget.bundle.targetChoice case final choice?)
+                ComputerOwnerNotice(
+                  choice: choice,
+                  onChanged: widget.notifier.changeTargetDiver,
+                  busy: widget.state.isRetargeting,
+                ),
+              if (pinsNotice) ?currencyNotice,
+              Builder(
+                builder: (context) {
+                  final tabController = DefaultTabController.of(context);
+                  return ListenableBuilder(
+                    listenable: tabController,
+                    builder: (context, _) {
+                      final showOptionsButton =
+                          hasDives &&
+                          (widget.types.length == 1 ||
+                              tabController.index ==
+                                  widget.types.indexOf(ImportEntityType.dives));
+                      return Row(
+                        children: [
+                          Expanded(
+                            // Scrollable: a file import can bring seven tabs,
+                            // and fixed tabs gave each a few points on a phone,
+                            // too narrow to read or to see which tab held the
+                            // duplicates keeping Import disabled (#3110).
+                            child: TabBar(
+                              isScrollable: true,
+                              tabAlignment: TabAlignment.start,
+                              labelPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              indicatorWeight: 3,
+                              indicatorSize: TabBarIndicatorSize.label,
+                              indicatorColor: colorScheme.primary,
+                              labelColor: colorScheme.primary,
+                              unselectedLabelColor:
+                                  colorScheme.onSurfaceVariant,
+                              labelStyle: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              unselectedLabelStyle: theme.textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w500),
+                              tabs: [
+                                for (final type in widget.types)
+                                  Tab(
+                                    height: 36,
+                                    child: _TabLabel(
+                                      label: _tabLabel(
+                                        type,
+                                        widget
+                                            .bundle
+                                            .groups[type]!
+                                            .items
+                                            .length,
+                                      ),
+                                      pendingCount: widget.state
+                                          .pendingFor(type)
+                                          .length,
                                     ),
-                                    pendingCount: widget.state
-                                        .pendingFor(type)
-                                        .length,
                                   ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        if (showOptionsButton)
-                          TextButton.icon(
-                            icon: const Icon(Icons.tune, size: 18),
-                            label: Text(
-                              context.l10n.universalImport_label_options,
+                              ],
                             ),
-                            onPressed: () => _showImportOptions(context),
                           ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  for (final type in widget.types)
-                    _EntityTab(
-                      type: type,
-                      scrollController: _scrollControllerFor(type),
-                      bundle: widget.bundle,
-                      state: widget.state,
-                      notifier: widget.notifier,
-                      projectedDiveNumbers: type == ImportEntityType.dives
-                          ? widget.projectedDiveNumbers
-                          : null,
-                    ),
-                ],
+                          if (showOptionsButton)
+                            TextButton.icon(
+                              icon: const Icon(Icons.tune, size: 18),
+                              label: Text(
+                                context.l10n.universalImport_label_options,
+                              ),
+                              onPressed: () => _showImportOptions(context),
+                            ),
+                        ],
+                      );
+                    },
+                  );
+                },
               ),
-            ),
-            Builder(
-              builder: (ctx) => _BottomBar(
-                counts: widget.counts,
-                onImport: widget.onImport,
-                onBack: widget.onBack,
-                hasPendingReviews: widget.state.hasPendingReviews,
-                totalPending: widget.state.totalPending,
-                busy: widget.state.isRetargeting,
-                finishesWithNothing: widget.bundle.source.savesDownloadPosition,
-                onReviewPending: () => _revealPending(ctx),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    for (final type in widget.types)
+                      _EntityTab(
+                        type: type,
+                        header: pinsNotice ? null : currencyNotice,
+                        scrollController: _scrollControllerFor(type),
+                        listKey: _listKeyFor(type),
+                        bundle: widget.bundle,
+                        state: widget.state,
+                        notifier: widget.notifier,
+                        projectedDiveNumbers: type == ImportEntityType.dives
+                            ? widget.projectedDiveNumbers
+                            : null,
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+              Builder(
+                builder: (ctx) => _BottomBar(
+                  counts: widget.counts,
+                  onImport: widget.onImport,
+                  onBack: widget.onBack,
+                  hasPendingReviews: widget.state.hasPendingReviews,
+                  totalPending: widget.state.totalPending,
+                  busy: widget.state.isRetargeting,
+                  finishesWithNothing:
+                      widget.bundle.source.savesDownloadPosition,
+                  onReviewPending: () => _revealPending(ctx),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -400,6 +431,13 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
   /// left out. The tab row, bottom bar and card together take about 200 at
   /// 1x; this keeps room for at least a row of the list beside them.
   static const _minHeightForSourceCard = 320.0;
+
+  /// The Review step height, at 1x text, below which the currency notice
+  /// scrolls with the list instead of standing above the tabs. The tab row
+  /// and a bottom bar with undecided duplicates leave a landscape phone no
+  /// room for it (issue #6235); with the card and the notice as well, this
+  /// keeps some of the list in view.
+  static const _minHeightForPinnedNotice = 400.0;
 
   String _tabLabel(ImportEntityType type, int count) {
     return '${_typeDisplayName(type)} ($count)';
@@ -478,14 +516,22 @@ class _TabLabel extends StatelessWidget {
 class _EntityTab extends ConsumerWidget {
   final ImportEntityType type;
   final ScrollController scrollController;
+
+  /// On the list itself, below [header].
+  final GlobalKey listKey;
   final ImportBundle bundle;
   final ImportWizardState state;
   final ImportWizardNotifier notifier;
   final Map<int, int>? projectedDiveNumbers;
 
+  /// Shown above the list and scrolled with it.
+  final Widget? header;
+
   const _EntityTab({
     required this.type,
+    this.header,
     required this.scrollController,
+    required this.listKey,
     required this.bundle,
     required this.state,
     required this.notifier,
@@ -560,51 +606,56 @@ class _EntityTab extends ConsumerWidget {
       );
     }
 
+    final list = EntityReviewList(
+      key: listKey,
+      group: group,
+      selectedIndices: selectedIndices,
+      duplicateActions: duplicateActions,
+      availableActions: availableActions,
+      pendingIndices: state.pendingFor(type),
+      onToggleSelection: (i) => notifier.toggleSelection(type, i),
+      onSetSelections: (indices, select) =>
+          notifier.setSelections(type, indices, select),
+      onDuplicateActionChanged: (i, a) {
+        notifier.setDuplicateAction(type, i, a);
+        _showActionSnackbar(
+          context,
+          context.l10n.universalImport_snackbar_markedAs(
+            _actionLabel(context, a),
+          ),
+        );
+      },
+      onBulkAction: (action) {
+        final count = state.pendingFor(type).length;
+        notifier.applyBulkAction(type, action);
+        _showActionSnackbar(
+          context,
+          context.l10n.universalImport_snackbar_bulkMarkedAs(
+            count,
+            _actionLabel(context, action),
+          ),
+        );
+      },
+      onSelectAll: () => notifier.selectAll(type),
+      onDeselectAll: () => notifier.deselectAll(type),
+      existingDiveIdForIndex: (i) => group.matchResults?[i]?.diveId ?? '',
+      projectedDiveNumbers: projectedDiveNumbers,
+      sortField: type == ImportEntityType.dives ? state.diveSortField : null,
+      sortAscending: state.diveSortAscending,
+      onSortFieldChanged: type == ImportEntityType.dives
+          ? notifier.setDiveSortField
+          : null,
+      plannedDiveLabelForIndex: offersFill ? plannedLabelFor : null,
+      onChangeFillTarget: offersFill ? changeFillTarget : null,
+      tripNameForIndex: type == ImportEntityType.dives
+          ? (i) => tripNames[i]
+          : null,
+    );
     return SingleChildScrollView(
       controller: scrollController,
-      child: EntityReviewList(
-        group: group,
-        selectedIndices: selectedIndices,
-        duplicateActions: duplicateActions,
-        availableActions: availableActions,
-        pendingIndices: state.pendingFor(type),
-        onToggleSelection: (i) => notifier.toggleSelection(type, i),
-        onSetSelections: (indices, select) =>
-            notifier.setSelections(type, indices, select),
-        onDuplicateActionChanged: (i, a) {
-          notifier.setDuplicateAction(type, i, a);
-          _showActionSnackbar(
-            context,
-            context.l10n.universalImport_snackbar_markedAs(
-              _actionLabel(context, a),
-            ),
-          );
-        },
-        onBulkAction: (action) {
-          final count = state.pendingFor(type).length;
-          notifier.applyBulkAction(type, action);
-          _showActionSnackbar(
-            context,
-            context.l10n.universalImport_snackbar_bulkMarkedAs(
-              count,
-              _actionLabel(context, action),
-            ),
-          );
-        },
-        onSelectAll: () => notifier.selectAll(type),
-        onDeselectAll: () => notifier.deselectAll(type),
-        existingDiveIdForIndex: (i) => group.matchResults?[i]?.diveId ?? '',
-        projectedDiveNumbers: projectedDiveNumbers,
-        sortField: type == ImportEntityType.dives ? state.diveSortField : null,
-        sortAscending: state.diveSortAscending,
-        onSortFieldChanged: type == ImportEntityType.dives
-            ? notifier.setDiveSortField
-            : null,
-        plannedDiveLabelForIndex: offersFill ? plannedLabelFor : null,
-        onChangeFillTarget: offersFill ? changeFillTarget : null,
-        tripNameForIndex: type == ImportEntityType.dives
-            ? (i) => tripNames[i]
-            : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [?header, list],
       ),
     );
   }

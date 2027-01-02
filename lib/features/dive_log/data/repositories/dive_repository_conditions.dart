@@ -44,11 +44,77 @@ List<GeneratedColumn<Object>> conditionsGapColumns($DivesTable t) => [
   t.surfacePressure,
 ];
 
+/// A logged dive at a site, as a change of the site's coordinates needs it
+/// (issue #6273).
+typedef SiteWeatherDive = ({
+  String id,
+
+  /// It has a GPS fix of its own, so it had a place for its weather also
+  /// while the site had no coordinates. Once the site has some, they win
+  /// ([DiveConditionsQueries._conditionsLocation]).
+  bool hasOwnFix,
+
+  /// At least one of [conditionsGapColumns] is empty.
+  bool hasGap,
+
+  /// It holds weather of which at least a part was fetched. The source is
+  /// kept for the dive as a whole, so values the diver changed or added
+  /// beside fetched ones cannot be told apart. A description the diver typed
+  /// turns the source to manual and leaves the fetched values and the time
+  /// they were fetched, so that time counts as well.
+  bool isFetched,
+
+  /// Its weather now, for [DiveRepository.replaceDiveConditions].
+  ReplacedWeather weather,
+});
+
 /// The shared pieces of the conditions-fetch queries (#4329): which dives
 /// are missing weather, where each one is, and how a selection is bound.
 /// The public queries built on them stay on [DiveRepository] itself, so
 /// generated mocks still see them.
 extension DiveConditionsQueries on DiveRepository {
+  /// The logged dives at [siteId], of [diverId] when given, newest first
+  /// (issue #6273).
+  Future<List<SiteWeatherDive>> getSiteWeatherDives(
+    String siteId, {
+    String? diverId,
+  }) async {
+    final query = _db.select(_db.dives)
+      ..where((t) {
+        final here = t.siteId.equals(siteId) & t.isPlanned.equals(false);
+        return diverId == null ? here : here & t.diverId.equals(diverId);
+      })
+      ..orderBy([(t) => OrderingTerm.desc(t.diveDateTime)]);
+    return [
+      for (final row in await query.get())
+        (
+          id: row.id,
+          hasOwnFix:
+              (row.entryLatitude != null && row.entryLongitude != null) ||
+              (row.exitLatitude != null && row.exitLongitude != null),
+          hasGap:
+              row.windSpeed == null ||
+              row.windDirection == null ||
+              row.cloudCover == null ||
+              row.precipitation == null ||
+              row.humidity == null ||
+              row.weatherCode == null ||
+              row.airTemp == null ||
+              row.surfacePressure == null,
+          isFetched:
+              (row.weatherSource == WeatherSource.openMeteo.name ||
+                  row.weatherFetchedAt != null) &&
+              (row.windSpeed != null ||
+                  row.windDirection != null ||
+                  row.cloudCover != null ||
+                  row.precipitation != null ||
+                  row.humidity != null ||
+                  row.weatherCode != null),
+          weather: _storedReplacedWeather(row),
+        ),
+    ];
+  }
+
   /// Whether any of [conditionsGapColumns] is empty.
   static Expression<bool> _hasConditionsGap($DivesTable t) =>
       conditionsGapColumns(

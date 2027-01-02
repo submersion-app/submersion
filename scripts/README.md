@@ -42,6 +42,8 @@ came from in its docstring.
   stays in its own process.
 - `scripts/checks/check_dependabot_gemfiles.py`: Dependabot can parse every
   Gemfile and an update entry covers it.
+- `scripts/checks/check_dex_jni_members.py`: an Android APK or AAB defines the
+  members `libdc_jni.cpp` looks up by name.
 - `scripts/checks/check_docs_links.py`: links into and within `docs/`
   resolve, and the retired docs folders stay gone.
 - `scripts/checks/check_flutter_setup_retried.py`: every workflow sets up
@@ -57,13 +59,16 @@ came from in its docstring.
 - `scripts/checks/check_pr_issue_link.py`: every pull request description
   links its issue.
 - `scripts/checks/check_proguard_serial_keep.py`: R8 kept the reflected
-  usb-serial-for-android driver methods.
+  usb-serial-for-android driver methods, the JNI handler methods and the
+  native log bridge.
 - `scripts/checks/check_ruby_versions.py`: every `ruby/setup-ruby` step pins
   the same Ruby.
 - `scripts/checks/check_scripts_index.py`: every script is listed in this
   index and every workflow path exists.
 - `scripts/checks/check_web_bundle.py`: a built web bundle is complete
   before it is zipped, served or shipped.
+- `scripts/checks/check_workflow_run_guard.py`: every workflow started by
+  another workflow's run says which runs it accepts.
 
 ## testing/
 
@@ -76,6 +81,11 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/test_concurrency.sh`: the number of parallel test
   isolates, shared by the runner and the pre-push hook.
 - `scripts/testing/pre_push_hook_test.sh`: tests for `hooks/pre-push`.
+- `scripts/testing/git_host_api_check.py`: checks that a Git host's API does
+  what Git sync in a browser needs, against an empty throwaway repository.
+- `scripts/testing/start_git_host.sh`: starts a throwaway Gitea or Forgejo
+  with an empty repository and prints a token for it, for the Git host check
+  and the browser suite (issue #4163).
 - `scripts/testing/test_slots.sh`: the queue that lets only a few pre-push
   hooks on one machine run their tests at once.
 - `scripts/testing/test_slots_test.sh`: tests for that queue.
@@ -103,25 +113,35 @@ Preparing a CI runner, or fixing a build output before it ships.
   the macOS App.framework so older dyld can resolve it.
 - `scripts/ci/pull_image.py`: pulls a pinned Docker Hub image through a
   mirror first, with retries.
+- `scripts/ci/merge_only_push.py`: tells CI when a pull request push only
+  merges main into a head that was already built, and main has changed no
+  native build input since, so its native builds skip.
 
 ## release/
 
 Versioning, changelogs, packaging, signing and publishing a release.
 
-- `scripts/release/release.sh`: runs a release end to end (version bump,
-  changelog, tag).
+Releases go out through the Beta and Promote Beta workflows, and
+`promote.sh` is the only script a maintainer runs for one. The scripts marked
+"legacy tag path" serve `release.yml`, which is kept for hotfixes:
+`docs/developer/release-process.md` says when to use it.
+
+- `scripts/release/release.sh`: legacy tag path. Runs a tagged release end to
+  end (version bump, changelog, tag).
 - `scripts/release/bump_version.sh`: bumps the version and build number in
-  `pubspec.yaml`.
+  `pubspec.yaml`. Promote Beta runs it to open the version bump pull request.
 - `scripts/release/generate_changelog.sh`: builds a changelog from
   conventional commits since the last tag.
 - `scripts/release/contributors.sh`: maps each commit in a release range to
   its author and pull request.
-- `scripts/release/create_release.sh`: creates and pushes a release tag.
-- `scripts/release/delete_release.sh`: deletes a GitHub release and its
-  tags.
+- `scripts/release/create_release.sh`: legacy tag path. Creates and pushes
+  a release tag, which starts `release.yml`.
+- `scripts/release/delete_release.sh`: deletes a GitHub release in this
+  repository and its tags, cancelling a `release.yml` run still building it.
 - `scripts/release/promote.sh`: promotes a published beta to the stable
-  channel everywhere.
-- `scripts/release/status.sh`: follows a release workflow run.
+  channel everywhere, by starting the Promote Beta workflow.
+- `scripts/release/status.sh`: legacy tag path. Follows a `release.yml` run;
+  it does not see Beta or Promote Beta runs.
 - `scripts/release/beta_release_notes.sh`: the tester-facing "what to test"
   text for a beta.
 - `scripts/release/play_beta_cooldown.py`: decides whether a beta goes on to
@@ -231,6 +251,10 @@ with its inputs and fixtures.
   the OpenCaves catalogue page for review-worthy changes.
 - `scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py`: takes
   an equipment catalogue release into the app.
+- `scripts/datasets/catalogue_contracts/catalogue_contract_drift.py`: compares
+  the contract files shared with the equipment and firmware catalogue
+  repositories (samples, attribute keys, equipment type names) and reports
+  where they differ and which side is ahead.
 - `scripts/datasets/geography/generate_country_names.py`: generates the
   country name table for site countries.
 - `scripts/datasets/species_names/check_catalogue_names.py`: compares the species

@@ -15,6 +15,13 @@ const String kGitOwnFolder = '.submersion';
 /// neither.
 const String kGitIndexPath = '$kGitOwnFolder/index.json';
 
+/// Where a file waits to be deleted on a host that cannot check, as it makes
+/// a commit, what the commit deletes. Below it comes the id of the blob the
+/// device meant to delete, a random number, so that no path here is used
+/// twice, then the file's path. A file here holding another blob was rewritten
+/// by a peer, and goes back to its path.
+const String kGitDeletingFolder = '$kGitOwnFolder/deleting';
+
 const String kGitReadmePath = 'README.md';
 
 /// Deleted or replaced bytes after which a device resets the branch history.

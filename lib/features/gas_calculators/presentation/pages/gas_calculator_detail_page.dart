@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/best_mix_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/density_calculator.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_settings_action.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/gas_blender_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_calculators_summary_widget.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_consumption_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/icd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mnd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mod_calculator.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/rmv_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/rock_bottom_calculator.dart';
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
@@ -55,22 +54,12 @@ class GasCalculatorDetailPage extends StatelessWidget {
             );
     }
 
-    // Only the blender has chrome-level actions today (its settings gear,
-    // issue #1876 follow-up); every other calculator's page stays plain.
-    final actions = toolId == 'blender'
-        ? const [BlenderSettingsAction()]
-        : const <Widget>[];
-
     if (embedded) {
-      return PlanningToolPane(
-        title: tool.title,
-        actions: actions,
-        child: calculator,
-      );
+      return PlanningToolPane(title: tool.title, child: calculator);
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(tool.title), actions: actions),
+      appBar: AppBar(title: Text(tool.title)),
       body: calculator,
     );
   }
@@ -91,6 +80,8 @@ class GasCalculatorDetailPage extends StatelessWidget {
         return const ModCalculator();
       case 'best-mix':
         return const BestMixCalculator();
+      case 'rmv':
+        return const RmvCalculator();
       case 'consumption':
         return const GasConsumptionCalculator();
       case 'rock-bottom':
@@ -101,8 +92,6 @@ class GasCalculatorDetailPage extends StatelessWidget {
         return const IcdCalculator();
       case 'density':
         return const DensityCalculator();
-      case 'blender':
-        return const GasBlenderCalculator();
       default:
         return null;
     }

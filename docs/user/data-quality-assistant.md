@@ -62,7 +62,7 @@ at 12:31", not "profile problem".
 
 | Check | Flags |
 |-------|-------|
-| **Likely duplicate** | Two dives within 15 minutes of each other that match closely enough to be the same dive downloaded twice |
+| **Likely duplicate** | Two dives within 15 minutes of each other that match closely enough to be the same dive downloaded twice, or two dives up to 2 hours apart with the same depth profile from two different computers, where one clock is wrong |
 | **Accidental split** | The same computer resuming within about 10 minutes at shallow depth: one dive recorded as two |
 
 ### Profile
@@ -160,6 +160,36 @@ way.
 After **Shift time by** or **Shift all dives from this import**, Submersion asks
 whether to replace weather that was fetched for the old times. **Undo** then
 restores the old weather together with the old times.
+
+### Merging dives recorded by two computers
+
+A second computer with a wrong clock can fill your log with dives you already
+have. The **Likely duplicate** check finds them by their depth profile, and the
+card says how far the clocks are apart.
+
+To merge many at once, choose the **Duplicates** chip and tap the merge button
+at the top. Submersion lists every pair with the dive that stays, the recording
+that is added to it, the clock difference and the mean depth difference. Untick
+the pairs you do not want and confirm. The dive you logged first stays, with
+its date, time and entries. To keep the other one, tap the swap button beside
+the pair. **Undo** takes all of them back.
+
+If a sync or an edit changes one of the chosen dives while the list is open,
+nothing is merged yet. Submersion updates the list, unticks the pairs that
+changed and asks you to confirm again.
+
+**Consolidate** on a single card opens the same list for that pair. If the
+profiles no longer single out these two dives, for example because a sync
+brought in a third recording, it opens the combine dialog instead, where you
+decide yourself.
+
+Only dives that both name their computer are paired this way. When one of them
+names none, for example after a file import, it may be a second copy of the same
+recording, so Submersion leaves it to you to merge.
+
+If the clock was off by whole hours, **Clock & timezone** reports the added
+recording afterwards. Its first repair corrects the times of that recording only
+and leaves the dive as it is.
 
 Profile repairs (despiking, gap filling, temperature smoothing) never destroy
 what your computer recorded. They work like editing a profile by hand: each one

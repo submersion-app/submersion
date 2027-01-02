@@ -12,11 +12,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat_row.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_stat_line.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_badge.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge_row.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -35,7 +34,7 @@ const double _dateMaxWidthFraction = 0.5;
 /// Two-line compact card tile for the dive list.
 ///
 /// Line 1: dive number badge | title slot | date slot | mode badge
-/// Line 2: (indented) stat1 slot | stat2 slot | type badges
+/// Line 2: (indented) stat slots | type badges
 /// A chevron centred on both lines follows them at the card's end.
 class CompactDiveListTile extends ConsumerWidget {
   final String diveId;
@@ -86,6 +85,11 @@ class CompactDiveListTile extends ConsumerWidget {
   final DiveField stat1Field;
   final DiveField stat2Field;
 
+  /// The optional third and fourth stat; null when empty. Shown only where
+  /// line 2 has room, see [CompactDiveStatLine] (issue #6240).
+  final DiveField? stat3Field;
+  final DiveField? stat4Field;
+
   /// Resolves a dive-type slug to its localized label (issue #643).
   ///
   /// Built once per list by [watchDiveTypeLabelResolver] and threaded down, so
@@ -135,6 +139,8 @@ class CompactDiveListTile extends ConsumerWidget {
     this.dateField = DiveField.dateTime,
     this.stat1Field = DiveField.maxDepth,
     this.stat2Field = DiveField.runtime,
+    this.stat3Field,
+    this.stat4Field,
     this.diveTypeLabelResolver,
     this.diveTypeShortLabelResolver,
     this.diveTypeListVisibilityPredicate,
@@ -269,70 +275,6 @@ class CompactDiveListTile extends ConsumerWidget {
     return field.formatValue(value, units);
   }
 
-  static const double _statIconSize = 13;
-  static const double _statIconGap = 4;
-  static const double _statGap = 14;
-  static const double _badgeGap = 8;
-
-  /// The text a stat slot shows: the value beside its icon, or the field's
-  /// short label and the value when the field has no icon.
-  String _statSlotText(BuildContext context, DiveField field, String value) =>
-      field.icon != null
-      ? value
-      : '${field.localizedShortLabel(context.l10n)}: $value';
-
-  /// The width a stat slot takes at its natural size.
-  double _naturalStatWidth(
-    BuildContext context,
-    DiveField field,
-    String value,
-    TextStyle style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: _statSlotText(context, field, value), style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    // Rounded up so a slot measured to fit is never ellipsized by a
-    // sub-pixel difference from the Text's own layout.
-    final width = painter.width.ceilToDouble();
-    painter.dispose();
-    return field.icon == null ? width : _statIconSize + _statIconGap + width;
-  }
-
-  /// Builds the icon+value or label:value widget for a stat slot, [width]
-  /// wide. A slot narrower than its icon and gap drops the icon.
-  Widget _buildStatSlot(
-    BuildContext context,
-    DiveField field,
-    String formatted,
-    TextStyle style,
-    Color iconColor,
-    double width,
-  ) {
-    final text = Text(
-      _statSlotText(context, field, formatted),
-      style: style,
-      overflow: TextOverflow.ellipsis,
-      softWrap: false,
-      maxLines: 1,
-    );
-    final icon = field.icon;
-    return SizedBox(
-      width: width,
-      child: icon == null || width < _statIconSize + _statIconGap
-          ? text
-          : Row(
-              children: [
-                Icon(icon, size: _statIconSize, color: iconColor),
-                const SizedBox(width: _statIconGap),
-                Flexible(child: text),
-              ],
-            ),
-    );
-  }
-
   /// [title] with the site's flag before it when [flagCode] is set; the
   /// flag centres on the title's line as it does on site rows.
   Widget _withFlag(String? flagCode, Text title) => flagCode == null
@@ -438,33 +380,18 @@ class CompactDiveListTile extends ConsumerWidget {
         ? siteCountry!.trim()
         : null;
     final dateText = _buildDateText(units, context.l10n, roleRanks);
-    final stat1Text = _buildStatText(
-      stat1Field,
-      DiveField.maxDepth,
-      units,
-      context.l10n,
-      roleRanks,
-    );
-    final stat2Text = _buildStatText(
-      stat2Field,
-      DiveField.runtime,
-      units,
-      context.l10n,
-      roleRanks,
-    );
-
-    final statStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontWeight: FontWeight.w600,
-      color: accentColor,
-    );
-    final statStyleDim = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontWeight: FontWeight.w600,
-      color: secondaryTextColor,
-    );
-
-    // Determine if stat values are present (non-null raw values)
-    final stat1HasValue = _statHasValue(stat1Field, units, roleRanks);
-    final stat2HasValue = _statHasValue(stat2Field, units, roleRanks);
+    CompactDiveStat stat(DiveField field, DiveField defaultField) =>
+        CompactDiveStat(
+          field: field,
+          text: _buildStatText(
+            field,
+            defaultField,
+            units,
+            context.l10n,
+            roleRanks,
+          ),
+          hasValue: _statHasValue(field, units, roleRanks),
+        );
 
     final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [
@@ -622,74 +549,23 @@ class CompactDiveListTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-              // Line 2: stat1 and stat2 slots, then the type badges.
-              // The badges' "+N" width is reserved first and the stats
-              // ellipsize only when what is left cannot hold them, as
-              // on the detailed card, so a narrow card (the chevron
-              // has its own column since #4639) never overflows.
+              // Line 2: the stat slots, then the type badges.
               SelectionInset(
                 isSelectionMode: isSelectionMode,
                 start: 44,
-                child: LayoutBuilder(
-                  builder: (context, line2) {
-                    final style1 = stat1HasValue ? statStyle! : statStyleDim!;
-                    final style2 = stat2HasValue ? statStyle! : statStyleDim!;
-                    final naturals = [
-                      _naturalStatWidth(context, stat1Field, stat1Text, style1),
-                      _naturalStatWidth(context, stat2Field, stat2Text, style2),
-                    ];
-                    final badgeReserve = diveTypeLabels.isEmpty
-                        ? 0.0
-                        : _badgeGap +
-                              DiveTypeBadgeRow.minWidthOf(
-                                context,
-                                diveTypeLabels,
-                                dense: true,
-                              );
-                    final widths = line2.maxWidth.isFinite
-                        ? DiveCardStatRow.fairShareWidths(
-                            naturals,
-                            line2.maxWidth - _statGap - badgeReserve,
-                          )
-                        : naturals;
-                    return Row(
-                      children: [
-                        ExcludeSemantics(
-                          child: _buildStatSlot(
-                            context,
-                            stat1Field,
-                            stat1Text,
-                            style1,
-                            stat1HasValue ? accentColor : secondaryTextColor,
-                            widths[0],
-                          ),
-                        ),
-                        const SizedBox(width: _statGap),
-                        ExcludeSemantics(
-                          child: _buildStatSlot(
-                            context,
-                            stat2Field,
-                            stat2Text,
-                            style2,
-                            stat2HasValue ? accentColor : secondaryTextColor,
-                            widths[1],
-                          ),
-                        ),
-                        if (diveTypeLabels.isNotEmpty) ...[
-                          const SizedBox(width: _badgeGap),
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: DiveTypeBadgeRow(
-                                labels: diveTypeLabels,
-                                dense: true,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
+                child: CompactDiveStatLine(
+                  stats: [
+                    stat(stat1Field, DiveField.maxDepth),
+                    stat(stat2Field, DiveField.runtime),
+                  ],
+                  optionalStats: [
+                    for (final field in [?stat3Field, ?stat4Field])
+                      stat(field, DiveField.maxDepth),
+                  ],
+                  diveTypeLabels: diveTypeLabels,
+                  units: units,
+                  accentColor: accentColor,
+                  dimColor: secondaryTextColor,
                 ),
               ),
             ],

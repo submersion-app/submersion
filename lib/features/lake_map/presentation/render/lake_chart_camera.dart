@@ -123,8 +123,10 @@ class LakeChartCameraController extends LakeCameraController {
   void handleScaleUpdate(double scaleFactor, Offset focalDelta) {
     onInput?.call();
     stopFlight();
-    _zoom(scaleFactor);
+    // The pan first: it brings the spot under the fingers to [zoomFocus],
+    // where they are by now, and the zoom then holds it there.
     _pan(focalDelta);
+    _zoom(scaleFactor);
   }
 
   @override

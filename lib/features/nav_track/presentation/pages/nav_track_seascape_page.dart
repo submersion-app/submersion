@@ -82,7 +82,7 @@ class _NavTrackSeascapePageState extends ConsumerState<NavTrackSeascapePage> {
       position: navTrackPositionProvider(trackId),
       playbackContext: NavTrackPlaybackContext(trackId),
       title: context.l10n.navTrack_seascape_trackTitle,
-      fallback: standalone,
+      fallback: (_) => standalone,
     );
     if (siteId == null) return atOwnStart;
     final pane = Scaffold(

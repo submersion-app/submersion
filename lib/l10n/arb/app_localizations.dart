@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'{title} map view'**
   String accessibility_label_mapViewTitle(Object title);
 
+  /// Screen reader action on the divider between the list and detail panes that puts the list back to its default width
+  ///
+  /// In en, this message translates to:
+  /// **'Reset list width'**
+  String get accessibility_label_resetMasterPaneWidth;
+
   /// Semantics label for the draggable divider between the master and detail panes in master-detail scaffold
   ///
   /// In en, this message translates to:
@@ -5800,6 +5806,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View All ({count})'**
   String buddies_action_viewAll(Object count);
+
+  /// No description provided for @buddies_taggedPhotos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String buddies_taggedPhotos_title(String name);
+
+  /// No description provided for @buddies_taggedPhotos_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is not available on this device. Try another one.'**
+  String get buddies_taggedPhotos_unavailable;
 
   /// No description provided for @buddies_detail_error.
   ///
@@ -16219,6 +16237,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dive had nothing to fill} other{{count} dives had nothing to fill}}'**
   String diveLog_fetchConditions_summaryUnchanged(int count);
+
+  /// Summary of a conditions fetch: dives whose request failed, such as without a connection, where trying again may help (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No answer from the weather service for 1 dive} other{No answer from the weather service for {count} dives}}'**
+  String diveLog_fetchConditions_summaryUnreached(int count);
+
+  /// No description provided for @diveLog_fetchConditions_summaryChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}'**
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count);
 
   /// Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled
   ///
@@ -27052,6 +27082,12 @@ abstract class AppLocalizations {
   /// **'Buddy'**
   String get pdf_signerBuddy;
 
+  /// Under the name in a printed signature, and before the signature line in the PADI and NAUI logbooks, when the diver signed their own dive
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get pdf_signerDiver;
+
   /// No description provided for @pdf_signerInstructor.
   ///
   /// In en, this message translates to:
@@ -33259,6 +33295,144 @@ abstract class AppLocalizations {
   /// **'Isobaric counterdiffusion risk between two gases'**
   String get gasCalculators_desc_icd;
 
+  /// No description provided for @gasCalculators_tab_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV'**
+  String get gasCalculators_tab_rmv;
+
+  /// No description provided for @gasCalculators_desc_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Your breathing rate, from a logged dive or your own figures'**
+  String get gasCalculators_desc_rmv;
+
+  /// No description provided for @gasCalculators_rmv_chooseDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dive'**
+  String get gasCalculators_rmv_chooseDive;
+
+  /// No description provided for @gasCalculators_rmv_clearDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the dive'**
+  String get gasCalculators_rmv_clearDive;
+
+  /// No description provided for @gasCalculators_rmv_diveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the figures from a logged dive, or enter them yourself.'**
+  String get gasCalculators_rmv_diveHint;
+
+  /// No description provided for @gasCalculators_rmv_timeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and depth from the logbook leave out time at the surface.'**
+  String get gasCalculators_rmv_timeNote;
+
+  /// No description provided for @gasCalculators_rmv_airNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered figures count as air. For another gas, choose a logged dive.'**
+  String get gasCalculators_rmv_airNote;
+
+  /// No description provided for @gasCalculators_rmv_notCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted: size or pressures are missing, or the pressure did not fall.'**
+  String get gasCalculators_rmv_notCounted;
+
+  /// No description provided for @gasCalculators_rmv_rebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.'**
+  String get gasCalculators_rmv_rebreather;
+
+  /// No description provided for @gasCalculators_rmv_hydrotank.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_hydrotank;
+
+  /// No description provided for @gasCalculators_rmv_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive was fed from the surface. The hose has no pressure that shows the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_surfaceSupply;
+
+  /// No description provided for @gasCalculators_rmv_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.'**
+  String get gasCalculators_rmv_incomplete;
+
+  /// No description provided for @gasCalculators_rmv_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {fields}'**
+  String gasCalculators_rmv_missing(String fields);
+
+  /// No description provided for @gasCalculators_rmv_pressureNotFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'The end pressure must be lower than the start pressure.'**
+  String get gasCalculators_rmv_pressureNotFalling;
+
+  /// No description provided for @gasCalculators_rmv_sac.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC: {rate}'**
+  String gasCalculators_rmv_sac(String rate);
+
+  /// No description provided for @gasCalculators_rmv_gasUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas used'**
+  String get gasCalculators_rmv_gasUsed;
+
+  /// No description provided for @gasCalculators_rmv_formula.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure)'**
+  String get gasCalculators_rmv_formula;
+
+  /// No description provided for @gasCalculators_rmv_formulaSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure + time at the surface × surface pressure)'**
+  String get gasCalculators_rmv_formulaSurface;
+
+  /// No description provided for @gasCalculators_rmv_useInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in plan'**
+  String get gasCalculators_rmv_useInPlan;
+
+  /// No description provided for @gasCalculators_rmv_useInConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan gas use with {rmv}'**
+  String gasCalculators_rmv_useInConsumption(String rmv);
+
+  /// No description provided for @gasCalculators_rmv_aboveConsumptionRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This RMV is above the range of the Consumption calculator.'**
+  String get gasCalculators_rmv_aboveConsumptionRange;
+
+  /// No description provided for @gasCalculators_rmv_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV'**
+  String get gasCalculators_rmv_open;
+
+  /// No description provided for @gasCalculators_rmv_openFromDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV from a dive'**
+  String get gasCalculators_rmv_openFromDive;
+
   /// No description provided for @gasCalculators_tab_density.
   ///
   /// In en, this message translates to:
@@ -39276,6 +39450,12 @@ abstract class AppLocalizations {
   /// **'Apply to all dives'**
   String get plannerSeries_scope_applyAll;
 
+  /// No description provided for @plannerSeries_openCircuitOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used on open-circuit dives'**
+  String get plannerSeries_openCircuitOnly;
+
   /// The tank's name or gas, such as EAN32
   ///
   /// In en, this message translates to:
@@ -39793,6 +39973,36 @@ abstract class AppLocalizations {
   /// **'Export slate (PDF)'**
   String get plannerCanvas_slate_menu;
 
+  /// No description provided for @plannerCanvas_slate_formatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose slate format'**
+  String get plannerCanvas_slate_formatTitle;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable'**
+  String get plannerCanvas_slate_formatPrintable;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast compact layout for printing'**
+  String get plannerCanvas_slate_formatPrintableSubtitle;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic'**
+  String get plannerCanvas_slate_formatGraphic;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual layout styled like the planner'**
+  String get plannerCanvas_slate_formatGraphicSubtitle;
+
   /// No description provided for @plannerCanvas_slate_minGas.
   ///
   /// In en, this message translates to:
@@ -39934,7 +40144,7 @@ abstract class AppLocalizations {
   /// No description provided for @planning_card_gasCalculators_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Depth limits, mixes, gas use and blending'**
+  /// **'Depth limits, mixes and gas use'**
   String get planning_card_gasCalculators_subtitle;
 
   /// No description provided for @planning_card_gasCalculators_title.
@@ -42034,7 +42244,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveDetailSection_signatures_description.
   ///
   /// In en, this message translates to:
-  /// **'Buddy/instructor signature display and capture'**
+  /// **'Diver, buddy and instructor signatures'**
   String get diveDetailSection_signatures_description;
 
   /// No description provided for @diveDetailSection_equipment_name.
@@ -45175,6 +45385,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any Git host'**
   String get settings_cloudSync_provider_git_subtitle;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.'**
+  String get settings_cloudSync_provider_git_removalPending;
+
+  /// No description provided for @settings_cloudSync_provider_git_removalPending_gitlab.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow force push on this branch in GitLab\'s settings.'**
+  String get settings_cloudSync_provider_git_removalPending_gitlab;
+
+  /// No description provided for @settings_cloudSync_provider_git_subtitle_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub, GitLab, Gitea or Forgejo'**
+  String get settings_cloudSync_provider_git_subtitle_browser;
 
   /// No description provided for @settings_cloudSync_provider_git_lastReset.
   ///
@@ -54517,6 +54745,30 @@ abstract class AppLocalizations {
   /// **'This token cannot push to the repository. Give it write access to the repository\'s contents.'**
   String get settings_gitConfig_error_forbidden;
 
+  /// No description provided for @settings_gitConfig_error_committerExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.'**
+  String get settings_gitConfig_error_committerExposed;
+
+  /// No description provided for @settings_gitConfig_error_hostNotInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.'**
+  String get settings_gitConfig_error_hostNotInBrowser;
+
+  /// No description provided for @settings_gitConfig_error_needsEmptyRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an empty repository for Submersion, or connect this one from the installed app first.'**
+  String get settings_gitConfig_error_needsEmptyRepository;
+
+  /// No description provided for @settings_gitConfig_error_needsFirstCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.'**
+  String get settings_gitConfig_error_needsFirstCommit;
+
   /// No description provided for @settings_gitConfig_error_indexUnreadable.
   ///
   /// In en, this message translates to:
@@ -54679,11 +54931,23 @@ abstract class AppLocalizations {
   /// **'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.'**
   String get settings_gitConfig_host_gitlab;
 
+  /// No description provided for @settings_gitConfig_host_gitlab_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.'**
+  String get settings_gitConfig_host_gitlab_browser;
+
   /// No description provided for @settings_gitConfig_host_other.
   ///
   /// In en, this message translates to:
   /// **'Use an access token or password that can push to this repository.'**
   String get settings_gitConfig_host_other;
+
+  /// No description provided for @settings_gitConfig_host_other_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.'**
+  String get settings_gitConfig_host_other_browser;
 
   /// No description provided for @settings_gitConfig_host_tokenHelp.
   ///
@@ -56375,6 +56639,12 @@ abstract class AppLocalizations {
   /// **'Save Signature'**
   String get signatures_action_saveSignature;
 
+  /// Button with which the diver signs their own dive, on their row of the Signatures card
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signatures_action_sign;
+
   /// Accessibility label for a buddy signature card that has not been signed
   ///
   /// In en, this message translates to:
@@ -56459,6 +56729,12 @@ abstract class AppLocalizations {
   /// **'Buddy Signature'**
   String get signatures_buddySignature;
 
+  /// Title of the diver's own signature in its full view
+  ///
+  /// In en, this message translates to:
+  /// **'Diver Signature'**
+  String get signatures_diverSignature;
+
   /// Label for instructor signature section
   ///
   /// In en, this message translates to:
@@ -56470,6 +56746,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No signature image'**
   String get signatures_noSignatureImage;
+
+  /// Beneath the diver's name on their own row of the Signatures card, where a buddy's row shows their role
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get signatures_selfCard_you;
 
   /// Shown on a training dive's instructor signature card when no one has signed and the card is read only (the dive is locked).
   ///
@@ -56489,10 +56771,10 @@ abstract class AppLocalizations {
   /// **'Signed'**
   String get signatures_signed;
 
-  /// Accessibility label for the signed count badge
+  /// Accessibility label for the signed count badge: how many of the diver and their buddies have signed
   ///
   /// In en, this message translates to:
-  /// **'{signed} of {total} buddies have signed'**
+  /// **'{signed} of {total} have signed'**
   String signatures_signedCountSemantics(Object signed, Object total);
 
   /// Timestamp showing when a signature was made
@@ -57460,6 +57742,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More photos'**
   String get insights_map_legend_photoDensityHigh;
+
+  /// No description provided for @insights_map_group_places.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get insights_map_group_places;
+
+  /// No description provided for @insights_map_layer_incidents.
+  ///
+  /// In en, this message translates to:
+  /// **'Near-misses'**
+  String get insights_map_layer_incidents;
+
+  /// No description provided for @insights_map_layer_findings.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety findings'**
+  String get insights_map_layer_findings;
+
+  /// No description provided for @insights_map_layer_diveCentres.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers'**
+  String get insights_map_layer_diveCentres;
+
+  /// No description provided for @insights_map_layer_chambers.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency chambers'**
+  String get insights_map_layer_chambers;
+
+  /// No description provided for @insights_map_layer_wishList.
+  ///
+  /// In en, this message translates to:
+  /// **'Wish list'**
+  String get insights_map_layer_wishList;
+
+  /// No description provided for @insights_map_layer_undived.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites not dived'**
+  String get insights_map_layer_undived;
+
+  /// No description provided for @insights_map_layer_landmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmarks'**
+  String get insights_map_layer_landmarks;
+
+  /// No description provided for @insights_map_legend_notFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not affected by the filter'**
+  String get insights_map_legend_notFiltered;
+
+  /// No description provided for @insights_map_legend_labelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {count}'**
+  String insights_map_legend_labelCount(String label, int count);
+
+  /// No description provided for @insights_map_option_includeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Include info-level'**
+  String get insights_map_option_includeInfo;
+
+  /// No description provided for @insights_map_legend_findingsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety review is switched off'**
+  String get insights_map_legend_findingsOff;
+
+  /// No description provided for @insights_map_centreSize_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get insights_map_centreSize_dives;
+
+  /// No description provided for @insights_map_centreSize_fills.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas fills'**
+  String get insights_map_centreSize_fills;
+
+  /// No description provided for @insights_map_centreSize_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same size'**
+  String get insights_map_centreSize_same;
+
+  /// No description provided for @insights_map_legend_centreSizeDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger marks have more dives'**
+  String get insights_map_legend_centreSizeDives;
+
+  /// No description provided for @insights_map_legend_centreSizeFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger marks have more gas fills'**
+  String get insights_map_legend_centreSizeFills;
+
+  /// No description provided for @insights_map_legend_passportFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in a cylinder\'s own history have no place and aren\'t counted'**
+  String get insights_map_legend_passportFills;
+
+  /// No description provided for @insights_map_card_openCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Open center'**
+  String get insights_map_card_openCentre;
+
+  /// No description provided for @insights_map_option_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance rings'**
+  String get insights_map_option_rings;
+
+  /// No description provided for @insights_map_legend_chamberUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed for diving emergencies'**
+  String get insights_map_legend_chamberUnconfirmed;
+
+  /// No description provided for @insights_map_legend_straightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight-line distance, not travel time.'**
+  String get insights_map_legend_straightLine;
+
+  /// No description provided for @insights_map_legend_chambersIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'This list is not complete. A place with no ring may still have a chamber.'**
+  String get insights_map_legend_chambersIncomplete;
+
+  /// No description provided for @insights_map_legend_chambersNoSites.
+  ///
+  /// In en, this message translates to:
+  /// **'No sites to measure from yet'**
+  String get insights_map_legend_chambersNoSites;
+
+  /// No description provided for @insights_map_card_chamberDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chamber directory'**
+  String get insights_map_card_chamberDirectory;
+
+  /// No description provided for @insights_map_card_notDivedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not dived yet'**
+  String get insights_map_card_notDivedYet;
+
+  /// No description provided for @insights_map_card_onWishList.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wish list'**
+  String get insights_map_card_onWishList;
+
+  /// No description provided for @insights_map_card_divesYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, {years}'**
+  String insights_map_card_divesYears(String dives, String years);
+
+  /// No description provided for @insights_map_card_yearRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String insights_map_card_yearRange(String from, String to);
+
+  /// No description provided for @insights_map_card_fillsByMix.
+  ///
+  /// In en, this message translates to:
+  /// **'{fills}: {mixes}'**
+  String insights_map_card_fillsByMix(String fills, String mixes);
+
+  /// No description provided for @insights_map_fillMix_air.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} air'**
+  String insights_map_fillMix_air(int count);
+
+  /// No description provided for @insights_map_fillMix_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} nitrox'**
+  String insights_map_fillMix_nitrox(int count);
+
+  /// No description provided for @insights_map_fillMix_oxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} oxygen'**
+  String insights_map_fillMix_oxygen(int count);
+
+  /// No description provided for @insights_map_fillMix_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} trimix'**
+  String insights_map_fillMix_trimix(int count);
+
+  /// No description provided for @insights_map_fillMix_heliox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} heliox'**
+  String insights_map_fillMix_heliox(int count);
+
+  /// No description provided for @insights_map_fillMix_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mix not recorded'**
+  String insights_map_fillMix_unknown(int count);
+
+  /// No description provided for @insights_map_legend_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings at {near}, {mid} and {far}'**
+  String insights_map_legend_rings(String near, String mid, String far);
+
+  /// No description provided for @insights_map_card_nearestSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest of your sites: {site}, {distance}'**
+  String insights_map_card_nearestSite(String site, String distance);
+
+  /// No description provided for @insights_map_card_chamberChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String insights_map_card_chamberChecked(String date);
+
+  /// No description provided for @insights_map_card_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth: {depth}'**
+  String insights_map_card_depth(String depth);
+
+  /// No description provided for @insights_map_card_bearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing: {bearing}'**
+  String insights_map_card_bearing(String bearing);
+
+  /// No description provided for @insights_map_card_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} near-miss} other{{count} near-misses}}'**
+  String insights_map_card_reports(int count);
+
+  /// No description provided for @insights_map_legend_reportsUnplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} near-miss can\'t be placed on the map} other{{count} near-misses can\'t be placed on the map}}'**
+  String insights_map_legend_reportsUnplaced(int count);
+
+  /// No description provided for @insights_map_legend_unreviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive in this view hasn\'t been reviewed} other{{count} dives in this view haven\'t been reviewed}}'**
+  String insights_map_legend_unreviewed(int count);
+
+  /// No description provided for @insights_map_legend_findingsNoSite.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Findings on {count} dive with no site aren\'t on the map} other{Findings on {count} dives with no site aren\'t on the map}}'**
+  String insights_map_legend_findingsNoSite(int count);
+
+  /// No description provided for @insights_map_card_findings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} finding} other{{count} findings}}'**
+  String insights_map_card_findings(int count);
+
+  /// No description provided for @insights_map_card_findingsOnDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{findings} on {count} dive} other{{findings} on {count} dives}}'**
+  String insights_map_card_findingsOnDives(String findings, int count);
+
+  /// No description provided for @insights_map_legend_centres.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive center} other{{count} dive centers}}'**
+  String insights_map_legend_centres(int count);
+
+  /// No description provided for @insights_map_legend_centresNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive center has no position} other{{count} dive centers have no position}}'**
+  String insights_map_legend_centresNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_fillsNoCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gas fill names no dive center} other{{count} gas fills name no dive center}}'**
+  String insights_map_legend_fillsNoCentre(int count);
+
+  /// No description provided for @insights_map_card_fills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gas fill} other{{count} gas fills}}'**
+  String insights_map_card_fills(int count);
+
+  /// No description provided for @insights_map_legend_chambers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} chamber} other{{count} chambers}}'**
+  String insights_map_legend_chambers(int count);
+
+  /// No description provided for @insights_map_legend_chambersNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} chamber has no position} other{{count} chambers have no position}}'**
+  String insights_map_legend_chambersNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_sitesBeyond.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} of your sites is more than {distance} from a chamber listed here} other{{count} of your sites are more than {distance} from a chamber listed here}}'**
+  String insights_map_legend_sitesBeyond(String distance, int count);
+
+  /// No description provided for @insights_map_legend_wished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wished site} other{{count} wished sites}}'**
+  String insights_map_legend_wished(int count);
+
+  /// No description provided for @insights_map_legend_wishedNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wished site has no position} other{{count} wished sites have no position}}'**
+  String insights_map_legend_wishedNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_undived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site not dived} other{{count} sites not dived}}'**
+  String insights_map_legend_undived(int count);
+
+  /// No description provided for @insights_map_legend_undivedNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site not dived has no position} other{{count} sites not dived have no position}}'**
+  String insights_map_legend_undivedNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_landmarksZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Zoom in to see {count} landmark} other{Zoom in to see {count} landmarks}}'**
+  String insights_map_legend_landmarksZoom(int count);
+
+  /// No description provided for @insights_map_legend_landmarksUnplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} landmark can\'t be placed on the map} other{{count} landmarks can\'t be placed on the map}}'**
+  String insights_map_legend_landmarksUnplaced(int count);
 
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
@@ -66009,6 +66651,24 @@ abstract class AppLocalizations {
   /// **'This format is not yet supported. Please export as UDDF or CSV.'**
   String get universalImport_error_unsupportedFormat;
 
+  /// Import review: an already logged dive was found by its depth profile; the clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive.'**
+  String get universalImport_profileMatch_sameClock;
+
+  /// Import review: a logged dive was found by its depth profile; the clock of the computer being downloaded is behind by {duration}, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive. Clock is {duration} behind.'**
+  String universalImport_profileMatch_clockBehind(String duration);
+
+  /// As universalImport_profileMatch_clockBehind, with the clock ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive. Clock is {duration} ahead.'**
+  String universalImport_profileMatch_clockAhead(String duration);
+
   /// No description provided for @universalImport_fillDraft_ambiguous.
   ///
   /// In en, this message translates to:
@@ -69993,7 +70653,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_appleHealth_export_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.'**
+  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. With a body weight logged, estimated active energy is saved too and counts toward the Move ring.'**
   String get settings_appleHealth_export_subtitle;
 
   /// Under the Save dives to Apple Health switch: the first date saved
@@ -70001,6 +70661,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dives from {date}'**
   String settings_appleHealth_export_since(String date);
+
+  /// No description provided for @settings_appleHealth_energy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow active energy'**
+  String get settings_appleHealth_energy_title;
+
+  /// No description provided for @settings_appleHealth_energy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives are saved without calories until Submersion may save active energy.'**
+  String get settings_appleHealth_energy_subtitle;
+
+  /// No description provided for @settings_appleHealth_energy_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Submersion to save active energy in Settings > Privacy & Security > Health'**
+  String get settings_appleHealth_energy_denied;
 
   /// No description provided for @settings_appleHealth_backfill_title.
   ///
@@ -71666,6 +72344,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get universalImport_computerOwner_profileLabel;
+
+  /// Import review step: shown when the file has prices but no currency; the currency the import assumes
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not say which currency its prices are in. They will be imported as {currency}.'**
+  String universalImport_priceCurrency_notice(String currency);
+
+  /// Button beside the assumed currency that opens the currency picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get universalImport_priceCurrency_change;
+
+  /// Title of the picker for the currency of the prices in an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'Currency of the prices'**
+  String get universalImport_priceCurrency_pickerTitle;
 
   /// Label for the import options button
   ///
@@ -74725,6 +75421,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear seller'**
   String get equipment_seller_clear;
+
+  /// Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get attrLabel_buyer;
+
+  /// Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get equipment_detail_groupSale;
+
+  /// Label of the price a gear item was sold for (issue #6254)
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Price'**
+  String get equipment_edit_salePriceLabel;
+
+  /// Tooltip on the chip naming a linked buyer; pressing it removes the buyer
+  ///
+  /// In en, this message translates to:
+  /// **'Clear buyer'**
+  String get equipment_buyer_clear;
+
+  /// Heading on a buddy page above the gear sold to that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to {name}'**
+  String equipment_soldTo_title(String name);
+
+  /// Heading on a dive center page above the gear the diver sold to that center
+  ///
+  /// In en, this message translates to:
+  /// **'Sold here'**
+  String get equipment_soldHere_title;
+
+  /// When a gear item was sold, on its row in a buddy's or dive center's Sold to list
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String equipment_rowLabel_sold(String date);
+
+  /// Conflict dialog label for the buddy or dive center a gear item was sold to
+  ///
+  /// In en, this message translates to:
+  /// **'Sold to'**
+  String get settings_conflict_ref_soldTo;
+
+  /// Conflict dialog label for the currency of a gear item's sale price
+  ///
+  /// In en, this message translates to:
+  /// **'Sale currency'**
+  String get settings_conflict_field_saleCurrency;
 
   /// Heading on a buddy page above the gear bought from that buddy
   ///
@@ -77904,13 +78654,13 @@ abstract class AppLocalizations {
   /// No description provided for @unitConverter_rates_rmvHeading.
   ///
   /// In en, this message translates to:
-  /// **'RMV (volume per minute)'**
+  /// **'RMV (volume per minute at the surface)'**
   String get unitConverter_rates_rmvHeading;
 
   /// No description provided for @unitConverter_rates_sacHeading.
   ///
   /// In en, this message translates to:
-  /// **'SAC (pressure per minute)'**
+  /// **'SAC (pressure per minute at the surface)'**
   String get unitConverter_rates_sacHeading;
 
   /// No description provided for @unitConverter_rates_measuredOn.
@@ -79583,6 +80333,18 @@ abstract class AppLocalizations {
   /// **'{percent}% match with a dive {minutes} min apart'**
   String dataQuality_msg_duplicate(int percent, int minutes);
 
+  /// Finding: two logged dives are one dive on two computers, found by the depth profile; {duration} is how far the clocks differ, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile, clocks {duration} apart'**
+  String dataQuality_msg_duplicateProfile(String duration);
+
+  /// As dataQuality_msg_duplicateProfile, when the clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as another dive'**
+  String get dataQuality_msg_duplicateProfile_sameClock;
+
   /// No description provided for @dataQuality_msg_split.
   ///
   /// In en, this message translates to:
@@ -80261,6 +81023,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
+
+  /// Tooltip of the inbox button that merges dives two computers recorded; {count} is the number of pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge dives with the same profile ({count})'**
+  String dataQuality_profileMerge_button(int count);
+
+  /// Title of the sheet listing the pairs to merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge dives with the same profile'**
+  String get dataQuality_profileMerge_title;
+
+  /// Explains the bulk merge above the list of pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries, unless you swap the two. The other recording is added to it as a second computer.'**
+  String get dataQuality_profileMerge_body;
+
+  /// Notice at the top of the sheet when a sync or an edit changed some of the listed dives before the merge was confirmed. Nothing was merged yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these dives changed while the list was open. Pairs that changed are updated and unticked, and pairs that no longer match are gone.'**
+  String get dataQuality_profileMerge_changed;
+
+  /// Checkbox that ticks all pairs or none, naming how many are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} selected'**
+  String dataQuality_profileMerge_selected(int count, int total);
+
+  /// Row of the sheet, under the dive that stays: the recording added to it, named by computer, number and date.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {recording}'**
+  String dataQuality_profileMerge_adds(String recording);
+
+  /// Tooltip of the button on a pair that swaps which of its two dives stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the other dive'**
+  String get dataQuality_profileMerge_swap;
+
+  /// Row of the sheet: how far the two computers' clocks differ, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocks {duration} apart'**
+  String dataQuality_profileMerge_clockApart(String duration);
+
+  /// Row of the sheet: the two computers' clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocks agree'**
+  String get dataQuality_profileMerge_sameClock;
+
+  /// Row of the sheet: the mean depth difference between the two recordings, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{depth} mean depth difference'**
+  String dataQuality_profileMerge_depthDifference(String depth);
+
+  /// Button that merges the ticked pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merge 1 dive} other{Merge {count} dives}}'**
+  String dataQuality_profileMerge_confirm(int count);
+
+  /// Snackbar after the pairs were merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merged 1 dive} other{Merged {count} dives}}'**
+  String dataQuality_profileMerge_done(int count);
 
   /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
   ///
@@ -93184,6 +94018,30 @@ abstract class AppLocalizations {
   /// **'Stat 2'**
   String get columnConfig_slot_stat2;
 
+  /// No description provided for @columnConfig_slot_stat3.
+  ///
+  /// In en, this message translates to:
+  /// **'Stat 3 (optional)'**
+  String get columnConfig_slot_stat3;
+
+  /// No description provided for @columnConfig_slot_stat4.
+  ///
+  /// In en, this message translates to:
+  /// **'Stat 4 (optional)'**
+  String get columnConfig_slot_stat4;
+
+  /// No description provided for @columnConfig_slot_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get columnConfig_slot_empty;
+
+  /// No description provided for @columnConfig_optionalStats_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The optional stats appear only where the list is wide enough, stat 4 last. The rows keep their height.'**
+  String get columnConfig_optionalStats_description;
+
   /// No description provided for @columnConfig_slot_subtitle.
   ///
   /// In en, this message translates to:
@@ -93901,6 +94759,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw each dive\'s gear on a diver in its equipment card'**
   String get settings_appearance_showDiveFigure_subtitle;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show modeled buoyancy on dives'**
+  String get settings_appearance_showModeledBuoyancy;
+
+  /// No description provided for @settings_appearance_showModeledBuoyancy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the calculated buoyancy below the weights'**
+  String get settings_appearance_showModeledBuoyancy_subtitle;
 
   /// No description provided for @settings_appearance_tissueColorScheme.
   ///
@@ -99997,6 +100867,12 @@ abstract class AppLocalizations {
   /// **'Water Temperature - water temperature samples recorded during dives'**
   String get settings_dataSources_appleHealth_dataTypeWaterTemp;
 
+  /// No description provided for @settings_dataSources_appleHealth_dataTypeActiveEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Energy - energy recorded with your dive workouts'**
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy;
+
   /// Permission row shown when the platform will not disclose read access.
   ///
   /// In en, this message translates to:
@@ -102347,6 +103223,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Contacts'**
   String get profilePhoto_source_contacts;
+
+  /// No description provided for @profilePhoto_source_tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Tagged Photos'**
+  String get profilePhoto_source_tagged;
 
   /// No description provided for @profilePhoto_action_remove.
   ///
@@ -105630,6 +106512,12 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get query_dives_runtime;
 
+  /// Measured dive runtime in seconds in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (s)'**
+  String get query_dives_runtimeSeconds;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -108902,6 +109790,228 @@ abstract class AppLocalizations {
   /// **'Upload quality'**
   String get settings_photos_quality;
 
+  /// Photos & videos, Advanced, Upload quality: switch on iPhone, iPad and Mac. Apple Photos is the app and its library
+  ///
+  /// In en, this message translates to:
+  /// **'Only keep thumbnails of Apple Photos items'**
+  String get settings_photos_thumbsOnly_titleApple;
+
+  /// No description provided for @settings_photos_thumbsOnly_subtitleApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Full photos and videos stay in your Photos library. Your other Apple devices find them there. Other devices and the web app show a thumbnail.'**
+  String get settings_photos_thumbsOnly_subtitleApple;
+
+  /// No description provided for @settings_photos_thumbsOnly_titleAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only keep thumbnails of photos from this phone\'s library'**
+  String get settings_photos_thumbsOnly_titleAndroid;
+
+  /// No description provided for @settings_photos_thumbsOnly_subtitleAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Full photos and videos stay on this phone. If Google Photos frees up space, Submersion can show only the thumbnail.'**
+  String get settings_photos_thumbsOnly_subtitleAndroid;
+
+  /// No description provided for @settings_photos_thumbsOnly_turnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploaded now. For full copies, use \"{action}\".'**
+  String settings_photos_thumbsOnly_turnedOff(String action);
+
+  /// No description provided for @settings_photos_thumbsOnly_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this setting. Try again.'**
+  String get settings_photos_thumbsOnly_saveFailed;
+
+  /// Dialog title; account is the cloud account the copies are in
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies from {account}?'**
+  String settings_photos_fullCopies_dialogTitle(String account);
+
+  /// No description provided for @settings_photos_fullCopies_dialogTitleUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies?'**
+  String get settings_photos_fullCopies_dialogTitleUnnamed;
+
+  /// No description provided for @settings_photos_fullCopies_dialogBodyApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} photo or video, about {size}. A thumbnail stays, and nothing is deleted from your Photos library.} other{Up to {count} photos and videos, about {size}. A thumbnail of each stays, and nothing is deleted from your Photos library.}}'**
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size);
+
+  /// No description provided for @settings_photos_fullCopies_dialogBodyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} photo or video, about {size}. A thumbnail stays, and nothing is deleted from this phone.} other{Up to {count} photos and videos, about {size}. A thumbnail of each stays, and nothing is deleted from this phone.}}'**
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size);
+
+  /// No description provided for @settings_photos_fullCopies_dialogCheckedApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Only copies of items found in this device\'s library are removed.'**
+  String get settings_photos_fullCopies_dialogCheckedApple;
+
+  /// No description provided for @settings_photos_fullCopies_dialogCheckedAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only copies of items found in this phone\'s library are removed.'**
+  String get settings_photos_fullCopies_dialogCheckedAndroid;
+
+  /// No description provided for @settings_photos_fullCopies_warnApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t check that iCloud Photos is on. If it\'s off, the only full copy is on this device.'**
+  String get settings_photos_fullCopies_warnApple;
+
+  /// No description provided for @settings_photos_fullCopies_warnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t check that Google Photos has backed these up.'**
+  String get settings_photos_fullCopies_warnAndroid;
+
+  /// No description provided for @settings_photos_fullCopies_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them'**
+  String get settings_photos_fullCopies_keep;
+
+  /// No description provided for @settings_photos_fullCopies_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove copies'**
+  String get settings_photos_fullCopies_remove;
+
+  /// No description provided for @settings_photos_fullCopies_rowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies'**
+  String get settings_photos_fullCopies_rowTitle;
+
+  /// No description provided for @settings_photos_fullCopies_rowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} item, about {size}} other{Up to {count} items, about {size}}}'**
+  String settings_photos_fullCopies_rowSubtitle(int count, String size);
+
+  /// Under "Remove full copies" while they are being removed: how many are left
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to go'**
+  String settings_photos_fullCopies_rowRemoving(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNotFoundApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: not found in this device\'s library.} other{{count} full copies stay: not found in this device\'s library.}}'**
+  String settings_photos_fullCopies_keptNotFoundApple(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNotFoundAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: not found in this phone\'s library.} other{{count} full copies stay: not found in this phone\'s library.}}'**
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: Submersion can\'t see this device\'s whole photo library.} other{{count} full copies stay: Submersion can\'t see this device\'s whole photo library.}}'**
+  String settings_photos_fullCopies_keptNoAccess(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: the photo changed after it was uploaded.} other{{count} full copies stay: the photos changed after they were uploaded.}}'**
+  String settings_photos_fullCopies_keptChanged(int count);
+
+  /// No description provided for @settings_photos_fullCopies_startFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start removing the copies. Try again.'**
+  String get settings_photos_fullCopies_startFailed;
+
+  /// No description provided for @settings_photos_status_removing.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing full copies, {count} to go'**
+  String settings_photos_status_removing(int count);
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyRemoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the full copy'**
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy removed'**
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: not found in this device\'s library'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: no access to the whole photo library'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: the photo changed after it was uploaded'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged;
+
+  /// No description provided for @media_info_backupThumbnailKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail only'**
+  String get media_info_backupThumbnailKept;
+
+  /// No description provided for @media_info_checkThumbnailKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone. The thumbnail is kept.'**
+  String get media_info_checkThumbnailKept;
+
+  /// Placeholder on an Android tile whose photo is no longer on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone'**
+  String get media_unavailablePlaceholder_thumbnailKept;
+
+  /// Label over a soft picture in the full-screen viewer; type is photo or video, device is the name of the device it was added on
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is in the photo library on {device}.} other{Thumbnail only. The full photo is in the photo library on {device}.}}'**
+  String media_viewer_thumbnailOnly_onDevice(String device, String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is in the photo library it was added from.} other{Thumbnail only. The full photo is in the photo library it was added from.}}'**
+  String media_viewer_thumbnailOnly_elsewhere(String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_goneAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video isn\'t on this phone. Look for it in Google Photos.} other{Thumbnail only. The full photo isn\'t on this phone. Look for it in Google Photos.}}'**
+  String media_viewer_thumbnailOnly_goneAndroid(String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_goneApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is no longer in your Photos library.} other{Thumbnail only. The full photo is no longer in your Photos library.}}'**
+  String media_viewer_thumbnailOnly_goneApple(String type);
+
   /// Advanced: queue every photo already attached for upload
   ///
   /// In en, this message translates to:
@@ -110414,12 +111524,6 @@ abstract class AppLocalizations {
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page. Use the Submersion app on a phone or computer for a Git sync store.'**
-  String get web_unavailable_reason_git;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
   /// **'Continue without a sync store'**
   String get web_continueWithoutSync;
 
@@ -110452,12 +111556,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the Submersion app on an Apple device can reach iCloud.'**
   String get web_unavailable_offer_icloud;
-
-  /// Web app (issue #4121)
-  ///
-  /// In en, this message translates to:
-  /// **'Git hosts do not accept requests from a web page.'**
-  String get web_unavailable_offer_git;
 
   /// Web app (issue #4121)
   ///
@@ -110608,6 +111706,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.'**
   String get web_cors_explain_tlsOrUnreachable;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser cannot use this server yet'**
+  String get web_cors_title_blockedOrUntrusted;
+
+  /// Web app (issue #4163)
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.'**
+  String get web_cors_explain_blockedOrUntrusted;
 
   /// Web app (issue #4121)
   ///
@@ -114397,6 +115507,18 @@ abstract class AppLocalizations {
   /// **'Set how much deeper and longer the contingency plans go, then pick a turn rule and fraction.'**
   String get info_plannerSetup_contingencies_howToUse;
 
+  /// No description provided for @info_plannerSetup_contingenciesLoop_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'How far the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_summary;
+
+  /// No description provided for @info_plannerSetup_contingenciesLoop_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how much deeper and longer the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_howToUse;
+
   /// No description provided for @info_plannerSetup_dpvTeam_summary.
   ///
   /// In en, this message translates to:
@@ -114474,6 +115596,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set the target depth and the mode. On CCR, choose whether the mix is a diluent or a bailout gas.'**
   String get info_calculators_bestMix_howToUse;
+
+  /// No description provided for @info_calculators_rmv_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RMV: the gas you breathe per minute, converted to surface pressure so that dives at different depths compare.'**
+  String get info_calculators_rmv_summary;
+
+  /// No description provided for @info_calculators_rmv_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logged dive or enter the cylinder, its pressures, the dive time and the average depth. A calm, typical dive gives the best planning figure.'**
+  String get info_calculators_rmv_howToUse;
+
+  /// No description provided for @info_unitConverter_rates_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Converts a rate you already know between units. All four are surface rates: a pressure drop read at depth must first be divided by the ambient pressure.'**
+  String get info_unitConverter_rates_summary;
 
   /// No description provided for @info_calculators_consumption_summary.
   ///
@@ -114696,6 +115836,283 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The speeds at which the profile colors the ascent and logs ascent rate events.'**
   String get info_settings_ascentRate_summary;
+
+  /// Name of the hub for filling and mixing cylinders, on the Planning page.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas blender'**
+  String get planning_card_gasBlender_title;
+
+  /// No description provided for @planning_card_gasBlender_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixing, topping up and transfilling cylinders'**
+  String get planning_card_gasBlender_subtitle;
+
+  /// No description provided for @navShortcut_short_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get navShortcut_short_nitrox;
+
+  /// No description provided for @gasBlender_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get gasBlender_start;
+
+  /// No description provided for @gasBlender_end.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get gasBlender_end;
+
+  /// No description provided for @gasBlender_addOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add oxygen'**
+  String get gasBlender_addOxygen;
+
+  /// No description provided for @gasBlender_addAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Add air'**
+  String get gasBlender_addAir;
+
+  /// A numbered step of the nitrox blender: which gas goes in, and the gauge reading to stop at.
+  ///
+  /// In en, this message translates to:
+  /// **'{gas} up to {pressure}'**
+  String gasBlender_fillStep(String gas, String pressure);
+
+  /// No description provided for @gasBlender_nitrox_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox blender'**
+  String get gasBlender_nitrox_title;
+
+  /// No description provided for @gasBlender_nitrox_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen and air for a target nitrox'**
+  String get gasBlender_nitrox_desc;
+
+  /// No description provided for @gasBlender_topUp_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up'**
+  String get gasBlender_topUp_title;
+
+  /// No description provided for @gasBlender_topUp_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The mix after topping up a cylinder'**
+  String get gasBlender_topUp_desc;
+
+  /// No description provided for @gasBlender_transfill_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfill'**
+  String get gasBlender_transfill_title;
+
+  /// No description provided for @gasBlender_transfill_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressures and mix after filling from a storage cylinder'**
+  String get gasBlender_transfill_desc;
+
+  /// No description provided for @gasBlender_topUpGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up gas'**
+  String get gasBlender_topUpGas;
+
+  /// No description provided for @gasBlender_result.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get gasBlender_result;
+
+  /// No description provided for @gasBlender_finishedMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished mix'**
+  String get gasBlender_finishedMix;
+
+  /// Above the blending conditions in the blender settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared settings: a change here applies to every calculator in the Gas blender.'**
+  String get gasBlender_settingsShared;
+
+  /// Follows gasBlender_settingsShared. The placeholder is a calculator name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill temperature is not used in: {calculator}.'**
+  String gasBlender_settingsFillTempNotFor(String calculator);
+
+  /// Above blender settings that a single calculator uses, named by the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for: {calculator}'**
+  String gasBlender_settingsOnlyFor(String calculator);
+
+  /// Result line of the nitrox, top-up and transfill calculators: the maximum operating depth of the finished mix at one ppO2 limit.
+  ///
+  /// In en, this message translates to:
+  /// **'MOD at ppO₂ {ppO2}: {depth}'**
+  String gasBlender_mod(String ppO2, String depth);
+
+  /// Row label; the pressure follows in its own column. The gauge reading to stop at while the cylinder is at the fill temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill to, at {temperature}'**
+  String gasBlender_fillTo(String temperature);
+
+  /// The cylinder gas flows out of when transfilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage cylinder'**
+  String get gasBlender_storage;
+
+  /// The cylinder being filled when transfilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving cylinder'**
+  String get gasBlender_receiver;
+
+  /// One of two modes, on a button: let both cylinders reach the same pressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalize'**
+  String get gasBlender_equalize;
+
+  /// The other mode, on a button, and the label of its pressure field.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise pressure by'**
+  String get gasBlender_increase;
+
+  /// No description provided for @gasBlender_increaseNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage pressure is too low for that increase. This is the highest pressure you can reach.'**
+  String get gasBlender_increaseNotReached;
+
+  /// Button: use the storage cylinder's end pressure as its new start pressure, to fill the next cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over storage pressure'**
+  String get gasBlender_carryOver;
+
+  /// No description provided for @gasBlender_error_increaseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how far to raise the pressure.'**
+  String get gasBlender_error_increaseRequired;
+
+  /// No description provided for @gasBlender_error_storageNotHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.'**
+  String get gasBlender_error_storageNotHigher;
+
+  /// No description provided for @gasBlender_error_sameCylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'The same cylinder is chosen on both sides. Choose two different cylinders.'**
+  String get gasBlender_error_sameCylinder;
+
+  /// No description provided for @gasBlender_notice_overPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} is above the working pressure of {name} ({workingPressure}).'**
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  );
+
+  /// No description provided for @gasBlender_notice_overReceiverPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} is above the working pressure of the receiving cylinder ({workingPressure}).'**
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  );
+
+  /// No description provided for @gasBlender_notice_hypoxic.
+  ///
+  /// In en, this message translates to:
+  /// **'This mix is not breathable at the surface: its ppO₂ there is below {limit}.'**
+  String gasBlender_notice_hypoxic(String limit);
+
+  /// No description provided for @gasBlender_notice_oxygenClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas with {o2} O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.'**
+  String gasBlender_notice_oxygenClean(String o2);
+
+  /// No description provided for @gasBlender_notice_oxygenCleanMix.
+  ///
+  /// In en, this message translates to:
+  /// **'The finished mix holds {o2} O₂. The cylinder and its valve must be oxygen clean.'**
+  String gasBlender_notice_oxygenCleanMix(String o2);
+
+  /// No description provided for @gasBlender_error_topUpGasNitrogen.
+  ///
+  /// In en, this message translates to:
+  /// **'The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.'**
+  String get gasBlender_error_topUpGasNitrogen;
+
+  /// No description provided for @gasBlender_info_nitrox_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox by partial pressure: how much oxygen to add first, and how much air after that.'**
+  String get gasBlender_info_nitrox_summary;
+
+  /// No description provided for @gasBlender_info_nitrox_background.
+  ///
+  /// In en, this message translates to:
+  /// **'The gas model and the temperatures are the Trimix blender\'s own, set in the Trimix Mixer settings.'**
+  String get gasBlender_info_nitrox_background;
+
+  /// No description provided for @gasBlender_info_nitrox_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.'**
+  String get gasBlender_info_nitrox_howToUse;
+
+  /// No description provided for @gasBlender_info_topUp_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.'**
+  String get gasBlender_info_topUp_summary;
+
+  /// No description provided for @gasBlender_info_topUp_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.'**
+  String get gasBlender_info_topUp_howToUse;
+
+  /// No description provided for @gasBlender_info_transfill_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.'**
+  String get gasBlender_info_transfill_summary;
+
+  /// No description provided for @gasBlender_info_transfill_background.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.'**
+  String get gasBlender_info_transfill_background;
+
+  /// No description provided for @gasBlender_info_transfill_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.'**
+  String get gasBlender_info_transfill_howToUse;
 
   /// Standing safety note under the gas blender's fill procedure.
   ///
@@ -118001,6 +119418,18 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get diveLog_edit_siteWeatherReplace_replace;
 
+  /// Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'Update the weather?'**
+  String get diveSites_moveWeather_title;
+
+  /// Site page: body of that question; count is the number of dives, site the site's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveSites_moveWeather_body(int count, String site);
+
   /// No description provided for @settings_conflict_field_linked.
   ///
   /// In en, this message translates to:
@@ -118304,7 +119733,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_plannerOverhead_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.'**
   String get info_plannerOverhead_howToUse;
 
   /// No description provided for @plannerOverhead_enable.
@@ -118420,12 +119849,6 @@ abstract class AppLocalizations {
   /// **'Reserve'**
   String get plannerOverhead_buddy_reserve;
 
-  /// No description provided for @plannerOverhead_entrance.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage from the entrance'**
-  String get plannerOverhead_entrance;
-
   /// No description provided for @plannerOverhead_heading.
   ///
   /// In en, this message translates to:
@@ -118438,17 +119861,131 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plannerOverhead_current;
 
-  /// No description provided for @plannerOverhead_currentOut.
+  /// No description provided for @plannerOverhead_t_add.
   ///
   /// In en, this message translates to:
-  /// **'Flows out'**
-  String get plannerOverhead_currentOut;
+  /// **'T reached'**
+  String get plannerOverhead_t_add;
 
-  /// No description provided for @plannerOverhead_currentIn.
+  /// No description provided for @plannerOverhead_t_row.
   ///
   /// In en, this message translates to:
-  /// **'Flows in'**
-  String get plannerOverhead_currentIn;
+  /// **'{label} reached'**
+  String plannerOverhead_t_row(String label);
+
+  /// No description provided for @plannerOverhead_t_rowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at {label}'**
+  String plannerOverhead_t_rowBack(String label);
+
+  /// No description provided for @plannerOverhead_t_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit T'**
+  String get plannerOverhead_t_edit;
+
+  /// No description provided for @plannerOverhead_t_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove T'**
+  String get plannerOverhead_t_delete;
+
+  /// No description provided for @plannerOverhead_t_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments start at {label}'**
+  String plannerOverhead_t_deleteTitle(String label);
+
+  /// No description provided for @plannerOverhead_t_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One segment starts at {label}. Without this T it carries on from the last point.} other{{count} segments start at {label}. Without this T they carry on from the last point.}}'**
+  String plannerOverhead_t_deleteBody(String label, int count);
+
+  /// No description provided for @plannerOverhead_startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get plannerOverhead_startsAt;
+
+  /// No description provided for @plannerOverhead_startsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last point'**
+  String get plannerOverhead_startsLast;
+
+  /// No description provided for @plannerOverhead_headingAsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: {heading}, as before'**
+  String plannerOverhead_headingAsBefore(String heading);
+
+  /// No description provided for @plannerOverhead_current_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No current'**
+  String get plannerOverhead_current_none;
+
+  /// No description provided for @plannerOverhead_current_against.
+  ///
+  /// In en, this message translates to:
+  /// **'Against me'**
+  String get plannerOverhead_current_against;
+
+  /// No description provided for @plannerOverhead_current_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With me'**
+  String get plannerOverhead_current_with;
+
+  /// No description provided for @plannerOverhead_current_againstValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} against me'**
+  String plannerOverhead_current_againstValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_withValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} with me'**
+  String plannerOverhead_current_withValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_asBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'As before: {current}'**
+  String plannerOverhead_current_asBefore(String current);
+
+  /// No description provided for @plannerOverhead_current_check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the current'**
+  String get plannerOverhead_current_check;
+
+  /// No description provided for @plannerOverhead_current_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get plannerOverhead_current_ok;
+
+  /// No description provided for @plannerOverhead_start_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is not reached before this segment, so it carries on from the last point'**
+  String plannerOverhead_start_ignored(String label);
+
+  /// No description provided for @plannerOverhead_move_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moved: a segment starts at {label}, so {label} has to be reached first'**
+  String plannerOverhead_move_blocked(String label);
+
+  /// No description provided for @plannerOverhead_result_checkCurrents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 current after a T is only suggested: check it} other{{count} currents after a T are only suggested: check them}}'**
+  String plannerOverhead_result_checkCurrents(int count);
 
   /// No description provided for @plannerOverhead_pace.
   ///
@@ -118462,30 +119999,6 @@ abstract class AppLocalizations {
   /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
   String get plannerOverhead_paceHelp;
 
-  /// No description provided for @plannerOverhead_marker_add.
-  ///
-  /// In en, this message translates to:
-  /// **'Add junction or turn'**
-  String get plannerOverhead_marker_add;
-
-  /// No description provided for @plannerOverhead_marker_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Route marker'**
-  String get plannerOverhead_marker_title;
-
-  /// No description provided for @plannerOverhead_marker_junction.
-  ///
-  /// In en, this message translates to:
-  /// **'Junction'**
-  String get plannerOverhead_marker_junction;
-
-  /// No description provided for @plannerOverhead_marker_turnBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to'**
-  String get plannerOverhead_marker_turnBack;
-
   /// No description provided for @plannerOverhead_marker_label.
   ///
   /// In en, this message translates to:
@@ -118497,24 +120010,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
   String get plannerOverhead_marker_labelHelp;
-
-  /// No description provided for @plannerOverhead_marker_turnBackHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The planner swims the passages since that junction back the same way.'**
-  String get plannerOverhead_marker_turnBackHelp;
-
-  /// No description provided for @plannerOverhead_marker_nextPassage.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage after this marker'**
-  String get plannerOverhead_marker_nextPassage;
-
-  /// No description provided for @plannerOverhead_marker_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove marker'**
-  String get plannerOverhead_marker_delete;
 
   /// No description provided for @plannerOverhead_marker_junctionChip.
   ///
@@ -118534,47 +120029,11 @@ abstract class AppLocalizations {
   /// **'Bend'**
   String get plannerOverhead_marker_bend;
 
-  /// No description provided for @plannerOverhead_marker_bendHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
-  String get plannerOverhead_marker_bendHelp;
-
   /// No description provided for @plannerOverhead_marker_bendChip.
   ///
   /// In en, this message translates to:
   /// **'Bend, compass heading {heading}°'**
   String plannerOverhead_marker_bendChip(String heading);
-
-  /// No description provided for @plannerOverhead_marker_ignored.
-  ///
-  /// In en, this message translates to:
-  /// **'This junction is not reached before this point, so the marker is ignored'**
-  String get plannerOverhead_marker_ignored;
-
-  /// No description provided for @plannerOverhead_marker_dependentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Markers lead back to {label}'**
-  String plannerOverhead_marker_dependentsTitle(String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
-  String plannerOverhead_marker_dependentsBody(int count, String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove them too'**
-  String get plannerOverhead_marker_dependentsRemove;
-
-  /// No description provided for @plannerOverhead_marker_dependentsKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep them'**
-  String get plannerOverhead_marker_dependentsKeep;
 
   /// No description provided for @plannerOverhead_result_turnAt.
   ///
@@ -118836,7 +120295,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_sheet_f6.
   ///
   /// In en, this message translates to:
-  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  /// **'Exit: the way that needs the least gas, through passages dived on this dive.'**
   String get plannerOverhead_sheet_f6;
 
   /// No description provided for @plannerOverhead_sheet_f7.
@@ -119123,6 +120582,18 @@ abstract class AppLocalizations {
   /// **'The last scan failed'**
   String get settings_immich_scan_failed;
 
+  /// Second line of the snackbar after an Immich scan that could not read some albums: the server stopped answering part way, or failed on them
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: {count, plural, =1{{count} album} other{{count} albums}} not read'**
+  String settings_immich_scan_incomplete(int count);
+
+  /// As settings_immich_scan_incomplete, when the server did not even give the list of shared albums, so their number is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Scan incomplete: shared albums not read'**
+  String get settings_immich_scan_incompleteList;
+
   /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
   ///
   /// In en, this message translates to:
@@ -119140,6 +120611,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested from Immich'**
   String get media_immich_suggestions_title;
+
+  /// Title of the page listing photos an Immich scan found on their dives already, attached from the gallery or a file
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your log'**
+  String get media_immichRelink_title;
+
+  /// Explains the page: relinking changes only where the photo is read from
+  ///
+  /// In en, this message translates to:
+  /// **'These photos are on your Immich server too. A relinked photo keeps its species, people and caption, and is read from Immich from now on.'**
+  String get media_immichRelink_intro;
+
+  /// Heading over photos whose file name and capture time match the server's copy
+  ///
+  /// In en, this message translates to:
+  /// **'Same name and time'**
+  String get media_immichRelink_certain;
+
+  /// Heading over photos whose match the diver should look at before relinking
+  ///
+  /// In en, this message translates to:
+  /// **'Check these'**
+  String get media_immichRelink_check;
+
+  /// What to check: the capture time the server has, when it is another one
+  ///
+  /// In en, this message translates to:
+  /// **'On Immich: {time}'**
+  String media_immichRelink_otherTime(String time);
+
+  /// What to check: the capture time matches, but the file name is missing or the picture size differs
+  ///
+  /// In en, this message translates to:
+  /// **'Name or size differs'**
+  String get media_immichRelink_timeOnly;
+
+  /// What to check: the photo or the server's copy matches more than one
+  ///
+  /// In en, this message translates to:
+  /// **'More than one match'**
+  String get media_immichRelink_several;
+
+  /// Button that relinks the ticked photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Relink {count}'**
+  String media_immichRelink_apply(int count);
+
+  /// Snackbar after relinking: how many photos and videos moved
+  ///
+  /// In en, this message translates to:
+  /// **'Relinked to Immich: {count}'**
+  String media_immichRelink_done(int count);
 
   /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
   ///

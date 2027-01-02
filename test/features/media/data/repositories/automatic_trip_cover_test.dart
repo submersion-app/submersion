@@ -186,6 +186,7 @@ void main() {
     await media(
       'thumbOnly',
       diveId: 'd1',
+      source: MediaSourceType.localFile,
       orphaned: true,
       favorite: true,
       thumbAt: 1,
@@ -215,6 +216,13 @@ void main() {
       thumbAt: 1,
     );
     expect(await automatic('t1'), ['service']);
+  });
+
+  // Kept as a thumbnail alone (issue #5815), it is drawn from that once the
+  // photo library no longer has it.
+  test('a photo library photo stays with only its thumbnail stored', () async {
+    await media('library', diveId: 'd1', orphaned: true, thumbAt: 1);
+    expect(await automatic('t1'), ['library']);
   });
 
   test("another trip's photos are not picked", () async {

@@ -62,6 +62,7 @@ The review screen has a tab for each kind of record: **Dives**, **Sites**, **Bud
 - Any dive that looks like one already in Submersion is listed under **Potential Duplicates** or **Possible Duplicates**. Choose **Skip**, **Import as New** or **Consolidate** for each before importing.
 - Dive types such as **Boat** and **Shore** match ones Submersion already has, so they are listed under **Dive Types**, even in an empty logbook. Tap the **Dive Types** tab and choose **Skip all**.
 - Tap **Options** to keep Diving Log's dive numbers (**Retain source dive numbers**).
+- Diving Log does not save the currency of your gear's prices. If yours are not in the currency shown above the tabs, tap **Change** and pick the right one.
 
 Tap **Import Selected**.
 
@@ -70,6 +71,8 @@ Tap **Import Selected**.
 ## Check it worked
 
 When **Successfully Imported** appears, the summary counts each kind of record, and **Import notes** explains anything that needs your attention. Tap **View Dives** and open a few dives to check their site, buddies and gear.
+
+Whoever stood in Diving Log's **Divemaster** field has the **Divemaster** role on the dive. Next to a leaner gas, a cylinder with 41 % oxygen or more comes in as a deco cylinder, since Diving Log does not record what a cylinder was for; change its role in the dive if yours was something else.
 
 ## If something goes wrong
 

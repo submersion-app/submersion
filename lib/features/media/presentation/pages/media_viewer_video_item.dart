@@ -551,6 +551,11 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
           ],
         ),
       );
+      // A photo library video of which only a still is kept (issue #5815).
+      if (_error == 'videoFileNotFound' &&
+          isLibraryThumbnailOnly(widget.item)) {
+        return LibraryThumbnailView(item: widget.item, unavailable: message);
+      }
       // A connector video that did not stream still shows its poster.
       if (widget.item.sourceType != MediaSourceType.serviceConnector) {
         return message;

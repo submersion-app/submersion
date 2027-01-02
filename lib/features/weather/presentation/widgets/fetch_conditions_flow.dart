@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
@@ -122,14 +124,14 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
     }
   }
 
-  return _runWithProgress(
-    context,
+  return showConditionsRun(
+    context: context,
     total: candidates,
-    run: (controller) => service.run(
+    run: ({required onProgress, required isCancelled}) => service.run(
       diverId: diverId,
       diveIds: diveIds,
-      onProgress: controller.report,
-      isCancelled: () => controller.cancelled,
+      onProgress: onProgress,
+      isCancelled: isCancelled,
     ),
   );
 }
@@ -178,14 +180,17 @@ Future<Future<void> Function()?> offerWeatherForNewTimes({
     ),
   );
   if (replace != true || !context.mounted) return null;
-  await _runWithProgress(
-    context,
+  ConditionsRun refetch(Set<String> ids) =>
+      ({required onProgress, required isCancelled}) => service.refetch(
+        diveIds: ids,
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      );
+  await showConditionsRun(
+    context: context,
     total: count,
-    run: (controller) => service.refetch(
-      diveIds: diveIds,
-      onProgress: controller.report,
-      isCancelled: () => controller.cancelled,
-    ),
+    run: refetch(diveIds),
+    retry: refetch,
   );
   try {
     final after = await service.storedConditions(diveIds);
@@ -197,36 +202,56 @@ Future<Future<void> Function()?> offerWeatherForNewTimes({
   }
 }
 
-/// Runs [run] under the progress dialog, then shows its summary.
-Future<BulkActionOutcome> _runWithProgress(
-  BuildContext context, {
+/// One run over a set of dives, told how to report and when to stop.
+typedef ConditionsRun =
+    Future<BulkConditionsResult> Function({
+      required void Function(BulkConditionsProgress) onProgress,
+      required bool Function() isCancelled,
+    });
+
+/// Shows [run]'s progress over [total] dives, with Cancel, then its summary.
+/// An error is said in a snackbar. The system's Back is Cancel: the run is
+/// still writing, so the dialog stays until it has stopped.
+///
+/// With [retry], the summary offers Retry while the result names dives worth
+/// another run; it gets their ids and gives the run over them.
+Future<BulkActionOutcome> showConditionsRun({
+  required BuildContext context,
   required int total,
-  required Future<BulkConditionsResult> Function(
-    FetchConditionsProgressController controller,
-  )
-  run,
+  required ConditionsRun run,
+  ConditionsRun Function(Set<String> diveIds)? retry,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final controller = FetchConditionsProgressController(total: total);
-  final progressDialog = showDialog<void>(
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // A route of our own, so that it is the one closed below, whatever lies
+  // over or under it by then.
+  final progressRoute = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
+    themes: InheritedTheme.capture(from: context, to: navigator.context),
     builder: (ctx) => _ProgressDialog(controller: controller),
   );
+  unawaited(navigator.push(progressRoute));
 
   BulkConditionsResult? result;
   Object? failure;
   try {
-    result = await run(controller);
+    result = await run(
+      onProgress: controller.report,
+      isCancelled: () => controller.cancelled,
+    );
   } catch (e) {
     failure = e;
   }
 
   // Close the progress dialog before anything else can be shown over it, and
   // only retire the controller once nothing is listening to it any more.
-  if (context.mounted) {
-    Navigator.of(context, rootNavigator: true).pop();
-    await progressDialog;
+  if (progressRoute.isCurrent) {
+    navigator.pop();
+    await progressRoute.popped;
+  } else if (progressRoute.isActive) {
+    navigator.removeRoute(progressRoute);
   }
   controller.dispose();
 
@@ -238,10 +263,20 @@ Future<BulkActionOutcome> _runWithProgress(
   }
   if (!context.mounted) return BulkActionOutcome.completed;
 
-  await showDialog<void>(
+  final retryIds = retry == null ? const <String>{} : result!.retryIds;
+  final again = await showDialog<bool>(
     context: context,
-    builder: (ctx) => _SummaryDialog(result: result!),
+    builder: (ctx) =>
+        _SummaryDialog(result: result!, canRetry: retryIds.isNotEmpty),
   );
+  if (again == true && retry != null && context.mounted) {
+    await showConditionsRun(
+      context: context,
+      total: retryIds.length,
+      run: retry(retryIds),
+      retry: retry,
+    );
+  }
   return BulkActionOutcome.completed;
 }
 
@@ -287,45 +322,52 @@ class _ProgressDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.diveLog_fetchConditions_progressTitle),
-      content: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Determinate on purpose: an indeterminate indicator animates
-            // forever, which never lets a widget test settle.
-            LinearProgressIndicator(
-              value: controller.total == 0
-                  ? 0
-                  : controller.completed / controller.total,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.diveLog_fetchConditions_progressCount(
-                controller.completed,
-                controller.total,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) controller.cancel();
+      },
+      child: AlertDialog(
+        title: Text(l10n.diveLog_fetchConditions_progressTitle),
+        content: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Determinate on purpose: an indeterminate indicator animates
+              // forever, which never lets a widget test settle.
+              LinearProgressIndicator(
+                value: controller.total == 0
+                    ? 0
+                    : controller.completed / controller.total,
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                l10n.diveLog_fetchConditions_progressCount(
+                  controller.completed,
+                  controller.total,
+                ),
+              ),
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: controller.cancel,
+            child: Text(l10n.common_action_cancel),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: controller.cancel,
-          child: Text(l10n.common_action_cancel),
-        ),
-      ],
     );
   }
 }
 
 class _SummaryDialog extends StatelessWidget {
-  const _SummaryDialog({required this.result});
+  const _SummaryDialog({required this.result, required this.canRetry});
 
   final BulkConditionsResult result;
+  final bool canRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -335,8 +377,14 @@ class _SummaryDialog extends StatelessWidget {
         l10n.diveLog_fetchConditions_summaryFilled(result.filled),
       if (result.unavailable > 0)
         l10n.diveLog_fetchConditions_summaryUnavailable(result.unavailable),
+      if (result.unreached > 0)
+        l10n.diveLog_fetchConditions_summaryUnreached(result.unreached),
       if (result.unchanged > 0)
         l10n.diveLog_fetchConditions_summaryUnchanged(result.unchanged),
+      if (result.changedMeanwhile > 0)
+        l10n.diveLog_fetchConditions_summaryChangedMeanwhile(
+          result.changedMeanwhile,
+        ),
       if (result.cancelled)
         l10n.diveLog_fetchConditions_summaryCancelled(result.processed),
     ];
@@ -350,9 +398,14 @@ class _SummaryDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.common_action_ok),
         ),
+        if (canRetry)
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.common_action_retry),
+          ),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -346,6 +347,29 @@ void main() {
       expect(restored.handSetFields, '["diveMode"]');
       expect(kept.runtime, isNot(before.runtime));
       expect(kept.handSetFields, '["diveMode"]');
+    });
+
+    test('no dive keeps the energy of the whole combine', () async {
+      final energy = DiveEnergyRepository();
+      await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9));
+      await seedDive('b', entry: DateTime.utc(2026, 7, 1, 10));
+      for (final (id, kcal) in [('a', 60.0), ('b', 120.0)]) {
+        await energy.upsertImported(
+          diveId: id,
+          activeKilocalories: kcal,
+          sourceId: 'workout-$id',
+          sourceName: 'Apple Watch',
+        );
+      }
+      await energy.setManualOverride(diveId: 'a', activeKilocalories: 70);
+      final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+      expect((await energy.resolvedForDive(mergedId))?.activeKilocalories, 190);
+
+      final newIds = await service.separate(diveId: mergedId);
+
+      for (final id in [mergedId, ...newIds]) {
+        expect(await energy.candidatesForDive(id), isEmpty, reason: id);
+      }
     });
 
     test('leaves the logbook entry on the surviving dive', () async {

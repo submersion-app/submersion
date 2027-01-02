@@ -28,14 +28,17 @@ void main() {
     isActive: isActive ?? status == EquipmentStatus.active,
   );
 
-  test('the status is the last column, in English', () {
+  test('the status follows the purchase, in English', () {
     final table = const CsvToListConverter(shouldParseNumbers: false).convert(
       csvOf([item(EquipmentStatus.rental), item(EquipmentStatus.loaned)]),
     );
 
-    expect(table.first.last, 'Status');
+    final at = table.first.indexOf('Status');
+    expect(table.first[at - 1], 'Purchase Currency');
+    // Only the later sale columns follow it (issue #6254).
+    expect(at, table.first.length - 3);
     expect(
-      [for (final row in table.skip(1)) row.last],
+      [for (final row in table.skip(1)) row[at]],
       ['Not Owned', 'Loaned Out'],
     );
   });

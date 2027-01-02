@@ -208,7 +208,7 @@ class _SettlePass {
     // operation anyway.
     if (changeLogTables[event.table] == ChangeLogClass.deleteCopyOnly &&
         event.action != 'U' &&
-        !await _optedInMachineRows(event) &&
+        (!await _optedInMachineRows(event) || await _putBack(event)) &&
         await _exists(root) &&
         !await _machineOwnerGone(event)) {
       await _deleteEvents([event.id]);
@@ -681,6 +681,14 @@ class _SettlePass {
       source: operation.source,
     );
   }
+
+  /// Whether the row [event] deleted is there again, as an undo leaves the
+  /// energy it cleared and wrote back. Asked only of a table whose inserts
+  /// are not noted, where no insert can cancel the delete ([_foldReplace]).
+  Future<bool> _putBack(_Event event) async =>
+      event.action == 'D' &&
+      !changeLogOptInLogsInserts(event.table) &&
+      await _exists((table: event.table, id: event.recordId));
 
   /// Whether the row a machine row belongs to, other than its root, has gone.
   Future<bool> _machineOwnerGone(_Event event) async {

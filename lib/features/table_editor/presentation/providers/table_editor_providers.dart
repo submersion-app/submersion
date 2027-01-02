@@ -23,6 +23,8 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/query/presentation/providers/narrow_by_ids.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart'
+    show l10nAsShown;
 import 'package:submersion/features/table_editor/data/table_editor_save_service.dart';
 import 'package:submersion/features/table_editor/domain/table_draft_state.dart';
 import 'package:submersion/features/table_editor/domain/table_editor_column.dart';
@@ -30,7 +32,7 @@ import 'package:submersion/features/table_editor/entities/center_table_editor_en
 import 'package:submersion/features/table_editor/entities/dive_table_editor_entity.dart';
 import 'package:submersion/features/table_editor/entities/site_table_editor_entity.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
-import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
 
@@ -242,6 +244,14 @@ final tableEditorNewWeightTypeProvider = FutureProvider<WeightType>((
   return await repository.latestWeightType(diverId) ?? WeightType.belt;
 });
 
+/// The language the sheets read their cells in: the one the screens show, so
+/// a cell agrees with its menu and its editor (issue #6380). On the System
+/// setting that is the first of the device's languages the app has. The app
+/// root invalidates it when the device's locales change.
+final tableEditorL10nProvider = Provider<AppLocalizations>(
+  (ref) => l10nAsShown(ref.watch(localeProvider)),
+);
+
 /// The dive descriptor, once its pick lists are in.
 final tableEditorDiveEntityProvider =
     Provider<AsyncValue<DiveTableEditorEntity>>((ref) {
@@ -259,7 +269,7 @@ final tableEditorDiveEntityProvider =
       // What the dive list's adapter is given, so the sheet reads and sorts a
       // dive as the list does. Types not loaded yet fall back to the built-in
       // names.
-      final l10n = l10nForLocaleTag(ref.watch(localeProvider));
+      final l10n = ref.watch(tableEditorL10nProvider);
       final typesById = ref.watch(diveTypesByIdProvider).value;
       return AsyncValue.data(
         DiveTableEditorEntity(
@@ -294,6 +304,8 @@ final tableEditorSiteEntityProvider =
           repo: ref.watch(siteRepositoryProvider),
           editableLibrarySites: editable.value ?? const {},
           actingDiverId: ref.watch(currentDiverIdProvider),
+          // As the site list's adapter, so the sheet sorts a site as it reads.
+          l10n: ref.watch(tableEditorL10nProvider),
         ),
       );
     });

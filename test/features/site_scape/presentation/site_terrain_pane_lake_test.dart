@@ -478,6 +478,31 @@ void main() {
       expect(find.byType(ScenePlayerBar), findsOneWidget);
     });
 
+    testWidgets('has no switch for its path, which is always drawn', (
+      tester,
+    ) async {
+      await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
+      expect(find.widgetWithText(FilterChip, 'Markers'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsNothing);
+    });
+
+    testWidgets('the site on its own still has one for its dives', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          ownLake: true,
+          extraOverrides: await lakeOverrides(inLake: true),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Dive paths'), findsOneWidget);
+    });
+
     testWidgets('names the device of a recorded one', (tester) async {
       await pumpDive(
         tester,

@@ -1,0 +1,116 @@
+name: Catalogue contract drift
+
+# The app shares contract files with submersion-app/equipment-catalogue and
+# submersion-app/firmware-catalogue: a sample of each format, the equipment
+# attribute keys and the equipment type names. The copies are made by hand.
+# Compare them weekly and keep one issue open while they differ (issue #6350).
+#
+# This is a schedule and not a pull request check on purpose: the app changes
+# first, so an app pull request is rightly ahead until the catalogue copies it.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: catalogue-contract-drift
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    # A fork must not open drift issues or email its owner about this job.
+    # The app's side is the tree that is checked out, so a run started by
+    # hand from another branch would compare that branch: an older one could
+    # close the issue, and one with an unmerged type would add to it.
+    if: github.repository == 'submersion-app/submersion' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRIFT_LABEL: catalogue-contract-drift
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: Ensure the drift label exists
+        run: gh label create "$DRIFT_LABEL" --color D93F0B --description "A contract file shared with a catalogue repository differs" --force
+
+      - name: Compare the shared contract files
+        # The catalogue side is read from each public repository's main branch
+        # with no credential. A file that cannot be fetched or read fails this
+        # step before anything is written, so the steps below never run on it:
+        # an outage neither opens an issue nor closes one.
+        id: drift
+        env:
+          ISSUES: ${{ runner.temp }}/catalogue-contract-drift-issues.json
+          REPORT: ${{ runner.temp }}/catalogue-contract-drift-report.md
+        run: |
+          # The REST list, newest first, and not `gh issue list`: that one
+          # searches, and the search index can lag behind an issue opened a
+          # moment ago, which would open a second one. The list holds pull
+          # requests too; the script picks the issues it wrote, and no pull
+          # request, by the state saved in the body.
+          gh api "repos/$GITHUB_REPOSITORY/issues?labels=$DRIFT_LABEL&state=open&per_page=100" \
+            > "$ISSUES"
+          python3 scripts/datasets/catalogue_contracts/catalogue_contract_drift.py \
+            --issues "$ISSUES" \
+            --report "$REPORT" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Open the drift issue
+        if: steps.drift.outputs.drift == 'true' && steps.drift.outputs.issue == ''
+        env:
+          REPORT: ${{ runner.temp }}/catalogue-contract-drift-report.md
+        run: |
+          gh issue create \
+            --title "Catalogue contract files have drifted from the app" \
+            --label "$DRIFT_LABEL" \
+            --body-file "$REPORT"
+
+      - name: Update the drift issue
+        if: steps.drift.outputs.drift == 'true' && steps.drift.outputs.issue != ''
+        env:
+          ISSUE_NUMBER: ${{ steps.drift.outputs.issue }}
+          CHANGED: ${{ steps.drift.outputs.changed }}
+          REPORT: ${{ runner.temp }}/catalogue-contract-drift-report.md
+        run: |
+          if [ "$CHANGED" = "true" ]; then
+            # The comment is what notifies people, and the body holds the
+            # fingerprint the next run compares with. Comment first: if the
+            # edit fails, the next run still sees a change. The same
+            # differences as last week get the new date and no comment.
+            gh issue comment "$ISSUE_NUMBER" --body "The differences changed; the issue body lists the current ones."
+          fi
+          gh issue edit "$ISSUE_NUMBER" --body-file "$REPORT"
+
+      - name: Close the drift issue
+        if: steps.drift.outputs.drift == 'false' && steps.drift.outputs.issue != ''
+        env:
+          ISSUE_NUMBER: ${{ steps.drift.outputs.issue }}
+        run: |
+          gh issue close "$ISSUE_NUMBER" --reason completed \
+            --comment "The shared contract files match again."
+
+      - name: Close older drift issues
+        # One issue is kept, the newest. A second one is open when somebody
+        # reopened an old one: nothing would update it, and it would be
+        # closed a week after the current one.
+        if: steps.drift.outputs.older != ''
+        env:
+          OLDER: ${{ steps.drift.outputs.older }}
+          CURRENT: ${{ steps.drift.outputs.issue }}
+        run: |
+          for number in $OLDER; do
+            gh issue close "$number" --reason "not planned" \
+              --comment "This check keeps one issue, and #$CURRENT is the current one."
+          done
+
+      - name: Explain files in step
+        if: steps.drift.outputs.drift == 'false' && steps.drift.outputs.issue == ''
+        run: echo "The shared contract files match the catalogue repositories."

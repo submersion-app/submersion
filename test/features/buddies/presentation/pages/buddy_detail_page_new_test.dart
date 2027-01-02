@@ -15,6 +15,7 @@ import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart'
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/test_database.dart';
 import 'buddy_detail_page_unlock_harness.dart';
 
@@ -248,5 +249,14 @@ void main() {
     expect(seed?.phone, '123');
     expect(seed?.email, isNull);
     expect(seed?.photo, isNull);
+  });
+
+  testWidgets('a new buddy keeps clear of the camera beside the page', (
+    tester,
+  ) async {
+    await pumpNewBuddyPage(tester);
+    useFoldedDuoLandscape(tester);
+    await tester.pumpAndSettle();
+    expectClearOfColumn(tester, find.byKey(const ValueKey('buddy-edit-email')));
   });
 }
