@@ -71,6 +71,9 @@ record why in the pull request.
 - **File naming:** snake_case for files, PascalCase for classes
 - **Provider naming:** `<noun>Provider` for data, `<noun>NotifierProvider` for mutable state
 - **Entity copyWith:** All domain entities should have `copyWith` method
+- **UI styling:** colours, type, spacing and radii come from the APIs in
+  [docs/developer/ui-conventions.md](docs/developer/ui-conventions.md), never
+  from literals; read it before building a widget
 
 ## Critical Rules
 
@@ -108,8 +111,8 @@ record why in the pull request.
   each issue number in the pull request description.
 - Keep pull requests focused and reasonably small. Discuss significant changes
   in an issue before implementation.
-- Open pull requests as drafts. Leave marking a pull request ready for review
-  to the repository maintainer.
+- Open pull requests as drafts. The author marks the pull request ready for
+  review after both reviews; agents must leave that transition to the author.
 - Use the repository pull request template and complete its test and browser
   checks. Do not merge or rebase `main` merely to catch up; do so only for a
   reported conflict or when the change genuinely requires newly landed code.

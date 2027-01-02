@@ -1,8 +1,9 @@
 # Claude-specific instructions
 
-Read the repository-wide rules in [`AGENTS.md`](AGENTS.md) before working in
-this repository. They apply to Claude, Codex, and human contributors; this file
-contains only Claude-specific behavior and configuration.
+@AGENTS.md
+
+The repository-wide rules apply to Claude, Codex, and human contributors. This
+file contains only Claude-specific behavior and configuration.
 
 - Use agents proactively.
 - Do not add Claude, Claude Code, or Anthropic attribution, session URLs, or
