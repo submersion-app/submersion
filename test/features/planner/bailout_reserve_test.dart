@@ -67,6 +67,17 @@ BailoutOutcome _solve(double reserve) => BailoutSolver(
   config: PlanEngineConfig(reservePressure: reserve),
 ).solve(_plan(reservePressure: reserve))!;
 
+BailoutOutcome _solveWithBailoutPolicy({
+  required double bailoutResidual,
+  double? demandMargin,
+}) => BailoutSolver(
+  config: PlanEngineConfig(
+    reservePressure: 50,
+    bailoutResidualPressure: bailoutResidual,
+    bailoutDemandMarginPercent: demandMargin,
+  ),
+).solve(_plan(reservePressure: 50))!;
+
 void main() {
   // What the worst case leaves in the bailout cylinder with no reserve at
   // all; every test below sets the reserve around it.
@@ -80,6 +91,22 @@ void main() {
   });
 
   group('per-cylinder reserve', () {
+    test('uses bailout residual independently from the normal reserve', () {
+      final outcome = _solveWithBailoutPolicy(bailoutResidual: left - 10);
+
+      expect(outcome.reservePressure, closeTo(left - 10, 1e-6));
+      expect(outcome.bailoutTankUsages.single.reserveViolation, isFalse);
+      // The normal plan reserve remains 50 bar in the resolved config; this
+      // fixture only changes the bailout policy.
+      expect(
+        const PlanEngineConfig(
+          reservePressure: 50,
+          bailoutResidualPressure: 30,
+        ).reservePressure,
+        50,
+      );
+    });
+
     test('a cylinder ending below the reserve is flagged', () {
       final outcome = _solve(left + 10);
       final usage = outcome.bailoutTankUsages.single;
@@ -156,6 +183,25 @@ void main() {
       );
       expect(usable, closeTo(liters(200) - liters(50), 1e-6));
     });
+  });
+
+  test('applies an additional margin to each allocated bailout demand', () {
+    final base = _solveWithBailoutPolicy(bailoutResidual: 0);
+    final margin = _solveWithBailoutPolicy(
+      bailoutResidual: 0,
+      demandMargin: 20,
+    );
+
+    expect(margin.requiredLiters, closeTo(base.requiredLiters * 1.2, 1e-6));
+    expect(
+      margin.bailoutTankUsages.single.litersUsed,
+      closeTo(base.bailoutTankUsages.single.litersUsed * 1.2, 1e-6),
+    );
+    expect(margin.demandMarginPercent, 20);
+  });
+
+  test('zero residual is theoretical capacity, not a sufficient result', () {
+    expect(_solveWithBailoutPolicy(bailoutResidual: 0).sufficient, isFalse);
   });
 
   group('issues', () {

@@ -65,7 +65,7 @@ class BailoutGasFigures extends StatelessWidget {
             children: [
               Text(
                 l10n.plannerCanvas_bailout_required(
-                  units.formatVolume(outcome.worstCase.litersRequired),
+                  units.formatVolume(outcome.requiredLiters),
                 ),
                 style: body?.copyWith(
                   fontWeight: FontWeight.w600,

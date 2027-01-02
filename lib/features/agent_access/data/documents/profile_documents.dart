@@ -79,6 +79,7 @@ const kSettingUnitKeys = <String, String>{
   'planner_scr_injection_rate': 'planner_scr_injection_rate_l_min',
   'planner_scr_vo2': 'planner_scr_vo2_l_min',
   'planner_pscr_vo2': 'planner_pscr_vo2_l_min',
+  'planner_bailout_residual_pressure': 'planner_bailout_residual_pressure_bar',
   'planner_reserve_pressure': 'planner_reserve_pressure_bar',
 };
 
@@ -89,6 +90,7 @@ const kUnitlessSettings = <String>{
   'cold_water_threshold_c',
   'deep_dive_threshold_m',
   'high_o2_threshold_percent',
+  'planner_bailout_demand_margin_percent',
   'planner_battery_reserve_fraction',
   'planner_buddy_factor',
   'planner_hypercapnia_factor',

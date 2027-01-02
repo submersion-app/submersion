@@ -1037,6 +1037,8 @@ class AppSettings implements UnitFormatterSettings {
   /// v304-307) - previously hardcoded to the pressure unit's convention (50
   /// bar / 500 psi) with no Settings override at all.
   final double plannerReservePressure;
+  final double plannerBailoutResidualPressure;
+  final double? plannerBailoutDemandMarginPercent;
 
   /// Show profile panel in table view by default
   final bool showProfilePanelInTableView;
@@ -1377,6 +1379,8 @@ class AppSettings implements UnitFormatterSettings {
     this.plannerAirBreakO2Seconds,
     this.plannerAirBreakBreakSeconds,
     this.plannerReservePressure = 50.0,
+    this.plannerBailoutResidualPressure = 50.0,
+    this.plannerBailoutDemandMarginPercent,
     this.showProfilePanelInTableView = true,
     this.showDetailsPaneDives = false,
     this.showDetailsPaneSites = false,
@@ -1663,6 +1667,9 @@ class AppSettings implements UnitFormatterSettings {
     int? plannerAirBreakBreakSeconds,
     bool clearPlannerAirBreakBreakSeconds = false,
     double? plannerReservePressure,
+    double? plannerBailoutResidualPressure,
+    bool clearPlannerBailoutDemandMarginPercent = false,
+    double? plannerBailoutDemandMarginPercent,
     bool? showProfilePanelInTableView,
     bool? showDetailsPaneDives,
     bool? showDetailsPaneSites,
@@ -2003,6 +2010,12 @@ class AppSettings implements UnitFormatterSettings {
           : (plannerAirBreakBreakSeconds ?? this.plannerAirBreakBreakSeconds),
       plannerReservePressure:
           plannerReservePressure ?? this.plannerReservePressure,
+      plannerBailoutResidualPressure:
+          plannerBailoutResidualPressure ?? this.plannerBailoutResidualPressure,
+      plannerBailoutDemandMarginPercent: clearPlannerBailoutDemandMarginPercent
+          ? null
+          : (plannerBailoutDemandMarginPercent ??
+                this.plannerBailoutDemandMarginPercent),
       showProfilePanelInTableView:
           showProfilePanelInTableView ?? this.showProfilePanelInTableView,
       showDetailsPaneDives: showDetailsPaneDives ?? this.showDetailsPaneDives,
@@ -4367,6 +4380,22 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       );
 }
 
+/// Bailout reserve policy setters kept as extensions so existing lightweight
+/// SettingsNotifier test doubles do not need to implement optional policy
+/// controls (#6347). Production calls dispatch to the real notifier's
+/// persistence seam, [_update].
+extension PlannerBailoutSettings on SettingsNotifier {
+  Future<void> setPlannerBailoutResidualPressure(double value) =>
+      _update((s) => s.copyWith(plannerBailoutResidualPressure: value));
+
+  Future<void> setPlannerBailoutDemandMarginPercent(double? value) => _update(
+    (s) => s.copyWith(
+      plannerBailoutDemandMarginPercent: value,
+      clearPlannerBailoutDemandMarginPercent: value == null,
+    ),
+  );
+}
+
 /// Settings provider
 final settingsProvider = StateNotifierProvider<SettingsNotifier, AppSettings>((
   ref,
@@ -4720,6 +4749,18 @@ final plannerAirBreakPolicyProvider = Provider<AirBreakPolicy?>(
 /// v304-307).
 final plannerReservePressureProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.plannerReservePressure));
+});
+
+final plannerBailoutResidualPressureProvider = Provider<double>((ref) {
+  return ref.watch(
+    settingsProvider.select((s) => s.plannerBailoutResidualPressure),
+  );
+});
+
+final plannerBailoutDemandMarginPercentProvider = Provider<double?>((ref) {
+  return ref.watch(
+    settingsProvider.select((s) => s.plannerBailoutDemandMarginPercent),
+  );
 });
 
 /// The diver's passive-SCR ratio (Subsurface `pscr_ratio`, default 100).

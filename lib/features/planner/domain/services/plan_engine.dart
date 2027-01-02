@@ -215,6 +215,8 @@ class PlanEngineConfig extends Equatable {
   final int? bailoutGfLow;
   final int? bailoutGfHigh;
   final double reservePressure;
+  final double? bailoutResidualPressure;
+  final double? bailoutDemandMarginPercent;
 
   /// The diver's DPV mission defaults (issue #3552): the fraction of
   /// scooter burn time kept in reserve, and the shore-exit walking speed in
@@ -275,6 +277,8 @@ class PlanEngineConfig extends Equatable {
     this.bailoutGfLow,
     this.bailoutGfHigh,
     this.reservePressure = 50.0,
+    this.bailoutResidualPressure,
+    this.bailoutDemandMarginPercent,
     this.batteryReserveFraction = kDefaultBatteryReserveFraction,
     this.walkSpeedMps = kDefaultWalkSpeedMps,
   });
@@ -332,6 +336,8 @@ class PlanEngineConfig extends Equatable {
     bailoutGfLow,
     bailoutGfHigh,
     reservePressure,
+    bailoutResidualPressure,
+    bailoutDemandMarginPercent,
     batteryReserveFraction,
     walkSpeedMps,
   ];
@@ -391,6 +397,8 @@ class PlanEngineConfig extends Equatable {
     int? bailoutGfLow,
     int? bailoutGfHigh,
     double? reservePressure,
+    double? bailoutResidualPressure,
+    double? bailoutDemandMarginPercent,
     double? batteryReserveFraction,
     double? walkSpeedMps,
   }) {
@@ -456,6 +464,10 @@ class PlanEngineConfig extends Equatable {
       bailoutGfLow: bailoutGfLow ?? this.bailoutGfLow,
       bailoutGfHigh: bailoutGfHigh ?? this.bailoutGfHigh,
       reservePressure: reservePressure ?? this.reservePressure,
+      bailoutResidualPressure:
+          bailoutResidualPressure ?? this.bailoutResidualPressure,
+      bailoutDemandMarginPercent:
+          bailoutDemandMarginPercent ?? this.bailoutDemandMarginPercent,
       batteryReserveFraction:
           batteryReserveFraction ?? this.batteryReserveFraction,
       walkSpeedMps: walkSpeedMps ?? this.walkSpeedMps,
@@ -514,6 +526,8 @@ class PlanEngineConfig extends Equatable {
       bailoutGfLow: plan.bailoutGfLow,
       bailoutGfHigh: plan.bailoutGfHigh,
       reservePressure: plan.reservePressure,
+      bailoutResidualPressure: plan.bailoutResidualPressure,
+      bailoutDemandMarginPercent: plan.bailoutDemandMarginPercent,
       scrInjectionRateLpm: plan.scrInjectionRate,
       scrVo2Lpm: plan.scrVo2,
       pscrVo2Lpm: plan.pscrVo2,

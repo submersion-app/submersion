@@ -659,6 +659,12 @@ class DiverSettingsRepository {
                   s.plannerAirBreakBreakSeconds,
                 ),
                 plannerReservePressure: Value(s.plannerReservePressure),
+                plannerBailoutResidualPressure: Value(
+                  s.plannerBailoutResidualPressure,
+                ),
+                plannerBailoutDemandMarginPercent: Value(
+                  s.plannerBailoutDemandMarginPercent,
+                ),
                 showProfilePanelInTableView: Value(
                   s.showProfilePanelInTableView,
                 ),
@@ -1187,6 +1193,12 @@ class DiverSettingsRepository {
       plannerAirBreakO2Seconds: Value(settings.plannerAirBreakO2Seconds),
       plannerAirBreakBreakSeconds: Value(settings.plannerAirBreakBreakSeconds),
       plannerReservePressure: Value(settings.plannerReservePressure),
+      plannerBailoutResidualPressure: Value(
+        settings.plannerBailoutResidualPressure,
+      ),
+      plannerBailoutDemandMarginPercent: Value(
+        settings.plannerBailoutDemandMarginPercent,
+      ),
       showProfilePanelInTableView: Value(settings.showProfilePanelInTableView),
       showDetailsPaneDives: Value(settings.showDetailsPaneDives),
       showDetailsPaneSites: Value(settings.showDetailsPaneSites),
@@ -1538,6 +1550,8 @@ class DiverSettingsRepository {
       plannerAirBreakO2Seconds: row.plannerAirBreakO2Seconds,
       plannerAirBreakBreakSeconds: row.plannerAirBreakBreakSeconds,
       plannerReservePressure: row.plannerReservePressure,
+      plannerBailoutResidualPressure: row.plannerBailoutResidualPressure,
+      plannerBailoutDemandMarginPercent: row.plannerBailoutDemandMarginPercent,
       showProfilePanelInTableView: row.showProfilePanelInTableView,
       showDetailsPaneDives: row.showDetailsPaneDives,
       showDetailsPaneSites: row.showDetailsPaneSites,

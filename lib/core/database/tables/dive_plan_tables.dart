@@ -120,6 +120,8 @@ class DivePlans extends Table {
 
   /// Null = use the diver's Settings default (issue #3552).
   RealColumn get reservePressure => real().nullable()();
+  RealColumn get bailoutResidualPressure => real().nullable()();
+  RealColumn get bailoutDemandMarginPercent => real().nullable()();
   IntColumn get surfaceIntervalSeconds => integer().nullable()();
 
   /// CCR setpoints (Phase 4 UI; persisted now to avoid a later migration).

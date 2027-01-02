@@ -143,6 +143,35 @@ class PlannerGasDefaultsSection extends ConsumerWidget {
               ),
             ),
             const Divider(height: 1),
+            PlannerDefaultTile(
+              label: 'Bailout residual pressure',
+              valueText: units.formatPressure(
+                settings.plannerBailoutResidualPressure,
+              ),
+              initialValue: units.convertPressure(
+                settings.plannerBailoutResidualPressure,
+              ),
+              unitSymbol: units.pressureSymbol,
+              integer: true,
+              onSaved: (entered) => notifier.setPlannerBailoutResidualPressure(
+                units.pressureToBar(entered),
+              ),
+            ),
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: 'Additional bailout demand margin',
+              valueText: settings.plannerBailoutDemandMarginPercent == null
+                  ? 'None'
+                  : '${settings.plannerBailoutDemandMarginPercent}%',
+              initialValue: settings.plannerBailoutDemandMarginPercent ?? 0,
+              unitSymbol: '%',
+              accept: PlannerDefaultTile.nonNegative,
+              onSaved: (entered) =>
+                  notifier.setPlannerBailoutDemandMarginPercent(
+                    entered == 0 ? null : entered,
+                  ),
+            ),
+            const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.tune),
               title: Text(context.l10n.settings_decompression_ppO2BandsTitle),

@@ -261,5 +261,10 @@ extension RungsFromV454 on AppDatabase {
     // PRs claim up to 810.
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
+
+    // v834 (issue #6347): bailout residual pressure and optional demand
+    // margin. Additive defaults preserve the existing 50 bar policy.
+    if (from < 834) await _assertBailoutReserveColumns();
+    if (from < 834) await reportProgress();
   }
 }

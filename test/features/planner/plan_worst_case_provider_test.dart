@@ -32,6 +32,7 @@ BailoutOutcome _outcome({
     ccrRows: const [],
     bailoutTanks: const [],
     bailoutTankUsages: const [],
+    reservePressure: 50,
     ceilingTrace: const [],
     ocStops: const [],
     gasGap: gasGap,

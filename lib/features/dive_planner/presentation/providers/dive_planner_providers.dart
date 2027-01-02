@@ -1042,6 +1042,10 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     bool clearBestMixEndMeters = false,
     bool? o2Narcotic,
     bool clearO2Narcotic = false,
+    double? bailoutResidualPressure,
+    bool clearBailoutResidualPressure = false,
+    double? bailoutDemandMarginPercent,
+    bool clearBailoutDemandMarginPercent = false,
   }) {
     state = state.copyWith(
       sacDeco: sacDeco,
@@ -1077,6 +1081,10 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       clearBestMixEndMeters: clearBestMixEndMeters,
       o2Narcotic: o2Narcotic,
       clearO2Narcotic: clearO2Narcotic,
+      bailoutResidualPressure: bailoutResidualPressure,
+      clearBailoutResidualPressure: clearBailoutResidualPressure,
+      bailoutDemandMarginPercent: bailoutDemandMarginPercent,
+      clearBailoutDemandMarginPercent: clearBailoutDemandMarginPercent,
       isDirty: true,
       updatedAt: DateTime.now(),
     );

@@ -92,4 +92,30 @@ extension PlannerDefaultsMigrations on AppDatabase {
       'REAL NOT NULL DEFAULT 0.8',
     );
   }
+
+  /// v795: separate bailout residual pressure and optional demand margin from
+  /// the ordinary plan reserve (issue #6347). Existing divers retain the
+  /// previous 50 bar bailout behaviour; a null margin means no extra demand.
+  Future<void> _assertBailoutReserveColumns() async {
+    await _addColumnIfMissing(
+      'diver_settings',
+      'planner_bailout_residual_pressure',
+      'REAL NOT NULL DEFAULT 50.0',
+    );
+    await _addColumnIfMissing(
+      'diver_settings',
+      'planner_bailout_demand_margin_percent',
+      'REAL',
+    );
+    await _addColumnIfMissing(
+      'dive_plans',
+      'bailout_residual_pressure',
+      'REAL',
+    );
+    await _addColumnIfMissing(
+      'dive_plans',
+      'bailout_demand_margin_percent',
+      'REAL',
+    );
+  }
 }

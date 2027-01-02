@@ -83,7 +83,10 @@ domain.DivePlan _plan() {
 
 void main() {
   test('round-trip preserves every engine-relevant field', () {
-    final original = _plan();
+    final original = _plan().copyWith(
+      bailoutResidualPressure: 30,
+      bailoutDemandMarginPercent: 12.5,
+    );
     final restored = subplanFromJson(planToSubplanJson(original));
 
     // Fresh identity...
@@ -105,6 +108,8 @@ void main() {
     expect(restored.sacBottom, original.sacBottom);
     expect(restored.sacDeco, original.sacDeco);
     expect(restored.reservePressure, original.reservePressure);
+    expect(restored.bailoutResidualPressure, 30);
+    expect(restored.bailoutDemandMarginPercent, 12.5);
     expect(restored.setpointHigh, original.setpointHigh);
     expect(restored.setpointSwitchDepth, original.setpointSwitchDepth);
     expect(restored.deviationDepthDelta, original.deviationDepthDelta);

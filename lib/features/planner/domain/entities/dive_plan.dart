@@ -141,6 +141,14 @@ class DivePlan extends Equatable {
   /// Null = use the diver's Settings default (issue #3552).
   final double? reservePressure;
 
+  /// Residual pressure retained in each cylinder used for a calculated
+  /// bailout. Null = use the diver's bailout Settings default.
+  final double? bailoutResidualPressure;
+
+  /// Additional percentage of modeled bailout demand. Null = no margin (or
+  /// the diver's Settings default when a global policy is configured).
+  final double? bailoutDemandMarginPercent;
+
   // Gas options (Subsurface-style; issue-driven G-series follow-up).
   /// Multiplier on [sacStressedEffective]'s fallback for the minimum-gas /
   /// rock-bottom calculation, standing in for the app-wide
@@ -351,6 +359,8 @@ class DivePlan extends Equatable {
     this.sacDeco,
     this.sacStressed,
     this.reservePressure,
+    this.bailoutResidualPressure,
+    this.bailoutDemandMarginPercent,
     this.sacFactor,
     this.problemSolvingMinutes,
     this.ppO2Bottom,
@@ -500,6 +510,10 @@ class DivePlan extends Equatable {
     bool clearSacStressed = false,
     double? reservePressure,
     bool clearReservePressure = false,
+    double? bailoutResidualPressure,
+    bool clearBailoutResidualPressure = false,
+    double? bailoutDemandMarginPercent,
+    bool clearBailoutDemandMarginPercent = false,
     double? sacFactor,
     bool clearSacFactor = false,
     int? problemSolvingMinutes,
@@ -627,6 +641,12 @@ class DivePlan extends Equatable {
       reservePressure: clearReservePressure
           ? null
           : (reservePressure ?? this.reservePressure),
+      bailoutResidualPressure: clearBailoutResidualPressure
+          ? null
+          : (bailoutResidualPressure ?? this.bailoutResidualPressure),
+      bailoutDemandMarginPercent: clearBailoutDemandMarginPercent
+          ? null
+          : (bailoutDemandMarginPercent ?? this.bailoutDemandMarginPercent),
       sacFactor: clearSacFactor ? null : (sacFactor ?? this.sacFactor),
       problemSolvingMinutes: clearProblemSolvingMinutes
           ? null
@@ -756,6 +776,8 @@ class DivePlan extends Equatable {
     sacDeco,
     sacStressed,
     reservePressure,
+    bailoutResidualPressure,
+    bailoutDemandMarginPercent,
     sacFactor,
     problemSolvingMinutes,
     ppO2Bottom,

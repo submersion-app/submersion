@@ -66,6 +66,8 @@ const _changed = AppSettings(
   gfLow: 30,
   gfHigh: 70,
   plannerReservePressure: 70,
+  plannerBailoutResidualPressure: 60,
+  plannerBailoutDemandMarginPercent: 12,
   plannerBatteryReserveFraction: 0.25,
   plannerWalkSpeedMps: 1.1,
   plannerScrInjectionRate: 7.5,
@@ -122,6 +124,8 @@ void main() {
       expect(c.gfLow, 30);
       expect(c.gfHigh, 70);
       expect(c.reservePressure, 70);
+      expect(c.bailoutResidualPressure, 60);
+      expect(c.bailoutDemandMarginPercent, 12);
       expect(c.batteryReserveFraction, 0.25);
       expect(c.walkSpeedMps, 1.1);
       expect(c.scrInjectionRateLpm, 7.5);
@@ -132,7 +136,7 @@ void main() {
     test('default settings give the default config', () {
       expect(
         planEngineConfigFromSettings(const AppSettings()),
-        const PlanEngineConfig(),
+        const PlanEngineConfig(bailoutResidualPressure: 50),
       );
     });
 

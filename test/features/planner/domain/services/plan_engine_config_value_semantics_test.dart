@@ -80,6 +80,10 @@ final Map<String, PlanEngineConfig> _oneFieldChanged = {
   'bailoutGfLow': PlanEngineConfig(bailoutGfLow: 90),
   'bailoutGfHigh': PlanEngineConfig(bailoutGfHigh: 95),
   'reservePressure': PlanEngineConfig(reservePressure: 70.0),
+  'bailoutResidualPressure': PlanEngineConfig(bailoutResidualPressure: 60.0),
+  'bailoutDemandMarginPercent': PlanEngineConfig(
+    bailoutDemandMarginPercent: 10.0,
+  ),
   'batteryReserveFraction': PlanEngineConfig(batteryReserveFraction: 0.5),
   'walkSpeedMps': PlanEngineConfig(walkSpeedMps: 1.2),
 };
@@ -140,6 +144,9 @@ final Map<String, PlanEngineConfig Function(PlanEngineConfig)> _copyOneField = {
   'bailoutGfLow': (c) => c.copyWith(bailoutGfLow: 90),
   'bailoutGfHigh': (c) => c.copyWith(bailoutGfHigh: 95),
   'reservePressure': (c) => c.copyWith(reservePressure: 70.0),
+  'bailoutResidualPressure': (c) => c.copyWith(bailoutResidualPressure: 60.0),
+  'bailoutDemandMarginPercent': (c) =>
+      c.copyWith(bailoutDemandMarginPercent: 10.0),
   'batteryReserveFraction': (c) => c.copyWith(batteryReserveFraction: 0.5),
   'walkSpeedMps': (c) => c.copyWith(walkSpeedMps: 1.2),
 };
@@ -216,6 +223,8 @@ PlanEngineConfig _everyFieldChanged({
   bailoutGfLow: 90,
   bailoutGfHigh: 95,
   reservePressure: 70.0,
+  bailoutResidualPressure: 60.0,
+  bailoutDemandMarginPercent: 10.0,
   batteryReserveFraction: 0.5,
   walkSpeedMps: 1.2,
 );

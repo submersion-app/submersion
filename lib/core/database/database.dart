@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 830;
+  static const int currentSchemaVersion = 834;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2398,6 +2398,10 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 830: main holds 820, and open
     // PRs claim up to 810.
     830,
+    // v834: separate bailout residual pressure and optional demand margin
+    // from the ordinary plan reserve (issue #6347). Moved above the main
+    // v830 rung after upstream advanced while this PR was open.
+    834,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

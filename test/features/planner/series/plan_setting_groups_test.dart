@@ -8,6 +8,23 @@ import 'series_fixtures.dart';
 
 void main() {
   final base = seriesDiveState();
+  test(
+    'series gas settings preserve separate residual and demand overrides',
+    () {
+      final edited = base.copyWith(
+        bailoutResidualPressure: 35,
+        bailoutDemandMarginPercent: 12,
+      );
+      expect(changedGroups(base, edited), {PlanSettingGroup.gas});
+      final applied = applyGroup(PlanSettingGroup.gas, from: edited, to: base);
+      expect(applied.bailoutResidualPressure, 35);
+      expect(applied.bailoutDemandMarginPercent, 12);
+      expect(changedGroups(applied, edited), isEmpty);
+      final cleared = applyGroup(PlanSettingGroup.gas, from: base, to: edited);
+      expect(cleared.bailoutResidualPressure, isNull);
+      expect(cleared.bailoutDemandMarginPercent, isNull);
+    },
+  );
 
   test('a group changed between two states is the one reported', () {
     final edited = base.copyWith(gfLow: 30, gfHigh: 70);

@@ -82,6 +82,39 @@ class PlanGasSection extends ConsumerWidget {
               .read(divePlanNotifierProvider.notifier)
               .updateReservePressure(value),
         ),
+        const SizedBox(height: 8),
+        PlanNumberField(
+          label: 'Bailout residual pressure',
+          value: planState.bailoutResidualPressure == null
+              ? null
+              : units.convertPressure(planState.bailoutResidualPressure!),
+          hintValue: units.convertPressure(
+            ref.watch(plannerBailoutResidualPressureProvider),
+          ),
+          suffixText: units.pressureSymbol,
+          isInteger: true,
+          onChanged: (value) => ref
+              .read(divePlanNotifierProvider.notifier)
+              .updateGasOptions(
+                bailoutResidualPressure: value == null
+                    ? null
+                    : units.pressureToBar(value),
+                clearBailoutResidualPressure: value == null,
+              ),
+        ),
+        PlanNumberField(
+          label: 'Additional bailout demand margin',
+          value: planState.bailoutDemandMarginPercent,
+          hintValue: ref.watch(plannerBailoutDemandMarginPercentProvider) ?? 0,
+          suffixText: '%',
+          decimals: 1,
+          onChanged: (value) => ref
+              .read(divePlanNotifierProvider.notifier)
+              .updateGasOptions(
+                bailoutDemandMarginPercent: value,
+                clearBailoutDemandMarginPercent: value == null,
+              ),
+        ),
         const PlanGasOptionsSection(),
       ],
     );

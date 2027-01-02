@@ -966,6 +966,8 @@ class DivePlanRepository {
       sacDeco: Value(plan.sacDeco),
       sacStressed: Value(plan.sacStressed),
       reservePressure: Value(plan.reservePressure),
+      bailoutResidualPressure: Value(plan.bailoutResidualPressure),
+      bailoutDemandMarginPercent: Value(plan.bailoutDemandMarginPercent),
       surfaceIntervalSeconds: Value(plan.surfaceInterval?.inSeconds),
       setpointLow: Value(plan.setpointLow),
       setpointHigh: Value(plan.setpointHigh),
@@ -1180,6 +1182,8 @@ class DivePlanRepository {
       sacDeco: row.sacDeco,
       sacStressed: row.sacStressed,
       reservePressure: row.reservePressure,
+      bailoutResidualPressure: row.bailoutResidualPressure,
+      bailoutDemandMarginPercent: row.bailoutDemandMarginPercent,
       surfaceInterval: row.surfaceIntervalSeconds != null
           ? Duration(seconds: row.surfaceIntervalSeconds!)
           : null,
