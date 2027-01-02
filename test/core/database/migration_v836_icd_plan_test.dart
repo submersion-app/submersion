@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v797: dive_plans stores the ICD advisory settings captured when a
+/// Schema v836: dive_plans stores the ICD advisory settings captured when a
 /// plan is created, so saved plans remain reproducible after global settings
 /// change.
 void main() {
@@ -14,17 +14,17 @@ void main() {
     },
   );
 
-  test('v797 is in the migration ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(797));
-    expect(AppDatabase.migrationVersions, contains(797));
+  test('v836 is in the migration ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(836));
+    expect(AppDatabase.migrationVersions, contains(836));
     expect(
-      AppDatabase.migrationStepCount(796),
-      AppDatabase.migrationStepCount(797) + 1,
+      AppDatabase.migrationStepCount(835),
+      AppDatabase.migrationStepCount(836) + 1,
     );
   });
 
-  test('upgrading from v796 adds nullable plan ICD settings', () async {
-    final db = AppDatabase(dbAt(796));
+  test('upgrading from v830 adds nullable plan ICD settings', () async {
+    final db = AppDatabase(dbAt(830));
     addTearDown(db.close);
     await db.customStatement("INSERT INTO dive_plans (id) VALUES ('p1')");
     final row = await db
