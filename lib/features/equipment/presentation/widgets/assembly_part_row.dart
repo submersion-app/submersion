@@ -40,6 +40,7 @@ class AssemblyPartRow extends ConsumerWidget {
     this.onToggle,
     this.detail,
     this.showHoseLength = false,
+    this.wrapRow,
   });
 
   final EquipmentItem item;
@@ -66,6 +67,11 @@ class AssemblyPartRow extends ConsumerWidget {
 
   /// Whether the list is sorted by hose length (issue #2149).
   final bool showHoseLength;
+
+  /// Wraps the tappable row, not the fold chevron beside it, so a gesture
+  /// the list adds there (the hold to edit, #5732) never takes a press on
+  /// the chevron. Null leaves the row as it is.
+  final Widget Function(Widget row)? wrapRow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -151,6 +157,27 @@ class AssemblyPartRow extends ConsumerWidget {
       ],
     );
 
+    final Widget row = MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                end: kRecordCardDetailedPadding,
+              ),
+              child: content,
+            ),
+          ),
+        ),
+      ),
+    );
+
     return Ink(
       decoration: BoxDecoration(
         // Selection is a fill (docs/developer/ui-conventions.md), the same
@@ -188,28 +215,7 @@ class AssemblyPartRow extends ConsumerWidget {
                   ),
                 ),
               ),
-            Expanded(
-              child: MergeSemantics(
-                child: Semantics(
-                  button: true,
-                  selected: isSelected,
-                  child: InkWell(
-                    onTap: onTap,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: kMinInteractiveDimension,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: kRecordCardDetailedPadding,
-                        ),
-                        child: content,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            Expanded(child: wrapRow?.call(row) ?? row),
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// The name of the profile [ownerId], or a stand-in while names load or
 /// when the profile is gone; shared by the chip and the icon so both name an
@@ -68,13 +69,15 @@ class EquipmentOwnerIcon extends ConsumerWidget {
     return Semantics(
       label: l10n.equipment_ownerChip_semanticLabel(name),
       excludeSemantics: true,
-      child: Tooltip(
-        message: name,
-        child: Icon(
-          Icons.person_outline,
-          key: ValueKey('equipment-owner-icon-$ownerId'),
-          size: size,
-          color: Theme.of(context).colorScheme.primary,
+      child: HoldToEditExclusion(
+        child: Tooltip(
+          message: name,
+          child: Icon(
+            Icons.person_outline,
+            key: ValueKey('equipment-owner-icon-$ownerId'),
+            size: size,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ),
       ),
     );

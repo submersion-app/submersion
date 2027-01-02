@@ -9,6 +9,7 @@ import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_site_badge.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Single-row flat tile for the site list (maximum density).
 ///
@@ -73,12 +74,14 @@ class DenseSiteListTile extends StatelessWidget {
           ),
           if (showSharedBadge) ...[
             const SizedBox(width: Spacing.s6),
-            Tooltip(
-              message: context.l10n.accessibility_label_sharedWithProfiles,
-              child: Icon(
-                Icons.people_outline,
-                size: 16,
-                color: Theme.of(context).colorScheme.primary,
+            HoldToEditExclusion(
+              child: Tooltip(
+                message: context.l10n.accessibility_label_sharedWithProfiles,
+                child: Icon(
+                  Icons.people_outline,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
           ],

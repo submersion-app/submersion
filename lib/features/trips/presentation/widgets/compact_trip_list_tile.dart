@@ -10,6 +10,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Two-line compact card tile for the trip list.
 ///
@@ -114,14 +115,16 @@ class CompactTripListTile extends ConsumerWidget {
                       ),
                       if (showSharedBadge) ...[
                         const SizedBox(width: Spacing.s6),
-                        Tooltip(
-                          message: context
-                              .l10n
-                              .accessibility_label_sharedWithProfiles,
-                          child: Icon(
-                            Icons.people_outline,
-                            size: 16,
-                            color: colorScheme.primary,
+                        HoldToEditExclusion(
+                          child: Tooltip(
+                            message: context
+                                .l10n
+                                .accessibility_label_sharedWithProfiles,
+                            child: Icon(
+                              Icons.people_outline,
+                              size: 16,
+                              color: colorScheme.primary,
+                            ),
                           ),
                         ),
                       ],

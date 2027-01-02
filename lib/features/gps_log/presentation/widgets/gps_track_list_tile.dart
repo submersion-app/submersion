@@ -8,6 +8,7 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_row_label
 import 'package:submersion/features/tracks/presentation/widgets/track_badge_line.dart';
 import 'package:submersion/features/tracks/presentation/widgets/track_list_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// One row in a list of recorded tracks: thumbnail, title, figures.
 ///
@@ -64,10 +65,14 @@ class GpsTrackListTile extends ConsumerWidget {
         ),
         trailing: onDelete == null
             ? null
-            : IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: l10n.common_action_delete,
-                onPressed: onDelete,
+            // Out of the list row's hold to edit (#5732): a long press
+            // here shows the button's tooltip, not the editor.
+            : HoldToEditExclusion(
+                child: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: l10n.common_action_delete,
+                  onPressed: onDelete,
+                ),
               ),
       ),
     );

@@ -23,6 +23,8 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/pane_header_bar.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -486,12 +488,18 @@ class _DocumentsListContentState extends ConsumerState<DocumentsListContent> {
         itemCount: entries.length,
         itemBuilder: (context, i) {
           final e = entries[i];
-          return DocumentTile(
-            document: e.document,
-            ownerLabel: e.ownerText(units),
-            selected: e.document.id == widget.selectedId,
-            tags: tagsByDocument[e.document.id] ?? const [],
-            onTap: () => widget.onOpen(e.document.id),
+          return HoldToEdit(
+            onEdit: e.document.id == widget.selectedId
+                ? null
+                : () =>
+                      openForEdit(context, ref, '/documents/${e.document.id}'),
+            child: DocumentTile(
+              document: e.document,
+              ownerLabel: e.ownerText(units),
+              selected: e.document.id == widget.selectedId,
+              tags: tagsByDocument[e.document.id] ?? const [],
+              onTap: () => widget.onOpen(e.document.id),
+            ),
           );
         },
       ),

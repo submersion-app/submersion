@@ -36,6 +36,7 @@ import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Detailed list card for one dive site.
 ///
@@ -286,14 +287,16 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
                             ],
                             if (widget.showSharedBadge) ...[
                               const SizedBox(width: 6),
-                              Tooltip(
-                                message:
-                                    l10n.accessibility_label_sharedWithProfiles,
-                                child: Icon(
-                                  Icons.people_outline,
-                                  size: 16,
-                                  color:
-                                      primaryTextColor ?? colorScheme.primary,
+                              HoldToEditExclusion(
+                                child: Tooltip(
+                                  message: l10n
+                                      .accessibility_label_sharedWithProfiles,
+                                  child: Icon(
+                                    Icons.people_outline,
+                                    size: 16,
+                                    color:
+                                        primaryTextColor ?? colorScheme.primary,
+                                  ),
                                 ),
                               ),
                             ],

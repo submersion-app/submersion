@@ -9,6 +9,8 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -233,6 +235,16 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
     onChanged: _setQuery,
     child: child,
   );
+
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedDiveCenterIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.diveCenters);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -792,7 +804,23 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
                 onCheckChanged: onCheckChanged,
               ),
             };
-            return KeyboardListItem(navigationKey: center.id, child: tile);
+            return KeyboardListItem(
+              navigationKey: center.id,
+              child: HoldToEdit(
+                onEdit:
+                    _isSelectionMode ||
+                        // The pane, not the map, holds a sitting for it.
+                        (!widget.isMapMode && center.id == widget.selectedId)
+                    ? null
+                    : () => openForEdit(
+                        context,
+                        ref,
+                        '/dive-centers/${center.id}',
+                        onLeave: () => _markOpenedForEdit(center.id),
+                      ),
+                child: tile,
+              ),
+            );
           },
         ),
       ),

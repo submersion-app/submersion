@@ -65,8 +65,12 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
     return tile(
       head,
       footer: footer,
-      wrapHead: (row) =>
-          KeyboardListItem(navigationKey: head.navKey, child: row),
+      // The hold covers the assembly's own row, not its fold strip or its
+      // parts, which each hold to edit themselves.
+      wrapHead: (row) => KeyboardListItem(
+        navigationKey: head.navKey,
+        child: _holdToEdit(head.item, row),
+      ),
     );
   }
 
@@ -98,6 +102,8 @@ extension _EquipmentListAssemblyCards on _EquipmentListContentState {
             : () => _toggleFold(foldKey, collapsed),
         detail: detail,
         showHoseLength: showHoseLength,
+        // The hold covers the row, not the part's own fold chevron.
+        wrapRow: (row) => _holdToEdit(item, row),
       ),
     );
   }

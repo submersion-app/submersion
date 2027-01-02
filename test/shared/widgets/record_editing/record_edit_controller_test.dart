@@ -47,6 +47,36 @@ RecordEditController<_Rec> _controller({
 }
 
 void main() {
+  group('unlockAndOpen (#5746)', () {
+    test('unlocks through the page and opens the card', () {
+      final controller = _controller();
+
+      controller.unlockAndOpen('notes', () => controller.unlock(const _Rec()));
+
+      expect(controller.isUnlocked, isTrue);
+      expect(controller.openCardIds, {'notes'});
+    });
+
+    test('an unlock that refuses opens nothing', () {
+      final controller = _controller();
+
+      controller.unlockAndOpen('notes', () {});
+
+      expect(controller.isUnlocked, isFalse);
+      expect(controller.openCardIds, isEmpty);
+    });
+
+    test('on an unlocked page it only opens the card', () {
+      final controller = _controller()..unlock(const _Rec());
+      var unlocks = 0;
+
+      controller.unlockAndOpen('notes', () => unlocks++);
+
+      expect(unlocks, 0);
+      expect(controller.openCardIds, {'notes'});
+    });
+  });
+
   test('starts locked with no session', () {
     final controller = _controller();
 
