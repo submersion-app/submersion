@@ -33,6 +33,7 @@ void main() {
     required double depth,
     required double temp,
     required double cns,
+    bool reportsMaxDepth = true,
   }) async {
     final id = '$diveId-$computerId';
     await db
@@ -43,7 +44,7 @@ void main() {
             diveId: diveId,
             computerId: Value(computerId),
             isPrimary: Value(primary),
-            maxDepth: Value(depth),
+            maxDepth: Value(reportsMaxDepth ? depth : null),
             duration: const Value(1200),
             waterTemp: Value(temp),
             cns: Value(cns),
@@ -66,13 +67,15 @@ void main() {
     );
   }
 
-  /// One half: 'file' recorded [depth] and, [withDc], 'dc' 1 m more.
+  /// One half: 'file' recorded [depth] and, [withDc], 'dc' 1 m more, which
+  /// its source row says only if [dcReportsMaxDepth].
   Future<void> addHalf(
     String id, {
     required int startMs,
     required double depth,
     required double temp,
     bool withDc = true,
+    bool dcReportsMaxDepth = true,
   }) async {
     await db
         .into(db.dives)
@@ -108,19 +111,27 @@ void main() {
         depth: depth + 1,
         temp: temp + 2,
         cns: depth,
+        reportsMaxDepth: dcReportsMaxDepth,
       );
     }
   }
 
-  /// Two halves 10 minutes apart, 20 m then 12 m, combined into one dive.
-  Future<String> combined({bool withDc = true}) async {
+  /// Two halves [gapSeconds] apart, 20 m then [secondDepth], combined into
+  /// one dive.
+  Future<String> combined({
+    bool withDc = true,
+    int gapSeconds = 600,
+    double secondDepth = 12,
+    bool secondReportsMaxDepth = true,
+  }) async {
     await addHalf('h1', startMs: start, depth: 20, temp: 18, withDc: withDc);
     await addHalf(
       'h2',
-      startMs: start + 1800 * 1000,
-      depth: 12,
+      startMs: start + (1200 + gapSeconds) * 1000,
+      depth: secondDepth,
       temp: 16,
       withDc: withDc,
+      dcReportsMaxDepth: secondReportsMaxDepth,
     );
     final outcome = await DiveMergeService(
       DiveRepository(),
@@ -205,6 +216,28 @@ void main() {
     expect(row.otu, 20);
     // 18 minutes of each half, and none of the time between them.
     expect(row.bottomTime, 2160);
+  });
+
+  test('halves that meet at one second are both shown', () async {
+    final id = await combined(gapSeconds: 0);
+
+    await switchTo(id, 'dc');
+
+    final series = await live(id);
+    expect({for (final s in series) s.sourceId}, hasLength(2));
+    expect([for (final s in series) s.computerId], ['dc', 'dc']);
+    expect(series.first.summary.endTimestamp, 1200);
+    expect(series.last.summary.startTimestamp, 1200);
+    expect((await dive(id)).runtime, 2400);
+  });
+
+  test('a half whose source reports no maximum depth counts with the deepest '
+      'sample of its profile', () async {
+    final id = await combined(secondDepth: 30, secondReportsMaxDepth: false);
+
+    await switchTo(id, 'dc');
+
+    expect((await dive(id)).maxDepth, 31);
   });
 
   test('switching back gives a combined dive its own figures again', () async {

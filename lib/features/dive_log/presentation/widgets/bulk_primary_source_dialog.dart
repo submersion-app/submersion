@@ -30,22 +30,6 @@ class BulkPrimarySourceDialog extends StatefulWidget {
 class _BulkPrimarySourceDialogState extends State<BulkPrimarySourceDialog> {
   late PrimarySourceChoice _chosen = widget.choices.first;
 
-  /// The computer's name, with its serial number or file where another
-  /// choice reads the same: a file import and a download of one computer
-  /// are registered as two.
-  String _nameOf(PrimarySourceChoice choice, SourceNameLabels labels) {
-    final name = resolveSourceName(choice.source, labels);
-    final shared = widget.choices.any(
-      (c) =>
-          c.computerId != choice.computerId &&
-          resolveSourceName(c.source, labels) == name,
-    );
-    final detail = shared
-        ? choice.source.computerSerial ?? choice.source.sourceFileName
-        : null;
-    return detail == null ? name : '$name ($detail)';
-  }
-
   String _countsOf(PrimarySourceChoice choice) {
     final l10n = context.l10n;
     return [
@@ -60,7 +44,11 @@ class _BulkPrimarySourceDialogState extends State<BulkPrimarySourceDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final labels = sourceNameLabelsFor(context);
+    final names = distinctSourceNames(
+      [for (final choice in widget.choices) choice.source],
+      sourceNameLabelsFor(context),
+      downloaded: l10n.universalImport_compare_downloaded,
+    );
     return AlertDialog(
       scrollable: true,
       title: Text(l10n.diveLog_selection_tooltip_setPrimarySource),
@@ -85,10 +73,10 @@ class _BulkPrimarySourceDialogState extends State<BulkPrimarySourceDialog> {
             },
             child: Column(
               children: [
-                for (final choice in widget.choices)
+                for (final (index, choice) in widget.choices.indexed)
                   RadioListTile<PrimarySourceChoice>(
                     value: choice,
-                    title: Text(_nameOf(choice, labels)),
+                    title: Text(names[index]),
                     subtitle: Text(_countsOf(choice)),
                   ),
               ],

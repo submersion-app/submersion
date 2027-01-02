@@ -88,6 +88,7 @@ PrimarySourceChoice _choice(
   String computerId, {
   String name = 'Reef Computer',
   String? serial,
+  String? sourceFormat,
   List<String> dives = const ['d1'],
   int alreadyPrimary = 0,
   int withoutData = 0,
@@ -99,6 +100,7 @@ PrimarySourceChoice _choice(
     computerId: computerId,
     computerModel: name,
     computerSerial: serial,
+    sourceFormat: sourceFormat,
     isPrimary: false,
     importedAt: DateTime.utc(2026),
     createdAt: DateTime.utc(2026),
@@ -235,6 +237,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.undone, 1);
     expect(find.text('Primary source put back'), findsOneWidget);
+  });
+
+  testWidgets('a file import and a download of one computer are told apart', (
+    tester,
+  ) async {
+    final service = _FakeService([
+      _choice('dc', serial: '111', sourceFormat: 'dive_computer'),
+      _choice('file', serial: '111', sourceFormat: 'uddf', dives: ['d3']),
+    ]);
+    await pumpList(tester, service);
+
+    await invoke(tester);
+
+    expect(find.text('Reef Computer (Downloaded)'), findsOneWidget);
+    await tester.tap(find.text('Reef Computer (Imported File)'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Set as primary'));
+    await tester.pumpAndSettle();
+    expect(service.applied, [
+      [(diveId: 'd3', sourceId: 'd3-file')],
+    ]);
   });
 
   testWidgets('cancelling changes nothing and keeps the selection', (

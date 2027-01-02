@@ -63,10 +63,11 @@ List<DiveDataSourcesData> shownDataSourceRows(
 /// A Combine keeps one source row and one profile per segment, so no one row
 /// of them reports the whole dive. [source] is the first of [rows] with the
 /// figures of all segments, worked out as the Combine worked out the dive's:
-/// the deepest depth, the coldest temperature, the CNS the last segment ended
-/// on, the OTU summed, the average over the time under water, and the deco
-/// settings of the first segment that reports any. [bottomTimeSeconds] is the
-/// segments' summed.
+/// the deepest depth (off a segment's samples where its row reports none),
+/// the coldest temperature, the CNS the last segment ended on, the OTU
+/// summed, the average over the time under water, and the deco settings of
+/// the first segment that reports any. [bottomTimeSeconds] is the segments'
+/// summed.
 ///
 /// A recording of one segment, which includes one stored twice, is its first
 /// row as it is, with no bottom time worked out here.
@@ -91,6 +92,7 @@ WholeRecording wholeRecording(
   var area = 0.0;
   var weight = 0;
   var bottom = 0;
+  final depths = <double>[];
   for (final (index, segment) in segments.indexed) {
     final startMs = _startMs(segment)!;
     final endMs =
@@ -98,6 +100,10 @@ WholeRecording wholeRecording(
         (index + 1 < segments.length ? _startMs(segments[index + 1]) : null);
     final seconds = endMs == null ? null : (endMs - startMs) ~/ 1000;
     final samples = _samplesOf(segment, series, seconds: seconds);
+    final deepest =
+        segment.maxDepth ??
+        (samples.isEmpty ? null : samples.map((s) => s.depth).reduce(max));
+    if (deepest != null) depths.add(deepest);
     final profile = _meanDepth(samples);
     final span = profile?.span ?? seconds ?? 0;
     final average = profile?.mean ?? segment.avgDepth;
@@ -119,7 +125,6 @@ WholeRecording wholeRecording(
     for (final s in segments)
       if (s.waterTemp case final temp? when isPlausibleWaterTemp(temp)) temp,
   ];
-  final depths = [for (final s in segments) ?s.maxDepth];
   final cns = [for (final s in segments) ?s.cns];
   final otu = [for (final s in segments) ?s.otu];
   final deco = segments.firstWhere(

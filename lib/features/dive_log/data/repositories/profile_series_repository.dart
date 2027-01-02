@@ -627,7 +627,8 @@ class ProfileSeriesRepository {
   ///
   /// The overlap test uses the stored `start_timestamp` / `end_timestamp`
   /// summary columns, so no blob is decoded: a superseding generation shares
-  /// its original's range, and two segments of one dive do not.
+  /// its original's range, and two segments of one dive do not. What counts
+  /// as overlapping is [seriesCollide].
   Future<List<String>> promoteWinnerOwnedBy(
     String diveId, {
     required String? sourceId,
@@ -669,9 +670,7 @@ class ProfileSeriesRepository {
     final winners = <DiveProfileSeriesRow>[];
     for (final candidate in owned) {
       final superseded = winners.any(
-        (winner) =>
-            candidate.startTimestamp <= winner.endTimestamp &&
-            winner.startTimestamp <= candidate.endTimestamp,
+        (winner) => seriesCollide(_recordedBy(candidate), _recordedBy(winner)),
       );
       if (!superseded) winners.add(candidate);
     }
@@ -1545,6 +1544,12 @@ class ProfileSeriesRepository {
             : t.computerId.equals(computerId));
     return bySource | byComputer;
   }
+
+  static RecordedSpan _recordedBy(DiveProfileSeriesRow row) => (
+    sourceId: row.sourceId,
+    start: row.startTimestamp,
+    end: row.endTimestamp,
+  );
 
   Expression<bool> _ownedByAny(
     $DiveProfileSeriesTable t,
