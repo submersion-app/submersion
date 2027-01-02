@@ -12,7 +12,10 @@ A job that calls a reusable workflow is exempt: GitHub does not allow
 A release secret at the workflow level (a top-level `env:`) is refused
 outright: it reaches every job, including those that name no environment.
 
-Pure stdlib, like check_ci_success_gate.py, whose job parser this reuses.
+Pure stdlib, like check_workflow_run_guard.py, whose job parser this reuses.
+It reads any indentation. In a workflow that uses a release secret, a job it
+cannot read is a violation, never a pass: a header that is not a plain job id,
+or content from a YAML alias in a job that does not name the environment.
 
 Usage: check_release_environment.py [workflow.yml ...]
 """
@@ -22,7 +25,13 @@ import os
 import re
 import sys
 
-from check_ci_success_gate import _job_lines
+from check_workflow_run_guard import (
+    _JOBS_KEY,
+    _indent,
+    _is_blank,
+    _is_top_level_key,
+    _parse_jobs,
+)
 
 ENVIRONMENT = "release"
 
@@ -39,57 +48,100 @@ REPOSITORY_SECRETS = frozenset(
     }
 )
 
-_SECRET = re.compile(r"\bsecrets(?:\.|\[['\"])([A-Za-z_][A-Za-z0-9_]*)")
-_USES = re.compile(r"^    uses:")
-_ENVIRONMENT = re.compile(r"^    environment:\s*([^\s#]*)")
-_ENVIRONMENT_NAME = re.compile(r"^      name:\s*([^\s#]+)")
+# GitHub reads context and secret names in any letter case.
+_SECRET = re.compile(
+    r"\bsecrets(?:\.|\[['\"])([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE
+)
+# The context used any other way, as in `toJSON(secrets)` or
+# `secrets[matrix.key]`, can reach every secret. Only inside `${{ }}`, since
+# `secrets:` is also a key. `outputs.secrets` is another context's property.
+_EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}", re.DOTALL)
+_UNNAMED_SECRET = re.compile(
+    r"(?<![\w.-])secrets\b(?!\.[A-Za-z_]|\[['\"])", re.IGNORECASE
+)
+UNNAMED = "secrets it does not name"
+
+# A job's own keys, matched only at the indentation of the job's first key.
+_USES = re.compile(r"^\s+uses:")
+_ENVIRONMENT = re.compile(r"^\s+environment:\s*([^\s#]*)")
+_ENVIRONMENT_NAME = re.compile(r"^\s+name:\s*([^\s#]+)")
+# A line whose whole value is an alias: `steps: *steps`, `- *step`, `<<: *job`.
+_ALIAS = re.compile(r"^\s*(?:-\s+)?(?:[\w<-]+\s*:\s*)?\*[\w-]+\s*(?:#.*)?$")
+
+
+def _has_key(body, key):
+    """Return True if the job itself, not a step in it, has the key."""
+    return any(
+        _indent(line) == _indent(body[0]) and key.match(line) for line in body
+    )
 
 
 def _environment(body):
     """Return the environment a job names, or None."""
     for index, line in enumerate(body):
         match = _ENVIRONMENT.match(line)
-        if not match:
+        if not match or _indent(line) != _indent(body[0]):
             continue
         if match.group(1):
             return match.group(1).strip("'\"")
         for child in body[index + 1:]:
-            if not child.startswith("      "):
+            if _indent(child) <= _indent(line):
                 return None
             name = _ENVIRONMENT_NAME.match(child)
-            if name:
+            if name and _indent(child) == _indent(body[index + 1]):
                 return name.group(1).strip("'\"")
     return None
 
 
 def _release_secrets(lines):
     """Return the sorted release secrets the lines use, comments aside."""
-    code = [line for line in lines if not line.lstrip().startswith("#")]
-    return sorted(set(_SECRET.findall("\n".join(code))) - REPOSITORY_SECRETS)
+    code = "\n".join(line for line in lines if not _is_blank(line))
+    names = {name.upper() for name in _SECRET.findall(code)} - REPOSITORY_SECRETS
+    unnamed = any(map(_UNNAMED_SECRET.search, _EXPRESSION.findall(code)))
+    return sorted(names) + ([UNNAMED] if unnamed else [])
 
 
 def workflow_level_secrets(text):
     """Return the release secrets used outside the `jobs:` block."""
     outside, in_jobs = [], False
     for line in text.splitlines():
-        if re.match(r"[^\s#]", line):
-            in_jobs = line.startswith("jobs:")
+        if _is_top_level_key(line):
+            in_jobs = bool(_JOBS_KEY.match(line))
         if not in_jobs:
             outside.append(line)
     return _release_secrets(outside)
 
 
+def _own_jobs(text):
+    """Yield (job, its lines) for each job that runs here, blank lines aside.
+
+    Left out are the jobs that call a reusable workflow.
+    """
+    for job, lines in _parse_jobs(text)[0]:
+        body = [line for line in lines if not _is_blank(line)]
+        if body and not _has_key(body, _USES):
+            yield job, body
+
+
 def release_jobs(text):
     """Return (job, [secret names], environment) for each job that uses one."""
-    found = []
-    for job, lines in _job_lines(text):
-        body = [ln for ln in lines if not ln.lstrip().startswith("#")]
-        if any(_USES.match(line) for line in body):
-            continue
-        names = _release_secrets(body)
-        if names:
-            found.append((job, names, _environment(body)))
-    return found
+    found = [
+        (job, _release_secrets(body), _environment(body))
+        for job, body in _own_jobs(text)
+    ]
+    return [entry for entry in found if entry[1]]
+
+
+def unreadable(text):
+    """Return one message per job that may use a release secret unseen."""
+    if not _release_secrets(text.splitlines()):
+        return []
+    return _parse_jobs(text)[1] + [
+        f"{job}: takes part of itself from a YAML alias, which may use a"
+        f" release secret, but does not set `environment: {ENVIRONMENT}`"
+        for job, body in _own_jobs(text)
+        if _environment(body) != ENVIRONMENT and any(map(_ALIAS.match, body))
+    ]
 
 
 def problems(text):
@@ -104,7 +156,7 @@ def problems(text):
         f" `environment: {ENVIRONMENT}`"
         for job, names, environment in release_jobs(text)
         if environment != ENVIRONMENT
-    ]
+    ] + unreadable(text)
 
 
 def workflow_files(root="."):

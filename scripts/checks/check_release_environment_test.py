@@ -65,6 +65,41 @@ class ProblemsTest(unittest.TestCase):
         body = "    steps:\n      - run: echo ${{ secrets['STORE_KEY'] }}\n"
         self.assertEqual(len(guard.problems(workflow(body))), 1)
 
+    def test_the_context_counts_in_any_letter_case(self):
+        # GitHub reads context and secret names without regard to case.
+        for spelling in ("Secrets.STORE_KEY", "SECRETS['store_key']"):
+            body = "    steps:\n      - run: echo ${{ %s }}\n" % spelling
+            self.assertEqual(
+                guard.problems(workflow(body)),
+                ["ship: uses STORE_KEY but does not set `environment: release`"],
+                spelling,
+            )
+        body = "    steps:\n      - run: echo ${{ secrets.github_token }}\n"
+        self.assertEqual(guard.problems(workflow(body)), [])
+
+    def test_secrets_read_without_a_name_need_the_environment(self):
+        for spelling in (
+            "toJSON(secrets)",
+            "secrets[matrix.key]",
+            "secrets[format('{0}_KEY', matrix.store)]",
+            "join(secrets.*, ',')",
+        ):
+            body = "    steps:\n      - run: echo ${{ %s }}\n" % spelling
+            self.assertEqual(
+                guard.problems(workflow(body)),
+                [
+                    "ship: uses secrets it does not name but does not set"
+                    " `environment: release`"
+                ],
+                spelling,
+            )
+            covered = "    environment: release\n" + body
+            self.assertEqual(guard.problems(workflow(covered)), [], spelling)
+
+    def test_another_contexts_secrets_property_does_not_count(self):
+        body = "    steps:\n      - run: echo ${{ needs.scan.outputs.secrets }}\n"
+        self.assertEqual(guard.problems(workflow(body)), [])
+
     def test_a_commented_out_secret_does_not_count(self):
         body = "    steps:\n      # ${{ secrets.STORE_KEY }}\n      - run: echo\n"
         self.assertEqual(guard.problems(workflow(body)), [])
@@ -107,6 +142,61 @@ class ProblemsTest(unittest.TestCase):
             "      - run: ${{ secrets.B_KEY }}\n"
         )
         self.assertIn("uses A_KEY, B_KEY but", guard.problems(workflow(body))[0])
+
+
+class LayoutTest(unittest.TestCase):
+    """What the parser cannot read is a problem, never a pass."""
+
+    COVERED = workflow("    environment: release\n" + STEP)
+
+    def test_any_indentation_is_read(self):
+        def wide(text):
+            return "".join(
+                " " * (len(line) - len(line.lstrip())) + line
+                for line in text.splitlines(keepends=True)
+            )
+
+        self.assertEqual(
+            guard.problems(wide(workflow(STEP))),
+            ["ship: uses STORE_KEY but does not set `environment: release`"],
+        )
+        mapping = "    environment:\n      name: release\n"
+        self.assertEqual(guard.problems(wide(workflow(mapping + STEP))), [])
+        caller = "    uses: ./a.yml\n    secrets:\n      K: ${{ secrets.K }}\n"
+        self.assertEqual(guard.problems(wide(workflow(caller))), [])
+
+    def test_a_quoted_job_id_is_not_part_of_the_job_above(self):
+        self.assertEqual(
+            guard.problems(self.COVERED + '  "upload":\n' + STEP),
+            ["upload: uses STORE_KEY but does not set `environment: release`"],
+        )
+
+    def test_a_job_that_cannot_be_read_is_reported(self):
+        for header in ("upload: &upload", "? upload"):
+            found = guard.problems(self.COVERED + f"  {header}\n" + STEP)
+            self.assertEqual(len(found), 1, header)
+            self.assertIn(f"`{header}`", found[0])
+
+    def test_an_unreadable_job_is_fine_where_no_release_secret_is_used(self):
+        steps = "    steps:\n      - run: echo ${{ secrets.GITHUB_TOKEN }}\n"
+        self.assertEqual(guard.problems(workflow(steps) + "  x: &x\n" + steps), [])
+
+    def test_an_alias_outside_the_environment_is_reported(self):
+        # The steps, and the secrets in them, are written in another job.
+        anchored = self.COVERED.replace("    steps:", "    steps: &steps")
+        self.assertEqual(
+            guard.problems(anchored + "  upload:\n    steps: *steps\n"),
+            [
+                "upload: takes part of itself from a YAML alias, which may use"
+                " a release secret, but does not set `environment: release`"
+            ],
+        )
+        self.assertEqual(
+            guard.problems(
+                anchored + "  upload:\n    environment: release\n    steps: *steps\n"
+            ),
+            [],
+        )
 
 
 class MainTest(unittest.TestCase):
