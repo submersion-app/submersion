@@ -82,8 +82,10 @@ void main() {
   Rect pane(WidgetTester tester) =>
       tester.getRect(find.byType(PlanResultsSheet));
 
-  Finder row(PlanIssueKey key) =>
-      find.byKey(ValueKey('planIssueRow-${key.$1.name}-${key.$2.name}'));
+  Finder row(Object key) {
+    final (type, severity) = key as PlanIssueKey;
+    return find.byKey(ValueKey('planIssueRow-${type.name}-${severity.name}'));
+  }
 
   double scrollOffset(WidgetTester tester) => tester
       .state<ScrollableState>(

@@ -209,6 +209,49 @@ void main() {
     },
   );
 
+  test('travel draws split at same-mix cylinder eligibility boundaries', () {
+    for (final tanks in [
+      [
+        _bailout('deep', volume: 7, pressure: 150, switchDepth: 40),
+        _bailout('shallow', volume: 24, pressure: 500, switchDepth: 20),
+      ],
+      [
+        _bailout('shallow', volume: 24, pressure: 500, switchDepth: 20),
+        _bailout('deep', volume: 7, pressure: 150, switchDepth: 40),
+      ],
+    ]) {
+      final outcome = const BailoutSolver(
+        config: PlanEngineConfig(reservePressure: 0),
+      ).solve(_plan(tanks))!;
+      expect(outcome.sufficient, isTrue);
+      expect(_usage(outcome, 'shallow').litersUsed, greaterThan(0));
+      expect(
+        _usage(outcome, 'deep').remainingPressure,
+        greaterThanOrEqualTo(0),
+      );
+    }
+  });
+
+  test('an unused empty same-mix cylinder is not reported as gas out', () {
+    final outcome =
+        const BailoutSolver(config: PlanEngineConfig(reservePressure: 0)).solve(
+          _plan([
+            _bailout('empty', volume: 12, pressure: 0),
+            _bailout('full', volume: 24, pressure: 500),
+          ]),
+        )!;
+
+    expect(
+      outcome.issues.where(
+        (issue) =>
+            issue.tankId == 'empty' &&
+            issue.type == PlanIssueType.bailoutGasOut,
+      ),
+      isEmpty,
+    );
+    expect(outcome.sufficient, isTrue);
+  });
+
   test('gas an authored off-loop leg already took is balanced against', () {
     // Ten minutes off the loop on cylinder a at 40 m, then back on the loop:
     // the bailout draws b first, so both end at the same fraction.

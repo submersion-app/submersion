@@ -3,6 +3,11 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 /// What identifies one warning row: the type and severity it groups by.
 typedef PlanIssueKey = (PlanIssueType, PlanIssueSeverity);
 
+/// The identity used when a warning is selected from the chart or list.
+/// Ordinary warnings retain [PlanIssueKey] compatibility; cylinder-specific
+/// bailout warnings use their cylinder-aware string identity.
+typedef PlanIssueSelectionKey = Object;
+
 /// One warning row standing in for every [PlanIssue] of the same type and
 /// severity. [issue] is the representative the row is rendered from and
 /// [count] how many raw issues it covers.
@@ -13,6 +18,9 @@ class GroupedPlanIssue {
   final int count;
 
   PlanIssueKey get key => (issue.type, issue.severity);
+
+  PlanIssueSelectionKey get selectionKey =>
+      _isCylinderSpecific(issue) ? identity : key;
 
   /// Bailout warnings are cylinder-specific even when their type and
   /// severity match. Other engine warnings retain the historical grouping.

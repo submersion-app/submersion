@@ -16,7 +16,9 @@ class PlanIssueMarker {
   PlanIssueSeverity get severity => groups.first.issue.severity;
 
   /// The list rows this marker stands for.
-  Set<PlanIssueKey> get keys => {for (final g in groups) g.key};
+  Set<PlanIssueSelectionKey> get keys => {
+    for (final g in groups) g.selectionKey,
+  };
 }
 
 /// One marker per warnings-list row that happens at a moment in the dive,

@@ -64,7 +64,7 @@ List<PlacedIssueMarker> placeIssueMarkers({
   required List<PlanIssueMarker> markers,
   required PlanChartGeometry geometry,
   required double Function(double timeSeconds) depthAt,
-  Set<PlanIssueKey> highlighted = const {},
+  Set<PlanIssueSelectionKey> highlighted = const {},
   double mergeDistance = 16,
 }) {
   final plot = geometry.plotRect;

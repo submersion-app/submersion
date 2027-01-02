@@ -101,6 +101,7 @@ void main() {
 
     expect(markers, hasLength(2));
     expect(markers.map((marker) => marker.runtimeSeconds), [120, 600]);
+    expect(markers[0].keys, isNot(markers[1].keys));
     expect(markers.map((marker) => marker.groups.single.issue.tankId), [
       'deco',
       'deep',

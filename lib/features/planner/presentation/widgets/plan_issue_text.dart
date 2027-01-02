@@ -38,6 +38,16 @@ String planIssueText(
   PlanIssue issue,
   UnitFormatter units,
 ) {
+  String bailoutDetail(String summary) {
+    if (issue.tankId == null) return summary;
+    final cylinder = issue.tankName ?? issue.tankId!;
+    final remaining = units.formatPressure(issue.value);
+    final depth = units.formatDepth(issue.atDepth, decimals: 0);
+    final runtime = formatHoursMinutes(Duration(seconds: issue.atRuntime ?? 0));
+    return '$summary\n$cylinder · ${l10n.diveLog_ccr_label_remaining}: '
+        '$remaining · $depth · $runtime';
+  }
+
   switch (issue.type) {
     case PlanIssueType.ppO2High:
       return l10n.divePlanner_warning_ppO2High(
@@ -104,11 +114,13 @@ String planIssueText(
     case PlanIssueType.gasOut:
       return l10n.divePlanner_warning_gasOut;
     case PlanIssueType.bailoutReserveViolation:
-      return l10n.plannerCanvas_issue_bailoutReserve(
-        units.formatPressure(issue.threshold ?? 0),
+      return bailoutDetail(
+        l10n.plannerCanvas_issue_bailoutReserve(
+          units.formatPressure(issue.threshold ?? 0),
+        ),
       );
     case PlanIssueType.bailoutGasOut:
-      return l10n.plannerCanvas_issue_bailoutGasOut;
+      return bailoutDetail(l10n.plannerCanvas_issue_bailoutGasOut);
     case PlanIssueType.ndlExceededNoDecoGas:
       return l10n.plannerCanvas_issue_noDecoGas;
     case PlanIssueType.noBailoutCarried:

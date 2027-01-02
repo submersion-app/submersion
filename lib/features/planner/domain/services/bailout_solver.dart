@@ -137,11 +137,13 @@ class BailoutGasGap {
 /// into a scenario that never occurred.
 class BailoutTankLimit {
   final PlanTankUsage usage;
+  final String tankName;
   final int runtimeSeconds;
   final double depthMeters;
 
   const BailoutTankLimit({
     required this.usage,
+    required this.tankName,
     required this.runtimeSeconds,
     required this.depthMeters,
   });
@@ -771,6 +773,7 @@ class BailoutSolver {
                 usage.remainingPressure! < limit.usage.remainingPressure!) {
               limit = BailoutTankLimit(
                 usage: usage,
+                tankName: tank.name ?? tank.id,
                 runtimeSeconds: points[i].runtimeSeconds,
                 depthMeters: points[i].depthMeters,
               );
@@ -943,9 +946,10 @@ class BailoutSolver {
   List<PlanIssue> _bailoutIssuesForLimits(List<BailoutTankLimit> limits) => [
     for (final limit in limits)
       if (limit.usage.remainingPressure case final remaining?)
-        if (limit.usage.litersUsed >
-                (limit.usage.totalLiters ?? double.infinity) ||
-            remaining <= 0)
+        if (limit.usage.litersUsed > 0 &&
+            (limit.usage.litersUsed >
+                    (limit.usage.totalLiters ?? double.infinity) ||
+                remaining <= 0))
           PlanIssue(
             type: PlanIssueType.bailoutGasOut,
             severity: PlanIssueSeverity.critical,
@@ -953,6 +957,7 @@ class BailoutSolver {
             atRuntime: limit.runtimeSeconds,
             atDepth: limit.depthMeters,
             tankId: limit.usage.tankId,
+            tankName: limit.tankName,
             value: remaining,
             threshold: 0,
           )
@@ -966,6 +971,7 @@ class BailoutSolver {
             atRuntime: limit.runtimeSeconds,
             atDepth: limit.depthMeters,
             tankId: limit.usage.tankId,
+            tankName: limit.tankName,
             value: remaining,
             threshold: config.reservePressure,
           ),
@@ -1225,6 +1231,47 @@ class BailoutSolver {
       previousFHe = fHe;
     }
 
+    List<AscentLeg> splitAtCylinderEligibility(AscentLeg leg) {
+      final gas = bailoutPlan.gasForDepth(leg.fromDepth);
+      final boundaries = <double>[
+        leg.fromDepth,
+        for (var i = 0; i < bailoutTanks.length; i++)
+          if (i < bailoutPlan.gases.length &&
+              (bailoutTanks[i].gasMix.o2 / 100.0 - gas.fO2).abs() <
+                  sameMixTolerance &&
+              (bailoutTanks[i].gasMix.he / 100.0 - gas.fHe).abs() <
+                  sameMixTolerance)
+            if (bailoutPlan.gases[i].maxPpO2Mod < leg.fromDepth - 1e-9 &&
+                bailoutPlan.gases[i].maxPpO2Mod > leg.toDepth + 1e-9)
+              bailoutPlan.gases[i].maxPpO2Mod,
+        leg.toDepth,
+      ]..sort((a, b) => b.compareTo(a));
+      final unique = <double>[];
+      for (final boundary in boundaries) {
+        if (unique.isEmpty || (unique.last - boundary).abs() > 1e-9) {
+          unique.add(boundary);
+        }
+      }
+      final spans = <AscentLeg>[];
+      var elapsed = 0;
+      for (var i = 1; i < unique.length; i++) {
+        final spanTo = unique[i];
+        final spanEnd = i == unique.length - 1
+            ? leg.seconds
+            : (leg.seconds *
+                      (leg.fromDepth - spanTo) /
+                      (leg.fromDepth - leg.toDepth))
+                  .round();
+        spans.add((
+          fromDepth: unique[i - 1],
+          toDepth: spanTo,
+          seconds: spanEnd - elapsed,
+        ));
+        elapsed = spanEnd;
+      }
+      return spans;
+    }
+
     // Split at every gas-switch depth crossed, same as PlanEngine's own travel
     // legs (#3225): a carried gas whose MOD falls strictly between a leg's
     // ends would otherwise never appear, its whole usable window sitting
@@ -1243,33 +1290,35 @@ class BailoutSolver {
       required bool printed,
     }) {
       var legStartRuntime = startRuntime;
-      for (final span in splitAscentLeg(
+      for (final gasSpan in splitAscentLeg(
         bailoutPlan,
         fromDepth: from,
         toDepth: to,
         seconds: seconds,
       )) {
-        final gas = bailoutPlan.gasForDepth(span.fromDepth);
-        if (printed) {
-          add(
-            kind: PlanScheduleRowKind.ascent,
-            depth: span.toDepth,
-            duration: span.seconds,
-            runtime: legStartRuntime + span.seconds,
-            fO2: gas.fO2,
-            fHe: gas.fHe,
-            physicsDepth: span.fromDepth,
-            endPhysicsDepth: span.toDepth == 0 ? 0 : null,
+        for (final span in splitAtCylinderEligibility(gasSpan)) {
+          final gas = bailoutPlan.gasForDepth(span.fromDepth);
+          if (printed) {
+            add(
+              kind: PlanScheduleRowKind.ascent,
+              depth: span.toDepth,
+              duration: span.seconds,
+              runtime: legStartRuntime + span.seconds,
+              fO2: gas.fO2,
+              fHe: gas.fHe,
+              physicsDepth: span.fromDepth,
+              endPhysicsDepth: span.toDepth == 0 ? 0 : null,
+            );
+          }
+          charge(
+            tankForGas(gas.fO2, gas.fHe, span.fromDepth),
+            (legStartRuntime - point.runtimeSeconds).toDouble(),
+            span.seconds.toDouble(),
+            span.fromDepth,
+            span.toDepth,
           );
+          legStartRuntime += span.seconds;
         }
-        charge(
-          tankForGas(gas.fO2, gas.fHe, span.fromDepth),
-          (legStartRuntime - point.runtimeSeconds).toDouble(),
-          span.seconds.toDouble(),
-          span.fromDepth,
-          span.toDepth,
-        );
-        legStartRuntime += span.seconds;
       }
     }
 

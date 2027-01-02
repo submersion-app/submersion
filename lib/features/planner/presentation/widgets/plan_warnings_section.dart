@@ -32,7 +32,7 @@ class PlanWarningsSection extends ConsumerStatefulWidget {
 
 class _PlanWarningsSectionState extends ConsumerState<PlanWarningsSection> {
   final _rowKeys = <String, GlobalKey>{};
-  final _rowIssueKeys = <String, PlanIssueKey>{};
+  final _rowIssueKeys = <String, PlanIssueSelectionKey>{};
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class _PlanWarningsSectionState extends ConsumerState<PlanWarningsSection> {
     _rowKeys.removeWhere((key, _) => !shown.contains(key));
     _rowIssueKeys.removeWhere((key, _) => !shown.contains(key));
     for (final group in groups) {
-      _rowIssueKeys[group.identity] = group.key;
+      _rowIssueKeys[group.identity] = group.selectionKey;
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,12 +148,14 @@ class _IssueRow extends ConsumerWidget {
     );
     final onChart = ref.watch(
       planIssueMarkersProvider.select(
-        (markers) => markers.any((m) => m.keys.contains(group.key)),
+        (markers) => markers.any((m) => m.keys.contains(group.selectionKey)),
       ),
     );
     if (!onChart) return row;
     final picked = ref.watch(
-      highlightedPlanIssuesProvider.select((keys) => keys.contains(group.key)),
+      highlightedPlanIssuesProvider.select(
+        (keys) => keys.contains(group.selectionKey),
+      ),
     );
     return Material(
       key: ValueKey(
@@ -166,7 +168,7 @@ class _IssueRow extends ConsumerWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: () => ref.read(highlightedPlanIssuesProvider.notifier).state =
-            picked ? const {} : {group.key},
+            picked ? const {} : {group.selectionKey},
         child: row,
       ),
     );
