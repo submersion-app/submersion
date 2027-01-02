@@ -5826,6 +5826,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preDive_item_required => 'Erforderlich';
 
   @override
+  String get preDive_item_valueOptional => 'Kein Wert erforderlich';
+
+  @override
   String get preDive_item_type_check => 'Kontrollkästchen';
 
   @override
@@ -6009,6 +6012,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Messwert eingeben';
+
+  @override
+  String get preDive_runner_valueOptional => 'Freiwillig';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Kein Wert erfasst';
 
   @override
   String preDive_outOfRange_percent(String value) {

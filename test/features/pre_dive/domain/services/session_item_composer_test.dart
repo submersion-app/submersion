@@ -39,6 +39,28 @@ void main() {
   EquipmentItem gear(String id, String name) =>
       EquipmentItem(id: id, name: name, type: EquipmentType.values.first);
 
+  test('an optional value is copied into the run (#6271)', () {
+    final out = SessionItemComposer.compose(
+      templateItems: [
+        tItem(
+          0,
+          type: PreDiveItemType.value,
+          required: true,
+        ).copyWith(valueOptional: true),
+        tItem(1, type: PreDiveItemType.value, required: true),
+        // No air reading to compare with, so it runs as a plain value step.
+        tItem(
+          2,
+          type: PreDiveItemType.cellLinearity,
+          required: true,
+        ).copyWith(valueOptional: true),
+      ],
+      now: now,
+    ).items;
+    expect(out.map((i) => i.requiresValue), [false, true, false]);
+    expect(out.every((i) => i.isRequired), isTrue);
+  });
+
   test('check and value items snapshot 1:1 with minted ids', () {
     final out = SessionItemComposer.compose(
       templateItems: [

@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 820;
+  static const int currentSchemaVersion = 830;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2392,6 +2392,12 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 820: main holds 791, and open
     // PRs claim up to 810.
     820,
+    // v830: pre_dive_checklist_template_items.value_optional and
+    // pre_dive_session_items.value_optional, a required step that may be done
+    // without its reading (issue #6271). Defaulted off, no backfill; the
+    // floor does not move. Numbered 830: main holds 820, and open
+    // PRs claim up to 810.
+    830,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

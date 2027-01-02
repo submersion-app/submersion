@@ -5809,6 +5809,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get preDive_item_required => 'Kötelező';
 
   @override
+  String get preDive_item_valueOptional => 'Nem szükséges érték';
+
+  @override
   String get preDive_item_type_check => 'Jelölőnégyzet';
 
   @override
@@ -5991,6 +5994,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Adj meg egy mért értéket';
+
+  @override
+  String get preDive_runner_valueOptional => 'Nem kötelező';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Nincs rögzített érték';
 
   @override
   String preDive_outOfRange_percent(String value) {

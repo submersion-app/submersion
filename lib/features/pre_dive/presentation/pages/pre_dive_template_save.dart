@@ -181,6 +181,7 @@ PreDiveChecklistTemplateItem _templateItem(
   valueMin: item.valueMin,
   valueMax: item.valueMax,
   isRequired: item.isRequired,
+  valueOptional: item.valueOptional,
   equipmentId: item.equipmentId,
   sourceItemId: item.sourceItemId,
   createdAt: item.createdAt,

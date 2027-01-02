@@ -5835,6 +5835,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get preDive_item_required => 'Obrigatório';
 
   @override
+  String get preDive_item_valueOptional => 'Nenhum valor necessário';
+
+  @override
   String get preDive_item_type_check => 'Caixa de seleção';
 
   @override
@@ -6017,6 +6020,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Introduza uma leitura';
+
+  @override
+  String get preDive_runner_valueOptional => 'Opcional';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Nenhum valor registrado';
 
   @override
   String preDive_outOfRange_percent(String value) {

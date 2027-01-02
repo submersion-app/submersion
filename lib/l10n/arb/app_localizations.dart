@@ -8931,6 +8931,12 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get preDive_item_required;
 
+  /// No description provided for @preDive_item_valueOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'No value required'**
+  String get preDive_item_valueOptional;
+
   /// No description provided for @preDive_item_type_check.
   ///
   /// In en, this message translates to:
@@ -9233,6 +9239,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a reading'**
   String get preDive_runner_valueRequired;
+
+  /// No description provided for @preDive_runner_valueOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get preDive_runner_valueOptional;
+
+  /// No description provided for @preDive_runner_noValueRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No value recorded'**
+  String get preDive_runner_noValueRecorded;
 
   /// No description provided for @preDive_outOfRange_percent.
   ///

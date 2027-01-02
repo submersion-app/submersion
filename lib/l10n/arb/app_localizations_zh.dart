@@ -5487,6 +5487,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preDive_item_required => '必需';
 
   @override
+  String get preDive_item_valueOptional => '无需填写数值';
+
+  @override
   String get preDive_item_type_check => '复选框';
 
   @override
@@ -5665,6 +5668,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => '请输入读数';
+
+  @override
+  String get preDive_runner_valueOptional => '可选';
+
+  @override
+  String get preDive_runner_noValueRecorded => '未记录数值';
 
   @override
   String preDive_outOfRange_percent(String value) {
