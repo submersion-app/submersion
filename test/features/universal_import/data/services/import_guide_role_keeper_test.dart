@@ -18,6 +18,17 @@ import 'package:submersion/features/universal_import/presentation/providers/impo
 
 import '../../../../helpers/test_database.dart';
 
+/// A keeper whose write after the fold fails.
+class _FailingRestore extends ImportGuideRoleKeeper {
+  const _FailingRestore(super.buddies, super.dives, super.payload);
+
+  @override
+  Future<void> restore(
+    String targetDiveId,
+    Map<String, List<String>> roles,
+  ) async => throw StateError('no write');
+}
+
 /// A dive imported while Diving Log's Divemaster field still became Dive
 /// Guide, imported again and folded into the stored one (issue #6231).
 void main() {
@@ -38,6 +49,7 @@ void main() {
     String source = 'divinglog_sqlite',
     String? storedFormat = 'divingLogSqlite',
     bool downloadedToo = false,
+    bool restoreFails = false,
   }) async {
     for (final id in ['stored', 'imported']) {
       await dives.createDive(
@@ -96,6 +108,10 @@ void main() {
     await buddies.addBuddyToDiveWithRoles('stored', buddy.id, stored);
     await buddies.addBuddyToDiveWithRoles('imported', buddy.id, imported);
 
+    final payload = ImportPayload(
+      entities: const {},
+      metadata: {'source': source},
+    );
     final summary = await performConsolidations(
       indices: {0},
       diveIdByIndex: {0: 'imported'},
@@ -106,13 +122,12 @@ void main() {
       ),
       consolidationService: DiveConsolidationService(dives),
       diveRepository: dives,
-      guideRoles: ImportGuideRoleKeeper(
-        buddies,
-        dives,
-        ImportPayload(entities: const {}, metadata: {'source': source}),
-      ),
+      guideRoles: restoreFails
+          ? _FailingRestore(buddies, dives, payload)
+          : ImportGuideRoleKeeper(buddies, dives, payload),
     );
     expect(summary.consolidated, 1);
+    expect(summary.failed, 0);
     return (await buddies.getBuddiesForDive('stored')).single.roleIds;
   }
 
@@ -134,6 +149,17 @@ void main() {
         downloadedToo: true,
       ),
       [DiveRole.diveGuideId],
+    );
+  });
+
+  test('a role that cannot be put back does not undo the fold', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.diveGuideId],
+        imported: [DiveRole.diveMasterId],
+        restoreFails: true,
+      ),
+      unorderedEquals([DiveRole.diveGuideId, DiveRole.diveMasterId]),
     );
   });
 

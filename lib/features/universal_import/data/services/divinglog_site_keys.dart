@@ -91,8 +91,7 @@ class DivingLogSiteKeys {
   DivingLogSiteLocation? _sharedLocation(DivingLogRawDive dive) {
     final place = _usablePlace(dive);
     if (place == null) return null;
-    return _byPlace[(place.id, _nameAt(place, dive))] ??
-        _byPlace[(place.id, null)];
+    return _byPlace[(place.id, _nameAt(place, dive))];
   }
 
   /// What tells the sites at [place] apart: nothing when the row has a name,
