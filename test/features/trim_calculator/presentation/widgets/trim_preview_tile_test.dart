@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -49,6 +53,20 @@ void main() {
     ],
   );
 
+  // The test font is as wide in bold as in regular; the bold-text test needs
+  // a family whose bold is wider, as a phone's is.
+  const inter = 'TrimTileInter';
+  setUpAll(() async {
+    final loader = FontLoader(inter);
+    for (final weight in ['Medium', 'ExtraBold']) {
+      final bytes = File(
+        p.join('scripts', 'brand', 'fonts', 'InterDisplay-$weight.ttf'),
+      ).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await loader.load();
+  });
+
   late ProviderContainer container;
 
   Future<void> pump(
@@ -60,6 +78,8 @@ void main() {
     Dive? shown,
     BuoyancyTwinOutcome? outcome,
     TextScaler? textScaler,
+    bool? boldText,
+    String? fontFamily,
   }) async {
     await tester.binding.setSurfaceSize(Size(width, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -77,11 +97,14 @@ void main() {
           builder: (context) {
             container = ProviderScope.containerOf(context);
             return MaterialApp(
+              theme: ThemeData(fontFamily: fontFamily),
               locale: locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: textScaler, boldText: boldText),
                 child: child!,
               ),
               home: Scaffold(
@@ -380,6 +403,18 @@ void main() {
       reason: 'the two-axis verdict wraps',
     );
     expect(long, short);
+  });
+
+  testWidgets('reserves the verdict\'s height in bold when the system asks '
+      'for bold text', (tester) async {
+    // The longest verdict fits on one line here, and in bold wraps.
+    const width = 248.0 + 2 * Spacing.s12;
+    await pump(tester, width: width, fontFamily: inter);
+    final regular = tester.getSize(find.byType(TrimPreviewTile)).height;
+
+    await pump(tester, width: width, fontFamily: inter, boldText: true);
+    final bold = tester.getSize(find.byType(TrimPreviewTile)).height;
+    expect(bold, greaterThan(regular));
   });
 
   for (final width in [320.0, 1100.0]) {
