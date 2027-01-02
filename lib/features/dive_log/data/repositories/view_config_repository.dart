@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -80,6 +81,13 @@ class ViewConfigRepository {
   // Card Config
   // ---------------------------------------------------------------------------
 
+  /// The view key of the compact view's optional stats (issue #6240).
+  ///
+  /// They have a row of their own. An app from before them saves the compact
+  /// layout whole, so in that row they would be lost on every device as soon
+  /// as it did; a view key it does not know, it leaves alone.
+  static const compactOptionalStatsKey = 'compact_optional_stats';
+
   /// Returns the saved [domain.CardViewConfig] for [diverId] and [mode], or
   /// the appropriate default if none is saved.
   Future<domain.CardViewConfig> getCardConfig(
@@ -87,15 +95,44 @@ class ViewConfigRepository {
     ListViewMode mode,
   ) async {
     final row = await _rowFor(diverId, mode.name);
-
-    if (row == null) return _defaultCardConfig(mode);
-    return domain.CardViewConfig.fromJson(
-      jsonDecode(row.configJson) as Map<String, dynamic>,
-    );
+    final config = row == null
+        ? _defaultCardConfig(mode)
+        : domain.CardViewConfig.fromJson(
+            jsonDecode(row.configJson) as Map<String, dynamic>,
+          );
+    if (mode != ListViewMode.compact) return config;
+    return config.withOptionalSlots(await _compactOptionalStats(diverId));
   }
 
+  Future<Object?> _compactOptionalStats(String diverId) async {
+    final row = await _rowFor(diverId, compactOptionalStatsKey);
+    return row == null ? null : jsonDecode(row.configJson);
+  }
+
+  /// Completes, never with an error, once the last card config save is over.
+  Future<void>? _lastCardSave;
+
   /// Persists [config] as the active card config for [diverId].
+  ///
+  /// One save at a time, in the order they were asked for: the notifier does
+  /// not wait for them, and a save that reads the optional stats while an
+  /// older one is still writing would let the older stats win.
   Future<void> saveCardConfig(
+    String diverId,
+    domain.CardViewConfig config,
+  ) async {
+    final previous = _lastCardSave;
+    final done = Completer<void>();
+    _lastCardSave = done.future;
+    try {
+      await previous;
+      await _writeCardConfig(diverId, config);
+    } finally {
+      done.complete();
+    }
+  }
+
+  Future<void> _writeCardConfig(
     String diverId,
     domain.CardViewConfig config,
   ) async {
@@ -103,6 +140,19 @@ class ViewConfigRepository {
       diverId: diverId,
       viewMode: config.mode.name,
       configJson: jsonEncode(config.toJson()),
+    );
+    if (config.mode != ListViewMode.compact) return;
+
+    // Only a change is written: a stat from a newer app, which reads as empty
+    // here, stays until the diver picks another.
+    final saved = config.withOptionalSlots(
+      await _compactOptionalStats(diverId),
+    );
+    if (saved == config) return;
+    await _upsertViewConfig(
+      diverId: diverId,
+      viewMode: compactOptionalStatsKey,
+      configJson: jsonEncode(config.optionalSlotsToJson()),
     );
   }
 

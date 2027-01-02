@@ -25261,6 +25261,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Aplicar a todos os mergulhos';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Usado apenas nos mergulhos em circuito aberto';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Encher $tank';
   }
@@ -36681,6 +36685,378 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => 'Mais fotos';
+
+  @override
+  String get insights_map_group_places => 'Lugares';
+
+  @override
+  String get insights_map_layer_incidents => 'Quase acidentes';
+
+  @override
+  String get insights_map_layer_findings => 'Constatações de segurança';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Operadoras de mergulho';
+
+  @override
+  String get insights_map_layer_chambers => 'Câmaras de emergência';
+
+  @override
+  String get insights_map_layer_wishList => 'Lista de desejos';
+
+  @override
+  String get insights_map_layer_undived => 'Pontos sem mergulhos';
+
+  @override
+  String get insights_map_layer_landmarks => 'Pontos de referência';
+
+  @override
+  String get insights_map_legend_notFiltered => 'Não é afetado pelo filtro';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Incluir nível informativo';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'A revisão de segurança está desativada';
+
+  @override
+  String get insights_map_centreSize_dives => 'Mergulhos';
+
+  @override
+  String get insights_map_centreSize_fills => 'Enchimentos de gás';
+
+  @override
+  String get insights_map_centreSize_same => 'Mesmo tamanho';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'As marcas maiores têm mais mergulhos';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'As marcas maiores têm mais enchimentos de gás';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Os enchimentos do histórico de um cilindro não têm lugar e não são contados';
+
+  @override
+  String get insights_map_card_openCentre => 'Abrir operadora';
+
+  @override
+  String get insights_map_option_rings => 'Anéis de distância';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Não confirmada para emergências de mergulho';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Distância em linha reta, não tempo de viagem.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Esta lista não está completa. Um lugar sem anel pode ter uma câmara.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Ainda não há pontos a partir dos quais medir';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Diretório de câmaras';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Ainda sem mergulhos';
+
+  @override
+  String get insights_map_card_onWishList => 'Numa lista de desejos';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from a $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count de ar';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count de nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count de oxigênio';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count de trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count de heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count sem mistura registrada';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Anéis a $near, $mid e $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'O mais próximo dos seus pontos: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Verificada em $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Profundidade: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Rumo: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quase acidentes',
+      one: '$count quase acidente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quase acidentes não podem ser colocados no mapa',
+      one: '$count quase acidente não pode ser colocado no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos desta visualização não foram revisados',
+      one: '$count mergulho desta visualização não foi revisado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'As constatações de $count mergulhos sem ponto não estão no mapa',
+      one: 'As constatações de $count mergulho sem ponto não estão no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count constatações',
+      one: '$count constatação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings em $count mergulhos',
+      one: '$findings em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operadoras de mergulho',
+      one: '$count operadora de mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operadoras de mergulho não têm posição',
+      one: '$count operadora de mergulho não tem posição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enchimentos de gás não indicam operadora de mergulho',
+      one: '$count enchimento de gás não indica operadora de mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enchimentos de gás',
+      one: '$count enchimento de gás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count câmaras',
+      one: '$count câmara',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count câmaras não têm posição',
+      one: '$count câmara não tem posição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dos seus pontos estão a mais de $distance de uma câmara desta lista',
+      one:
+          '$count dos seus pontos está a mais de $distance de uma câmara desta lista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos desejados',
+      one: '$count ponto desejado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos desejados não têm posição',
+      one: '$count ponto desejado não tem posição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos sem mergulhos',
+      one: '$count ponto sem mergulhos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos sem mergulhos não têm posição',
+      one: '$count ponto sem mergulhos não tem posição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aproxime para ver $count pontos de referência',
+      one: 'Aproxime para ver $count ponto de referência',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos de referência não podem ser colocados no mapa',
+      one: '$count ponto de referência não pode ser colocado no mapa',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle =>
@@ -59732,6 +60108,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Estatística 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Estatística 3 (opcional)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Estatística 4 (opcional)';
+
+  @override
+  String get columnConfig_slot_empty => 'Vazio';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'As estatísticas opcionais só aparecem quando a lista é larga o suficiente, a 4 por último. A altura das linhas não muda.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Subtítulo';
 
   @override
@@ -73802,6 +74191,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Defina quanto mais fundo e longo vão os planos de contingência e escolha a regra e a fração de retorno.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Até onde vão os planos de contingência.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Defina quanto mais fundo e longo vão os planos de contingência.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

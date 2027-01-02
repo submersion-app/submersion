@@ -56,6 +56,7 @@ class InsightsMapPanel extends ConsumerWidget {
             l10n.insights_map_group_routesAndTrips,
           InsightsMapLayerGroup.lifeAndPhotos =>
             l10n.insights_map_group_lifeAndPhotos,
+          InsightsMapLayerGroup.places => l10n.insights_map_group_places,
         }),
       );
       for (final layer in layers) {

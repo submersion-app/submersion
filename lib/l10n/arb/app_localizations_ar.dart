@@ -25727,6 +25727,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'تطبيق على كل الغطسات';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'يُستخدم فقط في غطسات الدائرة المفتوحة';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'ملء $tank';
   }
@@ -37181,6 +37185,453 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => 'صور أكثر';
+
+  @override
+  String get insights_map_group_places => 'الأماكن';
+
+  @override
+  String get insights_map_layer_incidents => 'الحوادث الوشيكة';
+
+  @override
+  String get insights_map_layer_findings => 'نتائج السلامة';
+
+  @override
+  String get insights_map_layer_diveCentres => 'مراكز الغوص';
+
+  @override
+  String get insights_map_layer_chambers => 'غرف الضغط للطوارئ';
+
+  @override
+  String get insights_map_layer_wishList => 'قائمة الأمنيات';
+
+  @override
+  String get insights_map_layer_undived => 'مواقع لم يُغطس فيها';
+
+  @override
+  String get insights_map_layer_landmarks => 'المعالم';
+
+  @override
+  String get insights_map_legend_notFiltered => 'لا يتأثر بعامل التصفية';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'تضمين مستوى المعلومات';
+
+  @override
+  String get insights_map_legend_findingsOff => 'مراجعة السلامة متوقفة';
+
+  @override
+  String get insights_map_centreSize_dives => 'الغطسات';
+
+  @override
+  String get insights_map_centreSize_fills => 'تعبئات الغاز';
+
+  @override
+  String get insights_map_centreSize_same => 'الحجم نفسه';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'العلامات الأكبر تعني غطسات أكثر';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'العلامات الأكبر تعني تعبئات غاز أكثر';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'التعبئات المسجلة في سجل الأسطوانة نفسها ليس لها مكان ولا تُحتسب';
+
+  @override
+  String get insights_map_card_openCentre => 'فتح المركز';
+
+  @override
+  String get insights_map_option_rings => 'حلقات المسافة';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'غير مؤكدة لحالات طوارئ الغوص';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'مسافة بخط مستقيم، وليست زمن الوصول.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'هذه القائمة غير مكتملة. قد توجد غرفة ضغط في مكان لا تحيط به حلقة.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'لا توجد مواقع للقياس منها بعد';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'دليل غرف الضغط';
+
+  @override
+  String get insights_map_card_notDivedYet => 'لم يُغطس فيه بعد';
+
+  @override
+  String get insights_map_card_onWishList => 'في قائمة أمنيات';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives، $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count هواء';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count نايتروكس';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count أكسجين';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count ترايمكس';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count هيليوكس';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count بدون خليط مسجل';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'حلقات عند $near و$mid و$far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'أقرب مواقعك: $site، $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'تم التحقق في $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'العمق: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'الاتجاه: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حادث وشيك',
+      many: '$count حادثًا وشيكًا',
+      few: '$count حوادث وشيكة',
+      two: 'حادثان وشيكان',
+      one: 'حادث وشيك واحد',
+      zero: 'لا حوادث وشيكة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حادث وشيك يتعذر وضعها على الخريطة',
+      many: '$count حادثًا وشيكًا يتعذر وضعها على الخريطة',
+      few: '$count حوادث وشيكة يتعذر وضعها على الخريطة',
+      two: 'حادثان وشيكان يتعذر وضعهما على الخريطة',
+      one: 'حادث وشيك واحد يتعذر وضعه على الخريطة',
+      zero: 'لا حوادث وشيكة يتعذر وضعها على الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في هذا العرض لم تُراجع',
+      many: '$count غطسة في هذا العرض لم تُراجع',
+      few: '$count غطسات في هذا العرض لم تُراجع',
+      two: 'غطستان في هذا العرض لم تُراجعا',
+      one: 'غطسة واحدة في هذا العرض لم تُراجع',
+      zero: 'لا غطسات غير مراجعة في هذا العرض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نتائج $count غطسة بلا موقع ليست على الخريطة',
+      many: 'نتائج $count غطسة بلا موقع ليست على الخريطة',
+      few: 'نتائج $count غطسات بلا موقع ليست على الخريطة',
+      two: 'نتائج غطستين بلا موقع ليست على الخريطة',
+      one: 'نتائج غطسة واحدة بلا موقع ليست على الخريطة',
+      zero: 'لا نتائج لغطسات بلا موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings في $count غطسة',
+      many: '$findings في $count غطسة',
+      few: '$findings في $count غطسات',
+      two: '$findings في غطستين',
+      one: '$findings في غطسة واحدة',
+      zero: '$findings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزا غوص',
+      one: 'مركز غوص واحد',
+      zero: 'لا مراكز غوص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص بلا موقع',
+      many: '$count مركز غوص بلا موقع',
+      few: '$count مراكز غوص بلا موقع',
+      two: 'مركزا غوص بلا موقع',
+      one: 'مركز غوص واحد بلا موقع',
+      zero: 'لا مراكز غوص بلا موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة غاز لا تذكر مركز غوص',
+      many: '$count تعبئة غاز لا تذكر مركز غوص',
+      few: '$count تعبئات غاز لا تذكر مركز غوص',
+      two: 'تعبئتا غاز لا تذكران مركز غوص',
+      one: 'تعبئة غاز واحدة لا تذكر مركز غوص',
+      zero: 'لا تعبئات بلا مركز غوص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة غاز',
+      many: '$count تعبئة غاز',
+      few: '$count تعبئات غاز',
+      two: 'تعبئتا غاز',
+      one: 'تعبئة غاز واحدة',
+      zero: 'لا تعبئات غاز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرفة ضغط',
+      many: '$count غرفة ضغط',
+      few: '$count غرف ضغط',
+      two: 'غرفتا ضغط',
+      one: 'غرفة ضغط واحدة',
+      zero: 'لا غرف ضغط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرفة ضغط بلا موقع',
+      many: '$count غرفة ضغط بلا موقع',
+      few: '$count غرف ضغط بلا موقع',
+      two: 'غرفتا ضغط بلا موقع',
+      one: 'غرفة ضغط واحدة بلا موقع',
+      zero: 'لا غرف ضغط بلا موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count موقع من مواقعك تبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      many:
+          '$count موقعًا من مواقعك تبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      few: '$count مواقع من مواقعك تبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      two: 'موقعان من مواقعك يبعدان أكثر من $distance عن أي غرفة مدرجة هنا',
+      one: 'موقع واحد من مواقعك يبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      zero: 'لا مواقع أبعد من $distance عن غرفة مدرجة هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع مرغوب',
+      many: '$count موقعًا مرغوبًا',
+      few: '$count مواقع مرغوبة',
+      two: 'موقعان مرغوبان',
+      one: 'موقع مرغوب واحد',
+      zero: 'لا مواقع مرغوبة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع مرغوب بلا إحداثيات',
+      many: '$count موقعًا مرغوبًا بلا إحداثيات',
+      few: '$count مواقع مرغوبة بلا إحداثيات',
+      two: 'موقعان مرغوبان بلا إحداثيات',
+      one: 'موقع مرغوب واحد بلا إحداثيات',
+      zero: 'لا مواقع مرغوبة بلا إحداثيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع لم يُغطس فيها',
+      many: '$count موقعًا لم يُغطس فيها',
+      few: '$count مواقع لم يُغطس فيها',
+      two: 'موقعان لم يُغطس فيهما',
+      one: 'موقع واحد لم يُغطس فيه',
+      zero: 'لا مواقع لم يُغطس فيها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع لم يُغطس فيها بلا إحداثيات',
+      many: '$count موقعًا لم يُغطس فيها بلا إحداثيات',
+      few: '$count مواقع لم يُغطس فيها بلا إحداثيات',
+      two: 'موقعان لم يُغطس فيهما بلا إحداثيات',
+      one: 'موقع واحد لم يُغطس فيه بلا إحداثيات',
+      zero: 'لا مواقع لم يُغطس فيها بلا إحداثيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قرّب العرض لرؤية $count معلم',
+      many: 'قرّب العرض لرؤية $count معلمًا',
+      few: 'قرّب العرض لرؤية $count معالم',
+      two: 'قرّب العرض لرؤية معلمين',
+      one: 'قرّب العرض لرؤية معلم واحد',
+      zero: 'لا معالم لعرضها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معلم يتعذر وضعها على الخريطة',
+      many: '$count معلمًا يتعذر وضعها على الخريطة',
+      few: '$count معالم يتعذر وضعها على الخريطة',
+      two: 'معلمان يتعذر وضعهما على الخريطة',
+      one: 'معلم واحد يتعذر وضعه على الخريطة',
+      zero: 'لا معالم يتعذر وضعها على الخريطة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
@@ -60699,6 +61150,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'الإحصاء 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'الإحصاء 3 (اختياري)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'الإحصاء 4 (اختياري)';
+
+  @override
+  String get columnConfig_slot_empty => 'فارغ';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'لا تظهر الإحصاءات الاختيارية إلا عندما تكون القائمة عريضة بما يكفي، والإحصاء 4 آخرها. يبقى ارتفاع الصفوف كما هو.';
+
+  @override
   String get columnConfig_slot_subtitle => 'العنوان الفرعي';
 
   @override
@@ -75069,6 +75533,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'حدد مدى العمق والطول الإضافيين لخطط الطوارئ، ثم اختر قاعدة الالتفاف ونسبته.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => 'مدى خطط الطوارئ.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'حدد مدى العمق والطول الإضافيين لخطط الطوارئ.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>
