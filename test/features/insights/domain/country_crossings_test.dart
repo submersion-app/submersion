@@ -63,6 +63,33 @@ void main() {
     ]);
   });
 
+  test('a name seen earlier in the run is the same country', () {
+    // The run is one country by code, whatever its sites are called, so the
+    // uncoded site must match any of them, not only the first.
+    for (final first in [
+      row(2025, 'South Korea', 'KR'),
+      row(2025, null, 'KR'),
+    ]) {
+      final years = countryCrossingsByYear([
+        first,
+        row(2025, 'Korea', 'KR'),
+        row(2025, 'Korea'),
+        row(2025, 'South Korea', 'KR'),
+      ]);
+      expect([for (final c in years.single.countries) c.code], ['KR']);
+    }
+  });
+
+  test('a name from before the last border does not join two countries', () {
+    final years = countryCrossingsByYear([
+      row(2025, 'Congo', 'CD'),
+      row(2025, 'Congo'),
+      row(2025, 'Congo', 'CG'),
+      row(2025, 'Congo'),
+    ]);
+    expect([for (final c in years.single.countries) c.code], ['CD', 'CG']);
+  });
+
   test('a filler in the country field is no country', () {
     for (final filler in [
       'NA',
@@ -75,6 +102,27 @@ void main() {
       'none',
       '-',
       '?',
+      'null',
+      'NaN',
+      'not available',
+      'N/D',
+      'n.d.',
+      'k.A.',
+      'k. A.',
+      'keine Angabe',
+      'nicht verfügbar',
+      'no disponible',
+      'non disponible',
+      'non disponibile',
+      'niet beschikbaar',
+      'n.v.t.',
+      'não disponível',
+      'nem elérhető',
+      'nincs adat',
+      'غير متوفر',
+      'לא זמין',
+      'なし',
+      '无',
     ]) {
       expect(
         names([row(2025, 'Germany'), row(2025, filler), row(2025, 'Germany')]),

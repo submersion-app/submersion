@@ -29,11 +29,11 @@ country between consecutive dives.
 | Dive without a country | Skipped | Breaking the run: two dives in one country would show its flag twice |
 | Country text with no known code | A question mark with the text as tooltip; compared by folded text (`countryLookupKey`) | Dropping it: the crossing would be lost |
 | Same country spelt differently | Compared by ISO code (`siteFlagCode`) | Comparing text: "Mexico" and "México" would read as a border |
-| Same country, one site with a code and one without | Compared by name | By code alone: "Korea" typed beside a geocoded "Korea" would read as a border |
+| Same country, one site with a code and one without | Compared by name, with every name seen since the last border | By code alone: "Korea" typed beside a geocoded "Korea" would read as a border |
 | Countries Visited groups by stored text, this card by country | Left as it is | Changing that card: its rows filter the dive list by the stored text |
 | Order of dives | Entry time, else the dive's date, as the dive list orders them | `dive_date_time` alone: disagrees with the list when the two differ |
 | Same start on several dives | Dive number, then id | Id alone: date-only imports would be shuffled |
 | Name of a known country | In the app's language | The stored text: one country could carry two names, or a bare code |
-| "N/A", "Unknown" or "-" as the country | No country | A question mark: it would invent two crossings |
+| "N/A", "Unknown", "null" or "-" as the country, in any of the app's languages | No country | A question mark: it would invent two crossings |
 | Flag switches in Appearance | Not applied | Applying one: the card would be empty, and the switches cover flags beside names |
 | Many flags in a year | All shown, wrapped | "+N": the sequence is the content of the card |

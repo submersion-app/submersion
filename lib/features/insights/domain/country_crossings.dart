@@ -21,19 +21,6 @@ class CrossedCountry extends Equatable {
   CrossedCountry copyWith({String? code, String? name}) =>
       CrossedCountry(code: code ?? this.code, name: name ?? this.name);
 
-  /// Whether both stand for one country, however their sites spell it.
-  ///
-  /// Two codes decide. When a site has none, such as a country typed as
-  /// "Korea" beside one a geocoder coded, the names are compared as the
-  /// country lookup folds them, so an accent, a hyphen or casing is no border.
-  bool isSameCountryAs(CrossedCountry other) {
-    if (code != null && other.code != null) return code == other.code;
-    final (mine, theirs) = (name, other.name);
-    return mine != null &&
-        theirs != null &&
-        countryLookupKey(mine) == countryLookupKey(theirs);
-  }
-
   @override
   List<Object?> get props => [code, name];
 }
@@ -65,16 +52,15 @@ class CountryCrossingYear extends Equatable {
 List<CountryCrossingYear> countryCrossingsByYear(
   Iterable<CountryCrossingRow> rows,
 ) {
-  final byYear = <int, List<CrossedCountry>>{};
+  final byYear = <int, List<_CountryRun>>{};
   for (final row in rows) {
     final country = _crossedCountry(row);
     if (country == null) continue;
-    final countries = byYear.putIfAbsent(row.year, () => []);
-    if (countries.isEmpty || !countries.last.isSameCountryAs(country)) {
-      countries.add(country);
-    } else if (countries.last.code == null && country.code != null) {
-      // The same country, now with the code that gives it a flag.
-      countries.last = country;
+    final runs = byYear.putIfAbsent(row.year, () => []);
+    if (runs.isEmpty || !runs.last.includes(country)) {
+      runs.add(_CountryRun.of(country));
+    } else {
+      runs.last = runs.last.joinedBy(country);
     }
   }
   // By year rather than by first dive: a dive can start in one year and be
@@ -84,9 +70,56 @@ List<CountryCrossingYear> countryCrossingsByYear(
     for (final year in years)
       CountryCrossingYear(
         year: year,
-        countries: List.unmodifiable(byYear[year]!),
+        countries: List.unmodifiable([
+          for (final run in byYear[year]!) run.country,
+        ]),
       ),
   ];
+}
+
+/// Dives in a row in one country: the [country] to show for them, and every
+/// name their sites give it.
+///
+/// All the names are kept because a code can tie together names that differ:
+/// after "South Korea" and "Korea", both coded KR, a site that says only
+/// "Korea" is still no border.
+class _CountryRun {
+  const _CountryRun(this.country, this._names);
+
+  _CountryRun.of(CrossedCountry country) : this(country, {?country.name});
+
+  final CrossedCountry country;
+  final Set<String> _names;
+
+  /// Whether a dive in [next] continues this run, however its site spells
+  /// the country.
+  ///
+  /// Two codes decide. When one is missing, such as for a country typed as
+  /// "Korea" beside one a geocoder coded, the names are compared as the
+  /// country lookup folds them, so an accent, a hyphen or casing is no border.
+  bool includes(CrossedCountry next) {
+    if (country.code != null && next.code != null) {
+      return country.code == next.code;
+    }
+    final name = next.name;
+    if (name == null) return false;
+    if (_names.contains(name)) return true;
+    final key = countryLookupKey(name);
+    return _names.any((known) => countryLookupKey(known) == key);
+  }
+
+  /// This run with a dive in [next], which takes over when it brings the
+  /// code that gives the country a flag.
+  _CountryRun joinedBy(CrossedCountry next) {
+    final gainsCode = country.code == null && next.code != null;
+    final name = next.name;
+    final isNewName = name != null && !_names.contains(name);
+    if (!gainsCode && !isNewName) return this;
+    return _CountryRun(
+      gainsCode ? next : country,
+      isNewName ? {..._names, name} : _names,
+    );
+  }
 }
 
 CrossedCountry? _crossedCountry(CountryCrossingRow row) {
@@ -106,26 +139,37 @@ CrossedCountry? _crossedCountry(CountryCrossingRow row) {
 bool _isPlaceholder(String text) =>
     !_letter.hasMatch(text) || _placeholders.contains(countryLookupKey(text));
 
-/// "Not available" and "unknown" in the app's languages, folded as the
-/// country lookup folds them.
+/// What stands for "no country" in the app's languages ("not available",
+/// "unknown", "none" and their short forms) and in exported data ("null"),
+/// folded as the country lookup folds them, which drops periods.
 final Set<String> _placeholders = {
   for (final text in const [
-    'NA',
-    'N/A',
-    'N-A',
-    'none',
-    'unknown',
-    'unbekannt',
-    'inconnu',
-    'desconocido',
-    'sconosciuto',
-    'onbekend',
-    'desconhecido',
-    'ismeretlen',
-    'غير معروف',
-    'לא ידוע',
-    '不明',
-    '未知',
+    // Short forms shared by several languages, and exported empty values.
+    'NA', 'N/A', 'N-A', 'ND', 'N/D', 'N-D', 'null', 'NaN', //
+    // English.
+    'none', 'unknown', 'not available', 'not specified', 'unspecified',
+    // German.
+    'unbekannt', 'k.A.', 'k. A.', 'keine Angabe', 'nicht verfügbar', 'keine',
+    // French.
+    'inconnu', 'non disponible', 'non renseigné', 'aucun',
+    // Spanish.
+    'desconocido', 'no disponible', 'ninguno',
+    // Italian.
+    'sconosciuto', 'non disponibile', 'nessuno',
+    // Dutch.
+    'onbekend', 'niet beschikbaar', 'n.v.t.', 'geen',
+    // Portuguese.
+    'desconhecido', 'não disponível', 'nenhum',
+    // Hungarian.
+    'ismeretlen', 'nem elérhető', 'nincs adat', 'nincs',
+    // Arabic.
+    'غير معروف', 'غير متوفر',
+    // Hebrew.
+    'לא ידוע', 'לא זמין',
+    // Japanese.
+    '不明', 'なし',
+    // Chinese.
+    '未知', '无',
   ])
     countryLookupKey(text),
 };
