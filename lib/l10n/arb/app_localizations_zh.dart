@@ -12155,6 +12155,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF 高值';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => '逃生 GF 高值';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => '逃生 GF 低值';
+
+  @override
   String get divePlanner_label_gfLow => 'GF 低值';
 
   @override
@@ -23609,6 +23615,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return '按 GF $low/$high 计算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '基于最坏情况的计划';
 
   @override
@@ -23659,6 +23670,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => '逃生（开式呼吸）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '首个停留 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '无减压停留';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '到 $depth：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '到水面：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停留表仅供比较。气体检查和警告仍按 GF $low/$high 计算。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -31820,6 +31854,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => '逃生用 GF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '与普通 GF 相同';
+
+  @override
+  String get settings_decompression_bailoutGf_own => '逃生专用 GF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '绝不低于您的正常梯度因子低值（$low）。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return '逃生 GF 已从 $fromLow/$fromHigh 提高到 $low/$high：不能低于正常梯度因子低值。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      '用于 CCR、SCR 和 pSCR 计划的开放式逃生。较高的 GF 会缩短紧急上升时间，但对减压病的余量更小。回路上的潜水仍使用自己的 GF。';
 
   @override
   String get settings_decompression_header_gradientFactors => '梯度因子';

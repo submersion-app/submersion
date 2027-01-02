@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/deco/bailout_gradient_factors.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent/ascent_travel_spans.dart';
 import 'package:submersion/core/deco/ascent/ccr_loop_ascent_gas.dart';
@@ -208,6 +209,11 @@ class PlanEngineConfig extends Equatable {
   /// a gradient factor or a reserve margin.
   final int gfLow;
   final int gfHigh;
+
+  /// Gradient factors (0-100) of a loop plan's open-circuit bailout (issue
+  /// #5924). Null follows [gfLow]/[gfHigh]; read them through [bailoutGf].
+  final int? bailoutGfLow;
+  final int? bailoutGfHigh;
   final double reservePressure;
 
   /// The diver's DPV mission defaults (issue #3552): the fraction of
@@ -266,6 +272,8 @@ class PlanEngineConfig extends Equatable {
     this.airBreakPolicy,
     this.gfLow = 50,
     this.gfHigh = 85,
+    this.bailoutGfLow,
+    this.bailoutGfHigh,
     this.reservePressure = 50.0,
     this.batteryReserveFraction = kDefaultBatteryReserveFraction,
     this.walkSpeedMps = kDefaultWalkSpeedMps,
@@ -321,6 +329,8 @@ class PlanEngineConfig extends Equatable {
     airBreakPolicy,
     gfLow,
     gfHigh,
+    bailoutGfLow,
+    bailoutGfHigh,
     reservePressure,
     batteryReserveFraction,
     walkSpeedMps,
@@ -378,6 +388,8 @@ class PlanEngineConfig extends Equatable {
     bool clearAirBreakPolicy = false,
     int? gfLow,
     int? gfHigh,
+    int? bailoutGfLow,
+    int? bailoutGfHigh,
     double? reservePressure,
     double? batteryReserveFraction,
     double? walkSpeedMps,
@@ -441,6 +453,8 @@ class PlanEngineConfig extends Equatable {
           : (airBreakPolicy ?? this.airBreakPolicy),
       gfLow: gfLow ?? this.gfLow,
       gfHigh: gfHigh ?? this.gfHigh,
+      bailoutGfLow: bailoutGfLow ?? this.bailoutGfLow,
+      bailoutGfHigh: bailoutGfHigh ?? this.bailoutGfHigh,
       reservePressure: reservePressure ?? this.reservePressure,
       batteryReserveFraction:
           batteryReserveFraction ?? this.batteryReserveFraction,
@@ -497,12 +511,26 @@ class PlanEngineConfig extends Equatable {
       deviationTimeMinutes: plan.deviationTimeMinutes,
       gfLow: plan.gfLow,
       gfHigh: plan.gfHigh,
+      bailoutGfLow: plan.bailoutGfLow,
+      bailoutGfHigh: plan.bailoutGfHigh,
       reservePressure: plan.reservePressure,
       scrInjectionRateLpm: plan.scrInjectionRate,
       scrVo2Lpm: plan.scrVo2,
       pscrVo2Lpm: plan.pscrVo2,
     );
   }
+
+  /// The gradient factors the open-circuit bailout is computed at (issue
+  /// #5924). Call on a [resolvedFor] config, as [decoLimits] says.
+  ///
+  /// The plan's own pair while nothing sets one for the bailout; see
+  /// [resolvedBailoutGf] for how a set one is held to it.
+  ({int low, int high}) get bailoutGf => resolvedBailoutGf(
+    low: bailoutGfLow,
+    high: bailoutGfHigh,
+    normalLow: gfLow,
+    normalHigh: gfHigh,
+  );
 
   /// This config's deco ppO2 limits as a [DecoPpO2Limits] (issue #3580),
   /// for [tank_mod.dart]'s MOD/switch-depth resolution. Call on a

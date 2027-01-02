@@ -246,5 +246,12 @@ extension RungsFromV454 on AppDatabase {
     // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
     if (from < 791) await _assertDiveEnergyTables();
     if (from < 791) await reportProgress();
+
+    // v820 (issue #5924): the gradient factors of a loop plan's open-circuit
+    // bailout, on diver_settings and dive_plans. Off by default, no
+    // backfill, re-asserted in beforeOpen. The floor does not move.
+    // Numbered 820: main holds 791, and open PRs claim up to 810.
+    if (from < 820) await _assertBailoutGradientFactorColumns();
+    if (from < 820) await reportProgress();
   }
 }

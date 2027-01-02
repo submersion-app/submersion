@@ -12605,6 +12605,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -24552,6 +24558,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bailout gas insufficient for the worst case';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Calculated at GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Schedule from the worst case';
 
   @override
@@ -24604,6 +24615,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'First stop $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'No decompression stop';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'To $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'To the surface: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Stop table for comparison only. The gas check and warnings stay at GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33278,6 +33312,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF for bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Same as the normal GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Own GF for bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Never below your normal GF Low ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF for bailout raised from $fromLow/$fromHigh to $low/$high: it cannot be below the normal GF Low.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'For the open-circuit bailout of CCR, SCR and pSCR plans. A higher GF shortens the emergency ascent but leaves less margin against decompression sickness. The dive on the loop keeps its own GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>

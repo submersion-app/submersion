@@ -77,12 +77,14 @@ Future<ProviderContainer> _mount(
   WidgetTester tester,
   Widget child, {
   List<Override> overrides = const [],
+  PlanResultRunner runner = const InlinePlanResultRunner(),
 }) async {
   await tester.pumpWidget(
     testApp(
       locale: const Locale('en'),
       overrides: [
-        ...plannerResultsInline(),
+        planResultsSettleDelayProvider.overrideWithValue(Duration.zero),
+        planResultRunnerProvider.overrideWithValue(runner),
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         ...overrides,
       ],
@@ -163,6 +165,55 @@ void main() {
     expect(find.text('Bailout'), findsOneWidget);
     expect(find.text('CCR'), findsNothing);
     expect(tester.widget<PlanChip>(_bailoutChip).emphasized, isFalse);
+  });
+
+  testWidgets("it names the bailout's gradient factors where they are not the "
+      "plan's (#5924)", (tester) async {
+    final container = await _mount(tester, const ChartModeToggle());
+    expect(tester.widget<PlanChip>(_bailoutChip).value, isNull);
+
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateBailoutGradientFactors(100, 100);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 100/100');
+
+    notifier.updateBailoutGradientFactors(null, null);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, isNull);
+  });
+
+  testWidgets('it names the gradient factors of the curve on screen until the '
+      "edit's own curve is in (#5924)", (tester) async {
+    final runner = HeldPlanResultRunner();
+    final container = await _mount(
+      tester,
+      const ChartModeToggle(),
+      runner: runner,
+    );
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    Future<void> finish() async {
+      runner.latest(computeBailout).finish();
+      await tester.pumpAndSettle();
+    }
+
+    notifier.updateBailoutGradientFactors(50, 85);
+    await tester.pumpAndSettle();
+    await finish();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 50/85');
+
+    notifier.updateBailoutGradientFactors(100, 100);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 50/85');
+
+    await finish();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 100/100');
+
+    // A failed run leaves no curve, so the chip names what the plan asks for.
+    notifier.updateBailoutGradientFactors(60, 90);
+    await tester.pumpAndSettle();
+    runner.latest(computeBailout).fail(StateError('no bailout'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 60/90');
   });
 
   testWidgets('tapping it turns the Bailout view on, and off again', (

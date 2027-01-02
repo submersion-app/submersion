@@ -266,7 +266,7 @@ dive:
 
 | Group | Settings |
 |-------|----------|
-| **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops |
+| **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops. On a rebreather plan also **Bailout GF Low** and **Bailout GF High** for the open-circuit bailout; leave them empty to follow your settings. Entering a low above the high raises the high with it, and a high below the low brings the low down. Neither goes below the plan's GF Low: a pair that would is raised to it, and a note says so |
 | **Rates** | **Descent rate** 18 m/min, **Ascent rate** 9 m/min, slower rates between and at shallow stops, and a **Final ascent rate (last 3 m)** of 1 m/min |
 | **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan. The **RMV factor**, for sharing gas with a buddy, shows on open-circuit plans; in a series it also shows on a rebreather dive whose value another dive would take |
 | **Environment** | Altitude, **Water type** (salt, fresh, or a custom salinity), and **Treat O₂ as narcotic**, which here changes your setting for every plan and calculator (the switch under **Gas options** applies to this plan only) |
@@ -334,7 +334,17 @@ an empty spot of the sketch, to let go.
   fails: the hypercapnia rate while that phase lasts (when it is on), then
   your stressed RMV until the end of the first decompression stop, then your
   deco RMV to the surface. A bailout that owes no stop stays on the stressed
-  RMV to the surface. The bailout plans for you alone: the SAC factor for a
+  RMV to the surface. It is calculated at the plan's gradient factors, or at
+  the bailout's own when you set them, for this plan under **Decompression** or
+  for every plan in [Settings](settings.md#gradient-factors); the section
+  names the pair it used. Above the stop table stand the figures to remember:
+  the first stop, and the time from the failure to 6 m (20 ft) and to the surface.
+  The switch there, such as **GF 50/85 | GF 100/100**, shows the same table and
+  figures for an ascent at GF 100/100, to compare the two without changing the
+  plan. Only the table changes: the gas check, warnings, chart and slate stay
+  with the planned bailout. At 100/100 the worst case can fall on another
+  moment of the dive, which is then named above the figures. There is no switch
+  when the bailout is planned at 100/100 already. The bailout plans for you alone: the SAC factor for a
   buddy sharing your gas does not apply here. With **Bailout** on, the chart
   shows the bailout ascent itself, and its line is coloured by phase from the
   worst-case point to the surface. A legend under the chart names each phase

@@ -13006,6 +13006,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF عالي';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF المرتفع للطوارئ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF المنخفض للطوارئ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF منخفض';
 
   @override
@@ -25380,6 +25386,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'غاز الإنقاذ غير كافٍ لأسوأ حالة';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'محسوب عند GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'الجدول من أسوأ حالة';
 
   @override
@@ -25432,6 +25443,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'إنقاذ (دائرة مفتوحة)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'أول توقف $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'لا توقف لتخفيف الضغط';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'حتى $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'حتى السطح: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'جدول التوقفات للمقارنة فقط. يبقى فحص الغاز والتحذيرات عند GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -34238,6 +34272,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF لصعود الطوارئ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'مثل GF العادي';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF خاص بصعود الطوارئ';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'لا يقل أبدًا عن GF المنخفض العادي لديك ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'رُفع GF للإنقاذ من $fromLow/$fromHigh إلى $low/$high: لا يمكن أن يقل عن GF المنخفض العادي.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'لصعود الطوارئ بالدائرة المفتوحة في خطط CCR وSCR وpSCR. القيمة الأعلى تقصّر صعود الطوارئ لكنها تترك هامشًا أقل ضد مرض تخفيف الضغط. تحتفظ الغطسة على الدائرة بقيم GF الخاصة بها.';
 
   @override
   String get settings_decompression_header_gradientFactors => 'عوامل التدرج';

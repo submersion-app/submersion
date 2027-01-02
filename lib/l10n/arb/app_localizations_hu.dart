@@ -12767,6 +12767,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF magas';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout felső GF';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout alsó GF';
+
+  @override
   String get divePlanner_label_gfLow => 'GF alacsony';
 
   @override
@@ -24806,6 +24812,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bailout gáz nem elegendő a legrosszabb esethez';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high értékkel számítva';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Terv a legrosszabb esetből';
 
   @override
@@ -24858,6 +24869,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (nyitott rendszer)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Első megálló $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Nincs dekompressziós megálló';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Eddig: $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'A felszínig: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'A megállótáblázat csak összehasonlításra szolgál. A gázellenőrzés és a figyelmeztetések GF $low/$high értéken maradnak.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33642,6 +33676,35 @@ class AppLocalizationsHu extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF a bailouthoz';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Megegyezik a normál GF-fel';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Saját GF a bailouthoz';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Soha nem alacsonyabb a normál GF alacsony értéknél ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'A bailout GF értéke $fromLow/$fromHigh helyett $low/$high: nem lehet alacsonyabb a normál GF alacsony értéknél.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'A CCR-, SCR- és pSCR-tervek nyílt körös bailoutjához. A magasabb GF lerövidíti a vészemelkedést, de kisebb tartalékot hagy a dekompressziós betegséggel szemben. A zárt körös merülés megtartja a saját GF-jét.';
 
   @override
   String get settings_decompression_header_gradientFactors =>

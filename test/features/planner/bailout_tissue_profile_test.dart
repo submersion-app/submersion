@@ -45,4 +45,13 @@ void main() {
     final times = [for (final s in profile.samples) s.seconds];
     expect(times, [...times.toSet()]..sort());
   });
+
+  test("bailout tissues name the bailout's own gradient factors (#5924)", () {
+    final plan = ccrWithBailoutPlan().copyWith(
+      bailoutGfLow: 90,
+      bailoutGfHigh: 95,
+    );
+    final profile = const BailoutSolver().solve(plan)!.tissueProfile!;
+    expect((profile.gfLow, profile.gfHigh), (0.9, 0.95));
+  });
 }
