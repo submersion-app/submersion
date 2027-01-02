@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_setting_scope.dart';
 import 'package:submersion/features/planner/presentation/widgets/turn_rule_choice_label.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
-/// Contingency configuration: deviation deltas and the turn-pressure rule.
+/// Contingency configuration: deviation deltas and, where an open-circuit dive
+/// uses it, the turn-pressure rule.
 class ContingencySettingsSection extends ConsumerStatefulWidget {
   const ContingencySettingsSection({super.key});
 
@@ -55,6 +60,20 @@ class _ContingencySettingsSectionState
     final units = ref.watch(unitFormatterProvider);
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final l10n = context.l10n;
+    final turnRuleShown = openCircuitSettingShownProvider(
+      PlanSettingGroup.contingencies,
+    );
+    final showsTurnRule = ref.watch(turnRuleShown);
+    // The fraction box must come back with what the plan uses. Hiding it drops
+    // its error, so text the plan never took, unreadable or out of range, would
+    // return unmarked; and another dive may be selected while it is hidden.
+    ref.listen(turnRuleShown, (_, _) {
+      final stored =
+          ref.read(divePlanNotifierProvider).turnPressureFraction ?? (1 / 3);
+      final read = readNumber(_fractionController.text, allowNegative: false);
+      if (read is NumberValue && read.value == stored) return;
+      _fractionController.text = formatRoundedForInput(stored, 2);
+    });
 
     // TurnRuleChoice.off is the explicit "no tracking" choice; a null choice
     // is the unset state and shows the diver's Settings default instead
@@ -150,61 +169,71 @@ class _ContingencySettingsSectionState
               clearTimeMinutes: value == null,
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<TurnRuleChoice?>(
-                  // Keyed by the choice: initialValue is read once, and a
-                  // preset typed into the custom field changes it from below.
-                  key: ValueKey(choice),
-                  initialValue: choice,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.plannerCanvas_contingency_turnRule,
-                    isDense: true,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (final option in <TurnRuleChoice?>[
-                      null,
-                      ...TurnRuleChoice.values,
-                    ])
-                      DropdownMenuItem(
-                        value: option,
-                        child: Text(
-                          choiceLabel(option),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: pick,
-                ),
-              ),
-              if (choice == TurnRuleChoice.custom) ...[
-                const SizedBox(width: 8),
+          // Turn pressure is only computed for a back gas, a role no
+          // cylinder has on a loop plan (TankRoleResolver), so a loop dive
+          // shows its rule only where another dive of the series would take
+          // it (issue #6258). The stored rule is kept.
+          if (showsTurnRule) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
                 Expanded(
-                  child: NumberField(
-                    controller: _fractionController,
+                  child: DropdownButtonFormField<TurnRuleChoice?>(
+                    // Keyed by the choice: initialValue is read once, and a
+                    // preset typed into the custom field changes it from below.
+                    key: ValueKey(choice),
+                    initialValue: choice,
+                    isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: l10n.plannerCanvas_contingency_turnFraction,
+                      labelText: l10n.plannerCanvas_contingency_turnRule,
                       isDense: true,
                       border: const OutlineInputBorder(),
                     ),
-                    onChanged: (read) {
-                      if (read is! NumberValue) return;
-                      final parsed = read.value;
-                      if (parsed <= 0 || parsed > 1) return;
-                      if (_customPinnedPlanId != state.id) {
-                        setState(() => _customPinnedPlanId = state.id);
-                      }
-                      notifier.updateContingencies(turnFraction: parsed);
-                    },
+                    items: [
+                      for (final option in <TurnRuleChoice?>[
+                        null,
+                        ...TurnRuleChoice.values,
+                      ])
+                        DropdownMenuItem(
+                          value: option,
+                          child: Text(
+                            choiceLabel(option),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: pick,
                   ),
                 ),
+                if (choice == TurnRuleChoice.custom) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: NumberField(
+                      controller: _fractionController,
+                      decoration: InputDecoration(
+                        labelText: l10n.plannerCanvas_contingency_turnFraction,
+                        isDense: true,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: (read) {
+                        if (read is! NumberValue) return;
+                        final parsed = read.value;
+                        if (parsed <= 0 || parsed > 1) return;
+                        if (_customPinnedPlanId != state.id) {
+                          setState(() => _customPinnedPlanId = state.id);
+                        }
+                        notifier.updateContingencies(turnFraction: parsed);
+                      },
+                    ),
+                  ),
+                ],
               ],
+            ),
+            if (state.mode != domain.PlanMode.oc) ...[
+              const SizedBox(height: Spacing.s4),
+              const OpenCircuitOnlyNote(),
             ],
-          ),
+          ],
         ],
       ),
     );

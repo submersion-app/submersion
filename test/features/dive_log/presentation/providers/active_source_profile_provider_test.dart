@@ -184,7 +184,22 @@ void main() {
     expect(profile!.sourceId, 'src-a');
     expect(profile.computerId, 'dc-a');
     expect(profile.points, isEmpty);
+    expect(profile.isLoading, isTrue);
   });
+
+  test(
+    'a source without samples of its own is not one still loading',
+    () async {
+      final container = await containerWith(
+        sources: twoSources,
+        profiles: const {},
+      );
+
+      final profile = container.read(activeSourceProfileProvider(diveId))!;
+      expect(profile.points, isEmpty);
+      expect(profile.isLoading, isFalse);
+    },
+  );
 
   test('a reload of the data sources keeps a consolidated dive classified as '
       'multi-source, never falling back to dive.profile', () async {

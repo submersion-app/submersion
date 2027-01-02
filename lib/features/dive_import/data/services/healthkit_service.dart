@@ -109,6 +109,10 @@ class HealthKitService implements HealthImportService {
   /// are the dive-specific series an Apple Watch Ultra records; without them
   /// an imported dive has no profile and a max depth of zero.
   ///
+  /// [HealthDataType.ACTIVE_ENERGY_BURNED] is for the workout's own energy
+  /// total: Health may hold that back from an app not allowed to read energy,
+  /// and says nothing when it does.
+  ///
   /// Safe to request wholesale below iOS 16, where the plugin never registers
   /// those two. Its `requestAuthorization` logs an unknown type and moves on,
   /// leaving it out of the read set, then authorises the types it did resolve.
@@ -118,6 +122,7 @@ class HealthKitService implements HealthImportService {
     HealthDataType.HEART_RATE,
     HealthDataType.UNDERWATER_DEPTH,
     HealthDataType.WATER_TEMPERATURE,
+    HealthDataType.ACTIVE_ENERGY_BURNED,
   ];
 
   /// Read for heart rate, recovery and sleep on dives (issue #637).
@@ -346,6 +351,7 @@ class HealthKitService implements HealthImportService {
   Future<ImportedDive?> _workoutToDive(HealthDataPoint workoutPoint) async {
     if (workoutPoint.value is! WorkoutHealthValue) return null;
 
+    final workout = workoutPoint.value as WorkoutHealthValue;
     final startTime = workoutPoint.dateFrom;
     final endTime = workoutPoint.dateTo;
 
@@ -377,10 +383,26 @@ class HealthKitService implements HealthImportService {
       minTemperature: tempRange.min,
       maxTemperature: tempRange.max,
       avgHeartRate: avgHeartRate,
+      activeEnergyKcal: _activeEnergyKcal(workout),
       profile: samples,
       sourceFileName: null,
       sourceFileFormat: 'healthkit',
     );
+  }
+
+  /// Despite its name, HealthKit's `totalEnergyBurned` is active energy:
+  /// HKWorkout.h defines it as "the total active energy burned during the
+  /// course of the workout".
+  double? _activeEnergyKcal(WorkoutHealthValue workout) {
+    final value = workout.totalEnergyBurned?.toDouble();
+    if (value == null || value <= 0) return null;
+    return switch (workout.totalEnergyBurnedUnit) {
+      HealthDataUnit.KILOCALORIE ||
+      HealthDataUnit.LARGE_CALORIE ||
+      null => value,
+      HealthDataUnit.JOULE => value / 4184,
+      _ => null,
+    };
   }
 
   /// Build the dive profile from the depth, temperature, and heart rate

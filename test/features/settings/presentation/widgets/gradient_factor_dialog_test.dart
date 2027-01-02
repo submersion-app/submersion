@@ -8,6 +8,7 @@ Future<List<(int, int)>> _open(
   WidgetTester tester, {
   required int low,
   required int high,
+  ({int low, int high})? bailoutGf,
 }) async {
   await tester.binding.setSurfaceSize(const Size(600, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -26,6 +27,7 @@ Future<List<(int, int)>> _open(
               initialGfLow: low,
               initialGfHigh: high,
               onSave: (l, h) => saved.add((l, h)),
+              bailoutGf: bailoutGf,
             ),
           ),
           child: const Text('open'),
@@ -146,5 +148,22 @@ void main() {
 
     expect(saved, isEmpty);
     expect(find.byType(GradientFactorDialog), findsNothing);
+  });
+
+  testWidgets('says when a higher GF low takes the bailout GF along '
+      '(issue #5924)', (tester) async {
+    await _open(tester, low: 40, high: 80, bailoutGf: (low: 50, high: 90));
+    expect(find.textContaining('raised from'), findsNothing);
+
+    // The sliders keep their width, or the thumb would jump under the finger.
+    final width = tester.getSize(find.byType(Slider).first).width;
+    _slider(tester, 0).onChanged!(70);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('raised from 50/90 to 70/90'), findsOneWidget);
+    expect(tester.getSize(find.byType(Slider).first).width, width);
+
+    _slider(tester, 0).onChanged!(50);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('raised from'), findsNothing);
   });
 }

@@ -131,6 +131,7 @@ Map<String, Object?> preDiveTemplateItemDocument(
   'value_min': i.valueMin,
   'value_max': i.valueMax,
   'is_required': i.isRequired,
+  'value_optional': i.valueOptional,
   'equipment_id': i.equipmentId,
   // The item a cell linearity check reads its air reading from.
   'source_item_id': i.sourceItemId,

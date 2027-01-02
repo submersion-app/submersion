@@ -356,8 +356,8 @@ void main() {
   });
 
   test('the opt-in labels are the removals, the planned dives update, '
-      'a re-parse, a resync, a split, a merge, its undo and a database '
-      'repair', () {
+      'a re-parse, a resync, a split, a merge, its undo, a database repair '
+      'and a primary source switch', () {
     expect(changeLogSeriesUpdateLabels, {
       ChangeLogLabels.removeSource,
       ChangeLogLabels.removeDuplicateCylinders,
@@ -368,6 +368,7 @@ void main() {
       ChangeLogLabels.merge,
       ChangeLogLabels.undoMerge,
       ChangeLogLabels.databaseRepair,
+      ChangeLogLabels.setPrimarySource,
     });
   });
 

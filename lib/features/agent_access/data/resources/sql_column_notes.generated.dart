@@ -228,6 +228,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'annotations_json': 'Notes pinned to points of the profile',
     'ascent_rate': 'Null = use the diver\'s Settings default',
     'ascent_setpoint_stages': 'The setpoints the loop rises to on the ascent, each from its own depth up: a JSON list of `{"depthM", "setpointBar"}`',
+    'bailout_gf_low': 'Gradient factors of this plan\'s open-circuit bailout, loop modes only',
     'descent_rate': 'Null = use the diver\'s Settings default',
     'deviation_depth_delta': 'Contingency config (Phase 5 UI)',
     'dive_name': 'The dive\'s own name within its series ("Dive 2", "Night dive")',
@@ -438,6 +439,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'omit_unused_oc_gases': 'Whether a rebreather download leaves out an open-circuit gas that no transmitter read and the diver never breathed',
     'pin_profile_on_scroll': 'Dive details pins a thin profile strip once the profile card scrolls away',
     'place_name_language': 'Language for reverse-geocoded place names, ISO 639-1',
+    'planner_bailout_gf_enabled': 'Whether a loop plan\'s open-circuit bailout has gradient factors of its own',
+    'planner_bailout_gf_low': 'The bailout\'s gradient factors while plannerBailoutGfEnabled is on',
     'planner_pscr_vo2': 'Planner default diver VO2 on a passive (pSCR) loop, surface L per minute',
     'planner_reserve_pressure': 'planner reserve-pressure default',
     'planner_scr_injection_rate': 'Planner default CMF supply injection rate, surface L per minute',
@@ -804,6 +807,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'section_id': 'The section this item is grouped under, if any',
     'source_item_id': 'For a \'cellLinearity\' item, the template item holding this cell\'s air reading',
     'value_min': 'Warning thresholds for value items, advisory, never blocking',
+    'value_optional': 'Whether a required step may be done without its reading',
   },
   'pre_dive_checklist_templates': {
     'builtin_key': 'Stable identity for built-in re-seeding and content upgrades',
@@ -820,6 +824,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'source_item_id': 'For a \'cellLinearity\' item, the session item holding this cell\'s air reading, remapped from the template item id at compose time',
     'source_value_number': 'The air millivolts, frozen when the diver resolved this item',
     'state': '\'pending\' | \'done\' | \'skipped\' | \'flagged\' (PreDiveItemState.name)',
+    'value_optional': 'Whether a required step may be done without its reading',
   },
   'pre_dive_sessions': {
     'equipment_set_name': 'Display snapshot',

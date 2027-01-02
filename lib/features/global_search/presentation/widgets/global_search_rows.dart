@@ -342,6 +342,7 @@ class _DiveRows extends ConsumerWidget {
             key: globalSearchRowKey(GlobalSearchKind.dives, dive.id),
             summary: dive,
             viewMode: ListViewMode.compact,
+            loadsFullDives: false,
             diveNumber: dive.diveNumber ?? index + 1,
             diveTypeLabelResolver: label,
             diveTypeShortLabelResolver: shortLabel,

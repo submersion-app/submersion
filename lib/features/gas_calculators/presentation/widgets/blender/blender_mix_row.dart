@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_decimal_digits_formatter.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_number_field.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
-import 'package:submersion/shared/widgets/forms/number_field.dart';
 
 /// A row of pressure (optional) plus O2 plus He fields.
 ///
@@ -19,7 +17,7 @@ class BlenderMixRow extends StatelessWidget {
     this.pressureController,
     this.onPressure,
     required this.o2Controller,
-    required this.heController,
+    this.heController,
     required this.onMix,
     required this.pressureSymbol,
     this.onSave,
@@ -42,7 +40,9 @@ class BlenderMixRow extends StatelessWidget {
   final TextEditingController? pressureController;
   final ValueChanged<String>? onPressure;
   final TextEditingController o2Controller;
-  final TextEditingController heController;
+
+  /// Null leaves the He field out, for a form that blends nitrox only.
+  final TextEditingController? heController;
   final VoidCallback onMix;
   final String pressureSymbol;
 
@@ -83,8 +83,10 @@ class BlenderMixRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(child: _o2Field(context)),
-            const SizedBox(width: 8),
-            Expanded(child: _heField(context)),
+            if (heController != null) ...[
+              const SizedBox(width: 8),
+              Expanded(child: _heField(context)),
+            ],
           ],
         );
 
@@ -116,8 +118,10 @@ class BlenderMixRow extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Expanded(flex: 3, child: _o2Field(context)),
-              const SizedBox(width: 8),
-              Expanded(flex: 3, child: _heField(context)),
+              if (heController != null) ...[
+                const SizedBox(width: 8),
+                Expanded(flex: 3, child: _heField(context)),
+              ],
             ],
           );
         }
@@ -166,78 +170,36 @@ class BlenderMixRow extends StatelessWidget {
     ),
   );
 
-  Widget _pressureField(BuildContext context) => _field(
-    context,
+  Widget _pressureField(BuildContext context) => BlenderNumberField(
     controller: pressureController!,
     label: '${context.l10n.gasCalculators_blender_pressure} ($pressureSymbol)',
     onChanged: onPressure!,
     maxIntDigits: pressureMaxIntDigits,
+    onSave: onSave,
   );
 
-  Widget _o2Field(BuildContext context) => _field(
-    context,
+  Widget _o2Field(BuildContext context) => BlenderNumberField(
     controller: o2Controller,
     label: '${context.l10n.gasCalculators_blender_o2} (%)',
     onChanged: (_) => onMix(),
     sharedErrorText: errorText,
+    onSave: onSave,
   );
 
-  Widget _heField(BuildContext context) => _field(
-    context,
-    controller: heController,
+  Widget _heField(BuildContext context) => BlenderNumberField(
+    controller: heController!,
     label: '${context.l10n.gasCalculators_blender_he} (%)',
     onChanged: (_) => onMix(),
     sharedErrorText: errorText,
+    onSave: onSave,
   );
 
   /// Like the pressure field, this never shows [errorText]: an invalid O2/He
   /// mix has nothing to do with the price the row's gas costs.
-  Widget _priceField(BuildContext context) => _field(
-    context,
+  Widget _priceField(BuildContext context) => BlenderNumberField(
     controller: priceController!,
     label: priceLabel,
     onChanged: onPriceChanged!,
+    onSave: onSave,
   );
-
-  /// One decimal field: digit-limited and auto-correcting an unambiguous
-  /// wrong decimal separator the same way as the rest of the mixer
-  /// (issue #1876), with a visible error only for what is left genuinely
-  /// unreadable after that correction. [sharedErrorText] is the pre-existing
-  /// "invalid mix" message passed in per field from the caller, shown only
-  /// when this field's own text is readable -- an unreadable keystroke is
-  /// the more immediate problem for the diver to fix first.
-  Widget _field(
-    BuildContext context, {
-    required TextEditingController controller,
-    required String? label,
-    required ValueChanged<String> onChanged,
-    String? sharedErrorText,
-    int maxIntDigits = 3,
-  }) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final errorText =
-            invalidNumberText(context, controller.text, allowNegative: false) ??
-            sharedErrorText;
-        return TextField(
-          controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            ...numberInputFormatters(),
-            BlenderDecimalDigitsFormatter(maxIntDigits: maxIntDigits),
-          ],
-          decoration: InputDecoration(
-            labelText: label,
-            errorText: errorText,
-            isDense: true,
-            border: const OutlineInputBorder(),
-          ),
-          onChanged: onChanged,
-          onEditingComplete: onSave,
-          onSubmitted: onSave == null ? null : (_) => onSave!(),
-        );
-      },
-    );
-  }
 }

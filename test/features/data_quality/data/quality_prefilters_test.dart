@@ -219,7 +219,7 @@ void main() {
     // withholds `redundantDiveId` when the copy it would delete carries the
     // diver's own entries (#1720), and the repair mapping refuses to act on a
     // pre-v4 finding, so the rescan is what restores the repair.
-    expect(qualityDetectorVersions()['duplicate'], 4);
+    expect(qualityDetectorVersions()['duplicate'], 5);
   });
 
   test('profile detectors only get dives that have profiles', () async {

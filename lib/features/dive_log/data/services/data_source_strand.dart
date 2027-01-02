@@ -125,7 +125,7 @@ Map<String, String> dataSourceStrandKeysById(
     for (final r in strand)
       if (r.entryTime != null) r.entryTime!.millisecondsSinceEpoch,
   ];
-  final exits = [for (final r in strand) ?_rowEndMs(r)];
+  final exits = [for (final r in strand) ?dataSourceRowEndMs(r)];
   return (
     entryMs: entries.isEmpty ? null : entries.reduce(min),
     exitMs: exits.isEmpty ? null : exits.reduce(max),
@@ -134,7 +134,7 @@ Map<String, String> dataSourceStrandKeysById(
 }
 
 /// Where [row] ends: its exit, else its entry plus the runtime it measured.
-int? _rowEndMs(DiveDataSourcesData row) {
+int? dataSourceRowEndMs(DiveDataSourcesData row) {
   final exit = row.exitTime;
   if (exit != null) return exit.millisecondsSinceEpoch;
   final entry = row.entryTime;

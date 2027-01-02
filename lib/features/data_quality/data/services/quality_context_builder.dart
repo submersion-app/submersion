@@ -6,6 +6,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/dive_profile_match_finder.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
@@ -89,6 +90,9 @@ class QualityContextBuilder {
   /// gear overlaps.
   Map<String, String>? _diverNames;
 
+  /// Renewed per [buildAll] batch: it keeps the profiles it has read.
+  var _profileMatches = DiveProfileMatchFinder();
+
   Future<List<DiveQualityContext>> buildAll(
     List<String> diveIds, {
     DateTime? now,
@@ -101,6 +105,7 @@ class QualityContextBuilder {
     _transmittersByDiver.clear();
     _profileCount = null;
     _diverNames = null;
+    _profileMatches = DiveProfileMatchFinder();
     // Sample-free, because _build reads the series the detectors want itself.
     // A dive whose row leaves a value to its samples still gets the full read,
     // so what a detector takes off the dive matches getDivesByIds (#3864).
@@ -324,6 +329,24 @@ class QualityContextBuilder {
         tanks: dive.tanks,
       ),
       starterCylinder: await _starter(dive.diverId),
+      profileMatch: await _profileMatch(dive.id, samples),
+    );
+  }
+
+  Future<QualityProfileMatch?> _profileMatch(
+    String diveId,
+    List<QualitySample> samples,
+  ) async {
+    final match = await _profileMatches.findForDive(
+      diveId,
+      readings: [for (final s in samples) (seconds: s.t, depth: s.depth)],
+    );
+    if (match == null) return null;
+    return QualityProfileMatch(
+      diveId: match.diveId,
+      clockOffsetSeconds: match.clockOffsetSeconds,
+      meanDepthDifference: match.fit.meanDepthDifference,
+      score: match.fit.score,
     );
   }
 

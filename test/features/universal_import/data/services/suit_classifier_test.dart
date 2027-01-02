@@ -341,4 +341,41 @@ void main() {
       expect(classifySuitGear(null), isNull);
     });
   });
+
+  group('namesOnlySuitAccessory (#6332)', () {
+    for (final name in [
+      'Drysuit gloves',
+      'Wet suit boots',
+      'Acme Wetsuit hood 5mm',
+      'Drysuit gloves & socks',
+      'Drysuit wrist seals',
+      'Neck seal (drysuit)',
+      'Dry suit zipper',
+      'Drysuit inflator hose',
+      'Drysuit exhaust valve',
+      'Drysuit ring system',
+      'Wetsuit repair kit',
+      'Drysuit hanger',
+      'Replacement wrist seals, drysuit zipper',
+    ]) {
+      test('"$name" is only an accessory or a part', () {
+        expect(namesOnlySuitAccessory(name), isTrue);
+      });
+    }
+    for (final name in [
+      'Wetsuit 5mm',
+      '7mm hooded wetsuit',
+      'Wetsuit + hood',
+      'Wetsuit, 5mm hood',
+      'Drysuit with boots',
+      'Drysuit with latex seals',
+      'Front zip wetsuit',
+      'Sealskin wetsuit',
+      'Kevlar',
+    ]) {
+      test('"$name" is not', () {
+        expect(namesOnlySuitAccessory(name), isFalse);
+      });
+    }
+  });
 }

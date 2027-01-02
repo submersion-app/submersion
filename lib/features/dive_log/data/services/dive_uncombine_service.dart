@@ -312,6 +312,12 @@ class DiveUncombineService {
           ]),
           now: now,
         );
+        // The combine stored the segments' sum without its parts, so no dive
+        // can have its own back. An estimate is made again for each one's
+        // own length when it is saved to Apple Health.
+        await (_db.delete(
+          _db.diveEnergyRecords,
+        )..where((t) => t.diveId.equals(diveId))).go();
         await repairStartAfterSourceLeft(_db, diveId);
         await leaveUnlinkedDivesToNextOpen(_db, [diveId, ...newDiveIds]);
       });

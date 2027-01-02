@@ -70,6 +70,8 @@ void main() {
         deviationTimeMinutes: 7,
         gfLow: 37,
         gfHigh: 82,
+        bailoutGfLow: 33,
+        bailoutGfHigh: 77,
         reservePressure: 55,
         batteryReserveFraction: 0.29,
         walkSpeedMps: 0.71,

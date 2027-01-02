@@ -30,4 +30,18 @@ void main() {
     expect(healthExportRowVersion(hlc: null, updatedAt: 4242), 4242000000);
     expect(healthExportRowVersion(hlc: 'garbage', updatedAt: 1), 1000000);
   });
+
+  test('the next version is a later one to Apple Health', () {
+    // Health keeps a version as a double. Every counter, now and in 2116.
+    for (final at in [DateTime.utc(2026, 12, 30), DateTime.utc(2116, 6)]) {
+      final base = healthExportRowVersion(updatedAt: at.millisecondsSinceEpoch);
+      for (var counter = 0; counter < 1024; counter += 31) {
+        final version = base + counter;
+        expect(
+          nextHealthExportVersion(version).toDouble(),
+          greaterThan(version.toDouble()),
+        );
+      }
+    }
+  });
 }

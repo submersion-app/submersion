@@ -3,12 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_location_card_editor.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_location_rules.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_water_type_suggestion.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
@@ -19,7 +25,7 @@ import 'site_editor_harness.dart';
 /// A geocoder that answers [place], records the language it was asked in,
 /// and holds each answer until [gate] completes when one is set.
 class _Geocoder implements LocationService {
-  _Geocoder(this.place, {this.gate, this.fixUnavailable = false});
+  _Geocoder(this.place, {this.gate, this.fixUnavailable = false, this.checked});
 
   final PlaceLookup place;
   final Completer<void>? gate;
@@ -27,6 +33,27 @@ class _Geocoder implements LocationService {
   /// Whether a position is found with its place unreachable.
   final bool fixUnavailable;
   final languages = <String>[];
+
+  /// What checking the water against OpenStreetMap answers, held until
+  /// [checkGate] completes when one is set.
+  final WaterEvidence? checked;
+  Completer<void>? checkGate;
+  final checkedPoints = <GeoPoint>[];
+
+  @override
+  Future<PlaceLookup> confirmWater(
+    PlaceLookup lookup,
+    double latitude,
+    double longitude, {
+    required String languageCode,
+  }) async {
+    checkedPoints.add(GeoPoint(latitude, longitude));
+    await checkGate?.future;
+    final water = checked;
+    return water == null
+        ? lookup.copyWith(bodyOfWaterUnknown: true)
+        : lookup.copyWith(water: water);
+  }
 
   @override
   Future<PlaceLookup> reverseGeocode(
@@ -51,6 +78,7 @@ class _Geocoder implements LocationService {
       longitude: -87.5,
       accuracy: 5,
       country: fixUnavailable ? null : place.country,
+      water: fixUnavailable ? null : place.water,
       geocodeUnavailable: fixUnavailable,
     );
   }
@@ -86,18 +114,26 @@ void main() {
     _Geocoder geocoder, {
     DiveSite site = const DiveSite(id: 's1', name: 'Hole', location: at),
     AppSettings settings = const AppSettings(),
+    PickedLocation? picked,
   }) => pumpSiteEditor(
     tester,
     site,
-    (session) => SiteLocationCardEditor(
-      session: session,
-      pickLocation: (_, _) async => null,
+    (session) => Column(
+      children: [
+        SiteWaterTypeSuggestion(session: session),
+        SiteLocationCardEditor(
+          session: session,
+          pickLocation: (_, _) async => picked,
+        ),
+      ],
     ),
     settings: settings,
     overrides: [
       locationServiceProvider.overrideWithValue(geocoder),
       elevationServiceProvider.overrideWithValue(_NoElevation()),
+      seaAreaLoaderProvider.overrideWithValue(() async => null),
     ],
+    onStart: siteTypesList.loadNone,
   );
 
   Finder lookUp() => find.text(l.diveSites_edit_gps_lookupFromCoordinates);
@@ -279,5 +315,132 @@ void main() {
 
     expect(geocoder.languages, ['de', 'de']);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  group('the water at the position is checked (#6387)', () {
+    const seaNames = PlaceLookup(
+      country: 'Netherlands',
+      bodyOfWater: 'North Sea',
+      water: WaterEvidence(type: WaterType.salt, isSea: true, contained: true),
+    );
+    const freshLake = WaterEvidence(
+      type: WaterType.fresh,
+      isSea: false,
+      contained: true,
+    );
+
+    testWidgets('a lake in reach of a sea is offered as fresh water', (
+      tester,
+    ) async {
+      final geocoder = _Geocoder(seaNames, checked: freshLake)
+        ..checkGate = Completer<void>();
+      final h = await pump(tester, geocoder);
+
+      await tapLookUp(tester);
+      // The names do not wait for it.
+      expect(h.session.valueOf(siteBodyOfWaterField), 'North Sea');
+      expect(find.text('Suggested: Salt Water'), findsOne);
+
+      geocoder.checkGate!.complete();
+      await tester.pumpAndSettle();
+      expect(geocoder.checkedPoints, [at]);
+      expect(find.text('Suggested: Fresh Water'), findsOne);
+      expect(h.session.valueOf(siteBodyOfWaterField), 'North Sea');
+      expect(h.session.valueOf(siteWaterTypeField), isNull);
+    });
+
+    testWidgets('for a position taken from the device or the map too', (
+      tester,
+    ) async {
+      const picked = GeoPoint(52.8, 5.4);
+      final geocoder = _Geocoder(seaNames, checked: freshLake);
+      await pump(
+        tester,
+        geocoder,
+        picked: PickedLocation(
+          latitude: picked.latitude,
+          longitude: picked.longitude,
+          place: seaNames,
+        ),
+      );
+
+      await tester.tap(find.text(l.diveSites_edit_gps_useMyLocation));
+      await tester.pumpAndSettle();
+      expect(geocoder.checkedPoints, [at]);
+      expect(find.text('Suggested: Fresh Water'), findsOne);
+
+      await tester.tap(find.text(l.diveSites_edit_gps_pickFromMap));
+      await tester.pumpAndSettle();
+      expect(geocoder.checkedPoints, [at, picked]);
+      expect(find.text('Suggested: Fresh Water'), findsOne);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('not for a site that has a water type, nor without water', (
+      tester,
+    ) async {
+      final recorded = _Geocoder(seaNames, checked: freshLake);
+      await pump(
+        tester,
+        recorded,
+        site: const DiveSite(
+          id: 's1',
+          name: 'Hole',
+          location: at,
+          waterType: WaterType.salt,
+        ),
+      );
+      await tapLookUp(tester);
+      expect(recorded.checkedPoints, isEmpty);
+
+      final dry = _Geocoder(place, checked: freshLake);
+      await pump(tester, dry);
+      await tapLookUp(tester);
+      expect(dry.checkedPoints, isEmpty);
+    });
+
+    testWidgets('replacing the names that differ keeps the lake', (
+      tester,
+    ) async {
+      final h = await pump(
+        tester,
+        _Geocoder(seaNames, checked: freshLake),
+        site: const DiveSite(
+          id: 's1',
+          name: 'Hole',
+          location: at,
+          country: 'Holland',
+        ),
+      );
+      await tapLookUp(tester);
+      await tester.tap(find.text(l.diveSites_edit_lookupReplace_replace));
+      await tester.pumpAndSettle();
+      expect(h.session.valueOf(siteCountryField), 'Netherlands');
+      expect(find.text('Suggested: Fresh Water'), findsOne);
+    });
+
+    testWidgets('a check that fails leaves the sea in place', (tester) async {
+      final geocoder = _Geocoder(seaNames);
+      await pump(tester, geocoder);
+
+      await tapLookUp(tester);
+      expect(geocoder.checkedPoints, [at]);
+      expect(find.text('Suggested: Salt Water'), findsOne);
+    });
+
+    testWidgets('an answer for a place the site has left is dropped', (
+      tester,
+    ) async {
+      const moved = GeoPoint(53, 4);
+      final geocoder = _Geocoder(seaNames, checked: freshLake)
+        ..checkGate = Completer<void>();
+      final h = await pump(tester, geocoder);
+      await tapLookUp(tester);
+
+      moveSiteTo(h.session, moved, place: seaNames);
+      geocoder.checkGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Suggested: Salt Water'), findsOne);
+    });
   });
 }

@@ -84,6 +84,154 @@ void main() {
     expect(chart, findsOneWidget);
   });
 
+  LakeSpot at(double longitude, double latitude) =>
+      LakeSpot(longitude: longitude, latitude: latitude, elevationMeters: -5);
+
+  testWidgets('says where a single section heads', (tester) async {
+    for (final (locale, text) in const [
+      (Locale('en'), 'Heading: 090° E (true north)'),
+      (Locale('de'), 'Kurs: 090° O (geografisch Nord)'),
+    ]) {
+      await pump(tester, locale: locale);
+      tools.measure.value = LakeMeasure([at(9, 47), at(9.01, 47)]);
+      tools.profile.value = slope([0, 300]);
+      await tester.pump();
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
+  testWidgets('says where each of several sections heads', (tester) async {
+    await pump(tester);
+    tools.measure.value = LakeMeasure([
+      at(9, 47),
+      at(9, 47.01),
+      at(9, 47.01),
+      at(9, 47),
+    ]);
+    tools.profile.value = slope([0, 90, 210, 300]);
+    await tester.pump();
+    expect(find.text('Headings from true north'), findsOneWidget);
+    expect(
+      find.text('1–2: 000° N · 90 m (90 m along the bottom)'),
+      findsOneWidget,
+    );
+    // Two points on the same place: no heading.
+    expect(find.text('2–3: 120 m (121 m along the bottom)'), findsOneWidget);
+    expect(
+      find.text('3–4: 180° S · 90 m (90 m along the bottom)'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the headings come first, where a phone shows them', (
+    tester,
+  ) async {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      await pump(tester, locale: locale);
+      tools.measure.value = LakeMeasure([at(9, 47), at(9, 47.01), at(9, 47)]);
+      tools.profile.value = slope([0, 90, 300]);
+      await tester.pump();
+      double left(Pattern text) =>
+          tester.getTopLeft(find.textContaining(text)).dx;
+      final note = left(RegExp('true north|geografisch Nord'));
+      expect(note, lessThan(20), reason: 'at the edge of the panel');
+      expect(left('1–2: 000° N'), greaterThan(note));
+      expect(left('2–3: 180° S'), greaterThan(left('1–2: 000° N')));
+    }
+  });
+
+  testWidgets('a low view shows the headings with the cross-section folded', (
+    tester,
+  ) async {
+    const size = Size(360, 400);
+    await pump(tester, size: size);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          unitFormatterProvider.overrideWithValue(
+            const UnitFormatter(AppSettings()),
+          ),
+        ],
+        child: LakeMeasureFrame(
+          tools: tools,
+          scene: const ColoredBox(color: Colors.blue),
+        ),
+      ),
+    );
+    void inView(Pattern text) {
+      final rect = tester.getRect(find.textContaining(text));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(size.height));
+      expect(rect.left, lessThan(20));
+    }
+
+    tools.measure.value = LakeMeasure([at(9, 47), at(9.01, 47)]);
+    tools.profile.value = slope([0, 300]);
+    await tester.pump();
+    expect(chart, findsNothing);
+    inView('Heading: 090° E (true north)');
+
+    tools.measure.value = LakeMeasure([at(9, 47), at(9, 47.01), at(9, 47)]);
+    tools.profile.value = slope([0, 90, 300]);
+    await tester.pump();
+    expect(chart, findsNothing);
+    inView('Headings from true north');
+    expect(find.textContaining('1–2: 000° N'), findsOneWidget);
+    expect(find.textContaining('2–3: 180° S'), findsOneWidget);
+  });
+
+  testWidgets('the greatest depth is in view however many points there are', (
+    tester,
+  ) async {
+    final depth = find.textContaining(RegExp('Greatest depth|Größte Tiefe'));
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      for (final folded in [false, true]) {
+        await pump(tester, locale: locale, folded: folded);
+        measure([for (var i = 0; i <= 15; i++) i * 2.0]);
+        await tester.pump();
+        // The cross-section labels its edge 5m even where the line is
+        // shallower, so the exact depth must not scroll out of view.
+        expect(find.textContaining(': 3.0m'), findsOneWidget);
+        final rect = tester.getRect(depth);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(360));
+        expect(rect.bottom, lessThanOrEqualTo(640));
+        expect(
+          rect.bottom,
+          lessThanOrEqualTo(tester.getRect(find.textContaining('1–2: ')).top),
+          reason: 'above the line that scrolls',
+        );
+      }
+    }
+  });
+
+  testWidgets('a line on land has no greatest depth', (tester) async {
+    await pump(tester);
+    measure(
+      const [0, 300],
+      profile: const LakeProfile(
+        stops: [0, 300],
+        samples: [(distance: 0, elevation: 4), (distance: 300, elevation: 9)],
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Horizontal: 300 m'), findsOneWidget);
+    expect(find.textContaining('Greatest depth'), findsNothing);
+  });
+
+  testWidgets('points on one place have no heading at all', (tester) async {
+    await pump(tester);
+    for (final stops in const [
+      [0.0, 300.0],
+      [0.0, 100.0, 300.0],
+    ]) {
+      measure(stops);
+      await tester.pump();
+      expect(find.textContaining('Heading'), findsNothing);
+    }
+  });
+
   testWidgets('long distances still tell the ways apart', (tester) async {
     await pump(tester);
     measure([0, 1234]);
@@ -174,8 +322,8 @@ void main() {
     final painter =
         tester.widget<CustomPaint>(chart).painter! as LakeProfilePainter;
     expect(painter.labels, [
-      (level: '120 m', straight: '124 m', drop: '↓ 30.0m'),
-      (level: '180 m', straight: '187 m', drop: '↑ 50.0m'),
+      (level: '120 m', straight: '124 m', drop: '1–2: ↓ 30.0m'),
+      (level: '180 m', straight: '187 m', drop: '1–3: ↑ 20.0m'),
     ]);
   });
 

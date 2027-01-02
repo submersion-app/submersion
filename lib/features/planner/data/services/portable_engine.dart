@@ -62,6 +62,8 @@ Map<String, dynamic> portableEngineMap(PlanEngineConfig config) => {
         },
   'gfLow': config.gfLow,
   'gfHigh': config.gfHigh,
+  'bailoutGfLow': config.bailoutGfLow,
+  'bailoutGfHigh': config.bailoutGfHigh,
   'reservePressure': config.reservePressure,
   'batteryReserveFraction': config.batteryReserveFraction,
   'walkSpeedMps': config.walkSpeedMps,
@@ -86,6 +88,10 @@ PlanEngineConfig readPortableEngine(Object? raw) {
     final n = raw[key];
     if (n is! int || n < 0 || (!zero && n == 0)) throw invalid;
     return n;
+  }
+
+  int? optionalInteger(String key, {bool zero = false}) {
+    return raw[key] == null ? null : integer(key, zero: zero);
   }
 
   try {
@@ -158,6 +164,8 @@ PlanEngineConfig readPortableEngine(Object? raw) {
             ),
       gfLow: integer('gfLow', zero: true),
       gfHigh: integer('gfHigh'),
+      bailoutGfLow: optionalInteger('bailoutGfLow', zero: true),
+      bailoutGfHigh: optionalInteger('bailoutGfHigh'),
       reservePressure: number('reservePressure', zero: true),
       batteryReserveFraction: number('batteryReserveFraction', zero: true),
       walkSpeedMps: number('walkSpeedMps'),

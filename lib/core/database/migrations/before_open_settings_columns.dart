@@ -148,12 +148,15 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v790 backstop: diver_settings.show_modeled_buoyancy (issue #6320).
     await _assertShowModeledBuoyancyColumn();
-    // v794: shared calculation defaults.
+    // v833: shared calculation defaults.
     await _addColumnIfMissing('dive_plans', 'portable_engine_json', 'TEXT');
     await _addColumnIfMissing(
       'dive_plan_series',
       'starting_exposure_omitted',
       'INTEGER NOT NULL DEFAULT 0 CHECK (starting_exposure_omitted IN (0, 1))',
     );
+    // v820 backstop: the bailout gradient factors on diver_settings and
+    // dive_plans (issue #5924).
+    await _assertBailoutGradientFactorColumns();
   }
 }

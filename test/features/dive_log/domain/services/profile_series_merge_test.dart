@@ -730,5 +730,31 @@ void main() {
       );
       expect(ids(liveSeriesOf([first, second])), ['b', 'a']);
     });
+
+    group('series that meet at one second', () {
+      const next = [
+        ProfileSample(timestamp: 60, depth: 0.0),
+        ProfileSample(timestamp: 120, depth: 8.0),
+      ];
+
+      test('are both kept when a source row each makes them two parts of a '
+          'combined dive', () {
+        final first = series('b', sourceId: 's1', samples: span);
+        final second = series('a', sourceId: 's2', samples: next);
+        expect(ids(liveSeriesOf([first, second])), ['b', 'a']);
+      });
+
+      test('are revisions of one profile when they share a source row', () {
+        final first = series('a', sourceId: 's1', samples: span);
+        final second = series('b', sourceId: 's1', samples: next);
+        expect(ids(liveSeriesOf([first, second])), ['b']);
+      });
+    });
+
+    test('two source rows that recorded the same time keep one', () {
+      final first = series('a', sourceId: 's1', samples: span);
+      final second = series('b', sourceId: 's2', samples: span);
+      expect(ids(liveSeriesOf([first, second])), ['b']);
+    });
   });
 }
