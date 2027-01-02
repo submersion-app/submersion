@@ -614,3 +614,27 @@ Tests are written first.
   a merged mark opens one card for its sites.
 - With the Sites layer off, the innermost layer draws a centre dot.
 - The four layers sit after Journey lines in the panel.
+
+## Settled while building
+
+- **Round marks sit side by side.** Current's is a little left of the top
+  and Wind's a little right of it. On one spot, the one drawn last would
+  hide the other at a site with both and no heading in either.
+- **The centre dot belongs to the innermost layer with something to draw
+  at that site.** A dot of a layer with nothing there (the buddy ring in
+  one-buddy mode) would open an empty card.
+- **The buddy ring stays upright too**, so its arcs read from the top of
+  the screen on a rotated map, as the month ring does.
+- **"No current recorded" counts the whole view**, dives with no site on
+  the map included, because the note says "in this view". The wind note
+  does the same.
+- **The buddy picker is a searchable dialog.** The species picker's menu
+  lays out every entry before it opens, which 1,500 buddies would make
+  slow.
+- **A failed read is said at the switch too**, in the legend's words.
+- **A selected arrow keeps its white edge**, with the theme's color
+  outside it. The theme's blue against the arrow's own made a light
+  current look strong.
+- **The dive editor hint is a caption under the row**, as Exposure
+  protection has on the same card. The bulk editor shows no captions on
+  its fields and has none.

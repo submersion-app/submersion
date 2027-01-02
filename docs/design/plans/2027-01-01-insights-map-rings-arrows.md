@@ -10,6 +10,32 @@
 
 **Spec:** `docs/design/specs/2027-01-01-insights-map-rings-arrows-design.md` (steps 1 to 4: `2026-12-18-insights-map-design.md`, `2026-12-29-insights-map-places-design.md` and its "Settled in review" section).
 
+## As built
+
+This plan is the record of how the work was laid out, not a description of
+the code. Where the two differ the code and the spec are right; the spec's
+"Settled while building" list gives the reasons. What changed from the
+text below:
+
+- **Shared pieces.** The cards, frame points and legend swatches the four
+  layers share are in `site_mark_card.dart`. Current and Wind are one
+  `ArrowSource` and one set of legend, notes and card, driven by
+  `ArrowLayerKind`; there is no `CurrentSource` or `WindSource`.
+- **Lanes.** `kSiteArrowLane` is 5, not 4, and the round marks of Current
+  and Wind sit 7 px to either side of the top.
+- **Centre dot.** It belongs to the innermost layer with something to draw
+  at that site, not to the innermost layer that is on.
+- **Buddy picker.** A searchable dialog (`buddy_choice_dialog.dart`), not a
+  `DropdownMenu`.
+- **"No current recorded"** and "no wind recorded" count dives off the map
+  too.
+- **The editor hint** is a `FormCaption`, the card's own pattern.
+  `FormRow` and `EnumPickerRow` are unchanged, and the bulk editor, which
+  shows no captions on its fields, has none.
+- **Tests.** The diver guard cases run for all four providers from
+  `map_diver_guard_cases.dart`, and the page tests are in
+  `insights_map_page_rings_test.dart`.
+
 ## Global Constraints
 
 - **In scope** means `_diveFilter(filter, alias: 'd')` plus `AND d.diver_id = ?` when a diver is given, with the dive's site joined under `_siteOnMapSql('s')`, exactly as `getSiteMapAggregates` builds it. Parameters follow the SQL text; never mix positional `?` with `?1`.
@@ -111,11 +137,11 @@ English strings ("plural" means one and other forms on `count: int`):
 
 Reused as they are: `insights_map_card_dives`, `insights_map_cluster_sites`, `insights_map_legend_none`, `insights_map_legend_labelCount`, `insights_map_semantics_mark`, `insights_chart_viewDives`, `speciesMap_card_openSite`, `enum_currentDirection_*`, the current strength names (`localizedName`).
 
-- [ ] **Step 1: Failing test.** In `map_data_colors_test.dart` change the pins to `hasLength(23)` and `hasLength(24)`, and add `the season tones run light to dark and each stands out from the outline` (four tones, each at least 3.0 against `MapDataColors.outline`, contrast strictly rising, the last equal to `MapDataColors.seasons`). Run `flutter test test/core/theme/map_data_colors_test.dart`. Expected: FAIL on the lengths.
-- [ ] **Step 2:** Add the tones, the four hues and their `layerHues` entries. Run the test. Expected: PASS.
-- [ ] **Step 3:** Add the strings to all 12 ARB files with a Python script (`python3.14`, UTF-8, `newline=''`), every locale translated, every plural with the forms its language needs. Run `flutter gen-l10n`.
-- [ ] **Step 4:** Run `flutter test test/l10n/arb_parity_test.dart test/l10n/untranslated_english_values_test.dart test/l10n/arb_no_duplicate_keys_test.dart test/l10n/arabic_plural_categories_test.dart test/l10n/plural_singular_interpolates_argument_test.dart test/l10n/plural_zero_count_test.dart test/l10n/arb_diacritics_test.dart test/l10n/german_informal_address_test.dart`. Expected: PASS. Then `flutter analyze lib/core/theme lib/l10n`. Expected: no issues.
-- [ ] **Step 5:** Commit `feat(insights): strings and colours for the map's rings and arrows`.
+- [x] **Step 1: Failing test.** In `map_data_colors_test.dart` change the pins to `hasLength(23)` and `hasLength(24)`, and add `the season tones run light to dark and each stands out from the outline` (four tones, each at least 3.0 against `MapDataColors.outline`, contrast strictly rising, the last equal to `MapDataColors.seasons`). Run `flutter test test/core/theme/map_data_colors_test.dart`. Expected: FAIL on the lengths.
+- [x] **Step 2:** Add the tones, the four hues and their `layerHues` entries. Run the test. Expected: PASS.
+- [x] **Step 3:** Add the strings to all 12 ARB files with a Python script (`python3.14`, UTF-8, `newline=''`), every locale translated, every plural with the forms its language needs. Run `flutter gen-l10n`.
+- [x] **Step 4:** Run `flutter test test/l10n/arb_parity_test.dart test/l10n/untranslated_english_values_test.dart test/l10n/arb_no_duplicate_keys_test.dart test/l10n/arabic_plural_categories_test.dart test/l10n/plural_singular_interpolates_argument_test.dart test/l10n/plural_zero_count_test.dart test/l10n/arb_diacritics_test.dart test/l10n/german_informal_address_test.dart`. Expected: PASS. Then `flutter analyze lib/core/theme lib/l10n`. Expected: no issues.
+- [x] **Step 5:** Commit `feat(insights): strings and colours for the map's rings and arrows`.
 
 ---
 
@@ -167,7 +193,7 @@ List<MapBuddyArc> buddyArcs(MapBuddySite site, List<String> colouredIds);
 double? buddyShare(MapBuddySite site, String buddyId);
 ```
 
-- [ ] **Step 1: Failing tests** (`map_ring_records_test.dart`):
+- [x] **Step 1: Failing tests** (`map_ring_records_test.dart`):
   - `months add`: `addMonths([[1,0,...],[2,3,0,...]])` is `[3,3,0,...]`; `addMonths([])` is twelve zeros.
   - `a month steps against the site's own busiest`: with busiest 22, `monthStep(0, 22)` 0, `(1, 22)` 1, `(6, 22)` 2, `(11, 22)` 2, `(12, 22)` 3, `(22, 22)` 4; `monthStep(1, 1)` 4.
   - `a site with one month`: `busiestMonthIndex` is that index, `monthsWithDives` 1; all zeros gives -1 and 0.
@@ -178,10 +204,10 @@ double? buddyShare(MapBuddySite site, String buddyId);
   - `a site whose dives all have no buddy is one full pale arc`.
   - `the one-buddy share is of the site's dives`: `byBuddy {a: 30}`, `dives 120` gives 0.25; a buddy not at the site gives null.
   - `combining adds every count`.
-- [ ] **Step 2:** Run `flutter test test/features/insights/domain/map/map_ring_records_test.dart`. Expected: FAIL (file missing).
-- [ ] **Step 3:** Implement the file. Classes are immutable with `==` and `hashCode` (marks select on them).
-- [ ] **Step 4:** Run the test. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): month and buddy ring rules for the map`.
+- [x] **Step 2:** Run `flutter test test/features/insights/domain/map/map_ring_records_test.dart`. Expected: FAIL (file missing).
+- [x] **Step 3:** Implement the file. Classes are immutable with `==` and `hashCode` (marks select on them).
+- [x] **Step 4:** Run the test. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): month and buddy ring rules for the map`.
 
 ---
 
@@ -242,7 +268,7 @@ int windStep(double? mean);                                  // null or under 5.
 
 Classification. Current: a direction that is a compass point is a heading whatever the strength; `none` is none; `variable` is variable; no direction, or one this build does not know, with strength `light`, `moderate` or `strong` is magnitudeOnly, with strength `none` is none, else notRecorded. Wind: a compass point is a heading; `none` is none (calm); `variable` is variable; no or unknown direction with a speed is magnitudeOnly, else notRecorded. Names are matched exactly as stored (`parseStoredEnum`).
 
-- [ ] **Step 1: Failing tests** (`map_arrow_records_test.dart`):
+- [x] **Step 1: Failing tests** (`map_arrow_records_test.dart`):
   - `each current reading`: `('northEast', 'moderate')` heading northEast; `('none', null)` none; `(null, 'none')` none; `('variable', 'strong')` variable; `(null, 'light')` magnitudeOnly; `(null, null)` notRecorded.
   - `a direction this build does not know is no heading`: `('upwelling', null)` and `('NorthEast', null)` are notRecorded.
   - `an unknown direction with a strength is strength only`: `('upwelling', 'strong')` magnitudeOnly.
@@ -257,10 +283,10 @@ Classification. Current: a direction that is a compass point is a heading whatev
   - `wind steps at the Beaufort bounds`: 5.4 is 0, 5.5 is 1, 10.7 is 1, 10.8 is 2, null is 0.
   - `the downwind turn`: 0 gives 180, 270 gives 90, 315 gives 135.
   - `the round mark`: only none and variable dives has it; one heading removes it; nothing recorded draws no mark.
-- [ ] **Step 2:** Run `flutter test test/features/insights/domain/map/map_arrow_records_test.dart`. Expected: FAIL.
-- [ ] **Step 3:** Implement the file.
-- [ ] **Step 4:** Run the test. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): current and wind arrow rules for the map`.
+- [x] **Step 2:** Run `flutter test test/features/insights/domain/map/map_arrow_records_test.dart`. Expected: FAIL.
+- [x] **Step 3:** Implement the file.
+- [x] **Step 4:** Run the test. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): current and wind arrow rules for the map`.
 
 ---
 
@@ -293,7 +319,7 @@ How each is read:
 - **Winds:** `GROUP BY s.id, d.wind_direction` selecting `COUNT(*)`, `SUM(d.wind_speed)`, `COUNT(d.wind_speed)`; the off-map query likewise.
 - **Id loaders** go through `_diveIds`, newest first. "With a reading" in SQL is the Dart rule exactly: current `d.current_direction IN (<the ten names>) OR d.current_strength IN (<the four names>)`; wind `d.wind_direction IN (<the ten names>) OR d.wind_speed IS NOT NULL`. The names are bound parameters built from the enums' `name`s.
 
-- [ ] **Step 1: Failing tests** (`insights_repository_map_rings_test.dart`, in-memory database, `MapTestSeed`):
+- [x] **Step 1: Failing tests** (`insights_repository_map_rings_test.dart`, in-memory database, `MapTestSeed`):
   - Scope, once per read (`getMapSiteMonths`, `getMapBuddies`, `getMapCurrents`, `getMapWinds`): a planned dive, a dive excluded from statistics, a dive with no site, a dive at a site with latitude 95, another diver's dive and a dive the filter (`DiveFilterState(minDepth: 20)`) leaves out are all absent from `bySite`.
   - `a site's twelve counts add up to its dives`.
   - `a month matches getDivesBySeason for the same dives`: dives at `DateTime.utc(2025, 1, 31, 23, 30)` and `DateTime.utc(2025, 2, 1, 0, 30)` at one site; the site's months equal `getDivesBySeason()`'s counts (January 1, February 1).
@@ -307,11 +333,11 @@ How each is read:
   - `current on a dive with no site is tallied off the map`.
   - `wind sums speed for a mean`: north at 4 and 8 m/s, north with no speed, gives dives 3, speedSum 12, speedDives 2.
   - `the id loaders return exactly the dives a card counts`: for one site and for two, `getMapSitesDiveIds` length equals the tally's `dives`, `getMapCurrentDiveIds` its `recorded` (an unknown direction with no strength is left out), `getMapWindDiveIds` likewise, `getMapBuddyDiveIds` the `byBuddy` count.
-- [ ] **Step 2:** Run the test file. Expected: FAIL.
-- [ ] **Step 3:** Implement the seed helpers and the part file. Each member logs and rethrows as its neighbours do.
-- [ ] **Step 4:** Add the file to `_censusFiles`. Run the test file and `flutter test test/core/database/dive_stats_scope_census_test.dart`. Expected: PASS.
-- [ ] **Step 5: Scale test** (`insights_repository_map_rings_scale_test.dart`, modelled on `insights_repository_map_places_scale_test.dart`): 15,000 dives at 2,000 sites, 1,500 buddies, two buddy links on every dive, a current and a wind reading on every second dive, a buddy text on every tenth. Each of the four reads returns rows and takes under a second, with no filter and with `DiveFilterState(minDepth: 20)`. Run it (background, `timeout 900`). Expected: PASS; if a read is slow, fix the query plan, not the bound.
-- [ ] **Step 6:** Commit `feat(insights): reads for the map's rings and arrows`.
+- [x] **Step 2:** Run the test file. Expected: FAIL.
+- [x] **Step 3:** Implement the seed helpers and the part file. Each member logs and rethrows as its neighbours do.
+- [x] **Step 4:** Add the file to `_censusFiles`. Run the test file and `flutter test test/core/database/dive_stats_scope_census_test.dart`. Expected: PASS.
+- [x] **Step 5: Scale test** (`insights_repository_map_rings_scale_test.dart`, modelled on `insights_repository_map_places_scale_test.dart`): 15,000 dives at 2,000 sites, 1,500 buddies, two buddy links on every dive, a current and a wind reading on every second dive, a buddy text on every tenth. Each of the four reads returns rows and takes under a second, with no filter and with `DiveFilterState(minDepth: 20)`. Run it (background, `timeout 900`). Expected: PASS; if a read is slow, fix the query plan, not the bound.
+- [x] **Step 6:** Commit `feat(insights): reads for the map's rings and arrows`.
 
 ---
 
@@ -341,7 +367,7 @@ final mapCurrentsProvider / mapCurrentsShownProvider;    // MapArrows
 final mapWindsProvider / mapWindsShownProvider;          // MapArrows
 ```
 
-- [ ] **Step 1: Failing tests** (a `ProviderContainer` with `insightsRepositoryProvider` overridden by a fake, as `insights_map_safety_providers_test.dart` does):
+- [x] **Step 1: Failing tests** (a `ProviderContainer` with `insightsRepositoryProvider` overridden by a fake, as `insights_map_safety_providers_test.dart` does):
   - `a result read for the active diver is shown`.
   - `after a diver switch the held result is not shown`: the raw provider still holds diver A's value while B's read is pending; the shown provider is loading.
   - `a failed read after a switch shows the error, not the old data`.
@@ -349,10 +375,10 @@ final mapWindsProvider / mapWindsShownProvider;          // MapArrows
   - `a picked buddy who is not in the data reads as all buddies, and returns when they do`.
   - The same first three for `mapCurrentsShownProvider` and `mapWindsShownProvider`.
   - `each provider re-reads when the filter changes`.
-- [ ] **Step 2:** Run both files. Expected: FAIL.
-- [ ] **Step 3:** Implement. `mapSeasonsProvider` stamps `MapSeasons(diverId: diverId, bySite: ...)`.
-- [ ] **Step 4:** Run both files. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): providers for the map's rings and arrows`.
+- [x] **Step 2:** Run both files. Expected: FAIL.
+- [x] **Step 3:** Implement. `mapSeasonsProvider` stamps `MapSeasons(diverId: diverId, bySite: ...)`.
+- [x] **Step 4:** Run both files. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): providers for the map's rings and arrows`.
 
 ---
 
@@ -364,11 +390,11 @@ final mapWindsProvider / mapWindsShownProvider;          // MapArrows
 
 **Interfaces (produces):** `const int kSiteClusterRadius = 36;` in `site_bubble.dart`, replacing `_clusterRadius` in `sites_layer.dart`. A `SiteBubble` with an `onTap` takes taps inside the circle of radius `radius + kSiteBubblePadding` about its centre and nowhere else in its box. A merged bubble (no `onTap`) is unchanged.
 
-- [ ] **Step 1: Failing tests** (in `sites_layer_test.dart`): `a tap in the corner of a bubble's box does not open the site` (tap at the box's top-left plus (1, 1): no selection); `a tap on the bubble's edge opens the site` (tap at centre plus (radius + 2, 0)); the existing centre-tap tests stay green.
-- [ ] **Step 2:** Run the file. Expected: the corner test FAILS.
-- [ ] **Step 3:** Implement with a `SingleChildRenderObjectWidget` whose `RenderProxyBox.hitTest` refuses a position outside the circle, in place of `HitTestBehavior.opaque` on the single bubble.
-- [ ] **Step 4:** Run the file. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): a site bubble takes taps on its circle, not its box`.
+- [x] **Step 1: Failing tests** (in `sites_layer_test.dart`): `a tap in the corner of a bubble's box does not open the site` (tap at the box's top-left plus (1, 1): no selection); `a tap on the bubble's edge opens the site` (tap at centre plus (radius + 2, 0)); the existing centre-tap tests stay green.
+- [x] **Step 2:** Run the file. Expected: the corner test FAILS.
+- [x] **Step 3:** Implement with a `SingleChildRenderObjectWidget` whose `RenderProxyBox.hitTest` refuses a position outside the circle, in place of `HitTestBehavior.opaque` on the single bubble.
+- [x] **Step 4:** Run the file. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): a site bubble takes taps on its circle, not its box`.
 
 ---
 
@@ -438,7 +464,7 @@ class RoundMarkPart implements SiteMarkPart { RoundMarkPart({required this.layer
 
 Painting rules: a month segment with no dives is the white outline alone; one with dives fills with `MapDataColors.seasonsTones[step - 1]`. The month ring and the round mark paint at minus `rotation` (January, and the round mark, stay at the top of the screen). An arrow paints at its bearing in the marker's own space, its tail at `start`, offset `kSiteArrowLane` to the left of its ray for `current` and to the right for `wind`. Shaft widths for steps 0, 1, 2: 2, 3.5, 5 for current and 1.5, 2.5, 3.5 for wind. The round mark is a hollow circle of radius 4 centred `start + kSiteArrowLength / 2` from the centre, in its layer's hue. The pale "no buddy" arc and the share track are `MapDataColors.outline` at 70% with a 1 px `MapDataColors.buddies` edge. `hits` for a ring is the annulus of its band (a share ring's whole track counts); for an arrow, within 6 px of its shaft or head; for the round mark and the centre dot, within 8 px of their centre.
 
-- [ ] **Step 1: Failing tests.** `site_anchored_geometry_test.dart`:
+- [x] **Step 1: Failing tests.** `site_anchored_geometry_test.dart`:
   - `bands close up`: bubble 6, all four on gives seasons 8 to 15, buddies 17 to 24, `arrowStart` 26, `outer` 42, `extent` 92; with Seasons off, buddies 8 to 15, `arrowStart` 17; with only Current on, `arrowStart` 8, `outer` 24; with only Seasons on, `outer` 15.
   - `a large bubble`: bubble 28, all on gives `outer` 64, `extent` 136.
 
@@ -448,10 +474,10 @@ Painting rules: a month segment with no dives is the white outline alone; one wi
   - `current and wind on one bearing do not overlap`: the two parts' hit areas at bearing 0 share no point on their shafts' centre lines.
   - `the round mark stays at the top of the screen on a rotated map`: told a rotation of pi / 2 it is hit at (-(start + 8), 0) and not at (0, -(start + 8)); at rotation 0 the reverse.
   - `painting never throws`: every part paints on a `PictureRecorder` canvas with empty months, one arc, zero arrows and two arrows.
-- [ ] **Step 2:** Run both files. Expected: FAIL.
-- [ ] **Step 3:** Implement the three files.
-- [ ] **Step 4:** Run both files. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): bands and painters for marks around a site`.
+- [x] **Step 2:** Run both files. Expected: FAIL.
+- [x] **Step 3:** Implement the three files.
+- [x] **Step 4:** Run both files. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): bands and painters for marks around a site`.
 
 ---
 
@@ -498,7 +524,7 @@ Seasons:
 
 Tests override `enabledInsightsMapLayersProvider` with the layers under test, since the shared widget reads it.
 
-- [ ] **Step 1: Failing tests.** `site_anchored_layer_test.dart` (Seasons as the layer under test, fixtures overriding `siteMapAggregatesProvider`, `siteMapSitesProvider`'s inputs and `mapSeasonsProvider`):
+- [x] **Step 1: Failing tests.** `site_anchored_layer_test.dart` (Seasons as the layer under test, fixtures overriding `siteMapAggregatesProvider`, `siteMapSitesProvider`'s inputs and `mapSeasonsProvider`):
   - `there is one mark per site the Sites layer draws, in its order`.
   - `a merged ring is centred on its merged bubble`: three sites 300 m apart with Sites and Seasons on; at zooms 6, 9 and 12 the centres of the `SiteBubble`s and of the `SiteAnchoredMark`s are the same set of points.
   - `with Sites off the ring draws round a centre dot at the smallest radius`.
@@ -512,10 +538,10 @@ Tests override `enabledInsightsMapLayersProvider` with the layers under test, si
   - `2,000 sites build and merge`: 2,000 sites pump and settle at zoom 3 without error.
 
   `seasons_layer_test.dart`: `the legend shows the ring and the strength strip`; `with nothing to draw the legend and the switch both say None in this view`; `the card gives the summary, the busiest month and twelve months`; `a group card adds the sites' months`; `the card of a site that left the data closes`; `the legend offers Retry when the read fails`; `frame points are the sites with months`; `one site with one dive draws one full-strength segment`; `a long site name is cut to one line at 360 px and 2x text`; `in Arabic the ring still reads clockwise from the top` (the painter takes no text direction).
-- [ ] **Step 2:** Run both files. Expected: FAIL.
-- [ ] **Step 3:** Implement the three files.
-- [ ] **Step 4:** Run both files and `test/features/insights/presentation/map/sites_layer_test.dart`. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): Seasons layer and the shared mark around a site`.
+- [x] **Step 2:** Run both files. Expected: FAIL.
+- [x] **Step 3:** Implement the three files.
+- [x] **Step 4:** Run both files and `test/features/insights/presentation/map/sites_layer_test.dart`. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): Seasons layer and the shared mark around a site`.
 
 ---
 
@@ -534,11 +560,11 @@ Tests override `enabledInsightsMapLayersProvider` with the layers under test, si
 - Card. All buddies: fact `insights_map_card_dives(site.dives)`; body a row per named buddy at the site, most dives first, `insights_map_card_labelValue(label, insights_map_card_dives(n))`, then `labelValue(insights_map_buddies_others, ...)` for `unnamed` above zero, then `insights_map_buddies_cardNoLinked(noBuddy)`; View dives through `getMapSitesDiveIds`. One buddy: fact `insights_map_buddies_cardShare(n, site.dives, label)`; View dives through `getMapBuddyDiveIds`. Open site for one site. A one-buddy card for a site with no dive with that buddy, or a site gone from the data, returns `ClearMapSelection`.
 - `watchFramePoints`: all buddies, every site in `bySite`; one buddy, the sites with that buddy.
 
-- [ ] **Step 1: Failing tests** (`buddies_layer_test.dart`): `the ring is split by buddy in legend order`; `an eighth buddy draws as Others`; `a site with no buddy dives draws one pale ring`; `picking a buddy turns the ring into their share and hides sites without them`; `the picker lists buddies most dives first and filters as you type`; `with no buddy in the view the picker is disabled and says why`; `the legend lists the coloured buddies present, then Others and No linked buddy`; `the legend notes text-only buddies and buddy dives off the map, and the switch repeats them when nothing is drawn`; `the all-buddies card lists buddies, others and dives with no buddy`; `the one-buddy card gives the share and opens that buddy's dives` (an injected opener records the loader's arguments); `a group card adds the sites' counts`; `a picked buddy the filter removes falls back to all buddies and closes the card`; `a buddy excluded from rankings is in neither the picker nor the card`; `a 60-character buddy label is cut in the legend and the card at 360 px`; `all four bands close up and open as layers switch` (the buddy ring's band moves inward when Seasons goes off).
-- [ ] **Step 2:** Run the file. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run the file and `site_anchored_layer_test.dart`. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): Buddies layer on the map`.
+- [x] **Step 1: Failing tests** (`buddies_layer_test.dart`): `the ring is split by buddy in legend order`; `an eighth buddy draws as Others`; `a site with no buddy dives draws one pale ring`; `picking a buddy turns the ring into their share and hides sites without them`; `the picker lists buddies most dives first and filters as you type`; `with no buddy in the view the picker is disabled and says why`; `the legend lists the coloured buddies present, then Others and No linked buddy`; `the legend notes text-only buddies and buddy dives off the map, and the switch repeats them when nothing is drawn`; `the all-buddies card lists buddies, others and dives with no buddy`; `the one-buddy card gives the share and opens that buddy's dives` (an injected opener records the loader's arguments); `a group card adds the sites' counts`; `a picked buddy the filter removes falls back to all buddies and closes the card`; `a buddy excluded from rankings is in neither the picker nor the card`; `a 60-character buddy label is cut in the legend and the card at 360 px`; `all four bands close up and open as layers switch` (the buddy ring's band moves inward when Seasons goes off).
+- [x] **Step 2:** Run the file. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run the file and `site_anchored_layer_test.dart`. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): Buddies layer on the map`.
 
 ---
 
@@ -557,13 +583,13 @@ Tests override `enabledInsightsMapLayersProvider` with the layers under test, si
 - Card. Fact `cardRecorded(tally.recorded, tally.dives)`. Body: a row per heading, most dives first (ties clockwise), `labelValue(direction name, ...)` where Current's value is `cardMostlyLight|Moderate|Strong(dives)` or `cardStrengthUnknown(dives)`, and Wind's is `cardAverage(dives, formatWindSpeed(mean))` or `cardSpeedUnknown(dives)`; then `labelValue` rows for none (Current: the direction enum's None; Wind: `insights_map_wind_calm`), variable, and `insights_map_current_strengthOnly` or `insights_map_wind_speedOnly`, each when above zero. Wind headings are named by the stored direction. Actions: View dives (`getMapCurrentDiveIds` or `getMapWindDiveIds`), Open site for one site.
 - `watchFramePoints`: the sites whose tally `drawsMark`.
 
-- [ ] **Step 1: Failing tests.** `current_layer_test.dart`: `a site draws an arrow at its most common heading` (the part's first bearing is 45 for northEast); `a second heading with a quarter of the dives draws a second arrow`; `thickness steps with the typical strength`; `a site with readings and no heading draws the round mark`; `a site with nothing recorded draws nothing`; `a merged mark adds its sites' headings`; `the legend says which way an arrow points, and the switch repeats it`; `the legend notes dives with no current recorded and current off the map`; `with no site to draw the switch says why`; `the card lists headings with their typical strength, then None, Variable and Strength only`; `a heading with no strength says so on the card`; `View dives opens the dives with a reading`; `the legend offers Retry when the read fails`.
+- [x] **Step 1: Failing tests.** `current_layer_test.dart`: `a site draws an arrow at its most common heading` (the part's first bearing is 45 for northEast); `a second heading with a quarter of the dives draws a second arrow`; `thickness steps with the typical strength`; `a site with readings and no heading draws the round mark`; `a site with nothing recorded draws nothing`; `a merged mark adds its sites' headings`; `the legend says which way an arrow points, and the switch repeats it`; `the legend notes dives with no current recorded and current off the map`; `with no site to draw the switch says why`; `the card lists headings with their typical strength, then None, Variable and Strength only`; `a heading with no strength says so on the card`; `View dives opens the dives with a reading`; `the legend offers Retry when the read fails`.
 
   `wind_layer_test.dart`: `a north wind draws an arrow pointing south` (bearing 180); `the card names the wind by where it comes from`; `thickness steps with the mean speed`; `the legend gives the bounds in the diver's unit` (km/h under metric settings, knots under imperial); `a heading with no speed says so on the card`; `Calm, Variable and Speed only rows appear when present`; `with Current also on the two arrows at one bearing sit in separate lanes` (both parts present, their hit areas disjoint along the shafts).
-- [ ] **Step 2:** Run both files. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run both files and `site_anchored_layer_test.dart`. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): Current and Wind layers on the map`.
+- [x] **Step 2:** Run both files. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run both files and `site_anchored_layer_test.dart`. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): Current and Wind layers on the map`.
 
 ---
 
@@ -573,11 +599,11 @@ Tests override `enabledInsightsMapLayersProvider` with the layers under test, si
 - Modify: `lib/features/insights/presentation/map/insights_map_catalogue.dart` (`SeasonsLayer()`, `BuddiesLayer()`, `CurrentLayer()`, `WindLayer()` after `JourneyLayer()`)
 - Modify: `test/features/insights/presentation/map/insights_map_catalogue_test.dart`, `test/features/insights/presentation/pages/insights_map_page_fixtures.dart`, `insights_map_page_layers_test.dart`
 
-- [ ] **Step 1: Failing tests.** Catalogue test: "Your dives" reads Sites, Dive density, Journey lines, Seasons, Buddies, Current, Wind, Entry and exit points, Records and extremes, Planned dives, Near-misses, Safety findings; the group indexes are twelve 0s, four 1s, three 2s, five 3s; the draw order list gains `seasons`, `buddies`, `current` after `gpsTracks` and `wind` between `undived` and `sites`. Page test: 24 rows; the section headings sit between rows 11 and 12, 15 and 16, 18 and 19; Near-misses is row 10. Fixtures: `mapPageOverrides` gains overrides of `mapSeasonsProvider`, `mapBuddiesProvider`, `mapCurrentsProvider` and `mapWindsProvider` with one site's data each (stamped with the base overrides' diver id). New page tests: `with all four on, one mark carries every band at the site and each band opens its own layer's card`; `switching the diver shows none of the previous diver's rings, legends or cards` (the four raw providers keep the old value; the page shows none of it); `a ring's card closes when its layer is switched off`.
-- [ ] **Step 2:** Run both files. Expected: FAIL.
-- [ ] **Step 3:** Register the four layers and extend the fixtures.
-- [ ] **Step 4:** Run both files and `test/features/insights/presentation/pages/insights_map_page_test.dart`. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(insights): register the Seasons, Buddies, Current and Wind layers`.
+- [x] **Step 1: Failing tests.** Catalogue test: "Your dives" reads Sites, Dive density, Journey lines, Seasons, Buddies, Current, Wind, Entry and exit points, Records and extremes, Planned dives, Near-misses, Safety findings; the group indexes are twelve 0s, four 1s, three 2s, five 3s; the draw order list gains `seasons`, `buddies`, `current` after `gpsTracks` and `wind` between `undived` and `sites`. Page test: 24 rows; the section headings sit between rows 11 and 12, 15 and 16, 18 and 19; Near-misses is row 10. Fixtures: `mapPageOverrides` gains overrides of `mapSeasonsProvider`, `mapBuddiesProvider`, `mapCurrentsProvider` and `mapWindsProvider` with one site's data each (stamped with the base overrides' diver id). New page tests: `with all four on, one mark carries every band at the site and each band opens its own layer's card`; `switching the diver shows none of the previous diver's rings, legends or cards` (the four raw providers keep the old value; the page shows none of it); `a ring's card closes when its layer is switched off`.
+- [x] **Step 2:** Run both files. Expected: FAIL.
+- [x] **Step 3:** Register the four layers and extend the fixtures.
+- [x] **Step 4:** Run both files and `test/features/insights/presentation/pages/insights_map_page_test.dart`. Expected: PASS.
+- [x] **Step 5:** Commit `feat(insights): register the Seasons, Buddies, Current and Wind layers`.
 
 ---
 
@@ -588,22 +614,22 @@ Tests override `enabledInsightsMapLayersProvider` with the layers under test, si
 - Modify only if its Current Direction field is an `EnumPickerRow` or has a helper slot of its own: `lib/features/dive_log/presentation/pages/bulk_dive_edit_page_form.dart`
 - Test: `test/features/dive_log/presentation/widgets/dive_detail/editing/dive_environment_card_test.dart`, and the `EnumPickerRow` test file under `test/shared/widgets/forms/`
 
-- [ ] **Step 1: Failing tests:** `the Current Direction row says which way a direction means` (the card shows "The way the water flows" under the row, set or not set); `a picker row shows its help text under the row and the whole row still opens the sheet`.
-- [ ] **Step 2:** Run both files. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run both files. Expected: PASS.
-- [ ] **Step 5:** Commit `feat(dive-log): say which way a current direction points`.
+- [x] **Step 1: Failing tests:** `the Current Direction row says which way a direction means` (the card shows "The way the water flows" under the row, set or not set); `a picker row shows its help text under the row and the whole row still opens the sheet`.
+- [x] **Step 2:** Run both files. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run both files. Expected: PASS.
+- [x] **Step 5:** Commit `feat(dive-log): say which way a current direction points`.
 
 ---
 
 ### Task 13: Finish
 
-- [ ] **Step 1: The five review problems**, checked against each of the four layers, fixing what fails with a test first:
+- [x] **Step 1: The five review problems**, checked against each of the four layers, fixing what fails with a test first:
   1. The read agrees with the screen it mirrors: months with the Seasonal chart, buddy counts with Top buddies, text-only with the Solo vs Buddy card, wind direction with the dive page.
   2. No data of a previous diver after a switch, including a failed reload and a failed diver lookup.
   3. Every record the map cannot place is counted in the legend.
   4. No mark covers another mark's or a bubble's tap target.
   5. A layer that draws nothing says why under its switch.
-- [ ] **Step 2:** `dart format .`, `flutter analyze` (whole repo). Expected: no issues. Run every test file this plan created or changed, by path.
-- [ ] **Step 3: After screenshots.** Extend the shots test with fixtures of 40 sites: each layer alone, all four with Sites on and with Sites off, one-buddy mode, each layer's card, the layers panel with the four switches and their notes, and the dive editor hint; desktop and phone, light and dark. Run with `--dart-define=STAGE=after`, copy the PNGs to the scratchpad, then delete `test/_pr_shots/`.
-- [ ] **Step 4:** Add an "As built" section to this plan listing what changed from the text, and a "Settled while building" list to the spec if any decision was made. Commit `docs(insights): record the rings and arrows plan as built`.
+- [x] **Step 2:** `dart format .`, `flutter analyze` (whole repo). Expected: no issues. Run every test file this plan created or changed, by path.
+- [x] **Step 3: After screenshots.** Extend the shots test with fixtures of 40 sites: each layer alone, all four with Sites on and with Sites off, one-buddy mode, each layer's card, the layers panel with the four switches and their notes, and the dive editor hint; desktop and phone, light and dark. Run with `--dart-define=STAGE=after`, copy the PNGs to the scratchpad, then delete `test/_pr_shots/`.
+- [x] **Step 4:** Add an "As built" section to this plan listing what changed from the text, and a "Settled while building" list to the spec if any decision was made. Commit `docs(insights): record the rings and arrows plan as built`.
