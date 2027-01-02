@@ -267,6 +267,7 @@ class SummarizeTest(unittest.TestCase):
             ("legacy_owner_columns", True),
             ("profile_series_pack_rows", True),  # only through another step
             ("not_here_yet_repair", True),
+            ("dive_source_stamp", False),  # here, and no migration uses it
             ("statement_trace_interceptor", False),
             ("database", False),
         ):

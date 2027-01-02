@@ -166,6 +166,12 @@ def migration_steps(root):
     return steps
 
 
+def is_migration_step(path):
+    if path in MIGRATION_STEPS:
+        return True
+    return bool(STEP_NAME.search(path)) and not os.path.exists(os.path.join(ROOT, path))
+
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SUBMODULES = submodule_paths(ROOT)
 MIGRATION_STEPS = migration_steps(ROOT)
@@ -247,7 +253,7 @@ def summarize(files, truncated=False):
         ):
             native.append(path)
         code_lines += changes
-        if any(MIGRATIONS.search(p) or STEP_NAME.search(p) or p in MIGRATION_STEPS for p in paths) or (
+        if any(MIGRATIONS.search(p) or is_migration_step(p) for p in paths) or (
             dart and any(is_schema_line(p, x) for p in paths for x in lines)
         ):
             schema.append(path)
