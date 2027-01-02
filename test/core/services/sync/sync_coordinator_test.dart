@@ -51,6 +51,25 @@ void main() {
     await running;
   });
 
+  test('whenQuiet waits for every turn, and is none itself', () async {
+    final guard = SyncCoordinator.quietGuard();
+    await SyncCoordinator.whenQuiet();
+    expect(guard(), isTrue);
+
+    final holds = [Completer<void>(), Completer<void>()];
+    for (final hold in holds) {
+      unawaited(SyncCoordinator.run(() => hold.future));
+    }
+    var quiet = false;
+    final waited = SyncCoordinator.whenQuiet().then((_) => quiet = true);
+    holds.first.complete();
+    await pumpEventQueue();
+    expect(quiet, isFalse);
+    holds.last.complete();
+    await waited;
+    expect(SyncCoordinator.busy, isFalse);
+  });
+
   test('join from inside a turn runs at once instead of waiting for its '
       'own turn', () async {
     final log = <String>[];

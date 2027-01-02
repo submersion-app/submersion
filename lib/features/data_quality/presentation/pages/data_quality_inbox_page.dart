@@ -17,6 +17,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/data/services/profile_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/services/finding_ownership.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
+import 'package:submersion/features/data_quality/presentation/pages/profile_duplicates_action.dart';
 import 'package:submersion/features/data_quality/presentation/pages/redundant_sources_action.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
@@ -292,6 +293,22 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             sourceId: sourceId,
             seconds: seconds,
             findingId: f.id,
+          ),
+        );
+      case ConsolidateDuplicateRepair(:final diveIds)
+          when f.params['profileMatch'] == true:
+        // The clocks cannot place this pair, so it takes the same overview
+        // and merge as many of them do (issue #6392).
+        await runMergeProfileDuplicates(
+          context,
+          ref,
+          shown: [f],
+          identityOf: (id) => _identityOf?.call(id),
+          formatDepth: buildQualityUnitFormatters(ref).depth,
+          mergeByHand: () => showCombineDivesDialog(
+            context: context,
+            diveIds: diveIds,
+            consolidateOnly: true,
           ),
         );
       case ConsolidateDuplicateRepair(:final diveIds):
@@ -660,6 +677,14 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
               ref,
               shown: shown,
               identityOf: (id) => _identityOf?.call(id),
+            ),
+          if (_chip == QualityChip.duplicates)
+            ?mergeProfileDuplicatesButton(
+              context,
+              ref,
+              shown: shown,
+              identityOf: (id) => _identityOf?.call(id),
+              formatDepth: formatters.depth,
             ),
           if (_chip == QualityChip.sources)
             removeRedundantSourcesButton(

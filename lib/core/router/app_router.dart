@@ -291,6 +291,7 @@ import 'package:submersion/core/services/window_fullscreen.dart'
     show hasDesktopWindow;
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
+import 'package:submersion/features/dive_log/data/services/dive_profile_match_finder.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
@@ -2750,6 +2751,7 @@ class _DiveComputerDiscoveryWizardRoute extends ConsumerWidget {
         diverId: diverId,
         ref: ref,
         bindEquipmentId: bindEquipmentId,
+        profileMatchFinder: DiveProfileMatchFinder.new,
       ),
     );
   }
@@ -2842,6 +2844,7 @@ class _DiveComputerDownloadWizardRouteState
           ),
           ref: ref,
           forceFullDownload: widget.forceFullDownload,
+          profileMatchFinder: DiveProfileMatchFinder.new,
         );
         // A new adapter is a new session: key the wizard on it so the reset
         // in didUpdateWidget starts the wizard over instead of handing a

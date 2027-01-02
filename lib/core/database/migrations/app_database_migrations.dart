@@ -113,6 +113,7 @@ part 'helpers/dive_role_order_migrations.dart';
 part 'helpers/dive_type_order_migrations.dart';
 part 'helpers/dive_weight_side_migrations.dart';
 part 'helpers/dive_health_migrations.dart';
+part 'helpers/dive_energy_migrations.dart';
 part 'helpers/trip_course_migrations.dart';
 part 'helpers/trip_site_wish_migrations.dart';
 part 'helpers/site_dive_type_migrations.dart';

@@ -25,6 +25,20 @@ class HealthExportRecordStore {
   int _deferDepth = 0;
   bool _dirty = false;
 
+  // A version already occupied by a different energy payload cannot be
+  // reused, even if the replacement is interrupted a second time. Write
+  // this floor immediately, outside the sweep's deferred receipt batch.
+  String _floorKey(String id) =>
+      '${SettingsKeys.healthExportRecords}.floor.$id';
+
+  int versionFloor(String id) => _prefs.getInt(_floorKey(id)) ?? 0;
+
+  Future<void> reserveVersion(String id, int version) async {
+    if (!await _prefs.setInt(_floorKey(id), version)) {
+      throw StateError('Could not reserve a workout version');
+    }
+  }
+
   /// Every record, by dive id. Unreadable entries are left out.
   Map<String, HealthExportRecord> all() => Map.unmodifiable(_loadedRecords);
 
@@ -48,10 +62,13 @@ class HealthExportRecordStore {
   }
 
   /// Forgets [diveId]'s record and skip.
-  Future<void> remove(String diveId) {
+  Future<void> remove(String diveId) async {
+    if (_prefs.containsKey(_floorKey(diveId))) {
+      await _prefs.remove(_floorKey(diveId));
+    }
     if (!_loadedRecords.containsKey(diveId) &&
         !_loadedSkipped.containsKey(diveId)) {
-      return Future.value();
+      return;
     }
     _records = _without(_loadedRecords, diveId);
     _skipped = _without(_loadedSkipped, diveId);

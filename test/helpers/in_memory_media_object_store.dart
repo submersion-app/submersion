@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,6 +16,9 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
   /// [failNextWith] this targets delete specifically, so a test can fail a
   /// best-effort GC delete without tripping the preceding putFile/head.
   Exception? failDeleteWith;
+
+  /// When set, deleting this key throws once and clears the field.
+  String? failDeleteOf;
 
   /// When set, putFile fires onResumeStateChanged with this JSON once per
   /// call (pipeline wiring tests).
@@ -44,9 +48,13 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
     }
   }
 
+  /// Called as head is asked for a key, before it answers.
+  FutureOr<void> Function(String key)? onHead;
+
   @override
   Future<StoreObjectInfo?> head(String key) async {
     _maybeFail();
+    await onHead?.call(key);
     final bytes = objects[key];
     if (bytes == null) return null;
     return StoreObjectInfo(
@@ -73,7 +81,11 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
     final emit = emitResumeState;
     if (emit != null) onResumeStateChanged?.call(emit);
     onProgress?.call(bytes.length, bytes.length);
+    await onPut?.call(key);
   }
+
+  /// Called after each object is stored, before putFile returns.
+  FutureOr<void> Function(String key)? onPut;
 
   @override
   Future<void> getFile(
@@ -119,7 +131,7 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
 
   /// Called after each successful delete, so a test can change state
   /// between two deletes of one sweep.
-  void Function(String key)? onDelete;
+  FutureOr<void> Function(String key)? onDelete;
 
   @override
   Future<void> delete(String key) async {
@@ -129,9 +141,13 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
       failDeleteWith = null;
       throw e;
     }
+    if (failDeleteOf == key) {
+      failDeleteOf = null;
+      throw Exception('could not delete $key');
+    }
     objects.remove(key);
     modified.remove(key);
-    onDelete?.call(key);
+    await onDelete?.call(key);
   }
 
   /// (key, resumeStateJson) pairs abandonResume was called with.

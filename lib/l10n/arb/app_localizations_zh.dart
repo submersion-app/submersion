@@ -23952,6 +23952,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerSeries_scope_applyAll => '应用到所有潜水';
 
   @override
+  String get plannerSeries_openCircuitOnly => '仅用于开放式潜水';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '加满 $tank';
   }
@@ -34525,6 +34528,350 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => '照片较多';
 
   @override
+  String get insights_map_group_places => '地点';
+
+  @override
+  String get insights_map_layer_incidents => '未遂事件';
+
+  @override
+  String get insights_map_layer_findings => '安全发现';
+
+  @override
+  String get insights_map_layer_diveCentres => '潜水中心';
+
+  @override
+  String get insights_map_layer_chambers => '应急高压氧舱';
+
+  @override
+  String get insights_map_layer_wishList => '心愿清单';
+
+  @override
+  String get insights_map_layer_undived => '未潜过的潜水点';
+
+  @override
+  String get insights_map_layer_landmarks => '地标';
+
+  @override
+  String get insights_map_legend_notFiltered => '不受筛选影响';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label：$count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => '包含信息级别';
+
+  @override
+  String get insights_map_legend_findingsOff => '安全回顾已关闭';
+
+  @override
+  String get insights_map_centreSize_dives => '潜水次数';
+
+  @override
+  String get insights_map_centreSize_fills => '气体充填';
+
+  @override
+  String get insights_map_centreSize_same => '相同大小';
+
+  @override
+  String get insights_map_legend_centreSizeDives => '标记越大，潜水次数越多';
+
+  @override
+  String get insights_map_legend_centreSizeFills => '标记越大，气体充填次数越多';
+
+  @override
+  String get insights_map_legend_passportFills => '气瓶自身历史中的充填没有地点，不计入';
+
+  @override
+  String get insights_map_card_openCentre => '打开潜水中心';
+
+  @override
+  String get insights_map_option_rings => '距离圈';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed => '未确认可处理潜水急症';
+
+  @override
+  String get insights_map_legend_straightLine => '直线距离，并非路程时间。';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      '此列表并不完整。没有距离圈的地方也可能有高压氧舱。';
+
+  @override
+  String get insights_map_legend_chambersNoSites => '还没有可作为测量起点的潜水点';
+
+  @override
+  String get insights_map_card_chamberDirectory => '高压氧舱名录';
+
+  @override
+  String get insights_map_card_notDivedYet => '尚未潜过';
+
+  @override
+  String get insights_map_card_onWishList => '在心愿清单中';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives，$years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills：$mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '空气 $count';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '高氧 $count';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '纯氧 $count';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '三混气 $count';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '氦氧 $count';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '未记录混合气 $count';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return '距离圈：$near、$mid、$far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return '离你最近的潜水点：$site，$distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return '核实于 $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return '深度：$depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return '方位：$bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 起未遂事件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 起未遂事件无法放到地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此视图中有 $count 次潜水尚未回顾',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次无潜水点的潜水的发现不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项发现',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水中有$findings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 家潜水中心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 家潜水中心没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次气体充填未注明潜水中心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次气体充填',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个高压氧舱',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个高压氧舱没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你有 $count 个潜水点距此处列出的高压氧舱超过 $distance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个想潜的潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个想潜的潜水点没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个未潜过的潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个未潜过的潜水点没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '放大可查看 $count 个地标',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个地标无法放到地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override
@@ -40144,6 +40491,19 @@ class AppLocalizationsZh extends AppLocalizations {
       '暂不支持此格式。请导出为 UDDF 或 CSV。';
 
   @override
+  String get universalImport_profileMatch_sameClock => '与一次已记录的潜水深度曲线相同。';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return '与一次已记录的潜水深度曲线相同。时钟慢了 $duration。';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return '与一次已记录的潜水深度曲线相同。时钟快了 $duration。';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -42557,12 +42917,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      '新建和编辑的潜水会成为 Apple Health 与健身中的潜水体能训练。不会保存消耗的能量，因此对活动圆环几乎没有贡献。';
+      '新建和编辑的潜水会成为 Apple Health 与健身中的潜水体能训练。记录体重后，还会保存估算的活动能量，并计入活动圆环。';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return '自 $date 起的潜水';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => '允许保存活动能量';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      '在允许 Submersion 保存活动能量之前，潜水记录不含卡路里。';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      '请在“设置 > 隐私与安全性 > 健康”中允许 Submersion 保存活动能量';
 
   @override
   String get settings_appleHealth_backfill_title => '同时保存更早的潜水';
@@ -48366,6 +48737,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return '深度曲线相同，时钟相差 $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock => '与另一次潜水深度曲线相同';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return '同一台电脑在 $minutes 分钟的水面间隔后恢复';
   }
@@ -48936,6 +49315,70 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count 个失败';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return '合并曲线相同的潜水（$count）';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => '合并曲线相同的潜水';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      '这些潜水各由两台电脑记录。最先记录的潜水会保留其日期、时间和内容，另一份记录将作为第二台电脑添加进去。您也可以交换两者，改为保留另一次潜水。';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      '列表打开期间，其中一些潜水发生了变化。有变化的配对已更新并取消勾选，不再匹配的配对已移除。';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '已选择 $count/$total';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return '添加 $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => '保留另一次潜水';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return '时钟相差 $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => '时钟一致';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '平均深度差 $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '合并 $count 次潜水',
+      one: '合并 1 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已合并 $count 次潜水',
+      one: '已合并 1 次潜水',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -56086,6 +56529,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get columnConfig_slot_stat2 => '统计 2';
 
   @override
+  String get columnConfig_slot_stat3 => '统计 3（可选）';
+
+  @override
+  String get columnConfig_slot_stat4 => '统计 4（可选）';
+
+  @override
+  String get columnConfig_slot_empty => '空';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      '仅当列表足够宽时才显示可选统计，统计 4 最后显示。行高保持不变。';
+
+  @override
   String get columnConfig_slot_subtitle => '副标题';
 
   @override
@@ -60490,6 +60946,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       '水温 - 潜水过程中记录的水温采样';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      '活动能量 - 随潜水体能训练记录的能量';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
@@ -65787,6 +66247,244 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_photos_quality => '上传质量';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple => 'Apple 照片中的项目只保留缩略图';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      '完整的照片和视频保留在你的照片图库中，你的其他 Apple 设备可以在那里找到它们。其他设备和网页版显示缩略图。';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid => '此手机图库中的照片只保留缩略图';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      '完整的照片和视频保留在此手机上。如果 Google 相册释放空间，Submersion 只能显示缩略图。';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return '现在不会上传任何内容。如需完整副本，请使用“$action”。';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed => '无法保存此设置。请重试。';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '从 $account 移除完整副本？';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed => '移除完整副本？';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多 $countString 个照片和视频，约 $size。每个都会保留缩略图，且不会从你的照片图库中删除任何内容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多 $countString 个照片和视频，约 $size。每个都会保留缩略图，且不会从此手机中删除任何内容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      '只移除在此设备图库中找到的项目的副本。';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      '只移除在此手机图库中找到的项目的副本。';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion 无法确认 iCloud 照片是否已开启。如果未开启，唯一的完整副本就在此设备上。';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion 无法确认 Google 相册是否已备份这些内容。';
+
+  @override
+  String get settings_photos_fullCopies_keep => '保留';
+
+  @override
+  String get settings_photos_fullCopies_remove => '移除副本';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => '移除完整副本';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多 $countString 个项目，约 $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '还剩 $countString 个';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：在此设备的图库中未找到。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：在此手机的图库中未找到。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：Submersion 无法查看此设备的整个照片图库。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：照片在上传后有更改。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed => '无法开始移除副本。请重试。';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '正在移除完整副本，还剩 $countString 个';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      '正在移除完整副本';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved => '已移除完整副本';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      '已保留完整副本：在此设备的图库中未找到';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      '已保留完整副本：无法访问整个照片图库';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      '已保留完整副本：照片在上传后有更改';
+
+  @override
+  String get media_info_backupThumbnailKept => '仅缩略图';
+
+  @override
+  String get media_info_checkThumbnailKept => '不在此手机上。缩略图已保留。';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => '不在此手机上';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频在 $device 的照片图库中。',
+      'other': '仅缩略图。完整照片在 $device 的照片图库中。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频在添加它时所用的照片图库中。',
+      'other': '仅缩略图。完整照片在添加它时所用的照片图库中。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频不在此手机上。请在 Google 相册中查找。',
+      'other': '仅缩略图。完整照片不在此手机上。请在 Google 相册中查找。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': '仅缩略图。完整视频已不在你的照片图库中。',
+      'other': '仅缩略图。完整照片已不在你的照片图库中。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => '上传所有已附加的内容';
 
   @override
@@ -69238,6 +69936,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       '设置应急计划再加深、加长多少，然后选择折返规则和比例。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => '应急计划的范围。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse => '设置应急计划再加深、加长多少。';
 
   @override
   String get info_plannerSetup_dpvTeam_summary => '任务计划所依据的团队、推进器和条件。';

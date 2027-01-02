@@ -351,21 +351,29 @@ in the Health app. See [Dive Computers](dive-computer.md).
 
 ### Saving dives to Apple Health
 
-On iPhone and iPad with iOS or iPadOS 17 or later, turn on **Save dives to
-Apple Health** in this section to save your dives to Apple Health as Underwater
-Diving workouts, with their depth, water temperature and heart rate, so they
-show in Fitness alongside dives an Apple Watch recorded. Turning it on asks for
-permission to save workouts, then saves your dives from that day on, a little
-after you save or edit one, when you come back to the app, and after a sync
-brings dives in from another device. Saving a dive again after an edit replaces
-its workout rather than adding a second. Like the other switches it belongs to
-the diver who turned it on. **Also save earlier dives** saves the dives from a
-date you choose, with progress and a count of what was saved and skipped.
+On iPhone and iPad with iOS or iPadOS 17 or later, turn on **Save dives to Apple
+Health** in this section to save your dives to Apple Health as Underwater Diving
+workouts, with their depth, water temperature, heart rate and estimated active
+energy, so they show in Fitness alongside dives an Apple Watch recorded. Turning
+it on asks for permission to save workouts, then saves your dives from that day
+on, a little after you save or edit one, when you come back to the app, and
+after a sync brings dives in from another device. Saving a dive again after an
+edit replaces its workout rather than adding a second. Like the other switches
+it belongs to the diver who turned it on. **Also save earlier dives** saves the
+dives from a date you choose, with progress and a count of what was saved and
+skipped.
 
 Planned dives, drafts, and dives that came from Apple Health (or that an Apple
 Watch also recorded) are not saved, since Health has them already or they did
-not happen yet. Submersion never imports the workouts it saved itself. No energy
-burned is written, so a saved dive adds little to the Move ring.
+not happen yet. Submersion never imports the workouts it saved itself.
+
+The active energy is an estimate from the dive's length and your body weight,
+and it counts toward the Move ring. It uses the last weight you logged on or
+before the day of the dive, so a dive with no weight that early, or with only a
+bottom time, is saved without it. Correcting a weight updates the dives it
+covers. If you turn on saving without allowing Active Energy, dives are still
+saved, without calories: **Allow active energy** in this section asks for it,
+and adds the calories to the dives already saved.
 
 When you delete a dive that was saved to Apple Health, here or on another
 device, its workout is deleted from Health too, even after the switch is turned

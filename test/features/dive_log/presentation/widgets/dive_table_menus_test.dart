@@ -2,7 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
-import 'package:submersion/core/constants/enums.dart' show ExposureProtection;
+import 'package:submersion/core/constants/enums.dart'
+    show EntryMethod, ExposureProtection;
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
@@ -112,6 +113,20 @@ void main() {
         const RefValue('s1', 'Salt Pier'),
       ),
     );
+  });
+
+  testWidgets('a shore exit reads Shore in its cell and its menu (#6380)', (
+    tester,
+  ) async {
+    await pumpDiveTable(
+      tester,
+      columns: const [DiveField.diveNumber, DiveField.exitMethod],
+      row: dive.copyWith(exitMethod: EntryMethod.shore),
+    );
+    await rightClick(tester, find.text('Shore'));
+    expect(find.text('Only Shore'), findsOneWidget);
+    expect(find.text('Exclude Shore'), findsOneWidget);
+    expect(find.textContaining('Shore Entry'), findsNothing);
   });
 
   testWidgets('long-press on a cell opens the filter menu, not a tap', (

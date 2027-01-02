@@ -228,19 +228,32 @@ void main() {
     }
   });
 
-  // A combine moves a folded dive's health and tide records onto the dive
+  // A combine moves a folded dive's health, energy and tide records onto the dive
   // it keeps, and its revert must move them back; nothing else of those
   // device readings is logged on update.
-  test('a health or tide record logs only its dive, and only when opted '
-      'in', () {
-    for (final table in ['dive_health_records', 'tide_records']) {
-      expect(changeLogTables[table], ChangeLogClass.deleteCopyOnly);
-      expect(changeLogOptInUpdateTables, contains(table));
-      expect(changeLogOptInUpdateColumns[table], {'dive_id'});
-      expect(changeLogOptInKeepsDeletes(table), isFalse, reason: table);
-      expect(changeLogOptInLogsInserts(table), isFalse, reason: table);
-    }
-  });
+  test(
+    'a health, energy or tide record logs only its dive, and only when opted '
+    'in',
+    () {
+      for (final table in [
+        'dive_health_records',
+        'dive_energy_records',
+        'tide_records',
+      ]) {
+        expect(changeLogTables[table], ChangeLogClass.deleteCopyOnly);
+        expect(changeLogOptInUpdateTables, contains(table));
+        expect(changeLogOptInUpdateColumns[table], {'dive_id'});
+        // Removing a source or separating a combined dive deletes energy
+        // while the dive lives, and nothing can make a watch's value again.
+        expect(
+          changeLogOptInKeepsDeletes(table),
+          table == 'dive_energy_records',
+          reason: table,
+        );
+        expect(changeLogOptInLogsInserts(table), isFalse, reason: table);
+      }
+    },
+  );
 
   // A gear item's sitting dismisses its condition findings (issue #4527,
   // phase 3): logged as the dive's safety findings are, under the item.

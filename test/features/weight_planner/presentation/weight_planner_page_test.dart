@@ -346,6 +346,8 @@ void main() {
       'diver-1',
     );
     expect(entries.single.weightKg, 85.0);
+    final measuredAt = entries.single.measuredAt;
+    expect(measuredAt, DateUtils.dateOnly(measuredAt));
   });
 
   testWidgets('a failed save to the profile says so', (tester) async {

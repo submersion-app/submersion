@@ -26,6 +26,10 @@ abstract final class SyncCoordinator {
   /// Whether a body is running or queued.
   static bool get busy => _depth > 0;
 
+  /// Completes once every turn running or queued now has ended; at once when
+  /// there is none. It takes no turn of its own, so no [quietGuard] trips.
+  static Future<void> whenQuiet() => busy ? _tail : Future<void>.value();
+
   /// A check that stays true only while no sync has run or started since
   /// this call, and is false from the start if one is running now. The
   /// storage cleanup asks it before every cloud delete: its reference set is

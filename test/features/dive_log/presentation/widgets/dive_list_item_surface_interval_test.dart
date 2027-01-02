@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
@@ -36,6 +37,7 @@ void main() {
     WidgetTester tester, {
     required CardViewConfig config,
     Duration? stored,
+    VoidCallback? onIntervalsRead,
   }) async {
     final date = DateTime(2023, 1, 21, 10, 27);
     await tester.pumpWidget(
@@ -50,9 +52,10 @@ void main() {
             detailedCardConfigProvider.overrideWith(
               (ref) => _FixedCardConfigNotifier(config),
             ),
-          diveSurfaceIntervalsProvider.overrideWith(
-            (ref) async => {'dive-1': stored ?? computed},
-          ),
+          diveSurfaceIntervalsProvider.overrideWith((ref) async {
+            onIntervalsRead?.call();
+            return {'dive-1': stored ?? computed};
+          }),
         ],
         child: DiveListItem(
           summary: DiveSummary(
@@ -121,5 +124,44 @@ void main() {
 
     expect(find.textContaining('1h 5m'), findsOneWidget);
     expect(find.textContaining('90d'), findsNothing);
+  });
+
+  // The intervals come from a query over the whole log, so an optional stat
+  // only asks for them where the row has room to show it (issue #6240).
+  testWidgets('an optional stat reads the intervals only where it shows', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.reset);
+    var reads = 0;
+    final compact = CardViewConfig.defaultCompact();
+    await pumpCard(
+      tester,
+      onIntervalsRead: () => reads++,
+      config: compact.copyWith(
+        slots: [
+          ...compact.slots,
+          const CardSlotConfig(
+            slotId: CardViewConfig.stat3SlotId,
+            field: DiveField.surfaceInterval,
+          ),
+        ],
+      ),
+    );
+    expect(reads, 0);
+
+    tester.view.physicalSize = const Size(1000, 800);
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+    expect(find.textContaining('90d 21h'), findsOneWidget);
+
+    // Narrow again, the row lets go of them.
+    tester.view.physicalSize = const Size(320, 800);
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveListItem)),
+    );
+    expect(container.exists(diveSurfaceIntervalsProvider), isFalse);
   });
 }

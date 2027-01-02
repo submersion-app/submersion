@@ -1,5 +1,6 @@
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 
 /// Source types whose items the upload pipeline will carry to a media
 /// store. Shared with the pipeline so the tile badge and the pipeline can
@@ -17,12 +18,15 @@ const Set<MediaSourceType> kUploadableSources = {
 ///
 /// A connector photo of no account (from before accounts) or of a
 /// [lightroomAccountIds] account needs its original; one of any other
-/// account, even a removed one, is thumb-only. SQL twin:
-/// MediaRepository._uploadDone.
+/// account, even a removed one, is thumb-only. So is a photo library item
+/// that [library] covers: its original stays in the diver's own library
+/// (issue #5815). SQL twin: MediaRepository._uploadDone.
 bool isThumbOnlyMedia(
   MediaItem item, {
   Set<String> lightroomAccountIds = const {},
+  LibraryThumbnailRule library = LibraryThumbnailRule.off,
 }) {
+  if (library.covers(item)) return true;
   if (item.sourceType != MediaSourceType.serviceConnector) return false;
   if (item.mediaType == MediaType.video) return true;
   return thumbOnlyAsksAccounts(item) &&
@@ -77,14 +81,25 @@ MediaItem stampsInStore(MediaItem item, String? storeId) {
 /// when known. Mirrors the pipeline's own dedup check so a tile never
 /// reports "not backed up" for an item the pipeline would skip as already
 /// uploaded.
+///
+/// An item [library] covers is done with any stamp at all: a full copy made
+/// before its switch went on is more than enough, even without a thumbnail.
 bool isBackedUp(
   MediaItem item, {
   String? storeId,
   Set<String> lightroomAccountIds = const {},
+  LibraryThumbnailRule library = LibraryThumbnailRule.off,
 }) {
   final seen = stampsInStore(item, storeId);
+  if (library.covers(seen)) {
+    return hasFullCopyStamp(seen) || seen.remoteThumbUploadedAt != null;
+  }
   return isThumbOnlyMedia(seen, lightroomAccountIds: lightroomAccountIds)
       ? seen.remoteThumbUploadedAt != null
-      : seen.remoteUploadedAt != null ||
-            seen.remoteCompressedUploadedAt != null;
+      : hasFullCopyStamp(seen);
 }
+
+/// Whether the store holds [item]'s own bytes, as an original or as the
+/// compressed copy that stands in for it, and not just a thumbnail.
+bool hasFullCopyStamp(MediaItem item) =>
+    item.remoteUploadedAt != null || item.remoteCompressedUploadedAt != null;

@@ -69,5 +69,7 @@ DiveMatchResult withInBatchIndex(DiveMatchResult match, int? inBatchIndex) {
     matchedComputerId: match.matchedComputerId,
     matchedExistingSource: match.matchedExistingSource,
     inBatchIndex: inBatchIndex,
+    profileClockOffset: match.profileClockOffset,
+    profilePlacementSeconds: match.profilePlacementSeconds,
   );
 }
