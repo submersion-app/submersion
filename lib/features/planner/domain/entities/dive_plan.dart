@@ -70,6 +70,12 @@ class DivePlan extends Equatable {
   final int? gfLow;
   final int? gfHigh;
 
+  /// Gradient factors (0-100) of the open-circuit bailout on a loop plan
+  /// (issue #5924). Null = use the diver's Settings default, resolved by
+  /// `PlanEngineConfig.resolvedFor`.
+  final int? bailoutGfLow;
+  final int? bailoutGfHigh;
+
   /// Descent rate in m/min. Null = use the diver's Settings default
   /// (issue #3552).
   final double? descentRate;
@@ -328,6 +334,8 @@ class DivePlan extends Equatable {
     this.startDateTime,
     this.gfLow,
     this.gfHigh,
+    this.bailoutGfLow,
+    this.bailoutGfHigh,
     this.descentRate,
     this.ascentRate,
     this.intermediateAscentRate,
@@ -461,6 +469,10 @@ class DivePlan extends Equatable {
     bool clearGfLow = false,
     int? gfHigh,
     bool clearGfHigh = false,
+    int? bailoutGfLow,
+    bool clearBailoutGfLow = false,
+    int? bailoutGfHigh,
+    bool clearBailoutGfHigh = false,
     double? descentRate,
     bool clearDescentRate = false,
     double? ascentRate,
@@ -581,6 +593,12 @@ class DivePlan extends Equatable {
       salinityPpt: clearSalinityPpt ? null : (salinityPpt ?? this.salinityPpt),
       gfLow: clearGfLow ? null : (gfLow ?? this.gfLow),
       gfHigh: clearGfHigh ? null : (gfHigh ?? this.gfHigh),
+      bailoutGfLow: clearBailoutGfLow
+          ? null
+          : (bailoutGfLow ?? this.bailoutGfLow),
+      bailoutGfHigh: clearBailoutGfHigh
+          ? null
+          : (bailoutGfHigh ?? this.bailoutGfHigh),
       descentRate: clearDescentRate ? null : (descentRate ?? this.descentRate),
       ascentRate: clearAscentRate ? null : (ascentRate ?? this.ascentRate),
       intermediateAscentRate: clearIntermediateAscentRate
@@ -720,6 +738,8 @@ class DivePlan extends Equatable {
     startDateTime,
     gfLow,
     gfHigh,
+    bailoutGfLow,
+    bailoutGfHigh,
     descentRate,
     ascentRate,
     intermediateAscentRate,

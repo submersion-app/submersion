@@ -26,26 +26,31 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 }
 
 /// Pumps the calculator behind a [GoRouter] whose Trimix Mixer route is the
-/// real page, so tapping the gear is exercised the way the app's ShellRoute
+/// real page, so tapping the button is exercised the way the app's ShellRoute
 /// reaches it rather than through an imperative Navigator.push (PR #1359
 /// review). Hands back a getter for the current location.
-Future<String Function()> _pumpWithRouter(WidgetTester tester) async {
+Future<String Function()> _pumpWithRouter(
+  WidgetTester tester, {
+  String toolId = kTrimixBlenderId,
+}) async {
   final router = GoRouter(
     initialLocation: '/gas-calculators',
     routes: [
       GoRoute(
         path: '/gas-calculators',
-        // The gear lives on the surrounding chrome now, not inside the
+        // The button lives on the surrounding chrome now, not inside the
         // calculator itself (issue #1876 follow-up); mirror
         // GasCalculatorDetailPage's real assembly here.
         builder: (context, state) => Scaffold(
-          appBar: AppBar(actions: const [BlenderSettingsAction()]),
+          appBar: AppBar(actions: [BlenderSettingsAction(toolId: toolId)]),
           body: const GasBlenderCalculator(),
         ),
       ),
       GoRoute(
         path: kTrimixMixerSettingsRoute,
-        builder: (context, state) => const BlenderSettingsPage(),
+        builder: (context, state) => BlenderSettingsPage(
+          toolId: state.uri.queryParameters[kBlenderSettingsToolParam],
+        ),
       ),
     ],
   );
@@ -136,7 +141,24 @@ String _fieldText(WidgetTester tester, Finder card, int index) => tester
     .text;
 
 void main() {
-  testWidgets('the gear opens the Trimix Mixer settings page', (tester) async {
+  testWidgets('the settings button shows the sliders icon, not the gear', (
+    tester,
+  ) async {
+    // Issue #6222: the gear is the app's own Settings in the navigation; the
+    // planning tools show their settings behind the sliders icon.
+    await _pumpWithRouter(tester);
+    final button = find.byKey(const Key('blender-settings'));
+    expect(
+      find.descendant(of: button, matching: find.byIcon(Icons.tune)),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.settings_outlined), findsNothing);
+    expect(tester.widget<IconButton>(button).tooltip, 'Trimix Mixer');
+  });
+
+  testWidgets('the settings button opens the Trimix Mixer settings page', (
+    tester,
+  ) async {
     final location = await _pumpWithRouter(tester);
     await tester.tap(find.byKey(const Key('blender-settings')));
     await tester.pumpAndSettle();
@@ -148,12 +170,60 @@ void main() {
     expect(find.text('Trimix Mixer'), findsOneWidget);
     expect(find.text('Fill gases'), findsOneWidget);
     expect(find.text('Blending conditions'), findsOneWidget);
+    // Both the fill gases and the saved mixes.
+    expect(find.textContaining('Only for: '), findsNWidgets(2));
+    expect(find.textContaining('every calculator'), findsOneWidget);
+  });
+
+  for (final (toolId, fillTemp) in [
+    ('nitrox', true),
+    ('top-up', true),
+    ('transfill', false),
+  ]) {
+    testWidgets('the button of $toolId shows only the settings it uses', (
+      tester,
+    ) async {
+      final location = await _pumpWithRouter(tester, toolId: toolId);
+      expect(find.byIcon(Icons.tune), findsOneWidget);
+      await tester.tap(find.byKey(const Key('blender-settings')));
+      await tester.pumpAndSettle();
+
+      expect(location(), blenderSettingsLocation(toolId));
+      expect(find.text('Trimix Mixer'), findsNothing);
+      expect(find.byType(BlenderFillGasesCard), findsNothing);
+      expect(find.textContaining('Only for: '), findsNothing);
+      expect(find.textContaining('every calculator'), findsOneWidget);
+      expect(find.byKey(const Key('blender-gas-model')), findsOneWidget);
+      expect(find.byKey(const Key('blender-settled-temp')), findsOneWidget);
+      expect(
+        find.byKey(const Key('blender-fill-temp')),
+        fillTemp ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  testWidgets('an unknown calculator in the link shows every setting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => _TestSettingsNotifier(const AppSettings()),
+          ),
+        ],
+        child: const BlenderSettingsPage(toolId: 'nope'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BlenderFillGasesCard), findsOneWidget);
   });
 
   testWidgets('fill gases and mixing conditions leave the main screen', (
     tester,
   ) async {
-    // Issue #1335: they move behind the gear, keeping their own layout, so
+    // Issue #1335: they move behind the button, keeping their own layout, so
     // they no longer compete with the fields a diver retypes every fill.
     await _pump(tester);
     expect(find.text('Fill gases'), findsNothing);

@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_computer/data/services/dive_parser.dart
 import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapper.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 
 /// Issue #3668: a rebreather dive computer reports every programmed gas, and
 /// the resolver gives each gas no transmitter claimed a pressureless cylinder.

@@ -195,7 +195,7 @@ Future<void> applyNewSitePrefill(
         return;
       }
       if (_ended(session)) return;
-      applyPlaceLookup(session, place, overwrite: false);
+      applyPlaceLookup(session, place, overwrite: false, at: point);
     }
     if (duplicate != null) _copy(session, duplicate, duplicateName);
   }();

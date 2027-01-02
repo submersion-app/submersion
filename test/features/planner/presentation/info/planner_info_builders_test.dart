@@ -35,10 +35,54 @@ void main() {
     }
   });
 
-  test('the gas section has no rebreather terms', () {
+  test('the gas section explains every gas form field', () {
     final gas = planSetupSectionInfo(l10n, units, 'gas', title: 'Gas');
-    expect(labels(gas), isNot(contains(label(DiveTerm.setpoint))));
-    expect(labels(gas), isNot(contains(label(DiveTerm.diluent))));
+    final stop = gas.terms.singleWhere(
+      (entry) => entry.term == 'Gas switch stop',
+    );
+    expect(stop.body, contains('Minimum stop duration in seconds'));
+    expect(stop.body, contains('0 disables the extra stop'));
+    expect(labels(gas), [
+      'Bottom RMV',
+      'Reserve',
+      'Deco RMV',
+      'Stressed RMV',
+      'Stressed RMV factor',
+      'RMV factor',
+      'Problem solving time',
+      'Gas switch stop',
+      'Per-O2-band deco limits',
+      'Bottom ppO₂',
+      'Deco ppO₂',
+      'Maximum depth for 100% O2',
+      'Hypercapnia bailout phase',
+      'Best mix END',
+      'Treat O₂ as narcotic for this plan',
+    ]);
+  });
+
+  test('gas inputs are explained as what they are, not by a related term', () {
+    final gas = planSetupSectionInfo(l10n, units, 'gas', title: 'Gas');
+    String body(String term) =>
+        gas.terms.singleWhere((entry) => entry.term == term).body;
+
+    final problemSolving = body('Problem solving time');
+    expect(problemSolving, contains('Minutes'));
+    expect(problemSolving, isNot(contains('pressure')));
+    final hypercapnia = body('Hypercapnia bailout phase');
+    expect(hypercapnia, contains('breathing rate'));
+    expect(hypercapnia, contains('duration'));
+  });
+
+  test('the stressed RMV help names the choice that clears it', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      expect(
+        l10n.divePlanner_gasOptions_sacStressedHelp,
+        contains(l10n.divePlanner_gasOptions_sacStressedFactor),
+        reason: '$locale',
+      );
+    }
   });
 
   test('on a loop plan the contingencies leave out the turn rule, which '

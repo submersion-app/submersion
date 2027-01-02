@@ -98,7 +98,8 @@ void main() {
     const optIn =
         "o.label IN ('database_repair', 'merge', "
         "'remove_duplicate_cylinders', 'remove_source', "
-        "'reparse', 'resync', 'split_dive', 'undo_merge', "
+        "'reparse', 'resync', 'set_primary_source', 'split_dive', "
+        "'undo_merge', "
         "'update_planned_dives')";
     final update = statements.singleWhere((s) => s.contains('AFTER UPDATE'));
     expect(update, contains(optIn));

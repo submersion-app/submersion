@@ -13282,6 +13282,12 @@ abstract class AppLocalizations {
   /// **'Avg Depth'**
   String get diveLog_detail_label_avgDepth;
 
+  /// No description provided for @diveLog_detail_label_waterTempMaxMinAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Temp\n(max/min/avg)'**
+  String get diveLog_detail_label_waterTempMaxMinAvg;
+
   /// No description provided for @diveLog_detail_label_buddy.
   ///
   /// In en, this message translates to:
@@ -16255,6 +16261,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dive had nothing to fill} other{{count} dives had nothing to fill}}'**
   String diveLog_fetchConditions_summaryUnchanged(int count);
+
+  /// Summary of a conditions fetch: dives whose request failed, such as without a connection, where trying again may help (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No answer from the weather service for 1 dive} other{No answer from the weather service for {count} dives}}'**
+  String diveLog_fetchConditions_summaryUnreached(int count);
+
+  /// No description provided for @diveLog_fetchConditions_summaryChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}'**
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count);
 
   /// Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled
   ///
@@ -20048,6 +20066,18 @@ abstract class AppLocalizations {
   /// **'GF High'**
   String get divePlanner_label_gfHigh;
 
+  /// No description provided for @divePlanner_label_bailoutGfHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout GF High'**
+  String get divePlanner_label_bailoutGfHigh;
+
+  /// No description provided for @divePlanner_label_bailoutGfLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout GF Low'**
+  String get divePlanner_label_bailoutGfLow;
+
   /// No description provided for @divePlanner_label_gfLow.
   ///
   /// In en, this message translates to:
@@ -20120,11 +20150,23 @@ abstract class AppLocalizations {
   /// **'RMV factor'**
   String get divePlanner_gasOptions_sacFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy/team multiplier used for shared-gas requirements.'**
+  String get divePlanner_gasOptions_sacFactorHelp;
+
   /// No description provided for @divePlanner_gasOptions_sacStressed.
   ///
   /// In en, this message translates to:
   /// **'Stressed RMV'**
   String get divePlanner_gasOptions_sacStressed;
+
+  /// No description provided for @divePlanner_gasOptions_sacStressedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.'**
+  String get divePlanner_gasOptions_sacStressedHelp;
 
   /// No description provided for @divePlanner_gasOptions_sacStressedFactor.
   ///
@@ -20132,11 +20174,47 @@ abstract class AppLocalizations {
   /// **'Stressed RMV factor'**
   String get divePlanner_gasOptions_sacStressedFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacStressedFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.'**
+  String get divePlanner_gasOptions_sacStressedFactorHelp;
+
+  /// No description provided for @divePlanner_gasOptions_stressedChangeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Change in Planner Defaults'**
+  String get divePlanner_gasOptions_stressedChangeDefault;
+
+  /// No description provided for @divePlanner_gasOptions_problemSolvingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.'**
+  String get divePlanner_gasOptions_problemSolvingHelp;
+
+  /// No description provided for @divePlanner_gasOptions_ppO2BandsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.'**
+  String get divePlanner_gasOptions_ppO2BandsHelp;
+
+  /// No description provided for @divePlanner_gasOptions_hypercapniaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.'**
+  String get divePlanner_gasOptions_hypercapniaHelp;
+
   /// No description provided for @divePlanner_gasOptions_problemSolvingMinutes.
   ///
   /// In en, this message translates to:
   /// **'Problem solving time'**
   String get divePlanner_gasOptions_problemSolvingMinutes;
+
+  /// About Gas explanation of the minimum gas switch stop time in the planner
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.'**
+  String get divePlanner_gasOptions_gasSwitchStopHelp;
 
   /// Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor
   ///
@@ -21465,6 +21543,18 @@ abstract class AppLocalizations {
   /// **'Location lookup failed. Check your connection and try again.'**
   String get diveSites_edit_snackbar_lookupFailed;
 
+  /// Button under a dive site's water type that takes the water type worked out from its position, e.g. Suggested: Fresh Water
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {waterType}'**
+  String diveSites_edit_waterType_suggested(String waterType);
+
+  /// Tooltip of the suggested water type
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the site\'s position and type. Tap to use it.'**
+  String get diveSites_edit_waterType_suggestedTooltip;
+
   /// Tooltip of the altitude suggested from the site's coordinates on the Altitude card
   ///
   /// In en, this message translates to:
@@ -22072,7 +22162,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveSites_backfill_confirm_body.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 site with coordinates has an empty country, region, town or body of water.} other{{count} sites with coordinates have an empty country, region, town or body of water.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
+  /// **'{count, plural, =1{1 site with coordinates has an empty country, region, town, body of water or water type.} other{{count} sites with coordinates have an empty country, region, town, body of water or water type.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
   String diveSites_backfill_confirm_body(int count, int minutes);
 
   /// No description provided for @diveSites_backfill_confirm_start.
@@ -38809,6 +38899,12 @@ abstract class AppLocalizations {
   /// **'Bailout gas insufficient for the worst case'**
   String get plannerCanvas_bailout_insufficient;
 
+  /// No description provided for @plannerCanvas_bailout_gradientFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated at GF {low}/{high}'**
+  String plannerCanvas_bailout_gradientFactors(int low, int high);
+
   /// No description provided for @plannerCanvas_bailout_schedule.
   ///
   /// In en, this message translates to:
@@ -38892,6 +38988,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bailout (open circuit)'**
   String get plannerCanvas_bailout_title;
+
+  /// No description provided for @plannerCanvas_bailout_firstStop.
+  ///
+  /// In en, this message translates to:
+  /// **'First stop {depth}'**
+  String plannerCanvas_bailout_firstStop(String depth);
+
+  /// No description provided for @plannerCanvas_bailout_noStop.
+  ///
+  /// In en, this message translates to:
+  /// **'No decompression stop'**
+  String get plannerCanvas_bailout_noStop;
+
+  /// No description provided for @plannerCanvas_bailout_timeToDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'To {depth}: {minutes}′'**
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes);
+
+  /// No description provided for @plannerCanvas_bailout_timeToSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'To the surface: {minutes}′'**
+  String plannerCanvas_bailout_timeToSurface(int minutes);
+
+  /// No description provided for @plannerCanvas_bailout_comparisonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop table for comparison only. The gas check and warnings stay at GF {low}/{high}.'**
+  String plannerCanvas_bailout_comparisonNote(int low, int high);
 
   /// No description provided for @plannerCanvas_bailout_tts.
   ///
@@ -40150,7 +40276,7 @@ abstract class AppLocalizations {
   /// No description provided for @planning_card_gasCalculators_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Depth limits, mixes, gas use and blending'**
+  /// **'Depth limits, mixes and gas use'**
   String get planning_card_gasCalculators_subtitle;
 
   /// No description provided for @planning_card_gasCalculators_title.
@@ -53097,6 +53223,47 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GF {gfLow}/{gfHigh}'**
   String settings_decompression_gfValue(Object gfLow, Object gfHigh);
+
+  /// No description provided for @settings_decompression_bailoutGf_title.
+  ///
+  /// In en, this message translates to:
+  /// **'GF for bailout'**
+  String get settings_decompression_bailoutGf_title;
+
+  /// No description provided for @settings_decompression_bailoutGf_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the normal GF'**
+  String get settings_decompression_bailoutGf_same;
+
+  /// No description provided for @settings_decompression_bailoutGf_own.
+  ///
+  /// In en, this message translates to:
+  /// **'Own GF for bailout'**
+  String get settings_decompression_bailoutGf_own;
+
+  /// No description provided for @settings_decompression_bailoutGf_lowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Never below your normal GF Low ({low}).'**
+  String settings_decompression_bailoutGf_lowest(int low);
+
+  /// No description provided for @settings_decompression_bailoutGf_raised.
+  ///
+  /// In en, this message translates to:
+  /// **'GF for bailout raised from {fromLow}/{fromHigh} to {low}/{high}: it cannot be below the normal GF Low.'**
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  );
+
+  /// No description provided for @settings_decompression_bailoutGf_info.
+  ///
+  /// In en, this message translates to:
+  /// **'For the open-circuit bailout of CCR, SCR and pSCR plans. A higher GF shortens the emergency ascent but leaves less margin against decompression sickness. The dive on the loop keeps its own GF.'**
+  String get settings_decompression_bailoutGf_info;
 
   /// No description provided for @settings_decompression_header_gradientFactors.
   ///
@@ -71777,6 +71944,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None of the selected dives have stored raw data to re-parse.'**
   String get reparseBatch_noneWithRawData;
+
+  /// No description provided for @diveLog_selection_tooltip_setPrimarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set primary source'**
+  String get diveLog_selection_tooltip_setPrimarySource;
+
+  /// No description provided for @diveLog_primarySource_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.'**
+  String get diveLog_primarySource_body;
+
+  /// No description provided for @diveLog_primarySource_computerShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive computer shown on each dive becomes the chosen one, also where you entered another.'**
+  String get diveLog_primarySource_computerShown;
+
+  /// No description provided for @diveLog_primarySource_olderEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Conservatism and bottom time you changed in an older version of the app may be replaced.'**
+  String get diveLog_primarySource_olderEdits;
+
+  /// No description provided for @diveLog_primarySource_switched.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be switched: {count}'**
+  String diveLog_primarySource_switched(int count);
+
+  /// No description provided for @diveLog_primarySource_skippedAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, already primary: {count}'**
+  String diveLog_primarySource_skippedAlready(int count);
+
+  /// No description provided for @diveLog_primarySource_skippedNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, no data from it: {count}'**
+  String diveLog_primarySource_skippedNoData(int count);
+
+  /// No description provided for @diveLog_primarySource_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected dives has another computer to switch to.'**
+  String get diveLog_primarySource_none;
+
+  /// No description provided for @diveLog_primarySource_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source set. Dives switched: {count}'**
+  String diveLog_primarySource_done(int count);
+
+  /// No description provided for @diveLog_primarySource_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives that could not be switched: {count}'**
+  String diveLog_primarySource_failed(int count);
+
+  /// No description provided for @diveLog_primarySource_undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source put back'**
+  String get diveLog_primarySource_undone;
+
+  /// No description provided for @changeLog_label_setPrimarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the primary source'**
+  String get changeLog_label_setPrimarySource;
 
   /// Selection bar action that fetches conditions for the checked dives (issue #4329)
   ///
@@ -115843,6 +116082,283 @@ abstract class AppLocalizations {
   /// **'The speeds at which the profile colors the ascent and logs ascent rate events.'**
   String get info_settings_ascentRate_summary;
 
+  /// Name of the hub for filling and mixing cylinders, on the Planning page.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas blender'**
+  String get planning_card_gasBlender_title;
+
+  /// No description provided for @planning_card_gasBlender_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixing, topping up and transfilling cylinders'**
+  String get planning_card_gasBlender_subtitle;
+
+  /// No description provided for @navShortcut_short_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get navShortcut_short_nitrox;
+
+  /// No description provided for @gasBlender_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get gasBlender_start;
+
+  /// No description provided for @gasBlender_end.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get gasBlender_end;
+
+  /// No description provided for @gasBlender_addOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add oxygen'**
+  String get gasBlender_addOxygen;
+
+  /// No description provided for @gasBlender_addAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Add air'**
+  String get gasBlender_addAir;
+
+  /// A numbered step of the nitrox blender: which gas goes in, and the gauge reading to stop at.
+  ///
+  /// In en, this message translates to:
+  /// **'{gas} up to {pressure}'**
+  String gasBlender_fillStep(String gas, String pressure);
+
+  /// No description provided for @gasBlender_nitrox_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox blender'**
+  String get gasBlender_nitrox_title;
+
+  /// No description provided for @gasBlender_nitrox_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen and air for a target nitrox'**
+  String get gasBlender_nitrox_desc;
+
+  /// No description provided for @gasBlender_topUp_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up'**
+  String get gasBlender_topUp_title;
+
+  /// No description provided for @gasBlender_topUp_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The mix after topping up a cylinder'**
+  String get gasBlender_topUp_desc;
+
+  /// No description provided for @gasBlender_transfill_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfill'**
+  String get gasBlender_transfill_title;
+
+  /// No description provided for @gasBlender_transfill_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressures and mix after filling from a storage cylinder'**
+  String get gasBlender_transfill_desc;
+
+  /// No description provided for @gasBlender_topUpGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up gas'**
+  String get gasBlender_topUpGas;
+
+  /// No description provided for @gasBlender_result.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get gasBlender_result;
+
+  /// No description provided for @gasBlender_finishedMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished mix'**
+  String get gasBlender_finishedMix;
+
+  /// Above the blending conditions in the blender settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared settings: a change here applies to every calculator in the Gas blender.'**
+  String get gasBlender_settingsShared;
+
+  /// Follows gasBlender_settingsShared. The placeholder is a calculator name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill temperature is not used in: {calculator}.'**
+  String gasBlender_settingsFillTempNotFor(String calculator);
+
+  /// Above blender settings that a single calculator uses, named by the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for: {calculator}'**
+  String gasBlender_settingsOnlyFor(String calculator);
+
+  /// Result line of the nitrox, top-up and transfill calculators: the maximum operating depth of the finished mix at one ppO2 limit.
+  ///
+  /// In en, this message translates to:
+  /// **'MOD at ppO₂ {ppO2}: {depth}'**
+  String gasBlender_mod(String ppO2, String depth);
+
+  /// Row label; the pressure follows in its own column. The gauge reading to stop at while the cylinder is at the fill temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill to, at {temperature}'**
+  String gasBlender_fillTo(String temperature);
+
+  /// The cylinder gas flows out of when transfilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage cylinder'**
+  String get gasBlender_storage;
+
+  /// The cylinder being filled when transfilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving cylinder'**
+  String get gasBlender_receiver;
+
+  /// One of two modes, on a button: let both cylinders reach the same pressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalize'**
+  String get gasBlender_equalize;
+
+  /// The other mode, on a button, and the label of its pressure field.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise pressure by'**
+  String get gasBlender_increase;
+
+  /// No description provided for @gasBlender_increaseNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage pressure is too low for that increase. This is the highest pressure you can reach.'**
+  String get gasBlender_increaseNotReached;
+
+  /// Button: use the storage cylinder's end pressure as its new start pressure, to fill the next cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over storage pressure'**
+  String get gasBlender_carryOver;
+
+  /// No description provided for @gasBlender_error_increaseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how far to raise the pressure.'**
+  String get gasBlender_error_increaseRequired;
+
+  /// No description provided for @gasBlender_error_storageNotHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.'**
+  String get gasBlender_error_storageNotHigher;
+
+  /// No description provided for @gasBlender_error_sameCylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'The same cylinder is chosen on both sides. Choose two different cylinders.'**
+  String get gasBlender_error_sameCylinder;
+
+  /// No description provided for @gasBlender_notice_overPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} is above the working pressure of {name} ({workingPressure}).'**
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  );
+
+  /// No description provided for @gasBlender_notice_overReceiverPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} is above the working pressure of the receiving cylinder ({workingPressure}).'**
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  );
+
+  /// No description provided for @gasBlender_notice_hypoxic.
+  ///
+  /// In en, this message translates to:
+  /// **'This mix is not breathable at the surface: its ppO₂ there is below {limit}.'**
+  String gasBlender_notice_hypoxic(String limit);
+
+  /// No description provided for @gasBlender_notice_oxygenClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas with {o2} O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.'**
+  String gasBlender_notice_oxygenClean(String o2);
+
+  /// No description provided for @gasBlender_notice_oxygenCleanMix.
+  ///
+  /// In en, this message translates to:
+  /// **'The finished mix holds {o2} O₂. The cylinder and its valve must be oxygen clean.'**
+  String gasBlender_notice_oxygenCleanMix(String o2);
+
+  /// No description provided for @gasBlender_error_topUpGasNitrogen.
+  ///
+  /// In en, this message translates to:
+  /// **'The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.'**
+  String get gasBlender_error_topUpGasNitrogen;
+
+  /// No description provided for @gasBlender_info_nitrox_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox by partial pressure: how much oxygen to add first, and how much air after that.'**
+  String get gasBlender_info_nitrox_summary;
+
+  /// No description provided for @gasBlender_info_nitrox_background.
+  ///
+  /// In en, this message translates to:
+  /// **'The gas model and the temperatures are the Trimix blender\'s own, set in the Trimix Mixer settings.'**
+  String get gasBlender_info_nitrox_background;
+
+  /// No description provided for @gasBlender_info_nitrox_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.'**
+  String get gasBlender_info_nitrox_howToUse;
+
+  /// No description provided for @gasBlender_info_topUp_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.'**
+  String get gasBlender_info_topUp_summary;
+
+  /// No description provided for @gasBlender_info_topUp_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.'**
+  String get gasBlender_info_topUp_howToUse;
+
+  /// No description provided for @gasBlender_info_transfill_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.'**
+  String get gasBlender_info_transfill_summary;
+
+  /// No description provided for @gasBlender_info_transfill_background.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.'**
+  String get gasBlender_info_transfill_background;
+
+  /// No description provided for @gasBlender_info_transfill_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.'**
+  String get gasBlender_info_transfill_howToUse;
+
   /// Standing safety note under the gas blender's fill procedure.
   ///
   /// In en, this message translates to:
@@ -119123,6 +119639,18 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get diveLog_edit_siteWeatherReplace_replace;
 
+  /// Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'Update the weather?'**
+  String get diveSites_moveWeather_title;
+
+  /// Site page: body of that question; count is the number of dives, site the site's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveSites_moveWeather_body(int count, String site);
+
   /// No description provided for @settings_conflict_field_linked.
   ///
   /// In en, this message translates to:
@@ -121030,6 +121558,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} ({bed} along the bottom)'**
   String lakeMap_measure_sectionBed(String distance, String bed);
+
+  /// Lake map measurement with one section: its compass heading, e.g. 042° NE, relative to true (not magnetic) north
+  ///
+  /// In en, this message translates to:
+  /// **'Heading: {heading} (true north)'**
+  String lakeMap_measure_heading(String heading);
+
+  /// Lake map measurement with several sections: says that the headings listed after it are relative to true (not magnetic) north
+  ///
+  /// In en, this message translates to:
+  /// **'Headings from true north'**
+  String get lakeMap_measure_headingsTrueNorth;
 
   /// Lake map: title of the sheet listing the sources of the depth data on screen
   ///

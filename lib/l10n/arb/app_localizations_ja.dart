@@ -8253,6 +8253,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均水深';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
+
+  @override
   String get diveLog_detail_label_buddy => 'バディ';
 
   @override
@@ -10011,6 +10014,28 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count本のダイブは入力する項目がありませんでした',
       one: '1本のダイブは入力する項目がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは天気サービスから応答がありませんでした',
+      one: '1本のダイブは天気サービスから応答がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは途中で変更されたため、そのままにしました',
+      one: '1本のダイブは途中で変更されたため、そのままにしました',
     );
     return '$_temp0';
   }
@@ -12302,6 +12327,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'ベイルアウトGF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'ベイルアウトGF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -12338,13 +12369,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '共有ガス要件に使用するバディ／チーム倍率。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'ストレス時RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'このプランで使う緊急時の呼吸量です。プランナーのデフォルトに従うには「ストレス時RMV係数」を選びます。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'ストレス時RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '「プランナーのデフォルト」で変更';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '浮上を始める前に、水深にとどまって問題に対処する時間（分）です。その間に消費するガスは緊急用のガス量に加算されます。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '酸素濃度が低い、中程度、高いガスごとに分けた減圧時のppO2上限です。オンにすると、単一の減圧時ppO2上限に代わって使われます。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'オープンサーキットへのベイルアウト開始時に、二酸化炭素の蓄積で高くなる呼吸量です。設定した継続時間が過ぎると、プランはストレス時RMVを使います。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'ガス切り替え時の最短停止時間（秒）です。0 にすると追加の停止はありません。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'ガス切り替え停止';
@@ -13132,6 +13193,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '場所の検索に失敗しました。接続を確認して、もう一度お試しください。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '候補: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'サイトの位置と種類に基づきます。タップして使用します。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'この座標から取得';
 
   @override
@@ -13526,8 +13596,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '座標のあるサイト$count件で、国、地域、町、水域のいずれかが空欄です。',
-      one: '座標のあるサイト1件で、国、地域、町、水域のいずれかが空欄です。',
+      other: '座標のあるサイト$count件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
+      one: '座標のあるサイト1件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -23891,6 +23961,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high で計算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '最悪の場合のスケジュール';
 
   @override
@@ -23941,6 +24016,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'ベイルアウト（オープンサーキット）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '最初の停止 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '減圧停止なし';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '$depthまで: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '水面まで: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停止表は比較用です。ガスの確認と警告は GF $low/$high のままです。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -24732,8 +24830,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_card_divePlanner_title => 'ダイブプランナー';
 
   @override
-  String get planning_card_gasCalculators_subtitle =>
-      '水深の限界、混合ガス、ガス使用量、ブレンディング';
+  String get planning_card_gasCalculators_subtitle => '水深の限界、混合ガス、ガス使用量';
 
   @override
   String get planning_card_gasCalculators_title => 'ガス計算';
@@ -32250,6 +32347,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'ベイルアウトのGF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '通常のGFと同じ';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'ベイルアウト専用のGF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '通常のGF Low（$low）を下回ることはありません。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'ベイルアウト用GFを $fromLow/$fromHigh から $low/$high に引き上げました。通常のGF Lowを下回ることはできません。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'CCR、SCR、pSCRプランのオープンサーキット・ベイルアウトに使います。GFを高くすると緊急浮上は短くなりますが、減圧症に対する余裕は小さくなります。ループでのダイビングは元のGFのままです。';
 
   @override
   String get settings_decompression_header_gradientFactors => 'グラディエントファクター';
@@ -44348,6 +44473,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'メインソースを設定';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '各ダイブに表示されるダイブコンピューターは、別のものを入力していた場合も、選択したものになります。';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      '以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '切り替え対象: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'スキップ（すでにメイン）: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'スキップ（データなし）: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '選択したダイブには、切り替え可能な別のコンピュータがありません。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'メインソースを設定しました。切り替えたダイブ: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '切り替えできなかったダイブ: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'メインソースを元に戻しました';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'メインソースを設定';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'コンディションを取得';
@@ -71677,6 +71851,180 @@ class AppLocalizationsJa extends AppLocalizations {
       'プロファイルで浮上を色分けし、浮上速度のイベントを記録する速度です。';
 
   @override
+  String get planning_card_gasBlender_title => 'ガスブレンダー';
+
+  @override
+  String get planning_card_gasBlender_subtitle => 'タンクのブレンドと充填';
+
+  @override
+  String get navShortcut_short_nitrox => 'ナイトロックス';
+
+  @override
+  String get gasBlender_start => '開始';
+
+  @override
+  String get gasBlender_end => '終了';
+
+  @override
+  String get gasBlender_addOxygen => '酸素を追加';
+
+  @override
+  String get gasBlender_addAir => '空気を追加';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gasを$pressureまで';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'ナイトロックスブレンダー';
+
+  @override
+  String get gasBlender_nitrox_desc => '目標のナイトロックスに必要な酸素と空気';
+
+  @override
+  String get gasBlender_topUp_title => 'トップアップ';
+
+  @override
+  String get gasBlender_topUp_desc => 'タンクに補充した後の混合ガス';
+
+  @override
+  String get gasBlender_transfill_title => '移充填';
+
+  @override
+  String get gasBlender_transfill_desc => '貯蔵タンクから充填した後の圧力と混合ガス';
+
+  @override
+  String get gasBlender_topUpGas => '補充ガス';
+
+  @override
+  String get gasBlender_result => '結果';
+
+  @override
+  String get gasBlender_finishedMix => '完成した混合ガス';
+
+  @override
+  String get gasBlender_settingsShared => '共通設定：ここでの変更はガスブレンダーのすべての計算機に適用されます。';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return '充填時の温度を使用しない計算機：$calculator。';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return '$calculator専用';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'ppO₂ $ppO2でのMOD：$depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return '$temperatureでの充填終了圧力';
+  }
+
+  @override
+  String get gasBlender_storage => '貯蔵タンク';
+
+  @override
+  String get gasBlender_receiver => '充填するタンク';
+
+  @override
+  String get gasBlender_equalize => '均圧';
+
+  @override
+  String get gasBlender_increase => '圧力の上昇量';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      '貯蔵圧力が低く、そこまで上げられません。これが到達できる最高圧力です。';
+
+  @override
+  String get gasBlender_carryOver => '貯蔵圧力を引き継ぐ';
+
+  @override
+  String get gasBlender_error_increaseRequired => '圧力の上昇量を入力してください。';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      '貯蔵タンクの圧力は、充填するタンクの圧力より高くしてください。';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      '両方に同じタンクが選ばれています。別々のタンクを選んでください。';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressureは$nameの常用圧力（$workingPressure）を超えています。';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressureは充填するタンクの常用圧力（$workingPressure）を超えています。';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'この混合ガスは水面では呼吸できません。水面でのppO₂が$limitを下回ります。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'このタンクにはO₂ $o2のガスが入ります。完成した混合ガスにかかわらず、タンクとバルブは酸素クリーンでなければなりません。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return '完成した混合ガスのO₂は$o2です。タンクとバルブは酸素クリーンでなければなりません。';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      '補充ガスに酸素もヘリウムも含まれておらず、純窒素になります。混合比を確認してください。';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      '分圧法によるナイトロックスで、最初に加える酸素の量と、その後に加える空気の量を示します。';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'ガスモデルと温度はトライミックスブレンダーと共通で、その設定で変更します。';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      '開始時と終了時の圧力と酸素濃度を入力します。結果には、追加する酸素と空気の量が表示されます。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'トライミックスの残りに空気を足す場合など、1種類のガスで補充した後のタンク内の混合ガスを示します。';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'タンク内のガス、補充ガス、終了圧力を入力します。完成した混合ガスを分析してください。';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      '貯蔵タンクからガスを移した後の両タンクの圧力と、充填したタンクの混合ガスを示します。';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'ガスは圧力の高い方から低い方へだけ流れるため、貯蔵タンクの混合ガスは変わりません。圧力は両タンクの温度が落ち着いた後の値です。充填直後のタンクは温かく、より高い値を示します。';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      '両タンクのサイズ、圧力、混合ガスを入力します。均圧にするか、決まった量だけ圧力を上げます。次のタンクを充填するときは、貯蔵圧力を引き継ぎます。';
+
+  @override
   String get gasCalculators_blender_analyseNote => '完成した混合ガスは、潜る前に必ず分析してください。';
 
   @override
@@ -73842,6 +74190,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
 
   @override
+  String get diveSites_moveWeather_title => '天気を更新しますか？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$siteのダイブ$count本に、以前の位置で取得した天気があります。',
+      one: '$siteのダイブ1本に、以前の位置で取得した天気があります。',
+    );
+    return '$_temp0新しい位置の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'リンク';
 
   @override
@@ -75055,6 +75417,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（水底沿い $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '方位: $heading（真北基準）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '方位は真北基準';
 
   @override
   String get lakeMap_sources_title => 'データソース';

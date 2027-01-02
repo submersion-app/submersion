@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/utils/geo_math.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 
 /// The points of a measurement over a lake's terrain (issue #6221), in the
@@ -28,6 +30,20 @@ class LakeMeasure extends Equatable {
 
   LakeMeasure removeLast() =>
       points.isEmpty ? this : LakeMeasure(points.sublist(0, points.length - 1));
+
+  /// The heading from each point to the next, degrees from true north; null
+  /// between two points on the same place, which has none.
+  List<double?> get headings => [
+    for (var i = 1; i < points.length; i++) _heading(points[i - 1], points[i]),
+  ];
+
+  static double? _heading(LakeSpot a, LakeSpot b) =>
+      a.latitude == b.latitude && a.longitude == b.longitude
+      ? null
+      : initialBearingDegrees(
+          GeoPoint(a.latitude, a.longitude),
+          GeoPoint(b.latitude, b.longitude),
+        );
 
   @override
   List<Object?> get props => [points];
@@ -75,6 +91,16 @@ class LakeProfile extends Equatable {
     return [
       for (var i = 1; i < at.length; i++)
         if ((at[i - 1], at[i]) case (final a?, final b?)) a - b else null,
+    ];
+  }
+
+  /// How much deeper each point after the first is than the first one,
+  /// metres; below zero where it is shallower.
+  List<double?> get dropsFromStart {
+    final at = stopElevations;
+    return [
+      for (var i = 1; i < at.length; i++)
+        if ((at.first, at[i]) case (final a?, final b?)) a - b else null,
     ];
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/csv/models/import_configuration.dart';
 import 'package:submersion/features/universal_import/data/csv/models/parsed_csv.dart';
 import 'package:submersion/features/universal_import/data/csv/models/transformed_rows.dart';
@@ -848,6 +849,33 @@ void main() {
 
       expect(result.rows[0]['diveType'], 'cenote');
       expect(result.rows[0]['diveTypeIds'], ['cenote']);
+    });
+
+    test('carries a dive type in another script with its name (#6232)', () {
+      const csv = ParsedCsv(
+        headers: ['Date', 'Dive Type'],
+        rows: [
+          ['2024-06-15', 'ナイト'],
+        ],
+      );
+
+      const config = ImportConfiguration(
+        mappings: {
+          'primary': FieldMapping(
+            name: 'Test',
+            columns: [
+              ColumnMapping(sourceColumn: 'Date', targetField: 'date'),
+              ColumnMapping(sourceColumn: 'Dive Type', targetField: 'diveType'),
+            ],
+          ),
+        },
+      );
+
+      final row = transformer.transform(csv, config).rows.single;
+
+      final key = diveTypeNameKey('ナイト');
+      expect(row['diveTypeIds'], [key]);
+      expect(row['diveTypeNames'], {key: 'ナイト'});
     });
 
     // The extractor names a type from its slug when the row does not name it,

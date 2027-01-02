@@ -8560,6 +8560,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Átlag mélység';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Vízhőm.\n(max/min/átlag)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Búvártárs';
 
   @override
@@ -10387,6 +10391,29 @@ class AppLocalizationsHu extends AppLocalizations {
       locale: localeName,
       other: '$count merülésnél nem volt mit kitölteni',
       one: '1 merülésnél nem volt mit kitölteni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count merüléshez nem érkezett válasz az időjárás-szolgáltatástól',
+      one: '1 merüléshez nem érkezett válasz az időjárás-szolgáltatástól',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időközben megváltozott, ezért érintetlen maradt',
+      one: '1 merülés időközben megváltozott, ezért érintetlen maradt',
     );
     return '$_temp0';
   }
@@ -12749,6 +12776,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF magas';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout felső GF';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout alsó GF';
+
+  @override
   String get divePlanner_label_gfLow => 'GF alacsony';
 
   @override
@@ -12785,15 +12818,47 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV-szorzó';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Társ-/csapatszorzó a megosztott gázszükséglet számításához.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'Stresszelt RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Vészhelyzeti légzési ütem ehhez a tervhez. Válassza a(z) „Stresszelt RMV-szorzó” lehetőséget, ha inkább a tervező alapértékeit követné.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Stresszelt RMV-szorzó';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Ha nincs megadva stresszelt RMV: alap-RMV × ez a szorzó = stresszelt RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Módosítás itt: Tervező alapértékei';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'A mélyben egy probléma megoldásával töltött percek az emelkedés megkezdése előtt. Az ez alatt belélegzett gáz hozzáadódik a vészhelyzeti gázhoz.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Külön dekompressziós ppO2-határok az alacsony, közepes és magas oxigéntartalmú gázokhoz. Bekapcsolva az egyetlen dekompressziós ppO2-határt váltják fel.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Magasabb légzési ütem a nyílt körös bailout elején, amelyet a szén-dioxid felhalmozódása okoz. Az időtartam letelte után a terv a stresszelt RMV-vel számol.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Problémamegoldási idő';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'A megálló minimális időtartama másodpercben minden gázváltáskor. A 0 érték kikapcsolja a plusz megállót.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13610,6 +13675,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helylekérdezés nem sikerült. Ellenőrizze a kapcsolatot, és próbálja újra.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Javaslat: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'A merülőhely helyzete és típusa alapján. Koppints a használatához.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Ezekhez a koordinátákhoz találva';
 
@@ -14022,9 +14096,9 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count koordinátával rendelkező merülőhelynek üres az országa, régiója, települése vagy víztestje.',
+          '$count koordinátával rendelkező merülőhelynek üres az országa, régiója, települése, víztestje vagy víztípusa.',
       one:
-          '1 koordinátával rendelkező merülőhelynek üres az országa, régiója, települése vagy víztestje.',
+          '1 koordinátával rendelkező merülőhelynek üres az országa, régiója, települése, víztestje vagy víztípusa.',
     );
     return '$_temp0 A Submersion mindegyiket lekérdezi az OpenStreetMapról, és csak az üres mezőket tölti ki. Ez körülbelül $minutes percet vesz igénybe.';
   }
@@ -24747,6 +24821,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bailout gáz nem elegendő a legrosszabb esethez';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high értékkel számítva';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Terv a legrosszabb esetből';
 
   @override
@@ -24799,6 +24878,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (nyitott rendszer)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Első megálló $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Nincs dekompressziós megálló';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Eddig: $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'A felszínig: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'A megállótáblázat csak összehasonlításra szolgál. A gázellenőrzés és a figyelmeztetések GF $low/$high értéken maradnak.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -25616,7 +25718,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Mélységhatárok, keverékek, gázfogyasztás és töltés';
+      'Mélységhatárok, keverékek és gázfogyasztás';
 
   @override
   String get planning_card_gasCalculators_title => 'Gáz kalkulátorok';
@@ -33583,6 +33685,35 @@ class AppLocalizationsHu extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF a bailouthoz';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Megegyezik a normál GF-fel';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Saját GF a bailouthoz';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Soha nem alacsonyabb a normál GF alacsony értéknél ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'A bailout GF értéke $fromLow/$fromHigh helyett $low/$high: nem lehet alacsonyabb a normál GF alacsony értéknél.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'A CCR-, SCR- és pSCR-tervek nyílt körös bailoutjához. A magasabb GF lerövidíti a vészemelkedést, de kisebb tartalékot hagy a dekompressziós betegséggel szemben. A zárt körös merülés megtartja a saját GF-jét.';
 
   @override
   String get settings_decompression_header_gradientFactors =>
@@ -46171,6 +46302,57 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'A kijelölt merülések egyikéhez sincs újraelemezhető nyers adat.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Elsődleges forrás beállítása';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Válaszd ki a számítógépet, amelynek adatait ezek a merülések elsőként mutatják. A jegyzetek, az értékelés és a többi általad megadott érték változatlan marad.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'Az egyes merüléseknél megjelenő búvárkomputer a kiválasztott lesz, akkor is, ha másikat adtál meg.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Az alkalmazás egy régebbi verziójában módosított konzervativizmus és fenékidő felülíródhat.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Átállítandó: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Kihagyva, már elsődleges: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Kihagyva, nincs róla adat: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'A kijelölt merülések egyikéhez sincs másik számítógép, amelyre át lehetne állni.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Elsődleges forrás beállítva. Átállított merülések: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Nem átállítható merülések: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Elsődleges forrás visszaállítva';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Elsődleges forrás beállítva';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions =>
@@ -74395,6 +74577,184 @@ class AppLocalizationsHu extends AppLocalizations {
       'Azok a sebességek, amelyeknél a profil kiszínezi a feljövetelt, és feljövetelsebesség-eseményeket rögzít.';
 
   @override
+  String get planning_card_gasBlender_title => 'Gázkeverő';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Palackok keverése, feltöltése és átfejtése';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Kezdet';
+
+  @override
+  String get gasBlender_end => 'Vég';
+
+  @override
+  String get gasBlender_addOxygen => 'Oxigén hozzáadása';
+
+  @override
+  String get gasBlender_addAir => 'Levegő hozzáadása';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas eddig: $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox keverő';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxigén és levegő a kívánt nitroxhoz';
+
+  @override
+  String get gasBlender_topUp_title => 'Feltöltés';
+
+  @override
+  String get gasBlender_topUp_desc => 'A keverék egy palack feltöltése után';
+
+  @override
+  String get gasBlender_transfill_title => 'Átfejtés';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Nyomások és keverék tárolópalackból való töltés után';
+
+  @override
+  String get gasBlender_topUpGas => 'Feltöltő gáz';
+
+  @override
+  String get gasBlender_result => 'Eredmény';
+
+  @override
+  String get gasBlender_finishedMix => 'Kész keverék';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Közös beállítások: a módosítás a gázkeverő összes kalkulátorára érvényes.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'A töltési hőmérsékletet nem használja: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Csak ehhez: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD $ppO2 ppO₂ mellett: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Töltés eddig, $temperature mellett';
+  }
+
+  @override
+  String get gasBlender_storage => 'Tárolópalack';
+
+  @override
+  String get gasBlender_receiver => 'Töltendő palack';
+
+  @override
+  String get gasBlender_equalize => 'Kiegyenlítés';
+
+  @override
+  String get gasBlender_increase => 'Nyomásnövelés';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'A tárolónyomás túl alacsony ehhez a növeléshez. Ez az elérhető legmagasabb nyomás.';
+
+  @override
+  String get gasBlender_carryOver => 'Tárolónyomás átvétele';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Adja meg, mennyivel nőjön a nyomás.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'A tárolópalack nyomásának magasabbnak kell lennie, mint a töltendő palacké.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'Mindkét oldalon ugyanaz a palack van kiválasztva. Válassz két különböző palackot.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure meghaladja a(z) $name üzemi nyomását ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure meghaladja a töltendő palack üzemi nyomását ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Ez a keverék a felszínen nem lélegezhető: ppO₂-je ott $limit alatt van.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Ebbe a palackba $o2 O₂-tartalmú gáz kerül. A palacknak és a szelepnek oxigéntisztának kell lennie, bármi is a kész keverék.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'A kész keverék $o2 O₂-t tartalmaz. A palacknak és a szelepnek oxigéntisztának kell lennie.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'A feltöltő gáz sem oxigént, sem héliumot nem tartalmaz, ez tiszta nitrogén lenne. Ellenőrizze a keverékét.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox parciális nyomással: mennyi oxigén kerül be először, és utána mennyi levegő.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'A gázmodell és a hőmérsékletek azonosak a trimix keverőével, és annak beállításaiban adhatók meg.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Adja meg a nyomást és az oxigéntartalmat a kezdetnél és a végnél. Az eredmény megmutatja, mennyi oxigént és mennyi levegőt kell hozzáadni. Minden keverés utolsó lépése a kész keverék elemzése.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Milyen keverék van a palackban, miután egyetlen gázzal feltöltötték, például levegővel egy trimixmaradékra.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Adja meg a palack tartalmát, a feltöltő gázt és a végnyomást. Elemezze a kész keveréket.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Milyen nyomást mutat a két palack, és milyen keverék van a megtöltöttben, miután a gáz átáramlott a tárolópalackból.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'A gáz csak a magasabb nyomás felől áramlik az alacsonyabb felé, ezért a tárolópalack keveréke nem változik. A nyomások a két palack lehűlése után érvényesek; közvetlenül töltés után a megtöltött palack meleg, és többet mutat.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Adja meg mindkét palack méretét, nyomását és keverékét. Hagyja őket kiegyenlítődni, vagy növelje a nyomást egy adott értékkel. A következő palackhoz vegye át a tárolónyomást.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'A kész keveréket mindig elemezd, mielőtt lemerülnél vele.';
 
@@ -76638,6 +76998,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Csere';
 
   @override
+  String get diveSites_moveWeather_title => 'Frissíted az időjárást?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count merülés időjárása itt: $site a régi helyzethez lett lekérve.',
+      one: '1 merülés időjárása itt: $site a régi helyzethez lett lekérve.',
+    );
+    return '$_temp0 Lecseréled az új helyzet időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Összekapcsolva';
 
   @override
@@ -77900,6 +78275,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance (a fenék mentén $bed)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Irány: $heading (földrajzi észak)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Irányok a földrajzi északtól';
 
   @override
   String get lakeMap_sources_title => 'Adatforrások';

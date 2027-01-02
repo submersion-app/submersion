@@ -8598,6 +8598,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Profondeur moy';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Temp. eau\n(max/min/moy)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Binôme';
 
   @override
@@ -10440,6 +10444,29 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Rien à remplir pour $count plongées',
       one: 'Rien à remplir pour $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aucune réponse du service météo pour $count plongées',
+      one: 'Aucune réponse du service météo pour $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plongées ont changé entre-temps et sont restées telles quelles',
+      one: '$count plongée a changé entre-temps et est restée telle quelle',
     );
     return '$_temp0';
   }
@@ -12813,6 +12840,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF haut';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF haut bailout';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF bas bailout';
+
+  @override
   String get divePlanner_label_gfLow => 'GF bas';
 
   @override
@@ -12849,15 +12882,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Facteur RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplicateur du binôme/de l’équipe pour le calcul du gaz partagé.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV sous stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Rythme respiratoire d’urgence pour ce plan. Choisissez « Facteur RMV sous stress » pour suivre plutôt les valeurs par défaut du planificateur.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Facteur RMV sous stress';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Utilisé si aucun RMV majoré n\'est saisi : RMV de fond × ce facteur = RMV majoré.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Modifier dans « Valeurs par défaut du planificateur »';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutes passées en profondeur à gérer un problème avant le début de la remontée. Le gaz respiré pendant ce temps s’ajoute au gaz d’urgence.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Limites de ppO2 de décompression distinctes pour les gaz à teneur en oxygène faible, moyenne et élevée. Une fois activées, elles remplacent la limite unique de ppO2 de décompression.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Un rythme respiratoire plus élevé au début d’un bailout en circuit ouvert, dû à l’accumulation de dioxyde de carbone. Une fois sa durée écoulée, le plan utilise le RMV sous stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Temps de résolution du problème';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Durée minimale de l’arrêt en secondes à chaque changement de gaz. La valeur 0 désactive cet arrêt supplémentaire.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13672,6 +13737,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'La recherche de lieu a échoué. Vérifiez votre connexion et réessayez.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggestion : $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'D\'après la position et le type du site. Touchez pour l\'utiliser.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Trouvé pour ces coordonnées';
 
@@ -14088,9 +14162,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count sites avec coordonnées n\'ont pas de pays, de région, de ville ou de plan d\'eau.',
+          '$count sites avec coordonnées n\'ont pas de pays, de région, de ville, de plan d\'eau ou de type d\'eau.',
       one:
-          '$count site avec coordonnées n\'a pas de pays, de région, de ville ou de plan d\'eau.',
+          '$count site avec coordonnées n\'a pas de pays, de région, de ville, de plan d\'eau ou de type d\'eau.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -24911,6 +24985,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gaz de bailout insuffisant pour le pire cas';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Calculé avec GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Plan depuis le pire cas';
 
   @override
@@ -24963,6 +25042,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (circuit ouvert)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Premier palier $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Aucun palier de décompression';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Jusqu\'à $depth : $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'Jusqu\'à la surface : $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Tableau des paliers pour comparaison seulement. La vérification du gaz et les alertes restent à GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -25784,7 +25886,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Limites de profondeur, mélanges, consommation de gaz et gonflage';
+      'Limites de profondeur, mélanges et consommation de gaz';
 
   @override
   String get planning_card_gasCalculators_title => 'Calculateurs de gaz';
@@ -33832,6 +33934,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF pour le bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Identique au GF normal';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF propre au bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Jamais en dessous de votre GF bas normal ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF pour le bailout relevé de $fromLow/$fromHigh à $low/$high : il ne peut pas être inférieur au GF bas normal.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Pour le bailout en circuit ouvert des plans CCR, SCR et pSCR. Un GF plus élevé raccourcit la remontée d\'urgence, mais laisse moins de marge contre l\'accident de décompression. La plongée sur la boucle garde son propre GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>
@@ -46541,6 +46671,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'Aucune des plongées sélectionnées n\'a de données brutes stockées à réanalyser.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Définir la source principale';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Choisissez l\'ordinateur dont ces plongées affichent d\'abord les données. Les notes, l\'évaluation et les autres valeurs que vous avez saisies ne changent pas.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'L\'ordinateur de plongée affiché pour chaque plongée devient celui choisi, même si vous en aviez saisi un autre.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Le conservatisme et le temps au fond que vous avez modifiés dans une ancienne version de l\'app peuvent être remplacés.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Seront modifiées : $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Ignorées, déjà principale : $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Ignorées, aucune donnée de cet ordinateur : $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Aucune des plongées sélectionnées n\'a d\'autre ordinateur à utiliser.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Source principale définie. Plongées modifiées : $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Plongées qui n\'ont pas pu être modifiées : $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Source principale rétablie';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Source principale définie';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions =>
@@ -74976,6 +75157,184 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les vitesses à partir desquelles le profil colore la remontée et enregistre des événements de vitesse de remontée.';
 
   @override
+  String get planning_card_gasBlender_title => 'Mélange de gaz';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Mélanger, compléter et transvaser des blocs';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Début';
+
+  @override
+  String get gasBlender_end => 'Fin';
+
+  @override
+  String get gasBlender_addOxygen => 'Ajouter de l\'oxygène';
+
+  @override
+  String get gasBlender_addAir => 'Ajouter de l\'air';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas jusqu\'à $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Mélangeur nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxygène et air pour un nitrox cible';
+
+  @override
+  String get gasBlender_topUp_title => 'Appoint';
+
+  @override
+  String get gasBlender_topUp_desc => 'Le mélange après avoir complété un bloc';
+
+  @override
+  String get gasBlender_transfill_title => 'Transvasement';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressions et mélange après remplissage depuis un bloc tampon';
+
+  @override
+  String get gasBlender_topUpGas => 'Gaz d\'appoint';
+
+  @override
+  String get gasBlender_result => 'Résultat';
+
+  @override
+  String get gasBlender_finishedMix => 'Mélange final';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Réglages communs : une modification s\'applique à tous les calculateurs du mélange de gaz.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'La température de remplissage n\'est pas utilisée dans : $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Uniquement pour : $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD à ppO₂ $ppO2 : $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Gonfler jusqu\'à, à $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Bloc tampon';
+
+  @override
+  String get gasBlender_receiver => 'Bloc à remplir';
+
+  @override
+  String get gasBlender_equalize => 'Équilibrer';
+
+  @override
+  String get gasBlender_increase => 'Augmenter la pression de';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'La pression du bloc tampon est trop faible pour cette augmentation. Voici la pression la plus élevée possible.';
+
+  @override
+  String get gasBlender_carryOver => 'Reprendre la pression du tampon';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Saisissez de combien augmenter la pression.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'La pression du bloc tampon doit être supérieure à celle du bloc à remplir.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'Le même bloc est choisi des deux côtés. Choisissez deux blocs différents.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure dépasse la pression de service de $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure dépasse la pression de service du bloc à remplir ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Ce mélange n\'est pas respirable en surface : sa ppO₂ y est inférieure à $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Un gaz à $o2 d\'O₂ entre dans ce bloc. Le bloc et sa robinetterie doivent être propres pour l\'oxygène, quel que soit le mélange final.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'Le mélange final contient $o2 d\'O₂. Le bloc et sa robinetterie doivent être propres pour l\'oxygène.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'Le gaz d\'appoint ne contient ni oxygène ni hélium, ce serait de l\'azote pur. Vérifiez son mélange.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox par pressions partielles : la quantité d\'oxygène à ajouter d\'abord, puis la quantité d\'air.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'Le modèle de gaz et les températures sont ceux du mélangeur trimix et se définissent dans ses réglages.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Saisissez la pression et la teneur en oxygène au début et à la fin. Le résultat indique la quantité d\'oxygène et la quantité d\'air à ajouter. La dernière étape de tout mélange est l\'analyse du mélange obtenu.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Le mélange présent dans le bloc après l\'avoir complété avec un seul gaz, par exemple de l\'air sur un reste de trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Saisissez ce que contient le bloc, le gaz d\'appoint et la pression finale. Analysez le mélange obtenu.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'La pression des deux blocs et le mélange du bloc rempli, après transvasement depuis un bloc tampon.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Le gaz ne s\'écoule que de la pression la plus élevée vers la plus basse : le bloc tampon garde donc son mélange. Les pressions sont celles des deux blocs une fois stabilisés ; juste après le remplissage, le bloc rempli est chaud et affiche davantage.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Saisissez la taille, la pression et le mélange des deux blocs. Laissez-les s\'équilibrer ou augmentez la pression d\'une valeur fixe. Pour remplir le bloc suivant, reprenez la pression du tampon.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'Analysez toujours le mélange final avant de le plonger.';
 
@@ -77280,6 +77639,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Remplacer';
 
   @override
+  String get diveSites_moveWeather_title => 'Mettre à jour la météo ?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plongées à $site ont une météo récupérée pour l\'ancienne position.',
+      one:
+          '$count plongée à $site a une météo récupérée pour l\'ancienne position.',
+    );
+    return '$_temp0 La remplacer par la météo à la nouvelle position ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Lié';
 
   @override
@@ -78556,6 +78931,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed le long du fond)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Cap : $heading (nord géographique)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Caps depuis le nord géographique';
 
   @override
   String get lakeMap_sources_title => 'Sources des données';

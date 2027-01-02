@@ -5153,6 +5153,7 @@
   "diveLog_detail_errorLoading": "Error loading dive",
   "diveLog_detail_label_airTemp": "Air Temp",
   "diveLog_detail_label_avgDepth": "Avg Depth",
+  "diveLog_detail_label_waterTempMaxMinAvg": "Water Temp\n(max/min/avg)",
   "diveLog_detail_label_buddy": "Buddy",
   "diveLog_detail_label_currentDirection": "Current Direction",
   "diveLog_detail_label_currentStrength": "Current Strength",
@@ -6111,6 +6112,16 @@
   },
   "diveLog_fetchConditions_summaryUnchanged": "{count, plural, =1{1 dive had nothing to fill} other{{count} dives had nothing to fill}}",
   "@diveLog_fetchConditions_summaryUnchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_fetchConditions_summaryUnreached": "{count, plural, =1{No answer from the weather service for 1 dive} other{No answer from the weather service for {count} dives}}",
+  "@diveLog_fetchConditions_summaryUnreached": {"description": "Summary of a conditions fetch: dives whose request failed, such as without a connection, where trying again may help (issue #6273)", "placeholders": {"count": {"type": "int"}}},
+  "diveLog_fetchConditions_summaryChangedMeanwhile": "{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}",
+  "@diveLog_fetchConditions_summaryChangedMeanwhile": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -7978,6 +7989,8 @@
   "divePlanner_label_empty": "EMPTY",
   "divePlanner_label_gasConsumption": "Gas Consumption",
   "divePlanner_label_gfHigh": "GF High",
+  "divePlanner_label_bailoutGfHigh": "Bailout GF High",
+  "divePlanner_label_bailoutGfLow": "Bailout GF Low",
   "divePlanner_label_gfLow": "GF Low",
   "divePlanner_label_minutesUnit": "min",
   "divePlanner_label_secondsUnit": "s",
@@ -7993,9 +8006,20 @@
   "divePlanner_gasOptions_sacBottom": "Bottom RMV",
   "divePlanner_gasOptions_sacDeco": "Deco RMV",
   "divePlanner_gasOptions_sacFactor": "RMV factor",
+  "divePlanner_gasOptions_sacFactorHelp": "Buddy/team multiplier used for shared-gas requirements.",
   "divePlanner_gasOptions_sacStressed": "Stressed RMV",
+  "divePlanner_gasOptions_sacStressedHelp": "Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.",
   "divePlanner_gasOptions_sacStressedFactor": "Stressed RMV factor",
+  "divePlanner_gasOptions_sacStressedFactorHelp": "Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.",
+  "divePlanner_gasOptions_stressedChangeDefault": "Change in Planner Defaults",
+  "divePlanner_gasOptions_problemSolvingHelp": "Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.",
+  "divePlanner_gasOptions_ppO2BandsHelp": "Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.",
+  "divePlanner_gasOptions_hypercapniaHelp": "A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.",
   "divePlanner_gasOptions_problemSolvingMinutes": "Problem solving time",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.",
+  "@divePlanner_gasOptions_gasSwitchStopHelp": {
+    "description": "About Gas explanation of the minimum gas switch stop time in the planner"
+  },
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Gas switch stop",
   "@divePlanner_gasOptions_gasSwitchStopSeconds": {
     "description": "Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor"
@@ -8468,6 +8492,19 @@
   "diveSites_edit_snackbar_lookupNothingFound": "No location details found for these coordinates",
   "diveSites_edit_snackbar_lookupNoChanges": "Location details already match these coordinates",
   "diveSites_edit_snackbar_lookupFailed": "Location lookup failed. Check your connection and try again.",
+  "diveSites_edit_waterType_suggested": "Suggested: {waterType}",
+  "@diveSites_edit_waterType_suggested": {
+    "description": "Button under a dive site's water type that takes the water type worked out from its position, e.g. Suggested: Fresh Water",
+    "placeholders": {
+      "waterType": {
+        "type": "String"
+      }
+    }
+  },
+  "diveSites_edit_waterType_suggestedTooltip": "Based on the site's position and type. Tap to use it.",
+  "@diveSites_edit_waterType_suggestedTooltip": {
+    "description": "Tooltip of the suggested water type"
+  },
   "diveSites_edit_altitude_foundTooltip": "Found for these coordinates",
   "@diveSites_edit_altitude_foundTooltip": {
     "description": "Tooltip of the altitude suggested from the site's coordinates on the Altitude card"
@@ -8607,7 +8644,7 @@
   "diveSites_list_error_retry": "Retry",
   "diveSites_list_menu_fillLocationDetails": "Fill in missing location details",
   "diveSites_backfill_confirm_title": "Fill in missing location details?",
-  "diveSites_backfill_confirm_body": "{count, plural, =1{1 site with coordinates has an empty country, region, town or body of water.} other{{count} sites with coordinates have an empty country, region, town or body of water.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
+  "diveSites_backfill_confirm_body": "{count, plural, =1{1 site with coordinates has an empty country, region, town, body of water or water type.} other{{count} sites with coordinates have an empty country, region, town, body of water or water type.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
   "@diveSites_backfill_confirm_body": {
     "placeholders": {
       "count": {
@@ -15959,6 +15996,17 @@
     "description": "Navigation label for trips section"
   },
   "plannerCanvas_bailout_insufficient": "Bailout gas insufficient for the worst case",
+  "plannerCanvas_bailout_gradientFactors": "Calculated at GF {low}/{high}",
+  "@plannerCanvas_bailout_gradientFactors": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      }
+    }
+  },
   "plannerCanvas_bailout_schedule": "Schedule from the worst case",
   "plannerCanvas_bailout_required": "Required {liters}",
   "@plannerCanvas_bailout_required": {
@@ -15983,6 +16031,15 @@
   "plannerCanvas_bailoutInfo_totalTerm": "Total",
   "plannerCanvas_bailoutInfo_total": "The full content of all bailout cylinders, down to empty.",
   "plannerCanvas_bailout_title": "Bailout (open circuit)",
+  "plannerCanvas_bailout_firstStop": "First stop {depth}",
+  "@plannerCanvas_bailout_firstStop": {"placeholders": {"depth": {"type": "String"}}},
+  "plannerCanvas_bailout_noStop": "No decompression stop",
+  "plannerCanvas_bailout_timeToDepth": "To {depth}: {minutes}′",
+  "@plannerCanvas_bailout_timeToDepth": {"placeholders": {"depth": {"type": "String"}, "minutes": {"type": "int"}}},
+  "plannerCanvas_bailout_timeToSurface": "To the surface: {minutes}′",
+  "@plannerCanvas_bailout_timeToSurface": {"placeholders": {"minutes": {"type": "int"}}},
+  "plannerCanvas_bailout_comparisonNote": "Stop table for comparison only. The gas check and warnings stay at GF {low}/{high}.",
+  "@plannerCanvas_bailout_comparisonNote": {"placeholders": {"low": {"type": "int"}, "high": {"type": "int"}}},
   "plannerCanvas_bailout_tts": "Bailout TTS {minutes}′",
   "@plannerCanvas_bailout_tts": {
     "placeholders": {
@@ -16660,7 +16717,7 @@
   "planning_appBar_title": "Planning",
   "planning_card_divePlanner_subtitle": "Create multi-level dive plans",
   "planning_card_divePlanner_title": "Dive Planner",
-  "planning_card_gasCalculators_subtitle": "Depth limits, mixes, gas use and blending",
+  "planning_card_gasCalculators_subtitle": "Depth limits, mixes and gas use",
   "planning_card_gasCalculators_title": "Gas Calculators",
   "planning_card_savedPlans_subtitle": "All saved plans, grouped by mode",
   "planning_plannedDives_sortTooltip": "Sort",
@@ -19865,6 +19922,14 @@
   "settings_decompression_dialog_save": "Save",
   "settings_decompression_dialog_title": "Gradient Factors",
   "settings_decompression_gfValue": "GF {gfLow}/{gfHigh}",
+  "settings_decompression_bailoutGf_title": "GF for bailout",
+  "settings_decompression_bailoutGf_same": "Same as the normal GF",
+  "settings_decompression_bailoutGf_own": "Own GF for bailout",
+  "settings_decompression_bailoutGf_lowest": "Never below your normal GF Low ({low}).",
+  "@settings_decompression_bailoutGf_lowest": {"placeholders": {"low": {"type": "int"}}},
+  "settings_decompression_bailoutGf_raised": "GF for bailout raised from {fromLow}/{fromHigh} to {low}/{high}: it cannot be below the normal GF Low.",
+  "@settings_decompression_bailoutGf_raised": {"placeholders": {"fromLow": {"type": "int"}, "fromHigh": {"type": "int"}, "low": {"type": "int"}, "high": {"type": "int"}}},
+  "settings_decompression_bailoutGf_info": "For the open-circuit bailout of CCR, SCR and pSCR plans. A higher GF shortens the emergency ascent but leaves less margin against decompression sickness. The dive on the loop keeps its own GF.",
   "settings_decompression_header_gradientFactors": "Gradient Factors",
   "settings_decompression_header_oxygenToxicity": "Oxygen Toxicity",
   "settings_decompression_ppO2LimitsTitle": "ppO2 limits OC",
@@ -27780,6 +27845,53 @@
   "@reparseBatch_confirmOlderEditsMayChange": {"description": "Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)"},
   "reparseBatch_noneWithRawData": "None of the selected dives have stored raw data to re-parse.",
   "@reparseBatch_noneWithRawData": {"description": "Bulk re-parse (issue #224)"},
+  "diveLog_selection_tooltip_setPrimarySource": "Set primary source",
+  "diveLog_primarySource_body": "Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.",
+  "diveLog_primarySource_computerShown": "The dive computer shown on each dive becomes the chosen one, also where you entered another.",
+  "diveLog_primarySource_olderEdits": "Conservatism and bottom time you changed in an older version of the app may be replaced.",
+  "diveLog_primarySource_switched": "Will be switched: {count}",
+  "@diveLog_primarySource_switched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_skippedAlready": "Skipped, already primary: {count}",
+  "@diveLog_primarySource_skippedAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_skippedNoData": "Skipped, no data from it: {count}",
+  "@diveLog_primarySource_skippedNoData": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_none": "None of the selected dives has another computer to switch to.",
+  "diveLog_primarySource_done": "Primary source set. Dives switched: {count}",
+  "@diveLog_primarySource_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_failed": "Dives that could not be switched: {count}",
+  "@diveLog_primarySource_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_primarySource_undone": "Primary source put back",
+  "changeLog_label_setPrimarySource": "Set the primary source",
   "diveLog_selection_tooltip_fetchConditions": "Fetch Conditions",
   "@diveLog_selection_tooltip_fetchConditions": {"description": "Selection bar action that fetches conditions for the checked dives (issue #4329)"},
   "diveLog_selection_tooltip_reparse": "Re-parse",
@@ -43419,6 +43531,162 @@
   "info_settings_notifications_summary": "Reminders are scheduled when the app opens and refreshed in the background. Each equipment item can set its own reminders in its edit screen.",
   "info_settings_ascentRate_summary": "The speeds at which the profile colors the ascent and logs ascent rate events.",
   "@info_settings_ascentRate_summary": {"description": "Summary on the info sheet for the Ascent rate section of the decompression settings."},
+  "planning_card_gasBlender_title": "Gas blender",
+  "@planning_card_gasBlender_title": {
+    "description": "Name of the hub for filling and mixing cylinders, on the Planning page."
+  },
+  "planning_card_gasBlender_subtitle": "Mixing, topping up and transfilling cylinders",
+  "navShortcut_short_nitrox": "Nitrox",
+  "gasBlender_start": "Start",
+  "gasBlender_end": "End",
+  "gasBlender_addOxygen": "Add oxygen",
+  "gasBlender_addAir": "Add air",
+  "gasBlender_fillStep": "{gas} up to {pressure}",
+  "@gasBlender_fillStep": {
+    "description": "A numbered step of the nitrox blender: which gas goes in, and the gauge reading to stop at.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      },
+      "pressure": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_nitrox_title": "Nitrox blender",
+  "gasBlender_nitrox_desc": "Oxygen and air for a target nitrox",
+  "gasBlender_topUp_title": "Top-up",
+  "gasBlender_topUp_desc": "The mix after topping up a cylinder",
+  "gasBlender_transfill_title": "Transfill",
+  "gasBlender_transfill_desc": "Pressures and mix after filling from a storage cylinder",
+  "gasBlender_topUpGas": "Top-up gas",
+  "gasBlender_result": "Result",
+  "gasBlender_finishedMix": "Finished mix",
+  "gasBlender_settingsShared": "Shared settings: a change here applies to every calculator in the Gas blender.",
+  "@gasBlender_settingsShared": {
+    "description": "Above the blending conditions in the blender settings."
+  },
+  "gasBlender_settingsFillTempNotFor": "Fill temperature is not used in: {calculator}.",
+  "@gasBlender_settingsFillTempNotFor": {
+    "description": "Follows gasBlender_settingsShared. The placeholder is a calculator name.",
+    "placeholders": {
+      "calculator": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_settingsOnlyFor": "Only for: {calculator}",
+  "@gasBlender_settingsOnlyFor": {
+    "description": "Above blender settings that a single calculator uses, named by the placeholder.",
+    "placeholders": {
+      "calculator": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_mod": "MOD at ppO₂ {ppO2}: {depth}",
+  "@gasBlender_mod": {
+    "description": "Result line of the nitrox, top-up and transfill calculators: the maximum operating depth of the finished mix at one ppO2 limit.",
+    "placeholders": {
+      "ppO2": {
+        "type": "String"
+      },
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_fillTo": "Fill to, at {temperature}",
+  "@gasBlender_fillTo": {
+    "description": "Row label; the pressure follows in its own column. The gauge reading to stop at while the cylinder is at the fill temperature.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_storage": "Storage cylinder",
+  "@gasBlender_storage": {
+    "description": "The cylinder gas flows out of when transfilling."
+  },
+  "gasBlender_receiver": "Receiving cylinder",
+  "@gasBlender_receiver": {
+    "description": "The cylinder being filled when transfilling."
+  },
+  "gasBlender_equalize": "Equalize",
+  "@gasBlender_equalize": {
+    "description": "One of two modes, on a button: let both cylinders reach the same pressure."
+  },
+  "gasBlender_increase": "Raise pressure by",
+  "@gasBlender_increase": {
+    "description": "The other mode, on a button, and the label of its pressure field."
+  },
+  "gasBlender_increaseNotReached": "The storage pressure is too low for that increase. This is the highest pressure you can reach.",
+  "gasBlender_carryOver": "Carry over storage pressure",
+  "@gasBlender_carryOver": {
+    "description": "Button: use the storage cylinder's end pressure as its new start pressure, to fill the next cylinder."
+  },
+  "gasBlender_error_increaseRequired": "Enter how far to raise the pressure.",
+  "gasBlender_error_storageNotHigher": "The storage cylinder's pressure must be higher than the receiving cylinder's.",
+  "gasBlender_error_sameCylinder": "The same cylinder is chosen on both sides. Choose two different cylinders.",
+  "gasBlender_notice_overPressure": "{pressure} is above the working pressure of {name} ({workingPressure}).",
+  "@gasBlender_notice_overPressure": {
+    "placeholders": {
+      "pressure": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "workingPressure": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_notice_overReceiverPressure": "{pressure} is above the working pressure of the receiving cylinder ({workingPressure}).",
+  "@gasBlender_notice_overReceiverPressure": {
+    "placeholders": {
+      "pressure": {
+        "type": "String"
+      },
+      "workingPressure": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_notice_hypoxic": "This mix is not breathable at the surface: its ppO₂ there is below {limit}.",
+  "@gasBlender_notice_hypoxic": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_notice_oxygenClean": "Gas with {o2} O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.",
+  "@gasBlender_notice_oxygenClean": {
+    "placeholders": {
+      "o2": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_notice_oxygenCleanMix": "The finished mix holds {o2} O₂. The cylinder and its valve must be oxygen clean.",
+  "@gasBlender_notice_oxygenCleanMix": {
+    "placeholders": {
+      "o2": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_error_topUpGasNitrogen": "The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.",
+  "gasBlender_info_nitrox_summary": "Nitrox by partial pressure: how much oxygen to add first, and how much air after that.",
+  "gasBlender_info_nitrox_background": "The gas model and the temperatures are the Trimix blender's own, set in the Trimix Mixer settings.",
+  "gasBlender_info_nitrox_howToUse": "Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.",
+  "gasBlender_info_topUp_summary": "Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.",
+  "gasBlender_info_topUp_howToUse": "Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.",
+  "gasBlender_info_transfill_summary": "What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.",
+  "gasBlender_info_transfill_background": "Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.",
+  "gasBlender_info_transfill_howToUse": "Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.",
   "gasCalculators_blender_analyseNote": "Always analyze the finished mix before diving it.",
   "@gasCalculators_blender_analyseNote": {"description": "Standing safety note under the gas blender's fill procedure."},
   "info_calculators_mod_background": "The MOD is always rounded down, never up. Rec uses 1 bar per {depth}, like the dive log. OC Tec and CCR Tec work out the pressure at depth from the water type, so the same mix can show a slightly shallower MOD there.",
@@ -44321,6 +44589,10 @@
   "@diveLog_edit_siteWeatherReplace_keep": {"description": "Dive editor: site weather question, keep the stored weather"},
   "diveLog_edit_siteWeatherReplace_replace": "Replace",
   "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
+  "diveSites_moveWeather_title": "Update the weather?",
+  "@diveSites_moveWeather_title": {"description": "Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)"},
+  "diveSites_moveWeather_body": "{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.",
+  "@diveSites_moveWeather_body": {"description": "Site page: body of that question; count is the number of dives, site the site's name", "placeholders": {"count": {"type": "int"}, "site": {"type": "String"}}},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
   "siteWeather_title": "Weather",
@@ -44994,6 +45266,10 @@
       }
     }
   },
+  "lakeMap_measure_heading": "Heading: {heading} (true north)",
+  "@lakeMap_measure_heading": {"description": "Lake map measurement with one section: its compass heading, e.g. 042° NE, relative to true (not magnetic) north", "placeholders": {"heading": {"type": "String"}}},
+  "lakeMap_measure_headingsTrueNorth": "Headings from true north",
+  "@lakeMap_measure_headingsTrueNorth": {"description": "Lake map measurement with several sections: says that the headings listed after it are relative to true (not magnetic) north"},
   "lakeMap_sources_title": "Data sources",
   "@lakeMap_sources_title": {"description": "Lake map: title of the sheet listing the sources of the depth data on screen"},
   "lakeMap_sources_show": "Shows the data sources",

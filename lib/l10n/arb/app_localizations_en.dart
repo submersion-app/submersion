@@ -8456,6 +8456,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Avg Depth';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Water Temp\n(max/min/avg)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Buddy';
 
   @override
@@ -10254,6 +10258,28 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count dives had nothing to fill',
       one: '1 dive had nothing to fill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No answer from the weather service for $count dives',
+      one: 'No answer from the weather service for 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives changed meanwhile and were left as they were',
+      one: '1 dive changed meanwhile and was left as it was',
     );
     return '$_temp0';
   }
@@ -12588,6 +12614,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -12624,14 +12656,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV factor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Buddy/team multiplier used for shared-gas requirements.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'Stressed RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Stressed RMV factor';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Change in Planner Defaults';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Problem solving time';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'Gas switch stop';
@@ -13438,6 +13502,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location lookup failed. Check your connection and try again.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggested: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Based on the site\'s position and type. Tap to use it.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Found for these coordinates';
 
@@ -13845,9 +13918,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count sites with coordinates have an empty country, region, town or body of water.',
+          '$count sites with coordinates have an empty country, region, town, body of water or water type.',
       one:
-          '1 site with coordinates has an empty country, region, town or body of water.',
+          '1 site with coordinates has an empty country, region, town, body of water or water type.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -24494,6 +24567,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bailout gas insufficient for the worst case';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Calculated at GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Schedule from the worst case';
 
   @override
@@ -24546,6 +24624,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'First stop $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'No decompression stop';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'To $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'To the surface: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Stop table for comparison only. The gas check and warnings stay at GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -25357,7 +25458,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Depth limits, mixes, gas use and blending';
+      'Depth limits, mixes and gas use';
 
   @override
   String get planning_card_gasCalculators_title => 'Gas Calculators';
@@ -33220,6 +33321,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF for bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Same as the normal GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Own GF for bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Never below your normal GF Low ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF for bailout raised from $fromLow/$fromHigh to $low/$high: it cannot be below the normal GF Low.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'For the open-circuit bailout of CCR, SCR and pSCR plans. A higher GF shortens the emergency ascent but leaves less margin against decompression sickness. The dive on the loop keeps its own GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>
@@ -45681,6 +45810,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'None of the selected dives have stored raw data to re-parse.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'Set primary source';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'The dive computer shown on each dive becomes the chosen one, also where you entered another.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Conservatism and bottom time you changed in an older version of the app may be replaced.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Will be switched: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Skipped, already primary: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Skipped, no data from it: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'None of the selected dives has another computer to switch to.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Primary source set. Dives switched: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Dives that could not be switched: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Primary source put back';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Set the primary source';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'Fetch Conditions';
@@ -73713,6 +73892,184 @@ class AppLocalizationsEn extends AppLocalizations {
       'The speeds at which the profile colors the ascent and logs ascent rate events.';
 
   @override
+  String get planning_card_gasBlender_title => 'Gas blender';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Mixing, topping up and transfilling cylinders';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Start';
+
+  @override
+  String get gasBlender_end => 'End';
+
+  @override
+  String get gasBlender_addOxygen => 'Add oxygen';
+
+  @override
+  String get gasBlender_addAir => 'Add air';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas up to $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox blender';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxygen and air for a target nitrox';
+
+  @override
+  String get gasBlender_topUp_title => 'Top-up';
+
+  @override
+  String get gasBlender_topUp_desc => 'The mix after topping up a cylinder';
+
+  @override
+  String get gasBlender_transfill_title => 'Transfill';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressures and mix after filling from a storage cylinder';
+
+  @override
+  String get gasBlender_topUpGas => 'Top-up gas';
+
+  @override
+  String get gasBlender_result => 'Result';
+
+  @override
+  String get gasBlender_finishedMix => 'Finished mix';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Shared settings: a change here applies to every calculator in the Gas blender.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'Fill temperature is not used in: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Only for: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD at ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Fill to, at $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Storage cylinder';
+
+  @override
+  String get gasBlender_receiver => 'Receiving cylinder';
+
+  @override
+  String get gasBlender_equalize => 'Equalize';
+
+  @override
+  String get gasBlender_increase => 'Raise pressure by';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'The storage pressure is too low for that increase. This is the highest pressure you can reach.';
+
+  @override
+  String get gasBlender_carryOver => 'Carry over storage pressure';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Enter how far to raise the pressure.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'The same cylinder is chosen on both sides. Choose two different cylinders.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure is above the working pressure of $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure is above the working pressure of the receiving cylinder ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'This mix is not breathable at the surface: its ppO₂ there is below $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Gas with $o2 O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'The finished mix holds $o2 O₂. The cylinder and its valve must be oxygen clean.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox by partial pressure: how much oxygen to add first, and how much air after that.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'The gas model and the temperatures are the Trimix blender\'s own, set in the Trimix Mixer settings.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Enter the size, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'Always analyze the finished mix before diving it.';
 
@@ -75983,6 +76340,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Replace';
 
   @override
+  String get diveSites_moveWeather_title => 'Update the weather?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dives at $site have weather that was fetched for the old position.',
+      one: '1 dive at $site has weather that was fetched for the old position.',
+    );
+    return '$_temp0 Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Linked';
 
   @override
@@ -77238,6 +77610,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed along the bottom)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Heading: $heading (true north)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => 'Headings from true north';
 
   @override
   String get lakeMap_sources_title => 'Data sources';

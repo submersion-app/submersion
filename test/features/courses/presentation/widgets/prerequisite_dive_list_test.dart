@@ -215,6 +215,9 @@ void main() {
         final keep = local.listen(orderedDiveIdsProvider, (_, _) {});
         addTearDown(keep.close);
         final ordered = await local.read(orderedDiveIdsProvider.future);
+        // The detail page steps from oldest to newest (issue #6321), while the
+        // list shows the newest dive first.
+        final listed = ordered.reversed.toList();
         final pager = local.read(paginatedDiveListProvider.notifier);
         await pager.loadFirstPage();
         final first = local.read(paginatedDiveListProvider).requireValue;
@@ -256,7 +259,7 @@ void main() {
               .requireValue
               .dives
               .map((d) => d.id),
-          ordered,
+          listed,
         );
         expect(
           local.read(diveNeighborsProvider(ordered.first)).nextId,
@@ -284,7 +287,7 @@ void main() {
         if (!hours) {
           final index = await local.read(diveScrubberIndexProvider.future);
           expect(index.diverId, 'd');
-          expect(index.entries.map((e) => e.id), ordered);
+          expect(index.entries.map((e) => e.id), listed);
         }
         router.pop();
         await settle(tester);

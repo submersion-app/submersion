@@ -2386,10 +2386,16 @@ class AppDatabase extends _$AppDatabase {
     // v791: Local dive energy candidates and export receipts.
     // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
     791,
+    // v820: diver_settings.planner_bailout_gf_enabled/low/high and
+    // dive_plans.bailout_gf_low/high, the gradient factors of a loop plan's
+    // open-circuit bailout (issue #5924). Off by default, no backfill; the
+    // floor does not move. Numbered 820: main holds 791, and open
+    // PRs claim up to 810.
+    820,
     // v830: pre_dive_checklist_template_items.value_optional and
     // pre_dive_session_items.value_optional, a required step that may be done
     // without its reading (issue #6271). Defaulted off, no backfill; the
-    // floor does not move. Numbered 830: main holds 791, and open
+    // floor does not move. Numbered 830: main holds 820, and open
     // PRs claim up to 810.
     830,
   ];

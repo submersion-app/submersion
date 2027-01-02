@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
@@ -211,8 +211,8 @@ class MacDiveXmlParser implements ImportParser {
         for (final type in dive.diveTypes) {
           final trimmed = type.trim();
           if (trimmed.isEmpty) continue;
-          final slug = DiveTypeEntity.generateSlug(trimmed);
-          if (slug.isEmpty || typeIds.contains(slug)) continue;
+          final slug = importedDiveTypeId(trimmed);
+          if (slug == null || typeIds.contains(slug)) continue;
           typeIds.add(slug);
           diveTypesBySlug.putIfAbsent(
             slug,

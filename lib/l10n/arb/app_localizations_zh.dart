@@ -8132,6 +8132,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均深度';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
+
+  @override
   String get diveLog_detail_label_buddy => '潜伴';
 
   @override
@@ -9867,6 +9870,26 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 次潜水没有可填充的内容',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天气服务未回应 $count 次潜水的请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水在此期间已更改，保持原样',
     );
     return '$_temp0';
   }
@@ -12141,6 +12164,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF 高值';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => '逃生 GF 高值';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => '逃生 GF 低值';
+
+  @override
   String get divePlanner_label_gfLow => 'GF 低值';
 
   @override
@@ -12177,13 +12206,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '用于计算共享气体需求的队友/团队乘数。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => '压力 RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      '此计划使用的应急呼吸速率。选择“压力 RMV 系数”可改为采用计划器默认值。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => '压力 RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      '未输入应激 RMV 时使用：底部 RMV × 此系数 = 应激 RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '在“计划器默认值”中更改';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '开始上升前在深处处理问题所用的分钟数。这段时间消耗的气体会计入应急气体。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '按气体含氧量低、中、高分别设置的减压 ppO2 上限。启用后，将取代单一的减压 ppO2 上限。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      '开放循环应急上升开始时，因二氧化碳积聚而升高的呼吸速率。设定时长结束后，计划改用压力 RMV。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '问题处理时间';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      '每次切换气体时的最短停留时间（秒）。设为 0 可取消额外停留。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => '换气停留';
@@ -12962,6 +13021,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_snackbar_lookupFailed => '地点查找失败。请检查网络连接后重试。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '建议：$waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      '根据潜点的位置和类型得出。点按即可使用。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => '根据这些坐标找到';
 
   @override
@@ -13355,8 +13423,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个有坐标的潜点缺少国家、地区、城镇或水域。',
-      one: '1 个有坐标的潜点缺少国家、地区、城镇或水域。',
+      other: '$count 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
+      one: '1 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
     );
     return '$_temp0 Submersion 将在 OpenStreetMap 上逐个查找，并仅填写空白字段。大约需要 $minutes 分钟。';
   }
@@ -23556,6 +23624,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return '按 GF $low/$high 计算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '基于最坏情况的计划';
 
   @override
@@ -23606,6 +23679,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => '逃生（开式呼吸）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '首个停留 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '无减压停留';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '到 $depth：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '到水面：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停留表仅供比较。气体检查和警告仍按 GF $low/$high 计算。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -24386,7 +24482,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_card_divePlanner_title => '潜水计划器';
 
   @override
-  String get planning_card_gasCalculators_subtitle => '深度限制、混合气、耗气量与配气';
+  String get planning_card_gasCalculators_subtitle => '深度限制、混合气与耗气量';
 
   @override
   String get planning_card_gasCalculators_title => '气体计算器';
@@ -31767,6 +31863,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => '逃生用 GF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '与普通 GF 相同';
+
+  @override
+  String get settings_decompression_bailoutGf_own => '逃生专用 GF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '绝不低于您的正常梯度因子低值（$low）。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return '逃生 GF 已从 $fromLow/$fromHigh 提高到 $low/$high：不能低于正常梯度因子低值。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      '用于 CCR、SCR 和 pSCR 计划的开放式逃生。较高的 GF 会缩短紧急上升时间，但对减压病的余量更小。回路上的潜水仍使用自己的 GF。';
 
   @override
   String get settings_decompression_header_gradientFactors => '梯度因子';
@@ -43607,6 +43731,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource => '设置主要来源';
+
+  @override
+  String get diveLog_primarySource_body =>
+      '选择这些潜水优先显示哪台电脑的数据。你输入的备注、评分和其他值保持不变。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '每次潜水显示的潜水电脑将变为所选的电脑，即使你填写过其他电脑。';
+
+  @override
+  String get diveLog_primarySource_olderEdits => '你在旧版应用中更改过的保守程度和底部时间可能会被替换。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '将切换：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return '已跳过，已是主要来源：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return '已跳过，没有该电脑的数据：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '所选潜水都没有可切换的其他电脑。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return '已设置主要来源。已切换的潜水：$count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '无法切换的潜水：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => '已恢复主要来源';
+
+  @override
+  String get changeLog_label_setPrimarySource => '已设置主要来源';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => '获取环境条件';
@@ -70129,6 +70301,173 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_settings_ascentRate_summary => '剖面图为上升着色并记录上升速度事件所用的速度。';
 
   @override
+  String get planning_card_gasBlender_title => '气体混合';
+
+  @override
+  String get planning_card_gasBlender_subtitle => '气瓶混气与充填';
+
+  @override
+  String get navShortcut_short_nitrox => '高氧';
+
+  @override
+  String get gasBlender_start => '起始';
+
+  @override
+  String get gasBlender_end => '终止';
+
+  @override
+  String get gasBlender_addOxygen => '加入氧气';
+
+  @override
+  String get gasBlender_addAir => '加入空气';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas充至 $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => '高氧配气器';
+
+  @override
+  String get gasBlender_nitrox_desc => '达到目标高氧所需的氧气和空气';
+
+  @override
+  String get gasBlender_topUp_title => '补气';
+
+  @override
+  String get gasBlender_topUp_desc => '气瓶补气后的混合气';
+
+  @override
+  String get gasBlender_transfill_title => '倒气';
+
+  @override
+  String get gasBlender_transfill_desc => '从储气瓶充填后的压力和混合气';
+
+  @override
+  String get gasBlender_topUpGas => '补充气';
+
+  @override
+  String get gasBlender_result => '结果';
+
+  @override
+  String get gasBlender_finishedMix => '最终混合气';
+
+  @override
+  String get gasBlender_settingsShared => '共用设置：此处的更改适用于气体混合中的所有计算器。';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return '以下计算器不使用充气温度：$calculator。';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return '仅用于：$calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'ppO₂ $ppO2 时的 MOD：$depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return '在 $temperature 下充至';
+  }
+
+  @override
+  String get gasBlender_storage => '储气瓶';
+
+  @override
+  String get gasBlender_receiver => '待充气瓶';
+
+  @override
+  String get gasBlender_equalize => '均压';
+
+  @override
+  String get gasBlender_increase => '压力升高';
+
+  @override
+  String get gasBlender_increaseNotReached => '储气压力不足以升高这么多。这是可以达到的最高压力。';
+
+  @override
+  String get gasBlender_carryOver => '沿用储气压力';
+
+  @override
+  String get gasBlender_error_increaseRequired => '请输入压力要升高多少。';
+
+  @override
+  String get gasBlender_error_storageNotHigher => '储气瓶的压力必须高于待充气瓶的压力。';
+
+  @override
+  String get gasBlender_error_sameCylinder => '两侧选择了同一个气瓶。请选择两个不同的气瓶。';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure 超过了 $name 的工作压力（$workingPressure）。';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure 超过了待充气瓶的工作压力（$workingPressure）。';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return '此混合气在水面不可呼吸：其水面 ppO₂ 低于 $limit。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return '有含 $o2 O₂ 的气体进入此气瓶。无论最终混合气是什么，气瓶和瓶阀都必须经过氧清洁。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return '最终混合气含 $o2 O₂。气瓶和瓶阀必须经过氧清洁。';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      '补充气既不含氧气也不含氦气，即为纯氮气。请检查其混合比。';
+
+  @override
+  String get gasBlender_info_nitrox_summary => '分压法配制高氧：先加入多少氧气，再加入多少空气。';
+
+  @override
+  String get gasBlender_info_nitrox_background => '气体模型和温度与三混气配气器相同，在其设置中更改。';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      '输入起始和终止时的压力与氧含量。结果显示需要加入多少氧气和多少空气。每次混气的最后一步都是分析最终混合气。';
+
+  @override
+  String get gasBlender_info_topUp_summary => '用一种气体补气后瓶内的混合气，例如在剩余的三混气上补空气。';
+
+  @override
+  String get gasBlender_info_topUp_howToUse => '输入瓶内气体、补充气和最终压力。请分析最终混合气。';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      '气体从储气瓶流出后，两个气瓶的压力以及被充气瓶内的混合气。';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      '气体只会从高压流向低压，因此储气瓶的混合气不变。所示压力为两个气瓶温度稳定后的数值；刚充完时，被充气瓶温度较高，读数也更高。';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      '输入两个气瓶的大小、压力和混合气。让两者均压，或将压力升高一个固定值。充下一个气瓶时，沿用储气压力。';
+
+  @override
   String get gasCalculators_blender_analyseNote => '下水前务必分析配好的混合气。';
 
   @override
@@ -72230,6 +72569,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '替换';
 
   @override
+  String get diveSites_moveWeather_title => '更新天气？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$site有 $count 次潜水的天气是按旧位置获取的。',
+      one: '$site有 1 次潜水的天气是按旧位置获取的。',
+    );
+    return '$_temp0要替换为新位置的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+  }
+
+  @override
   String get settings_conflict_field_linked => '已关联';
 
   @override
@@ -73429,6 +73782,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（沿水底 $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '航向：$heading（真北）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '航向以真北为准';
 
   @override
   String get lakeMap_sources_title => '数据来源';
