@@ -29,7 +29,7 @@ Future<ProviderContainer> pumpMapLayer(
   Size size = const Size(900, 900),
   AppSettings settings = const AppSettings(),
   Locale locale = const Locale('en'),
-  double textScale = 1,
+  double? textScale,
   void Function(LatLngBounds bounds)? onFrame,
 }) async {
   tester.view.physicalSize = size;
@@ -89,6 +89,8 @@ Future<ProviderContainer> pumpMapLayer(
               ),
             ],
           );
+          // Left to the platform's own scale unless the test gives one.
+          if (textScale == null) return page;
           return MediaQuery.withClampedTextScaling(
             minScaleFactor: textScale,
             maxScaleFactor: textScale,

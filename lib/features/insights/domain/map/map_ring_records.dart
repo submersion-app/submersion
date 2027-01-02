@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/core/text/text_sort.dart';
+
 /// What the Insights map's Seasons and Buddies layers read (issue #6412),
 /// and the rules that turn it into rings. Everything here is counts, so a
 /// merged mark is its sites' counts added together and nothing else.
@@ -151,13 +153,14 @@ List<MapBuddy> rankBuddies(
   Iterable<MapBuddySite> sites,
 ) {
   final totals = MapBuddySite.combine(sites).byBuddy;
+  final collator = TextCollator();
   return [
     for (final MapEntry(:key, :value) in totals.entries)
       MapBuddy(id: key, label: labels[key] ?? key, dives: value),
   ]..sort((a, b) {
     final byDives = b.dives.compareTo(a.dives);
     if (byDives != 0) return byDives;
-    final byLabel = a.label.compareTo(b.label);
+    final byLabel = collator.compare(a.label, b.label);
     return byLabel != 0 ? byLabel : a.id.compareTo(b.id);
   });
 }

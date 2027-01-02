@@ -63,6 +63,16 @@ void main() {
       expect([for (final b in namesakes) b.id], ['y', 'z']);
     });
 
+    test('equally frequent buddies rank by name as the app sorts names', () {
+      final ranked = rankBuddies(
+        {'1': 'Zoe', '2': '\u00c9lodie', '3': 'adam'},
+        const [
+          MapBuddySite(byBuddy: {'1': 1, '2': 1, '3': 1}, dives: 1),
+        ],
+      );
+      expect([for (final b in ranked) b.id], ['3', '2', '1']);
+    });
+
     test('only the first seven are coloured', () {
       final data = MapBuddies(
         diverId: 'me',
