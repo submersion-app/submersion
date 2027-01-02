@@ -454,6 +454,11 @@ class BailoutSolver {
     // case's own ceiling trace can continue from exactly where its bottom
     // phase left off instead of re-simulating it a second time.
     final states = <TissueState>[];
+    // Every chunk walked. [points] leaves out time at the surface, where a
+    // failed loop needs no bailout but the tissues still load.
+    final walked = <PlanTissueSample>[
+      (seconds: 0, depth: 0.0, state: seed as BuhlmannState),
+    ];
     // Gas authored off-loop segments have breathed from each bailout cylinder
     // so far, and its snapshot at each point, same index. It is gone by the
     // time the loop dies at that point, charged as PlanEngine charges those
@@ -538,6 +543,11 @@ class BailoutSolver {
         }
         covered += chunk;
         elapsed += chunk;
+        walked.add((
+          seconds: elapsed,
+          depth: chunkEndDepth,
+          state: state as BuhlmannState,
+        ));
         if (offLoop) {
           spent[tankId] =
               (spent[tankId] ?? 0) +
@@ -651,14 +661,8 @@ class BailoutSolver {
     );
     // Reuse the solver's actual seed, failure state and OC replay. The
     // nominal loop can have different stops and even a different runtime.
-    final samples = <PlanTissueSample>[
-      (seconds: 0, depth: 0.0, state: seed as BuhlmannState),
-      for (var i = 0; i <= worstIndex; i++)
-        (
-          seconds: points[i].runtimeSeconds,
-          depth: points[i].depthMeters,
-          state: states[i] as BuhlmannState,
-        ),
+    final samples = [
+      ...walked.takeWhile((s) => s.seconds <= worst.runtimeSeconds),
     ];
     final failure = samples.last;
     final traces = worstCaseCeilingTrace(

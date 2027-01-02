@@ -90,7 +90,9 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
         Text(
           [
             ?widget.contingency,
-            if (chosen == null) reference,
+            // A loop plan's Results show both ascents, so bailout values
+            // are named at any time.
+            if (widget.bailout || chosen == null) reference,
             position,
           ].join(' · '),
           style: Theme.of(context).textTheme.bodySmall,

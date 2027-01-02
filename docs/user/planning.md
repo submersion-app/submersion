@@ -169,13 +169,14 @@ It starts at the end of the deepest part of the plan. The outlined bar marks
 the compartment leading GF99 at the displayed depth. SurfGF uses the same
 16 compartments at surface pressure.
 Move the chart cursor to inspect the nearest sample, including during ascent
-and stops. In **Bailout** view the default reading is at the failure point,
-and the samples follow the displayed open-circuit ascent. Check the time and
-depth above the bars, especially before bailout where samples can be farther
-apart. On any screen, drag the slider below the bars or focus it and use
-the arrow keys, one sample at a time. The reset arrow returns to bottom time or
-the bailout point. With a contingency such as **+5m** selected, the readings are
-that dive's, and its name leads the line above the bars.
+and stops. In **Bailout** view the default reading is at the failure point, the
+samples follow the displayed open-circuit ascent, and the line above the bars
+says **Bailout** at any time you choose. Check the time and depth there,
+especially before bailout where samples can be farther apart. On any screen,
+drag the slider below the bars or focus it and use the arrow keys, one sample
+at a time. The reset arrow returns to bottom time or the bailout point. With a
+contingency such as **+5m** selected, the readings are that dive's, and its
+name leads the line above the bars.
 
 ### Cave and overhead dives
 

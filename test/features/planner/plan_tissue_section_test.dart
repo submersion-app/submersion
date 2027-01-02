@@ -217,4 +217,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(_inReadout('Bottom Time'), findsOneWidget);
   });
+
+  testWidgets('bailout tissues stay named at any chosen time', (tester) async {
+    final container = await _mount(tester, ccrWithBailoutPlan());
+    container.read(chartDisplayModeProvider.notifier).state =
+        ChartDisplayMode.bailout;
+    await tester.pumpAndSettle();
+    expect(_inReadout('Bailout \u00b7 '), findsOneWidget);
+
+    await _focusSlider(tester);
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    expect(_inReadout('Bailout \u00b7 ${_spoken(tester)}'), findsOneWidget);
+
+    container.read(scrubTimeProvider.notifier).state = 600;
+    container.read(contingencySelectionProvider.notifier).toggleLonger();
+    await tester.pumpAndSettle();
+    expect(_inReadout('\u2032 \u00b7 Bailout \u00b7 '), findsOneWidget);
+  });
+
+  testWidgets('a bailout refresh of the same dive keeps time and focus', (
+    tester,
+  ) async {
+    final runner = HeldPlanResultRunner();
+    final container = await _mount(
+      tester,
+      ccrWithBailoutPlan(),
+      runner: runner,
+    );
+    runner.latest(computeBailout).finish();
+    container.read(chartDisplayModeProvider.notifier).state =
+        ChartDisplayMode.bailout;
+    await tester.pumpAndSettle();
+    final updating = find.descendant(
+      of: find.byKey(const Key('planTissueSection')),
+      matching: find.text('Updating'),
+    );
+    await _focusSlider(tester);
+    final failure = _spoken(tester);
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    final next = _spoken(tester);
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    final chosen = _spoken(tester);
+    expect({failure, next, chosen}, hasLength(3));
+
+    // A fuller cylinder changes the gas figures, not the dive.
+    final bailout = container
+        .read(divePlanNotifierProvider)
+        .tanks
+        .firstWhere((tank) => tank.id == 'bo');
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .updateTank(bailout.id, bailout.copyWith(startPressure: 230));
+    await tester.pumpAndSettle();
+    expect(updating, findsOneWidget);
+    expect(_spoken(tester), chosen);
+    await _press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(_spoken(tester), next);
+
+    runner.latest(computeBailout).finish();
+    await tester.pumpAndSettle();
+    expect(updating, findsNothing);
+    expect(_spoken(tester), next);
+    await _press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(_spoken(tester), failure);
+  });
 }
