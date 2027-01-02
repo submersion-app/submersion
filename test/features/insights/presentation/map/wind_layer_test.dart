@@ -34,6 +34,7 @@ void main() {
     WidgetTester tester,
     MapArrowTally tally, {
     bool open = false,
+    MapArrowTally offMap = const MapArrowTally(),
     AppSettings settings = const AppSettings(),
   }) async {
     final container = await pumpMapLayer(
@@ -42,7 +43,7 @@ void main() {
       overrides: ringOverrides(
         sites: [ringSite('a')],
         on: {kWindLayerId},
-        winds: MapArrows(diverId: null, bySite: {'a': tally}),
+        winds: MapArrows(diverId: null, bySite: {'a': tally}, offMap: offMap),
       ),
       size: const Size(900, 1400),
       settings: settings,
@@ -122,6 +123,51 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the legend counts what was not recorded and what is off the '
+      'map', (tester) async {
+    await pump(
+      tester,
+      MapArrowTally(
+        headings: {CurrentDirection.north: blowing(3, 4)},
+        notRecorded: 2,
+      ),
+      offMap: const MapArrowTally(none: 1),
+    );
+    expect(
+      inLegend('2 dives in this view have no wind recorded'),
+      findsOneWidget,
+    );
+    expect(
+      inLegend("Wind on 1 dive with no site on the map isn't drawn"),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a legend arrow repaints only for another thickness', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      MapArrowTally(headings: {CurrentDirection.north: blowing(3, 4)}),
+    );
+    // The arrow that says which way one points, then light, middle, strong
+    // and the round mark. The first is drawn at the middle thickness.
+    final painters = [
+      for (final paint in tester.widgetList<CustomPaint>(
+        find.descendant(
+          of: find.byType(MapLegendBlock),
+          matching: find.byType(CustomPaint),
+        ),
+      ))
+        ?paint.painter,
+    ];
+    expect(painters, hasLength(5));
+    final [points, light, middle, _, round] = painters;
+    expect(middle.shouldRepaint(points), isFalse);
+    expect(middle.shouldRepaint(light), isTrue);
+    expect(middle.shouldRepaint(round), isTrue);
   });
 
   testWidgets('the card names a wind by where it comes from, then the rest', (
