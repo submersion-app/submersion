@@ -94,6 +94,57 @@ void main() {
     expect(await repo.speciesIdsInScope(diverId: null), ['sp1']);
   });
 
+  test('species options honor profile and gallery facet scope', () async {
+    await db.customStatement(
+      'INSERT INTO divers (id, name, created_at, updated_at) VALUES '
+      "('d1', 'Diver 1', 0, 0), ('d2', 'Diver 2', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO dive_sites (id, name, created_at, updated_at) '
+      "VALUES ('scoped-site', 'Scoped Site', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO dives (id, diver_id, dive_date_time, site_id, '
+      'created_at, updated_at) VALUES '
+      "('d1-dive', 'd1', 0, 'scoped-site', 0, 0), "
+      "('d2-dive', 'd2', 0, 'scoped-site', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO media (id, file_path, file_type, taken_at, created_at, '
+      "updated_at) VALUES ('d1-photo', 'd1', 'photo', 3, 1, 1), "
+      "('d2-photo', 'd2', 'photo', 2, 1, 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO media_owner_links (id, media_id, dive_id, created_at) '
+      "VALUES ('d1-owner', 'd1-photo', 'd1-dive', 1), "
+      "('d2-owner', 'd2-photo', 'd2-dive', 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO species (id, common_name, category) VALUES '
+      "('d1-species', 'Diver 1 Species', 'fish'), "
+      "('d2-species', 'Diver 2 Species', 'fish')",
+    );
+    await db.customStatement(
+      'INSERT INTO media_species (id, media_id, species_id, created_at) '
+      "VALUES ('d1-species-link', 'd1-photo', 'd1-species', 1), "
+      "('d2-species-link', 'd2-photo', 'd2-species', 1)",
+    );
+
+    final d1Species = await repo.speciesIdsInScope(diverId: 'd1');
+    final d2Species = await repo.speciesIdsInScope(diverId: 'd2');
+    expect(d1Species, containsAll(['sp1', 'd1-species']));
+    expect(d1Species, isNot(contains('d2-species')));
+    expect(d2Species, containsAll(['sp1', 'd2-species']));
+    expect(d2Species, isNot(contains('d1-species')));
+    expect(
+      await repo.speciesIdsInScope(
+        diverId: 'd1',
+        filter: const MediaLibraryFilter(siteId: 'scoped-site'),
+      ),
+      ['d1-species'],
+    );
+  });
+
   test('a tag that no longer exists is ignored, not matched', () async {
     // With a live tag beside it, only the live tag filters.
     expect(await ids(const MediaLibraryFilter(tagIds: {'gone', 'fish'})), [
