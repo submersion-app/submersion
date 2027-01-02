@@ -413,6 +413,59 @@ void main() {
     expect(find.text('go'), findsOneWidget);
   });
 
+  testWidgets('a dialog opened over the run stays when the run ends', (
+    tester,
+  ) async {
+    final done = Completer<BulkConditionsResult>();
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: Scaffold(body: Text('page')),
+      ),
+    );
+    final context = tester.element(find.text('page'));
+    unawaited(
+      showConditionsRun(
+        context: context,
+        total: 2,
+        run: ({required onProgress, required isCancelled}) => done.future,
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => const AlertDialog(title: Text('Another question')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    done.complete(
+      const BulkConditionsResult(
+        filled: 0,
+        unavailable: 0,
+        unchanged: 0,
+        changedMeanwhile: 2,
+        total: 2,
+        cancelled: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fetching conditions'), findsNothing);
+    expect(find.text('Another question'), findsOneWidget);
+    expect(
+      find.text('2 dives changed meanwhile and were left as they were'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Another question'), findsOneWidget);
+  });
+
   testWidgets('summary reports dives the archive had no data for', (
     tester,
   ) async {

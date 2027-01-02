@@ -165,6 +165,71 @@ void main() {
     expect([for (final d in dives) d.hasGap], [true, true, true]);
   });
 
+  const complete = DivesCompanion(
+    windSpeed: Value(1),
+    windDirection: Value('north'),
+    cloudCover: Value('clear'),
+    precipitation: Value('none'),
+    humidity: Value(70),
+    weatherCode: Value(0),
+    airTemp: Value(12),
+    surfacePressure: Value(1.013),
+  );
+
+  test('any one empty weather field is a gap, none is not', () async {
+    final missing = {
+      'wind speed': complete.copyWith(windSpeed: const Value(null)),
+      'wind direction': complete.copyWith(windDirection: const Value(null)),
+      'cloud cover': complete.copyWith(cloudCover: const Value(null)),
+      'precipitation': complete.copyWith(precipitation: const Value(null)),
+      'humidity': complete.copyWith(humidity: const Value(null)),
+      'weather code': complete.copyWith(weatherCode: const Value(null)),
+      'air temperature': complete.copyWith(airTemp: const Value(null)),
+      'pressure': complete.copyWith(surfacePressure: const Value(null)),
+    };
+    await insertDive('complete', extra: complete);
+    for (final MapEntry(:key, :value) in missing.entries) {
+      await insertDive(key, extra: value);
+    }
+
+    final dives = await service(answering('')).divesAt('s1');
+
+    expect(
+      {for (final d in dives) d.id: d.hasGap},
+      {'complete': false, for (final id in missing.keys) id: true},
+    );
+  });
+
+  test('any one fetched value a replace writes counts as fetched, the air '
+      'temperature and pressure alone do not', () async {
+    const source = DivesCompanion(weatherSource: Value('openMeteo'));
+    final holding = {
+      'wind speed': source.copyWith(windSpeed: const Value(1)),
+      'wind direction': source.copyWith(windDirection: const Value('north')),
+      'cloud cover': source.copyWith(cloudCover: const Value('clear')),
+      'precipitation': source.copyWith(precipitation: const Value('none')),
+      'humidity': source.copyWith(humidity: const Value(70)),
+      'weather code': source.copyWith(weatherCode: const Value(0)),
+    };
+    await insertDive(
+      'only filled',
+      extra: source.copyWith(
+        airTemp: const Value(12),
+        surfacePressure: const Value(1.013),
+      ),
+    );
+    for (final MapEntry(:key, :value) in holding.entries) {
+      await insertDive(key, extra: value);
+    }
+
+    final dives = await service(answering('')).divesAt('s1');
+
+    expect(
+      {for (final d in dives) d.id: d.isFetched},
+      {'only filled': false, for (final id in holding.keys) id: true},
+    );
+  });
+
   test('replaces the weather and keeps the air temperature', () async {
     await insertDive('d1', extra: fetched);
     final sut = service(answering(_payload()));
