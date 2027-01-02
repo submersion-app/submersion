@@ -244,6 +244,10 @@ import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_settings_page.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/gas_blender_detail_page.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/gas_blender_page.dart';
+import 'package:submersion/features/gas_calculators/presentation/legacy_blender_redirect.dart';
+import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_invoice_archive_detail_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_invoice_archive_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculator_detail_page.dart';
@@ -291,6 +295,7 @@ import 'package:submersion/core/services/window_fullscreen.dart'
     show hasDesktopWindow;
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
+import 'package:submersion/features/dive_log/data/services/dive_profile_match_finder.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
@@ -511,6 +516,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'gas-calculators',
                     name: 'gasCalculators',
+                    redirect: (context, state) =>
+                        legacyBlenderRedirect(state.uri),
                     builder: (context, state) => const GasCalculatorsPage(),
                     // The calculators are children, not tabs. On a narrow
                     // window each is pushed as its own page; in split view they
@@ -524,16 +531,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         ),
                     ],
                   ),
+                  // The Trimix blender lived under Gas Calculators until it
+                  // got a hub of its own (issue #6157). Bookmarks and open
+                  // browser tabs still point there.
+                  GoRoute(
+                    path: 'gas-calculators/$kLegacyBlenderId',
+                    redirect: (context, state) =>
+                        legacyBlenderRedirect(state.uri),
+                    routes: [
+                      GoRoute(
+                        path: 'invoices',
+                        redirect: (context, state) =>
+                            legacyBlenderRedirect(state.uri),
+                        routes: [
+                          GoRoute(
+                            path: ':invoiceId',
+                            redirect: (context, state) =>
+                                legacyBlenderRedirect(state.uri),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: kGasBlenderToolId,
+                    name: 'gasBlender',
+                    builder: (context, state) => const GasBlenderPage(),
+                    routes: [
+                      for (final id in kGasBlenderIds)
+                        GoRoute(
+                          path: id,
+                          builder: (context, state) =>
+                              GasBlenderDetailPage(toolId: id),
+                        ),
+                    ],
+                  ),
                   // The blender's paid-invoice archive is a SIBLING of the
                   // generated calculator routes above, not a child of the
-                  // 'blender' entry: that entry is built inside the loop and has
-                  // no routes: list of its own to extend. Declared after the loop
-                  // for the same reason 'dive-planner/:planId' is declared after
-                  // its subtree - static routes still win matching regardless of
-                  // declaration order here, but this keeps the generated block
-                  // readable as one unit.
+                  // Trimix entry: that entry is built inside the loop and has
+                  // no routes: list of its own to extend.
                   GoRoute(
-                    path: 'gas-calculators/blender/invoices',
+                    path: '$kGasBlenderToolId/$kTrimixBlenderId/invoices',
                     name: 'blenderInvoiceArchive',
                     builder: (context, state) =>
                         const BlenderInvoiceArchivePage(),
@@ -2160,7 +2198,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'trimix-mixer',
                 name: 'trimixMixerSettings',
-                builder: (context, state) => const BlenderSettingsPage(),
+                builder: (context, state) => BlenderSettingsPage(
+                  toolId: state.uri.queryParameters[kBlenderSettingsToolParam],
+                ),
               ),
               GoRoute(
                 path: 'media-sources',
@@ -2750,6 +2790,7 @@ class _DiveComputerDiscoveryWizardRoute extends ConsumerWidget {
         diverId: diverId,
         ref: ref,
         bindEquipmentId: bindEquipmentId,
+        profileMatchFinder: DiveProfileMatchFinder.new,
       ),
     );
   }
@@ -2842,6 +2883,7 @@ class _DiveComputerDownloadWizardRouteState
           ),
           ref: ref,
           forceFullDownload: widget.forceFullDownload,
+          profileMatchFinder: DiveProfileMatchFinder.new,
         );
         // A new adapter is a new session: key the wizard on it so the reset
         // in didUpdateWidget starts the wizard over instead of handing a

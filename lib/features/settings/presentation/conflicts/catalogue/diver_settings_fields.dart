@@ -605,6 +605,18 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.plannerCanvas_rates_ascent,
     FieldKind.ascentRate,
   ),
+  'plannerBailoutGfEnabled': ConflictField(
+    (l) => l.settings_decompression_bailoutGf_own,
+    FieldKind.boolean,
+  ),
+  'plannerBailoutGfHigh': ConflictField(
+    (l) => l.divePlanner_label_bailoutGfHigh,
+    FieldKind.percent,
+  ),
+  'plannerBailoutGfLow': ConflictField(
+    (l) => l.divePlanner_label_bailoutGfLow,
+    FieldKind.percent,
+  ),
   'plannerBatteryReserveFraction': ConflictField(
     (l) => l.plannerMission_settings_batteryReserve,
     FieldKind.fraction,

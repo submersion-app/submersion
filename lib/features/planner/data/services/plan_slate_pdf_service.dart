@@ -264,13 +264,15 @@ String planSlateBailoutLine(
 
 /// The bailout gas summary shown immediately before its schedule. Keep the
 /// deco-zone entry and gas figures together so the table starts higher on the
-/// page (#6047).
+/// page (#6047). The gradient factors lead it: the pair the ascent was
+/// computed at need not be the plan's in the slate's header (#5924).
 String planSlateBailoutGasSummary(
   BailoutOutcome bailout,
   UnitFormatter units,
   PlanSlateLabels labels,
 ) {
   return [
+    if (bailout.gradientFactors case final gf?) 'GF ${gf.low}/${gf.high}',
     if (bailout.decoZoneEntryMeters case final depth?)
       labels.decoZoneFrom(units.formatDepth(depth, decimals: 0)),
     '${labels.requiredGas} ${units.formatVolume(bailout.requiredLiters)}',

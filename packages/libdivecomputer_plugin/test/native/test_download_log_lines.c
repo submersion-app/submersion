@@ -165,16 +165,23 @@ static int fake_write(void *userdata, const void *data, size_t size,
     return LIBDC_STATUS_SUCCESS;
 }
 
-static int fake_close(void *userdata) { (void)userdata; return 0; }
+// The summary lines logged by the time the link was closed.
+static char g_lines_before_close[1024];
+static char g_summary_lines[1024];
+
+static int fake_close(void *userdata) {
+    (void)userdata;
+    memcpy(g_lines_before_close, g_summary_lines, sizeof(g_summary_lines));
+    return 0;
+}
 
 static void on_dive(const libdc_parsed_dive_t *dive, void *userdata) {
     (void)dive; (void)userdata;
 }
 
-// Every "Fingerprint:" line the run logged, newline-separated, and the
-// lines it logged at the summary level the exported log keeps.
+// Every "Fingerprint:" line the run logged, newline-separated.
+// g_summary_lines holds those at the summary level the exported log keeps.
 static char g_fingerprint_lines[1024];
-static char g_summary_lines[1024];
 
 static void append(char *buf, size_t size, const char *message) {
     size_t used = strlen(buf);
@@ -192,10 +199,12 @@ static void capture_log(int level, const char *message, void *userdata) {
     }
 }
 
-static void run_with_cutoff(const unsigned char *fingerprint,
-                            unsigned int size, int has_cutoff) {
+static void run_session(const char *vendor, const char *product,
+                        unsigned int model, const unsigned char *fingerprint,
+                        unsigned int size, int has_cutoff) {
     g_fingerprint_lines[0] = '\0';
     g_summary_lines[0] = '\0';
+    g_lines_before_close[0] = '\0';
     libdc_set_log_callback(capture_log, NULL);
 
     libdc_io_callbacks_t cbs;
@@ -218,11 +227,21 @@ static void run_with_cutoff(const unsigned char *fingerprint,
     unsigned int firmware = 0;
     libdc_clock_sync_status_t clock = LIBDC_CLOCK_SYNC_NOT_REQUESTED;
     char error[256] = {0};
-    libdc_download_run(session, "Cressi", "Cartesio", 1, LIBDC_TRANSPORT_BLE,
+    libdc_download_run(session, vendor, product, model, LIBDC_TRANSPORT_BLE,
                        &cbs, fingerprint, size, 0, &dl, &serial, &firmware,
                        &clock, error, sizeof(error));
     libdc_download_session_free(session);
     libdc_set_log_callback(NULL, NULL);
+}
+
+static void run_with_cutoff(const unsigned char *fingerprint,
+                            unsigned int size, int has_cutoff) {
+    run_session("Cressi", "Cartesio", 1, fingerprint, size, has_cutoff);
+}
+
+static void run_computer(const char *vendor, const char *product,
+                         unsigned int model) {
+    run_session(vendor, product, model, NULL, 0, 0);
 }
 
 static void run_with(const unsigned char *fingerprint, unsigned int size) {
@@ -249,9 +268,48 @@ static void test_a_run_logs_the_fingerprint_it_resumes_after(void) {
                   "Fingerprint: resuming after 010203040506\n") == 0);
     // Only the wrapper's own line is a summary line: libdivecomputer's dump
     // stays at INFO with the per-packet Read and Write dumps.
-    assert(strcmp(g_summary_lines,
-                  "Fingerprint: resuming after 010203040506\n") == 0);
+    const char *expected = "Fingerprint: resuming after 010203040506\n";
+    assert(strncmp(g_summary_lines, expected, strlen(expected)) == 0);
+    assert(strstr(g_summary_lines, "size=6") == NULL);
     printf("PASS: test_a_run_logs_the_fingerprint_it_resumes_after\n");
+}
+
+// Issue #5294: one line at the end of a run says where its time went, in the
+// level the exported log keeps.
+static void test_a_run_ends_with_its_transfer_line(void) {
+    run_with(NULL, 0);
+    const char *line = strstr(g_summary_lines, "Transfer: 0 dives in ");
+    assert(line != NULL);
+    // The one reply the run waited for failed; it did not time out.
+    assert(strstr(line, "; 1 reads (0 bytes, 0 timed out) took ") != NULL);
+    // Nothing follows it, so there is exactly one.
+    assert(strchr(line, '\n') == line + strlen(line) - 1);
+    printf("PASS: test_a_run_ends_with_its_transfer_line\n");
+}
+
+// A computer that never answers fails while it is being opened, before any
+// dive: that run needs the line as much as a slow one.
+static void test_a_computer_that_does_not_open_logs_its_transfer(void) {
+    run_computer("Mares", "Genius", 0x1C);
+    assert(strstr(g_summary_lines, "Transfer: 0 dives in ") != NULL);
+    assert(strstr(g_summary_lines, "Fingerprint:") == NULL);
+    printf("PASS: test_a_computer_that_does_not_open_logs_its_transfer\n");
+}
+
+// Closing talks to some computers: the Oceanic Atom2 driver sends a quit
+// command and can retry it. That time belongs in the line, so it comes after
+// the close, which is the last thing the run does with the link.
+static void test_the_transfer_line_covers_the_close(void) {
+    run_with(NULL, 0);
+    assert(strstr(g_lines_before_close, "Fingerprint:") != NULL);
+    assert(strstr(g_lines_before_close, "Transfer:") == NULL);
+    assert(strstr(g_summary_lines, "Transfer:") != NULL);
+
+    // The same for a computer that does not open.
+    run_computer("Mares", "Genius", 0x1C);
+    assert(strcmp(g_lines_before_close, "") == 0);
+    assert(strstr(g_summary_lines, "Transfer:") != NULL);
+    printf("PASS: test_the_transfer_line_covers_the_close\n");
 }
 
 static void test_a_run_logs_a_refused_fingerprint(void) {
@@ -312,6 +370,9 @@ int main(void) {
     test_a_run_logs_the_fingerprint_it_resumes_after();
     test_a_run_logs_a_refused_fingerprint();
     test_a_run_with_a_cutoff_says_it_stops_there();
+    test_a_run_ends_with_its_transfer_line();
+    test_a_computer_that_does_not_open_logs_its_transfer();
+    test_the_transfer_line_covers_the_close();
     printf("All download log line tests passed.\n");
     return 0;
 }

@@ -159,4 +159,49 @@ void main() {
     expect(appendMarkdownParagraph('', 'x'), 'x');
     expect(appendMarkdownParagraph('- a', 'x'), '- a\n\nx');
   });
+
+  group('blank lines', () {
+    String outline(String source) => parseNotesMarkdown(
+      source,
+      keepBlankLines: true,
+    ).map((n) => notesBlankLinesOf(n) ?? (n as md.Element).tag).join(',');
+
+    test('are dropped unless asked for', () {
+      expect(blocks(parseNotesMarkdown('a\n\n\nb')), 'p,p');
+    });
+
+    test('come out as a count in front of the block below them', () {
+      expect(outline('a\n\nb'), 'p,1,p');
+      expect(outline('a\n\n \n\nb\nc'), 'p,3,p');
+      expect(
+        outline('# T\ntext\n\n> q\n\n```\nx\n```\n\n---'),
+        'h1,p,1,blockquote,1,pre,1,hr',
+      );
+    });
+
+    test('after a list are counted though the list takes them with it', () {
+      expect(outline('- a\n- b\n\n\ntext'), 'ul,2,p');
+    });
+
+    test('leave a list and everything after the last block alone', () {
+      expect(outline('- a\n\n- b\n\n\n'), 'ul');
+      final list = parseNotesMarkdown('- a\n\n  b', keepBlankLines: true);
+      expect(blocks(list), 'ul');
+      final item = (list.single as md.Element).children!.single as md.Element;
+      expect(blocks(item.children!), 'p,p');
+    });
+
+    test('come out once above a line that only looks like a link reference or '
+        'a table', () {
+      expect(outline('a\n\n[Video](https://x.test)'), 'p,1,p');
+      expect(outline('a\n\n[ ] todo'), 'p,1,p');
+      expect(outline('a\n\n[^1]: note'), startsWith('p,'));
+      expect(outline('a\n\n| a |\n| - | - |'), 'p,1,p');
+    });
+
+    test('leave a table and a task list as they are', () {
+      const table = '| a |\n| - |\n| 1 |';
+      expect(outline('x\n\n$table\n\n- [ ] t'), 'p,1,table,1,ul');
+    });
+  });
 }

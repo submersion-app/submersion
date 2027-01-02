@@ -42,195 +42,202 @@ class PlannerGasDefaultsSection extends ConsumerWidget {
       required String label,
       required double factor,
       required ValueChanged<double> onChanged,
+      String? subtitle,
     }) {
       return PlannerDefaultTile(
         label: label,
         valueText: '${factor.toStringAsFixed(1)}×',
         initialValue: factor,
         unitSymbol: '×',
+        subtitle: subtitle,
         onSaved: onChanged,
       );
     }
 
     final minutesUnit = context.l10n.divePlanner_label_minutesUnit;
 
-    return _scrollableCard(
-      child: Column(
-        children: [
-          rmvTile(
-            label: context.l10n.divePlanner_gasOptions_sacBottom,
-            litersPerMinute: settings.plannerSacBottom,
-            onChanged: notifier.setPlannerSacBottom,
-          ),
-          const Divider(height: 1),
-          rmvTile(
-            label: context.l10n.divePlanner_gasOptions_sacDeco,
-            litersPerMinute: settings.plannerSacDeco,
-            onChanged: notifier.setPlannerSacDeco,
-          ),
-          const Divider(height: 1),
-          factorTile(
-            label: context.l10n.divePlanner_gasOptions_sacStressedFactor,
-            factor: settings.plannerSacStressedFactor,
-            onChanged: notifier.setPlannerSacStressedFactor,
-          ),
-          const Divider(height: 1),
-          factorTile(
-            label: context.l10n.divePlanner_gasOptions_sacFactor,
-            factor: settings.plannerBuddyFactor,
-            onChanged: notifier.setPlannerBuddyFactor,
-          ),
-          const Divider(height: 1),
-          PlannerDefaultTile(
-            label: context.l10n.divePlanner_gasOptions_problemSolvingMinutes,
-            valueText: '${settings.plannerProblemSolvingMinutes} $minutesUnit',
-            initialValue: settings.plannerProblemSolvingMinutes.toDouble(),
-            unitSymbol: minutesUnit,
-            integer: true,
-            accept: PlannerDefaultTile.nonNegative,
-            onSaved: (entered) =>
-                notifier.setPlannerProblemSolvingMinutes(entered.round()),
-          ),
-          const Divider(height: 1),
-          PlannerDefaultTile(
-            label: context.l10n.divePlanner_gasOptions_gasSwitchStopSeconds,
-            // Entered in seconds, same as the per-plan field (issue #4160).
-            valueText:
-                '${settings.plannerGasSwitchStopSeconds} '
-                '${context.l10n.divePlanner_label_secondsUnit}',
-            initialValue: settings.plannerGasSwitchStopSeconds.toDouble(),
-            unitSymbol: context.l10n.divePlanner_label_secondsUnit,
-            integer: true,
-            // 0 (no gas-switch stop) is the existing default and a valid
-            // choice, same as the per-plan field.
-            accept: PlannerDefaultTile.nonNegative,
-            onSaved: (entered) =>
-                notifier.setPlannerGasSwitchStopSeconds(entered.round()),
-          ),
-          const Divider(height: 1),
-          PlannerDefaultTile(
-            label: context.l10n.divePlanner_gasOptions_bestMixEnd,
-            valueText: units.formatDepth(
-              settings.plannerBestMixEndMeters,
-              decimals: 0,
+    return Card(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            rmvTile(
+              label: context.l10n.divePlanner_gasOptions_sacBottom,
+              litersPerMinute: settings.plannerSacBottom,
+              onChanged: notifier.setPlannerSacBottom,
             ),
-            initialValue: units.convertDepth(settings.plannerBestMixEndMeters),
-            unitSymbol: units.depthSymbol,
-            integer: true,
-            onSaved: (entered) => notifier.setPlannerBestMixEndMeters(
-              units.depthToMeters(entered),
+            const Divider(height: 1),
+            rmvTile(
+              label: context.l10n.divePlanner_gasOptions_sacDeco,
+              litersPerMinute: settings.plannerSacDeco,
+              onChanged: notifier.setPlannerSacDeco,
             ),
-          ),
-          const Divider(height: 1),
-          PlannerDefaultTile(
-            label: context.l10n.divePlanner_label_reserve,
-            valueText: units.formatPressure(settings.plannerReservePressure),
-            initialValue: units.convertPressure(
-              settings.plannerReservePressure,
+            const Divider(height: 1),
+            factorTile(
+              label: context.l10n.divePlanner_gasOptions_sacStressedFactor,
+              factor: settings.plannerSacStressedFactor,
+              onChanged: notifier.setPlannerSacStressedFactor,
+              subtitle:
+                  context.l10n.divePlanner_gasOptions_sacStressedFactorHelp,
             ),
-            unitSymbol: units.pressureSymbol,
-            integer: true,
-            onSaved: (entered) => notifier.setPlannerReservePressure(
-              units.pressureToBar(entered),
+            const Divider(height: 1),
+            factorTile(
+              label: context.l10n.divePlanner_gasOptions_sacFactor,
+              factor: settings.plannerBuddyFactor,
+              onChanged: notifier.setPlannerBuddyFactor,
             ),
-          ),
-          const Divider(height: 1),
-          PlannerDefaultTile(
-            label: 'Bailout residual pressure',
-            valueText: units.formatPressure(
-              settings.plannerBailoutResidualPressure,
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: context.l10n.divePlanner_gasOptions_problemSolvingMinutes,
+              valueText:
+                  '${settings.plannerProblemSolvingMinutes} $minutesUnit',
+              initialValue: settings.plannerProblemSolvingMinutes.toDouble(),
+              unitSymbol: minutesUnit,
+              integer: true,
+              accept: PlannerDefaultTile.nonNegative,
+              onSaved: (entered) =>
+                  notifier.setPlannerProblemSolvingMinutes(entered.round()),
             ),
-            initialValue: units.convertPressure(
-              settings.plannerBailoutResidualPressure,
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: context.l10n.divePlanner_gasOptions_gasSwitchStopSeconds,
+              // Entered in seconds, same as the per-plan field (issue #4160).
+              valueText:
+                  '${settings.plannerGasSwitchStopSeconds} '
+                  '${context.l10n.divePlanner_label_secondsUnit}',
+              initialValue: settings.plannerGasSwitchStopSeconds.toDouble(),
+              unitSymbol: context.l10n.divePlanner_label_secondsUnit,
+              integer: true,
+              // 0 (no gas-switch stop) is the existing default and a valid
+              // choice, same as the per-plan field.
+              accept: PlannerDefaultTile.nonNegative,
+              onSaved: (entered) =>
+                  notifier.setPlannerGasSwitchStopSeconds(entered.round()),
             ),
-            unitSymbol: units.pressureSymbol,
-            integer: true,
-            onSaved: (entered) => notifier.setPlannerBailoutResidualPressure(
-              units.pressureToBar(entered),
-            ),
-          ),
-          const Divider(height: 1),
-          PlannerDefaultTile(
-            label: 'Additional bailout demand margin',
-            valueText: settings.plannerBailoutDemandMarginPercent == null
-                ? 'None'
-                : '${settings.plannerBailoutDemandMarginPercent}%',
-            initialValue: settings.plannerBailoutDemandMarginPercent ?? 0,
-            unitSymbol: '%',
-            accept: PlannerDefaultTile.nonNegative,
-            onSaved: (entered) => notifier.setPlannerBailoutDemandMarginPercent(
-              entered == 0 ? null : entered,
-            ),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.tune),
-            title: Text(context.l10n.settings_decompression_ppO2BandsTitle),
-            subtitle: Text(
-              context.l10n.settings_decompression_ppO2BandsSubtitle,
-            ),
-            trailing: const Icon(Icons.edit),
-            onTap: () => showDialog(
-              context: context,
-              builder: (dialogContext) => PpO2DecoBandsDialog(
-                initialBandsEnabled: settings.ppO2DecoBandsEnabled,
-                initialBand1: settings.ppO2DecoBand1,
-                initialBand2: settings.ppO2DecoBand2,
-                initialBand3: settings.ppO2DecoBand3,
-                initialMaxO2DepthEnabled: settings.maxO2DepthEnabled,
-                initialMaxO2DepthMeters: settings.maxO2DepthMeters,
-                initialFlatPpO2: settings.ppO2MaxDeco,
-                units: units,
-                onSave:
-                    (
-                      bandsEnabled,
-                      band1,
-                      band2,
-                      band3,
-                      maxO2DepthEnabled,
-                      maxO2DepthMeters,
-                    ) {
-                      notifier.setPpO2DecoBandsConfig(
-                        bandsEnabled: bandsEnabled,
-                        band1: band1,
-                        band2: band2,
-                        band3: band3,
-                        maxO2DepthEnabled: maxO2DepthEnabled,
-                        maxO2DepthMeters: maxO2DepthMeters,
-                      );
-                    },
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: context.l10n.divePlanner_gasOptions_bestMixEnd,
+              valueText: units.formatDepth(
+                settings.plannerBestMixEndMeters,
+                decimals: 0,
+              ),
+              initialValue: units.convertDepth(
+                settings.plannerBestMixEndMeters,
+              ),
+              unitSymbol: units.depthSymbol,
+              integer: true,
+              onSaved: (entered) => notifier.setPlannerBestMixEndMeters(
+                units.depthToMeters(entered),
               ),
             ),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.air),
-            title: Text(context.l10n.settings_decompression_hypercapniaTitle),
-            subtitle: Text(
-              context.l10n.settings_decompression_hypercapniaSubtitle,
-            ),
-            trailing: const Icon(Icons.edit),
-            onTap: () => showDialog(
-              context: context,
-              builder: (dialogContext) => HypercapniaDialog(
-                initialEnabled: settings.plannerHypercapniaEnabled,
-                initialFactor: settings.plannerHypercapniaFactor,
-                initialMinutes: settings.plannerHypercapniaMinutes,
-                onSave: (enabled, factor, minutes) {
-                  notifier.setPlannerHypercapniaConfig(
-                    enabled: enabled,
-                    factor: factor,
-                    minutes: minutes,
-                  );
-                },
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: context.l10n.divePlanner_label_reserve,
+              valueText: units.formatPressure(settings.plannerReservePressure),
+              initialValue: units.convertPressure(
+                settings.plannerReservePressure,
+              ),
+              unitSymbol: units.pressureSymbol,
+              integer: true,
+              onSaved: (entered) => notifier.setPlannerReservePressure(
+                units.pressureToBar(entered),
               ),
             ),
-          ),
-        ],
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: 'Bailout residual pressure',
+              valueText: units.formatPressure(
+                settings.plannerBailoutResidualPressure,
+              ),
+              initialValue: units.convertPressure(
+                settings.plannerBailoutResidualPressure,
+              ),
+              unitSymbol: units.pressureSymbol,
+              integer: true,
+              onSaved: (entered) => notifier.setPlannerBailoutResidualPressure(
+                units.pressureToBar(entered),
+              ),
+            ),
+            const Divider(height: 1),
+            PlannerDefaultTile(
+              label: 'Additional bailout demand margin',
+              valueText: settings.plannerBailoutDemandMarginPercent == null
+                  ? 'None'
+                  : '${settings.plannerBailoutDemandMarginPercent}%',
+              initialValue: settings.plannerBailoutDemandMarginPercent ?? 0,
+              unitSymbol: '%',
+              accept: PlannerDefaultTile.nonNegative,
+              onSaved: (entered) =>
+                  notifier.setPlannerBailoutDemandMarginPercent(
+                    entered == 0 ? null : entered,
+                  ),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: Text(context.l10n.settings_decompression_ppO2BandsTitle),
+              subtitle: Text(
+                context.l10n.settings_decompression_ppO2BandsSubtitle,
+              ),
+              trailing: const Icon(Icons.edit),
+              onTap: () => showDialog(
+                context: context,
+                builder: (dialogContext) => PpO2DecoBandsDialog(
+                  initialBandsEnabled: settings.ppO2DecoBandsEnabled,
+                  initialBand1: settings.ppO2DecoBand1,
+                  initialBand2: settings.ppO2DecoBand2,
+                  initialBand3: settings.ppO2DecoBand3,
+                  initialMaxO2DepthEnabled: settings.maxO2DepthEnabled,
+                  initialMaxO2DepthMeters: settings.maxO2DepthMeters,
+                  initialFlatPpO2: settings.ppO2MaxDeco,
+                  units: units,
+                  onSave:
+                      (
+                        bandsEnabled,
+                        band1,
+                        band2,
+                        band3,
+                        maxO2DepthEnabled,
+                        maxO2DepthMeters,
+                      ) {
+                        notifier.setPpO2DecoBandsConfig(
+                          bandsEnabled: bandsEnabled,
+                          band1: band1,
+                          band2: band2,
+                          band3: band3,
+                          maxO2DepthEnabled: maxO2DepthEnabled,
+                          maxO2DepthMeters: maxO2DepthMeters,
+                        );
+                      },
+                ),
+              ),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.air),
+              title: Text(context.l10n.settings_decompression_hypercapniaTitle),
+              subtitle: Text(
+                context.l10n.settings_decompression_hypercapniaSubtitle,
+              ),
+              trailing: const Icon(Icons.edit),
+              onTap: () => showDialog(
+                context: context,
+                builder: (dialogContext) => HypercapniaDialog(
+                  initialEnabled: settings.plannerHypercapniaEnabled,
+                  initialFactor: settings.plannerHypercapniaFactor,
+                  initialMinutes: settings.plannerHypercapniaMinutes,
+                  onSave: (enabled, factor, minutes) {
+                    notifier.setPlannerHypercapniaConfig(
+                      enabled: enabled,
+                      factor: factor,
+                      minutes: minutes,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
-
-  Widget _scrollableCard({required Widget child}) =>
-      Card(child: SingleChildScrollView(child: child));
 }

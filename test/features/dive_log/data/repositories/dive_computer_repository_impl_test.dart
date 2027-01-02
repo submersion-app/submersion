@@ -436,6 +436,46 @@ void main() {
       },
     );
 
+    test('leaves an Apple Watch recording its name, and syncs it', () async {
+      addTearDown(SyncClock.instance.reset);
+      final watch = await insertComputer(
+        id: 'watch',
+        name: 'Apple Watch',
+        manufacturer: 'Apple',
+        model: 'Apple Watch',
+        serialNumber: null,
+      );
+      final merged = await insertDive();
+      await insertDataSource(diveId: merged, computerId: watch);
+      final named = await insertDive();
+      await insertDataSource(
+        diveId: named,
+        computerId: watch,
+        computerModel: 'Ultra',
+      );
+      Future<DiveDataSourcesData> source(String diveId) => (db.select(
+        db.diveDataSources,
+      )..where((t) => t.diveId.equals(diveId))).getSingle();
+      final before = await source(merged);
+      await db.customStatement('DELETE FROM sync_records');
+
+      await repository.deleteComputer(watch);
+
+      final after = await source(merged);
+      expect(after.computerModel, 'Apple Watch');
+      expect((await source(named)).computerModel, 'Ultra');
+      // The name travels only with a fresh clock and a mark on the source.
+      expectFresherClock(before.hlc, after.hlc);
+      final pending =
+          await (db.select(db.syncRecords)..where(
+                (r) =>
+                    r.entityType.equals('diveDataSources') &
+                    r.recordId.equals(after.id),
+              ))
+              .get();
+      expect(pending, isNotEmpty);
+    });
+
     test('handles deletion when no FK references exist', () async {
       final computerId = await insertComputer(id: 'standalone-computer');
 

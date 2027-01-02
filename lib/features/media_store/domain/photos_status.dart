@@ -59,6 +59,13 @@ final class PhotosUploading extends PhotosStatus {
   final int count;
 }
 
+/// Full copies going away, with [count] left; their thumbnails stay (issue
+/// #5815).
+final class PhotosRemoving extends PhotosStatus {
+  const PhotosRemoving(this.count);
+  final int count;
+}
+
 /// Nothing moving: [copied] of [total] are in the store.
 final class PhotosAllCopied extends PhotosStatus {
   const PhotosAllCopied({required this.copied, required this.total});
@@ -104,6 +111,9 @@ PhotosStatus photosStatus({
       total: progress?.total,
       count: summary.transferring + summary.queued,
     );
+  }
+  if (summary != null && summary.removing > 0) {
+    return PhotosRemoving(summary.removing);
   }
   if (summary != null && summary.waiting > 0) {
     return PhotosWaitingRetry(summary.waiting);

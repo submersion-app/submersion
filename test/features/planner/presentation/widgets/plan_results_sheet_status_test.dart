@@ -30,8 +30,10 @@ Finder _contingencies() => find.byType(PlanResultSection<List<Widget>>);
 Finder _status(Finder section, String text) =>
     find.descendant(of: section, matching: find.text(text));
 
-Finder _dimmed(Finder section) =>
-    find.descendant(of: section, matching: find.byType(Opacity));
+Finder _dimmed(Finder section) => find.descendant(
+  of: section,
+  matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity < 1),
+);
 
 void main() {
   late HeldPlanResultRunner runner;

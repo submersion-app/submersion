@@ -132,6 +132,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('only a done step with no reading at all says none was recorded '
+      '(#6271)', (tester) async {
+    PreDiveSessionItem value(PreDiveItemState state) => item(
+      type: PreDiveItemType.value,
+      state: state,
+      valueLabel: 'Pressure',
+      valueUnit: 'bar',
+    );
+
+    await pumpTile(tester, s: session(), it: value(PreDiveItemState.done));
+    expect(find.text('Pressure: No value recorded'), findsOneWidget);
+
+    for (final other in [
+      value(PreDiveItemState.pending),
+      value(PreDiveItemState.flagged),
+      value(PreDiveItemState.done).copyWith(valueText: '210 bar'),
+      value(PreDiveItemState.done).copyWith(valueNumber: 210.0),
+    ]) {
+      await pumpTile(tester, s: session(), it: other);
+      expect(find.textContaining('No value recorded'), findsNothing);
+    }
+  });
+
   group('state rendering', () {
     testWidgets('long item title keeps its width beside the completion time', (
       tester,
@@ -1137,7 +1160,7 @@ void main() {
             session: session(),
             sortedItems: [linearity()],
             item: linearity(),
-            staleSourceValue: 9.4,
+            isSourceStale: true,
             onDone: () {},
             onSkip: () {},
             onFlag: () {},

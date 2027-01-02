@@ -1,4 +1,5 @@
 @testable import Runner
+import HealthKit
 import UIKit
 import XCTest
 
@@ -235,5 +236,131 @@ class BookmarkFactsTests: XCTestCase {
       let facts = BookmarkFacts.details(of: error, blob: Data())
       XCTAssertEqual(facts["posixCode"] as? Int, Int(EACCES))
     }
+  }
+}
+
+final class DiveEnergySampleTests: XCTestCase {
+  func testEnergyPermissionDoesNotDenyWorkoutOnlyWrites() {
+    for energy in [true, false] {
+      for needs in [true, false] {
+        XCTAssertEqual(HealthExportHandler.permissionError(workouts: false, energy: energy,
+          needsEnergy: needs), "notAuthorized")
+        XCTAssertEqual(HealthExportHandler.permissionError(workouts: true, energy: energy,
+          needsEnergy: needs), needs && !energy ? "energyNotAuthorized" : nil)
+      }
+    }
+  }
+
+  func testDeletingNeedsWorkoutPermissionOnlyWhileAWorkoutIsLeft() {
+    func error(hasWorkout: Bool, workouts: Bool, energy: Bool, needsEnergy: Bool) -> String? {
+      HealthExportHandler.deletionError(
+        hasWorkout: hasWorkout, workouts: workouts, energy: energy, needsEnergy: needsEnergy)
+    }
+    XCTAssertEqual(
+      error(hasWorkout: true, workouts: false, energy: true, needsEnergy: false), "notAuthorized")
+    XCTAssertNil(error(hasWorkout: false, workouts: false, energy: false, needsEnergy: false))
+    XCTAssertNil(error(hasWorkout: false, workouts: false, energy: true, needsEnergy: true))
+    XCTAssertEqual(
+      error(hasWorkout: false, workouts: false, energy: false, needsEnergy: true),
+      "energyNotAuthorized")
+  }
+
+  func testARefusedRequestAsksAgainWhileAnyCoreTypeIsUnasked() {
+    let asksAgain = HealthExportHandler.asksCoreAlone
+    // Workouts were allowed before energy was saved.
+    XCTAssertTrue(asksAgain(true, [.sharingAuthorized, .notDetermined]))
+    XCTAssertTrue(asksAgain(true, [.notDetermined, .notDetermined]))
+    XCTAssertFalse(asksAgain(true, [.sharingAuthorized, .sharingDenied]))
+    XCTAssertFalse(asksAgain(false, [.sharingAuthorized, .notDetermined]))
+  }
+
+  func testRetryRequiresMatchingEnergyAndSeries() {
+    XCTAssertTrue(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: 300))
+    XCTAssertTrue(HealthExportHandler.matchesEnergy(saved: nil, hasSample: false, requested: nil))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: 310))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: nil))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: nil, hasSample: true, requested: nil))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: nil, hasSample: false, requested: 300))
+  }
+
+  func testANewerWorkoutIsKeptOnlyForANewerDiveOrTheSameCalories() {
+    XCTAssertTrue(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 9, diveVersion: 5, energyMatches: false))
+    XCTAssertTrue(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 5, diveVersion: 5, energyMatches: true))
+    XCTAssertFalse(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 5, diveVersion: 5, energyMatches: false))
+    XCTAssertFalse(HealthExportHandler.keepsSaved(
+      savedDiveVersion: 4, diveVersion: 5, energyMatches: false))
+  }
+
+  func testDeletingNeedsEnergyOnlyWhereSomeMayBeLeft() {
+    XCTAssertTrue(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: false, workoutHasEnergy: false, mayHoldEnergy: true))
+    XCTAssertFalse(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: false, workoutHasEnergy: false, mayHoldEnergy: false))
+    XCTAssertTrue(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: true, workoutHasEnergy: true, mayHoldEnergy: false))
+    XCTAssertFalse(HealthExportHandler.deletionNeedsEnergy(
+      hasWorkout: true, workoutHasEnergy: false, mayHoldEnergy: true))
+  }
+
+  func testEnergyNoWorkoutAccountsForGoesBeforeNewEnergyIsSaved() {
+    XCTAssertTrue(HealthExportHandler.clearsEnergyFirst(
+      savesEnergy: true, workoutHasEnergy: false))
+    // Still counted by its workout until the new one is saved.
+    XCTAssertFalse(HealthExportHandler.clearsEnergyFirst(
+      savesEnergy: true, workoutHasEnergy: true))
+    // Removed after the save instead.
+    XCTAssertFalse(HealthExportHandler.clearsEnergyFirst(
+      savesEnergy: false, workoutHasEnergy: false))
+  }
+
+  func testTheReplyNamesTheEnergyOfTheWorkoutHealthHas() {
+    let none = HealthExportHandler.savedReply(uuid: "a", hasSample: false, kcal: nil)
+    XCTAssertEqual(none["uuid"] as? String, "a")
+    XCTAssertEqual(none["holdsEnergy"] as? Bool, false)
+    XCTAssertNil(none["activeKilocalories"])
+    let some = HealthExportHandler.savedReply(uuid: "b", hasSample: true, kcal: 300.5)
+    XCTAssertEqual(some["holdsEnergy"] as? Bool, true)
+    XCTAssertEqual(some["activeKilocalories"] as? Double, 300.5)
+  }
+
+  func testLeftoverEnergyGoesOnlyWhenTheWorkoutHasNone() {
+    let clears = HealthExportHandler.clearsLeftoverEnergy
+    XCTAssertTrue(clears(false, false, true))
+    // Kept for a later edit of the dive, calories included.
+    XCTAssertFalse(clears(false, true, true))
+    XCTAssertFalse(clears(true, true, true))
+    XCTAssertFalse(clears(false, false, false))
+  }
+
+  func testVersionsCompareAsHealthStoresThem() {
+    let version: Int64 = 1_798_690_377_347_000_000
+    let stored = HealthExportHandler.storedVersion
+    XCTAssertEqual(stored(7), 7)
+    XCTAssertEqual(stored(version), stored(version + 1))
+    XCTAssertGreaterThan(stored(version + 1024), stored(version))
+    XCTAssertEqual(stored(stored(version)), stored(version))
+    XCTAssertEqual(stored(.max), .max)
+  }
+
+  func testActiveEnergyUsesTheWholeDiveAndStableIdentity() throws {
+    let start = Date(timeIntervalSince1970: 1700000000)
+    let end = start.addingTimeInterval(2400)
+    func sample(_ value: Double, _ version: Int64) -> HKQuantitySample? {
+      HealthExportHandler.energySample(value, start: start, end: end, diveId: "fixture", version: version)
+    }
+    let first = try XCTUnwrap(sample(275.6, 1))
+    let next = try XCTUnwrap(sample(310, 2))
+    XCTAssertEqual(first.quantityType.identifier, HKQuantityTypeIdentifier.activeEnergyBurned.rawValue)
+    XCTAssertEqual(first.quantity.doubleValue(for: .kilocalorie()), 275.6, accuracy: 0.001)
+    XCTAssertEqual(first.startDate, start)
+    XCTAssertEqual(first.endDate, end)
+    XCTAssertEqual(first.metadata?[HKMetadataKeySyncIdentifier] as? String, "submersion.activeEnergy.fixture")
+    XCTAssertEqual(next.metadata?[HKMetadataKeySyncIdentifier] as? String, "submersion.activeEnergy.fixture")
+    XCTAssertEqual(next.metadata?[HKMetadataKeySyncVersion] as? NSNumber, 2)
+    for bad in [0.0, -1.0, .nan, .infinity] { XCTAssertNil(sample(bad, 1)) }
+    XCTAssertNil(HealthExportHandler.energySample(1, start: end, end: start, diveId: "fixture", version: 1))
   }
 }

@@ -1,5 +1,8 @@
 part of 'dive_repository_impl.dart';
 
+/// The coordinates a dive's weather is fetched for.
+typedef ConditionsPlace = ({double latitude, double longitude});
+
 /// The weather columns a conditions fetch is allowed to fill: a dive with
 /// any of them empty is missing conditions. The one list both the queries
 /// here and an agent's fetch (`hasConditionsGap`) test, so the app and an
@@ -18,11 +21,77 @@ List<GeneratedColumn<Object>> conditionsGapColumns($DivesTable t) => [
   t.surfacePressure,
 ];
 
+/// A logged dive at a site, as a change of the site's coordinates needs it
+/// (issue #6273).
+typedef SiteWeatherDive = ({
+  String id,
+
+  /// It has a GPS fix of its own, so it had a place for its weather also
+  /// while the site had no coordinates. Once the site has some, they win
+  /// ([DiveConditionsQueries._conditionsLocation]).
+  bool hasOwnFix,
+
+  /// At least one of [conditionsGapColumns] is empty.
+  bool hasGap,
+
+  /// It holds weather of which at least a part was fetched. The source is
+  /// kept for the dive as a whole, so values the diver changed or added
+  /// beside fetched ones cannot be told apart. A description the diver typed
+  /// turns the source to manual and leaves the fetched values and the time
+  /// they were fetched, so that time counts as well.
+  bool isFetched,
+
+  /// Its weather now, for [DiveRepository.replaceDiveConditions].
+  ReplacedWeather weather,
+});
+
 /// The shared pieces of the conditions-fetch queries (#4329): which dives
 /// are missing weather, where each one is, and how a selection is bound.
 /// The public queries built on them stay on [DiveRepository] itself, so
 /// generated mocks still see them.
 extension DiveConditionsQueries on DiveRepository {
+  /// The logged dives at [siteId], of [diverId] when given, newest first
+  /// (issue #6273).
+  Future<List<SiteWeatherDive>> getSiteWeatherDives(
+    String siteId, {
+    String? diverId,
+  }) async {
+    final query = _db.select(_db.dives)
+      ..where((t) {
+        final here = t.siteId.equals(siteId) & t.isPlanned.equals(false);
+        return diverId == null ? here : here & t.diverId.equals(diverId);
+      })
+      ..orderBy([(t) => OrderingTerm.desc(t.diveDateTime)]);
+    return [
+      for (final row in await query.get())
+        (
+          id: row.id,
+          hasOwnFix:
+              (row.entryLatitude != null && row.entryLongitude != null) ||
+              (row.exitLatitude != null && row.exitLongitude != null),
+          hasGap:
+              row.windSpeed == null ||
+              row.windDirection == null ||
+              row.cloudCover == null ||
+              row.precipitation == null ||
+              row.humidity == null ||
+              row.weatherCode == null ||
+              row.airTemp == null ||
+              row.surfacePressure == null,
+          isFetched:
+              (row.weatherSource == WeatherSource.openMeteo.name ||
+                  row.weatherFetchedAt != null) &&
+              (row.windSpeed != null ||
+                  row.windDirection != null ||
+                  row.cloudCover != null ||
+                  row.precipitation != null ||
+                  row.humidity != null ||
+                  row.weatherCode != null),
+          weather: _storedReplacedWeather(row),
+        ),
+    ];
+  }
+
   /// Whether any of [conditionsGapColumns] is empty.
   static Expression<bool> _hasConditionsGap($DivesTable t) =>
       conditionsGapColumns(
@@ -47,10 +116,7 @@ extension DiveConditionsQueries on DiveRepository {
 
   /// The location a conditions fetch uses for [row]: the first complete pair
   /// of site, entry fix and exit fix, matching [_hasConditionsLocation].
-  ({double latitude, double longitude})? _conditionsLocation(
-    TypedResult row,
-    $DiveSitesTable sites,
-  ) {
+  ConditionsPlace? _conditionsLocation(TypedResult row, $DiveSitesTable sites) {
     final dives = _db.dives;
     final pairs = [
       (row.read(sites.latitude), row.read(sites.longitude)),
@@ -63,6 +129,27 @@ extension DiveConditionsQueries on DiveRepository {
       }
     }
     return null;
+  }
+
+  /// The location a conditions fetch would use now for the dive [diveId].
+  Future<ConditionsPlace?> _conditionsPlaceOf(String diveId) async {
+    final dives = _db.dives;
+    final sites = _db.diveSites;
+    final query =
+        _db.selectOnly(dives).join([
+            leftOuterJoin(sites, sites.id.equalsExp(dives.siteId)),
+          ])
+          ..addColumns([
+            sites.latitude,
+            sites.longitude,
+            dives.entryLatitude,
+            dives.entryLongitude,
+            dives.exitLatitude,
+            dives.exitLongitude,
+          ])
+          ..where(dives.id.equals(diveId));
+    final row = await query.getSingleOrNull();
+    return row == null ? null : _conditionsLocation(row, sites);
   }
 
   /// Logged dives, narrowed to [diverId] and to [diveIds] when given, and

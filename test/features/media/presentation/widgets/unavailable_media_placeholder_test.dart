@@ -96,6 +96,21 @@ void main() {
     expect(find.text("Couldn't connect"), findsOneWidget);
   });
 
+  // Issue #5815: only its thumbnail was to be kept, so nothing is missing.
+  testWidgets('renders keptAsThumbnail as a photo not on this phone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const UnavailableMediaPlaceholder(
+          data: UnavailableData(kind: UnavailableKind.keptAsThumbnail),
+        ),
+      ),
+    );
+    expect(find.text('Not on this phone'), findsOneWidget);
+    expect(find.byIcon(Icons.photo_size_select_small), findsOneWidget);
+  });
+
   testWidgets('renders stillFetching as a retryable loading message', (
     tester,
   ) async {

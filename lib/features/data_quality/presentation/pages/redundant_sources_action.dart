@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/data/services/redundant_file_so
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
+import 'package:submersion/features/data_quality/presentation/widgets/inbox_progress_dialog.dart';
 import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_source_removal.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -95,7 +96,7 @@ Future<void> _runRemoveRedundantSources(
   // The preview reads every dive that could qualify, which on a large
   // library takes a while: the same progress dialog as the removal shows
   // it is working.
-  final previewProgress = _showProgress(context);
+  final previewProgress = showInboxProgress(context);
   final List<RedundantFileSource> preview;
   try {
     preview = await service.previewAll(
@@ -126,7 +127,7 @@ Future<void> _runRemoveRedundantSources(
   if (!context.mounted) return;
   final confirmed = await _confirm(context, preview.length);
   if (confirmed != true || !context.mounted) return;
-  final progress = _showProgress(context);
+  final progress = showInboxProgress(context);
   final RedundantFileSourceResult result;
   try {
     result = await service.removeAll(
@@ -175,30 +176,6 @@ Future<void> _runRemoveRedundantSources(
       }
     },
   );
-}
-
-/// Opens a progress dialog on the root navigator that nothing but the run
-/// closes, and returns its value: a share done, or null while unknown. The
-/// caller pops the dialog and disposes the value.
-ValueNotifier<double?> _showProgress(BuildContext context) {
-  final progress = ValueNotifier<double?>(null);
-  unawaited(
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          content: ValueListenableBuilder<double?>(
-            valueListenable: progress,
-            builder: (_, value, _) => LinearProgressIndicator(value: value),
-          ),
-        ),
-      ),
-    ),
-  );
-  return progress;
 }
 
 Future<bool?> _confirm(BuildContext context, int count) {

@@ -28,6 +28,16 @@
 -keep interface com.submersion.libdivecomputer.SerialIoHandler { *; }
 -keep class * implements com.submersion.libdivecomputer.IoHandler { *; }
 
+# The native log bridge. libdc_jni.cpp finds it by CLASS name
+# (FindClass("com/submersion/libdivecomputer/NativeTrace")), reads its INSTANCE
+# field and calls writeLibdc, which has no Kotlin caller, so without this rule
+# R8 strips or renames them. The JNI code clears the failed lookup on purpose
+# (logging must never break a download), so nothing crashes: every
+# libdivecomputer warning, error and summary line is silently missing from the
+# log a diver exports (issue #5294). Checked against the release mapping by
+# scripts/checks/check_proguard_serial_keep.py. DO NOT REMOVE.
+-keep class com.submersion.libdivecomputer.NativeTrace { *; }
+
 # Keep the vendored usb-serial-for-android drivers (serial-over-USB dive
 # computer support, e.g. the Mares Puck Pro). These classes are discovered
 # purely by reflection, so R8 has no visible call site and would rename or

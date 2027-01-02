@@ -11,6 +11,8 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_environment_section.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_gas_section.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -87,6 +89,236 @@ void main() {
 
   tearDown(() {
     Intl.defaultLocale = previousLocale;
+  });
+
+  group('bailout gradient factors (#5924)', () {
+    Future<DivePlanNotifier> pumpLoop(
+      WidgetTester tester,
+      AppSettings settings,
+    ) async {
+      await tester.pumpWidget(
+        _harness(const PlanDecoSection(), settings: settings),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanDecoSection)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      expect(_planRow('Bailout GF Low'), findsNothing);
+      notifier.updateMode(PlanMode.ccr);
+      await tester.pumpAndSettle();
+      return notifier;
+    }
+
+    testWidgets('are asked on a loop plan only, and follow its GF', (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(tester, const AppSettings());
+      expect(_planFieldText(tester, 'Bailout GF Low'), isEmpty);
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '50');
+      expect(_planFieldHint(tester, 'Bailout GF High'), '85');
+
+      notifier.updateGradientFactors(40, 70);
+      await tester.pumpAndSettle();
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '40');
+      expect(_planFieldHint(tester, 'Bailout GF High'), '70');
+    });
+
+    testWidgets("hint the diver's own pair, and take the plan's", (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(
+        tester,
+        const AppSettings(plannerBailoutGfEnabled: true),
+      );
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '100');
+
+      await tester.enterText(_planField('Bailout GF Low'), '80');
+      await tester.enterText(_planField('Bailout GF High'), '90');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      // ignore: invalid_use_of_protected_member
+      final state = notifier.state;
+      expect((state.bailoutGfLow, state.bailoutGfHigh), (80, 90));
+      expect((state.gfLow, state.gfHigh), (null, null));
+    });
+
+    testWidgets('take 100/100 with the low entered first', (tester) async {
+      // The plan's own GF high, 85, is not a limit for the bailout's low.
+      final notifier = await pumpLoop(tester, const AppSettings());
+      for (final label in ['Bailout GF Low', 'Bailout GF High']) {
+        await tester.enterText(_planField(label), '100');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(_planFieldText(tester, label), '100');
+      }
+      // ignore: invalid_use_of_protected_member
+      final state = notifier.state;
+      expect((state.bailoutGfLow, state.bailoutGfHigh), (100, 100));
+    });
+
+    testWidgets('leave the high alone for a low that stays under it', (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(tester, const AppSettings());
+      await tester.enterText(_planField('Bailout GF Low'), '70');
+      await tester.pumpAndSettle();
+      // ignore: invalid_use_of_protected_member
+      final state = notifier.state;
+      expect((state.bailoutGfLow, state.bailoutGfHigh), (70, null));
+    });
+
+    testWidgets("hold the diver's own pair to the plan's GF low", (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(
+        tester,
+        const AppSettings(
+          gfLow: 60,
+          gfHigh: 85,
+          plannerBailoutGfEnabled: true,
+          plannerBailoutGfLow: 40,
+          plannerBailoutGfHigh: 50,
+        ),
+      );
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '60');
+      expect(find.textContaining('raised from 40/50 to 60/60'), findsOneWidget);
+
+      notifier.updateGradientFactors(30, null);
+      await tester.pumpAndSettle();
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '40');
+      expect(_planFieldHint(tester, 'Bailout GF High'), '50');
+      expect(find.textContaining('raised from'), findsNothing);
+    });
+
+    testWidgets('never show a low above the high the bailout uses', (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(
+        tester,
+        const AppSettings(plannerBailoutGfEnabled: true),
+      );
+      notifier.updateBailoutGradientFactors(null, 80);
+      await tester.pumpAndSettle();
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '80');
+
+      // A typed low above the high takes it along, as in the Settings dialog.
+      await tester.enterText(_planField('Bailout GF Low'), '95');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '95');
+      expect(_planFieldText(tester, 'Bailout GF High'), '95');
+      // ignore: invalid_use_of_protected_member
+      final state = notifier.state;
+      expect((state.bailoutGfLow, state.bailoutGfHigh), (95, 95));
+
+      // Lowering the high afterwards takes the shown low along.
+      notifier.updateBailoutGradientFactors(80, 70);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+    });
+
+    /// The plan's own pair after [highs] are typed over its bailout GF high,
+    /// one after the other.
+    Future<(int?, int?)> pairAfterHighs(
+      WidgetTester tester,
+      (int?, int?) pair,
+      List<int> highs, {
+      int gfLow = 50,
+    }) async {
+      final notifier = await pumpLoop(tester, AppSettings(gfLow: gfLow));
+      notifier.updateBailoutGradientFactors(pair.$1, pair.$2);
+      await tester.pumpAndSettle();
+      for (final high in highs) {
+        await tester.enterText(_planField('Bailout GF High'), '$high');
+        await tester.pumpAndSettle();
+      }
+      // ignore: invalid_use_of_protected_member
+      final state = notifier.state;
+      return (state.bailoutGfLow, state.bailoutGfHigh);
+    }
+
+    testWidgets('a high below the low takes it down for good', (tester) async {
+      expect(await pairAfterHighs(tester, (95, 95), [70]), (70, 70));
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+      await tester.enterText(_planField('Bailout GF High'), '80');
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+      expect(_planFieldText(tester, 'Bailout GF High'), '80');
+    });
+
+    testWidgets('a high raised on a pair saved crossed keeps the low shown', (
+      tester,
+    ) async {
+      // A plan write or an import can hold 95/70, which is used as 70/70.
+      expect(await pairAfterHighs(tester, (95, 70), [80]), (70, 80));
+    });
+
+    testWidgets('a high leaves a low under it alone', (tester) async {
+      // 40 is used as 50 here, and stays the diver's own.
+      expect(await pairAfterHighs(tester, (40, 90), [80]), (40, 80));
+    });
+
+    testWidgets('a high leaves an empty low empty', (tester) async {
+      expect(await pairAfterHighs(tester, (null, 90), [40, 60]), (null, 60));
+    });
+
+    testWidgets('typing 100 through 10 does not take the low down', (
+      tester,
+    ) async {
+      // With a GF low of 10, the "10" on the way to "100" is a valid high.
+      expect(await pairAfterHighs(tester, (95, 95), [10, 100], gfLow: 10), (
+        95,
+        100,
+      ));
+    });
+
+    testWidgets('a high of 10 meant as such does', (tester) async {
+      expect(await pairAfterHighs(tester, (95, 95), [10, 80], gfLow: 10), (
+        10,
+        80,
+      ));
+    });
+
+    testWidgets("take the GF low as their floor, not a lower GF high", (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(tester, const AppSettings());
+      notifier.updateGradientFactors(null, 30);
+      await tester.pumpAndSettle();
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '50');
+      expect(_planFieldHint(tester, 'Bailout GF High'), '30');
+      expect(find.textContaining('raised from'), findsNothing);
+
+      await tester.enterText(_planField('Bailout GF High'), '40');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF High'), '50');
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '50');
+    });
+
+    testWidgets("never go below the plan's GF low, and say when raised", (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(tester, const AppSettings());
+      expect(find.text('Never below your normal GF Low (50).'), findsOneWidget);
+      expect(find.textContaining('raised from'), findsNothing);
+
+      // A typed low below it settles on it.
+      await tester.enterText(_planField('Bailout GF Low'), '30');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '50');
+      // ignore: invalid_use_of_protected_member
+      expect(notifier.state.bailoutGfLow, 50);
+
+      // Raising the plan's GF low afterwards takes the pair along.
+      notifier.updateBailoutGradientFactors(55, 65);
+      notifier.updateGradientFactors(70, 85);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+      expect(_planFieldText(tester, 'Bailout GF High'), '70');
+      expect(find.textContaining('raised from 55/65 to 70/70'), findsOneWidget);
+    });
   });
 
   group('planWaterOptionFor', () {

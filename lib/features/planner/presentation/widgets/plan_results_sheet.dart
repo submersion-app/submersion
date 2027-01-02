@@ -5,9 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
-import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/info/plan_results_info.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
@@ -24,11 +22,13 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/bailout_gas_figures.dart';
+import 'package:submersion/features/planner/presentation/widgets/bailout_schedule_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_gas_row.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_result_status.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_runtime_table.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_status_chips.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_tissue_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_warnings_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/range_table_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -128,6 +128,7 @@ class PlanResultsSheet extends ConsumerWidget {
               label: tankLabel(usage.tankId),
               units: units,
             ),
+          const PlanTissueSection(),
           if (ref.watch(
             divePlanNotifierProvider.select((s) => s.mission != null),
           )) ...[
@@ -427,7 +428,14 @@ class _BailoutSection extends StatelessWidget {
           context.l10n.plannerCanvas_bailout_tts('${minutes.tts}'),
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Spacing.s4),
+        if (outcome.gradientFactors case final gf?) ...[
+          Text(
+            context.l10n.plannerCanvas_bailout_gradientFactors(gf.low, gf.high),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Spacing.s4),
+        ],
         if (outcome.decoZoneEntryMeters case final depth?)
           _DecoZoneFrom(depthMeters: depth, units: units),
         BailoutGasFigures(outcome: outcome, units: units),
@@ -454,93 +462,9 @@ class _BailoutSection extends StatelessWidget {
             ),
         ],
         if (outcome.worstCaseRows.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(
-            context.l10n.plannerCanvas_bailout_schedule,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.outline,
-            ),
-          ),
-          const SizedBox(height: 4),
-          _BailoutScheduleTable(rows: outcome.worstCaseRows, units: units),
+          const SizedBox(height: Spacing.s12),
+          BailoutScheduleSection(planned: outcome, units: units),
         ],
-      ],
-    );
-  }
-}
-
-/// The worst-case bailout point's schedule: depth/duration/RT/gas, read the
-/// same way as the main decompression table (#3137).
-class _BailoutScheduleTable extends StatelessWidget {
-  const _BailoutScheduleTable({required this.rows, required this.units});
-
-  final List<PlanScheduleRow> rows;
-  final UnitFormatter units;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final lines = scheduleLines(rows);
-    final headerStyle = theme.textTheme.labelSmall?.copyWith(
-      color: theme.colorScheme.outline,
-    );
-    final switchStyle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.primary,
-      fontWeight: FontWeight.w600,
-    );
-
-    Widget cell(String text, {TextStyle? style, int flex = 1}) => Expanded(
-      flex: flex,
-      child: Text(text, style: style ?? theme.textTheme.bodySmall),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const SizedBox(width: 16),
-            cell(l10n.plannerCanvas_table_depth, style: headerStyle),
-            cell(l10n.plannerCanvas_table_duration, style: headerStyle),
-            cell(l10n.plannerCanvas_table_runtime, style: headerStyle),
-            cell(l10n.plannerCanvas_table_gas, style: headerStyle, flex: 2),
-            cell(l10n.plannerCanvas_table_ppO2, style: headerStyle),
-            cell(l10n.plannerCanvas_table_end, style: headerStyle),
-          ],
-        ),
-        for (final line in lines)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 16,
-                  child: Text(
-                    scheduleRowGlyph(line.row.kind),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-                cell(units.formatDepth(line.row.depthMeters, decimals: 0)),
-                cell(line.durationLabel('′')),
-                cell('${line.runtimeMinutes}′'),
-                cell(
-                  GasMix(
-                    o2: line.row.gasFO2 * 100,
-                    he: line.row.gasFHe * 100,
-                  ).localizedName(l10n),
-                  style: line.row.gasSwitch ? switchStyle : null,
-                  flex: 2,
-                ),
-                // A CCR setpoint change stands out like a gas switch (#5923).
-                cell(
-                  line.row.ppO2.toStringAsFixed(2),
-                  style: line.row.setpointChange ? switchStyle : null,
-                ),
-                cell(units.formatDepth(line.row.endMeters, decimals: 0)),
-              ],
-            ),
-          ),
       ],
     );
   }

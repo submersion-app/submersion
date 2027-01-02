@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/enums.dart' show EntryMethod;
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
@@ -68,6 +69,7 @@ SiteWithDiveCount _makeSite({
 
 Future<List<Override>> _buildOverrides({
   required List<SiteWithDiveCount> sites,
+  EntityTableViewConfig<SiteField>? config,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -80,7 +82,7 @@ Future<List<Override>> _buildOverrides({
     siteListNotifierProvider.overrideWith((ref) => _MockSiteListNotifier()),
     siteListViewModeProvider.overrideWith((ref) => ListViewMode.table),
     siteTableConfigProvider.overrideWith(
-      (ref) => _TestSiteTableConfigNotifier(_testConfig),
+      (ref) => _TestSiteTableConfigNotifier(config ?? _testConfig),
     ),
   ];
 }
@@ -120,6 +122,39 @@ void main() {
       expect(find.text('Country'), findsOneWidget);
       expect(find.text('Max Depth'), findsOneWidget);
       expect(find.text('Dive Count'), findsOneWidget);
+    });
+
+    testWidgets('a shore exit does not read as an entry (#6380)', (
+      tester,
+    ) async {
+      final overrides = await _buildOverrides(
+        sites: const [
+          SiteWithDiveCount(
+            site: DiveSite(
+              id: 's1',
+              name: 'Blue Hole',
+              exitMethods: [EntryMethod.shore],
+            ),
+            diveCount: 1,
+          ),
+        ],
+        config: EntityTableViewConfig<SiteField>(
+          columns: [
+            EntityTableColumnConfig(field: SiteField.siteName, isPinned: true),
+            EntityTableColumnConfig(field: SiteField.exitMethod),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: const SiteListContent(showAppBar: true),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Shore'), findsOneWidget);
+      expect(find.text('Shore Entry'), findsNothing);
     });
 
     testWidgets('renders rows for each site', (tester) async {
