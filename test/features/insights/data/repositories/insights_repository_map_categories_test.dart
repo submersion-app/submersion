@@ -56,9 +56,13 @@ void main() {
     await seed.tank(excluded, o2: 32);
     final gauge = await seed.dive(siteId: a, diveMode: 'gauge');
     await seed.tank(gauge, o2: 32);
+    for (final mode in ['freedive', 'snorkeling', 'unspecified']) {
+      final nonScuba = await seed.dive(siteId: a, diveMode: mode);
+      await seed.tank(nonScuba, o2: 32);
+    }
 
     final gas = (await counts(SiteMapCategory.gas))[a]!;
-    expect(gas, {'nitrox': 1, 'air': 1, kSiteMapNoValueKey: 2});
+    expect(gas, {'nitrox': 1, 'air': 1, kSiteMapNoValueKey: 5});
     final aggregate = (await repository.getSiteMapAggregates()).single;
     expect(
       gas.values.fold<int>(0, (s, c) => s + c),

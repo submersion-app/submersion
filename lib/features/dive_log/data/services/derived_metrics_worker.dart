@@ -62,7 +62,10 @@ DiveDerivedMetrics computeDerivedMetricsFromBlobs(
   }
   // A gauge dive's reason is its mode whatever its profile; the engine says
   // so. Anything else with no readable samples has no profile.
-  if (samples.isEmpty && input.diveMode != DiveMode.gauge) {
+  if (samples.isEmpty &&
+      input.diveMode != DiveMode.gauge &&
+      !input.diveMode.isNonScuba &&
+      input.diveMode != DiveMode.unspecified) {
     // No profile at all (a manual log), or blobs that did not read. Record
     // the reason so the sweep does not revisit the dive on every pass.
     return DiveDerivedMetrics(

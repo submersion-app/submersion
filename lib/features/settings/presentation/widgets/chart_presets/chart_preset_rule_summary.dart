@@ -9,6 +9,9 @@ String chartPresetModeLabel(AppLocalizations l10n, DiveMode mode) =>
       DiveMode.ccr => l10n.settings_chartPresets_mode_ccr,
       DiveMode.scr => l10n.settings_chartPresets_mode_scr,
       DiveMode.gauge => l10n.settings_chartPresets_mode_gauge,
+      DiveMode.freedive => l10n.enum_diveMode_freedive,
+      DiveMode.snorkeling => l10n.enum_diveMode_snorkeling,
+      DiveMode.unspecified => l10n.enum_diveMode_unspecified,
     };
 
 String chartPresetHeliumLabel(AppLocalizations l10n, HeliumCondition helium) =>

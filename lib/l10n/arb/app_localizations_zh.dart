@@ -8502,6 +8502,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_diveMode_scrDescription => '半密闭循环呼吸器，可变氧分压';
 
   @override
+  String get diveLog_diveMode_freediveDescription => '不使用呼吸气体的闭气潜水';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription => '水面游泳，可进行闭气潜水';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription => '来源未可靠识别潜水模式';
+
+  @override
   String get diveLog_diveMode_title => '潜水模式';
 
   @override
@@ -14985,6 +14994,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => '半密闭循环呼吸器';
+
+  @override
+  String get enum_diveMode_freedive => '自由潜水';
+
+  @override
+  String get enum_diveMode_snorkeling => '浮潜';
+
+  @override
+  String get enum_diveMode_unspecified => '未指定';
 
   @override
   String get enum_entryMethod_backRoll => '背滚式入水';

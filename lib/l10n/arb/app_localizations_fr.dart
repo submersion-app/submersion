@@ -8987,6 +8987,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recycleur semi-fermé avec ppO₂ variable';
 
   @override
+  String get diveLog_diveMode_freediveDescription =>
+      'Plongée en apnée sans gaz respiratoire';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription =>
+      'Nage en surface avec plongées en apnée facultatives';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription =>
+      'La source n’a pas identifié de mode de plongée fiable';
+
+  @override
   String get diveLog_diveMode_title => 'Mode de plongée';
 
   @override
@@ -15811,6 +15823,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => 'Recycleur semi-fermé';
+
+  @override
+  String get enum_diveMode_freedive => 'Apnée';
+
+  @override
+  String get enum_diveMode_snorkeling => 'Palmes-masque-tuba';
+
+  @override
+  String get enum_diveMode_unspecified => 'Non spécifié';
 
   @override
   String get enum_entryMethod_backRoll => 'Bascule arrière';

@@ -8781,6 +8781,18 @@ class AppLocalizationsHe extends AppLocalizations {
       'ריברידר חצי סגור עם ppO₂ משתנה';
 
   @override
+  String get diveLog_diveMode_freediveDescription =>
+      'צלילה בעצירת נשימה ללא גז נשימה';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription =>
+      'שחייה על פני המים עם צלילות עצירת נשימה אפשריות';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription =>
+      'המקור לא זיהה מצב צלילה מהימן';
+
+  @override
   String get diveLog_diveMode_title => 'מצב צלילה';
 
   @override
@@ -15445,6 +15457,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => 'ריברידר חצי סגור';
+
+  @override
+  String get enum_diveMode_freedive => 'צלילה חופשית';
+
+  @override
+  String get enum_diveMode_snorkeling => 'שנירקול';
+
+  @override
+  String get enum_diveMode_unspecified => 'לא צוין';
 
   @override
   String get enum_entryMethod_backRoll => 'גלגול אחורה';

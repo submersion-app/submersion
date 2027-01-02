@@ -77,7 +77,11 @@ CompiledScenario compileScenarioPlan({
   var mode = switch (request.diveMode) {
     DiveMode.ccr => domain.PlanMode.ccr,
     DiveMode.scr => domain.PlanMode.scr,
-    DiveMode.oc || DiveMode.gauge => domain.PlanMode.oc,
+    DiveMode.oc ||
+    DiveMode.gauge ||
+    DiveMode.freedive ||
+    DiveMode.snorkeling ||
+    DiveMode.unspecified => domain.PlanMode.oc,
   };
   var sacBottom = branch.sacLitersPerMin;
   double? sacDeco;

@@ -133,6 +133,9 @@ void main() {
     expect(text(HandSetField.diveMode, 'oc'), 'Open Circuit');
     expect(text(HandSetField.diveMode, 'scr'), 'Semi-Closed Rebreather');
     expect(text(HandSetField.diveMode, 'gauge'), 'Gauge');
+    expect(text(HandSetField.diveMode, 'freedive'), 'Freedive');
+    expect(text(HandSetField.diveMode, 'snorkeling'), 'Snorkeling');
+    expect(text(HandSetField.diveMode, 'unspecified'), 'Unspecified');
     expect(text(HandSetField.decoConservatism, 2), '2');
     expect(text(HandSetField.gradientFactorLow, 30), '30%');
     expect(text(HandSetField.diluent, (10.0, 50.0)), 'Tx 10/50');

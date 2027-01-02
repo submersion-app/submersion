@@ -14,6 +14,45 @@ void main() {
       service = ProfileAnalysisService(gfLow: 1.0, gfHigh: 1.0);
     });
 
+    test('non-scuba modes return no decompression profile', () {
+      for (final mode in [
+        DiveMode.gauge,
+        DiveMode.freedive,
+        DiveMode.snorkeling,
+        DiveMode.unspecified,
+      ]) {
+        final result = service.analyze(
+          diveId: mode.name,
+          depths: const [0, 10, 0],
+          timestamps: const [0, 60, 120],
+          diveMode: mode,
+        );
+        expect(result.decoStatuses, isEmpty, reason: mode.name);
+        expect(result.ppO2Curve, isEmpty, reason: mode.name);
+      }
+    });
+
+    test('replayDecoStatuses skips non-scuba modes before replaying', () {
+      for (final mode in [
+        DiveMode.gauge,
+        DiveMode.freedive,
+        DiveMode.snorkeling,
+        DiveMode.unspecified,
+      ]) {
+        expect(
+          service
+              .replayDecoStatuses(
+                depths: const [0, 10, 0],
+                timestamps: const [0, 60, 120],
+                diveMode: mode,
+              )
+              .toList(),
+          isEmpty,
+          reason: mode.name,
+        );
+      }
+    });
+
     test(
       'analyze with startCompartments should produce shorter NDL than fresh',
       () {

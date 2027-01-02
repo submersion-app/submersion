@@ -8,6 +8,7 @@ import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_consumption_inputs.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
@@ -470,6 +471,8 @@ List<ProfileGasSegment>? buildRebreatherProfileGasSegments(
           ),
       ];
     case DiveMode.oc || DiveMode.gauge:
+      return null;
+    case DiveMode.freedive || DiveMode.snorkeling || DiveMode.unspecified:
       return null;
   }
 }
@@ -1281,13 +1284,13 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     await awaitCurrentDiverSettings(ref);
     final inputs = ref.watch(analysisSettingsProvider);
     final diveId = dive.id;
-    if (dive.isGauge) {
-      // Gauge dives log depth+time only: no gas or decompression. Use the
-      // user-configured analysis service (so ascent-rate thresholds match other
-      // modes) but skip the gas/GF work and the computer-deco overlay; return a
-      // profile-only analysis, still surfacing any dive-computer events. With
-      // no gas logged its own oxygen dose is unknown, so it holds the CNS it
-      // started with as a minimum: a blank exposure would read as a full
+    if (dive.isGauge ||
+        dive.diveMode.isNonScuba ||
+        dive.diveMode == DiveMode.unspecified) {
+      // Gauge, breath-hold, snorkeling, and unclassified dives log depth/time
+      // only for this analysis: no gas or decompression is assumed. Use the
+      // configured service for profile-only depth/ascent data, while carrying
+      // the prior CNS as a minimum. A blank exposure would read as a full
       // recovery to the next dive and to the live readout.
       final residualCns = await _computeResidualCns(ref, diveId, inputs);
       final analysis = _analysisServiceFor(inputs)
@@ -1299,6 +1302,7 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
           )
           .copyWith(
             inputsFingerprint: inputs.fingerprint,
+            esotGas: EsotGas.unknown,
             o2Exposure: O2Exposure(
               cnsStart: residualCns.cns,
               cnsEnd: residualCns.cns,
@@ -1485,6 +1489,7 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
         profile: profile,
         rebreatherPpO2: rebreatherPpO2,
       ),
+      DiveMode.freedive || DiveMode.snorkeling || DiveMode.unspecified => null,
     };
     final ascentMaxPpO2 = inputs.ppO2MaxDeco;
     final environment = dive.environment;

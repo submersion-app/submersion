@@ -87,6 +87,9 @@ abstract final class DerivedMetricsService {
     // Gauge dives carry no usable gas data and their depth track is not a
     // decompression profile, so neither metric means anything.
     if (diveMode == DiveMode.gauge) return bare(UnsupportedReason.gaugeMode);
+    if (diveMode.isNonScuba || diveMode == DiveMode.unspecified) {
+      return bare(UnsupportedReason.gaugeMode);
+    }
     if (samples.length < 2) return bare(UnsupportedReason.tooShort);
 
     final ordered = [...samples]

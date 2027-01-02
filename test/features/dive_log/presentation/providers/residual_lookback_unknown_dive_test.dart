@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -220,6 +221,58 @@ void main() {
       expect(analysis.o2Exposure.cnsEnd, closeTo(carried, 0.001));
       expect(analysis.o2Exposure.cnsIsMinimum, isTrue);
     });
+
+    test(
+      'an unspecified dive holds the prior load as an unknown minimum',
+      () async {
+        await seedDive('known', knownStart, 30);
+        await seedDive(
+          'unspecified',
+          middleStart,
+          10,
+          samples: shallowAir,
+          diveMode: 'unspecified',
+        );
+
+        final analysis = await containerFor(
+          overrides: [knownCns100],
+        ).read(profileAnalysisProvider('unspecified').future);
+
+        final carried = CnsTable.cnsAfterSurfaceInterval(100, 30);
+        expect(analysis!.o2Exposure.cnsStart, closeTo(carried, 0.001));
+        expect(analysis.o2Exposure.cnsEnd, closeTo(carried, 0.001));
+        expect(analysis.o2Exposure.cnsIsMinimum, isTrue);
+        expect(analysis.esotGas, EsotGas.unknown);
+        expect(analysis.o2Exposure.otu, 0);
+      },
+    );
+
+    test(
+      'a later known dive keeps the lower-bound history after unspecified',
+      () async {
+        await seedDive('known', knownStart, 30);
+        await seedDive(
+          'unspecified',
+          middleStart,
+          10,
+          samples: shallowAir,
+          diveMode: 'unspecified',
+        );
+        await seedDive(
+          'later',
+          DateTime.utc(2026, 10, 31, 11),
+          10,
+          samples: shallowAir,
+        );
+
+        final analysis = await containerFor(
+          overrides: [knownCns100],
+        ).read(profileAnalysisProvider('later').future);
+
+        expect(analysis!.o2Exposure.cnsEnd, greaterThan(0));
+        expect(analysis.o2Exposure.cnsIsMinimum, isTrue);
+      },
+    );
 
     test('carries past a dive with no profile under the computer CNS '
         'source, from the earlier computer reading', () async {

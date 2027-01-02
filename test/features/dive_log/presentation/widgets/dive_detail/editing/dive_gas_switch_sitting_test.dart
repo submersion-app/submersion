@@ -313,6 +313,17 @@ void main() {
       gasSwitchesShown(EditSession(dive.copyWith(diveMode: DiveMode.gauge))),
       isFalse,
     );
+    for (final mode in [
+      DiveMode.freedive,
+      DiveMode.snorkeling,
+      DiveMode.unspecified,
+    ]) {
+      expect(
+        gasSwitchesShown(EditSession(dive.copyWith(diveMode: mode))),
+        isFalse,
+        reason: mode.name,
+      );
+    }
     expect(
       gasSwitchesShown(EditSession(dive.copyWith(isPlanned: true))),
       isFalse,

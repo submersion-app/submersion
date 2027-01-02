@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:health/health.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -375,6 +376,10 @@ class HealthKitService implements HealthImportService {
     return ImportedDive(
       sourceId: workoutPoint.uuid,
       source: ImportSource.appleWatch,
+      // HealthKit exposes this as an underwater-diving workout but does not
+      // identify freediving versus snorkeling. Preserve that uncertainty
+      // instead of guessing from depth or duration.
+      diveMode: DiveMode.unspecified,
       startTime: wallClockStart,
       startInstant: startTime.toUtc(),
       endTime: wallClockStart.add(endTime.difference(startTime)),

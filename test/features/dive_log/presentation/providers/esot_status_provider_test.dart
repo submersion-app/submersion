@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, DiversCompanion;
@@ -67,6 +68,16 @@ void main() {
 
   const nitroxTank = DiveTank(id: 'ean32', gasMix: GasMix(o2: 32));
   const airTank = DiveTank(id: 'air', gasMix: GasMix(o2: 21));
+
+  test('breath-hold and unclassified modes have unknown logged gas', () {
+    for (final mode in [
+      DiveMode.freedive,
+      DiveMode.snorkeling,
+      DiveMode.unspecified,
+    ]) {
+      expect(esotGasOfLog(mode, const []), EsotGas.unknown, reason: mode.name);
+    }
+  });
 
   ProviderContainer container(Map<String, ProfileAnalysis?> analyses) {
     final container = ProviderContainer(

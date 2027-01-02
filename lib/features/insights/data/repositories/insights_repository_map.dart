@@ -196,8 +196,8 @@ extension InsightsRepositoryMap on InsightsRepository {
       case SiteMapCategory.gas:
         return (
           sql: select(
-            "CASE WHEN d.excluded_from_gas_stats = 0 "
-            "AND d.dive_mode <> 'gauge' THEN ${diveGasClassSql('d')} END",
+            "CASE WHEN ${DiveStatsScope.predicate(alias: 'd', gas: true)} "
+            "THEN ${diveGasClassSql('d')} END",
           ),
           params: where,
         );

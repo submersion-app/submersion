@@ -8924,6 +8924,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Semi-gesloten rebreather met variabele ppO₂';
 
   @override
+  String get diveLog_diveMode_freediveDescription =>
+      'Apneuduiken zonder ademgas';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription =>
+      'Zwemmen aan de oppervlakte met optionele apneuduiken';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription =>
+      'De bron heeft geen betrouwbare duikmodus vastgesteld';
+
+  @override
   String get diveLog_diveMode_title => 'Duikmodus';
 
   @override
@@ -15689,6 +15701,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => 'Semi-gesloten Rebreather';
+
+  @override
+  String get enum_diveMode_freedive => 'Apneuduiken';
+
+  @override
+  String get enum_diveMode_snorkeling => 'Snorkelen';
+
+  @override
+  String get enum_diveMode_unspecified => 'Niet gespecificeerd';
 
   @override
   String get enum_entryMethod_backRoll => 'Achterwaartse rol';

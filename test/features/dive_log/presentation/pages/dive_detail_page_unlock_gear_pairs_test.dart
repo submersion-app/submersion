@@ -145,7 +145,7 @@ void main() {
     await unlock(tester);
     await tester.tap(find.byTooltip('Edit Cylinders'));
     await settle(tester);
-    await tester.tap(find.text('GAUGE'));
+    await tester.tap(find.text('Gauge'));
     await settle(tester);
     expect(controllerOf(tester).session!.working.isGauge, isTrue);
 

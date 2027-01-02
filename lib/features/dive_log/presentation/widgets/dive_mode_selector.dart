@@ -43,6 +43,12 @@ class DiveModeSelector extends StatelessWidget {
         return context.l10n.diveLog_diveMode_scrDescription;
       case DiveMode.gauge:
         return context.l10n.diveLog_diveMode_gaugeDescription;
+      case DiveMode.freedive:
+        return context.l10n.diveLog_diveMode_freediveDescription;
+      case DiveMode.snorkeling:
+        return context.l10n.diveLog_diveMode_snorkelingDescription;
+      case DiveMode.unspecified:
+        return context.l10n.diveLog_diveMode_unspecifiedDescription;
     }
   }
 
@@ -58,7 +64,7 @@ class DiveModeSelector extends StatelessWidget {
           value: mode,
           label: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(mode.name.toUpperCase(), maxLines: 1),
+            child: Text(mode.localizedName(context.l10n), maxLines: 1),
           ),
           tooltip: mode.localizedName(context.l10n),
         );

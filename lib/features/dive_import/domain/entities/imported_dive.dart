@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 
 /// Source of imported dive data
@@ -104,6 +105,10 @@ class ImportedDive extends Equatable {
   final String sourceId;
   final String? sourceUuid;
   final ImportSource source;
+
+  /// A source-provided mode. Null means the source did not identify one; it is
+  /// not evidence for open-circuit scuba.
+  final DiveMode? diveMode;
   final DateTime startTime;
 
   /// The real instant the source recorded the start at, flagged UTC, when it
@@ -156,6 +161,7 @@ class ImportedDive extends Equatable {
     required this.sourceId,
     this.sourceUuid,
     required this.source,
+    this.diveMode,
     required this.startTime,
     this.startInstant,
     required this.endTime,
@@ -199,6 +205,7 @@ class ImportedDive extends Equatable {
     sourceId,
     sourceUuid,
     source,
+    diveMode,
     startTime,
     startInstant,
     endTime,

@@ -8973,6 +8973,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Rebreather semi-chiuso con ppO2 variabile';
 
   @override
+  String get diveLog_diveMode_freediveDescription =>
+      'Immersione in apnea senza gas respirabile';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription =>
+      'Nuoto in superficie con immersioni in apnea facoltative';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription =>
+      'La fonte non ha identificato una modalità d’immersione affidabile';
+
+  @override
   String get diveLog_diveMode_title => 'Modalità immersione';
 
   @override
@@ -15776,6 +15788,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => 'Rebreather semi-chiuso';
+
+  @override
+  String get enum_diveMode_freedive => 'Apnea';
+
+  @override
+  String get enum_diveMode_snorkeling => 'Snorkeling';
+
+  @override
+  String get enum_diveMode_unspecified => 'Non specificato';
 
   @override
   String get enum_entryMethod_backRoll => 'Caduta all\'indietro';

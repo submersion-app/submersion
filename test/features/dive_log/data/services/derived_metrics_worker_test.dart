@@ -132,4 +132,24 @@ void main() {
       expect(out.unsupportedReason, UnsupportedReason.gaugeMode);
     },
   );
+
+  test(
+    'non-scuba dives with no profile are not marked as missing profiles',
+    () {
+      for (final mode in [
+        DiveMode.freedive,
+        DiveMode.snorkeling,
+        DiveMode.unspecified,
+      ]) {
+        final out = computeDerivedMetricsFromBlobs(
+          input(primaryBlobs: const [], mode: mode),
+        );
+        expect(
+          out.unsupportedReason,
+          UnsupportedReason.gaugeMode,
+          reason: mode.name,
+        );
+      }
+    },
+  );
 }

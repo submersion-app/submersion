@@ -13,7 +13,12 @@ bool gasSwitchesEditable({
   required int breathingTankCount,
   required DiveMode mode,
   required bool isPlanned,
-}) => breathingTankCount >= 2 && mode != DiveMode.gauge && !isPlanned;
+}) =>
+    breathingTankCount >= 2 &&
+    mode != DiveMode.gauge &&
+    !mode.isNonScuba &&
+    mode != DiveMode.unspecified &&
+    !isPlanned;
 
 /// [switches] in time order, ties broken by id, so two rows on one second
 /// (a time being typed over another) never swap between builds. A new list.

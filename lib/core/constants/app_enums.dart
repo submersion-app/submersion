@@ -491,7 +491,10 @@ enum DiveMode {
   oc('Open Circuit'),
   ccr('Closed Circuit Rebreather'),
   scr('Semi-Closed Rebreather'),
-  gauge('Gauge');
+  gauge('Gauge'),
+  freedive('Freedive'),
+  snorkeling('Snorkeling'),
+  unspecified('Unspecified');
 
   final String displayName;
   const DiveMode(this.displayName);
@@ -506,6 +509,10 @@ enum DiveMode {
       orElse: () => DiveMode.oc,
     );
   }
+
+  bool get isNonScuba => this == freedive || this == snorkeling;
+
+  bool get isScuba => this == oc || this == ccr || this == scr || this == gauge;
 }
 
 /// Semi-Closed Rebreather type

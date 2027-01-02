@@ -19,8 +19,8 @@
 ///   "exclude from gas statistics" on (issue #1272). They tick it when the
 ///   gas figure is unrepresentative, say after purging the tank down to
 ///   500 psi for an end-of-dive weight check.
-/// - `dive_mode <> 'gauge'` keeps dives that are not gauge-mode, which carry
-///   no usable gas data. This rule predates the exclusion flags and was
+/// - non-scuba and unspecified modes are excluded because they carry no
+///   scuba gas data. This rule predates the exclusion flags and was
 ///   hand-copied into seven queries in InsightsRepository; it now lives
 ///   here, which is the point.
 ///
@@ -84,7 +84,9 @@ class DiveStatsScope {
     ];
     if (gas || consumptionRate) {
       parts.add('$alias.excluded_from_gas_stats = 0');
-      parts.add("$alias.dive_mode <> 'gauge'");
+      parts.add(
+        "$alias.dive_mode NOT IN ('gauge', 'freedive', 'snorkeling', 'unspecified')",
+      );
     }
     if (consumptionRate) {
       parts.add('$alias.dive_mode NOT IN $rebreatherModesSql');

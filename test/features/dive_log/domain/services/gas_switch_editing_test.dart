@@ -73,6 +73,24 @@ void main() {
     expect(pick(const [airSuit], const [], 60), isNull);
   });
 
+  test('gas switches are not editable for non-scuba modes', () {
+    for (final mode in [
+      DiveMode.freedive,
+      DiveMode.snorkeling,
+      DiveMode.unspecified,
+    ]) {
+      expect(
+        gasSwitchesEditable(
+          breathingTankCount: 2,
+          mode: mode,
+          isPlanned: false,
+        ),
+        isFalse,
+        reason: mode.name,
+      );
+    }
+  });
+
   test('switches in time order, two on one second ordered by id', () {
     final late = switchTo('deco', 600);
     final b = switchTo('back', 300);

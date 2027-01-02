@@ -8949,6 +8949,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Félig zárt visszalélegeztető változó ppO₂-vel';
 
   @override
+  String get diveLog_diveMode_freediveDescription =>
+      'Szabadtüdős merülés légzőgáz nélkül';
+
+  @override
+  String get diveLog_diveMode_snorkelingDescription =>
+      'Felszíni úszás opcionális szabadtüdős merülésekkel';
+
+  @override
+  String get diveLog_diveMode_unspecifiedDescription =>
+      'A forrás nem azonosított megbízható merülési módot';
+
+  @override
   String get diveLog_diveMode_title => 'Merülési mód';
 
   @override
@@ -15739,6 +15751,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_diveMode_scr => 'Félig zárt visszalélegeztető';
+
+  @override
+  String get enum_diveMode_freedive => 'Szabadtüdős merülés';
+
+  @override
+  String get enum_diveMode_snorkeling => 'Búvárkodás légzőcsővel';
+
+  @override
+  String get enum_diveMode_unspecified => 'Nincs megadva';
 
   @override
   String get enum_entryMethod_backRoll => 'Hátragurulás';
