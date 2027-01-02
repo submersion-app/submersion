@@ -130,10 +130,7 @@ Future<ConsolidationSummary> performConsolidations({
         continue;
       }
       final keptRoles = guideRoles != null && guideRoles.appliesTo(index)
-          ? await guideRoles.rolesToKeep(
-              targetDiveId: matchResult.diveId,
-              importedDiveId: newDiveId,
-            )
+          ? await _rolesToKeep(guideRoles, matchResult.diveId, newDiveId)
           : null;
       await consolidationService.apply(
         targetDiveId: matchResult.diveId,
@@ -190,6 +187,29 @@ Future<ConsolidationSummary> performConsolidations({
     removedDiveIds: removedDiveIds,
     consolidatedIntoDiveIds: consolidatedIntoDiveIds,
   );
+}
+
+/// The roles to put back after the fold, or null when they cannot be read.
+/// The handling of a failed fold deletes the imported dive, and a role too
+/// many is no reason for that.
+Future<Map<String, List<String>>?> _rolesToKeep(
+  ImportGuideRoleKeeper keeper,
+  String targetDiveId,
+  String importedDiveId,
+) async {
+  try {
+    return await keeper.rolesToKeep(
+      targetDiveId: targetDiveId,
+      importedDiveId: importedDiveId,
+    );
+  } catch (e, st) {
+    _log.error(
+      'Could not read the stored dive guide roles on $targetDiveId',
+      error: e,
+      stackTrace: st,
+    );
+    return null;
+  }
 }
 
 /// The fold is done by now, so a failure here is logged and must not reach

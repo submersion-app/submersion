@@ -29,6 +29,17 @@ class _FailingRestore extends ImportGuideRoleKeeper {
   ) async => throw StateError('no write');
 }
 
+/// A keeper whose read before the fold fails.
+class _FailingRead extends ImportGuideRoleKeeper {
+  const _FailingRead(super.buddies, super.dives, super.payload);
+
+  @override
+  Future<Map<String, List<String>>> rolesToKeep({
+    required String targetDiveId,
+    required String importedDiveId,
+  }) async => throw StateError('no read');
+}
+
 /// A dive imported while Diving Log's Divemaster field still became Dive
 /// Guide, imported again and folded into the stored one (issue #6231).
 void main() {
@@ -49,7 +60,13 @@ void main() {
     String source = 'divinglog_sqlite',
     String? storedFormat = 'divingLogSqlite',
     bool downloadedToo = false,
-    bool restoreFails = false,
+    ImportGuideRoleKeeper Function(
+          BuddyRepository,
+          DiveRepository,
+          ImportPayload,
+        )
+        keeper =
+        ImportGuideRoleKeeper.new,
   }) async {
     for (final id in ['stored', 'imported']) {
       await dives.createDive(
@@ -122,9 +139,7 @@ void main() {
       ),
       consolidationService: DiveConsolidationService(dives),
       diveRepository: dives,
-      guideRoles: restoreFails
-          ? _FailingRestore(buddies, dives, payload)
-          : ImportGuideRoleKeeper(buddies, dives, payload),
+      guideRoles: keeper(buddies, dives, payload),
     );
     expect(summary.consolidated, 1);
     expect(summary.failed, 0);
@@ -152,16 +167,21 @@ void main() {
     );
   });
 
-  test('a role that cannot be put back does not undo the fold', () async {
-    expect(
-      await rolesAfterFold(
-        stored: [DiveRole.diveGuideId],
-        imported: [DiveRole.diveMasterId],
-        restoreFails: true,
-      ),
-      unorderedEquals([DiveRole.diveGuideId, DiveRole.diveMasterId]),
-    );
-  });
+  for (final (what, keeper) in [
+    ('read', _FailingRead.new),
+    ('put back', _FailingRestore.new),
+  ]) {
+    test('roles that cannot be $what do not undo the fold', () async {
+      expect(
+        await rolesAfterFold(
+          stored: [DiveRole.diveGuideId],
+          imported: [DiveRole.diveMasterId],
+          keeper: keeper,
+        ),
+        unorderedEquals([DiveRole.diveGuideId, DiveRole.diveMasterId]),
+      );
+    });
+  }
 
   for (final format in [null, 'uddf']) {
     test('a Dive Guide on a dive from ${format ?? 'no file'} was meant, so '
