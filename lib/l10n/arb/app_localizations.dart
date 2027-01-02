@@ -39438,6 +39438,12 @@ abstract class AppLocalizations {
   /// **'Apply to all dives'**
   String get plannerSeries_scope_applyAll;
 
+  /// No description provided for @plannerSeries_openCircuitOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used on open-circuit dives'**
+  String get plannerSeries_openCircuitOnly;
+
   /// The tank's name or gas, such as EAN32
   ///
   /// In en, this message translates to:
@@ -115140,6 +115146,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set how much deeper and longer the contingency plans go, then pick a turn rule and fraction.'**
   String get info_plannerSetup_contingencies_howToUse;
+
+  /// No description provided for @info_plannerSetup_contingenciesLoop_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'How far the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_summary;
+
+  /// No description provided for @info_plannerSetup_contingenciesLoop_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how much deeper and longer the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_howToUse;
 
   /// No description provided for @info_plannerSetup_dpvTeam_summary.
   ///

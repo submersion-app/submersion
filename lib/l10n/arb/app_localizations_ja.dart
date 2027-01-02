@@ -24281,6 +24281,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'すべてのダイブに適用';
 
   @override
+  String get plannerSeries_openCircuitOnly => 'オープンサーキットのダイブでのみ使用されます';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tankを充填';
   }
@@ -71109,6 +71112,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       '緊急時プランでどれだけ深く・長くするかを設定し、ターンのルールと割合を選びます。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => '緊急時プランの範囲です。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      '緊急時プランでどれだけ深く・長くするかを設定します。';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

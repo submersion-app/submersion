@@ -25315,6 +25315,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Appliquer à toutes les plongées';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Utilisé uniquement pour les plongées en circuit ouvert';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Remplir $tank';
   }
@@ -74364,6 +74368,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Réglez de combien les plans de secours vont plus profond et plus longtemps, puis choisissez la règle et la fraction de demi-tour.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Jusqu\'où vont les plans de secours.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Réglez de combien les plans de secours vont plus profond et plus longtemps.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

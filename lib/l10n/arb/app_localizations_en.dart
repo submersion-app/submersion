@@ -24894,6 +24894,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Apply to all dives';
 
   @override
+  String get plannerSeries_openCircuitOnly => 'Only used on open-circuit dives';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Fill $tank';
   }
@@ -73106,6 +73109,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Set how much deeper and longer the contingency plans go, then pick a turn rule and fraction.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'How far the contingency plans go.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Set how much deeper and longer the contingency plans go.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

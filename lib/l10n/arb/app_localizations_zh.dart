@@ -23943,6 +23943,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerSeries_scope_applyAll => '应用到所有潜水';
 
   @override
+  String get plannerSeries_openCircuitOnly => '仅用于开放式潜水';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '加满 $tank';
   }
@@ -69586,6 +69589,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       '设置应急计划再加深、加长多少，然后选择折返规则和比例。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => '应急计划的范围。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse => '设置应急计划再加深、加长多少。';
 
   @override
   String get info_plannerSetup_dpvTeam_summary => '任务计划所依据的团队、推进器和条件。';

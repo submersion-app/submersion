@@ -25227,6 +25227,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Auf alle Tauchgänge anwenden';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Wird nur bei Tauchgängen mit offenem Kreislauf verwendet';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank füllen';
   }
@@ -74069,6 +74073,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Festlegen, wie viel tiefer und länger die Notfallpläne gehen, dann Umkehrregel und -anteil wählen.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Wie weit die Notfallpläne gehen.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Festlegen, wie viel tiefer und länger die Notfallpläne gehen.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

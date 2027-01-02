@@ -25245,6 +25245,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Aplicar a todas las inmersiones';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Solo se usa en las inmersiones en circuito abierto';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Llenar $tank';
   }
@@ -74255,6 +74259,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Fija cuánto más profundo y largo van los planes de contingencia, y elige la regla y la fracción de retorno.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Hasta dónde llegan los planes de contingencia.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Fija cuánto más profundo y largo van los planes de contingencia.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

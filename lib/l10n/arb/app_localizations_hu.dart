@@ -25148,6 +25148,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Alkalmazás minden merülésre';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Csak nyílt körös merüléseknél használatos';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank töltése';
   }
@@ -73785,6 +73789,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek, majd válasszon visszafordulási szabályt és hányadot.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Meddig terjednek a vészhelyzeti tervek.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

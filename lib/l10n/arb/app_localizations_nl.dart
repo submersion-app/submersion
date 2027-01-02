@@ -25112,6 +25112,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Op alle duiken toepassen';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Alleen gebruikt bij opencircuitduiken';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank vullen';
   }
@@ -73779,6 +73783,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Stel in hoeveel dieper en langer de noodplannen gaan en kies daarna keerregel en keerfractie.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Hoe ver de noodplannen gaan.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Stel in hoeveel dieper en langer de noodplannen gaan.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

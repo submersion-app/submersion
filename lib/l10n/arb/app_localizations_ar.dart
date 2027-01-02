@@ -25727,6 +25727,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'تطبيق على كل الغطسات';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'يُستخدم فقط في غطسات الدائرة المفتوحة';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'ملء $tank';
   }
@@ -75529,6 +75533,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'حدد مدى العمق والطول الإضافيين لخطط الطوارئ، ثم اختر قاعدة الالتفاف ونسبته.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => 'مدى خطط الطوارئ.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'حدد مدى العمق والطول الإضافيين لخطط الطوارئ.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

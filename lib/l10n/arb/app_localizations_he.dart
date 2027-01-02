@@ -24717,6 +24717,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'החלה על כל הצלילות';
 
   @override
+  String get plannerSeries_openCircuitOnly => 'בשימוש רק בצלילות במעגל פתוח';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'מילוי $tank';
   }
@@ -72709,6 +72712,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות, ואז בחרו כלל חזרה ושבר.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'עד כמה מגיעות תוכניות החירום.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>
