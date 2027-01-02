@@ -116,6 +116,11 @@ class MapTestSeed {
     double? altitude,
     DateTime? entryTime,
     String? diveCenterId,
+    String? currentDirection,
+    String? currentStrength,
+    String? windDirection,
+    double? windSpeed,
+    String? buddyText,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -154,12 +159,56 @@ class MapTestSeed {
             outingId: Value(outingId),
             altitude: Value(altitude),
             entryTime: Value(entryTime?.millisecondsSinceEpoch),
+            currentDirection: Value(currentDirection),
+            currentStrength: Value(currentStrength),
+            windDirection: Value(windDirection),
+            windSpeed: Value(windSpeed),
+            buddy: Value(buddyText),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
         );
     return id;
   }
+
+  Future<String> buddy(
+    String name, {
+    String? suffix,
+    bool excluded = false,
+    String? diverId,
+  }) async {
+    final id = _id('buddy');
+    await db
+        .into(db.buddies)
+        .insert(
+          BuddiesCompanion.insert(
+            id: id,
+            name: name,
+            nameSuffix: Value(suffix),
+            excludedFromRankings: Value(excluded),
+            diverId: Value(diverId),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    return id;
+  }
+
+  Future<void> diveBuddy(
+    String diveId,
+    String buddyId, {
+    String role = 'buddy',
+  }) => db
+      .into(db.diveBuddies)
+      .insert(
+        DiveBuddiesCompanion.insert(
+          id: _id('link'),
+          diveId: diveId,
+          buddyId: buddyId,
+          role: Value(role),
+          createdAt: 0,
+        ),
+      );
 
   /// A GPS track recorded from [start] to [end] (null while it is still
   /// recording), trimmed to [trimStart] and [trimEnd] when given.
