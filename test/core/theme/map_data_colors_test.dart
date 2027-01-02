@@ -50,8 +50,8 @@ void main() {
     test('layer hues are distinct from each other and from the single '
         'color', () {
       final hues = [...MapDataColors.layerHues.values, MapDataColors.single];
-      expect(MapDataColors.layerHues, hasLength(19));
-      expect(hues.toSet(), hasLength(20));
+      expect(MapDataColors.layerHues, hasLength(23));
+      expect(hues.toSet(), hasLength(24));
     });
 
     test('every layer hue is opaque and stands out from the outline', () {
@@ -77,6 +77,20 @@ void main() {
         ];
         expect(contrasts[0], lessThan(contrasts[1]), reason: '$tones');
         expect(contrasts[1], lessThan(contrasts[2]), reason: '$tones');
+      }
+    });
+
+    test('the season tones run light to dark and each stands out from the '
+        'outline', () {
+      const tones = MapDataColors.seasonsTones;
+      expect(tones, hasLength(4));
+      expect(tones.last, MapDataColors.seasons);
+      final contrasts = [
+        for (final tone in tones) contrastRatio(tone, MapDataColors.outline),
+      ];
+      expect(contrasts.first, greaterThanOrEqualTo(3.0));
+      for (var i = 1; i < contrasts.length; i++) {
+        expect(contrasts[i], greaterThan(contrasts[i - 1]), reason: 'tone $i');
       }
     });
 

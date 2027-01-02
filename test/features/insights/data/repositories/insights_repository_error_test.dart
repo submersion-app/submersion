@@ -65,6 +65,7 @@ void main() {
       'getSoloVsBuddyCount': (r) => r.getSoloVsBuddyCount(),
       'getTopDiveCenters': (r) => r.getTopDiveCenters(),
       'getCountriesVisited': (r) => r.getCountriesVisited(),
+      'getCountryCrossings': (r) => r.getCountryCrossings(),
       'getRegionsExplored': (r) => r.getRegionsExplored(),
       'getBodiesOfWater': (r) => r.getBodiesOfWater(),
       'getDivesPerTrip': (r) => r.getDivesPerTrip(),

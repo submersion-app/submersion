@@ -793,6 +793,12 @@ jobs:
         # script-tests itself went ungated from 2026-06-24 to 2026-09-03.
         run: python3 scripts/checks/check_ci_success_gate.py
 
+      - name: Check release jobs name the release environment
+        # Fails if a job uses a release secret without `environment: release`.
+        # GitHub gives such a job an empty value and no error, so the mistake
+        # would otherwise surface as a broken release build (#6037).
+        run: python3 scripts/checks/check_release_environment.py
+
       - name: Check Flutter setup is retried
         # Fails if a workflow calls subosito/flutter-action directly instead of
         # ./.github/actions/setup-flutter, or if that action stops retrying. One
@@ -886,6 +892,11 @@ jobs:
             scripts/checks/check_dc_process_isolation_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_ci_success_gate_test.py
+          # Added here, not to the list above: every new guard edits that one
+          # line, so open PRs that touch it conflict with each other.
+          guards="$guards,scripts/checks/check_release_environment.py"
+          python3 -m coverage run --append --include="$guards" \
+            scripts/checks/check_release_environment_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_flutter_setup_retried_test.py
           python3 -m coverage run --append --include="$guards" \

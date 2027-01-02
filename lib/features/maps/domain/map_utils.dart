@@ -64,6 +64,22 @@ bool isUsableMapPoint(LatLng p) =>
   return (west: west, east: east);
 }
 
+/// The longitude to centre a flat world on, so that its two edges fall in
+/// the widest stretch with none of [longitudes] and no neighbours end up on
+/// opposite edges. 0, the usual world with its edges at 180, whenever that
+/// stretch already is the one over the date line, as in most logs.
+double worldCentreFor(Iterable<double> longitudes) {
+  final span = shortestLongitudeSpan(longitudes);
+  if (span == null || span.east <= 180) return 0;
+  return normalizeLongitude((span.west + span.east) / 2);
+}
+
+/// [point] in a flat world centred on the longitude [worldCentre]: its
+/// longitude counts from there, still within -180..180.
+LatLng aroundWorldCentre(LatLng point, double worldCentre) => worldCentre == 0
+    ? point
+    : LatLng(point.latitude, longitudeDelta(worldCentre, point.longitude));
+
 /// Bounding box for [points], padded by ten percent of each span and
 /// clamped to the valid ranges. Points that fail [isUsableMapPoint] are
 /// skipped. Returns null when no point is usable.

@@ -62,6 +62,8 @@ class _Consolidation extends Fake implements DiveConsolidationService {
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
     Map<String, int> placements = const {},
+    Set<String>? leaveOutTankIds,
+    bool? treatAsBackup,
   }) async {
     calls.add((targetDiveId, secondaryDiveIds));
     return DiveConsolidationOutcome(

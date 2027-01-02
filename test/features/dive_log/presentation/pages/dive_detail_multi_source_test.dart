@@ -23,7 +23,9 @@ import 'package:submersion/features/equipment/data/services/sensor_summary_sched
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
+import '../../../../helpers/fake_moved_weather.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/unlock_for_operation.dart';
 
@@ -36,6 +38,9 @@ class _RecordingDiveRepository extends Fake implements DiveRepository {
   /// Thrown from the write when set.
   Object? failure;
 
+  /// What the write does to the dive.
+  VoidCallback? onSetPrimary;
+
   @override
   Future<void> setPrimaryDataSource({
     required String diveId,
@@ -45,6 +50,7 @@ class _RecordingDiveRepository extends Fake implements DiveRepository {
     await gate?.future;
     final failure = this.failure;
     if (failure != null) throw failure;
+    onSetPrimary?.call();
   }
 }
 
@@ -127,6 +133,7 @@ void main() {
   late _RecordingSplitService splitService;
   late _RecordingDiveRepository repository;
   late _GatedUncombineService uncombineService;
+  late FakeMovedWeather weather;
   late ValueNotifier<bool> showPage;
   late int diveReads;
 
@@ -166,6 +173,7 @@ void main() {
     };
     splitService = _RecordingSplitService();
     repository = _RecordingDiveRepository();
+    weather = FakeMovedWeather({dive.id}, entry: DateTime.utc(2026, 5, 7, 10));
   });
 
   Finder inSourceBar(Finder matching) =>
@@ -206,6 +214,7 @@ void main() {
           diveUncombineServiceProvider.overrideWithValue(uncombineService),
           diveSegmentCountProvider(dive.id).overrideWith((ref) async => 2),
           diveRepositoryProvider.overrideWithValue(repository),
+          bulkConditionsServiceProvider.overrideWithValue(weather),
           computersForDiveProvider(dive.id).overrideWith(
             (ref) async => [
               DiveComputer(
@@ -469,6 +478,45 @@ void main() {
       find.text('Something went wrong. Please try again.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a set primary that moves the dive to another hour asks about '
+      'its weather', (tester) async {
+    await pumpPage(tester);
+    repository.onSetPrimary = () =>
+        weather.entry = DateTime.utc(2026, 5, 7, 12);
+
+    await tapSetPrimary(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Weather for the new times?'), findsOneWidget);
+    expect(weather.refetched, isEmpty);
+
+    await tester.tap(find.text('Replace'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(weather.refetched, [
+      {dive.id},
+    ]);
+
+    // The page shows the new weather once the summary is closed.
+    final readsBefore = diveReads;
+    await tester.tap(find.text('OK'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(diveReads, greaterThan(readsBefore));
+  });
+
+  testWidgets('a set primary within the same hour does not ask', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    repository.onSetPrimary = () =>
+        weather.entry = DateTime.utc(2026, 5, 7, 10, 2);
+
+    await tapSetPrimary(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(repository.setPrimaryCalls, hasLength(1));
+    expect(find.text('Weather for the new times?'), findsNothing);
   });
 
   testWidgets('leaving during a split still refreshes the dive', (

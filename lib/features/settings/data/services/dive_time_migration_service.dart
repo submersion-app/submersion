@@ -105,11 +105,13 @@ class DiveTimeMigrationService {
   /// The move is one bulk edit, its Change Log entry opened and closed
   /// inside the write's transaction: the log's context is database-wide,
   /// so no other writer, such as a sync apply, can be filed under it.
-  Future<void> applyOffset({
+  /// Returns that entry, for what else follows from the move; null when
+  /// nothing was moved.
+  Future<String?> applyOffset({
     required List<String> diveIds,
     required int hours,
   }) async {
-    if (diveIds.isEmpty || hours == 0) return;
+    if (diveIds.isEmpty || hours == 0) return null;
     final offsetMs = hours * 3600 * 1000;
     final sync = SyncRepository(database: _db);
     final moved = <Dive>[];
@@ -163,7 +165,7 @@ class DiveTimeMigrationService {
       ),
     );
     SyncEventBus.notifyLocalChange();
-    if (moved.isEmpty) return;
+    if (moved.isEmpty) return null;
 
     // Checklist runs were linked against the old start; link them again
     // against the moved one, as the Apple Watch time repair does.
@@ -189,5 +191,6 @@ class DiveTimeMigrationService {
       ),
     );
     _scheduleRefresh([for (final dive in moved) dive.id]);
+    return operationId;
   }
 }

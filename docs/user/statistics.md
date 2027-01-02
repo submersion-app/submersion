@@ -135,7 +135,7 @@ rolling average and an overall trend line, and let you choose the range shown.
 | **Dive focus** | A chosen group of dives and what they have in common (see below) |
 | **Conditions** | Visibility, water type, site types, entry method, and water temperature over time, by month and by band |
 | **Social** | Solo versus buddy dives, your own role, the roles of the people you dived with, your top buddies, and your top dive centers. A dive is solo when nobody on it was your buddy and you have the Solo role, or you have no role and a person on it has it ([details](buddies-and-dive-centers.md#assigning-a-buddy-to-a-dive)) |
-| **Geographic** | Dives by country, by region, by body of water and by trip |
+| **Geographic** | Dives by country, by region, by body of water and by trip, and the country borders you crossed from dive to dive |
 | **Species** | Species spotted, your most common sightings, and the sites with the most variety. [Groups](marine-life-and-photos.md#groups-when-you-cannot-name-the-species), such as Turtle, are not counted |
 | **Time Patterns** | Dives by day of week, time of day (by sunrise and sunset at the site) and month, the calendar days you have dived on, and your surface intervals |
 | **Equipment** | Your most used gear, gear exposure, condition findings, reported issues, and your weight trend |
@@ -277,6 +277,18 @@ is unknown rather than a dive with some other value. When some dives are
 missing it, Dive focus says so: "All 3 were Boat (60% of the 5 of 10 dives
 with this recorded)", and **Full comparison** shows "5 of 10 dives" under the
 percentages.
+
+### Country borders crossed
+
+Country borders crossed, on Geographic, shows a row of flags for each year. The
+row starts with the country of the year's first dive and gains a flag each time
+a dive is in a different country than the dive before it, so a country you
+return to appears again. Hover over a flag, or press and hold it, to see the
+country's name.
+
+Dives at a site without a country, or with a filler such as N/A, are skipped. A country the app has no flag
+for shows a question mark. The **Country flags** switches under Appearance do
+not hide these flags.
 
 ### Calendar days
 

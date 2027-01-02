@@ -90,7 +90,7 @@ class InsightsMapPanel extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: Spacing.s16),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               Spacing.s16,
               Spacing.s8,
               Spacing.s4,

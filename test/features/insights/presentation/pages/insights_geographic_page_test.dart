@@ -39,6 +39,7 @@ void main() {
             (ref) => waters?.call() ?? Future.value(const <RankingItem>[]),
           ),
           divesPerTripProvider.overrideWith((ref) => trips()),
+          countryCrossingsProvider.overrideWith((ref) async => const []),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -212,6 +213,7 @@ void main() {
               (ref) async => [item('Red Sea', 9)],
             ),
             divesPerTripProvider.overrideWith((ref) async => const []),
+            countryCrossingsProvider.overrideWith((ref) async => const []),
             insightsRepositoryProvider.overrideWithValue(repository),
           ],
         ),

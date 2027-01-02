@@ -2652,6 +2652,46 @@ void main() {
 
   // A download filed under another profile reports its dives through
   // diverOutcomes alone, and those dives lack weather as much as any (#5336).
+  testWidgets('offers conditions only once a download has fetched its own '
+      '(#6272)', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final notifier = _makeNotifier();
+    final state = notifier.state.copyWith(
+      importResult: const UnifiedImportResult(
+        importedCounts: {ImportEntityType.dives: 1},
+        consolidatedCount: 0,
+        skippedCount: 0,
+        importedDiveIds: ['d1'],
+      ),
+    );
+    notifier.state = state.copyWith(fetchingConditions: true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importWizardNotifierProvider.overrideWith((_) => notifier),
+          importedDivesMissingConditionsCountProvider(
+            importedDivesFindingsKey(['d1']),
+          ).overrideWith((_) => Stream.value(1)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ImportSummaryStep(onDone: () {}, onViewDives: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1 dive is missing conditions'), findsNothing);
+
+    notifier.state = state;
+    await tester.pumpAndSettle();
+    expect(find.text('1 dive is missing conditions'), findsOneWidget);
+  });
+
   testWidgets('offers conditions for dives saved to another profile', (
     tester,
   ) async {

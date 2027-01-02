@@ -262,9 +262,16 @@ extension RungsFromV454 on AppDatabase {
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
 
-    // v836 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
+    // v840 (issue #6410): dive_computers.is_backup, whether a merge leaves
+    // out the cylinders only this computer lists. Defaulted off, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 840: main
+    // holds 830, and open PRs claim up to 837 and 850.
+    if (from < 840) await _assertDiveComputerBackupColumn();
+    if (from < 840) await reportProgress();
+
+    // v846 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
     // columns; older readers omit them, so the compatibility floor stays put.
-    if (from < 836) await _assertDivePlanIcdColumns();
-    if (from < 836) await reportProgress();
+    if (from < 846) await _assertDivePlanIcdColumns();
+    if (from < 846) await reportProgress();
   }
 }

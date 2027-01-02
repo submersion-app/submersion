@@ -8709,6 +8709,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => '水流方向';
 
   @override
+  String get diveLog_edit_hint_currentDirection => '水流去往的方向';
+
+  @override
   String get diveLog_edit_label_currentStrength => '水流强度';
 
   @override
@@ -15796,6 +15799,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => '编辑标签';
+
+  @override
+  String get equipment_bulkType_action => '更改类型';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 件已连接的潜水电脑或发射器保留其类型',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return '已是$type类型';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -35043,6 +35064,238 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => '季节';
+
+  @override
+  String get insights_map_layer_buddies => '潜伴';
+
+  @override
+  String get insights_map_layer_current => '水流';
+
+  @override
+  String get insights_map_layer_wind => '风';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => '一月在顶部，顺时针排列';
+
+  @override
+  String get insights_map_seasons_legendStrength => '潜水次数由少到多，以各潜水点最多的月份为准';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives，分布在 $count 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return '最多的月份：$month，$dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => '潜伴';
+
+  @override
+  String get insights_map_buddies_all => '所有潜伴';
+
+  @override
+  String get insights_map_buddies_noneToPick => '此视图中没有潜伴';
+
+  @override
+  String get insights_map_buddies_others => '其他潜伴';
+
+  @override
+  String get insights_map_buddies_noLinked => '未关联潜伴';
+
+  @override
+  String get insights_map_buddies_legendShare => '占各潜水点潜水次数的比例';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水仅在文字中提到潜伴',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次有潜伴的潜水在地图上没有潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次未关联潜伴的潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 次潜水中有 $count 次与 $name 同潜',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => '没有单一方向';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo => '每个潜水点最多显示两个方向。点按箭头可查看全部。';
+
+  @override
+  String get insights_map_current_legendPoints => '箭头指向水流去往的方向';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此视图中有 $count 次潜水未记录水流',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次在地图上没有潜水点的潜水，其水流未绘制',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 次潜水中有 $count 次记录了水流',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives，多为轻微';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives，多为中等';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives，多为强';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives，未记录强度';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text（$count 次记录了强度）';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => '仅有强度';
+
+  @override
+  String get insights_map_wind_legendPoints => '箭头指向风吹去的方向。北风指向南方。';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此视图中有 $count 次潜水未记录风',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次在地图上没有潜水点的潜水，其风未绘制',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 次潜水中有 $count 次记录了风',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives，平均 $speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives，未记录风速';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text（$count 次记录了风速）';
+  }
+
+  @override
+  String get insights_map_wind_calm => '无风';
+
+  @override
+  String get insights_map_wind_speedOnly => '仅有风速';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return '低于 $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from 至低于 $to';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed 及以上';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override
@@ -36158,6 +36411,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => '已访问的国家';
+
+  @override
+  String get insights_geographic_crossings_empty => '没有在已设置国家的潜点的潜水';
+
+  @override
+  String get insights_geographic_crossings_error => '加载国界数据失败';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      '每年的第一个国家，此后每次更换国家添加一面国旗';
+
+  @override
+  String get insights_geographic_crossings_title => '跨越的国界';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year：$countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => '暂无探索的区域';
@@ -42966,7 +43237,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点，并获取位置已知的潜水的天气';
 
   @override
   String get settings_siteMatch_usePhone_title => '使用手机位置';
@@ -72636,6 +72907,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => '离线湖泊';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => '使用新时间的天气？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水的天气是按旧时间获取的。',
+    );
+    return '$_temp0要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => '使用新时间的天气？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      '此潜水的天气是按旧时间获取的。要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
 
   @override
@@ -74865,4 +75156,82 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。';
+
+  @override
+  String get diveComputer_backup_title => '备用电脑';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      '将其潜水与另一台电脑的潜水合并时，仅此电脑列出的气瓶不会添加。有压力数据或换气记录的气瓶会保留。';
+
+  @override
+  String get diveComputer_backup_removePast => '从以往潜水中移除多余气瓶';
+
+  @override
+  String get diveComputer_backup_removeTitle => '移除多余气瓶？';
+
+  @override
+  String get diveComputer_backup_removeBody => '这些气瓶仅由此电脑列出，所在潜水的主电脑是另一台。';
+
+  @override
+  String get diveComputer_backup_unused => '无压力数据或换气记录';
+
+  @override
+  String get diveComputer_backup_withReadings => '同时移除有压力数据或换气记录的气瓶';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count。其读数也会被移除。';
+  }
+
+  @override
+  String get diveComputer_backup_remove => '移除';
+
+  @override
+  String get diveComputer_backup_noneFound => '未找到多余气瓶';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return '已移除$count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => '未能全部恢复';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle => '仅在另一台电脑上的气瓶';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint => '勾选的气瓶会添加到此潜水。';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => '有压力数据或换气记录';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => '由你编辑过';
+
+  @override
+  String get universalImport_label_leaveOutCylinders => '不添加多余气瓶';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      '适用于备用电脑：合并潜水时，不添加仅此电脑列出的气瓶。有压力数据或换气记录的气瓶会保留。';
+
+  @override
+  String get changeLog_label_removeBackupCylinders => '已移除备用电脑的多余气瓶';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives 次潜水',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders 个气瓶',
+    );
+    return '$_temp0中的$_temp1';
+  }
 }
