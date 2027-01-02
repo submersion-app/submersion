@@ -262,9 +262,16 @@ extension RungsFromV454 on AppDatabase {
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
 
-    // v832: standalone, timestamped manual pressure facts captured from Dive
+    // v840 (issue #6410): dive_computers.is_backup, whether a merge leaves
+    // out the cylinders only this computer lists. Defaulted off, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 840: main
+    // holds 830, and open PRs claim up to 837 and 850.
+    if (from < 840) await _assertDiveComputerBackupColumn();
+    if (from < 840) await reportProgress();
+
+    // v842: standalone, timestamped manual pressure facts captured from Dive
     // Day without a draft, cylinder inventory or connectivity (#6339).
-    if (from < 832) await _assertManualPressureObservationSchema();
-    if (from < 832) await reportProgress();
+    if (from < 842) await _assertManualPressureObservationSchema();
+    if (from < 842) await reportProgress();
   }
 }

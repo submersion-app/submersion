@@ -38,6 +38,9 @@ jobs:
   promote:
     name: Publish stable release from beta
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 30
     permissions:
       contents: write
@@ -227,6 +230,9 @@ jobs:
   promote-play:
     name: Promote Play build to production
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     needs: promote
     timeout-minutes: 15
     steps:
@@ -278,6 +284,9 @@ jobs:
   submit-appstore:
     name: Submit ${{ matrix.platform }} build for App Review
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: promote
     timeout-minutes: 30
     strategy:
@@ -355,6 +364,9 @@ jobs:
   bump-pr:
     name: Open the version bump PR
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     needs: promote
     timeout-minutes: 10
     permissions:

@@ -199,6 +199,7 @@ DiveComputer mergedDiveComputer(
     sidemountStandIn: standIn != null,
     standInRealSlot: standIn?.standInRealSlot ?? survivor.standInRealSlot,
     standInLeftSlot: standIn?.standInLeftSlot ?? survivor.standInLeftSlot,
+    isBackup: survivor.isBackup || duplicates.any((d) => d.isBackup),
     notes: _mergedNotes(survivor.notes, duplicates.map((d) => d.notes)),
   );
 }

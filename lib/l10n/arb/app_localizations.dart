@@ -14236,6 +14236,12 @@ abstract class AppLocalizations {
   /// **'Current Direction'**
   String get diveLog_edit_label_currentDirection;
 
+  /// No description provided for @diveLog_edit_hint_currentDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'The way the water flows'**
+  String get diveLog_edit_hint_currentDirection;
+
   /// No description provided for @diveLog_edit_label_currentStrength.
   ///
   /// In en, this message translates to:
@@ -26229,6 +26235,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit tags'**
   String get equipment_bulkTags_action;
+
+  /// No description provided for @equipment_bulkType_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Change type'**
+  String get equipment_bulkType_action;
+
+  /// No description provided for @equipment_bulkType_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connected dive computer or transmitter kept its type} other{{count} connected dive computers or transmitters kept their type}}'**
+  String equipment_bulkType_locked(int count);
+
+  /// No description provided for @equipment_bulkType_unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Already of type {type}'**
+  String equipment_bulkType_unchanged(String type);
 
   /// No description provided for @equipment_bulkTags_adding.
   ///
@@ -58276,6 +58300,264 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} landmark can\'t be placed on the map} other{{count} landmarks can\'t be placed on the map}}'**
   String insights_map_legend_landmarksUnplaced(int count);
 
+  /// No description provided for @insights_map_layer_seasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons'**
+  String get insights_map_layer_seasons;
+
+  /// No description provided for @insights_map_layer_buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get insights_map_layer_buddies;
+
+  /// No description provided for @insights_map_layer_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get insights_map_layer_current;
+
+  /// No description provided for @insights_map_layer_wind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind'**
+  String get insights_map_layer_wind;
+
+  /// No description provided for @insights_map_card_labelValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String insights_map_card_labelValue(String label, String value);
+
+  /// No description provided for @insights_map_seasons_legendRing.
+  ///
+  /// In en, this message translates to:
+  /// **'January at the top, clockwise'**
+  String get insights_map_seasons_legendRing;
+
+  /// No description provided for @insights_map_seasons_legendStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer to more dives, of each site\'s busiest month'**
+  String get insights_map_seasons_legendStrength;
+
+  /// No description provided for @insights_map_seasons_cardSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{dives} in {count} month} other{{dives} in {count} months}}'**
+  String insights_map_seasons_cardSummary(String dives, int count);
+
+  /// No description provided for @insights_map_seasons_cardBusiest.
+  ///
+  /// In en, this message translates to:
+  /// **'Busiest: {month}, {dives}'**
+  String insights_map_seasons_cardBusiest(String month, String dives);
+
+  /// No description provided for @insights_map_buddies_option.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get insights_map_buddies_option;
+
+  /// No description provided for @insights_map_buddies_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All buddies'**
+  String get insights_map_buddies_all;
+
+  /// No description provided for @insights_map_buddies_noneToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'No buddies in this view'**
+  String get insights_map_buddies_noneToPick;
+
+  /// No description provided for @insights_map_buddies_others.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get insights_map_buddies_others;
+
+  /// No description provided for @insights_map_buddies_noLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'No linked buddy'**
+  String get insights_map_buddies_noLinked;
+
+  /// No description provided for @insights_map_buddies_legendShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of each site\'s dives'**
+  String get insights_map_buddies_legendShare;
+
+  /// No description provided for @insights_map_buddies_legendTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive names a buddy only in text} other{{count} dives name a buddy only in text}}'**
+  String insights_map_buddies_legendTextOnly(int count);
+
+  /// No description provided for @insights_map_buddies_legendOffMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive with a buddy has no site on the map} other{{count} dives with a buddy have no site on the map}}'**
+  String insights_map_buddies_legendOffMap(int count);
+
+  /// No description provided for @insights_map_buddies_cardNoLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive with no linked buddy} other{{count} dives with no linked buddy}}'**
+  String insights_map_buddies_cardNoLinked(int count);
+
+  /// No description provided for @insights_map_buddies_cardShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, one{{count} of {total} dive with {name}} other{{count} of {total} dives with {name}}}'**
+  String insights_map_buddies_cardShare(int count, int total, String name);
+
+  /// No description provided for @insights_map_arrows_legendNoSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'No single direction'**
+  String get insights_map_arrows_legendNoSingle;
+
+  /// No description provided for @insights_map_arrows_legendUpToTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to two directions per site. Tap an arrow for all of them.'**
+  String get insights_map_arrows_legendUpToTwo;
+
+  /// No description provided for @insights_map_current_legendPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows point the way the water flows'**
+  String get insights_map_current_legendPoints;
+
+  /// No description provided for @insights_map_current_legendNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive in this view has no current recorded} other{{count} dives in this view have no current recorded}}'**
+  String insights_map_current_legendNotRecorded(int count);
+
+  /// No description provided for @insights_map_current_legendOffMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Current on {count} dive with no site on the map isn\'t drawn} other{Current on {count} dives with no site on the map isn\'t drawn}}'**
+  String insights_map_current_legendOffMap(int count);
+
+  /// No description provided for @insights_map_current_cardRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, one{Current recorded on {count} of {total} dive} other{Current recorded on {count} of {total} dives}}'**
+  String insights_map_current_cardRecorded(int count, int total);
+
+  /// No description provided for @insights_map_current_cardMostlyLight.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, mostly light'**
+  String insights_map_current_cardMostlyLight(String dives);
+
+  /// No description provided for @insights_map_current_cardMostlyModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, mostly moderate'**
+  String insights_map_current_cardMostlyModerate(String dives);
+
+  /// No description provided for @insights_map_current_cardMostlyStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, mostly strong'**
+  String insights_map_current_cardMostlyStrong(String dives);
+
+  /// No description provided for @insights_map_current_cardStrengthUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, strength not recorded'**
+  String insights_map_current_cardStrengthUnknown(String dives);
+
+  /// No description provided for @insights_map_current_cardStrengthPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} (strength recorded on {count})'**
+  String insights_map_current_cardStrengthPartial(String text, int count);
+
+  /// No description provided for @insights_map_current_strengthOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength only'**
+  String get insights_map_current_strengthOnly;
+
+  /// No description provided for @insights_map_wind_legendPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows point the way the wind blows. A north wind points south.'**
+  String get insights_map_wind_legendPoints;
+
+  /// No description provided for @insights_map_wind_legendNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive in this view has no wind recorded} other{{count} dives in this view have no wind recorded}}'**
+  String insights_map_wind_legendNotRecorded(int count);
+
+  /// No description provided for @insights_map_wind_legendOffMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Wind on {count} dive with no site on the map isn\'t drawn} other{Wind on {count} dives with no site on the map isn\'t drawn}}'**
+  String insights_map_wind_legendOffMap(int count);
+
+  /// No description provided for @insights_map_wind_cardRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, one{Wind recorded on {count} of {total} dive} other{Wind recorded on {count} of {total} dives}}'**
+  String insights_map_wind_cardRecorded(int count, int total);
+
+  /// No description provided for @insights_map_wind_cardAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, {speed} on average'**
+  String insights_map_wind_cardAverage(String dives, String speed);
+
+  /// No description provided for @insights_map_wind_cardSpeedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, speed not recorded'**
+  String insights_map_wind_cardSpeedUnknown(String dives);
+
+  /// No description provided for @insights_map_wind_cardSpeedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} (speed recorded on {count})'**
+  String insights_map_wind_cardSpeedPartial(String text, int count);
+
+  /// No description provided for @insights_map_wind_calm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get insights_map_wind_calm;
+
+  /// No description provided for @insights_map_wind_speedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed only'**
+  String get insights_map_wind_speedOnly;
+
+  /// No description provided for @insights_map_wind_stepBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Below {speed}'**
+  String insights_map_wind_stepBelow(String speed);
+
+  /// No description provided for @insights_map_wind_stepBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to below {to}'**
+  String insights_map_wind_stepBetween(String from, String to);
+
+  /// No description provided for @insights_map_wind_stepFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} or more'**
+  String insights_map_wind_stepFrom(String speed);
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:
@@ -60085,6 +60367,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Countries Visited'**
   String get insights_geographic_countries_title;
+
+  /// Shown on the country borders card when no counted dive has a country.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a country'**
+  String get insights_geographic_crossings_empty;
+
+  /// Shown on the country borders card when its data cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load country borders'**
+  String get insights_geographic_crossings_error;
+
+  /// Subtitle of the country borders card: a row of flags per year.
+  ///
+  /// In en, this message translates to:
+  /// **'The first country of each year, then a flag for every change of country'**
+  String get insights_geographic_crossings_subtitle;
+
+  /// Title of the card listing, per year, each change of country between dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Country Borders Crossed'**
+  String get insights_geographic_crossings_title;
+
+  /// Screen reader label for one year of flags; countries is the list of country names in dive order.
+  ///
+  /// In en, this message translates to:
+  /// **'{year}: {countries}'**
+  String insights_geographic_crossings_year(String year, String countries);
 
   /// No description provided for @insights_geographic_regions_empty.
   ///
@@ -70628,7 +70940,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_siteMatch_autoAssign_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance'**
+  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position'**
   String get settings_siteMatch_autoAssign_subtitle;
 
   /// No description provided for @settings_siteMatch_usePhone_title.
@@ -119645,6 +119957,30 @@ abstract class AppLocalizations {
   /// **'Offline lakes'**
   String get settings_storageUsage_category_offlineLakes;
 
+  /// Fix dive times: title of the question asked after the fix when moved dives hold weather fetched for their old times
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new times?'**
+  String get diveLog_fetchConditions_newTimesTitle;
+
+  /// Fix dive times: body of the question whether to replace fetched weather; count is the number of dives
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The weather of 1 dive was fetched for its old time.} other{The weather of {count} dives was fetched for their old times.}} Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveLog_fetchConditions_newTimesBody(int count);
+
+  /// Dive page: title of the question asked on save when a dive with fetched weather got another time
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new time?'**
+  String get diveLog_edit_timeWeatherReplace_title;
+
+  /// Dive page: body of the question asked on save whether to replace weather fetched for the old time
+  ///
+  /// In en, this message translates to:
+  /// **'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String get diveLog_edit_timeWeatherReplace_body;
+
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///
   /// In en, this message translates to:
@@ -123252,6 +123588,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.'**
   String get problemReport_discardUnconfirmed;
+
+  /// No description provided for @diveComputer_backup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup computer'**
+  String get diveComputer_backup_title;
+
+  /// No description provided for @diveComputer_backup_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When its dives are merged into another computer\'s, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.'**
+  String get diveComputer_backup_subtitle;
+
+  /// No description provided for @diveComputer_backup_removePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove extra cylinders from past dives'**
+  String get diveComputer_backup_removePast;
+
+  /// No description provided for @diveComputer_backup_removeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove extra cylinders?'**
+  String get diveComputer_backup_removeTitle;
+
+  /// No description provided for @diveComputer_backup_removeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this computer lists these cylinders, on dives another computer is primary for.'**
+  String get diveComputer_backup_removeBody;
+
+  /// No description provided for @diveComputer_backup_unused.
+  ///
+  /// In en, this message translates to:
+  /// **'No pressures or gas switches'**
+  String get diveComputer_backup_unused;
+
+  /// No description provided for @diveComputer_backup_withReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remove cylinders with pressures or a gas switch'**
+  String get diveComputer_backup_withReadings;
+
+  /// Below the option to also remove cylinders with readings; count is diveComputer_backup_count
+  ///
+  /// In en, this message translates to:
+  /// **'{count}. Their readings are removed too.'**
+  String diveComputer_backup_withReadingsNote(String count);
+
+  /// No description provided for @diveComputer_backup_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get diveComputer_backup_remove;
+
+  /// No description provided for @diveComputer_backup_noneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra cylinders found'**
+  String get diveComputer_backup_noneFound;
+
+  /// After removing; count is diveComputer_backup_count
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count}'**
+  String diveComputer_backup_removed(String count);
+
+  /// No description provided for @diveComputer_backup_undoPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be restored'**
+  String get diveComputer_backup_undoPartial;
+
+  /// No description provided for @diveLog_consolidate_unmatchedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinders only on the other computer'**
+  String get diveLog_consolidate_unmatchedTitle;
+
+  /// No description provided for @diveLog_consolidate_unmatchedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked cylinders are added to the dive.'**
+  String get diveLog_consolidate_unmatchedHint;
+
+  /// No description provided for @diveLog_consolidate_unmatchedReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Has pressures or a gas switch'**
+  String get diveLog_consolidate_unmatchedReadings;
+
+  /// No description provided for @diveLog_consolidate_unmatchedEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by you'**
+  String get diveLog_consolidate_unmatchedEdited;
+
+  /// No description provided for @universalImport_label_leaveOutCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out extra cylinders'**
+  String get universalImport_label_leaveOutCylinders;
+
+  /// No description provided for @universalImport_label_leaveOutCylindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.'**
+  String get universalImport_label_leaveOutCylindersSubtitle;
+
+  /// No description provided for @changeLog_label_removeBackupCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a backup computer\'s extra cylinders'**
+  String get changeLog_label_removeBackupCylinders;
+
+  /// How many cylinders on how many dives, used inside other texts
+  ///
+  /// In en, this message translates to:
+  /// **'{cylinders, plural, =1{{cylinders} cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{{dives} dive} other{{dives} dives}}'**
+  String diveComputer_backup_count(int cylinders, int dives);
 }
 
 class _AppLocalizationsDelegate

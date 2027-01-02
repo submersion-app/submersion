@@ -72,9 +72,9 @@ void main() {
   );
 
   test(
-    'upgrade from v830 installs pressure storage and indexed diver timeline',
+    'upgrade from v840 installs pressure storage and preserves populated data',
     () async {
-      final dir = Directory.systemTemp.createTempSync('pressure832');
+      final dir = Directory.systemTemp.createTempSync('pressure842');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/db.sqlite');
       AppDatabase open() =>
@@ -83,12 +83,35 @@ void main() {
       await old.customStatement(
         "INSERT INTO divers (id,name,created_at,updated_at) VALUES ('a','Diver',1,1)",
       );
+      await old.customStatement(
+        'INSERT INTO dive_computers '
+        '(id, diver_id, name, is_backup, created_at, updated_at) '
+        "VALUES ('computer', 'a', 'Backup computer', 1, 1, 1)",
+      );
       await dropChangeLogTriggers(old);
       await old.customStatement('DROP TABLE manual_pressure_observations');
-      await old.customStatement('PRAGMA user_version=830');
+      await old.customStatement('PRAGMA user_version=840');
       await old.close();
       final db = open();
       expect((await db.select(db.divers).getSingle()).name, 'Diver');
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT name, is_backup FROM dive_computers WHERE id = 'computer'",
+                )
+                .getSingle())
+            .read<String>('name'),
+        'Backup computer',
+      );
+      expect(
+        (await db
+                .customSelect(
+                  "SELECT is_backup FROM dive_computers WHERE id = 'computer'",
+                )
+                .getSingle())
+            .read<bool>('is_backup'),
+        isTrue,
+      );
       expect(await db.select(db.manualPressureObservations).get(), isEmpty);
       expect(
         (await db
@@ -99,12 +122,22 @@ void main() {
             .map((r) => r.read<String>('name')),
         contains('idx_manual_pressure_observations_diver_time'),
       );
-      await verifyPressureStorage(db);
+      await db.customStatement(
+        'INSERT INTO manual_pressure_observations '
+        '(id, diver_id, pressure_bar, observed_at, created_at, updated_at) '
+        "VALUES ('upgrade-pressure', 'a', 200, 200, 201, 202)",
+      );
+      final pressure = await db
+          .select(db.manualPressureObservations)
+          .getSingle();
+      expect(pressure.id, 'upgrade-pressure');
+      expect(pressure.pressureBar, 200);
+      expect(pressure.diverId, 'a');
       await db.close();
 
       final raw = sqlite3.open(file.path);
       addTearDown(raw.close);
-      expect(raw.select('PRAGMA user_version').single['user_version'], 832);
+      expect(raw.select('PRAGMA user_version').single['user_version'], 842);
       expect(
         raw
             .select(
@@ -119,7 +152,7 @@ void main() {
   test(
     'before-open repairs pressure storage missing from a current-version file',
     () async {
-      final dir = Directory.systemTemp.createTempSync('pressure832-backstop');
+      final dir = Directory.systemTemp.createTempSync('pressure842-backstop');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/db.sqlite');
       AppDatabase open() =>
@@ -129,7 +162,7 @@ void main() {
         "INSERT INTO divers (id,name,created_at,updated_at) VALUES ('a','Diver',1,1)",
       );
       await old.customStatement('DROP TABLE manual_pressure_observations');
-      await old.customStatement('PRAGMA user_version=832');
+      await old.customStatement('PRAGMA user_version=842');
       await old.close();
 
       final repaired = open();

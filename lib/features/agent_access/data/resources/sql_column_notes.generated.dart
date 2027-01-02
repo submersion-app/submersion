@@ -140,6 +140,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'bluetooth_address': 'Device-local BLE/MAC identifier',
     'connection_type': '"bluetooth", "usb", "ble"',
     'equipment_id': 'The equipment row representing this device as gear, its "gear twin"',
+    'is_backup': 'Only carried as a backup, so a merge leaves out the cylinders only this computer lists',
     'last_download_timestamp': 'Unix timestamp',
     'manufacturer': 'e.g., "Shearwater"',
     'model': 'e.g., "Perdix AI"',

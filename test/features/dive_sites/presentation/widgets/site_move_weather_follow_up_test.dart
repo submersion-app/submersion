@@ -105,6 +105,8 @@ class _Conditions extends Fake implements BulkConditionsService {
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
     Duration? requestTimeout,
+    String? operationId,
+    Future<bool> Function(String diveId)? isWanted,
   }) async {
     runs.add(diveIds);
     return _done(diveIds!.length);

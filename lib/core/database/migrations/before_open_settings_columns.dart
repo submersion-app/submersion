@@ -153,7 +153,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // dive_plans (issue #5924).
     await _assertBailoutGradientFactorColumns();
 
-    // v832 backstop: standalone manual pressure facts for Dive Day (#6339).
+    // v842 backstop: standalone manual pressure facts for Dive Day (#6339).
     await _assertManualPressureObservationSchema();
   }
 }

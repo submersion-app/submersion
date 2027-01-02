@@ -1,7 +1,7 @@
 part of '../app_database_migrations.dart';
 
 extension ManualPressureMigrations on AppDatabase {
-  /// v832: standalone manual pressure facts for Dive Day (#6339).
+  /// v842: standalone manual pressure facts for Dive Day (#6339).
   Future<void> _assertManualPressureObservationSchema() async {
     final m = Migrator(this);
     if (await _tableExists('divers') &&

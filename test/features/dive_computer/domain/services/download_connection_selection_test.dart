@@ -63,6 +63,13 @@ void main() {
     expect(copy.standInSetting, (realSlot: 1, leftSlot: 1));
   });
 
+  test('the backup mark survives the copy too (issue #6410)', () {
+    final copy = computerForDownload(_computer().copyWith(isBackup: true), [
+      _connection('ble', DiveComputerConnectionKind.ble, address: 'AA'),
+    ]);
+    expect(copy.isBackup, isTrue);
+  });
+
   final ble = _connection(
     'ble',
     DiveComputerConnectionKind.ble,

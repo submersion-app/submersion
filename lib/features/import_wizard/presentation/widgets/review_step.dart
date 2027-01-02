@@ -1035,6 +1035,20 @@ class _ImportOptionsSheetState extends State<_ImportOptionsSheet> {
                             widget.notifier.setRetainSourceDiveNumbers(value)
                       : null,
                 ),
+                if (widget.notifier.treatsComputerAsBackup case final asBackup?)
+                  SwitchListTile(
+                    key: const ValueKey('import_treat_as_backup'),
+                    title: Text(
+                      context.l10n.universalImport_label_leaveOutCylinders,
+                    ),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .universalImport_label_leaveOutCylindersSubtitle,
+                    ),
+                    value: asBackup,
+                    onChanged: widget.notifier.setTreatComputerAsBackup,
+                  ),
                 // Session-only override of the diver's saved auto-tag preference
                 // (issue #998 follow-up). Starts from that preference -- whatever
                 // initializeDefaultTag already seeded importTags with -- but

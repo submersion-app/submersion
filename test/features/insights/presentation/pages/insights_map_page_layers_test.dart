@@ -105,7 +105,7 @@ void main() {
       for (final layer in kInsightsMapLayers)
         top(find.byKey(ValueKey('insights_map_layer_${layer.id}'))),
     ];
-    expect(rows, hasLength(20));
+    expect(rows, hasLength(24));
     expect(rows, orderedEquals([...rows]..sort()));
 
     final yourDives = top(inPanel('Your dives'));
@@ -114,13 +114,13 @@ void main() {
     final places = top(inPanel('Places'));
     // Each heading sits above its first layer and below the section before.
     expect(yourDives, lessThan(rows[0]));
-    expect(tracks, inExclusiveRange(rows[7], rows[8]));
-    expect(life, inExclusiveRange(rows[11], rows[12]));
-    expect(places, inExclusiveRange(rows[14], rows[15]));
+    expect(tracks, inExclusiveRange(rows[11], rows[12]));
+    expect(life, inExclusiveRange(rows[15], rows[16]));
+    expect(places, inExclusiveRange(rows[18], rows[19]));
     // Near-misses and Safety findings close the Your dives section.
     expect(
       top(find.byKey(const ValueKey('insights_map_layer_incidents'))),
-      rows[6],
+      rows[10],
     );
   });
 
@@ -259,6 +259,11 @@ void main() {
         'incidents',
         'findings',
         'wishList',
+        // Drawn around the bubble, under every one of these.
+        'seasons',
+        'buddies',
+        'current',
+        'wind',
       },
       photos: [spot],
     );
@@ -360,6 +365,16 @@ void main() {
       locale: const Locale('ar'),
     );
     expect(tester.takeException(), isNull);
+    // The panel's title starts on the line its rows start on.
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    Finder inPanel(String text) => find.descendant(
+      of: find.byType(InsightsMapPanel),
+      matching: find.text(text),
+    );
+    expect(
+      tester.getRect(inPanel(l10n.insights_map_layers_title)).right,
+      tester.getRect(inPanel(l10n.insights_map_layer_sites)).right,
+    );
     for (final selection in const [
       InsightsMapSelection('chambers', 'ch1'),
       InsightsMapSelection('findings', 'a'),

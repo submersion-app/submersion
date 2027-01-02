@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/utils/geo_math.dart';
+import 'package:submersion/features/maps/domain/map_utils.dart';
 
 /// The camera constraint for the app's world maps: stop at the poles but
 /// scroll east and west without end, the way flutter_map repeats the world.
@@ -43,17 +44,28 @@ typedef WorldCopy = ({int shift, MapCamera camera});
 /// blob of that radius: a copy whose world starts just off screen can still
 /// reach it. Away from the seam it adds nothing.
 ///
-/// A CRS that does not repeat the world has one copy: [camera].
-List<WorldCopy> worldCopyCameras(MapCamera camera, {double bleed = 0}) {
+/// [worldCentre] is for a layer whose points were moved with
+/// [aroundWorldCentre], so that the edges of its world are not at 180: every
+/// copy's camera is moved by as much, and each point stays on its pixel.
+///
+/// A CRS that does not repeat the world has one copy, [camera], and no use
+/// for a [worldCentre].
+List<WorldCopy> worldCopyCameras(
+  MapCamera camera, {
+  double bleed = 0,
+  double worldCentre = 0,
+}) {
   final worldWidth = camera.getWorldWidthAtZoom();
   if (worldWidth <= 0) return [(shift: 0, camera: camera)];
 
-  // The canonical world covers x in [0, worldWidth) at this zoom.
-  final left = camera.pixelOrigin.dx;
+  // The layer's world covers x in [0, worldWidth) at this zoom.
+  final left = camera.pixelOrigin.dx - worldCentre / 360 * worldWidth;
   final right = left + camera.size.width;
   final first = ((left - bleed) / worldWidth).floor();
   final last = ((right + bleed - 1) / worldWidth).floor();
-  if (first == 0 && last == 0) return [(shift: 0, camera: camera)];
+  if (worldCentre == 0 && first == 0 && last == 0) {
+    return [(shift: 0, camera: camera)];
+  }
 
   final real = camera.visibleBounds;
   // Padded by half a screen each side, as the cluster plugin pads the real
@@ -63,7 +75,7 @@ List<WorldCopy> worldCopyCameras(MapCamera camera, {double bleed = 0}) {
       x.clamp(0.0, worldWidth) / worldWidth * 360 - 180;
   return [
     for (var shift = first; shift <= last; shift++)
-      if (shift == 0)
+      if (shift == 0 && worldCentre == 0)
         (shift: 0, camera: camera)
       else
         (
@@ -72,7 +84,7 @@ List<WorldCopy> worldCopyCameras(MapCamera camera, {double bleed = 0}) {
             crs: camera.crs,
             center: LatLng(
               camera.center.latitude,
-              camera.center.longitude - 360.0 * shift,
+              camera.center.longitude - worldCentre - 360.0 * shift,
             ),
             zoom: camera.zoom,
             rotation: camera.rotation,
@@ -97,7 +109,9 @@ List<WorldCopy> worldCopyCameras(MapCamera camera, {double bleed = 0}) {
 /// seam would be missing. This draws one cluster layer per visible copy of
 /// the world (see [worldCopyCameras]); away from the seam that is just one.
 /// Clusters never merge across the seam, the same as the plugin's own
-/// clustering, which works in canonical pixels.
+/// clustering, which works in canonical pixels. A layer whose markers must
+/// merge over the date line too moves the seam away from them with
+/// [worldCentre].
 ///
 /// Each copy is keyed by the world it shows, not by its shift. The camera's
 /// longitude wraps as it crosses 180, which relabels every copy's shift by
@@ -106,9 +120,18 @@ List<WorldCopy> worldCopyCameras(MapCamera camera, {double bleed = 0}) {
 /// `zoomToBoundsOnClick`) with it halfway. Counting the wraps keeps each
 /// piece of the world with its own State.
 class WorldWrappedMarkerClusterLayer extends StatefulWidget {
-  const WorldWrappedMarkerClusterLayer({super.key, required this.options});
+  const WorldWrappedMarkerClusterLayer({
+    super.key,
+    required this.options,
+    this.worldCentre = 0,
+  });
 
   final MarkerClusterLayerOptions options;
+
+  /// The longitude the markers' points are counted from: each went through
+  /// [aroundWorldCentre], most likely with [worldCentreFor] them all. The
+  /// bounds of a tapped cluster are counted from there too.
+  final double worldCentre;
 
   @override
   State<WorldWrappedMarkerClusterLayer> createState() =>
@@ -142,7 +165,10 @@ class _WorldWrappedMarkerClusterLayerState
 
     return Stack(
       children: [
-        for (final copy in worldCopyCameras(camera))
+        for (final copy in worldCopyCameras(
+          camera,
+          worldCentre: widget.worldCentre,
+        ))
           MarkerClusterLayer(
             key: ValueKey(copy.shift + _wraps),
             mapController: controller,

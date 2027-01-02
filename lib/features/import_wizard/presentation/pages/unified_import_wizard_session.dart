@@ -87,6 +87,13 @@ class _UnifiedImportWizardState extends State<UnifiedImportWizard> {
                     ),
                     _ => null,
                   },
+                  // The weather for those dives (issue #6272), through the
+                  // app's container: the fetch outlives the wizard.
+                  conditionsFetcher: switch (_adapter) {
+                    DiveComputerAdapter() || UniversalAdapter() =>
+                      downloadConditionsFetcherFor(app.read),
+                    _ => null,
+                  },
                 ),
           ),
         ],
