@@ -187,20 +187,23 @@ void main() {
     expect(_eventLines(tester), hasLength(2));
   });
 
-  testWidgets('a critical ascent alert replaces only computed critical ones', (
+  testWidgets('a critical ascent alert replaces only the flags around it', (
     tester,
   ) async {
-    // A Garmin watch logs critical ascents only (#5447): the computed twin of
-    // one goes, the computed warning elsewhere in the dive stays.
+    // A Garmin watch logs critical ascents only (#5447): the computed flags of
+    // that ascent go, whichever level they have, and those elsewhere stay. All
+    // far enough apart that the chart's pixel merge hides none of them.
     await tester.pumpWidget(
       _chart([
+        _event(240, ProfileEventType.ascentRateWarning, EventSource.computed),
         _event(300, ProfileEventType.ascentRateCritical, EventSource.imported),
-        _event(420, ProfileEventType.ascentRateCritical, EventSource.computed),
+        _event(360, ProfileEventType.ascentRateCritical, EventSource.computed),
+        _event(480, ProfileEventType.ascentRateCritical, EventSource.computed),
         _event(600, ProfileEventType.ascentRateWarning, EventSource.computed),
       ]),
     );
     await tester.pumpAndSettle();
-    expect(_eventLines(tester).map((l) => l.x), [300, 600]);
+    expect(_eventLines(tester).map((l) => l.x), [300, 480, 600]);
   });
 
   testWidgets('the plain Events toggle still hides everything', (tester) async {
