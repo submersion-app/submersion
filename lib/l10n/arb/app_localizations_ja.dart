@@ -35782,6 +35782,176 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'タイムスライダーを表示';
+
+  @override
+  String get insights_map_time_hide => 'タイムスライダーを隠す';
+
+  @override
+  String get insights_map_time_narrowed => '地図にはダイブ履歴の一部が表示されています';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$total本中$shown本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'この表示にダイブはありません';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return '開始: $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return '終了: $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => '比較';
+
+  @override
+  String get insights_map_color_compare => '別のグループと比較';
+
+  @override
+  String get insights_map_option_group => 'グループ';
+
+  @override
+  String get insights_map_reason_noGroup => '比較するグループを保存してください';
+
+  @override
+  String get insights_map_size_eitherGroup => 'いずれかのグループのダイブ';
+
+  @override
+  String get insights_map_compare_even => '同程度';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'ほとんどが$group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return '$groupが多い';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブが両方のグループにあります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count本のダイブが地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return '比較されるのはサイトのみです。他のレイヤーには$groupが表示されます。';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => '比較するグループがありません';
+
+  @override
+  String get insights_map_layer_grid => 'グリッド';
+
+  @override
+  String get insights_map_grid_show => '表示内容';
+
+  @override
+  String get insights_map_grid_followsZoom => 'マスの大きさはズームに合わせて変わります';
+
+  @override
+  String get insights_map_layer_areaTotals => 'エリアの合計';
+
+  @override
+  String get insights_map_area_inView => '表示範囲内';
+
+  @override
+  String get insights_map_area_none => '表示範囲内にダイブはありません';
+
+  @override
+  String get insights_map_area_legend => '合計は表示範囲内のサイトが対象です';
+
+  @override
+  String get insights_map_view_label => 'ビュー';
+
+  @override
+  String get insights_map_view_choose => 'マップビューを選択';
+
+  @override
+  String get insights_map_view_default => 'デフォルト';
+
+  @override
+  String get insights_map_view_custom => 'カスタム';
+
+  @override
+  String get insights_map_view_save => '現在のビューを保存...';
+
+  @override
+  String get insights_map_view_manage => 'ビューを管理';
+
+  @override
+  String get insights_map_view_saveTitle => 'ビューを保存';
+
+  @override
+  String get insights_map_view_rememberPlace => '地図の表示位置を記憶する';
+
+  @override
+  String get insights_map_view_keeps => 'オンのレイヤー、そのオプション、期間を保存します。';
+
+  @override
+  String get insights_map_view_nameNeeded => '名前を入力してください';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return '$max文字以内で入力してください';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => 'この名前のビューは既にあります';
+
+  @override
+  String get insights_map_view_replaceTitle => 'ビューを置き換えますか？';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return '「$name」という名前のビューは既にあります。置き換えますか？';
+  }
+
+  @override
+  String get insights_map_view_replace => '置き換える';
+
+  @override
+  String get insights_map_view_deleteTitle => 'ビューを削除しますか？';
+
+  @override
+  String get insights_map_view_saveFailed => 'ビューを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get insights_map_view_deleteFailed => 'ビューを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get insights_map_views_title => 'マップビュー';
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override

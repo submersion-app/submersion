@@ -58558,6 +58558,276 @@ abstract class AppLocalizations {
   /// **'{speed} or more'**
   String insights_map_wind_stepFrom(String speed);
 
+  /// No description provided for @insights_map_time_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show time slider'**
+  String get insights_map_time_show;
+
+  /// No description provided for @insights_map_time_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide time slider'**
+  String get insights_map_time_hide;
+
+  /// No description provided for @insights_map_time_narrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The map shows part of your dive history'**
+  String get insights_map_time_narrowed;
+
+  /// No description provided for @insights_map_time_shownOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{shown} of {total} dive} other{{shown} of {total} dives}}'**
+  String insights_map_time_shownOf(String shown, String total, int count);
+
+  /// No description provided for @insights_map_time_noDives.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives in this view'**
+  String get insights_map_time_noDives;
+
+  /// No description provided for @insights_map_time_fromHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String insights_map_time_fromHandle(String date);
+
+  /// No description provided for @insights_map_time_toHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'To {date}'**
+  String insights_map_time_toHandle(String date);
+
+  /// No description provided for @insights_map_color_compareHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get insights_map_color_compareHeading;
+
+  /// No description provided for @insights_map_color_compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Against another group'**
+  String get insights_map_color_compare;
+
+  /// No description provided for @insights_map_option_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get insights_map_option_group;
+
+  /// No description provided for @insights_map_reason_noGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a group to compare with'**
+  String get insights_map_reason_noGroup;
+
+  /// No description provided for @insights_map_size_eitherGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in either group'**
+  String get insights_map_size_eitherGroup;
+
+  /// No description provided for @insights_map_compare_even.
+  ///
+  /// In en, this message translates to:
+  /// **'Even'**
+  String get insights_map_compare_even;
+
+  /// No description provided for @insights_map_compare_mostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly {group}'**
+  String insights_map_compare_mostly(String group);
+
+  /// No description provided for @insights_map_compare_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More {group}'**
+  String insights_map_compare_more(String group);
+
+  /// No description provided for @insights_map_compare_both.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive is in both groups} other{{count} dives are in both groups}}'**
+  String insights_map_compare_both(int count);
+
+  /// No description provided for @insights_map_compare_offMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{group}: {count} dive isn\'t on the map} other{{group}: {count} dives aren\'t on the map}}'**
+  String insights_map_compare_offMap(int count, String group);
+
+  /// No description provided for @insights_map_compare_onlySites.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Sites compares. Other layers show {group}.'**
+  String insights_map_compare_onlySites(String group);
+
+  /// No description provided for @insights_map_compare_noGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No group to compare with'**
+  String get insights_map_compare_noGroup;
+
+  /// No description provided for @insights_map_layer_grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get insights_map_layer_grid;
+
+  /// No description provided for @insights_map_grid_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get insights_map_grid_show;
+
+  /// No description provided for @insights_map_grid_followsZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells follow the zoom'**
+  String get insights_map_grid_followsZoom;
+
+  /// No description provided for @insights_map_layer_areaTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Area totals'**
+  String get insights_map_layer_areaTotals;
+
+  /// No description provided for @insights_map_area_inView.
+  ///
+  /// In en, this message translates to:
+  /// **'In view'**
+  String get insights_map_area_inView;
+
+  /// No description provided for @insights_map_area_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives in view'**
+  String get insights_map_area_none;
+
+  /// No description provided for @insights_map_area_legend.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals count the sites in view'**
+  String get insights_map_area_legend;
+
+  /// No description provided for @insights_map_view_label.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get insights_map_view_label;
+
+  /// No description provided for @insights_map_view_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a map view'**
+  String get insights_map_view_choose;
+
+  /// No description provided for @insights_map_view_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get insights_map_view_default;
+
+  /// No description provided for @insights_map_view_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get insights_map_view_custom;
+
+  /// No description provided for @insights_map_view_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current view...'**
+  String get insights_map_view_save;
+
+  /// No description provided for @insights_map_view_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage views'**
+  String get insights_map_view_manage;
+
+  /// No description provided for @insights_map_view_saveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save view'**
+  String get insights_map_view_saveTitle;
+
+  /// No description provided for @insights_map_view_rememberPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember where the map is looking'**
+  String get insights_map_view_rememberPlace;
+
+  /// No description provided for @insights_map_view_keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the layers that are on, their options and the time range.'**
+  String get insights_map_view_keeps;
+
+  /// No description provided for @insights_map_view_nameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get insights_map_view_nameNeeded;
+
+  /// No description provided for @insights_map_view_nameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {max} characters or fewer'**
+  String insights_map_view_nameTooLong(int max);
+
+  /// No description provided for @insights_map_view_nameInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another view has this name'**
+  String get insights_map_view_nameInUse;
+
+  /// No description provided for @insights_map_view_replaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace view?'**
+  String get insights_map_view_replaceTitle;
+
+  /// No description provided for @insights_map_view_replaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A view named \"{name}\" already exists. Replace it?'**
+  String insights_map_view_replaceBody(String name);
+
+  /// No description provided for @insights_map_view_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get insights_map_view_replace;
+
+  /// No description provided for @insights_map_view_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete view?'**
+  String get insights_map_view_deleteTitle;
+
+  /// No description provided for @insights_map_view_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The view could not be saved. Try again.'**
+  String get insights_map_view_saveFailed;
+
+  /// No description provided for @insights_map_view_deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The view could not be deleted. Try again.'**
+  String get insights_map_view_deleteFailed;
+
+  /// No description provided for @insights_map_views_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Map views'**
+  String get insights_map_views_title;
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:

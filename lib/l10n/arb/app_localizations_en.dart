@@ -36902,6 +36902,184 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'Show time slider';
+
+  @override
+  String get insights_map_time_hide => 'Hide time slider';
+
+  @override
+  String get insights_map_time_narrowed =>
+      'The map shows part of your dive history';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown of $total dives',
+      one: '$shown of $total dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'No dives in this view';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'To $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'Compare';
+
+  @override
+  String get insights_map_color_compare => 'Against another group';
+
+  @override
+  String get insights_map_option_group => 'Group';
+
+  @override
+  String get insights_map_reason_noGroup => 'Save a group to compare with';
+
+  @override
+  String get insights_map_size_eitherGroup => 'Dives in either group';
+
+  @override
+  String get insights_map_compare_even => 'Even';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'Mostly $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'More $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives are in both groups',
+      one: '$count dive is in both groups',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count dives aren\'t on the map',
+      one: '$group: $count dive isn\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'Only Sites compares. Other layers show $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'No group to compare with';
+
+  @override
+  String get insights_map_layer_grid => 'Grid';
+
+  @override
+  String get insights_map_grid_show => 'Show';
+
+  @override
+  String get insights_map_grid_followsZoom => 'Cells follow the zoom';
+
+  @override
+  String get insights_map_layer_areaTotals => 'Area totals';
+
+  @override
+  String get insights_map_area_inView => 'In view';
+
+  @override
+  String get insights_map_area_none => 'No dives in view';
+
+  @override
+  String get insights_map_area_legend => 'Totals count the sites in view';
+
+  @override
+  String get insights_map_view_label => 'View';
+
+  @override
+  String get insights_map_view_choose => 'Choose a map view';
+
+  @override
+  String get insights_map_view_default => 'Default';
+
+  @override
+  String get insights_map_view_custom => 'Custom';
+
+  @override
+  String get insights_map_view_save => 'Save current view...';
+
+  @override
+  String get insights_map_view_manage => 'Manage views';
+
+  @override
+  String get insights_map_view_saveTitle => 'Save view';
+
+  @override
+  String get insights_map_view_rememberPlace =>
+      'Remember where the map is looking';
+
+  @override
+  String get insights_map_view_keeps =>
+      'Keeps the layers that are on, their options and the time range.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'Enter a name';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'Use $max characters or fewer';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => 'Another view has this name';
+
+  @override
+  String get insights_map_view_replaceTitle => 'Replace view?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'A view named \"$name\" already exists. Replace it?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'Replace';
+
+  @override
+  String get insights_map_view_deleteTitle => 'Delete view?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'The view could not be saved. Try again.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'The view could not be deleted. Try again.';
+
+  @override
+  String get insights_map_views_title => 'Map views';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
 
   @override

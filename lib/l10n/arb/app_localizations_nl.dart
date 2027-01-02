@@ -37271,6 +37271,186 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'Tijdschuif tonen';
+
+  @override
+  String get insights_map_time_hide => 'Tijdschuif verbergen';
+
+  @override
+  String get insights_map_time_narrowed =>
+      'De kaart toont een deel van je duiken';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown van $total duiken',
+      one: '$shown van $total duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'Geen duiken in deze weergave';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'Vanaf $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'Tot en met $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'Vergelijken';
+
+  @override
+  String get insights_map_color_compare => 'Met een andere groep';
+
+  @override
+  String get insights_map_option_group => 'Groep';
+
+  @override
+  String get insights_map_reason_noGroup =>
+      'Sla een groep op om mee te vergelijken';
+
+  @override
+  String get insights_map_size_eitherGroup => 'Duiken in een van beide groepen';
+
+  @override
+  String get insights_map_compare_even => 'Gelijk';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'Vooral $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'Meer $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken zitten in beide groepen',
+      one: '$count duik zit in beide groepen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count duiken staan niet op de kaart',
+      one: '$group: $count duik staat niet op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'Alleen duikstekken worden vergeleken. Andere lagen tonen $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'Geen groep om mee te vergelijken';
+
+  @override
+  String get insights_map_layer_grid => 'Raster';
+
+  @override
+  String get insights_map_grid_show => 'Tonen';
+
+  @override
+  String get insights_map_grid_followsZoom => 'De vakken volgen het zoomniveau';
+
+  @override
+  String get insights_map_layer_areaTotals => 'Totalen van het gebied';
+
+  @override
+  String get insights_map_area_inView => 'In beeld';
+
+  @override
+  String get insights_map_area_none => 'Geen duiken in beeld';
+
+  @override
+  String get insights_map_area_legend =>
+      'De totalen tellen de duikstekken in beeld';
+
+  @override
+  String get insights_map_view_label => 'Weergave';
+
+  @override
+  String get insights_map_view_choose => 'Kaartweergave kiezen';
+
+  @override
+  String get insights_map_view_default => 'Standaard';
+
+  @override
+  String get insights_map_view_custom => 'Aangepast';
+
+  @override
+  String get insights_map_view_save => 'Huidige weergave opslaan...';
+
+  @override
+  String get insights_map_view_manage => 'Weergaven beheren';
+
+  @override
+  String get insights_map_view_saveTitle => 'Weergave opslaan';
+
+  @override
+  String get insights_map_view_rememberPlace => 'Onthouden waar de kaart staat';
+
+  @override
+  String get insights_map_view_keeps =>
+      'Bewaart de ingeschakelde lagen, hun opties en de periode.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'Voer een naam in';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'Gebruik maximaal $max tekens';
+  }
+
+  @override
+  String get insights_map_view_nameInUse =>
+      'Een andere weergave heeft deze naam al';
+
+  @override
+  String get insights_map_view_replaceTitle => 'Weergave vervangen?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'Er bestaat al een weergave met de naam \"$name\". Vervangen?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'Vervangen';
+
+  @override
+  String get insights_map_view_deleteTitle => 'Weergave verwijderen?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'De weergave kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'De weergave kon niet worden verwijderd. Probeer het opnieuw.';
+
+  @override
+  String get insights_map_views_title => 'Kaartweergaven';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Soortwaarnemingen';
 
   @override

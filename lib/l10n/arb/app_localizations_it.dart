@@ -37516,6 +37516,186 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'Mostra cursore temporale';
+
+  @override
+  String get insights_map_time_hide => 'Nascondi cursore temporale';
+
+  @override
+  String get insights_map_time_narrowed =>
+      'La mappa mostra parte delle tue immersioni';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown di $total immersioni',
+      one: '$shown di $total immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'Nessuna immersione in questa vista';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'Da $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'Fino a $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'Confronta';
+
+  @override
+  String get insights_map_color_compare => 'Con un altro gruppo';
+
+  @override
+  String get insights_map_option_group => 'Gruppo';
+
+  @override
+  String get insights_map_reason_noGroup => 'Salva un gruppo da confrontare';
+
+  @override
+  String get insights_map_size_eitherGroup =>
+      'Immersioni in uno dei due gruppi';
+
+  @override
+  String get insights_map_compare_even => 'In parità';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'Soprattutto $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'Di più $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni sono in entrambi i gruppi',
+      one: '$count immersione è in entrambi i gruppi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count immersioni non sono sulla mappa',
+      one: '$group: $count immersione non è sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'Solo i siti vengono confrontati. Gli altri livelli mostrano $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'Nessun gruppo da confrontare';
+
+  @override
+  String get insights_map_layer_grid => 'Griglia';
+
+  @override
+  String get insights_map_grid_show => 'Mostra';
+
+  @override
+  String get insights_map_grid_followsZoom => 'Le celle seguono lo zoom';
+
+  @override
+  String get insights_map_layer_areaTotals => 'Totali dell\'area';
+
+  @override
+  String get insights_map_area_inView => 'In vista';
+
+  @override
+  String get insights_map_area_none => 'Nessuna immersione in vista';
+
+  @override
+  String get insights_map_area_legend => 'I totali contano i siti in vista';
+
+  @override
+  String get insights_map_view_label => 'Vista';
+
+  @override
+  String get insights_map_view_choose => 'Scegli una vista della mappa';
+
+  @override
+  String get insights_map_view_default => 'Predefinita';
+
+  @override
+  String get insights_map_view_custom => 'Personalizzata';
+
+  @override
+  String get insights_map_view_save => 'Salva vista corrente...';
+
+  @override
+  String get insights_map_view_manage => 'Gestisci viste';
+
+  @override
+  String get insights_map_view_saveTitle => 'Salva vista';
+
+  @override
+  String get insights_map_view_rememberPlace =>
+      'Ricorda la zona mostrata sulla mappa';
+
+  @override
+  String get insights_map_view_keeps =>
+      'Conserva i livelli attivi, le loro opzioni e il periodo.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'Inserisci un nome';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'Massimo $max caratteri';
+  }
+
+  @override
+  String get insights_map_view_nameInUse =>
+      'Un\'altra vista ha già questo nome';
+
+  @override
+  String get insights_map_view_replaceTitle => 'Sostituire la vista?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'Esiste già una vista chiamata \"$name\". Sostituirla?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'Sostituisci';
+
+  @override
+  String get insights_map_view_deleteTitle => 'Eliminare la vista?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'Impossibile salvare la vista. Riprova.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'Impossibile eliminare la vista. Riprova.';
+
+  @override
+  String get insights_map_views_title => 'Viste della mappa';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Avvistamenti di specie';
 
   @override

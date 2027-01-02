@@ -38096,6 +38096,195 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'إظهار شريط الوقت';
+
+  @override
+  String get insights_map_time_hide => 'إخفاء شريط الوقت';
+
+  @override
+  String get insights_map_time_narrowed => 'تعرض الخريطة جزءًا من سجل غطساتك';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown من $total غطسة',
+      many: '$shown من $total غطسة',
+      few: '$shown من $total غطسات',
+      two: '$shown من غطستين',
+      one: '$shown من غطسة واحدة',
+      zero: 'لا غطسات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'لا غطسات في هذا العرض';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'من $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'إلى $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'المقارنة';
+
+  @override
+  String get insights_map_color_compare => 'بمجموعة أخرى';
+
+  @override
+  String get insights_map_option_group => 'المجموعة';
+
+  @override
+  String get insights_map_reason_noGroup => 'احفظ مجموعة للمقارنة بها';
+
+  @override
+  String get insights_map_size_eitherGroup => 'الغطسات في أي من المجموعتين';
+
+  @override
+  String get insights_map_compare_even => 'بالتساوي';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'معظمها $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'أكثر: $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في المجموعتين معًا',
+      many: '$count غطسة في المجموعتين معًا',
+      few: '$count غطسات في المجموعتين معًا',
+      two: 'غطستان في المجموعتين معًا',
+      one: 'غطسة واحدة في المجموعتين معًا',
+      zero: 'لا غطسات في المجموعتين معًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count غطسة ليست على الخريطة',
+      many: '$group: $count غطسة ليست على الخريطة',
+      few: '$group: $count غطسات ليست على الخريطة',
+      two: '$group: غطستان ليستا على الخريطة',
+      one: '$group: غطسة واحدة ليست على الخريطة',
+      zero: '$group: لا توجد غطسات خارج الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'المقارنة في طبقة المواقع فقط. تعرض الطبقات الأخرى $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'لا توجد مجموعة للمقارنة بها';
+
+  @override
+  String get insights_map_layer_grid => 'الشبكة';
+
+  @override
+  String get insights_map_grid_show => 'عرض';
+
+  @override
+  String get insights_map_grid_followsZoom => 'تتبع الخلايا مستوى التكبير';
+
+  @override
+  String get insights_map_layer_areaTotals => 'إجماليات المنطقة';
+
+  @override
+  String get insights_map_area_inView => 'ضمن العرض';
+
+  @override
+  String get insights_map_area_none => 'لا غطسات ضمن العرض';
+
+  @override
+  String get insights_map_area_legend => 'تحسب الإجماليات المواقع ضمن العرض';
+
+  @override
+  String get insights_map_view_label => 'طريقة العرض';
+
+  @override
+  String get insights_map_view_choose => 'اختر طريقة عرض للخريطة';
+
+  @override
+  String get insights_map_view_default => 'الافتراضية';
+
+  @override
+  String get insights_map_view_custom => 'مخصصة';
+
+  @override
+  String get insights_map_view_save => 'حفظ العرض الحالي...';
+
+  @override
+  String get insights_map_view_manage => 'إدارة طرق العرض';
+
+  @override
+  String get insights_map_view_saveTitle => 'حفظ طريقة العرض';
+
+  @override
+  String get insights_map_view_rememberPlace =>
+      'تذكّر المكان الذي تعرضه الخريطة';
+
+  @override
+  String get insights_map_view_keeps =>
+      'تحتفظ بالطبقات المفعّلة وخياراتها والنطاق الزمني.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'أدخل اسمًا';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'استخدم $max حرفًا أو أقل';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => 'توجد طريقة عرض أخرى بهذا الاسم';
+
+  @override
+  String get insights_map_view_replaceTitle => 'استبدال طريقة العرض؟';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'توجد طريقة عرض باسم \"$name\" بالفعل. هل تريد استبدالها؟';
+  }
+
+  @override
+  String get insights_map_view_replace => 'استبدال';
+
+  @override
+  String get insights_map_view_deleteTitle => 'حذف طريقة العرض؟';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'تعذّر حفظ طريقة العرض. حاول مرة أخرى.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'تعذّر حذف طريقة العرض. حاول مرة أخرى.';
+
+  @override
+  String get insights_map_views_title => 'طرق عرض الخريطة';
+
+  @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
 
   @override
