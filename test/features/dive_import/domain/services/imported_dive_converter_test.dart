@@ -34,6 +34,19 @@ void main() {
 
       expect(converter.convert(imported).diveMode, DiveMode.unspecified);
     });
+
+    test('marks imports without a source mode unspecified', () {
+      final imported = ImportedDive(
+        sourceId: 'garmin-unknown-mode',
+        source: ImportSource.garmin,
+        startTime: DateTime.utc(2026, 1, 1),
+        endTime: DateTime.utc(2026, 1, 1, 0, 30),
+        maxDepth: 2,
+        profile: const [],
+      );
+
+      expect(converter.convert(imported).diveMode, DiveMode.unspecified);
+    });
     group('convert', () {
       test('maps basic fields from ImportedDive to Dive', () {
         final importedDive = ImportedDive(

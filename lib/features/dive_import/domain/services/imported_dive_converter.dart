@@ -51,11 +51,7 @@ class ImportedDiveConverter {
     final dive = Dive(
       id: id,
       diverId: diverId,
-      diveMode:
-          importedDive.diveMode ??
-          (importedDive.source == ImportSource.appleWatch
-              ? DiveMode.unspecified
-              : DiveMode.oc),
+      diveMode: importedDive.diveMode ?? DiveMode.unspecified,
       diveNumber: diveNumber,
       dateTime: importedDive.startTime,
       entryTime: importedDive.startTime,

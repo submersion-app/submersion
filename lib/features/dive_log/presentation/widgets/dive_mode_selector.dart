@@ -64,7 +64,7 @@ class DiveModeSelector extends StatelessWidget {
           value: mode,
           label: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(mode.name.toUpperCase(), maxLines: 1),
+            child: Text(mode.localizedName(context.l10n), maxLines: 1),
           ),
           tooltip: mode.localizedName(context.l10n),
         );

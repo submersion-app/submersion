@@ -23,13 +23,13 @@ void main() {
     await pump(tester);
 
     for (final label in [
-      'OC',
-      'CCR',
-      'SCR',
-      'GAUGE',
-      'FREEDIVE',
-      'SNORKELING',
-      'UNSPECIFIED',
+      'Open Circuit',
+      'Closed Circuit Rebreather',
+      'Semi-Closed Rebreather',
+      'Gauge',
+      'Freedive',
+      'Snorkeling',
+      'Unspecified',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
@@ -40,7 +40,7 @@ void main() {
     }
 
     // Longest label stays on a single line, scaled to fit its segment.
-    final gauge = find.text('GAUGE');
+    final gauge = find.text('Gauge');
     expect(tester.widget<Text>(gauge).maxLines, 1);
     expect(
       find.ancestor(of: gauge, matching: find.byType(FittedBox)),
