@@ -6,11 +6,15 @@ import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/components_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/condition_findings_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_manufacturer_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_clocks_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -336,6 +340,49 @@ void main() {
         ),
       );
       expect(line, findsNothing);
+    });
+  }
+
+  // The card shows a linked record's pages only while the item's brand and
+  // model still name it.
+  for (final (model, announced) in [('Crystal', true), ('Teapot', false)]) {
+    testWidgets('hidden manufacturer pages of a linked $model are '
+        '${announced ? '' : 'not '}announced', (tester) async {
+      final catalogue = EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 11, 27),
+          records: const [
+            EquipmentCatalogueRecord(
+              id: 'apex-crystal',
+              manufacturer: 'Apex',
+              model: 'Crystal',
+              type: EquipmentType.mask,
+              links: EquipmentCatalogueLinks(
+                product: 'https://example.com/crystal',
+              ),
+            ),
+          ],
+        ),
+      );
+      final item = mask.copyWith(
+        notes: '',
+        model: model,
+        catalogueId: 'apex-crystal',
+      );
+      await pumpGearPage(
+        tester,
+        locale: _en,
+        item: item,
+        settingsNotifier: settings(
+          EquipmentTypeSections.fromJson('{"mask":{"manufacturer":false}}'),
+        ),
+        extraOverrides: [
+          equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+        ],
+      );
+      expect(line, announced ? findsOneWidget : findsNothing);
+      expect(manufacturerRecordShown(item, catalogue) != null, announced);
     });
   }
 

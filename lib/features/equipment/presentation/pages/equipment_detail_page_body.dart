@@ -105,13 +105,12 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       case EquipmentDetailSectionId.notes:
         return equipment.notes.trim().isNotEmpty;
       case EquipmentDetailSectionId.manufacturer:
-        final catalogueId = equipment.catalogueId;
-        if (catalogueId == null) return false;
-        final record = ref
-            .watch(equipmentCatalogueProvider)
-            .value
-            ?.byId(catalogueId);
-        return record != null && !record.links.isEmpty;
+        return equipment.catalogueId != null &&
+            manufacturerRecordShown(
+                  equipment,
+                  ref.watch(equipmentCatalogueProvider).value,
+                ) !=
+                null;
       case EquipmentDetailSectionId.linkedFiles:
         final files = ref.watch(mediaForEquipmentProvider(equipmentId));
         return files.hasError ||
