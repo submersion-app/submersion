@@ -26,6 +26,10 @@ void main() {
         'Sites',
         'Dive density',
         'Journey lines',
+        'Seasons',
+        'Buddies',
+        'Current',
+        'Wind',
         'Entry and exit points',
         'Records and extremes',
         'Planned dives',
@@ -53,7 +57,12 @@ void main() {
       // The catalogue lists each section's layers together, in group order.
       expect(
         [for (final l in kInsightsMapLayers) l.group.index],
-        [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3],
+        [
+          ...List.filled(12, 0),
+          ...List.filled(4, 1),
+          ...List.filled(3, 2),
+          ...List.filled(5, 3),
+        ],
       );
     });
 
@@ -73,7 +82,13 @@ void main() {
           'journey',
           'trips',
           'gpsTracks',
-          // A site not dived has no bubble to sit on.
+          // Drawn around the bubble of a site, so under it.
+          'seasons',
+          'buddies',
+          'current',
+          'wind',
+          // Over all four: a merged mark of theirs takes every tap in its
+          // box, which would leave a site not dived beside it untappable.
           'undived',
           'sites',
           // Above the site bubbles: a track anchored at its site has its

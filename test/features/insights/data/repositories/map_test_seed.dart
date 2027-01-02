@@ -11,6 +11,9 @@ class MapTestSeed {
 
   String _id(String prefix) => '$prefix-${_next++}';
 
+  /// A fresh id, for the rows seeded by an extension in a file of its own.
+  String nextId(String prefix) => _id(prefix);
+
   Future<String> diver({String name = 'Test Diver'}) async {
     final id = _id('diver');
     await db
@@ -116,6 +119,11 @@ class MapTestSeed {
     double? altitude,
     DateTime? entryTime,
     String? diveCenterId,
+    String? currentDirection,
+    String? currentStrength,
+    String? windDirection,
+    double? windSpeed,
+    String? buddyText,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -154,6 +162,11 @@ class MapTestSeed {
             outingId: Value(outingId),
             altitude: Value(altitude),
             entryTime: Value(entryTime?.millisecondsSinceEpoch),
+            currentDirection: Value(currentDirection),
+            currentStrength: Value(currentStrength),
+            windDirection: Value(windDirection),
+            windSpeed: Value(windSpeed),
+            buddy: Value(buddyText),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),

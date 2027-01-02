@@ -216,6 +216,14 @@ class DiveComputerNotifier
     _ref.invalidate(diveComputerByIdProvider(id));
   }
 
+  /// Marks one computer as a backup or not (issue #6410).
+  Future<void> setBackup(String id, bool isBackup) async {
+    await _repository.setBackup(id, isBackup);
+    await _load();
+    _ref.invalidate(allDiveComputersProvider);
+    _ref.invalidate(diveComputerByIdProvider(id));
+  }
+
   /// Sets one computer's sidemount stand-in setting (issue #5484), where
   /// its page edits nothing in place.
   Future<void> setSidemountStandIn(

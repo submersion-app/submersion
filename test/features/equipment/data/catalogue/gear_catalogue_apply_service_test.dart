@@ -45,9 +45,13 @@ EquipmentItem _item(String id, {String? link}) => EquipmentItem(
 /// Fails the write of item 'b', the way a full disk would.
 class _FailingRepository extends EquipmentRepository {
   @override
-  Future<void> updateEquipment(EquipmentItem item, {bool notify = true}) {
+  Future<void> updateEquipment(
+    EquipmentItem item, {
+    bool notify = true,
+    bool moveClocks = true,
+  }) {
     if (item.id == 'b') throw StateError('disk full');
-    return super.updateEquipment(item, notify: notify);
+    return super.updateEquipment(item, notify: notify, moveClocks: moveClocks);
   }
 }
 

@@ -9200,6 +9200,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'Dirección de la corriente';
 
   @override
+  String get diveLog_edit_hint_currentDirection => 'Hacia donde fluye el agua';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'Intensidad de la corriente';
 
   @override
@@ -16622,6 +16625,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Editar etiquetas';
+
+  @override
+  String get equipment_bulkType_action => 'Cambiar tipo';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ordenadores de buceo o transmisores conectados conservan su tipo',
+      one: '1 ordenador de buceo o transmisor conectado conserva su tipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Ya es del tipo $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -37245,6 +37268,258 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => 'Temporadas';
+
+  @override
+  String get insights_map_layer_buddies => 'Compañeros';
+
+  @override
+  String get insights_map_layer_current => 'Corriente';
+
+  @override
+  String get insights_map_layer_wind => 'Viento';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing =>
+      'Enero arriba, en sentido horario';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'De menos a más inmersiones, según el mes con más actividad de cada punto';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives en $count meses',
+      one: '$dives en $count mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'Mes con más actividad: $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'Compañero';
+
+  @override
+  String get insights_map_buddies_all => 'Todos los compañeros';
+
+  @override
+  String get insights_map_buddies_noneToPick =>
+      'No hay compañeros en esta vista';
+
+  @override
+  String get insights_map_buddies_others => 'Otros';
+
+  @override
+  String get insights_map_buddies_noLinked => 'Sin compañero vinculado';
+
+  @override
+  String get insights_map_buddies_legendShare =>
+      'Proporción de las inmersiones de cada punto';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones nombran a un compañero solo en el texto',
+      one: '$count inmersión nombra a un compañero solo en el texto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones con compañero no tienen punto en el mapa',
+      one: '$count inmersión con compañero no tiene punto en el mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones sin compañero vinculado',
+      one: '$count inmersión sin compañero vinculado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count de $total inmersiones con $name',
+      one: '$count de $total inmersión con $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'Sin una dirección única';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'Hasta dos direcciones por punto. Toca una flecha para verlas todas.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'Las flechas apuntan hacia donde fluye el agua';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones de esta vista no tienen corriente registrada',
+      one: '$count inmersión de esta vista no tiene corriente registrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'La corriente de $count inmersiones sin punto en el mapa no se dibuja',
+      one: 'La corriente de $count inmersión sin punto en el mapa no se dibuja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Corriente registrada en $count de $total inmersiones',
+      one: 'Corriente registrada en $count de $total inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, casi siempre ligera';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, casi siempre moderada';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, casi siempre fuerte';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, intensidad no registrada';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (intensidad registrada en $count)';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'Solo intensidad';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'Las flechas apuntan hacia donde sopla el viento. Un viento del norte apunta al sur.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones de esta vista no tienen viento registrado',
+      one: '$count inmersión de esta vista no tiene viento registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'El viento de $count inmersiones sin punto en el mapa no se dibuja',
+      one: 'El viento de $count inmersión sin punto en el mapa no se dibuja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Viento registrado en $count de $total inmersiones',
+      one: 'Viento registrado en $count de $total inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, $speed de media';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, velocidad no registrada';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (velocidad registrada en $count)';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'Calma';
+
+  @override
+  String get insights_map_wind_speedOnly => 'Solo velocidad';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return 'Menos de $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return 'De $from a menos de $to';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed o más';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle =>
       'Avistamientos de especies';
 
@@ -38443,6 +38718,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Países visitados';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'No hay inmersiones en un sitio con país';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Error al cargar las fronteras';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'El primer país de cada año y después una bandera por cada cambio de país';
+
+  @override
+  String get insights_geographic_crossings_title => 'Fronteras cruzadas';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'No hay regiones exploradas';
@@ -45736,7 +46031,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia';
+      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia y obtener el tiempo de las inmersiones con posición conocida';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77555,6 +77850,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Lagos sin conexión';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      '¿Datos meteorológicos de las nuevas horas?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Los datos meteorológicos de $count inmersiones se obtuvieron para sus horas anteriores.',
+      one:
+          'Los datos meteorológicos de 1 inmersión se obtuvieron para su hora anterior.',
+    );
+    return '$_temp0 ¿Sustituirlos por los de la hora corregida? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      '¿Datos meteorológicos de la nueva hora?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Los datos meteorológicos de esta inmersión se obtuvieron para su hora anterior. ¿Sustituirlos por los de la hora corregida? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       '¿Tiempo del nuevo punto de buceo?';
 
@@ -79927,4 +80247,93 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Tu último envío no tuvo respuesta, así que este informe puede ser ya público. Si lo descartas, no podrás seguirlo ni quitarlo desde aquí.';
+
+  @override
+  String get diveComputer_backup_title => 'Ordenador de respaldo';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Al combinar sus inmersiones con las de otro ordenador, se omiten las botellas que solo figuran en este. Se conservan las botellas con presiones o un cambio de gas.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Quitar botellas adicionales de inmersiones anteriores';
+
+  @override
+  String get diveComputer_backup_removeTitle => '¿Quitar botellas adicionales?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Estas botellas solo figuran en este ordenador, en inmersiones cuyo ordenador principal es otro.';
+
+  @override
+  String get diveComputer_backup_unused => 'Sin presiones ni cambios de gas';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Quitar también las botellas con presiones o un cambio de gas';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. También se quitan sus lecturas.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Quitar';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'No se encontraron botellas adicionales';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Se quitó: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'No se pudo restaurar todo';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Botellas solo en el otro ordenador';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Las botellas marcadas se añaden a la inmersión.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Tiene presiones o un cambio de gas';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Editada por ti';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Omitir botellas adicionales';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Para un ordenador de respaldo: al combinar una inmersión, no se añaden las botellas que solo figuran en este ordenador. Se conservan las botellas con presiones o un cambio de gas.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Botellas adicionales de un ordenador de respaldo quitadas';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders botellas',
+      one: '$cylinders botella',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives inmersiones',
+      one: '$dives inmersión',
+    );
+    return '$_temp0 en $_temp1';
+  }
 }

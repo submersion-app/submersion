@@ -40,6 +40,8 @@ If a value has changed since the entry, Submersion shows you the value in the en
 
 Undoing an import keeps any record that later data still uses, such as a site one of your other dives is at, and lists what it kept and why.
 
+When you moved dives to another time and chose **Replace** for their weather, the new weather belongs to the same entry. Reverting the entry brings back the old weather together with the old times.
+
 A revert is a new change. It appears in the log, it reaches your other devices like any other edit, and it can be reverted too.
 
 Some changes cannot be reverted, and the entry says why: the record has gone, the record it belonged to has gone, or an app update changed how that value is stored.

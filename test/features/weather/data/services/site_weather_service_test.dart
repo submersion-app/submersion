@@ -14,6 +14,7 @@ import 'package:submersion/features/weather/data/services/bulk_conditions_servic
 import 'package:submersion/features/weather/data/services/site_weather_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 
+import '../../../../helpers/derived_refresh_recorder.dart';
 import '../../../../helpers/test_database.dart';
 
 String _payload({bool empty = false}) {
@@ -138,6 +139,24 @@ void main() {
       [for (final d in dives) (d.id, d.hasOwnFix)],
       [('new', false), ('half-fix', false), ('own-fix', true), ('old', false)],
     );
+  });
+
+  test('has what is worked out from the replaced dives built again', () async {
+    await insertDive('d1', extra: fetched);
+    final moved = service(answering(_payload()));
+    final refreshes = recordDerivedRefreshes();
+
+    final result = await moved.replace(
+      's1',
+      await moved.divesAt('s1'),
+      position: here,
+    );
+
+    expect(result.filled, 1);
+    expect(refreshes.summaries, [
+      {'d1'},
+    ]);
+    expect(refreshes.metrics, refreshes.summaries);
   });
 
   test('keeps to the given diver', () async {

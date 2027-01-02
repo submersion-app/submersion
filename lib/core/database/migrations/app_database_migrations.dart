@@ -103,6 +103,7 @@ part 'helpers/regulator_suggestion_migrations.dart';
 part 'helpers/certification_archive_migrations.dart';
 part 'helpers/derived_metrics_migrations.dart';
 part 'helpers/dive_computer_auto_download_migrations.dart';
+part 'helpers/dive_computer_backup_migrations.dart';
 part 'helpers/dive_computer_connection_migrations.dart';
 part 'helpers/dive_computer_stand_in_migrations.dart';
 part 'helpers/transmitter_rental_migrations.dart';

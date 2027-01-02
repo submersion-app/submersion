@@ -1,7 +1,9 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/buddies_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/chambers_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/coverage_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/current_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/density_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/dive_centres_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/entry_exit_layer.dart';
@@ -14,11 +16,13 @@ import 'package:submersion/features/insights/presentation/map/layers/photo_densi
 import 'package:submersion/features/insights/presentation/map/layers/photos_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/planned_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/records_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/seasons_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sightings_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/trips_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/undived_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/underwater_routes_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/wind_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/wish_list_layer.dart';
 
 /// Every Insights map layer, in the order the layers panel lists them
@@ -28,6 +32,10 @@ const List<InsightsMapLayer> kInsightsMapLayers = [
   SitesLayer(),
   DensityLayer(),
   JourneyLayer(),
+  SeasonsLayer(),
+  BuddiesLayer(),
+  CurrentLayer(),
+  WindLayer(),
   EntryExitLayer(),
   RecordsLayer(),
   PlannedLayer(),

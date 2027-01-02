@@ -23,6 +23,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///
 /// [onlyCopies] says every secondary is a same-computer copy of a stretch of
 /// the target, so the SnackBar does not announce an additional computer.
+/// [leaveOutTankIds] is as in [DiveConsolidationService.apply].
 Future<void> runDiveConsolidation({
   required BuildContext context,
   required DiveConsolidationService service,
@@ -30,6 +31,7 @@ Future<void> runDiveConsolidation({
   required List<String> secondaryDiveIds,
   required VoidCallback onConsolidated,
   ConsolidationAlignment? alignment,
+  Set<String>? leaveOutTankIds,
   bool onlyCopies = false,
 }) async {
   final l10n = context.l10n;
@@ -41,6 +43,7 @@ Future<void> runDiveConsolidation({
       targetDiveId: targetDiveId,
       secondaryDiveIds: secondaryDiveIds,
       alignment: alignment,
+      leaveOutTankIds: leaveOutTankIds,
     );
   } catch (e) {
     // ArgumentError carries a mappable invalid-consolidation reason;

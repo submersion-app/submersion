@@ -38,6 +38,8 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 
 QualityUnitFormatters buildQualityUnitFormatters(WidgetRef ref) =>
     qualityUnitFormattersFor(ref.watch(unitFormatterProvider));
@@ -210,7 +212,9 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
                 ? null
                 : SnackBarAction(
                     label: l10n.dataQuality_action_undo,
-                    onPressed: () => unawaited(undo()),
+                    onPressed: () => unawaited(
+                      runRepairUndo(undo, messenger: messenger, l10n: l10n),
+                    ),
                   ),
           ),
         );
@@ -234,15 +238,35 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
         // The widening lookup runs inside withUndo so a failed read is
         // reported like any failed repair: the card drops this Future, so
         // an escaped error would make the tap do nothing at all.
-        await withUndo(
-          () async => executor.shiftTimes(
-            diveIds: choice.widen
-                ? await executor.divesInSameImport(f.diveId)
-                : [f.diveId],
+        final conditions = ref.read(bulkConditionsServiceProvider);
+        await withUndo(() async {
+          final diveIds = choice.widen
+              ? await executor.divesInSameImport(f.diveId)
+              : [f.diveId];
+          final result = await executor.shiftTimes(
+            diveIds: diveIds,
             offset: choice.offset,
             findingId: f.id,
-          ),
-        );
+          );
+          final undoShift = result.undo;
+          if (undoShift == null || choice.offset == Duration.zero || !mounted) {
+            return result;
+          }
+          // Asked before the message with Undo shows, which a dialog over it
+          // would outlast. Undo puts the old weather back with the old times,
+          // as does reverting the shift from the change log (issue #6272).
+          final undoWeather = await offerWeatherForNewTimes(
+            context: context,
+            service: conditions,
+            diveIds: diveIds.toSet(),
+            operationId: result.operationId,
+          );
+          if (undoWeather == null) return result;
+          return RepairResult.applied(() async {
+            await undoShift();
+            await undoWeather();
+          });
+        });
       case SourceClockShiftRepair(:final sourceId, :final suggestedOffset):
         // Read the source as it is now: the finding's computerId is as of
         // its last scan, and only a source naming a registered computer
@@ -373,13 +397,26 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
         )) {
           return;
         }
-        await withUndo(
-          () => executor.setPrimarySource(
+        if (!mounted) return;
+        final conditions = ref.read(bulkConditionsServiceProvider);
+        await withUndo(() async {
+          final before = await readWeatherTimes(conditions, {diveId});
+          final result = await executor.setPrimarySource(
             diveId: diveId,
             sourceId: sourceId,
             findingId: f.id,
-          ),
-        );
+          );
+          // The dive takes the time of its new primary source. Asked before
+          // the message shows, as after a time shift (issue #6272).
+          if (mounted) {
+            await offerWeatherForMovedDives(
+              context: context,
+              service: conditions,
+              before: before,
+            );
+          }
+          return result;
+        });
       case SplitSourceRepair(:final diveId, :final sourceId):
         // Split does not return a RepairResult, so withUndo cannot wrap it.
         // It still has to report a failure: it refuses a source that no

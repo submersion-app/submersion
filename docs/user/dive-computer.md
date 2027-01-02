@@ -165,6 +165,23 @@ For a single dive from anywhere, such as a file import, open the dive's **Cylind
 
 Turning the setting off changes nothing at once: new downloads keep the computer's gases again, and a dive the setting fixed goes back to the computer's version the next time you re-parse it. A dive you fixed with **Make sidemount pair** keeps your change.
 
+### A backup computer
+
+A computer you only carry as a backup often has gases set up that you did not take on the dive. When its dives are merged into your main computer's, each of those gases would become an extra cylinder.
+
+Turn on **Backup computer** on the computer's page to leave them out. From then on, a merge works like this:
+
+- A cylinder both computers list stays one cylinder, and keeps the pressures of either.
+- A cylinder only the backup lists is left out, unless it has pressures, a gas switch or something you entered yourself.
+- If your main computer recorded no cylinder to breathe from, the backup's are all added.
+- The gas the backup was set to (the diluent, or the first back gas) stays when your main computer does not list it, even if other cylinders match, so the backup's own recording is still calculated with the right gas.
+
+On a dive where the backup is the primary computer, or the only source, its cylinders count as usual. A cylinder you entered by hand counts as the primary's: when you merge the backup into a dive you logged yourself with a cylinder, its extra cylinders are left out, even if it was the only computer you wore.
+
+You can decide differently for one import: on the review step of a dive computer download, open **Options** and change **Leave out extra cylinders**. In **Combine dives**, every cylinder only the other computer lists has a tick of its own, and your main computer is selected as the primary one even if the backup started first.
+
+For dives merged earlier, unlock the page and choose **Remove extra cylinders from past dives** under the setting. Submersion shows how many cylinders on how many dives it would remove. Cylinders with pressures or a gas switch are only included if you tick them. Cylinders you added or edited stay, as do any that came from a file import. An edit made before Submersion kept track of them, or one that has since left the change log, cannot be recognized, so look through the dives afterwards if you corrected cylinders long ago. The removal is one entry in the [change log](change-log.md), so you can undo it there.
+
 ## Using more than one computer
 
 Many divers wear two computers for redundancy, or switch between a primary and a backup. Submersion handles this in two ways.

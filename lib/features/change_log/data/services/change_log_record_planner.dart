@@ -6,6 +6,7 @@ import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/change_log/change_log_rewrites.dart';
 import 'package:submersion/core/database/change_log/change_log_trigger_sql.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
@@ -16,6 +17,22 @@ String _keyOf(ChangeLogEvent event) =>
 
 String _rootKeyOf(ChangeLogEvent event) =>
     changeLogRecordKey(event.root.table, event.root.id);
+
+/// The columns a fetch of a dive's weather writes
+/// (`DiveRepository.fillDiveConditions`), as the change log names them.
+const Set<String> _weatherFillColumns = {
+  'wind_speed',
+  'wind_direction',
+  'cloud_cover',
+  'precipitation',
+  'humidity',
+  'weather_code',
+  'weather_conditions',
+  'air_temp',
+  'surface_pressure',
+  'weather_source',
+  'weather_fetched_at',
+};
 
 /// A WHERE clause and its values.
 typedef _ReadingSql = ({String sql, List<Variable<Object>> variables});
@@ -424,11 +441,19 @@ class ChangeLogRecordPlanner {
 
   /// Whether anything happened to the record, or to a row that belongs to
   /// it, after [event]'s entry, or in it after [plannedUpTo].
+  ///
+  /// The weather a download fetches in the background is filed under its
+  /// import dive by dive (issue #6272), so it can land after the plan was
+  /// made. That is the import's own doing, and not a change since: nobody
+  /// touched the dive. It is told apart by what it is, an update of an
+  /// import's that wrote weather columns only. A diver's save is never filed
+  /// under an import.
   Future<bool> _changedSince(ChangeLogEvent event, int? plannedUpTo) async {
     final later = await _db
         .customSelect(
-          'SELECT 1 FROM change_log_events WHERE id > ? '
-          'AND (operation_id IS NULL OR operation_id != ? OR id > ?) '
+          'SELECT 1 FROM change_log_events e WHERE id > ? '
+          'AND (operation_id IS NULL OR operation_id != ? '
+          'OR (id > ? AND NOT $_isImportWeatherSql)) '
           'AND ((table_name = ? AND record_id = ?) '
           'OR (root_table = ? AND root_id = ?)) LIMIT 1',
           variables: [
@@ -444,4 +469,14 @@ class ChangeLogRecordPlanner {
         .get();
     return later.isNotEmpty;
   }
+
+  /// Whether the event `e` is weather an import's background fetch wrote.
+  static final _isImportWeatherSql =
+      "(e.table_name = 'dives' AND e.action = 'U' "
+      'AND EXISTS (SELECT 1 FROM change_log_operations o '
+      'WHERE o.id = e.operation_id '
+      "AND o.source = '${ChangeLogSource.import.name}') "
+      'AND NOT EXISTS (SELECT 1 FROM change_log_fields f '
+      'WHERE f.event_id = e.id AND f.column_name NOT IN '
+      "(${_weatherFillColumns.map((c) => "'$c'").join(', ')})))";
 }

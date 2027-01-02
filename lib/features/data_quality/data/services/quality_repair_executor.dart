@@ -60,14 +60,21 @@ typedef RepairUndo = Future<void> Function();
 /// would only have it reopened by the very next scan, and writing an
 /// unchanged profile stacks another edited-profile layer for no reason.
 class RepairResult {
-  const RepairResult.applied([this.undo]) : changed = true;
-  const RepairResult.noChange() : changed = false, undo = null;
+  const RepairResult.applied([this.undo, this.operationId]) : changed = true;
+  const RepairResult.noChange()
+    : changed = false,
+      undo = null,
+      operationId = null;
 
   /// Whether anything was written.
   final bool changed;
 
   /// Inverse of the write, when the operation has one.
   final RepairUndo? undo;
+
+  /// The change log operation the write was filed under, for a caller with
+  /// more to add to it. Given by [QualityRepairExecutor.shiftTimes] alone.
+  final String? operationId;
 }
 
 /// Executes data repairs with one uniform contract: write -> single notify ->
@@ -206,7 +213,7 @@ class QualityRepairExecutor {
       });
       SyncEventBus.notifyLocalChange();
       _rescan(diveIds);
-    });
+    }, ChangeLogScope.currentOperationId);
   }
 
   /// Whether [sourceId] names a registered computer now, so "fix this

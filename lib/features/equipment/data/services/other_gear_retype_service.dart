@@ -1,10 +1,16 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
+import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/domain/entities/other_gear_retype.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_type_from_name.dart';
 
@@ -106,22 +112,50 @@ class OtherGearRetypeService {
   /// Puts back each item in [receipt] that is still exactly as the retype
   /// left it. An item edited, retyped again or deleted since, on this device
   /// or by a sync, is skipped rather than overwritten: Undo reverses only
-  /// its own change. Each item is written in its own transaction, as in
-  /// [apply].
-  Future<RetypeUndoResult> undo(RetypeReceipt receipt) async {
-    var restored = 0;
+  /// its own change, and so with the service clocks a retype cleared. Each
+  /// item is written in its own transaction, as in [apply]; History shows
+  /// them as one change. An item goes back on its host only when the host is
+  /// still there, is of a type that can hold it and, if it was retyped too,
+  /// got its own type back; one that was only taken off its host is skipped
+  /// when the host did not.
+  Future<RetypeUndoResult> undo(RetypeReceipt receipt) => ChangeLogScope.bulk(
+    DatabaseService.instance.databaseOrNull,
+    label: ChangeLogLabels.bulkEdit,
+    body: () => _undo(receipt),
+  );
+
+  Future<RetypeUndoResult> _undo(RetypeReceipt receipt) async {
+    final retyped = {for (final change in receipt.retyped) change.id};
+    final restored = <String>{};
     var skipped = 0;
     var failed = 0;
-    for (final change in receipt.retyped) {
+    for (final change in [...receipt.retyped, ...receipt.detached]) {
+      if (receipt.detached.contains(change) &&
+          !restored.contains(change.before.parentEquipmentId)) {
+        skipped++;
+        continue;
+      }
       try {
         final undone = await _repository.transaction(() async {
           final current = await _repository.getEquipmentById(change.id);
           if (current != change.after) return false;
-          await _repository.updateEquipment(change.before);
+          final hostId = change.before.parentEquipmentId;
+          // A bulk change lists a host before what came off it, so the
+          // host's own undo is settled by now.
+          final hostSettled =
+              !retyped.contains(hostId) || restored.contains(hostId);
+          await _repository.updateEquipment(
+            _restorable(
+              change,
+              onHost: hostSettled && await _hostTakes(change.before),
+            ),
+            moveClocks: false,
+          );
+          await _restoreClocks(change);
           return true;
         });
         if (undone) {
-          restored++;
+          restored.add(change.id);
         } else {
           skipped++;
         }
@@ -135,10 +169,67 @@ class OtherGearRetypeService {
       }
     }
     return RetypeUndoResult(
-      restored: restored,
+      restored: restored.length,
       skipped: skipped,
       failed: failed,
     );
+  }
+
+  /// Whether the host [item] is fitted to is still stored, with a type that
+  /// can hold it: a sync or an edit can have changed it since.
+  Future<bool> _hostTakes(EquipmentItem item) async {
+    final hostId = item.parentEquipmentId;
+    if (hostId == null) return false;
+    final host = await _repository.getEquipmentById(hostId);
+    return host != null && parentTypesFor(item.type).contains(host.type);
+  }
+
+  /// [change]'s item as it was. The name of a linked seller or buyer stays
+  /// as the retype refreshed it: the old one would read as typed by hand and
+  /// drop the link (issue #5140). Unless [onHost], it stays fitted to what
+  /// the retype left it fitted to.
+  static EquipmentItem _restorable(RetypedItem change, {required bool onHost}) {
+    final fittedTo = change.after.parentEquipmentId;
+    var item = onHost
+        ? change.before
+        : change.before.copyWith(
+            parentEquipmentId: fittedTo,
+            clearParentEquipmentId: fittedTo == null,
+          );
+    for (final role in GearContactRole.values) {
+      final linked =
+          role.buddyIdOf(item) != null || role.diveCenterIdOf(item) != null;
+      final name = change.after.attrText(role.attrKey);
+      if (linked && name != null) item = withContactName(item, role, name);
+    }
+    return item;
+  }
+
+  /// Puts back the baseline of each clock the retype took it from, unless
+  /// the clock was given another since. The rest of the clock stays as it is
+  /// now, so an interval changed in the meantime is kept.
+  Future<void> _restoreClocks(RetypedItem change) async {
+    if (change.clearedClocks.isEmpty) return;
+    final schedules = ServiceScheduleRepository();
+    final current = {
+      for (final clock in await schedules.getSchedulesForEquipment(change.id))
+        clock.id: clock,
+    };
+    for (final cleared in change.clearedClocks) {
+      final ClearedServiceClock(:before, :after) = cleared;
+      final clock = current[after.id];
+      if (clock == null ||
+          clock.anchorDate != after.anchorDate ||
+          clock.anchorSetAt != after.anchorSetAt) {
+        continue;
+      }
+      await schedules.updateSchedule(
+        clock.copyWith(
+          anchorDate: before.anchorDate,
+          anchorSetAt: before.anchorSetAt,
+        ),
+      );
+    }
   }
 
   static bool _takesThickness(EquipmentType type) =>

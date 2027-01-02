@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/presentation/insights_dive_filters.dart';
 import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/insights/presentation/widgets/country_crossings_card.dart';
 import 'package:submersion/features/insights/presentation/widgets/expandable_ranking_list.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filtered_scaffold.dart';
 import 'package:submersion/features/insights/presentation/widgets/stat_section_card.dart';
@@ -23,6 +25,8 @@ class InsightsGeographicPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildCountriesSection(context, ref),
+          const SizedBox(height: Spacing.s16),
+          const CountryCrossingsCard(),
           const SizedBox(height: 16),
           _buildRegionsSection(context, ref),
           const SizedBox(height: 16),

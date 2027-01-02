@@ -9009,6 +9009,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'כיוון זרם';
 
   @override
+  String get diveLog_edit_hint_currentDirection => 'הכיוון שאליו המים זורמים';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'עוצמת זרם';
 
   @override
@@ -16276,6 +16279,25 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'עריכת תגיות';
+
+  @override
+  String get equipment_bulkType_action => 'שינוי סוג';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מחשבי צלילה או משדרים מחוברים שומרים על הסוג שלהם',
+      one: 'מחשב צלילה או משדר מחובר אחד שומר על הסוג שלו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'כבר מסוג $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -36350,6 +36372,253 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => 'עונות';
+
+  @override
+  String get insights_map_layer_buddies => 'שותפים';
+
+  @override
+  String get insights_map_layer_current => 'זרם';
+
+  @override
+  String get insights_map_layer_wind => 'רוח';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => 'ינואר למעלה, עם כיוון השעון';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'מפחות ליותר צלילות, ביחס לחודש הפעיל ביותר בכל אתר';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives ב-$count חודשים',
+      one: '$dives בחודש אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'החודש הפעיל ביותר: $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'שותף';
+
+  @override
+  String get insights_map_buddies_all => 'כל השותפים';
+
+  @override
+  String get insights_map_buddies_noneToPick => 'אין שותפים בתצוגה זו';
+
+  @override
+  String get insights_map_buddies_others => 'אחרים';
+
+  @override
+  String get insights_map_buddies_noLinked => 'ללא שותף מקושר';
+
+  @override
+  String get insights_map_buddies_legendShare => 'חלק מהצלילות בכל אתר';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות מציינות שותף רק בטקסט',
+      one: 'צלילה אחת מציינת שותף רק בטקסט',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות עם שותף אין אתר על המפה',
+      one: 'לצלילה אחת עם שותף אין אתר על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות ללא שותף מקושר',
+      one: 'צלילה אחת ללא שותף מקושר',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count מתוך $total צלילות עם $name',
+      one: '$count מתוך צלילה אחת עם $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'אין כיוון יחיד';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'עד שני כיוונים לאתר. הקישו על חץ כדי לראות את כולם.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'החצים מצביעים לכיוון שאליו המים זורמים';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות בתצוגה זו לא נרשם זרם',
+      one: 'לצלילה אחת בתצוגה זו לא נרשם זרם',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הזרם ב-$count צלילות ללא אתר על המפה אינו מצויר',
+      one: 'הזרם בצלילה אחת ללא אתר על המפה אינו מצויר',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'זרם נרשם ב-$count מתוך $total צלילות',
+      one: 'זרם נרשם ב-$count מתוך צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, לרוב קל';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, לרוב מתון';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, לרוב חזק';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, העוצמה לא נרשמה';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (העוצמה נרשמה ב-$count)';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'עוצמה בלבד';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'החצים מצביעים לכיוון שאליו הרוח נושבת. רוח צפונית מצביעה דרומה.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות בתצוגה זו לא נרשמה רוח',
+      one: 'לצלילה אחת בתצוגה זו לא נרשמה רוח',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הרוח ב-$count צלילות ללא אתר על המפה אינה מצוירת',
+      one: 'הרוח בצלילה אחת ללא אתר על המפה אינה מצוירת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'רוח נרשמה ב-$count מתוך $total צלילות',
+      one: 'רוח נרשמה ב-$count מתוך צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, $speed בממוצע';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, המהירות לא נרשמה';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (המהירות נרשמה ב-$count)';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'ללא רוח';
+
+  @override
+  String get insights_map_wind_speedOnly => 'מהירות בלבד';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return 'פחות מ-$speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from עד פחות מ-$to';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed ומעלה';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override
@@ -37520,6 +37789,26 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'מדינות שביקרת בהן';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'אין צלילות באתר שמוגדרת לו מדינה';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'שגיאה בטעינת גבולות המדינות';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'המדינה הראשונה בכל שנה, ואז דגל לכל מעבר למדינה אחרת';
+
+  @override
+  String get insights_geographic_crossings_title => 'גבולות מדינה שנחצו';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'לא נחקרו אזורים';
@@ -44641,7 +44930,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה';
+      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה, ומזג האוויר יאוחזר לצלילות שמיקומן ידוע';
 
   @override
   String get settings_siteMatch_usePhone_title => 'שימוש במיקום הטלפון';
@@ -75963,6 +76252,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'אגמים לא מקוונים';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'מזג האוויר לזמנים החדשים?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מזג האוויר של $count צלילות אוחזר עבור הזמנים הישנים.',
+      one: 'מזג האוויר של צלילה אחת אוחזר עבור הזמן הישן.',
+    );
+    return '$_temp0 להחליף אותו במזג האוויר בזמן המתוקן? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'מזג האוויר לזמן החדש?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'מזג האוויר של צלילה זו אוחזר עבור הזמן הישן. להחליף אותו במזג האוויר בזמן המתוקן? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'מזג האוויר באתר הצלילה החדש?';
 
@@ -78291,4 +78602,79 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'לא התקבלה תשובה לשליחה האחרונה, ולכן ייתכן שהדיווח כבר גלוי לכולם. אחרי המחיקה לא יהיה אפשר לעקוב אחריו או להסיר אותו כאן.';
+
+  @override
+  String get diveComputer_backup_title => 'מחשב גיבוי';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'כשהצלילות שלו ממוזגות לצלילות של מחשב אחר, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'הסרת בלונים מיותרים מצלילות קודמות';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'להסיר בלונים מיותרים?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'רק המחשב הזה מפרט את הבלונים האלה, בצלילות שבהן מחשב אחר הוא הראשי.';
+
+  @override
+  String get diveComputer_backup_unused => 'ללא לחצים או החלפות גז';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'להסיר גם בלונים עם לחצים או החלפת גז';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. גם הקריאות שלהם יוסרו.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'הסרה';
+
+  @override
+  String get diveComputer_backup_noneFound => 'לא נמצאו בלונים מיותרים';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'הוסרו: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'לא ניתן היה לשחזר הכול';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'בלונים שנמצאים רק במחשב השני';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'בלונים מסומנים יתווספו לצלילה.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'יש לחצים או החלפת גז';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'נערך על ידך';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'לא להוסיף בלונים מיותרים';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'למחשב גיבוי: בעת מיזוג צלילה, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'הוסרו בלונים מיותרים של מחשב גיבוי';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'בלונים: $cylinders, צלילות: $dives';
+  }
 }

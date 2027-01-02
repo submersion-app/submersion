@@ -21,6 +21,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_del
 import 'package:submersion/features/equipment/presentation/widgets/equipment_default_view_empty_state.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_share.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_transfer.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_type.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/print_passport_labels.dart';
@@ -656,9 +657,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
   /// checked item active, or none of them -- so the action never has to guess
   /// what a mixed selection means.
   ///
-  /// Edit tags works on any selection (issue #1942). It comes last, so the
+  /// Edit tags works on any selection (issue #1942). It comes third, so the
   /// pane's single inline slot stays with Retire and it lands in the
-  /// overflow there, while the app bar shows all three.
+  /// overflow there, while the app bar shows all three. Change type (issue
+  /// #6234) and the rest follow in the overflow.
   List<BulkAction> _bulkActions(List<EquipmentItem> equipment) {
     bool everyChecked(Set<String> ids, bool Function(EquipmentItem) test) {
       final checked = equipment.where((e) => ids.contains(e.id));
@@ -702,6 +704,22 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
           ref,
           equipmentIds: _selectedIds.toList(),
         ),
+      ),
+      BulkAction(
+        id: 'changeType',
+        icon: Icons.category,
+        label: context.l10n.equipment_bulkType_action,
+        onInvoke: () {
+          final ids = _selectedIds;
+          return changeEquipmentTypes(
+            context,
+            ref,
+            items: [
+              for (final e in equipment)
+                if (ids.contains(e.id)) e,
+            ],
+          );
+        },
       ),
       BulkAction(
         id: 'moveToLocation',
