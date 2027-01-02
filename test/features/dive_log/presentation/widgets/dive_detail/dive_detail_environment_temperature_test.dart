@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -13,6 +15,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
+import '../../../../../helpers/material_fonts.dart';
 
 DiveProfilePoint _p(int t, double? temp) =>
     DiveProfilePoint(timestamp: t, depth: 12, temperature: temp);
@@ -26,6 +29,16 @@ void main() {
     profile: [_p(0, 28), _p(60, 28), _p(120, 28)],
   );
 
+  // A real font, as the test font's square glyphs are far wider than text.
+  // The engine cannot unload a font, so the family is named for this file
+  // alone. Read here: file reads in a testWidgets body deadlock.
+  const fontFamily = 'EnvironmentCardRoboto';
+  setUpAll(
+    () => (FontLoader(
+      fontFamily,
+    )..addFont(materialFont('Roboto-Regular'))).load(),
+  );
+
   // A minute each at 12, 16 and 20 degrees.
   final rising = [_p(0, 12), _p(60, 16), _p(120, 20), _p(180, 20)];
 
@@ -37,8 +50,17 @@ void main() {
     Locale locale = const Locale('en'),
     bool loading = false,
     RecordEditController<Dive>? controller,
+    bool onPage = false,
   }) async {
-    final section = DiveEnvironmentSection(dive: dive);
+    final Widget section = onPage
+        ? Theme(
+            data: ThemeData(fontFamily: fontFamily),
+            child: Padding(
+              padding: EdgeInsets.all(DiveDetailLayout.detailed.pagePadding),
+              child: DiveEnvironmentSection(dive: dive),
+            ),
+          )
+        : DiveEnvironmentSection(dive: dive);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -174,27 +196,54 @@ void main() {
     expect(find.text('Water Temp\n(max/min/avg)'), findsNothing);
   });
 
-  testWidgets('fits a phone width in every language', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 800);
-    addTearDown(tester.view.reset);
-    for (final locale in AppLocalizations.supportedLocales) {
-      // The widest values: three digits and a decimal in Fahrenheit.
-      await pump(
-        tester,
-        dive.copyWith(profile: [_p(0, 38.2), _p(60, 38.3), _p(120, 38.4)]),
-        locale: locale,
-        settings: const AppSettings(
-          temperatureUnit: TemperatureUnit.fahrenheit,
-        ),
-      );
-      final l10n = lookupAppLocalizations(locale);
-      expect(tester.takeException(), isNull, reason: '$locale');
-      expect(
-        find.text(l10n.diveLog_detail_label_waterTempMaxMinAvg),
-        findsOneWidget,
-        reason: '$locale',
-      );
-    }
-  });
+  // The widest values: three digits and a decimal in Fahrenheit, with the
+  // room a 320 px phone leaves them under the page's own padding.
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('keeps the three on one line on a narrow phone in every '
+        'language at text size $scale', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 1600);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in AppLocalizations.supportedLocales) {
+        await pump(
+          tester,
+          dive.copyWith(
+            profile: [_p(0, 38.2), _p(60, 38.3), _p(120, 38.4), _p(180, 38.4)],
+          ),
+          locale: locale,
+          settings: const AppSettings(
+            temperatureUnit: TemperatureUnit.fahrenheit,
+          ),
+          onPage: true,
+        );
+        final l10n = lookupAppLocalizations(locale);
+        expect(tester.takeException(), isNull, reason: '$locale');
+        expect(
+          find.text(l10n.diveLog_detail_label_waterTempMaxMinAvg),
+          findsOneWidget,
+          reason: '$locale',
+        );
+
+        final value = tester.renderObject<RenderParagraph>(
+          find.textContaining('101.1°F'),
+        );
+        final lines = {
+          for (final box in value.getBoxesForSelection(
+            TextSelection(
+              baseOffset: 0,
+              extentOffset: value.text.toPlainText().length,
+            ),
+          ))
+            box.top.round(),
+        };
+        expect(lines, hasLength(1), reason: '$locale');
+        final shown = tester.getRect(find.textContaining('101.1°F'));
+        final card = tester.getRect(find.byType(Card));
+        expect(shown.left, greaterThanOrEqualTo(card.left), reason: '$locale');
+        expect(shown.right, lessThanOrEqualTo(card.right), reason: '$locale');
+      }
+    });
+  }
 }

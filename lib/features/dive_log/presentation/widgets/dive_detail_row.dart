@@ -16,6 +16,7 @@ class DiveDetailRow extends StatelessWidget {
     required this.value,
     this.sourceName,
     this.copyable = false,
+    this.valueOnOneLine = false,
   });
 
   /// Leading, muted field name (e.g. "Dive Type").
@@ -30,10 +31,14 @@ class DiveDetailRow extends StatelessWidget {
   /// Offers the value for copying, as [DetailRow.copyValue] describes.
   final bool copyable;
 
+  /// Keeps the value whole, as [DetailRow.valueOnOneLine] describes.
+  final bool valueOnOneLine;
+
   @override
   Widget build(BuildContext context) {
     return DetailRow(
       label: label,
+      valueOnOneLine: valueOnOneLine,
       copyValue: copyable && DetailRow.canCopy(value) ? value : null,
       value: Row(
         mainAxisSize: MainAxisSize.min,

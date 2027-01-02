@@ -211,6 +211,7 @@ class DiveEnvironmentSection extends ConsumerWidget {
                 if (showsWaterTemps)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_waterTempMaxMinAvg,
+                    valueOnOneLine: true,
                     // Isolated one by one, so that in right-to-left text they
                     // run in the order the label names them.
                     value: waterTemps == null
