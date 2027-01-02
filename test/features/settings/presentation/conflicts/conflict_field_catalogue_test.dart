@@ -205,6 +205,39 @@ void main() {
     expect(conflictFieldFor('equipment', 'purchaseDate').kind, FieldKind.date);
   });
 
+  test(
+    'manual pressures distinguish endpoints, cylinder changes and links',
+    () {
+      const entity = 'manualPressureObservations';
+      String display(String key, Object value) => formatConflictValue(
+        l10n: l10n,
+        units: const UnitFormatter(AppSettings()),
+        field: conflictFieldFor(entity, key),
+        value: value,
+      );
+      for (final entry in const {
+        'boundary': 'Start / End',
+        'cylinderLabel': 'Cylinder name',
+        'cylinderRole': 'Cylinder role',
+        'context': 'Event',
+        'assignmentConfirmed': 'Linked',
+      }.entries) {
+        expect(conflictFieldFor(entity, entry.key).label(l10n), entry.value);
+      }
+      expect(display('boundary', 'start'), 'Start Pressure');
+      expect(display('boundary', 'end'), 'End Pressure');
+      expect(display('context', 'fill'), 'Gas fill');
+      expect(display('context', 'swap'), 'Swap');
+      expect(display('cylinderRole', 'bailout'), 'Bailout');
+      expect(display('cylinderLabel', 'Left AL80'), 'Left AL80');
+      expect(display('assignmentConfirmed', true), 'Yes');
+      expect(display('assignmentConfirmed', false), 'No');
+      for (final key in ['boundary', 'context']) {
+        expect(display(key, 'future-value'), 'future-value');
+      }
+    },
+  );
+
   test('people and planning fields', () {
     expect(
       conflictFieldFor('diverWeightEntries', 'heightCm').kind,

@@ -2835,6 +2835,11 @@ class SyncService {
           ),
           (type: 'incidents', records: data.incidents, hasUpdatedAt: true),
           (
+            type: 'manualPressureObservations',
+            records: data.manualPressureObservations,
+            hasUpdatedAt: true,
+          ),
+          (
             type: 'equipmentObservations',
             records: data.equipmentObservations,
             hasUpdatedAt: true,
@@ -4099,6 +4104,7 @@ class SyncService {
     'diveSafetyFindings': false,
     'emergencyChambers': true,
     'incidents': true,
+    'manualPressureObservations': true,
     'equipmentObservations': true,
     'equipmentFindings': false,
     'gasSwitches': false,
@@ -4531,6 +4537,10 @@ class SyncService {
       (field: 'observationId', parent: 'equipmentObservations', nullable: true),
     ],
     // v202: a gear check-in; the item is required, the dive optional.
+    'manualPressureObservations': [
+      (field: 'diverId', parent: 'divers', nullable: true),
+      (field: 'diveId', parent: 'dives', nullable: true),
+    ],
     'equipmentObservations': [
       (field: 'diverId', parent: 'divers', nullable: true),
       (field: 'equipmentId', parent: 'equipment', nullable: false),

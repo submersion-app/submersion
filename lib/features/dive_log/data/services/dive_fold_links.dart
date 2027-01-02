@@ -35,6 +35,7 @@ class DiveFoldLinks {
 
   Map<String, TableInfo> get _tables => {
     'diveCenterGearNotes': _db.diveCenterGearNotes,
+    'manualPressureObservations': _db.manualPressureObservations,
     'equipmentObservations': _db.equipmentObservations,
     'incidents': _db.incidents,
     'preDiveSessions': _db.preDiveSessions,

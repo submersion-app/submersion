@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_step.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
+import 'package:submersion/features/dive_day/presentation/manual_pressure_capture.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
 import 'package:submersion/features/dive_day/presentation/save_spot_as_site.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_dives_list.dart';
@@ -265,6 +266,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
       // has its times only.
       final notice = _startNotice(outcome, l10n);
       if (marked && notice != null) _say(messenger, notice);
+      if (marked && notice == null) _offerPressure('start', diverId);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to start the recording',
@@ -275,11 +277,39 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     }
   }
 
+  // A non-blocking shortcut. A pressure is never required to mark a dive.
+  void _offerPressure(String boundary, String? diverId) {
+    if (!mounted ||
+        diverId == null ||
+        ref.read(currentDiverIdProvider) != diverId) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        persist: false,
+        content: Text(
+          boundary == 'start'
+              ? context.l10n.diveLog_tank_label_startPressure
+              : context.l10n.diveLog_tank_label_endPressure,
+        ),
+        action: SnackBarAction(
+          label: 'Record pressure',
+          onPressed: () {
+            if (mounted && ref.read(currentDiverIdProvider) == diverId) {
+              showManualPressureCapture(context, ref, boundary: boundary);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> _enterWater(String diverId) async {
     final failed = context.l10n.diveDay_saveFailed;
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(diveMarkServiceProvider).enteredWater(diverId: diverId);
+      _offerPressure('start', diverId);
     } catch (e, stackTrace) {
       _log.error('Failed to mark a dive', error: e, stackTrace: stackTrace);
       _say(messenger, failed);
@@ -292,7 +322,10 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final dive = await ref.read(diveMarkServiceProvider).surfaced();
-      if (dive != null && mounted) _openDebrief(dive.id);
+      if (dive != null && mounted) {
+        _openDebrief(dive.id);
+        _offerPressure('end', dive.diverId);
+      }
     } catch (e, stackTrace) {
       _log.error(
         'Failed to mark a dive surfaced',
@@ -349,6 +382,10 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
           onEnd: _end,
           lastSurfacedAt: lastOut == null ? null : surfacedAt(lastOut),
           onSaveSpot: () => saveSpotAsSite(context, ref),
+          onRecordPressure: diverId == null
+              ? null
+              : () => showManualPressureCapture(context, ref),
+          pressureSummary: const ManualPressureDaySummary(),
         ),
         list: _listBuilder(dives),
       ),
@@ -360,6 +397,10 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
               ? null
               : () => _enterWaterFromReady(diverId),
           notice: _startNotice(_startProblem, l10n),
+          onRecordPressure: diverId == null
+              ? null
+              : () => showManualPressureCapture(context, ref),
+          pressureSummary: const ManualPressureDaySummary(),
           summary: dives.isEmpty
               ? null
               : DiveDaySummaryCard(

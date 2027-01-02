@@ -152,5 +152,8 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v820 backstop: the bailout gradient factors on diver_settings and
     // dive_plans (issue #5924).
     await _assertBailoutGradientFactorColumns();
+
+    // v842 backstop: standalone manual pressure facts for Dive Day (#6339).
+    await _assertManualPressureObservationSchema();
   }
 }

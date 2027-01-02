@@ -207,6 +207,10 @@ class SyncRepository {
     // v202: gear check-ins. The serializer wires them in the condition
     // findings phase; registering the clock target now keeps the hlc census
     // honest about the table carrying a clock column.
+    'manualPressureObservations': (
+      table: 'manual_pressure_observations',
+      pk: 'id',
+    ),
     'equipmentObservations': (table: 'equipment_observations', pk: 'id'),
     // equipment_findings has no hlc (it rides on the equipment row's clock)
     // and equipment_condition_reviews is device-local: neither belongs here.

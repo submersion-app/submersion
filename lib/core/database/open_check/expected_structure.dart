@@ -129,6 +129,7 @@ const Set<String> kRawIndexes = {
   'idx_gas_switches_dive_id',
   'idx_gps_track_points_local_track_id',
   'idx_library_site_notes_site',
+  'idx_manual_pressure_observations_diver_time',
   'idx_media_connector_account',
   'idx_media_dive_center_id',
   'idx_media_dive_taken',

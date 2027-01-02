@@ -268,5 +268,10 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v842: standalone, timestamped manual pressure facts captured from Dive
+    // Day without a draft, cylinder inventory or connectivity (#6339).
+    if (from < 842) await _assertManualPressureObservationSchema();
+    if (from < 842) await reportProgress();
   }
 }

@@ -109,6 +109,7 @@ void main() {
     'dive_health_records': 'diveHealthRecords',
     'sightings': 'sightings',
     'incidents': 'incidents',
+    'manual_pressure_observations': 'manualPressureObservations',
     'certifications': 'certifications',
     'documents': 'documents',
     'document_pages': 'documentPages',

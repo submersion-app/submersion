@@ -32,6 +32,7 @@ import 'package:submersion/core/database/tables/open_check_tables.dart';
 import 'package:submersion/core/database/tables/owner_link_tables.dart';
 import 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
+import 'package:submersion/core/database/tables/manual_pressure_tables.dart';
 import 'package:submersion/core/database/tables/media_tables.dart';
 import 'package:submersion/core/database/tables/pre_dive_tables.dart';
 import 'package:submersion/core/database/tables/quality_tables.dart';
@@ -87,6 +88,7 @@ export 'package:submersion/core/database/tables/open_check_tables.dart';
 export 'package:submersion/core/database/tables/owner_link_tables.dart';
 export 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
+export 'package:submersion/core/database/tables/manual_pressure_tables.dart';
 export 'package:submersion/core/database/tables/media_tables.dart';
 export 'package:submersion/core/database/tables/pre_dive_tables.dart';
 export 'package:submersion/core/database/tables/quality_tables.dart';
@@ -214,6 +216,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     EquipmentObservations,
     EquipmentFindings,
     EquipmentConditionReviews,
+    ManualPressureObservations,
     GasSwitches,
     TankPressureSeries,
     TideRecords,
@@ -404,7 +407,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 840;
+  static const int currentSchemaVersion = 842;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2403,6 +2406,9 @@ class AppDatabase extends _$AppDatabase {
     // #6410). Defaulted off, no backfill; the floor does not move. Numbered
     // 840: main holds 830, and open PRs claim up to 837 and 850.
     840,
+    // v842: standalone manual pressure observations captured independently of
+    // a dive (#6339). Additive synced table; v841 is reserved by #6045.
+    842,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

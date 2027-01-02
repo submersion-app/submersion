@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value, Variable;
+import 'package:submersion/features/dive_day/data/manual_pressure_observation_repository.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion;
@@ -239,6 +240,12 @@ class DiveExtras {
   Future<void> finish() async {
     final lastLake = ctx.plan.dives.lastWhere(
       (d) => d.destination.key == 'home',
+    );
+    await ManualPressureObservationRepository().create(
+      diverId: DemoSeedContext.diverId,
+      pressureBar: 205,
+      observedAt: lastLake.start.subtract(const Duration(minutes: 20)),
+      boundary: 'start',
     );
     await EquipmentObservationRepository().create(
       equipmentId: ctx.equipment['drysuit']!,
