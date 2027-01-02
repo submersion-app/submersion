@@ -3032,6 +3032,7 @@
   "diveLog_detail_errorLoading": "Fout bij laden van duik",
   "diveLog_detail_label_airTemp": "Luchttemp.",
   "diveLog_detail_label_avgDepth": "Gem. diepte",
+  "diveLog_detail_label_waterTempMaxMinAvg": "Watertemp.\n(max/min/gem.)",
   "diveLog_detail_label_buddy": "Buddy",
   "diveLog_detail_label_currentDirection": "Stromingsrichting",
   "diveLog_detail_label_currentStrength": "Stromingssterkte",

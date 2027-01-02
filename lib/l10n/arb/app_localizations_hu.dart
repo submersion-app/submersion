@@ -8551,6 +8551,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Átlag mélység';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Vízhőm.\n(max/min/átlag)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Búvártárs';
 
   @override

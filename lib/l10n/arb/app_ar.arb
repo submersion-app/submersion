@@ -3032,6 +3032,7 @@
   "diveLog_detail_errorLoading": "خطأ في تحميل الغوصة",
   "diveLog_detail_label_airTemp": "درجة حرارة الهواء",
   "diveLog_detail_label_avgDepth": "متوسط العمق",
+  "diveLog_detail_label_waterTempMaxMinAvg": "حرارة الماء\n(أعلى/أدنى/متوسط)",
   "diveLog_detail_label_buddy": "زميل الغوص",
   "diveLog_detail_label_currentDirection": "اتجاه التيار",
   "diveLog_detail_label_currentStrength": "قوة التيار",

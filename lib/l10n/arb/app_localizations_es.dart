@@ -8570,6 +8570,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Profundidad media';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Temp. del agua\n(máx/mín/media)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Compañero';
 
   @override

@@ -8391,6 +8391,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'עומק ממוצע';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'טמפ\' מים\n(מרבית/מזערית/ממוצעת)';
+
+  @override
   String get diveLog_detail_label_buddy => 'שותף';
 
   @override

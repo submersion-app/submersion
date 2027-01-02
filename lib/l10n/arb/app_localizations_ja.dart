@@ -8244,6 +8244,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均水深';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
+
+  @override
   String get diveLog_detail_label_buddy => 'バディ';
 
   @override
