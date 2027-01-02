@@ -2886,6 +2886,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Restablecer el ancho de la lista';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Cambiar el tamaño del panel principal';
 
@@ -17141,6 +17145,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pdf_signerBuddy => 'Compañero';
 
   @override
+  String get pdf_signerDiver => 'Buceador';
+
+  @override
   String get pdf_signerInstructor => 'Instructor';
 
   @override
@@ -21151,6 +21158,94 @@ class AppLocalizationsEs extends AppLocalizations {
       'Riesgo de contradifusión isobárica entre dos gases';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Tu ritmo respiratorio, de una inmersión registrada o de tus datos';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Elegir una inmersión';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Quitar la inmersión';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Rellena los datos desde una inmersión registrada o introdúcelos tú.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'El tiempo y la profundidad del registro no incluyen el tiempo en superficie.';
+
+  @override
+  String get gasCalculators_rmv_airNote =>
+      'Los datos introducidos se calculan como aire. Para otro gas, elige una inmersión registrada.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'No se cuenta: falta el tamaño o una presión, o la presión no ha bajado.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Es una inmersión con rebreather. Respiras del circuito, así que las presiones de las botellas no muestran tu RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'En esta inmersión se ha usado un Avelo Hydrotank. Su presión no muestra el gas usado, así que no hay RMV.';
+
+  @override
+  String get gasCalculators_rmv_surfaceSupply =>
+      'Esta inmersión se hizo con suministro desde superficie. La manguera no tiene una presión que muestre el gas usado, así que no hay RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Introduce el tamaño de la botella, ambas presiones, el tiempo de inmersión y la profundidad media para ver tu RMV.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Falta: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'La presión final debe ser menor que la inicial.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gas usado';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gas usado ÷ (tiempo de inmersión × presión ambiente)';
+
+  @override
+  String get gasCalculators_rmv_formulaSurface =>
+      'RMV = gas usado ÷ (tiempo de inmersión × presión ambiente + tiempo en superficie × presión en superficie)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Usar en el plan';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Planificar el consumo con $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Este RMV supera el rango de la calculadora de consumo.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calcular RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'Calcular RMV de una inmersión';
+
+  @override
   String get gasCalculators_tab_density => 'Densidad del gas';
 
   @override
@@ -25150,6 +25245,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Aplicar a todas las inmersiones';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Solo se usa en las inmersiones en circuito abierto';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Llenar $tank';
   }
@@ -25606,7 +25705,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Límites de profundidad, mezclas, consumo de gas y llenado';
+      'Límites de profundidad, mezclas y consumo de gas';
 
   @override
   String get planning_card_gasCalculators_title => 'Calculadoras de gas';
@@ -26956,7 +27055,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Visualización y captura de firma de compañero/instructor';
+      'Firmas del buceador, el compañero y el instructor';
 
   @override
   String get diveDetailSection_equipment_name => 'Equipo';
@@ -28970,6 +29069,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_cloudSync_provider_git_subtitle =>
       'Cualquier servidor Git';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Los datos eliminados siguen en el historial de este repositorio. Para quitarlos, sincronice desde una app de Submersion instalada.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Antes, permita force push en esta rama en los ajustes de GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea o Forgejo';
 
   @override
   String settings_cloudSync_provider_git_lastReset(String date) {
@@ -34649,6 +34760,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este token no puede enviar cambios al repositorio. Concédale acceso de escritura al contenido del repositorio.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Este repositorio de GitLab es público, y GitLab publicaría su dirección de correo con cada cambio hecho en un navegador. Haga privado el repositorio o use la app instalada.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Este servidor no está disponible en un navegador. GitHub, GitLab, Gitea y Forgejo sí lo están. Para cualquier otro, use la app instalada.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Cree un repositorio vacío para Submersion, o conecte antes este desde la app instalada.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub no puede añadir una rama a un repositorio vacío desde un navegador. Añada un README al repositorio en GitHub e inténtelo de nuevo.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'El índice de archivos de la rama $branch es de una versión más reciente de Submersion. La sincronización se detuvo para no perder archivos; actualice Submersion o elija otra rama.';
   }
@@ -34758,8 +34885,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'GitLab: cree un token de acceso personal o de proyecto con el ámbito write_repository. Los tokens de GitLab caducan en menos de un año.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: cree un token de acceso personal o de proyecto con el ámbito api. Los tokens de GitLab caducan en menos de un año.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Use un token de acceso o una contraseña que pueda enviar cambios a este repositorio.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'En un navegador, este servidor debe usar GitLab, Gitea o Forgejo. Cree un token de acceso con el ámbito api en GitLab, o write:repository en Gitea y Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Cómo crear un token';
@@ -35762,6 +35897,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signatures_action_saveSignature => 'Guardar Firma';
 
   @override
+  String get signatures_action_sign => 'Firmar';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'Firma de $name, no firmado';
   }
@@ -35814,10 +35952,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signatures_buddySignature => 'Firma del compañero';
 
   @override
+  String get signatures_diverSignature => 'Firma del buceador';
+
+  @override
   String get signatures_instructorSignature => 'Firma del Instructor';
 
   @override
   String get signatures_noSignatureImage => 'Sin imagen de firma';
+
+  @override
+  String get signatures_selfCard_you => 'Tú';
 
   @override
   String get signatures_notSigned => 'Sin firmar';
@@ -35832,7 +35976,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed de $total compañeros han firmado';
+    return '$signed de $total han firmado';
   }
 
   @override
@@ -36568,6 +36712,379 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => 'Más fotos';
+
+  @override
+  String get insights_map_group_places => 'Lugares';
+
+  @override
+  String get insights_map_layer_incidents => 'Casi incidentes';
+
+  @override
+  String get insights_map_layer_findings => 'Hallazgos de seguridad';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Centros de buceo';
+
+  @override
+  String get insights_map_layer_chambers => 'Cámaras de emergencia';
+
+  @override
+  String get insights_map_layer_wishList => 'Lista de deseos';
+
+  @override
+  String get insights_map_layer_undived => 'Puntos sin bucear';
+
+  @override
+  String get insights_map_layer_landmarks => 'Puntos de referencia';
+
+  @override
+  String get insights_map_legend_notFiltered => 'No le afecta el filtro';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Incluir nivel informativo';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'La revisión de seguridad está desactivada';
+
+  @override
+  String get insights_map_centreSize_dives => 'Inmersiones';
+
+  @override
+  String get insights_map_centreSize_fills => 'Llenados de gas';
+
+  @override
+  String get insights_map_centreSize_same => 'Mismo tamaño';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'Las marcas más grandes tienen más inmersiones';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'Las marcas más grandes tienen más llenados de gas';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Los llenados del historial propio de una botella no tienen lugar y no se cuentan';
+
+  @override
+  String get insights_map_card_openCentre => 'Abrir centro';
+
+  @override
+  String get insights_map_option_rings => 'Anillos de distancia';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Sin confirmar para emergencias de buceo';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Distancia en línea recta, no tiempo de viaje.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Esta lista no está completa. Un lugar sin anillo puede tener una cámara.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Aún no hay puntos desde los que medir';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Directorio de cámaras';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Aún sin bucear';
+
+  @override
+  String get insights_map_card_onWishList => 'En una lista de deseos';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from a $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count de aire';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count de nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count de oxígeno';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count de trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count de heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count sin mezcla registrada';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Anillos a $near, $mid y $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'El más cercano de tus puntos: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Comprobada el $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Profundidad: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Rumbo: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count casi incidentes',
+      one: '$count casi incidente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count casi incidentes no se pueden situar en el mapa',
+      one: '$count casi incidente no se puede situar en el mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones de esta vista no se han revisado',
+      one: '$count inmersión de esta vista no se ha revisado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Los hallazgos de $count inmersiones sin punto no están en el mapa',
+      one: 'Los hallazgos de $count inmersión sin punto no están en el mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hallazgos',
+      one: '$count hallazgo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings en $count inmersiones',
+      one: '$findings en $count inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centros de buceo',
+      one: '$count centro de buceo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centros de buceo no tienen posición',
+      one: '$count centro de buceo no tiene posición',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count llenados de gas no indican centro de buceo',
+      one: '$count llenado de gas no indica centro de buceo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count llenados de gas',
+      one: '$count llenado de gas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cámaras',
+      one: '$count cámara',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cámaras no tienen posición',
+      one: '$count cámara no tiene posición',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de tus puntos están a más de $distance de una cámara de esta lista',
+      one:
+          '$count de tus puntos está a más de $distance de una cámara de esta lista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puntos deseados',
+      one: '$count punto deseado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puntos deseados no tienen posición',
+      one: '$count punto deseado no tiene posición',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puntos sin bucear',
+      one: '$count punto sin bucear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puntos sin bucear no tienen posición',
+      one: '$count punto sin bucear no tiene posición',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Acerca el mapa para ver $count puntos de referencia',
+      one: 'Acerca el mapa para ver $count punto de referencia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puntos de referencia no se pueden situar en el mapa',
+      one: '$count punto de referencia no se puede situar en el mapa',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle =>
@@ -42623,6 +43140,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este formato aún no es compatible. Por favor exporta como UDDF o CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'Mismo perfil de profundidad que una inmersión registrada.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'Mismo perfil de profundidad que una inmersión registrada. El reloj va $duration atrasado.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'Mismo perfil de profundidad que una inmersión registrada. El reloj va $duration adelantado.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -45181,12 +45712,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Las inmersiones nuevas y editadas se convierten en entrenamientos de buceo en Apple Health y Fitness. No se guarda energía quemada, así que apenas suman al anillo de Moverse.';
+      'Las inmersiones nuevas y editadas se convierten en entrenamientos de buceo en Apple Health y Fitness. Si hay un peso corporal registrado, también se guarda la energía activa estimada, que suma al anillo de Moverse.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Inmersiones desde el $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Permitir energía activa';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Las inmersiones se guardan sin calorías hasta que Submersion pueda guardar la energía activa.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Permite que Submersion guarde la energía activa en Ajustes > Privacidad y seguridad > Salud';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -46297,6 +46839,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get universalImport_computerOwner_profileLabel => 'Perfil';
+
+  @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Este archivo no indica la moneda de sus precios. Se importarán en $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Cambiar';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle =>
+      'Moneda de los precios';
 
   @override
   String get universalImport_label_options => 'Opciones';
@@ -48248,6 +48802,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_seller_clear => 'Quitar vendedor';
 
   @override
+  String get attrLabel_buyer => 'Comprador';
+
+  @override
+  String get equipment_detail_groupSale => 'Venta';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Precio de venta';
+
+  @override
+  String get equipment_buyer_clear => 'Quitar comprador';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Vendido a $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Vendido aquí';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Vendido $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Vendido a';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Moneda de venta';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Comprado a $name';
   }
@@ -50060,10 +50645,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Personalizada';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volumen por minuto)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volumen por minuto en superficie)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (presión por minuto)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (presión por minuto en superficie)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Medido en';
@@ -51278,6 +51865,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'Mismo perfil, relojes con $duration de diferencia';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'Mismo perfil de profundidad que otra inmersión';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'El mismo ordenador se reanudó tras un intervalo de superficie de $minutes min';
   }
@@ -51874,6 +52470,71 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count fallidas';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'Fusionar inmersiones con el mismo perfil ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title =>
+      'Fusionar inmersiones con el mismo perfil';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'Dos ordenadores registraron cada una de estas inmersiones. Se conserva la que registraste primero, con su fecha, hora y datos, salvo que intercambies las dos. La otra grabación se le añade como segundo ordenador.';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'Algunas de estas inmersiones cambiaron mientras la lista estaba abierta. Las parejas modificadas se han actualizado y desmarcado, y las que ya no coinciden se han quitado.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$count de $total seleccionadas';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'Se añade $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'Conservar la otra inmersión';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'Relojes con $duration de diferencia';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'Los relojes coinciden';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '$depth de diferencia media de profundidad';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fusionar $count inmersiones',
+      one: 'Fusionar 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones fusionadas',
+      one: '1 inmersión fusionada',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -59628,6 +60289,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Estadística 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Estadística 3 (opcional)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Estadística 4 (opcional)';
+
+  @override
+  String get columnConfig_slot_empty => 'Vacío';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'Las estadísticas opcionales solo aparecen si la lista es lo bastante ancha; la 4 es la última. La altura de las filas no cambia.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Subtítulo';
 
   @override
@@ -60108,6 +60782,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_appearance_showDiveFigure_subtitle =>
       'Mostrar el equipo de cada inmersión sobre un buceador en su tarjeta de equipo';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy =>
+      'Mostrar la flotabilidad calculada en las inmersiones';
+
+  @override
+  String get settings_appearance_showModeledBuoyancy_subtitle =>
+      'Añade la flotabilidad calculada debajo de los lastres';
 
   @override
   String get settings_appearance_tissueColorScheme =>
@@ -64410,6 +65092,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Temperatura del agua - muestras de temperatura registradas durante las inmersiones';
 
   @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Energía activa - energía registrada con tus entrenamientos de buceo';
+
+  @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
       'El acceso a HealthKit se gestiona en la app Salud';
 
@@ -68006,6 +68692,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_runtime => 'Duración total';
 
   @override
+  String get query_dives_runtimeSeconds => 'Duración total (s)';
+
+  @override
   String get query_dives_sightings => 'Avistamientos';
 
   @override
@@ -69969,6 +70658,277 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_photos_quality => 'Calidad de subida';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Conservar solo miniaturas de los elementos de Fotos de Apple';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'Las fotos y los vídeos completos permanecen en tu fototeca. Tus otros dispositivos Apple los encuentran ahí. Los demás dispositivos y la aplicación web muestran una miniatura.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'Conservar solo miniaturas de las fotos de la fototeca de este teléfono';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'Las fotos y los vídeos completos permanecen en este teléfono. Si Google Fotos libera espacio, Submersion solo podrá mostrar la miniatura.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Ahora no se sube nada. Para tener copias completas, usa «$action».';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'No se pudo guardar este ajuste. Inténtalo de nuevo.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '¿Eliminar las copias completas de $account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      '¿Eliminar las copias completas?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hasta $countString fotos y vídeos, unos $size. Queda una miniatura de cada uno y no se elimina nada de tu fototeca.',
+      one:
+          'Hasta $countString foto o vídeo, unos $size. Queda una miniatura y no se elimina nada de tu fototeca.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hasta $countString fotos y vídeos, unos $size. Queda una miniatura de cada uno y no se elimina nada de este teléfono.',
+      one:
+          'Hasta $countString foto o vídeo, unos $size. Queda una miniatura y no se elimina nada de este teléfono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Solo se eliminan las copias de los elementos encontrados en la fototeca de este dispositivo.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Solo se eliminan las copias de los elementos encontrados en la fototeca de este teléfono.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion no puede comprobar si Fotos en iCloud está activado. Si no lo está, la única copia completa está en este dispositivo.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion no puede comprobar si Google Fotos ha hecho copia de seguridad de estos elementos.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Conservarlas';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Eliminar copias';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'Eliminar copias completas';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hasta $countString elementos, unos $size',
+      one: 'Hasta $countString elemento, unos $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Quedan $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: no se encontraron en la fototeca de este dispositivo.',
+      one:
+          'Se conserva $countString copia completa: no se encontró en la fototeca de este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: no se encontraron en la fototeca de este teléfono.',
+      one:
+          'Se conserva $countString copia completa: no se encontró en la fototeca de este teléfono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: Submersion no puede ver toda la fototeca de este dispositivo.',
+      one:
+          'Se conserva $countString copia completa: Submersion no puede ver toda la fototeca de este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: las fotos cambiaron después de subirlas.',
+      one:
+          'Se conserva $countString copia completa: la foto cambió después de subirla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'No se pudo empezar a eliminar las copias. Inténtalo de nuevo.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Eliminando copias completas, quedan $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'Eliminando la copia completa';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Copia completa eliminada';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Copia completa conservada: no se encontró en la fototeca de este dispositivo';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Copia completa conservada: sin acceso a toda la fototeca';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Copia completa conservada: la foto cambió después de subirla';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Solo miniatura';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'No está en este teléfono. Se conserva la miniatura.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'No está en este teléfono';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. El vídeo completo está en la fototeca de $device.',
+      'other':
+          'Solo miniatura. La foto completa está en la fototeca de $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. El vídeo completo está en la fototeca desde la que se añadió.',
+      'other':
+          'Solo miniatura. La foto completa está en la fototeca desde la que se añadió.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. El vídeo completo no está en este teléfono. Búscalo en Google Fotos.',
+      'other':
+          'Solo miniatura. La foto completa no está en este teléfono. Búscala en Google Fotos.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'Solo miniatura. El vídeo completo ya no está en tu fototeca.',
+      'other': 'Solo miniatura. La foto completa ya no está en tu fototeca.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'Subir todo lo ya adjuntado';
 
   @override
@@ -71184,10 +72144,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'iCloud solo está disponible en la app de Submersion en dispositivos Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Los servidores Git no aceptan solicitudes desde una página web. Usa la app de Submersion en un teléfono u ordenador para un almacén de sincronización Git.';
-
-  @override
   String get web_continueWithoutSync =>
       'Continuar sin un almacén de sincronización';
 
@@ -71210,10 +72166,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Solo la app Submersion en un dispositivo Apple puede acceder a iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Los servidores Git no aceptan solicitudes desde una página web.';
 
   @override
   String get web_googleClientId_title => 'ID de cliente de Google';
@@ -71308,6 +72260,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Una dirección privada por HTTPS falló sin respuesta. El navegador, no la app, decide en qué certificados confiar: abre la dirección del servidor en una pestaña nueva y acepta o instala su certificado, o asegúrate de que el servidor sea accesible desde aquí.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'El navegador aún no puede usar este servidor';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'El navegador no pudo leer ninguna respuesta de esta dirección privada y no indica el motivo. Si no confía en el certificado del servidor, abre la dirección del servidor en una pestaña nueva y acéptalo o instálalo. Si el servidor rechaza las solicitudes de este sitio, añade la regla de abajo.';
 
   @override
   String get web_cors_title_ok => 'La conexión funciona';
@@ -73709,6 +74669,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fija cuánto más profundo y largo van los planes de contingencia, y elige la regla y la fracción de retorno.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Hasta dónde llegan los planes de contingencia.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Fija cuánto más profundo y largo van los planes de contingencia.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'El equipo, los scooters y las condiciones del plan de misión.';
 
@@ -73759,6 +74727,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Fija la profundidad objetivo y el modo. En CCR, elige si la mezcla es diluyente o gas de bailout.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Tu RMV: el gas que respiras por minuto, convertido a presión de superficie para poder comparar inmersiones a distintas profundidades.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Elige una inmersión registrada o introduce la botella, sus presiones, el tiempo y la profundidad media. Una inmersión tranquila y típica da el mejor valor para planificar.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Convierte entre unidades un consumo que ya conoces. Los cuatro son valores en superficie: una caída de presión leída en profundidad debe dividirse antes por la presión ambiente.';
 
   @override
   String get info_calculators_consumption_summary =>
@@ -73907,6 +74887,184 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'Las velocidades a partir de las cuales el perfil colorea el ascenso y registra eventos de velocidad de ascenso.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Mezcla de gases';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Mezclar, recargar y trasvasar botellas';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Inicio';
+
+  @override
+  String get gasBlender_end => 'Fin';
+
+  @override
+  String get gasBlender_addOxygen => 'Añadir oxígeno';
+
+  @override
+  String get gasBlender_addAir => 'Añadir aire';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas hasta $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Mezclador de nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxígeno y aire para un nitrox objetivo';
+
+  @override
+  String get gasBlender_topUp_title => 'Recarga';
+
+  @override
+  String get gasBlender_topUp_desc => 'La mezcla tras recargar una botella';
+
+  @override
+  String get gasBlender_transfill_title => 'Trasvase';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Presiones y mezcla tras llenar desde una botella de almacenamiento';
+
+  @override
+  String get gasBlender_topUpGas => 'Gas de recarga';
+
+  @override
+  String get gasBlender_result => 'Resultado';
+
+  @override
+  String get gasBlender_finishedMix => 'Mezcla final';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Ajustes compartidos: un cambio aquí se aplica a todas las calculadoras de mezcla de gases.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'La temperatura de llenado no se usa en: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Solo para: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD a ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Llenar hasta, a $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Botella de almacenamiento';
+
+  @override
+  String get gasBlender_receiver => 'Botella receptora';
+
+  @override
+  String get gasBlender_equalize => 'Igualar';
+
+  @override
+  String get gasBlender_increase => 'Aumentar la presión en';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'La presión de almacenamiento es insuficiente para ese aumento. Esta es la presión más alta que puedes alcanzar.';
+
+  @override
+  String get gasBlender_carryOver => 'Usar la presión restante';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Introduce cuánto debe aumentar la presión.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'La presión de la botella de almacenamiento debe ser mayor que la de la botella receptora.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'Se ha elegido la misma botella en ambos lados. Elige dos botellas distintas.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure supera la presión de trabajo de $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure supera la presión de trabajo de la botella receptora ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Esta mezcla no es respirable en la superficie: allí su ppO₂ es inferior a $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'En esta botella entra gas con $o2 de O₂. La botella y su grifería deben estar limpias para oxígeno, aunque la mezcla final sea más pobre.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'La mezcla final contiene $o2 de O₂. La botella y su grifería deben estar limpias para oxígeno.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'El gas de recarga no contiene oxígeno ni helio, es decir, sería nitrógeno puro. Comprueba su mezcla.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox por presiones parciales: cuánto oxígeno añadir primero y cuánto aire después.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'El modelo de gas y las temperaturas son los del mezclador de trimix y se definen en sus ajustes.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Introduce la presión y el contenido de oxígeno al inicio y al final. El resultado indica cuánto oxígeno y cuánto aire añadir. La última etapa de toda mezcla es analizar la mezcla terminada.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Qué mezcla queda en la botella tras recargarla con un solo gas, por ejemplo aire sobre un resto de trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Introduce lo que hay en la botella, el gas de recarga y la presión final. Analiza la mezcla terminada.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Qué presión marcan ambas botellas y qué mezcla queda en la receptora tras pasar gas desde una botella de almacenamiento.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'El gas solo fluye de la presión más alta a la más baja, así que la botella de almacenamiento conserva su mezcla. Las presiones son las de ambas botellas ya estabilizadas; justo después del llenado, la receptora está caliente y marca más.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Introduce el tamaño, la presión y la mezcla de ambas botellas. Iguálalas o aumenta la presión en un valor fijo. Para llenar la siguiente botella, usa la presión restante.';
 
   @override
   String get gasCalculators_blender_analyseNote =>
@@ -76395,7 +77553,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'La regla de retorno, el factor de estrés y el tiempo de resolución del problema vienen de las contingencias y los ajustes de gas del plan. Añade a tus compañeros en Equipo. Marca cruces entre los tramos para planificar galerías laterales y bucles. Añade un rumbo o una corriente a una galería donde los conozcas.';
+      'La regla de retorno, el factor de estrés y el tiempo de resolución del problema vienen de las contingencias y los ajustes de gas del plan. Añade a tus compañeros en Equipo. Introduce los segmentos en el orden en que los buceas, con su rumbo y su corriente donde los conozcas, y añade un cruce donde llegues a uno. Si un segmento empieza en un cruce anterior, el planificador calcula el camino de vuelta.';
 
   @override
   String get plannerOverhead_enable =>
@@ -76467,19 +77625,110 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Reserva';
 
   @override
-  String get plannerOverhead_entrance => 'Galería desde la entrada';
-
-  @override
   String get plannerOverhead_heading => 'Rumbo de brújula';
 
   @override
   String get plannerOverhead_current => 'Corriente';
 
   @override
-  String get plannerOverhead_currentOut => 'Sale';
+  String get plannerOverhead_t_add => 'Cruce alcanzado';
 
   @override
-  String get plannerOverhead_currentIn => 'Entra';
+  String plannerOverhead_t_row(String label) {
+    return '$label alcanzado';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'De vuelta en $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Editar cruce';
+
+  @override
+  String get plannerOverhead_t_delete => 'Quitar cruce';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Hay segmentos que empiezan en $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segmentos empiezan en $label. Sin este cruce continúan desde el último punto.',
+      one:
+          'Un segmento empieza en $label. Sin este cruce continúa desde el último punto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Empieza en';
+
+  @override
+  String get plannerOverhead_startsLast => 'Último punto';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Vacío: $heading, como antes';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Sin corriente';
+
+  @override
+  String get plannerOverhead_current_against => 'En contra';
+
+  @override
+  String get plannerOverhead_current_with => 'A favor';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed en contra';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed a favor';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Como antes: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Comprueba la corriente';
+
+  @override
+  String get plannerOverhead_current_ok => 'Correcto';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'No se llega a $label antes de este segmento, así que continúa desde el último punto';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'No se ha movido: un segmento empieza en $label, así que antes hay que llegar a $label';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count corrientes tras un cruce son solo sugerencias: compruébalas',
+      one: '1 corriente tras un cruce es solo una sugerencia: compruébala',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Ritmo del equipo';
@@ -76489,34 +77738,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'La velocidad de nado del buceador más lento. Solo se usa donde una galería tiene corriente.';
 
   @override
-  String get plannerOverhead_marker_add => 'Añadir cruce o retorno';
-
-  @override
-  String get plannerOverhead_marker_title => 'Marcador de ruta';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Cruce';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Volver a';
-
-  @override
   String get plannerOverhead_marker_label => 'Nombre del cruce';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Un nombre nuevo marca un cruce nuevo. Un nombre ya usado significa que vuelves a ese cruce por otra galería.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'El planificador recorre en sentido inverso, por el mismo camino, las galerías desde ese cruce.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage =>
-      'Galería después de este marcador';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Quitar marcador';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76532,41 +77758,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Giro';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'La galería cambia de dirección aquí, sin bifurcación. El rumbo y la corriente de abajo se aplican desde aquí.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Giro, rumbo de brújula $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Este cruce no se alcanza antes de este punto, así que el marcador se ignora';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Hay marcadores que vuelven a $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count marcadores vuelven a $label. Sin este cruce no encuentran el camino y se ignoran.',
-      one:
-          'Un marcador vuelve a $label. Sin este cruce no encuentra el camino y se ignora.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Quitarlos también';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Conservarlos';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76747,7 +77941,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Salida: el camino más corto en tiempo por galerías recorridas en esta inmersión.';
+      'Salida: el camino que menos gas necesita, por galerías recorridas en esta inmersión.';
 
   @override
   String get plannerOverhead_sheet_f7 =>
@@ -76941,6 +78135,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_immich_scan_failed => 'El último escaneo falló';
 
   @override
+  String settings_immich_scan_incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count álbumes',
+      one: '$count álbum',
+    );
+    return 'Escaneo incompleto: $_temp0 sin leer';
+  }
+
+  @override
+  String get settings_immich_scan_incompleteList =>
+      'Escaneo incompleto: álbumes compartidos sin leer';
+
+  @override
   String get media_immich_scanTooltip => 'Buscar fotos en Immich';
 
   @override
@@ -76948,6 +78157,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_immich_suggestions_title => 'Sugeridas desde Immich';
+
+  @override
+  String get media_immichRelink_title => 'Ya están en tu registro';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Estas fotos también están en tu servidor Immich. Una foto vinculada de nuevo conserva sus especies, personas y descripción, y desde ahora se lee desde Immich.';
+
+  @override
+  String get media_immichRelink_certain => 'Mismo nombre y hora';
+
+  @override
+  String get media_immichRelink_check => 'Revisa estas';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'En Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'El nombre o el tamaño no coincide';
+
+  @override
+  String get media_immichRelink_several => 'Más de una coincidencia';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'Volver a vincular $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Vinculadas de nuevo a Immich: $count';
+  }
 
   @override
   String get settings_immich_albums_title => 'Álbumes que se buscan';

@@ -56,6 +56,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_g
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart'
     show identificationCropStoreProvider;
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Singleton [PlatformGalleryResolver].
@@ -80,6 +81,12 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
     // Fetched lazily, only when a search fails, and memoized by the
     // resolver; the provider itself never touches the database.
     localDeviceId: () => SyncRepository().getDeviceId(),
+    // read, not watch, as above: the switch is asked at each miss.
+    excusesMissing: (item) async =>
+        (await ref.read(libraryThumbnailsPolicyProvider).rule()).excusesMissing(
+          item,
+          storeId: await ref.read(mediaAttachedStoreIdProvider.future),
+        ),
     // Grid tiles' thumbnails, kept on disk (issue #5332).
     diskThumbnails: ref.watch(galleryDiskThumbnailsProvider),
     // A copy is served without asking the library, so the resolver asks

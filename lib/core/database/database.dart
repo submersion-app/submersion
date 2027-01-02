@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/dive_derived_metrics_tables.dart
 import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
+import 'package:submersion/core/database/tables/dive_energy_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
 import 'package:submersion/core/database/tables/diver_settings_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
@@ -63,6 +64,7 @@ export 'package:submersion/core/database/tables/certification_currency_tables.da
 export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
+export 'package:submersion/core/database/tables/dive_energy_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
 export 'package:submersion/core/database/tables/dive_plan_tables.dart';
 export 'package:submersion/core/database/tables/dive_deco_status_tables.dart';
@@ -217,6 +219,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TideRecords,
     // Apple Health readings per dive (v354, issue #637)
     DiveHealthRecords,
+    // Active energy candidates and HealthKit export receipts.
+    DiveEnergyRecords,
+    DiveEnergyExports,
     // Site-species junction
     SiteSpecies,
     SiteFeatures,
@@ -399,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 700;
+  static const int currentSchemaVersion = 791;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -683,7 +688,14 @@ class AppDatabase extends _$AppDatabase {
   /// below 690 are held until they update. Their own payloads still arrive
   /// here and decode cleanly: a missing key keeps this device's link, or is
   /// none for a tank new here.
-  static const int minimumCompatibleSchemaVersion = 690;
+  ///
+  /// Raised 690 -> 780 by gear sales (#6254): v780 adds the synced columns
+  /// equipment.buyer_buddy_id, buyer_dive_center_id, sale_price and
+  /// sale_currency, where null is no sale recorded. A peer below 780 would
+  /// drop them and later erase them on every device, as with the fill cards
+  /// above, so it is held until it updates. Its own payloads still arrive
+  /// here and decode cleanly: a missing key keeps this device's sale.
+  static const int minimumCompatibleSchemaVersion = 780;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2338,8 +2350,7 @@ class AppDatabase extends _$AppDatabase {
     620,
     // v640: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, and the floor moves to
-    // it. Renumbered from 541 as main passed it: a database past a rung
-    // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
+    // it. The captured main commit owns this rung and floor.
     640,
     // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
     // A synced column, and the floor moves to it. Numbered 650: main holds
@@ -2362,6 +2373,20 @@ class AppDatabase extends _$AppDatabase {
     // and then 670 as main passed them; numbered 700: main holds 690, and
     // open #6048 claims it too.
     700,
+    // v780: equipment.buyer_buddy_id, buyer_dive_center_id, sale_price and
+    // sale_currency, what a gear item sold for and to whom (issue #6254).
+    // Synced columns, and the floor moves to it. Numbered 780: main holds
+    // 700, and open pull requests claim up to 760.
+    780,
+    // v790: diver_settings.show_modeled_buoyancy, whether a dive's page shows
+    // the modeled buoyancy below its weights (issue #6320). Defaulted on, no
+    // backfill; the floor does not move. Numbered 790: main holds 700, and
+    // open PRs claim 701 to 780.
+    790,
+
+    // v791: Local dive energy candidates and export receipts.
+    // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
+    791,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -30,7 +30,8 @@ class PlatformGalleryResolver
     implements
         MediaSourceResolver,
         TileThumbnailResolver,
-        UncheckedThumbnailResolver {
+        UncheckedThumbnailResolver,
+        HeldThumbnailsResolver {
   final AssetResolutionService _resolutionService;
 
   /// Memoizes thumbnail bytes across tile recycling and caps concurrent
@@ -96,6 +97,7 @@ class PlatformGalleryResolver
     Future<void> Function(MediaItem item, VerifyResult verdict)?
     onOriginChecked,
     Future<void> Function(MediaItem item)? onThumbnailDropped,
+    Future<bool> Function(MediaItem item)? excusesMissing,
     Duration checkTimeout = const Duration(seconds: 30),
   }) : _resolutionService = resolutionService,
        _thumbnailCache = thumbnailCache ?? GalleryThumbnailCache(),
@@ -106,6 +108,7 @@ class PlatformGalleryResolver
        _diskThumbnails = diskThumbnails,
        _onOriginChecked = onOriginChecked,
        _onThumbnailDropped = onThumbnailDropped,
+       _excusesMissing = excusesMissing,
        _checkTimeout = checkTimeout;
 
   /// How long a row's check may take before it is given up. The checks run
@@ -131,6 +134,10 @@ class PlatformGalleryResolver
   /// Told when [_checkCopy] or [_servable] drops a copy, so its decoded
   /// image leaves memory with it.
   final Future<void> Function(MediaItem item)? _onThumbnailDropped;
+
+  /// Whether an original gone from this device's library is no loss: only
+  /// its thumbnail was to be kept, and the store has it (issue #5815).
+  final Future<bool> Function(MediaItem item)? _excusesMissing;
 
   /// What [_checkRow] found for each row this session, by [_rowKey]: the
   /// check runs once per row, and every copy of the row is held to it.
@@ -198,10 +205,24 @@ class PlatformGalleryResolver
   }
 
   /// The verdict for a gallery search that came back empty.
+  Future<VerifyResult> _missVerdict(MediaItem item) async {
+    if (!await _linkedHere(item)) return VerifyResult.fromOtherDevice;
+    return await _excusesMissing?.call(item) ?? false
+        ? VerifyResult.keptAsThumbnail
+        : VerifyResult.notFound;
+  }
+
+  /// [_missVerdict] for a request that wanted the bytes.
   Future<UnavailableData> _missing(MediaItem item) async =>
-      await _linkedHere(item)
-      ? const UnavailableData(kind: UnavailableKind.notFound)
-      : _elsewhereFor(item);
+      switch (await _missVerdict(item)) {
+        VerifyResult.keptAsThumbnail => const UnavailableData(
+          kind: UnavailableKind.keptAsThumbnail,
+        ),
+        VerifyResult.notFound => const UnavailableData(
+          kind: UnavailableKind.notFound,
+        ),
+        _ => await _elsewhereFor(item),
+      };
 
   @override
   MediaSourceType get sourceType => MediaSourceType.platformGallery;
@@ -472,8 +493,7 @@ class PlatformGalleryResolver
       _rowResults[rowKey] = row;
       if (!row.available) {
         await _diskThumbnails?.remove(item);
-        final prefix = _bytesKeyPrefix(item);
-        _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
+        forgetThumbnails(item);
         await _tellDropped(item);
       } else if (await _olderThan(copy, row.modified)) {
         await _dropCopy(item, width, height);
@@ -514,6 +534,12 @@ class PlatformGalleryResolver
     await _diskThumbnails?.removeCopy(item, width, height);
     _thumbnailCache.invalidate(_bytesKey(item, width, height));
     await _tellDropped(item);
+  }
+
+  @override
+  void forgetThumbnails(MediaItem item) {
+    final prefix = _bytesKeyPrefix(item);
+    _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
   }
 
   /// [_onThumbnailDropped], which runs on a tile's path from [_servable]
@@ -596,9 +622,7 @@ class PlatformGalleryResolver
         return VerifyResult.available;
       }
     }
-    return await _linkedHere(item)
-        ? VerifyResult.notFound
-        : VerifyResult.fromOtherDevice;
+    return _missVerdict(item);
   }
 
   /// Delegates to [AssetResolutionService] to obtain the local asset ID.

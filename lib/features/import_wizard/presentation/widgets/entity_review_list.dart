@@ -221,6 +221,7 @@ class _EntityReviewListState extends State<EntityReviewList> {
             isDiveTab: _isDiveTab(),
             pendingCount: widget.pendingIndices.length,
             matchableConsolidateCount: _matchableConsolidateCount(),
+            replaceableCount: _replaceableCount(),
             availableActions: widget.availableActions,
             onBulkAction: widget.onBulkAction,
           ),
@@ -514,6 +515,12 @@ class _EntityReviewListState extends State<EntityReviewList> {
     if (widget.group.items.isEmpty) return false;
     return widget.group.items.any((item) => item.diveData != null);
   }
+
+  /// Number of pending rows a bulk Replace source reaches, as
+  /// `ImportWizardNotifier.applyBulkAction` picks them.
+  int _replaceableCount() => widget.pendingIndices
+      .where((i) => widget.group.matchResults?[i]?.canReplaceSource ?? true)
+      .length;
 
   /// Number of pending rows eligible for bulk consolidation.
   ///
@@ -1314,6 +1321,7 @@ class _BulkActionRow extends StatelessWidget {
   final bool isDiveTab;
   final int pendingCount;
   final int matchableConsolidateCount;
+  final int replaceableCount;
   final Set<DuplicateAction> availableActions;
   final void Function(DuplicateAction) onBulkAction;
 
@@ -1321,6 +1329,7 @@ class _BulkActionRow extends StatelessWidget {
     required this.isDiveTab,
     required this.pendingCount,
     required this.matchableConsolidateCount,
+    required this.replaceableCount,
     required this.availableActions,
     required this.onBulkAction,
   });
@@ -1355,11 +1364,13 @@ class _BulkActionRow extends StatelessWidget {
             ),
           if (availableActions.contains(DuplicateAction.replaceSource))
             OutlinedButton.icon(
-              onPressed: () => onBulkAction(DuplicateAction.replaceSource),
+              onPressed: replaceableCount > 0
+                  ? () => onBulkAction(DuplicateAction.replaceSource)
+                  : null,
               icon: const Icon(Icons.sync, size: 16),
               label: Text(
                 context.l10n.universalImport_bulk_replaceSourceAll(
-                  pendingCount,
+                  replaceableCount,
                 ),
               ),
             ),

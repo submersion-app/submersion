@@ -157,21 +157,17 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         return DiveBuddiesSection(dive: dive);
       case DiveDetailSectionId.signatures:
         // It shows a training signature for a dive with a course, and the
-        // buddies' signatures: a course or a buddy added in a sitting must
-        // not bring it in above an open editor.
+        // diver's and buddies' signatures: a course or a buddy added in a
+        // sitting must not bring it in above an open editor.
         if (!_onPage(ref, id, presence, stored, edit)) return null;
-        // Without a course it is the buddies' signatures alone, which draw
-        // nothing for a dive without buddies or when a read fails: no card
-        // then, so no gap for one (issue #5539). The card's own answer, so
-        // the buddies a sitting holds count as they do on the card, and a
-        // placeholder while they first load counts as shown. Open, its frame
-        // draws the editor all the same.
+        // Without a course it is the diver's and buddies' signatures alone,
+        // which draw nothing for a solo dive the diver has not signed or
+        // when a read fails: no card then, so no gap for one (issue #5539).
+        // The card's own answer, so what a sitting holds counts as it does
+        // on the card, and a placeholder while they first load counts as
+        // shown. Open, its frame draws the editor all the same.
         if (presence.courseIds.isEmpty &&
-            !DiveSignaturesSection.watchBuddiesShow(
-              ref,
-              stored.id,
-              edit?.session,
-            )) {
+            !DiveSignaturesSection.watchSignersShow(ref, dive, edit?.session)) {
           return null;
         }
         return DiveSignaturesSection(dive: dive);
@@ -336,21 +332,50 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         );
 
       case DiveDetailSectionId.buddies:
-        // Signatures self-erases unless the dive has buddies or a course. The
-        // read is deferred to here so the list only couples to buddy changes
-        // when the pair can actually form. `value`, not `valueOrNull`: a
-        // reload driven by a dependency keeps the last answer through `value`,
-        // where `valueOrNull` reads as loading and the pair would come apart
-        // until the read lands.
-        final hasBuddies = ref.watch(
-          buddiesForDiveProvider(
-            dive.id,
-          ).select((a) => a.value?.isNotEmpty ?? false),
-        );
-        if (!hasBuddies && dive.courseIds.isEmpty) return null;
+        // Signatures self-erases unless the dive has buddies or a course, or
+        // the diver signed it. The reads are deferred to here so the list
+        // only couples to them when the pair can actually form. `value`, not
+        // `valueOrNull`: a reload driven by a dependency keeps the last
+        // answer through `value`, where `valueOrNull` reads as loading and
+        // the pair would come apart until the read lands.
+        if (dive.courseIds.isEmpty &&
+            !ref.watch(
+              buddiesForDiveProvider(
+                dive.id,
+              ).select((a) => a.value?.isNotEmpty ?? false),
+            ) &&
+            !ref.watch(
+              selfSignaturesForDiveProvider(
+                dive.id,
+              ).select((a) => a.value?.isNotEmpty ?? false),
+            )) {
+          return null;
+        }
+        // Once neither half is open, Signatures' half would stay blank when
+        // it went back to the Add strip, emptied in the sitting by its last
+        // signature or its last buddy, and when one of its reads failed. Both
+        // are asked of the dive as edited, which is the one that half draws:
+        // a course added in the sitting brings its training signature.
+        if (!open.contains(DiveDetailSectionId.buddies.name) &&
+            !open.contains(DiveDetailSectionId.signatures.name) &&
+            (!_onPage(
+                  ref,
+                  DiveDetailSectionId.signatures,
+                  presence,
+                  stored,
+                  edit,
+                ) ||
+                (this.dive.courseIds.isEmpty &&
+                    !DiveSignaturesSection.watchSignersShow(
+                      ref,
+                      this.dive,
+                      edit?.session,
+                    )))) {
+          return null;
+        }
         return _PairCards(
           DiveBuddiesSection(dive: dive),
-          DiveSignaturesSection(dive: dive),
+          DiveSignaturesSection(dive: this.dive),
         );
 
       default:

@@ -238,6 +238,17 @@ void main() {
     );
   });
 
+  test('a duplicate found by profile names the clock difference', () {
+    String of(int seconds) => detailFor('duplicate', {
+      'score': 0.9,
+      'timeDiffMinutes': seconds ~/ 60,
+      'profileMatch': true,
+      'clockDiffSeconds': seconds,
+    });
+    expect(of(4080), 'Same depth profile, clocks 1h 8m apart');
+    expect(of(20), 'Same depth profile as another dive');
+  });
+
   test('split_pair renders gap in minutes', () {
     expect(detailFor('split_pair', {'gapSeconds': 180}), isNotEmpty);
   });

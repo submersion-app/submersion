@@ -175,6 +175,16 @@ class DiveMatchResult {
   /// is the first, for the comparison card. Empty for every other match.
   final List<String> fillCandidates;
 
+  /// Set when only the depth profile found this match, the start times being
+  /// too far apart (issue #6392): how far the downloading computer's clock is
+  /// ahead of the matched dive's, negative when it is behind. Such a match is
+  /// a suggestion the diver confirms, whatever its [score].
+  final Duration? profileClockOffset;
+
+  /// With [profileClockOffset], the seconds to add to the download's
+  /// timestamps to land on the matched dive's timeline.
+  final int? profilePlacementSeconds;
+
   const DiveMatchResult({
     required this.diveId,
     required this.score,
@@ -187,11 +197,20 @@ class DiveMatchResult {
     this.inBatchIndex,
     this.fillTarget,
     this.fillCandidates = const [],
+    this.profileClockOffset,
+    this.profilePlacementSeconds,
   });
 
   /// True when this row fills a plan or draft rather than matching a logged
   /// dive.
   bool get isFill => fillTarget != null;
+
+  /// Whether [diveId] can hold a source of the downloading computer to
+  /// replace. A profile match is always another computer's dive.
+  bool get canReplaceSource => !isProfileMatch;
+
+  /// True when the depth profile alone found the matched dive.
+  bool get isProfileMatch => profileClockOffset != null;
 
   /// Point the fill at another plan or draft. [diveId] follows the target so
   /// the comparison card and the wizard's existing-dive lookups need no

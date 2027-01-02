@@ -82,6 +82,10 @@ class DiveComparisonCard extends ConsumerWidget {
   /// one-line note, for a match whose other copy is not at hand.
   final IncomingDiveData? inBatchPartner;
 
+  /// Seconds to add to the incoming profile's times to place it on the
+  /// stored dive's, when the match knows them (issue #6392).
+  final int incomingOffsetSeconds;
+
   const DiveComparisonCard({
     super.key,
     required this.incoming,
@@ -100,6 +104,7 @@ class DiveComparisonCard extends ConsumerWidget {
     this.showFillPlanned = false,
     this.fillsDraft = false,
     this.inBatchPartner,
+    this.incomingOffsetSeconds = 0,
   });
 
   @override
@@ -211,6 +216,7 @@ class DiveComparisonCard extends ConsumerWidget {
               child: OverlaidProfileChart(
                 existingProfile: existingProfile,
                 incomingProfile: incoming.profile,
+                incomingOffsetSeconds: incomingOffsetSeconds,
                 existingLabel: _computerLabel(
                   context.l10n,
                   null,

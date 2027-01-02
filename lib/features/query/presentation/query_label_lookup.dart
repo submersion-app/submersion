@@ -247,6 +247,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_role;
     case 'query_dives_runtime':
       return l10n.query_dives_runtime;
+    case 'query_dives_runtimeSeconds':
+      return l10n.query_dives_runtimeSeconds;
     case 'query_dives_sac':
       return l10n.query_dives_sac;
     case 'query_dives_sacChange':

@@ -176,6 +176,66 @@ void main() {
     expect(await transmitterOwner('tx1'), 'bill');
   });
 
+  // A diver can hold 076287 and the 76287 a download registered beside it:
+  // two keys of one item, or of two (#3367).
+  test('keys that share a serial move together', () async {
+    await addItem('tx', 'bill');
+    await addItem('tx2', 'bill');
+    await addTransmitter('a', 'bill', serial: '76287', item: 'tx');
+    await addTransmitter('b', 'bill', serial: '076287', item: 'tx');
+    await addTransmitter('c', 'bill', serial: '0076287', item: 'tx2');
+    final result = await service.transfer(
+      equipmentIds: ['tx', 'tx2'],
+      toDiverId: 'anna',
+      actingDiverId: 'bill',
+    );
+    expect(result.transmittersKept, 0);
+    for (final id in ['a', 'b', 'c']) {
+      expect(await transmitterOwner(id), 'anna', reason: id);
+    }
+  });
+
+  test('but not beside a key the new owner already has', () async {
+    await addItem('tx', 'bill');
+    await addTransmitter('a', 'bill', serial: '76287', item: 'tx');
+    await addTransmitter('b', 'bill', serial: '076287', item: 'tx');
+    await addTransmitter('hers', 'anna', serial: '76287');
+    final result = await service.transfer(
+      equipmentIds: ['tx'],
+      toDiverId: 'anna',
+      actingDiverId: 'bill',
+    );
+    expect(result.transmittersKept, 2);
+    expect(await transmitterOwner('a'), 'bill');
+  });
+
+  test('two that name one computer channel still clash', () async {
+    await addItem('tx', 'bill');
+    await addComputer('c1', 'bill');
+    await addTransmitter(
+      'a',
+      'bill',
+      serial: '1',
+      item: 'tx',
+      computer: 'c1',
+      channel: 2,
+    );
+    await addTransmitter(
+      'b',
+      'bill',
+      serial: '2',
+      item: 'tx',
+      computer: 'c1',
+      channel: 2,
+    );
+    final result = await service.transfer(
+      equipmentIds: ['tx'],
+      toDiverId: 'anna',
+      actingDiverId: 'bill',
+    );
+    expect(result.transmittersKept, 1);
+  });
+
   test('preview lists the unit, registry rows and clashes', () async {
     await addItem('ccr', 'bill');
     await addItem('cell', 'bill', host: 'ccr');

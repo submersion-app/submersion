@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media_store/data/full_copy_removal_processor.dart';
 import 'package:submersion/features/media_store/data/media_delete_processor.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/media_upload_pipeline.dart';
@@ -11,7 +12,14 @@ import 'package:submersion/features/media_store/domain/media_transfer_hold.dart'
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 
 /// Per-entry admission decision made just before processing.
-enum WorkerGate { proceed, deferEntry, stopDraining }
+enum WorkerGate {
+  proceed,
+  deferEntry,
+
+  /// Deferred until this device has caught up with its peers.
+  awaitSync,
+  stopDraining,
+}
 
 /// Sequential single-flight queue drainer. Phase 2 adds the per-entry
 /// gate (network policies) and connectivity triggers; Phase 3 adds
@@ -21,18 +29,22 @@ class MediaStoreWorker {
     required MediaTransferQueueRepository queue,
     required MediaUploadPipeline pipeline,
     MediaDeleteProcessor? deleteProcessor,
+    FullCopyRemovalProcessor? removalProcessor,
     Future<MediaTransferHoldKind?> Function()? preflight,
     Future<bool> Function()? isOffline,
     Future<WorkerGate> Function(MediaTransferQueueEntry entry)? gate,
+    void Function()? onDrainStart,
     Duration entryBudget = defaultEntryBudget,
     Duration preflightBudget = defaultPreflightBudget,
     Duration preflightRetryWindow = defaultPreflightRetryWindow,
   }) : _queue = queue,
        _pipeline = pipeline,
        _deleteProcessor = deleteProcessor,
+       _removalProcessor = removalProcessor,
        _preflight = preflight,
        _isOffline = isOffline,
        _gate = gate,
+       _onDrainStart = onDrainStart,
        _entryBudget = entryBudget,
        _preflightBudget = preflightBudget,
        _preflightRetryWindow = preflightRetryWindow {
@@ -62,6 +74,10 @@ class MediaStoreWorker {
   /// entries are parked in the defer window instead of processed.
   final MediaDeleteProcessor? _deleteProcessor;
 
+  /// Handles [kRemovalDirection] entries (issue #5815). Null on a device
+  /// with no photo library, which never queues one.
+  final FullCopyRemovalProcessor? _removalProcessor;
+
   /// Returns null to admit the drain, or the kind of refusal that suspends
   /// it (detached, or a store marker mismatch; design spec section 13).
   final Future<MediaTransferHoldKind?> Function()? _preflight;
@@ -74,6 +90,10 @@ class MediaStoreWorker {
 
   /// Network/policy admission (design spec section 9). Null admits all.
   final Future<WorkerGate> Function(MediaTransferQueueEntry entry)? _gate;
+
+  /// Called as each drain starts, so the gate can ask something slow once
+  /// per drain rather than once per row.
+  final void Function()? _onDrainStart;
 
   /// Deferral window for policy/connectivity-blocked entries.
   static const Duration deferWindow = Duration(minutes: 10);
@@ -186,21 +206,24 @@ class MediaStoreWorker {
     // about it even though the UI must not.
     var preflightBlocked = false;
     try {
+      _onDrainStart?.call();
       // Rows a dead process or a superseded worker left in 'transferring'
       // are invisible to nextPending. Leases keep this off any row a live
       // transfer in this process owns, so it runs on every drain: launch,
       // resume and rebuild alike (spec 7.1).
       await _reclaimStranded();
-      while (true) {
+      while (!_disposed) {
         // Re-checked per entry, not once per drain: a store wipe or user
         // disconnect mid-drain must suspend the rest of the queue.
         if (!await _preflightPasses()) {
           preflightBlocked = true;
           return;
         }
+        if (_disposed) return;
         // Claimed, not just selected: another worker draining this queue (a
-        // rebuild leaves the superseded one running) must not take the same
-        // row, from here through the gate to the end of its transfer.
+        // rebuild leaves the superseded one on its transfer) must not take
+        // the same row, from here through the gate to the end of its
+        // transfer.
         final entry = await _queue.claimNextPending(DateTime.now());
         if (entry == null) {
           drainedToEmpty = true;
@@ -211,6 +234,8 @@ class MediaStoreWorker {
         // back here.
         var handedOff = false;
         try {
+          // Superseded while the claim was being taken.
+          if (_disposed) return;
           if (_gate != null) {
             final WorkerGate decision;
             try {
@@ -224,10 +249,23 @@ class MediaStoreWorker {
               preflightBlocked = true;
               break;
             }
+            // Superseded while the gate was asked: the row goes back
+            // untouched, whatever the answer was.
+            if (_disposed) return;
             if (decision == WorkerGate.stopDraining) {
               _log.info('Drain stopped by gate (offline or suspended)');
               _hold(_offlineHold);
               break;
+            }
+            if (decision == WorkerGate.awaitSync) {
+              // All of them at once: each pass of this loop reads the
+              // store's marker first, and thousands may be queued.
+              await _queue.deferDueRemovals(
+                DateTime.now().add(deferWindow),
+                reason: 'Waiting for this device to finish a sync',
+                claimed: entry.id,
+              );
+              continue;
             }
             if (decision == WorkerGate.deferEntry) {
               await _queue.defer(entry.id, DateTime.now().add(deferWindow));
@@ -251,12 +289,32 @@ class MediaStoreWorker {
             await _withinBudget(entry, () => deleteProcessor.process(entry));
             continue;
           }
+          if (entry.direction == kRemovalDirection) {
+            final removalProcessor = _removalProcessor;
+            if (removalProcessor == null) {
+              // Never handed to the pipeline, which would upload the item.
+              await _queue.fail(
+                entry.id,
+                'No photo library on this device to look in',
+              );
+              continue;
+            }
+            handedOff = true;
+            await _withinBudget(entry, () => removalProcessor.process(entry));
+            continue;
+          }
           handedOff = true;
           await _withinBudget(entry, () async {
             await _pipeline.process(entry);
           });
         } finally {
-          if (!handedOff) _queue.release(entry.id);
+          if (!handedOff) {
+            // Announced when superseded: the replacement's drain passed over
+            // the row while it was claimed here, and armed nothing for it.
+            _disposed
+                ? _queue.releaseSettled(entry.id)
+                : _queue.release(entry.id);
+          }
         }
       }
     } finally {
@@ -510,8 +568,8 @@ class MediaStoreWorker {
     _wakeup?.cancel();
     _wakeup = null;
     _wakeupDelay = null;
-    // A rebuild disposes this worker without cancelling a drain it already
-    // started, so dispose can land while one is in flight and this runs
+    // A rebuild disposes this worker without cancelling the transfer it is
+    // on, so dispose can land while one is in flight and this runs
     // afterwards. Re-arming then would leave a superseded worker waking
     // itself forever behind the runtime that replaced it.
     if (_disposed) return;
@@ -577,11 +635,14 @@ class MediaStoreWorker {
   /// and blocks any further drain, including one a still-armed timer or a
   /// late caller would otherwise start.
   ///
-  /// Deliberately does not touch an in-flight drain: a rebuild does not
-  /// cancel one, and a half-cancelled transfer is worse than one that runs
-  /// to completion against a store it already opened. That drain's finally
-  /// still calls _armWakeup, which is why the flag - not just the cancel -
-  /// is what makes disposal stick.
+  /// A drain in flight finishes the transfer it is on and takes no other: a
+  /// half-cancelled transfer is worse than one that runs to completion
+  /// against a store it already opened, but the rows after it belong to the
+  /// replacement. This worker's pipeline still has the accounts it was built
+  /// with, and would call a photo of one added since ineligible and finish
+  /// it unsent (issue #6292). That drain's finally still calls _armWakeup,
+  /// which is why the flag - not just the cancel - is what makes disposal
+  /// stick.
   ///
   /// Clears the queue's hold if this worker recorded the current one: a
   /// disconnect builds no runtime in its place, and a hold left standing

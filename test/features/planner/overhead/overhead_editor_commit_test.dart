@@ -4,7 +4,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_buddy_editor.dart';
-import 'package:submersion/features/planner/presentation/overhead/overhead_marker_editor.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_junction_editor.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -71,33 +71,34 @@ void main() {
     expect(saved.reserveBar, 180);
   });
 
-  testWidgets('the marker editor saves a heading still being typed', (
+  testWidgets('the T editor trims a name and offers the Ts before it', (
     tester,
   ) async {
-    const marker = RouteMarker(
-      id: 'm',
-      afterSegmentId: 's',
-      kind: RouteMarkerKind.bend,
-      label: '',
-    );
     final result = await _open(
       tester,
-      (context) => showOverheadMarkerEditor(
+      (context) => showOverheadJunctionEditor(
         context,
-        marker: marker,
-        knownLabels: const [],
-        units: _units,
-        isNew: true,
+        label: 'T2',
+        knownLabels: const ['T1'],
       ),
     );
+    final name = find.byKey(const Key('overheadJunctionLabel'));
 
-    // Past the box's 359, which only a commit clamps.
-    await tester.enterText(_field(0), '400');
+    // A blank name cannot be saved.
+    await tester.enterText(name, '  ');
     await tester.pump();
-    await tester.tap(find.byKey(const Key('overheadMarkerSave')));
+    final save = find.byKey(const Key('overheadJunctionSave'));
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'T1'));
+    await tester.pump();
+    expect(tester.widget<TextField>(name).controller!.text, 'T1');
+
+    await tester.enterText(name, ' Jump ');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('overheadJunctionSave')));
     await tester.pumpAndSettle();
 
-    final saved = result()! as MarkerSaved;
-    expect(saved.marker.next.headingDeg, 359);
+    expect(result(), 'Jump');
   });
 }

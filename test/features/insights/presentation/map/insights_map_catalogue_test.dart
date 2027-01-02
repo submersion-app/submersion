@@ -29,6 +29,8 @@ void main() {
         'Entry and exit points',
         'Records and extremes',
         'Planned dives',
+        'Near-misses',
+        'Safety findings',
       ]);
       expect(titles(InsightsMapLayerGroup.routesAndTrips), [
         'GPS tracks',
@@ -41,10 +43,17 @@ void main() {
         'Photos',
         'Photo density',
       ]);
+      expect(titles(InsightsMapLayerGroup.places), [
+        'Dive centers',
+        'Emergency chambers',
+        'Wish list',
+        'Sites not dived',
+        'Landmarks',
+      ]);
       // The catalogue lists each section's layers together, in group order.
       expect(
         [for (final l in kInsightsMapLayers) l.group.index],
-        [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2],
+        [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3],
       );
     });
 
@@ -64,15 +73,25 @@ void main() {
           'journey',
           'trips',
           'gpsTracks',
+          // A site not dived has no bubble to sit on.
+          'undived',
           'sites',
           // Above the site bubbles: a track anchored at its site has its
           // glyph beside the site, where a large bubble would hide it.
           'routes',
           'planned',
+          'diveCentres',
           'sightings',
+          'wishList',
           'photos',
+          'landmarks',
           'entryExit',
+          // Above the site bubbles, rings and all: a chamber beside a site
+          // must not be hidden under that site's bubble.
+          'chambers',
           'records',
+          'findings',
+          'incidents',
         ],
       );
     });

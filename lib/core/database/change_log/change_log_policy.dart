@@ -173,6 +173,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'tank_pressure_series': ChangeLogClass.deleteCopyOnly,
   'tide_records': ChangeLogClass.deleteCopyOnly,
   'dive_health_records': ChangeLogClass.deleteCopyOnly,
+  'dive_energy_records': ChangeLogClass.deleteCopyOnly,
   'equipment_findings': ChangeLogClass.deleteCopyOnly,
   'cached_regions': ChangeLogClass.excluded,
   'change_log_context': ChangeLogClass.excluded,
@@ -183,6 +184,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'deletion_log': ChangeLogClass.excluded,
   'dive_deco_status': ChangeLogClass.excluded,
   'dive_derived_metrics': ChangeLogClass.excluded,
+  'dive_energy_exports': ChangeLogClass.excluded,
   'dive_sensor_summaries': ChangeLogClass.excluded,
   'equipment_condition_reviews': ChangeLogClass.excluded,
   'equipment_service_status': ChangeLogClass.excluded,
@@ -467,6 +469,7 @@ const Map<String, ChangeLogParent> changeLogParents = {
   ),
   'tide_records': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_health_records': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
+  'dive_energy_records': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'trip_checklist_items': ChangeLogParent(
     rootTable: 'trip_checklists',
     column: 'checklist_id',
@@ -591,7 +594,10 @@ const Set<String> _displaySettingsKeys = {
 
 /// Logged tables that never sync, so a restored row has no tombstone to clear
 /// and no pending mark to take.
-const Set<String> changeLogDeviceLocalTables = {'dive_profile_series_history'};
+const Set<String> changeLogDeviceLocalTables = {
+  'dive_energy_records',
+  'dive_profile_series_history',
+};
 
 /// Machine tables whose updates are recorded, but only inside an operation
 /// labelled with one of [changeLogSeriesUpdateLabels] (issue #4393), or one
@@ -616,11 +622,12 @@ const Set<String> changeLogDeviceLocalTables = {'dive_profile_series_history'};
 /// replaced series back needs the row back as well, or the series returns
 /// with no place in the profile's history (issue #4848).
 ///
-/// A combine moves a folded dive's Apple Health and tide records onto the
-/// dive it keeps by rewriting their dive in place, so a revert that brings
+/// A combine moves a folded dive's Apple Health, active energy and tide
+/// records onto the dive it keeps by rewriting their dive in place, so a revert that brings
 /// the folded dive back must move them back too; only that column is
 /// recorded ([changeLogOptInUpdateColumns]).
 const Set<String> changeLogOptInUpdateTables = {
+  'dive_energy_records',
   'dive_health_records',
   'dive_profile_series',
   'dive_profile_series_history',
@@ -634,9 +641,10 @@ const Set<String> changeLogOptInUpdateTables = {
 /// Opt-in tables whose update records only these columns. A finding is
 /// written once by the safety review, except dismissed_at, which the diver
 /// toggles; a review recomputed while a sitting is being saved must not log
-/// its other columns. A health or tide record is the device's reading and
+/// its other columns. A health, energy or tide record is machine data and
 /// only changes dive when a combine moves it.
 const Map<String, Set<String>> changeLogOptInUpdateColumns = {
+  'dive_energy_records': {'dive_id'},
   'dive_health_records': {'dive_id'},
   'dive_safety_findings': {'dismissed_at'},
   'equipment_findings': {'dismissed_at'},
@@ -647,10 +655,13 @@ const Map<String, Set<String>> changeLogOptInUpdateColumns = {
 /// while their record lives, as well as its updates. A table whose opt-in
 /// is limited to some columns ([changeLogOptInUpdateColumns]) keeps its
 /// updates only: a review deleting a finding that stopped firing is a
-/// sweep, not the diver's change.
+/// sweep, not the diver's change. Active energy is the exception: removing a
+/// watch's recording or separating a combined dive deletes values nothing
+/// can make again.
 bool changeLogOptInKeepsDeletes(String table) =>
     changeLogOptInUpdateTables.contains(table) &&
-    !changeLogOptInUpdateColumns.containsKey(table);
+    (!changeLogOptInUpdateColumns.containsKey(table) ||
+        table == 'dive_energy_records');
 
 /// Whether an opted-in operation notes the rows it adds to [table], so its
 /// revert takes them away: a re-parse replaces a series with a new one

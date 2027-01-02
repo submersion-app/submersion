@@ -614,7 +614,7 @@ void main() {
       expect(DiveDetailSectionId.buddies.description, 'Buddy list with roles');
       expect(
         DiveDetailSectionId.signatures.description,
-        'Buddy/instructor signature display and capture',
+        'Diver, buddy and instructor signatures',
       );
       expect(
         DiveDetailSectionId.equipment.description,
@@ -774,7 +774,7 @@ void main() {
       );
       expect(
         DiveDetailSectionId.signatures.localizedDescription(l10n),
-        'Buddy/instructor signature display and capture',
+        'Diver, buddy and instructor signatures',
       );
       expect(
         DiveDetailSectionId.equipment.localizedDescription(l10n),

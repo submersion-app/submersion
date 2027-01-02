@@ -1,16 +1,17 @@
 # Planning & Calculators
 
 Submersion's Planning area gathers the tools you use before a dive: a full dive
-planner with saved plans, seven gas calculators, a weight calculator, a trim
-calculator, a surface-interval tool, two live clocks for flying after diving
-and your current oxygen load, and a unit converter. Everything runs on your
+planner with saved plans, seven gas calculators, a gas blender with four fill
+calculators, a weight calculator, a trim calculator, a surface-interval tool,
+two live clocks for flying after diving and your current oxygen load, and a
+unit converter. Everything runs on your
 device with no account or connection.
 
 > [!NOTE]
 > **Where to find it:** **Planning** in the navigation. The list starts with the
 > **Dive Planner** and your three most recent saved plans, then the **Tools**.
 > On a tablet or computer, tools open beside the list; the Dive Planner, Gas
-> Calculators and Trim Calculator take the whole window.
+> Calculators, Gas blender and Trim Calculator take the whole window.
 
 > [!WARNING]
 > These tools are for planning purposes only. Always verify their numbers
@@ -23,7 +24,8 @@ device with no account or connection.
 | Tool | What it answers |
 |------|-----------------|
 | **Dive Planner** | What does this whole dive look like: depths, gases, deco, gas use, and what if it goes wrong? |
-| **Gas Calculators** | What is my MOD, best mix, gas use, reserve, narcotic depth or gas density, and how do I blend trimix? |
+| **Gas Calculators** | What is my MOD, best mix, RMV, gas use, reserve, narcotic depth or gas density? |
+| **Gas blender** | How do I blend trimix or nitrox, what is in my cylinder after a top-up, and what does transfilling give me? |
 | **Weight Calculator** | How much lead should I carry, and where? |
 | **Trim Calculator** | Do my lead and gear leave me level, head-heavy or feet-heavy? |
 | **Surface Interval** | How long must I wait before my next dive? |
@@ -184,22 +186,45 @@ The **Overhead** section holds the rest:
   cylinders), a start pressure and a reserve. Enter your own doubles or
   sidemount pair the same way, as one cylinder with the total volume.
   Without buddies the dive is planned solo.
-- **Passage from the entrance** and **Team pace**: a heading and a current for
-  the first passage, and the slowest diver's swim speed, which only counts
-  where a passage has a current.
-- **Junctions**: the pin button on a segment adds a marker after it. A new
-  name marks a junction; a name already used means you are back at that
-  junction by another passage (a loop). **Back to** swims the passages since
-  that junction back the same way, to plan a side passage. Removing a
-  junction, or making it a bend, asks first when a **Back to** leads to it:
-  remove those markers too, or keep them, flagged, to point at a junction
-  you name again later. **Bend** marks a
-  change of direction or current with no junction: it needs no name, and the
-  heading and current you give it apply to the passage from there on. The
-  exit runs straight back through it. The exit is the
-  shortest way by time through the passages dived on this dive. Once a plan
-  has a **Back to** marker, its waypoints are edited in the segment list; the
-  chart then only shows the profile.
+- **Team pace**: the slowest diver's swim speed, which only counts where a
+  passage has a current.
+
+You enter the route in the segment list, in the order you dive it:
+
+- **Segment**: besides depth and time, a **Compass heading** and a **Current**
+  where you know them. Left empty, the heading stays as before; a turn is
+  simply a segment with another heading. The current is **Against me** or
+  **With me**, the way you swim that segment, and applies to the segments after
+  it until you change it or choose **No current**. The planner turns it round
+  on the way back. Values taken over from before are greyed.
+- **T reached**: add it when you arrive at a junction, and name it. A name
+  already used means you are back at that T by another passage: this closes a
+  loop.
+- **Starts at**: a segment carries on from the last point, or starts at a T you
+  reached earlier, to plan another passage from there. The planner adds the way
+  back to that T as a grey line with its time, which you cannot edit.
+
+After a T the current can be different. The planner suggests the one you first
+reached that T with and asks you to **Check the current**: confirm it with
+**Confirm**, or edit the segment. The result says how many are still to check.
+
+Drag a segment or a T to move it; each moves alone. A segment cannot go before
+the T it starts at. Deleting a segment keeps the T after it, and deleting a T
+asks first when segments start at it.
+
+The way back always leads through passages dived on this dive, and takes the one
+that needs the least gas: a longer passage at 10 m can need less than a short one
+at 40 m. Until you enter the same T again, a loop is not closed and the way back
+leads through all of it. The last climb to the surface counts at the ascent rate,
+also when that passage was dropped down faster. Once a segment starts at an
+earlier T, waypoints are edited in the segment list; the chart then only shows
+the profile.
+
+Plans made before this change are converted when you open them. Where one ended
+with a way back to a T that the exit does not pass, a segment of 0 minutes at
+that T keeps it. A device with an older version of the app opens a plan that comes
+back to a T at the entrance as plain segments, without its overhead settings;
+do not save it there.
 
 The result shows when the team turns, each diver's pressure at the start, the
 turn and the worst case: the gas above the reserve against the gas needed to
@@ -219,7 +244,7 @@ in the sketch is the turn: where the team turns back, at the latest where the
 turn rule leaves just enough gas to get everyone out. A line under the sketch
 says so, and says in red when the plan goes on past it. The decompression
 schedule marks the same points in time: a short line with its runtime under
-the schedule line it falls in, for every junction and bend the team passes on
+the schedule line it falls in, for every T and change of direction the team passes on
 the way in and on the way out, and for the turn.
 
 ### Plan settings
@@ -231,12 +256,12 @@ dive:
 |-------|----------|
 | **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops |
 | **Rates** | **Descent rate** 18 m/min, **Ascent rate** 9 m/min, slower rates between and at shallow stops, and a **Final ascent rate (last 3 m)** of 1 m/min |
-| **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan |
+| **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan. The **RMV factor**, for sharing gas with a buddy, shows on open-circuit plans; in a series it also shows on a rebreather dive whose value another dive would take |
 | **Environment** | Altitude, **Water type** (salt, fresh, or a custom salinity), and **Treat O₂ as narcotic**, which here changes your setting for every plan and calculator (the switch under **Gas options** applies to this plan only) |
 | **CCR** | Low and high setpoints (0.7 and 1.3 bar from your settings) and the depth to switch between them (10 m) |
 | **SCR** | **Injection rate** and **VO₂** (12 and 1.3 L/min from your settings; leave a box empty to follow them), with the loop oxygen they give at that VO₂, at rest and at hard work |
 | **pSCR** | The pSCR ratio and **VO₂** (0.72 L/min from your settings), with the loop's ppO₂ drop at the plan's bottom RMV |
-| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds) |
+| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds). The turn rule shows on open-circuit plans; in a series it also shows on a rebreather dive whose value another dive would take |
 | **Gear & Weights** | The gear for the dive and a predicted lead weight; see [Weight Planner](weight-planner.md) |
 | **Notes** | The notes pinned to the profile, in runtime order; tap one to edit it, or **Add note** |
 
@@ -270,7 +295,7 @@ or a line of the decompression schedule shades its stretch on the chart and
 lights the rows it overlaps; hovering the chart lights the segment and the
 schedule line it falls in; and on a cave plan, a passage in the route sketch
 lights while its time is hovered, and hovering it shades when it is swum. On
-a cave plan, a segment or a "back to" chip stands for every time the team is
+a cave plan, a segment or a grey way-back line stands for every time the team is
 in its passage: hovering it also shades the way back and the exit through
 that passage, and hovering those lights it. On a touch screen, tap a segment, a schedule line or a passage to hold that
 moment across the views, also on the other tabs of a phone; tap it again, or
@@ -446,7 +471,7 @@ Your current plan stays as you left it while you move around the app.
 
 ## Gas Calculators
 
-Seven calculators for the gas arithmetic divers do by hand or on a slate.
+Calculators for the gas arithmetic divers do by hand or on a slate.
 
 <!-- screenshot: images/planning/gas-calculators.png: gas calculators -->
 
@@ -454,14 +479,81 @@ Seven calculators for the gas arithmetic divers do by hand or on a slate.
 |------------|--------------|
 | **MOD** | The maximum operating depth of a mix for a ppO₂ limit, in three modes: recreational nitrox, open-circuit technical (including the minimum depth for a hypoxic mix), and CCR. Remembers your last inputs. |
 | **Best Mix** | The richest nitrox you can breathe at a target depth for a ppO₂ limit of 1.2, 1.4 or 1.6, with the MOD of common mixes for reference |
+| **RMV** | Your breathing rate at the surface, from a logged dive or your own figures. See [Working out your RMV](#working-out-your-rmv). |
 | **Consumption** | The gas a dive at an average depth and time uses at your RMV, and what that leaves in your cylinder |
 | **Rock Bottom** | The minimum gas to get you and a buddy to the surface from depth, using stressed breathing rates, a problem-solving time, and an optional safety stop. Turn the dive before you reach it. |
 | **MND/END** | The maximum narcotic depth of a mix for your END limit, and its equivalent narcotic depth at any depth |
+| **ICD** | Whether a gas switch on ascent risks isobaric counterdiffusion, from how nitrogen and helium change between the two mixes |
 | **Gas Density** | The density of a mix at depth, open circuit or CCR, against the recommended limits |
-| **Trimix blender** | The fill procedure for a trimix blend, with billing and a record of past fills |
 
 The END limit and whether oxygen counts as narcotic come from your settings.
 Adding helium pushes the MND deeper, which is why trimix is used for deep diving.
+
+### Working out your RMV
+
+RMV (respiratory minute volume) is the gas you breathe per minute, converted to
+surface pressure so that dives at different depths compare. Tap **Choose a dive**
+to fill in the figures from your logbook, or enter the cylinder size, the start and
+end pressure, the dive time and the average depth yourself:
+
+RMV = gas used ÷ (dive time × ambient pressure at the average depth)
+
+With a 12 L cylinder, 200 to 50 bar in 45 minutes at an average of 15 m, that is
+1800 L ÷ (45 min × 2.5 bar) = 16 L/min. This is ideal gas; with the real gas model
+in your settings the result is a few percent lower.
+
+- A chosen dive gives the same RMV as its detail page. Time at the surface is left
+  out of its time and average depth, and every cylinder you breathed counts.
+- Minutes you logged on a cylinder as breathed at the surface count at surface
+  pressure. They are shown below the time and depth, not added to them, so you can
+  correct either one on its own.
+- You can change any figure after choosing a dive.
+- Figures you enter yourself count as air. With the real gas model that matters:
+  for trimix or another gas, choose a logged dive, which brings its own mix.
+- Rebreather dives have no RMV, because you breathe from the loop. Neither do
+  dives fed from the surface or on an Avelo Hydrotank, where no pressure shows
+  the gas you used.
+
+**Plan gas use** takes the result to the Consumption calculator, rounded up to its
+next step. In the dive planner, **Calculate RMV** under the bottom RMV opens the
+same calculator, and **Use in plan** takes the result into the plan. Rock Bottom
+asks for a stressed rate, so enter a higher figure there.
+
+---
+
+## Gas blender
+
+Four calculators for filling cylinders.
+
+> [!WARNING]
+> Always analyze the finished mix before you dive it, and handle oxygen only
+> with the training and the oxygen-clean equipment it requires.
+
+| Calculator | What it does |
+|------------|--------------|
+| **Trimix blender** | The fill procedure for a trimix blend, with billing and a record of past fills |
+| **Nitrox blender** | Enter pressure and oxygen content at the start and at the end. It shows how much oxygen and how much air to add, and the MOD of the result. When the cylinder already holds too much, it says how far to drain it. |
+| **Top-up** | Which mix you get when you top up a part-filled cylinder with one gas, such as air on leftover trimix, and its MOD |
+| **Transfill** | What both cylinders read, and which mix is in the receiving one, with its MOD, after gas flows over from a storage cylinder. Nitrox and trimix work in both. **Equalize** lets the pressures meet; **Raise pressure by** stops after a fixed increase. **Carry over storage pressure** sets up the next cylinder. |
+
+In the last three, **Choose cylinder** takes the details from one of your own
+cylinders (by list or by scanning its label) or from a tank preset. A cylinder
+with a recorded fill also brings its last mix.
+
+In Transfill, a diver who uses liters enters a cylinder's water volume. In cubic
+feet, enter its rated capacity and the working pressure it is rated at, such as
+80 cuft at 3000 psi.
+
+The calculators point out a pressure above the cylinder's working pressure, a
+mix that is not breathable at the surface, and gas rich enough in oxygen that
+the cylinder must be oxygen clean. These notes never stop you from calculating.
+
+All four use the gas model and the temperatures from **Settings > Manage >
+Trimix Mixer**, so a change there reaches all of them; only Transfill leaves out
+the fill temperature. The sliders icon at the top of a calculator opens the
+settings that calculator uses. Transfill results are for cylinders that have settled at the
+settled temperature: right after filling, the receiving cylinder is warm and
+reads higher.
 
 ---
 
@@ -555,10 +647,10 @@ volume per minute for the cylinder it was measured on.
 
 ---
 
-Your entries in the gas calculators and the surface-interval tool are kept
-while the app is open and reset when you restart it, with two exceptions: the
-MOD calculator remembers its inputs, and the Trimix blender keeps its fill
-gases, conditions and billing defaults (also in
+Your entries in the gas calculators, the gas blender and the surface-interval
+tool are kept while the app is open and reset when you restart it, with two
+exceptions: the MOD calculator remembers its inputs, and the Trimix blender
+keeps its fill gases, conditions and billing defaults (also in
 **Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**
 is the order the blender fills them in: drag a gas by its handle (≡) on the
 right of its name to move it, together with its price and purge volume. With the

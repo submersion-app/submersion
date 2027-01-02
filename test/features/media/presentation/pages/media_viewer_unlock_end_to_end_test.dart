@@ -129,7 +129,7 @@ void main() {
     return [for (final row in rows) row.data];
   }
 
-  testWidgets('a change of every kind: one History entry under the dive, '
+  testViewer('a change of every kind: one History entry under the dive, '
       '"Edited photo: Color, People, Species, Time in dive"', (tester) async {
     await pump(tester);
     await tapUnlock(tester);
@@ -161,7 +161,7 @@ void main() {
     expect(saved.colorAdjustment!.warmth, greaterThan(0));
   });
 
-  testWidgets('Cancel after a change of every kind: every table as it was', (
+  testViewer('Cancel after a change of every kind: every table as it was', (
     tester,
   ) async {
     await pump(tester);
@@ -280,7 +280,7 @@ void main() {
     expect(await BuddyRepository().getBuddiesForDive('d1'), isEmpty);
   });
 
-  testWidgets('a Save that fails: nothing written, still unlocked, the '
+  testViewer('a Save that fails: nothing written, still unlocked, the '
       'changes shown', (tester) async {
     await pump(
       tester,
@@ -308,7 +308,7 @@ void main() {
     expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
-  testWidgets('in imperial units the held time\'s depth follows the diver', (
+  testViewer('in imperial units the held time\'s depth follows the diver', (
     tester,
   ) async {
     await pump(
