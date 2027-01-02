@@ -94,6 +94,40 @@ void main() {
     expect(closed, isTrue);
   });
 
+  testWidgets('the diver can keep the other dive of a pair', (tester) async {
+    await open(tester, 2);
+    await tester.tap(find.byTooltip('Keep the other dive').first);
+    await tester.pump();
+    expect(find.text('Nerd 2 · Dive merge1'), findsOneWidget);
+    expect(find.textContaining('Adds Dive keep1'), findsOneWidget);
+    expect(find.text('Dive keep2'), findsOneWidget);
+    expect(find.text('2 of 2 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Merge 2 dives'));
+    await tester.pump();
+    expect([for (final p in ran!) p.keepDiveId], ['merge1', 'keep2']);
+    expect([for (final p in ran!) p.mergeDiveId], ['keep1', 'merge2']);
+    // The run has its pairs: nothing left to swap.
+    final button = tester.widget<IconButton>(find.byType(IconButton).first);
+    expect(button.onPressed, isNull);
+    gate.complete(
+      const ProfileDuplicateMergeResult(merged: [], failed: 0, snapshots: []),
+    );
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('swapping a pair leaves its tick as it is', (tester) async {
+    await open(tester, 2);
+    await tester.tap(find.text('Dive keep1'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Keep the other dive').first);
+    await tester.pump();
+    expect(find.text('1 of 2 selected'), findsOneWidget);
+    await tester.tap(find.byTooltip('Keep the other dive').first);
+    await tester.pump();
+    expect(find.text('Dive keep1'), findsOneWidget);
+  });
+
   testWidgets('keeps naming the dives while the run rewrites them', (
     tester,
   ) async {

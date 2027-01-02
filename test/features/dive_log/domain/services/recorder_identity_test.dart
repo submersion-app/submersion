@@ -45,6 +45,33 @@ void main() {
     );
   });
 
+  test('one model registered twice is the same while a serial is missing', () {
+    for (final serial in [null, ' ', 'AB 12']) {
+      expect(
+        relate(
+          const RecorderIdentity(computerId: 'c1', model: 'Perdix 2'),
+          RecorderIdentity(
+            computerId: 'c2',
+            model: 'Shearwater Perdix 2',
+            serial: serial,
+          ),
+        ),
+        RecorderRelation.same,
+        reason: 'serial "$serial"',
+      );
+    }
+  });
+
+  test('two registered computers stay two when a model is missing', () {
+    expect(
+      relate(
+        const RecorderIdentity(computerId: 'c1', model: 'Perdix 2'),
+        const RecorderIdentity(computerId: 'c2'),
+      ),
+      RecorderRelation.different,
+    );
+  });
+
   test('two models are different computers', () {
     expect(
       relate(

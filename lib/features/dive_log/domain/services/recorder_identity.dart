@@ -55,9 +55,11 @@ RecorderRelation _relate(RecorderIdentity a, RecorderIdentity b) {
         ? RecorderRelation.same
         : RecorderRelation.different;
   }
+  // Before the ids: a file import and a download register one computer twice
+  // when the file names no serial.
+  if (sameComputerModel(a.model, b.model)) return RecorderRelation.same;
   if (bothIds) return RecorderRelation.different;
-  if (blank(a.model) || blank(b.model)) return RecorderRelation.unknown;
-  return sameComputerModel(a.model, b.model)
-      ? RecorderRelation.same
+  return blank(a.model) || blank(b.model)
+      ? RecorderRelation.unknown
       : RecorderRelation.different;
 }

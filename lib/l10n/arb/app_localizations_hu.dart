@@ -51769,7 +51769,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'Ezeket a merüléseket két számítógép is rögzítette. Az elsőként naplózott merülés marad meg, a dátumával, idejével és adataival. A másik felvétel második számítógépként kerül hozzá.';
+      'Ezeket a merüléseket két számítógép is rögzítette. Az elsőként naplózott merülés marad meg, a dátumával, idejével és adataival, hacsak fel nem cseréled a kettőt. A másik felvétel második számítógépként kerül hozzá.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -51780,6 +51780,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'Hozzáadva: $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'A másik merülés megtartása';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

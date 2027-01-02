@@ -813,7 +813,13 @@ class DiveComputerAdapter
     // A second computer with a wrong clock: nothing near its start time
     // matched, but its depth profile can (issue #6392).
     final byProfile = await _matchByProfile(matchResults);
-    duplicateIndices.addAll(byProfile.keys);
+    // A dive the profile gave to one download is no longer the one another
+    // download was matched to by time.
+    final claimed = {for (final m in byProfile.values) m.diveId};
+    matchResults.removeWhere((_, m) => claimed.contains(m.diveId));
+    duplicateIndices
+      ..retainAll(matchResults.keys.toSet())
+      ..addAll(byProfile.keys);
     matchResults.addAll(byProfile);
 
     // Fill pass: downloads that matched nothing may fill a draft whose taps

@@ -41,7 +41,7 @@ class DuplicateDetector extends QualityDetector {
       'timeDiffMinutes': match.clockOffsetSeconds.abs() ~/ 60,
       'profileMatch': true,
       'clockDiffSeconds': match.clockOffsetSeconds.abs(),
-      // The search leaves out pairs of one computer.
+      // The search takes only pairs that name two different computers.
       'sameComputer': false,
     },
   );

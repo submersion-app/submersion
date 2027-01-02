@@ -131,6 +131,43 @@ void main() {
     },
   );
 
+  test('a swapped pair keeps the other dive, lined up the same way', () async {
+    await dives.createDive(
+      recordedDive('backup', day, recordDive(reefDive), model: 'Nerd 2'),
+    );
+    await (db.update(db.dives)..where((d) => d.id.equals('backup'))).write(
+      const DivesCompanion(createdAt: Value(1000)),
+    );
+    await dives.createDive(
+      // Ten minutes at the surface first, so the placement has a direction.
+      recordedDive(
+        'main',
+        day.add(const Duration(hours: 1)),
+        recordDive(reefDive, ripple: 0.2, lead: 600),
+        model: 'Petrel 3',
+      ),
+    );
+    final pair = (await service.previewAll(await scan())).single;
+    expect(pair.keepDiveId, 'backup');
+    expect(pair.keepComputer, 'Nerd 2');
+
+    final swapped = pair.swapped();
+    expect(swapped.keepDiveId, 'main');
+    expect(swapped.keepComputer, 'Petrel 3');
+    expect(swapped.mergeDiveId, 'backup');
+    expect(swapped.mergeComputer, 'Nerd 2');
+    expect(swapped.clockDifference, pair.clockDifference);
+    expect(swapped.meanDepthDifference, pair.meanDepthDifference);
+
+    final result = await service.mergeAll([swapped]);
+    expect(result.merged, hasLength(1));
+    expect(await ids(), {'main'});
+    final added = (await db.select(db.diveDataSources).get()).singleWhere(
+      (s) => s.diveId == 'main' && !s.isPrimary,
+    );
+    expect(added.timeOffsetSeconds, closeTo(600, 10));
+  });
+
   test('a clock an hour off is the added recording\'s to correct', () async {
     await logPair(1);
     await (db.update(db.dives)..where((d) => d.id.equals('a-second1'))).write(

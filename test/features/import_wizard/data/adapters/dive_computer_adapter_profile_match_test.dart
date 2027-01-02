@@ -157,6 +157,69 @@ void main() {
     expect(matches.keys, [0]);
   });
 
+  group('a clock one dive ahead', () {
+    final later = start.add(const Duration(hours: 1));
+
+    setUp(
+      () => dives.createDive(
+        recordedDive(
+          'later',
+          later,
+          recordDive(wallDive),
+          model: 'Petrel 3',
+          diverId: diverId,
+        ),
+      ),
+    );
+
+    test('each download gets the dive its profile fits', () async {
+      final matches = await check(
+        adapterFor([
+          downloaded(later, recordDive(reefDive, ripple: 0.2)),
+          downloaded(
+            later.add(const Duration(hours: 1)),
+            recordDive(wallDive, ripple: 0.2),
+          ),
+        ]),
+      );
+      expect(matches.map((i, m) => MapEntry(i, m.diveId)), {
+        0: 'logged',
+        1: 'later',
+      });
+      for (final match in matches.values) {
+        expect(match.isProfileMatch, isTrue);
+        expect(match.profileClockOffset!.inSeconds, closeTo(3600, 15));
+      }
+    });
+
+    test('a dive the log lacks gives up the one it only matched by '
+        'time', () async {
+      await dives.bulkDeleteDives(['logged']);
+      final adapter = adapterFor([
+        downloaded(later, recordDive(reefDive, ripple: 0.2)),
+        downloaded(
+          later.add(const Duration(hours: 1)),
+          recordDive(wallDive, ripple: 0.2),
+        ),
+      ]);
+      final bundle = await adapter.checkDuplicates(await adapter.buildBundle());
+      final group = bundle.groups[ImportEntityType.dives]!;
+      expect(group.matchResults!.map((i, m) => MapEntry(i, m.diveId)), {
+        1: 'later',
+      });
+      expect(group.duplicateIndices, {1});
+    });
+
+    test('a match by time stays when no profile fits better', () async {
+      await dives.bulkDeleteDives(['logged']);
+      final matches = await check(
+        adapterFor([downloaded(later, recordDive(reefDive, ripple: 0.2))]),
+      );
+      expect(matches[0]!.diveId, 'later');
+      expect(matches[0]!.isProfileMatch, isFalse);
+    });
+  });
+
   test('two downloads that fit one dive equally well get none', () async {
     final matches = await check(
       adapterFor([

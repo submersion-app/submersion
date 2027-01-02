@@ -51958,7 +51958,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'Jeden dieser Tauchgänge haben zwei Computer aufgezeichnet. Der zuerst geloggte Tauchgang bleibt mit Datum, Uhrzeit und Einträgen bestehen. Die andere Aufzeichnung kommt als zweiter Computer dazu.';
+      'Jeden dieser Tauchgänge haben zwei Computer aufgezeichnet. Der zuerst geloggte Tauchgang bleibt mit Datum, Uhrzeit und Einträgen bestehen, außer du tauschst die beiden. Die andere Aufzeichnung kommt als zweiter Computer dazu.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -51969,6 +51969,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'Dazu kommt $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'Den anderen Tauchgang behalten';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

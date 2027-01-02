@@ -52,7 +52,8 @@ class DiveProfileMatchFinder {
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
 
   /// The logged dive a download of [recorder] is, or null when none fits or
-  /// more than one does. [diverId] null or blank searches every diver's
+  /// more than one does. A logged dive that names no computer can be the one:
+  /// the diver confirms each suggestion. [diverId] null or blank searches every diver's
   /// dives, as the download's own matching does.
   Future<DiveProfileMatch?> findForDownload({
     required DateTime start,
@@ -73,10 +74,26 @@ class DiveProfileMatchFinder {
       ),
       scopeSql: scoped ? 'AND d.diver_id = ?3' : '',
       scope: [if (scoped) Variable<String>(diverId)],
+      accepted: const {RecorderRelation.different, RecorderRelation.unknown},
     );
   }
 
+  /// Whether the download's [readings] show another dive than the logged
+  /// [diveId]. False when either has too little profile to tell.
+  Future<bool> contradicts(
+    String diveId,
+    Iterable<DepthReading> readings,
+  ) async {
+    final trace = DepthTrace.of(readings);
+    if (trace == null) return false;
+    final logged = await _load(diveId);
+    if (logged == null) return false;
+    return !(_matcher.fit(logged.trace, trace)?.isMatch ?? false);
+  }
+
   /// The other logged dive that is [diveId] recorded by another computer.
+  /// Both have to name theirs: a dive that names none may be a second import
+  /// of the same recording.
   /// Only a pair that choose each other counts, so either dive gives the same
   /// answer and a dive two others fit is left to the diver.
   ///
@@ -162,12 +179,14 @@ class DiveProfileMatchFinder {
     dive,
     scopeSql: _sameDiverSql,
     scope: [Variable<String>(dive.diverId)],
+    accepted: const {RecorderRelation.different},
   );
 
   Future<DiveProfileMatch?> _best(
     _LoggedRecording recording, {
     required String scopeSql,
     required List<Variable> scope,
+    required Set<RecorderRelation> accepted,
   }) async {
     final candidates = await _candidates(
       startMs: recording.startMs,
@@ -181,7 +200,7 @@ class DiveProfileMatchFinder {
       final other = await _load(id);
       if (other == null) continue;
       final relation = relateRecorders(recording.recorders, other.recorders);
-      if (relation == RecorderRelation.same) continue;
+      if (!accepted.contains(relation)) continue;
       final fit = _matcher.fit(other.trace, recording.trace);
       if (fit == null) continue;
       // They agree sample for sample: one recording stored twice, whatever

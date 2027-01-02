@@ -51737,7 +51737,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'Twee computers hebben elk van deze duiken vastgelegd. De duik die je het eerst logde blijft, met datum, tijd en gegevens. De andere opname komt erbij als tweede computer.';
+      'Twee computers hebben elk van deze duiken vastgelegd. De duik die je het eerst logde blijft, met datum, tijd en gegevens, tenzij je de twee omwisselt. De andere opname komt erbij als tweede computer.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -51748,6 +51748,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'Voegt toe: $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'De andere duik behouden';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

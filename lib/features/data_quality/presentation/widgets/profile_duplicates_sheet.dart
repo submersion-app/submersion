@@ -15,8 +15,9 @@ typedef ProfileDuplicatesRun =
     );
 
 /// Lists the pairs found by depth profile, all ticked, and merges the ticked
-/// ones once confirmed (issue #6392). Resolves to the run's result, or null
-/// when the diver cancels.
+/// ones once confirmed (issue #6392). Each pair can be swapped, so the other
+/// of its dives stays. Resolves to the run's result, or null when the diver
+/// cancels.
 Future<ProfileDuplicateMergeResult?> showProfileDuplicatesSheet(
   BuildContext context, {
   required List<ProfileDuplicatePair> pairs,
@@ -59,7 +60,11 @@ class _ProfileDuplicatesSheet extends StatefulWidget {
 }
 
 class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
-  late Set<ProfileDuplicatePair> _chosen = widget.pairs.toSet();
+  /// As the sheet got them, apart from the ones the diver swapped.
+  late List<ProfileDuplicatePair> _pairs = widget.pairs;
+
+  /// The indices in [_pairs] of the ticked ones.
+  late Set<int> _chosen = _all;
   double? _progress;
 
   /// Read once: the run rewrites the dives, and a lookup meanwhile finds them
@@ -78,10 +83,12 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
 
   bool get _running => _progress != null;
 
+  Set<int> get _all => {for (var i = 0; i < widget.pairs.length; i++) i};
+
   Future<void> _start() async {
     final chosen = [
-      for (final p in widget.pairs)
-        if (_chosen.contains(p)) p,
+      for (final (i, pair) in _pairs.indexed)
+        if (_chosen.contains(i)) pair,
     ];
     setState(() => _progress = 0);
     final result = await widget.run(chosen, (done, total) {
@@ -90,18 +97,28 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
     if (mounted) Navigator.of(context).pop(result);
   }
 
-  void _toggle(ProfileDuplicatePair pair, bool chosen) => setState(
-    () => _chosen = chosen ? {..._chosen, pair} : _chosen.difference({pair}),
+  void _toggle(int index, bool chosen) => setState(
+    () => _chosen = chosen ? {..._chosen, index} : _chosen.difference({index}),
   );
 
+  void _swap(int index) => setState(
+    () => _pairs = [
+      for (final (i, pair) in _pairs.indexed)
+        i == index ? pair.swapped() : pair,
+    ],
+  );
+
+  /// The dive, led by the computer that recorded it: which of the two to keep
+  /// is often a question of the computer.
+  String _name(AppLocalizations l10n, String diveId, String? computer) => [
+    ?computer,
+    _identities[diveId]?.headline ?? l10n.dataQuality_dive_unknown,
+  ].join(kDiveIdentitySeparator);
+
   String _details(AppLocalizations l10n, ProfileDuplicatePair pair) {
-    final other =
-        _identities[pair.mergeDiveId]?.headline ??
-        l10n.dataQuality_dive_unknown;
-    final computer = pair.mergeComputer;
     return [
       l10n.dataQuality_profileMerge_adds(
-        computer == null ? other : '$computer$kDiveIdentitySeparator$other',
+        _name(l10n, pair.mergeDiveId, pair.mergeComputer),
       ),
       [
         pair.clockDifference < const Duration(minutes: 1)
@@ -120,7 +137,7 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final total = widget.pairs.length;
+    final total = _pairs.length;
     final count = _chosen.length;
     return PopScope(
       canPop: !_running,
@@ -166,7 +183,7 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
                                   : (_) => setState(
                                       () => _chosen = count == total
                                           ? const {}
-                                          : widget.pairs.toSet(),
+                                          : _all,
                                     ),
                               title: Text(
                                 l10n.dataQuality_profileMerge_selected(
@@ -180,20 +197,33 @@ class _ProfileDuplicatesSheetState extends State<_ProfileDuplicatesSheet> {
                           ],
                         );
                       }
-                      final pair = widget.pairs[index - 1];
-                      return CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        isThreeLine: true,
-                        value: _chosen.contains(pair),
-                        onChanged: _running
-                            ? null
-                            : (value) => _toggle(pair, value ?? false),
-                        title: Text(
-                          _identities[pair.keepDiveId]?.headline ??
-                              l10n.dataQuality_dive_unknown,
-                        ),
-                        subtitle: Text(_details(l10n, pair)),
+                      final pair = _pairs[index - 1];
+                      // Beside the tile, not in it: the tile merges what it
+                      // holds into one node for a screen reader.
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              isThreeLine: true,
+                              value: _chosen.contains(index - 1),
+                              onChanged: _running
+                                  ? null
+                                  : (value) =>
+                                        _toggle(index - 1, value ?? false),
+                              title: Text(
+                                _name(l10n, pair.keepDiveId, pair.keepComputer),
+                              ),
+                              subtitle: Text(_details(l10n, pair)),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.swap_vert),
+                            tooltip: l10n.dataQuality_profileMerge_swap,
+                            onPressed: _running ? null : () => _swap(index - 1),
+                          ),
+                        ],
                       );
                     },
                   ),

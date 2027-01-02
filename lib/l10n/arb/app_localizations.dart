@@ -80643,7 +80643,7 @@ abstract class AppLocalizations {
   /// Explains the bulk merge above the list of pairs.
   ///
   /// In en, this message translates to:
-  /// **'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries. The other recording is added to it as a second computer.'**
+  /// **'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries, unless you swap the two. The other recording is added to it as a second computer.'**
   String get dataQuality_profileMerge_body;
 
   /// Checkbox that ticks all pairs or none, naming how many are ticked.
@@ -80657,6 +80657,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adds {recording}'**
   String dataQuality_profileMerge_adds(String recording);
+
+  /// Tooltip of the button on a pair that swaps which of its two dives stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the other dive'**
+  String get dataQuality_profileMerge_swap;
 
   /// Row of the sheet: how far the two computers' clocks differ, e.g. 1h 8m.
   ///

@@ -48960,7 +48960,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      '这些潜水各由两台电脑记录。最先记录的潜水会保留其日期、时间和内容，另一份记录将作为第二台电脑添加进去。';
+      '这些潜水各由两台电脑记录。最先记录的潜水会保留其日期、时间和内容，另一份记录将作为第二台电脑添加进去。您也可以交换两者，改为保留另一次潜水。';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -48971,6 +48971,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return '添加 $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => '保留另一次潜水';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

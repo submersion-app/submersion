@@ -167,7 +167,12 @@ To merge many at once, choose the **Duplicates** chip and tap the merge button
 at the top. Submersion lists every pair with the dive that stays, the recording
 that is added to it, the clock difference and the mean depth difference. Untick
 the pairs you do not want and confirm. The dive you logged first stays, with
-its date, time and entries. **Undo** takes all of them back.
+its date, time and entries. To keep the other one, tap the swap button beside
+the pair. **Undo** takes all of them back.
+
+Only dives that both name their computer are paired this way. When one of them
+names none, for example after a file import, it may be a second copy of the same
+recording, so Submersion leaves it to you to merge.
 
 If the clock was off by whole hours, **Clock & timezone** reports the added
 recording afterwards. Its first repair corrects the times of that recording only

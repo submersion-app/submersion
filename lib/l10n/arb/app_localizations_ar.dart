@@ -52924,7 +52924,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'سجّل جهازا كمبيوتر كل غوصة من هذه الغوصات. تبقى الغوصة التي سجلتها أولاً بتاريخها ووقتها وبياناتها، ويُضاف إليها التسجيل الآخر ككمبيوتر ثانٍ.';
+      'سجّل جهازا كمبيوتر كل غوصة من هذه الغوصات. تبقى الغوصة التي سجلتها أولاً بتاريخها ووقتها وبياناتها ما لم تبدّل بين الغوصتين، ويُضاف إليها التسجيل الآخر ككمبيوتر ثانٍ.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -52935,6 +52935,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'يُضاف $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'الاحتفاظ بالغوصة الأخرى';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

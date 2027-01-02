@@ -3,12 +3,14 @@ part of 'dive_computer_adapter.dart';
 /// Finds downloads the log already holds from another computer whose clock
 /// disagrees (issue #6392).
 extension _DiveComputerAdapterProfileMatch on DiveComputerAdapter {
-  /// The match per index of [_downloadedDives], for the downloads not in
-  /// [matched], whose index already has a match.
+  /// The match per index of [_downloadedDives]. Searched are the downloads
+  /// not in [matched], and those matched by time alone to a dive their
+  /// profile contradicts: with a clock one dive off, each download starts
+  /// when another dive did.
   ///
-  /// A logged dive one of [matched] stands for is taken: one computer does
-  /// not record a dive twice. When two downloads fit the same logged dive,
-  /// the distinctly better one gets it, or none does.
+  /// A logged dive any other of [matched] stands for is taken: one computer
+  /// does not record a dive twice. When two downloads fit the same logged
+  /// dive, the distinctly better one gets it, or none does.
   Future<Map<int, DiveMatchResult>> _matchByProfile(
     Map<int, DiveMatchResult> matched,
   ) async {
@@ -20,18 +22,19 @@ extension _DiveComputerAdapterProfileMatch on DiveComputerAdapter {
       model: computer?.model ?? pending?.reportedProduct ?? _descriptorProduct,
       serial: computer?.serialNumber ?? pending?.serialNumber,
     );
-    final taken = {for (final m in matched.values) m.diveId};
+    final doubtful = await _contradictedByProfile(finder, matched);
+    final taken = {
+      for (final MapEntry(key: i, value: m) in matched.entries)
+        if (!doubtful.contains(i)) m.diveId,
+    };
     final found = <String, Map<int, DiveProfileMatch>>{};
     for (var i = 0; i < _downloadedDives.length; i++) {
-      if (matched.containsKey(i)) continue;
+      if (matched.containsKey(i) && !doubtful.contains(i)) continue;
       final dive = _downloadedDives[i];
       try {
         final match = await finder.findForDownload(
           start: dive.startTime,
-          readings: [
-            for (final s in dive.profile)
-              (seconds: s.timeSeconds, depth: s.depth),
-          ],
+          readings: _depthReadings(dive),
           recorder: recorder,
           diverId: targetDiverId,
         );
@@ -66,4 +69,32 @@ extension _DiveComputerAdapterProfileMatch on DiveComputerAdapter {
     }
     return results;
   }
+
+  /// The indices in [matched] whose download shows another dive than the one
+  /// it was matched to by time.
+  Future<Set<int>> _contradictedByProfile(
+    DiveProfileMatchFinder finder,
+    Map<int, DiveMatchResult> matched,
+  ) async {
+    final doubtful = <int>{};
+    for (final MapEntry(key: i, value: match) in matched.entries) {
+      if (match.matchedExistingSource) continue;
+      try {
+        final readings = _depthReadings(_downloadedDives[i]);
+        if (await finder.contradicts(match.diveId, readings)) doubtful.add(i);
+      } catch (e, st) {
+        // Without the check the match by time stands.
+        DiveComputerAdapter._log.error(
+          'Checking a match by time against the profile failed',
+          error: e,
+          stackTrace: st,
+        );
+      }
+    }
+    return doubtful;
+  }
+
+  List<DepthReading> _depthReadings(DownloadedDive dive) => [
+    for (final s in dive.profile) (seconds: s.timeSeconds, depth: s.depth),
+  ];
 }

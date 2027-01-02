@@ -50843,7 +50843,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'שני מחשבים הקליטו כל אחת מהצלילות האלה. הצלילה שנרשמה ראשונה נשארת, עם התאריך, השעה והפרטים שלה. ההקלטה השנייה מתווספת אליה כמחשב שני.';
+      'שני מחשבים הקליטו כל אחת מהצלילות האלה. הצלילה שנרשמה ראשונה נשארת, עם התאריך, השעה והפרטים שלה, אלא אם תחליפו בין השתיים. ההקלטה השנייה מתווספת אליה כמחשב שני.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -50854,6 +50854,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'מתווסף: $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'להשאיר את הצלילה השנייה';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

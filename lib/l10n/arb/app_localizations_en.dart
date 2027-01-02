@@ -51238,7 +51238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries. The other recording is added to it as a second computer.';
+      'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries, unless you swap the two. The other recording is added to it as a second computer.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -51249,6 +51249,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'Adds $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'Keep the other dive';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

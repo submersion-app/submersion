@@ -52188,7 +52188,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'Deux ordinateurs ont enregistré chacune de ces plongées. La première enregistrée reste, avec sa date, son heure et ses données. L\'autre enregistrement y est ajouté comme second ordinateur.';
+      'Deux ordinateurs ont enregistré chacune de ces plongées. La première enregistrée reste, avec sa date, son heure et ses données, sauf si vous inversez les deux. L\'autre enregistrement y est ajouté comme second ordinateur.';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -52199,6 +52199,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return 'Ajoute $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'Garder l\'autre plongée';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {

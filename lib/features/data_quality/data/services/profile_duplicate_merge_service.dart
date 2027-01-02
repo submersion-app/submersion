@@ -17,10 +17,12 @@ class ProfileDuplicatePair {
     required this.clockDifference,
     required this.meanDepthDifference,
     required this.placementSeconds,
+    this.keepComputer,
     this.mergeComputer,
   });
 
-  /// The dive logged first. It keeps its date, time and entries.
+  /// The dive that keeps its date, time and entries: the one logged first,
+  /// unless the diver swapped the two.
   final String keepDiveId;
   final String mergeDiveId;
 
@@ -34,8 +36,22 @@ class ProfileDuplicatePair {
   /// dive's timeline.
   final int placementSeconds;
 
+  /// The model that recorded [keepDiveId], when known.
+  final String? keepComputer;
+
   /// The model that recorded [mergeDiveId], when known.
   final String? mergeComputer;
+
+  /// The same pair with the other dive staying.
+  ProfileDuplicatePair swapped() => ProfileDuplicatePair(
+    keepDiveId: mergeDiveId,
+    mergeDiveId: keepDiveId,
+    keepComputer: mergeComputer,
+    mergeComputer: keepComputer,
+    clockDifference: clockDifference,
+    meanDepthDifference: meanDepthDifference,
+    placementSeconds: -placementSeconds,
+  );
 }
 
 /// What a bulk merge did, and what its Undo needs.
@@ -105,6 +121,7 @@ class ProfileDuplicateMergeService {
         pair: ProfileDuplicatePair(
           keepDiveId: keep.read<String>('id'),
           mergeDiveId: merge.read<String>('id'),
+          keepComputer: keep.read<String?>('model'),
           mergeComputer: merge.read<String?>('model'),
           clockDifference: Duration(seconds: match.clockOffsetSeconds.abs()),
           meanDepthDifference: match.fit.meanDepthDifference,

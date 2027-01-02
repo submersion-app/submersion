@@ -146,6 +146,28 @@ void main() {
     expect(await DiveProfileMatchFinder().findForDive('a'), isNull);
   });
 
+  test('a logged pair needs both computers named', () async {
+    // Coarser depths, as a second app may store them: not sample for sample
+    // the same, and nothing says another computer recorded it.
+    await log('a', start, recordDive(reefDive), model: null);
+    final later = start.add(const Duration(hours: 1));
+    final copy = recordDive(reefDive, ripple: 0.2);
+    await log('b', later, copy, model: null);
+    expect(await DiveProfileMatchFinder().findForDive('a'), isNull);
+    expect(await DiveProfileMatchFinder().findForDive('b'), isNull);
+
+    await dives.bulkDeleteDives(['b']);
+    await log('c', later, copy, model: 'Nerd 2');
+    expect(await DiveProfileMatchFinder().findForDive('a'), isNull);
+    expect(await DiveProfileMatchFinder().findForDive('c'), isNull);
+  });
+
+  test('a download still finds a logged dive that names no computer', () async {
+    await log('logged', start, recordDive(reefDive), model: null);
+    final match = await download(start.add(const Duration(hours: 1)));
+    expect(match?.diveId, 'logged');
+  });
+
   test('logged pairs find each other, with opposite clock offsets', () async {
     await log('a', start, recordDive(reefDive));
     await log(

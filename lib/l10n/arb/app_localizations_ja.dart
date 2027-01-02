@@ -49792,7 +49792,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_profileMerge_body =>
-      'これらのダイブは、それぞれ2台のコンピューターで記録されています。先に記録したダイブが日付、時刻、入力内容とともに残り、もう一方の記録は2台目のコンピューターとして追加されます。';
+      'これらのダイブは、それぞれ2台のコンピューターで記録されています。先に記録したダイブが日付、時刻、入力内容とともに残り、もう一方の記録は2台目のコンピューターとして追加されます。残すダイブは入れ替えできます。';
 
   @override
   String dataQuality_profileMerge_selected(int count, int total) {
@@ -49803,6 +49803,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String dataQuality_profileMerge_adds(String recording) {
     return '追加: $recording';
   }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'もう一方のダイブを残す';
 
   @override
   String dataQuality_profileMerge_clockApart(String duration) {
