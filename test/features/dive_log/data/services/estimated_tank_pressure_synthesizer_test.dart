@@ -20,19 +20,22 @@ DiveTank _tank({
   endPressure: end,
 );
 
-GasSwitchWithTank _switch({required String tankId, required int timestamp}) =>
-    GasSwitchWithTank(
-      gasSwitch: GasSwitch(
-        id: 'gs-$timestamp',
-        diveId: 'd1',
-        timestamp: timestamp,
-        tankId: tankId,
-        createdAt: DateTime(2026, 1, 1),
-      ),
-      tankName: '',
-      gasMix: '',
-      o2Fraction: 0.21,
-    );
+GasSwitchWithTank _switch({
+  required String tankId,
+  required int timestamp,
+  double o2Fraction = 0.21,
+}) => GasSwitchWithTank(
+  gasSwitch: GasSwitch(
+    id: 'gs-$timestamp',
+    diveId: 'd1',
+    timestamp: timestamp,
+    tankId: tankId,
+    createdAt: DateTime(2026, 1, 1),
+  ),
+  tankName: '',
+  gasMix: '',
+  o2Fraction: o2Fraction,
+);
 
 void main() {
   group('synthesizeEstimatedTankPressures', () {
@@ -376,6 +379,29 @@ void main() {
         expect(line(result, 'stage'), [(0, 200.0), (3000, 50.0)]);
       });
 
+      test('the start window runs from the first sample', () {
+        EstimatedTankPressures switchedAt(int timestamp) =>
+            synthesizeEstimatedTankPressures(
+              existing: const {},
+              tanks: [
+                _tank(id: 'air', start: 200, end: 190),
+                _tank(id: 'stage', start: 200, end: 50, order: 1),
+                _tank(id: 'ean', start: 200, end: 80, order: 2, gasMix: ean50),
+              ],
+              gasSwitches: [_switch(tankId: 'ean', timestamp: timestamp)],
+              diveDurationSeconds: 3000,
+              firstSampleSeconds: 10,
+              onLoop: false,
+            );
+
+        expect(line(switchedAt(70), 'stage'), [(0, 200.0), (3000, 50.0)]);
+        expect(line(switchedAt(71), 'stage'), [
+          (0, 200.0),
+          (71, 50.0),
+          (3000, 50.0),
+        ]);
+      });
+
       test('a switch of its own at the very end keeps the whole dive', () {
         // The switch leaves no window, but the cylinder is not without one.
         final result = synthesizeEstimatedTankPressures(
@@ -437,7 +463,10 @@ void main() {
             _tank(id: 'back', start: 200, end: 100),
             _tank(id: 'stage', start: 200, end: 50, order: 1, gasMix: ean50),
           ],
-          gasSwitches: [_switch(tankId: 'gone', timestamp: 600)],
+          // On the gas of the stage, so only the missing cylinder rules it out.
+          gasSwitches: [
+            _switch(tankId: 'gone', timestamp: 600, o2Fraction: 0.5),
+          ],
           diveDurationSeconds: 1200,
           onLoop: false,
         );
