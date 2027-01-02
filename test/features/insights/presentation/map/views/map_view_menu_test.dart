@@ -191,6 +191,31 @@ void main() {
       expect(order, orderedEquals([...order]..sort()));
     });
 
+    testWidgets('marks the view the map is on', (tester) async {
+      store('Cells', only('grid'));
+      final c = await pump(tester);
+      Finder marked(String text) => find.descendant(
+        of: find.ancestor(
+          of: entry(text),
+          matching: find.byType(PopupMenuItem<VoidCallback>),
+        ),
+        matching: find.byIcon(Icons.check),
+      );
+      for (final (layers, on, off) in [
+        ({'sites'}, 'Default', 'Cells'),
+        ({'grid'}, 'Cells', 'Default'),
+      ]) {
+        c.read(enabledInsightsMapLayersProvider.notifier).state = layers;
+        await tester.pump();
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+        expect(marked(on), findsOneWidget, reason: on);
+        expect(marked(off), findsNothing, reason: off);
+        await tester.tapAt(Offset.zero);
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('with no view there is nothing to manage', (tester) async {
       await pump(tester);
       await tester.tap(menu);

@@ -216,6 +216,22 @@ void main() {
       expect(active(c), 'Cells');
     });
 
+    test('the map is on the default again once everything is put '
+        'back', () async {
+      final c = await container(await seed.diver());
+      expect(active(c), '(default)');
+      final layers = c.read(enabledInsightsMapLayersProvider.notifier);
+      final color = c.read(siteMapColorByProvider.notifier);
+      layers.state = {'grid', 'sites'};
+      color.state = const SiteMapColorCompare();
+      c.read(insightsMapTimeRangeProvider.notifier).state = spring;
+      expect(active(c), '(custom)');
+      layers.state = {'sites'};
+      color.state = const SiteMapColorNone();
+      c.read(insightsMapTimeRangeProvider.notifier).state = null;
+      expect(active(c), '(default)');
+    });
+
     test('of two views that differ only in where they look, it is on the '
         'one picked', () async {
       final a = await seed.diver();
