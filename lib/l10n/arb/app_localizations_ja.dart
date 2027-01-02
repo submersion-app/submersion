@@ -41170,6 +41170,19 @@ class AppLocalizationsJa extends AppLocalizations {
       'この形式にはまだ対応していません。UDDFまたはCSVでエクスポートしてください。';
 
   @override
+  String get universalImport_profileMatch_sameClock => '記録済みのダイブと同じ深度プロファイルです。';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return '記録済みのダイブと同じ深度プロファイルです。時計が$duration遅れています。';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return '記録済みのダイブと同じ深度プロファイルです。時計が$duration進んでいます。';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49543,6 +49556,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return '同じ深度プロファイル、時計の差は$duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock => '別のダイブと同じ深度プロファイル';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return '同じコンピューターが$minutes分の水面休息時間の後に再開しました';
   }
@@ -50117,6 +50138,70 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count件が失敗';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return '同じプロファイルのダイブを統合（$count）';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => '同じプロファイルのダイブを統合';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'これらのダイブは、それぞれ2台のコンピューターで記録されています。先に記録したダイブが日付、時刻、入力内容とともに残り、もう一方の記録は2台目のコンピューターとして追加されます。残すダイブは入れ替えできます。';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'リストを開いている間に、一部のダイブが変更されました。変更された組は更新して選択を外し、一致しなくなった組は除きました。';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$total件中$count件を選択';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return '追加: $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'もう一方のダイブを残す';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return '時計の差 $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => '時計は一致';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '平均深度差 $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブを統合',
+      one: '1件のダイブを統合',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブを統合しました',
+      one: '1件のダイブを統合しました',
+    );
+    return '$_temp0';
   }
 
   @override

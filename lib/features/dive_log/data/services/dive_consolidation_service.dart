@@ -87,7 +87,9 @@ class DiveConsolidationService {
   ///
   /// [alignment] null requires every secondary to overlap the target in
   /// time. With a mode, a secondary that does not is placed by that mode
-  /// (#552); see [DiveConsolidationBuilder.build].
+  /// (#552); see [DiveConsolidationBuilder.build]. [placements] puts the
+  /// secondaries it names where the caller knows they belong; see
+  /// [DiveConsolidationBuilder.classify].
   ///
   /// When another dive of the fold brings a dive computer's cylinders, a
   /// cylinder the new-dive form added and the diver never touched, merged
@@ -97,10 +99,12 @@ class DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    Map<String, int> placements = const {},
   }) => _applyInner(
     targetDiveId: targetDiveId,
     secondaryDiveIds: secondaryDiveIds,
     alignment: alignment,
+    placements: placements,
   );
 
   /// Runs [body] in one transaction filed under one change log entry
@@ -128,6 +132,7 @@ class DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    required Map<String, int> placements,
   }) async {
     final allIds = [targetDiveId, ...secondaryDiveIds];
     // Every series this operation will carry across has to decode: it
@@ -156,6 +161,7 @@ class DiveConsolidationService {
       dives,
       primaryDiveId: targetDiveId,
       alignment: alignment,
+      placements: placements,
     );
     if (classification is ConsolidationInvalid) {
       throw ArgumentError(
@@ -166,6 +172,7 @@ class DiveConsolidationService {
       dives,
       primaryDiveId: targetDiveId,
       alignment: alignment,
+      placements: placements,
       classified: classification,
     );
     final snapshot = await DiveMergeSnapshot.capture(

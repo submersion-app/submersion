@@ -42112,6 +42112,20 @@ class AppLocalizationsHe extends AppLocalizations {
       'פורמט זה אינו נתמך עדיין. נא לייצא כ-UDDF או CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'אותו פרופיל עומק כמו צלילה רשומה.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'אותו פרופיל עומק כמו צלילה רשומה. השעון מפגר ב-$duration.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'אותו פרופיל עומק כמו צלילה רשומה. השעון מקדים ב-$duration.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -50610,6 +50624,15 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'אותו פרופיל עומק, הפרש בין השעונים: $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'אותו פרופיל עומק כמו צלילה אחרת';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'אותו מחשב חודש לאחר מרווח פני שטח של $minutes דק׳';
   }
@@ -51191,6 +51214,70 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count נכשלו';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'מיזוג צלילות עם אותו פרופיל ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => 'מיזוג צלילות עם אותו פרופיל';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'שני מחשבים הקליטו כל אחת מהצלילות האלה. הצלילה שנרשמה ראשונה נשארת, עם התאריך, השעה והפרטים שלה, אלא אם תחליפו בין השתיים. ההקלטה השנייה מתווספת אליה כמחשב שני.';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'חלק מהצלילות האלה השתנו בזמן שהרשימה הייתה פתוחה. זוגות שהשתנו עודכנו והסימון שלהם בוטל, וזוגות שכבר אינם תואמים הוסרו.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return 'נבחרו $count מתוך $total';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'מתווסף: $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'להשאיר את הצלילה השנייה';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'הפרש בין השעונים: $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'השעונים תואמים';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return 'הפרש עומק ממוצע: $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מיזוג $count צלילות',
+      one: 'מיזוג צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות מוזגו',
+      one: 'צלילה אחת מוזגה',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -40482,6 +40482,19 @@ class AppLocalizationsZh extends AppLocalizations {
       '暂不支持此格式。请导出为 UDDF 或 CSV。';
 
   @override
+  String get universalImport_profileMatch_sameClock => '与一次已记录的潜水深度曲线相同。';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return '与一次已记录的潜水深度曲线相同。时钟慢了 $duration。';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return '与一次已记录的潜水深度曲线相同。时钟快了 $duration。';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48715,6 +48728,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return '深度曲线相同，时钟相差 $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock => '与另一次潜水深度曲线相同';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return '同一台电脑在 $minutes 分钟的水面间隔后恢复';
   }
@@ -49285,6 +49306,70 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count 个失败';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return '合并曲线相同的潜水（$count）';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => '合并曲线相同的潜水';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      '这些潜水各由两台电脑记录。最先记录的潜水会保留其日期、时间和内容，另一份记录将作为第二台电脑添加进去。您也可以交换两者，改为保留另一次潜水。';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      '列表打开期间，其中一些潜水发生了变化。有变化的配对已更新并取消勾选，不再匹配的配对已移除。';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '已选择 $count/$total';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return '添加 $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => '保留另一次潜水';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return '时钟相差 $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => '时钟一致';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '平均深度差 $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '合并 $count 次潜水',
+      one: '合并 1 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已合并 $count 次潜水',
+      one: '已合并 1 次潜水',
+    );
+    return '$_temp0';
   }
 
   @override
