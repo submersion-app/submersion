@@ -42,14 +42,15 @@ void main() {
       "computer_id, notes, created_at, updated_at) VALUES "
       "('dv', 'd1', 0, 'ccr', 'main', '', 0, 0)",
     );
-    for (final (id, computer, o2, shared) in const [
+    for (final (index, (id, computer, o2, shared)) in const [
       ('t1', 'main', 21.0, '["c1"]'),
       ('t2', 'c1', 99.0, '[]'),
-    ]) {
+    ].indexed) {
       await db.customStatement(
         'INSERT INTO dive_tanks (id, dive_id, computer_id, o2_percent, '
-        "shared_computer_ids, tank_role) VALUES (?, 'dv', ?, ?, ?, 'bailout')",
-        [id, computer, o2, shared],
+        'shared_computer_ids, tank_role, tank_order, source_tank_index) '
+        "VALUES (?, 'dv', ?, ?, ?, 'bailout', ?, ?)",
+        [id, computer, o2, shared, index, index],
       );
     }
   });
