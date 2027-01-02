@@ -71,8 +71,11 @@ any window.
 The daemon and the interactive app share feature and service code below the
 presentation layer:
 
-- `DatabaseService` opens the selected library, including the same SQLCipher
-  key, pragmas, migrations and Drift background connection.
+- `DatabaseService` opens the selected library with the same SQLCipher key,
+  pragmas and Drift background connection. The daemon calls
+  `initialize(allowSchemaUpgrade: false)`, so it never runs the foreground
+  migration ladder; `SchemaUpgradePendingException` becomes the explicit
+  `schema_upgrade_required` startup status.
 - The existing `AgentServerSpec`, tool registry, repositories, write services,
   request authentication and loopback HTTP server provide MCP behavior.
 - `SyncService` and `SyncInitializer` provide cloud sync and identity
@@ -99,24 +102,31 @@ effect.
 
 ## Library ownership and locking
 
-Before opening the database, the daemon acquires an exclusive per-library
-lock. The lock is a small file adjacent to the database, containing the
-process id, start time, executable version and a random owner token. The lock
-is held for the daemon lifetime and released during graceful shutdown.
+Before opening the database, the daemon acquires an exclusive, atomic,
+cross-process lock on a small file adjacent to the database using the native
+exclusive-lock primitive for the platform. The lock handle—not merely the
+metadata file—is held until Drift and SQLite have closed. The metadata records
+the process id, start time, executable version and a random owner token for
+diagnostics only. If the filesystem cannot provide the required exclusive
+lock, startup fails closed.
 
-The lock is advisory only for old builds, so the first release must also:
+The first lock-aware release must make the foreground app acquire the same
+lock before opening a writable library. A live owner makes either process
+refuse to start, with a message naming the owner and how to stop it. A crashed
+owner needs no metadata-based deletion: the OS releases the primitive lock,
+after which the next atomic acquire succeeds. A metadata file is replaced
+only while holding the newly acquired lock, so pid reuse or a changed file can
+never authorize a second writer. A future read-only inspection mode can be
+considered separately.
 
-1. Make the foreground app acquire the same lock before opening a writable
-   library.
-2. Refuse to start when a live owner is present, with a message naming the
-   owner and how to stop it.
-3. Detect and recover stale locks only after proving the recorded process is
-   gone and the lock file has not changed since it was inspected.
-4. Never delete a lock merely because its process id is absent; pid reuse and
-   network-mounted files make that unsafe.
-
-The daemon exits rather than opening read-write without the lock. A future
-read-only inspection mode can be considered separately.
+Older app builds do not know this lock and therefore cannot safely share a
+library with the daemon. The supported rollout is explicitly limited to an
+installation whose GUI and daemon come from the lock-aware release; the
+installer refuses to register a daemon against a library while an older GUI
+build is present and the user must upgrade before using that library. The
+daemon documentation also states that opening its library with an older build
+is unsupported. This restriction remains until every supported writer
+enforces the lock.
 
 ## Startup and shutdown
 
@@ -131,14 +141,24 @@ The MCP listener starts only after the database and security prerequisites are
 ready. A failure to resolve sync does not expose a half-initialized database;
 it leaves the daemon in `degraded` status and retries according to the retry
 policy, while the MCP server may remain available for local data access only
-if the user explicitly enabled that policy.
+if the user explicitly enabled `serve_without_sync` (off by default).
 
 Graceful shutdown is the reverse:
 
-1. stop accepting new MCP requests;
-2. allow an in-flight tool or sync turn to finish up to a bounded timeout;
-3. stop the scheduler and listener;
+1. mark the daemon stopping and reject new MCP requests;
+2. cancel the periodic timer, change-debounce timer and queued scheduler
+   triggers;
+3. stop the listener, then drain the already-running MCP/sync turns through a
+   coordinator-owned active-turn future;
 4. close Drift and SQLite before releasing the lock.
+
+The drain has a bounded observation timeout for status reporting, but the
+daemon never closes the database or releases the lock while a turn is active.
+If the timeout expires, it enters `shutdown_blocked`, keeps the lock and
+continues waiting without scheduling new work. A service manager may force
+terminate it; that releases the OS lock, and the next start treats the prior
+metadata as diagnostic only. This prevents a late timer or in-flight turn
+from using a closed database.
 
 SIGTERM, service-manager stop and console shutdown use this path. A forced
 termination leaves the stale-lock recovery path for the next start.
@@ -149,11 +169,13 @@ The daemon starts from the same persisted sync settings as the interactive
 app. It must not silently choose a different provider, account, encryption
 key, device identity or library path.
 
-The scheduler should run an initial sync after startup, then schedule the same
-five-second post-change debounce used by the app plus a periodic reconciliation
-interval for changes made on other devices. The interval is a daemon setting
-with a conservative default; it is not a replacement for the existing
-event-driven trigger.
+When `autoSyncEnabled` is false, the daemon starts no sync scheduler. When it
+is true, the startup sync also requires `syncOnLaunch`, matching
+`_maybeSyncOnLaunch` in `lib/app.dart`; otherwise startup performs only the
+identity reconciliation needed to open safely. Change events use the same
+five-second post-change debounce as the app. A periodic reconciliation timer
+runs only while auto sync is enabled and a provider is available, and uses a
+conservative interval; it is not a replacement for the event-driven trigger.
 
 Each sync runs through `SyncCoordinator.run`. MCP writes do the same, so a
 remote write cannot race a cloud merge, restore, storage move or encryption
@@ -215,6 +237,7 @@ Initial settings:
 | --- | --- | --- |
 | library path | current default library | Must resolve to the same path the app would open |
 | MCP enabled | off | Explicit opt-in |
+| serve without sync | off | If false, provider-resolution failure keeps MCP stopped; if true, local MCP reads/writes may serve in `degraded` status |
 | bind address | `127.0.0.1` | No LAN exposure by default |
 | port | existing Agent Access port | Must reject conflicts clearly |
 | sync enabled | persisted auto-sync setting | No provider or account substitution |
