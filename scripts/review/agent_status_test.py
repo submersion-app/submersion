@@ -208,6 +208,8 @@ class ParseLogTest(unittest.TestCase):
             ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1", True),
             ("gh pr diff 12 > x.diff; echo $?", "0", False),
             ('gh pr diff 12 > "my folder/x.diff"', "", False),
+            ("(cd repo && git diff a...b > /t/x.diff)", "", False),
+            ("gh pr diff 12 >| /t/x.diff", "", False),
             ("F=/t/x.diff; gh pr diff 12 > $F", "", False),
             ('F="$T/x.diff"; gh pr diff 12 > "$F"; wc -l "$F"', "12 /t/x.diff", False),
             ("git diff a...b | Out-File -FilePath x.diff", "", False),
@@ -226,9 +228,30 @@ class ParseLogTest(unittest.TestCase):
                     self.assertFalse(status.fetched_diff(calls[0]))
 
     def test_another_patch_does_not_stand_for_the_saved_one(self):
-        for target in ("other.diff", "$UNKNOWN"):
+        for target in ("other.diff", "/t/diff", "my-x.diff", "x.dif"):
             calls = self._then("gh pr diff 12 > " + target, "", False, PATCH)
-            self.assertEqual(calls[0], "ONLY IN A FILE (%s): Bash gh pr diff 12 > %s" % (target, target))
+            self.assertEqual(calls[0], "ONLY IN A FILE (%s): Bash gh pr diff 12 > %s" % (target.split("/")[-1], target))
+
+    def test_an_unclear_file_name_takes_any_later_patch(self):
+        for command in (
+            "gh pr diff 12 > pr-$PR.diff",
+            "F=$(mktemp); gh pr diff 12 > $F",
+            "gh pr diff 12 > /t/my\\ x.diff",
+            "gh pr diff 12 | Out-File -Encoding utf8 x.diff",
+            "gh pr diff 12 | tee --append x.diff",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self._then(command, "", False, PATCH)[0], "Bash " + command)
+                self.assertEqual(self._then(command, "", False, "")[0], "ONLY IN A FILE (?): Bash " + command)
+
+    def test_a_saved_diff_beside_another_large_output(self):
+        large = "<persisted-output>\nOutput too large (60KB). Full output saved to: /t/abc.txt\n\nPreview:\nint a;"
+        command = "gh pr diff 12 > x.diff; cat lib/big.dart"
+        self.assertEqual(self._then(command, large, False, PATCH)[0], "Bash " + command)
+
+    def test_a_search_is_recorded_with_its_path(self):
+        path = self._log([assistant([("Grep", {"pattern": "^@@", "path": "/t/x.diff"})])])
+        self.assertEqual(status.parse_log(path)[0], ["Grep ^@@ /t/x.diff"])
 
     def test_a_diff_saved_and_shown_in_one_call(self):
         calls = status.parse_log(self._bash("gh pr diff 12 > x.diff; head x.diff", PATCH))[0]

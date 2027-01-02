@@ -73,14 +73,15 @@ FORBIDDEN_NAMES = re.compile(
 # home folder counts even there.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
-    r"(?<![\w.~-])(?:/mnt)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
+    r"(?<![\w.~-])(?:/mnt|/cygdrive)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b(?!git@)[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
 FORBIDDEN_FOLDER = re.compile(
-    r"(?<![\w.:/~}*-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)"
+    r"(?:(?<![\w.:/~}*-])|(?<=file://)|(?<=\w:))/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)"
 )
-PLACEHOLDER = re.compile(r"(?<=/)<[\w -]+>(?=/)|^<[\w -]+>(?=/)|(?<=[\s`])<[\w -]+>(?=/)")
+# `<feature>/data/models` is a relative path, `<code>/tmp/x</code>` is not.
+PLACEHOLDER = re.compile(r"<(?!(?:b|i|a|p|em|strong|code|pre|kbd|li|td|th|sub|sup|summary|details|br|div|span)>)[\w -]+>(?=/)")
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
 # lookbehind leaves e-mail addresses alone, the lookahead a pixel density (@2x).

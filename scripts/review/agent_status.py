@@ -76,11 +76,15 @@ PATCH = re.compile(r"^\s*(\d+[\t: ]\s*)?(diff --(git|cc|combined) |@@+ -\d)|\"pa
 # the output was large. It counts once a later call that names the file shows
 # it. Errors alone (`2>x`) are no such file.
 TO_FILE = re.compile(
-    r"(?:(?<![\d&>=-])>{1,2}\s*|\|\s*tee\s+(?:-a\s+)?|\s--output[=\s]\s*|"
-    r"\|\s*(?:Out-File|Set-Content|Add-Content)\s+(?:-(?:FilePath|Path|LiteralPath)\s+)?)([^\s&>|]+)",
+    r"(?:(?<![\d&>=-])>{1,2}\|?\s*|\|\s*tee\s+|\s--output[=\s]\s*|"
+    r"\|\s*(?:Out-File|Set-Content|Add-Content|Tee-Object)\s+(?:-(?:FilePath|Path|LiteralPath)\s+)?)([^\s&>|]+)",
     re.IGNORECASE,
 )
 NOWHERE = ("/dev/null", "$null", "nul")
+# A name that cannot be told from the command: a variable, an option in front
+# of it, an escaped space.
+UNCLEAR = re.compile(r"[$`(*?\\]|^-|^$")
+ANY_FILE = "?"
 SHORTENED = re.compile(r"\A\s*<persisted-output>\s*Output too large[^\n]*?saved to:\s*([^\n]+)")
 REFUSED = re.compile(r"\"success\"\s*:\s*false")
 # Marks on a recorded call that is no evidence of a diff that was read: it
@@ -181,11 +185,10 @@ def file_name(path):
 
 
 def saved_files(text, call):
-    """The names of the files that hold the diff a call asked for."""
+    """The names of the files that hold the diff a call asked for; ANY_FILE for
+    one that the command does not tell."""
     shortened = SHORTENED.search(text)
-    if shortened:
-        return [file_name(shortened.group(1))]
-    names = []
+    names = [file_name(shortened.group(1))] if shortened else []
     for part in diff_commands(call):
         # Positions are the same in both: a `>` in quotes is no redirect, but
         # the file name itself may be quoted.
@@ -196,13 +199,17 @@ def saved_files(text, call):
                 value = re.search(r"(?<!\w)%s\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s;]+)" % variable.group(1), call)
                 target = value.group(1) if value else target
             if target.lower() not in NOWHERE:
-                names.append(file_name(target))
+                name = "" if target.endswith("\\") else file_name(target).rstrip(")")
+                names.append(ANY_FILE if UNCLEAR.search(name) else name)
     return names
 
 
 def opens(call, saved):
     """Whether a call names a file of a call marked as saved."""
-    return any(name and name in call for name in SAVED.match(saved).group(1).split(", "))
+    return any(
+        name == ANY_FILE or re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(name), call)
+        for name in SAVED.match(saved).group(1).split(", ")
+    )
 
 
 def mark_of(text, is_error, call):
@@ -290,8 +297,7 @@ def parse_log(path):
                         or tool_input.get("file_path")
                         or tool_input.get("description")
                         or tool_input.get("skill")
-                        or tool_input.get("pattern")
-                        or ""
+                        or " ".join(str(tool_input[k]) for k in ("pattern", "path") if tool_input.get(k))
                     )
                     call_by_id[block.get("id") or "call %d" % len(calls)] = len(calls)
                     calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())))
