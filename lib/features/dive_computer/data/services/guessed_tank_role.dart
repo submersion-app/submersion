@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 
 /// How far apart two gas percentages may be and still be the same mix, the
 /// same tolerance the re-parse's own diver-edit test uses.
